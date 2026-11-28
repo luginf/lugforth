@@ -27,6 +27,7 @@ needs conditionals_tests.fs
 needs float_tests.fs
 needs recognizer_tests.fs
 needs forth_namespace_tests.fs
+[defined] layers [if] needs layers_tests.fs [then]   \ the boots that load common/layers.fs
 needs structures_tests.fs
 needs fault_tests.fs
 needs including_tests/including_tests.fs

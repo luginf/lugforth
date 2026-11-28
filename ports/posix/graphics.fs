@@ -170,6 +170,6 @@ also graphics definitions
 forth definitions
 previous previous previous previous
 window
-| evaluate ;
+| ['] evaluate with-layers ;
 
 forth definitions

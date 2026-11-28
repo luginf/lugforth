@@ -781,69 +781,8 @@ e: test-posix-forth-voclist
   out: FORTH 
 ;e
 
-e: test-posix-forth-namespace
-  ' forth list-from
-  out: FORTH 
-  DEFINED? httpd [IF]
-  out:  
-  out: web-interface 
-  out: httpd 
-  out: telnetd 
-  [THEN]
-  out: sockets 
-  DEFINED? gui-load [IF]
-  out: writhdeck 
-  out: wd-src 
-  out: wd-go 
-  out: wd-loaded 
-  out: ed 
-  out: ed-src 
-  out: ed-go 
-  out: ed-arg-n 
-  out: ed-arg 
-  out: ed-loaded 
-  out: gui-tty? 
-  out: gui-load 
-  out: gui-src 
-  out: eval-copy 
-  out: gui-ttf-src 
-  out: gfx-abc 
-  out: sdl2-abc 
-  out: gfx-sound 
-  out: sdl2-mixer 
-  out: gfx-font 
-  out: sdl2-ttf 
-  out: gfx-image 
-  out: sdl2-image 
-  out: gfx 
-  out: sdl2 
-  out: x11 
-  [THEN]
-  out: pager-on 
-  out: pager-off 
-  out: form 
-  out: termios 
-  check-desktop
-  check-filetools
-  check-phase2
-  check-allocation
-  out: ok 
-  out: pwd 
-  out: rmdir 
-  out: mkdir 
-  out: cd 
-  out: ms-ticks 
-  out: ms 
-  check-files-dir
-  check-files
-  out: default-key 
-  out: default-type 
-  out: posix 
-  check-phase1
-  out: DLSYM 
-  check-opcodes
-  out: forth-builtins 
-;e 
+\ On posix, forth holds the standard words only: common/layers.fs moves the others to
+\ lugforth, shell and apps, and common/layers_tests.fs checks forth against the standard. 
 
 [ELSE]
 

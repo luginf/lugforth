@@ -108,5 +108,5 @@ create path-buf 512 allot
 ' mixer-close to close-hook
 
 previous
-| evaluate ;
-: gfx-sound ( -- ) s" sdl2-mixer" evaluate ;   \ sounds and music from files: load-sound, load-music; looked up when it runs
+| ['] evaluate with-layers ;
+: gfx-sound ( -- ) s" sdl2-mixer" ['] evaluate with-layers ;   \ sounds and music from files: load-sound, load-music; looked up when it runs

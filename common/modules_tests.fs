@@ -25,5 +25,5 @@ e: test-modules
   : d ;
   vlist
   forth definitions
-  out: d c  a  
+  out: d c a 
 ;e

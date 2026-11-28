@@ -60,5 +60,5 @@ create isize 2 cells allot
   { img c }  img c 16 rshift 8bit c 8 rshift 8bit c 8bit SDL_SetTextureColorMod drop ;
 
 previous
-| evaluate ;
-: gfx-image ( -- ) s" sdl2-image" evaluate ;   \ images from files: load-image, draw; looked up when it runs
+| ['] evaluate with-layers ;
+: gfx-image ( -- ) s" sdl2-image" ['] evaluate with-layers ;   \ images from files: load-image, draw; looked up when it runs

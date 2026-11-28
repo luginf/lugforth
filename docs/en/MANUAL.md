@@ -26,12 +26,13 @@ wrong](#9-when-it-goes-wrong) - [10 Three small
 programs](#10-three-small-programs) -
 [Answers](#answers-to-the-exercises)
 
-**Reference** [Layout](#layout) - [Binaries](#binaries) - [Console
-window](#console-window) - [Mini build](#mini-build) - [Line
-editing](#line-editing) - [Pager](#pager) - [ed](#ed) -
-[writhdeck](#writhdeck) - [Blocks](#blocks) - [Examples](#examples) -
-[Varvara](#varvara-running-uxn-roms) - [Bare metal](#bare-metal) -
-[DOS](#dos) - [ESP32](#esp32) - [Building](#building)
+**Reference** [Layout](#layout) - [Binaries](#binaries) -
+[Layers](#layers) - [Console window](#console-window) - [Mini
+build](#mini-build) - [Line editing](#line-editing) - [Pager](#pager) -
+[ed](#ed) - [writhdeck](#writhdeck) - [Blocks](#blocks) -
+[Examples](#examples) - [Varvara](#varvara-running-uxn-roms) - [Bare
+metal](#bare-metal) - [DOS](#dos) - [ESP32](#esp32) -
+[Building](#building)
 
 # Learn
 
@@ -46,7 +47,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.11.28.1
+Lugforth v2026.11.28.2
 :; ===========>/>
 type 'info' for help
  ok
@@ -98,6 +99,11 @@ A line can hold many words: `1 2 + 3 * .` prints 9, that is
 order of the words is the order of the work.
 
 `info` (or `help`) shows the revision and the memory, and `bye` leaves.
+
+The prompt starts with the words of the Forth 2012 standard only, which
+is all this tutorial needs. The rest of Lugforth (the editors, the
+graphics, `ls` and `cd`...) is in layers: `layers` lists them and
+`full` turns them all on (see [Layers](#layers)).
 
 ## 2. The stack
 
@@ -266,7 +272,8 @@ two ok
 ```
 
 > **Control words outside a definition.** `if`, `do`, `begin`, `case`,
-> `for` and their partners also work typed at the prompt, at the top
+> `for` (with `full`: it is in the layer lugforth) and their partners
+> also work typed at the prompt, at the top
 > level of a file or in an `evaluate`d string: `3 0 do i . loop` prints
 > `0 1 2`, `1 if ." yes" then` prints `yes`. The structure is compiled
 > into a temporary anonymous word, run as soon as it is closed (`loop`,
@@ -347,14 +354,15 @@ Both have the same name (the case is ignored), as in uEforth: the
 compiling word, defined last, is the one found when you type `do`, and
 the runtime word is moved to the vocabulary `internalized`. So `see do`
 and `see DO` show the compiling word; to see the runtime one, put
-`internalized` in the search order:
+`internalized` in the search order (`internals` is in the layer
+lugforth: `full` first):
 
 ```
 > see do
 : do
     leaving( POSTPONE DO here
 ; IMMEDIATE
-> internals internalized see DO forth
+> full internals internalized see DO forth
 C code: DO runs the opcode (DO)
 ```
 
@@ -483,7 +491,8 @@ or you get the same sequence each run: `ms-ticks 1 or rand-seed !`.
 ## 8. Files and editors
 
 Write your words in a file with any editor, or with Lugforth's own:
-`ed mygame.fs` (details in [ed](#ed)). Save with Ctrl+S, quit with
+`also apps ed mygame.fs` (`ed` is in the layer apps, see
+[Layers](#layers); details in [ed](#ed)). Save with Ctrl+S, quit with
 Ctrl+Q. A file is just the text you would type:
 
 ```
@@ -644,6 +653,52 @@ Pushing a tag such as `v7.0.8.1` (or running
 Static binaries are not possible: Lugforth reaches libc, SDL2 and X11
 through `dlopen`/`dlsym`.
 
+## Layers
+
+A bare `lugforth` (or `lugforth --gui` with no file) starts with the
+words of the Forth 2012 standard only: `words` lists them. The other
+words of Lugforth wait in three layers, vocabularies added when needed:
+
+| layer | holds |
+|---|---|
+| `forth` | the Forth 2012 standard (every word set), and `info help needs layers full minimal` |
+| `lugforth` | the extensions of Lugforth and uEforth: `r\|` `z"` `s>z` `str=` `{ locals }` `+to` `for next`, `vocabulary`, `DEFINED?`, `argc argv`, tasks, images (`save restore remember`), primitives such as `sp@ -rot >link`, and the other vocabularies (`posix internals structures sockets ansi`...) |
+| `shell` | `ls cat cd pwd mkdir rmdir cp mv rm touch dump-file` |
+| `apps` | the programs and big libraries, loaded when called: `ed writhdeck gfx sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
+
+```
+> layers
+  + forth      403  the Forth 2012 standard
+  - lugforth   165  extensions: r| z-strings str= { locals } posix...
+  - shell       11  ls cd pwd cat cp mv rm mkdir rmdir touch
+  - apps        20  ed writhdeck gfx x11 visual asm httpd telnetd
+> also shell ls        \ one layer; previous takes it away
+> full                 \ every layer
+> minimal              \ the standard words only, again
+```
+
+- `also NAME` puts one layer on the search order, `previous` takes it
+  away. A layer alone holds only its own words: write `also shell`,
+  not `shell`, which replaces `forth` on the top of the order.
+- `full` turns every layer on: the list of `forth` goes on into
+  `lugforth`, `shell` and `apps`, so every word is found. The search
+  order stays `FORTH`: `order`, `only forth` and `get-order` are those
+  of the standard. `minimal` turns the layers off again.
+- A file sees every layer. `include`, `needs`, `lugforth file.fs` and
+  `lugforth -e ...` load with the layers on. After an `include` typed at
+  a minimal prompt the layers are off again, unless the file said
+  `full` or `minimal` itself. A loader works the same way:
+  `also apps gfx` loads the drawing words and leaves `gfx` on the
+  search order, over the standard words.
+- After `lugforth file.fs` or `lugforth -e ...`, the prompt keeps every
+  layer: `lugforth -e full` starts with all of them.
+- `words` lists the first vocabulary of the search order only, without
+  the words that a newer word of the same name hides:
+  `also lugforth words previous` lists the layer lugforth.
+- Only the POSIX builds (`lugforth`, `lugforth-mini`, the static ones)
+  have layers for now. On the web, Windows, the boards and bare metal,
+  `forth` holds every word, as before.
+
 ## Console window
 
 `lugforth -e words...` (POSIX) runs the rest of the command line as one
@@ -684,10 +739,11 @@ The words of this section and the sound one below are the short words
 of `gfx`, described one by one in [GFX-words.md](GFX-words.md) (tour:
 [GFX.md](GFX.md), web build: [GFX-web.md](GFX-web.md)); other names
 for the same word, such as `plot` for `dot`, are listed under Aliases
-there. They load with `gfx` (SDL2 on Linux, Windows and macOS, the
-framebuffer on the boards and DOS, the canvas on the web), and the
-extras with `gfx-image`, `gfx-font`, `gfx-sound` and `gfx-abc`. Their
-first names, `sdl2`, `sdl2-image`, `sdl2-ttf`, `sdl2-mixer` and
+there. They load with `gfx` (in the layer apps: `also apps gfx` at a
+minimal prompt, see [Layers](#layers); SDL2 on Linux, Windows and
+macOS, the framebuffer on the boards and DOS, the canvas on the web),
+and the extras with `gfx-image`, `gfx-font`, `gfx-sound` and `gfx-abc`.
+Their first names, `sdl2`, `sdl2-image`, `sdl2-ttf`, `sdl2-mixer` and
 `sdl2-abc`, still work; the table "Names" of GFX.md says what each one
 does on each platform.
 
@@ -718,8 +774,8 @@ layer. In a terminal there is no window: `graphic` says so.
 ## Sound at the prompt
 
 In the console window (`lugforth --gui`) type `sound` once; elsewhere
-type `gfx` (nothing to open, no window needed on Linux, the sound comes
-out of the speakers):
+type `also apps gfx` (nothing to open, no window needed on Linux, the
+sound comes out of the speakers):
 
     440 300 beep                          \ a note: frequency in Hz, length in ms
     sine \ the shape: square triangle saw noise sine
@@ -831,8 +887,10 @@ stop.
 ## ed
 
 `ed file.fs` (POSIX build, in a terminal or in the `--gui` window) opens
-or creates a text file. Code: `editors/editor.fs`, compiled on first
-use; tests: `editors/editor_tests.fs`.
+or creates a text file. `ed` is in the layer apps: at a minimal prompt
+type `also apps` (or `full`) first, see [Layers](#layers). Code:
+`editors/editor.fs`, compiled on first use; tests:
+`editors/editor_tests.fs`.
 
 | Keys | Action |
 |---|---|
@@ -859,8 +917,8 @@ of the disk.
 
 ## writhdeck
 
-`writhdeck file.t2t` is the same editor for writing, after
-[WrithDeck](https://github.com/luginf/writhdeck)
+`writhdeck file.t2t` (layer apps, like `ed`) is the same editor for
+writing, after [WrithDeck](https://github.com/luginf/writhdeck)
 (`editors/writhdeck.fs`, built on `editor.fs`: both files are needed).
 Lines are wrapped in a centered column; txt2tags and Markdown are
 highlighted (headings, lists, `**bold**`, `//italic//`, `__underline__`,
@@ -945,7 +1003,9 @@ shown as 16 lines of 64. Lugforth has them on every build with files
 (PC, Windows, Raspberry Pi, UEFI PC, ESP32; code `common/blocks.fs`,
 from uEforth). A block file is a plain file of 1024-byte blocks
 numbered from 0. In Lugforth the 64th character of each line is a
-newline, so the file also reads as text, 63 characters per line.
+newline, so the file also reads as text, 63 characters per line. The
+block words are standard; `use` is in the layer lugforth and
+`blocks-editor` in apps: `full` first at a minimal prompt.
 
 | Word | Action |
 |---|---|

@@ -224,4 +224,4 @@ drop
 
 previous previous forth definitions
 x11
-| evaluate ;
+| ['] evaluate with-layers ;

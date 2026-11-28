@@ -153,5 +153,5 @@ create out-string out-size 1+ allot align
 
 only forth definitions
 web-interface
-~ evaluate ; is web-interface
+~ ['] evaluate with-layers ; is web-interface
 

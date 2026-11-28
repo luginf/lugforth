@@ -67,5 +67,5 @@ create tsize 2 cells allot
 ;
 
 previous
-| evaluate ;
-: gfx-font ( -- ) s" sdl2-ttf" evaluate ;   \ TrueType fonts: load-font, font, text; looked up when it runs
+| ['] evaluate with-layers ;
+: gfx-font ( -- ) s" sdl2-ttf" ['] evaluate with-layers ;   \ TrueType fonts: load-font, font, text; looked up when it runs

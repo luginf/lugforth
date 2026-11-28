@@ -92,7 +92,7 @@ forth definitions internals
 : included ( a n -- )
    sourcefilename >r >r
    >r >r sourcedirname r> r> path-join 2dup sourcefilename!
-   ['] raw-included catch if
+   ['] raw-included ['] with-layers catch if   \ a file sees every layer (common/layers.fs)
       ." Error including: " sourcefilename type cr
       r> r> sourcefilename!   \ the caller's file name back, or later relative includes resolve against this one
       -38 throw
@@ -101,7 +101,7 @@ forth definitions internals
    r> r> sourcefilename! ;
 
 : include ( "name" -- ) bl parse included ;
-: include-file ( fh -- ) include-fid ;
+: include-file ( fh -- ) ['] include-fid with-layers ;
 
 : included? { a n -- f }
   sourcedirname a n path-join to n to a

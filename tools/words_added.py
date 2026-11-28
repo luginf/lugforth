@@ -33,21 +33,26 @@ VOCABS = ['forth', 'internals', 'posix', 'structures', 'streams', 'tasks',
           'telnetd', 'web-interface', 'termios', 'visual', 'recognizers']
 
 
-def words_of(binary):
+def words_of(binary, layered=False):
+  """layered: a Lugforth with layers (common/layers.fs): `full` first, and the words of
+  the layers lugforth, shell and apps count as words of forth, as in upstream."""
   result = {}
-  for vocab in VOCABS:
-    out = subprocess.run([binary], input='." @@" %s words ." @@" cr\nbye\n' % vocab,
+  for vocab in VOCABS + (['lugforth', 'shell', 'apps'] if layered else []):
+    line = ('full ." @@" also %s words previous ." @@" cr' if layered else '." @@" %s words ." @@" cr') % vocab
+    out = subprocess.run([binary], input=line + '\nbye\n',
                          capture_output=True, text=True, timeout=60,
                          cwd='/tmp').stdout.replace('\r', '')
     parts = out.split('@@')
     if len(parts) >= 4:
-      result[vocab] = sorted(set(w.lower() for w in parts[-2].split()))
+      ws = set(w.lower() for w in parts[-2].split())
+      key = 'forth' if vocab in ('lugforth', 'shell', 'apps') else vocab
+      result[key] = sorted(set(result.get(key, [])) | ws)
   return result
 
 
 def added(binary=None):
   """{vocabulary: [new words]}, in the order of the vocabularies."""
-  now = words_of(binary or ROOT + 'out/posix/lugforth')
+  now = words_of(binary or ROOT + 'out/posix/lugforth', layered=True)
   old = json.load(open(SNAPSHOT))
   everywhere = set(w for ws in old.values() for w in ws)
   forth_now = set(now.get('forth', []))

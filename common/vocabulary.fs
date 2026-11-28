@@ -36,6 +36,11 @@ forth definitions
 : }transfer ;
 : transfer{ begin ' dup ['] }transfer = if drop exit then xt-transfer again ;
 
+( Layers: a port that splits forth in layers, see common/layers.fs, sets 'with-layers )
+( to run an xt with all the layers visible, for a file or a loader. Elsewhere: execute. )
+variable 'with-layers   ' execute 'with-layers !
+: with-layers ( i*x xt -- j*x )   'with-layers @ execute ;
+
 ( Watered down versions of these )
 : only   forth 0 context cell+ ! ;
 : voc-stack-end ( -- a ) context begin dup @ while cell+ repeat ;
@@ -63,6 +68,7 @@ transfer{
   [SKIP] [SKIP]' raw-ok boot-prompt free.
   $place zplace BUILTIN_MARK
   nest-depth handler thrown +evaluate1 do-notfound interpret0
+  'with-layers
 }transfer
 
 ( Move branching opcodes to separate vocabulary. )

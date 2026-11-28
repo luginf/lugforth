@@ -164,4 +164,4 @@ visual definitions insides
 : edit ( <filename> ) bl parse load run ;
 
 previous previous previous previous current ! visual
-| evaluate ;
+| ['] evaluate with-layers ;

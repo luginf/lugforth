@@ -47,6 +47,8 @@ DEFINED? gui-load [IF]
       1+ e-line >r  ['] evaluate catch if 1 terminate then  r>
    repeat drop ;
 : autoexec
+   ( lugforth or lugforth --gui, with no program: the prompt starts minimal, common/layers.fs )
+   argc 1 =  argc 2 = if 1 argv s" --gui" compare 0= else 0 then  or to lay-bare
    ( Open passed file if any. )
    argc 2 >= if
       1 argv s" -e" compare 0= if

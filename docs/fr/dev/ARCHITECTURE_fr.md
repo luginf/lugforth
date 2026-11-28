@@ -107,8 +107,45 @@ Séquence de démarrage (plateforme, par exemple posix):
    code, locales, case
 4. `common/phase_filetools.fs`, `common/phase_desktop.fs` — E/S de
    fichiers, intégration au bureau
-5. `common/fini.fs` — transfère les mots intégrés dans le dictionnaire,
+5. `common/layers.fs` (posix seulement, avant `autoboot.fs`) — sort de
+   `forth` les mots qui ne sont pas dans la norme Forth 2012, vers les
+   vocabulaires `lugforth`, `shell` et `apps`; voir « Couches » plus bas
+6. `common/fini.fs` — transfère les mots intégrés dans le dictionnaire,
    installe la base de sauvegarde/restauration, exécute le xt d'autoboot
+
+### Couches (posix)
+
+`common/layers.fs` tourne à la fin des démarrages posix, une fois tous
+les mots définis. `layer{ noms }layer` déplace chaque mot nommé, par son
+nom, de la liste de `forth` vers le vocabulaire courant (tous les mots
+de ce nom, le plus ancien d'abord, pour qu'un plus récent cache encore
+un plus ancien): le code compilé garde ses xt, seuls changent les noms
+que trouve l'interpréteur. Les trois couches sont des vocabulaires
+scellés (tête à 0, drapeau 2 sur leur pseudo-en-tête pour que `order`
+ne les montre pas comme chaînés). `full` relie la fin de la liste de
+`forth` à `lugforth`, sa fin à `shell`, et celle-ci à `apps`; `minimal`
+coupe les trois liens. L'ordre de recherche lui-même ne change pas
+(`only forth` donne `FORTH`, comme le veut la norme), ce qui garde
+telles quelles la suite Forth 2012 et les tests des vocabulaires.
+
+Les primitives C qui ne sont pas standard sont déclarées avec `XL`/`YL`
+(`common/tier0_opcodes.h`): leur vocabulaire est `LUGFORTH_VOC`,
+`forth` par défaut. `ports/posix/main.c` le met à `lugforth` et ajoute
+`V(lugforth)` à son `VOCABULARY_LIST`: la fourche `lugforth-builtins`
+est déplacée dans `lugforth` comme les mots Forth. Les autres ports ne
+changent pas: leur `forth` contient toujours tous les mots.
+
+`with-layers ( i*x xt -- j*x )` (`common/vocabulary.fs`, `execute` sauf
+là où layers.fs le change) exécute xt couches allumées, et les éteint
+de nouveau après s'il étaient éteintes et que xt n'a pas dit `full` ou
+`minimal`. `included` et `include-file` s'en servent, ainsi que les
+chargeurs gardés en chaînes (`| ['] evaluate with-layers ;` dans
+`code.fs`, `visual.fs`, `x11.fs`, `sdl2*.fs`, `httpd.fs`,
+`eval-copy`...). Un démarrage nu (`lugforth`, `lugforth --gui`:
+`lay-bare`, posé par `autoexec`) éteint les couches à la première invite
+(le crochet `boot-prompt`). `common/layers_tests.fs` vérifie que `forth`
+contient les mots standard et les quelques autres listés à côté, et que
+chaque mot standard est trouvé couches éteintes.
 
 ### L'outil `importation.py`
 

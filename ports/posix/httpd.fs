@@ -135,4 +135,4 @@ variable goal   variable goal#
 
 only forth definitions
 httpd
-| evaluate ;
+| ['] evaluate with-layers ;

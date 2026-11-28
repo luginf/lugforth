@@ -87,7 +87,8 @@ GROUPS = {
 }
 
 def run_posix(vocab):
-    out = subprocess.run([ROOT + 'out/posix/lugforth'], input='." @@" %s words ." @@" cr bye\n' % vocab,
+    # full: a bare lugforth starts with the standard words only (common/layers.fs)
+    out = subprocess.run([ROOT + 'out/posix/lugforth'], input='full ." @@" also %s words previous ." @@" cr bye\n' % vocab,
                          capture_output=True, text=True, timeout=60).stdout.replace('\r', '')
     parts = out.split('@@')
     return parts[-2].split() if len(parts) >= 4 else None
@@ -105,8 +106,16 @@ def run_web(vocab, shim):
     parts = out.split('@@')
     return parts[-2].split() if len(parts) >= 3 else None
 
+LAYERS = ['lugforth', 'shell', 'apps']   # common/layers.fs: what forth finds once `full`
+LAYER_OF = {}
+
 def collect():
     posix = {v: run_posix(v) for v in POSIX_VOCABS}
+    for layer in LAYERS:   # the words of the layers count as words of forth, with their layer
+        ws = run_posix(layer) or []
+        for w in ws:
+            LAYER_OF.setdefault(w.lower(), layer)
+        posix['forth'] = (posix['forth'] or []) + ws
     web = {}
     if os.path.exists(ROOT + 'out/web/lugforth.js'):
         shim = tempfile.mktemp(suffix='.js')
@@ -315,8 +324,11 @@ pages `attic/oldsite/*.html`, from short notes in `tools/words_notes.py`, and
 from the stack comments and bindings in the Forth sources. A word of the ANS Forth standard that the project does not describe is
 marked *ANS*: it does what the standard says (see the links below).
 
-The columns: **Word**, **Stack** effect, **What it does**, and where the word
-exists: **P** Linux (POSIX) build, **W** web build.
+The columns: **Word**, **Stack** effect, **What it does**, where the word
+exists: **P** Linux (POSIX) build, **W** web build, and its **Layer** on Linux:
+`forth` (the Forth 2012 standard, found at a bare prompt), `lugforth`, `shell`
+or `apps` (found after `full`, or `also lugforth`...; see the Layers section of
+the manual). The web build has no layers: every word is in forth.
 ''')
     T.append('## Other places to read about the words\n')
     T.append('''* The [Lugforth site](https://luginf.github.io/lugforth/), and the original
@@ -361,13 +373,14 @@ exists: **P** Linux (POSIX) build, **W** web build.
              (total, stats['site'], stats['note'], stats['ans'], stats['source'], stats['none']))
     for sec in sorted(cats, key=lambda c: (c == 'Other', c == 'Standard words', c)):
         T.append('\n### %s\n' % sec)
-        T.append('| Word | Stack | What it does | P W |')
-        T.append('|------|-------|--------------|-----|')
+        T.append('| Word | Stack | What it does | P W | Layer |')
+        T.append('|------|-------|--------------|-----|-------|')
         for name, s, d, key in sorted(cats[sec], key=lambda t: t[0].lower()):
             where = ('P' if key in pf else '-') + ' ' + ('W' if key in wf else '-')
             if key in ANS:
                 d = 'ANS.' if (not d or d.startswith('Standard word')) else 'ANS. ' + d
-            T.append('| `%s` | %s | %s | %s |' % (cell(name), ('`%s`' % cell(s)) if s else '', cell(d), where))
+            layer = LAYER_OF.get(key, 'forth') if key in pf else ''
+            T.append('| `%s` | %s | %s | %s | %s |' % (cell(name), ('`%s`' % cell(s)) if s else '', cell(d), where, layer))
 
     # ---- other vocabularies ----
     def vocab_section(title, note, words, plat):

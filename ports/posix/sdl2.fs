@@ -652,5 +652,5 @@ previous previous
 forth definitions
 : sdl2 ( -- ) gfx ;   \ the first name of gfx: sdl2 definitions, also sdl2 still work
 gfx definitions
-| evaluate ;
+| ['] evaluate with-layers ;
 : gfx ( -- ) sdl2 ;   \ loads the drawing, keys and sound words (the vocabulary gfx)

@@ -25,7 +25,7 @@ also internals
   'tib @ #tib @ >in @ { t1 t2 t3 }
   n allocate throw { buf }
   a buf n cmove
-  buf n ['] evaluate catch { err }
+  buf n ['] evaluate ['] with-layers catch { err }   \ every layer visible (common/layers.fs)
   t3 >in !  t2 #tib !  t1 'tib !
   buf free drop  err throw ;
 previous
