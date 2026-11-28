@@ -82,6 +82,7 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 | `ui-window` | `( a n -- )` | a new window with this title |
 | `ui-label` | `( a n -- )` | a line of text |
 | `ui-button` | `( a n xt -- )` | a button that runs xt |
+| `ui-picture-button` | `( a w h xt -- )` | a button showing a picture, that runs xt |
 | `ui-entry` | `( -- w )` | one line to type in |
 | `ui-textarea` | `( -- w )` | several lines, with scroll bars |
 | `ui-check` | `( a n -- w )` | a box to tick |
@@ -114,6 +115,11 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 | `ui-ask` | `( a n -- f )` | a question, true for Yes |
 | `ui-file-open` | `( -- a n )` | the file selector; n is 0 when cancelled |
 | `ui-file-save` | `( -- a n )` | the same, to save |
+| `ui-colour-ask` | `( rgb -- rgb' )` | a colour chooser, starting at rgb; -1 when cancelled |
+
+The picture of `ui-picture-button` is w by h pixels from the address a,
+4 bytes each: red, green, blue, opacity (0 to 255, up to 256 by 256). It
+is copied: the same buffer serves for the next button.
 
 ## Running, keys, time
 
@@ -172,6 +178,8 @@ On the web they are `terminal.html?run=ui_convert.fs`, `ui_draw.fs` and
 `terminal.html?run=ui_draw.fs` runs a program: the window is drawn in
 the page, above the terminal, with the elements of the browser. The same
 words, with these differences:
+
+* The window is moved by its title bar, inside the page.
 
 * There are no file paths. `ui-file-open` asks the user for a picture,
   which `ui-picture-load` then knows by its name. `ui-file-save` asks

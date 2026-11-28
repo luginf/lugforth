@@ -24,6 +24,7 @@
 #include <BitmapStream.h>
 #include <Button.h>
 #include <CheckBox.h>
+#include <ColorControl.h>
 #include <Entry.h>
 #include <File.h>
 #include <FilePanel.h>
@@ -187,7 +188,6 @@ class LugCanvas;
 static LugWindow *window;
 static BMenuBar *bar;
 static BView *boxes[DEPTH], *last;
-static bool rows[DEPTH];
 static BMenu *menus[DEPTH];
 static int box_top, menu_top;
 static bool shown;
@@ -346,6 +346,25 @@ void lug_button(const char *a, long n, long id) {
   add(left(new BButton("button", text_of(a, n).c_str(), action(id))));
 }
 
+// A button showing w by h pixels (red, green, blue, opacity), copied.
+void lug_picture_button(const unsigned char *rgba, long w, long h, long id) {
+  if (!rgba || w < 1 || h < 1 || w > 256 || h > 256) { return; }
+  need_window();
+  BBitmap picture(BRect(0, 0, w - 1, h - 1), B_RGBA32);
+  for (long y = 0; y < h; ++y) {
+    uint8 *to = (uint8 *) picture.Bits() + y * picture.BytesPerRow();
+    for (long x = 0; x < w; ++x, rgba += 4, to += 4) {
+      to[0] = rgba[2];
+      to[1] = rgba[1];
+      to[2] = rgba[0];
+      to[3] = rgba[3];
+    }
+  }
+  BButton *button = new BButton("picture", "", action(id));
+  button->SetIcon(&picture);
+  add(left(button));
+}
+
 long lug_entry(void) {
   BTextControl *view = new BTextControl("entry", 0, "", 0);
   view->SetModificationMessage(change(view));
@@ -418,17 +437,15 @@ static void open_box(orientation direction) {
   add(box);
   if (box_top + 1 < DEPTH) {
     boxes[++box_top] = box;
-    rows[box_top] = direction == B_HORIZONTAL;
   }
 }
 void lug_row(void) { open_box(B_HORIZONTAL); }
 void lug_col(void) { open_box(B_VERTICAL); }
 void lug_end(void) {
   if (box_top <= 0) { return; }
-  if (rows[box_top]) {   // what is in a row stays together, on the left
-    Locked locked;
-    boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
-  }
+  // what is in a row stays together on the left, what is in a column at the top
+  Locked locked;
+  boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
   --box_top;
 }
 
@@ -551,6 +568,48 @@ void lug_set_title(const char *a, long n) {
 
 }   // extern "C"
 
+// Haiku has no colour dialog: a window with its colour control; Forth waits.
+class ColourWindow : public BWindow {
+public:
+  sem_id answered;
+  bool done, chosen;
+  rgb_color colour;
+  BColorControl *control;
+  ColourWindow(const char *title, rgb_color start)
+      : BWindow(BRect(0, 0, 100, 100), title, B_TITLED_WINDOW,
+                B_AUTO_UPDATE_SIZE_LIMITS | B_ASYNCHRONOUS_CONTROLS | B_NOT_RESIZABLE),
+        done(false), chosen(false), colour(start) {
+    answered = create_sem(0, "lug colour");
+    control = new BColorControl(B_ORIGIN, B_CELLS_32x8, 6, "colour");
+    control->SetValue(start);
+    BButton *cancel = new BButton("Cancel", new BMessage('lugN'));
+    BButton *ok = new BButton("OK", new BMessage('lugY'));
+    BLayoutBuilder::Group<>(this, B_VERTICAL)
+      .SetInsets(B_USE_WINDOW_SPACING)
+      .Add(control)
+      .AddGroup(B_HORIZONTAL).AddGlue().Add(cancel).Add(ok).End();
+    SetDefaultButton(ok);
+    AddShortcut('W', B_COMMAND_KEY, new BMessage('lugN'));
+  }
+  ~ColourWindow() { delete_sem(answered); }
+  void answer(bool yes) {
+    if (done) { return; }
+    done = true;
+    chosen = yes;
+    colour = control->ValueAsColor();
+    release_sem(answered);
+  }
+  bool QuitRequested() {
+    answer(false);
+    return false;
+  }
+  void MessageReceived(BMessage *message) {
+    if (message->what == 'lugY') { answer(true); }
+    else if (message->what == 'lugN') { answer(false); }
+    else { BWindow::MessageReceived(message); }
+  }
+};
+
 // BFilePanel answers later, with a message: a looper receives it, Forth waits.
 class PanelTarget : public BLooper {
 public:
@@ -600,6 +659,22 @@ const char *lug_file(long save) {   // the file chosen, empty when cancelled
 }
 
 void lug_on_key(long id) { key_id = id; }
+
+long lug_colour(long rgb) {   // the colour chosen as $RRGGBB, -1 when cancelled
+  start();
+  rgb_color from = make_color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, 255);
+  ColourWindow *chooser = new ColourWindow(title().c_str(), from);
+  chooser->CenterOnScreen();
+  chooser->Show();
+  acquire_sem(chooser->answered);
+  long chosen = -1;
+  if (chooser->chosen) {
+    rgb_color c = chooser->colour;
+    chosen = (long) c.red << 16 | c.green << 8 | c.blue;
+  }
+  if (chooser->Lock()) { chooser->Quit(); }
+  return chosen;
+}
 
 // The action id once, in ms milliseconds. Asking again before it ran puts it off; 8 at a time.
 void lug_after(long ms, long id) {

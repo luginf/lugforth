@@ -86,6 +86,7 @@ côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
 | `ui-window` | `( a n -- )` | une nouvelle fenêtre avec ce titre |
 | `ui-label` | `( a n -- )` | une ligne de texte |
 | `ui-button` | `( a n xt -- )` | un bouton qui exécute xt |
+| `ui-picture-button` | `( a w h xt -- )` | un bouton montrant une image, qui exécute xt |
 | `ui-entry` | `( -- w )` | une ligne de saisie |
 | `ui-textarea` | `( -- w )` | plusieurs lignes, avec ascenseurs |
 | `ui-check` | `( a n -- w )` | une case à cocher |
@@ -118,6 +119,11 @@ côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
 | `ui-ask` | `( a n -- f )` | une question, vrai pour Yes |
 | `ui-file-open` | `( -- a n )` | le sélecteur de fichier; n vaut 0 si annulé |
 | `ui-file-save` | `( -- a n )` | le même, pour enregistrer |
+| `ui-colour-ask` | `( rgb -- rgb' )` | un choix de couleur, partant de rgb ; -1 si annulé |
+
+L'image de `ui-picture-button` a w sur h pixels à partir de l'adresse a,
+4 octets chacun : rouge, vert, bleu, opacité (0 à 255, jusqu'à 256 sur
+256). Elle est copiée : le même tampon sert pour le bouton suivant.
 
 ## Exécution, touches, temps
 
@@ -176,6 +182,8 @@ Sur le web ce sont `terminal.html?run=ui_convert.fs`, `ui_draw.fs` et
 `terminal.html?run=ui_draw.fs` lance un programme: la fenêtre est
 dessinée dans la page, par-dessus le terminal, avec les éléments du
 navigateur. Les mêmes mots, avec ces différences:
+
+* La fenêtre se déplace par sa barre de titre, dans la page.
 
 * Il n'y a pas de chemins de fichiers. `ui-file-open` demande une image
   à l'utilisateur, que `ui-picture-load` connaît ensuite par son nom.

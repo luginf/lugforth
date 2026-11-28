@@ -38,21 +38,30 @@ for d in "$HOME/config/data" /boot/system/data; do
   fi
 done
 cd "$HOME"
+# No exec below: the roster registers the Deskbar entry as the program of this script,
+# and a window program that takes its place waits for ever to be told it is ready
+# (nothing on the screen). A new team has no such registration.
 # SDL2 is not required by the package: say what is missing, the Deskbar shows no output
 sdl=
 for d in /boot/system/lib /boot/system/non-packaged/lib "$HOME/config/lib" "$HOME/config/non-packaged/lib"; do
   [ -e "$d/libSDL2-2.0.so.0" ] && sdl=yes
 done
 if [ -z "$sdl" ]; then
-  exec alert "The Lugforth window needs SDL2. In a Terminal:
+  alert "The Lugforth window needs SDL2. In a Terminal:
 pkgman install libsdl2 sdl2_ttf sdl2_image sdl2_mixer
 
-lugforth also works in the Terminal, without it." OK
+lugforth also works in the Terminal, without it." OK </dev/null >/dev/null 2>&1 &
+  exit 0
 fi
-exec lugforth --gui
+lugforth --gui </dev/null >/dev/null 2>&1 &
 LAUNCH
 chmod 755 $root/apps/Lugforth
 ln -s ../../../../apps/Lugforth $root/data/deskbar/menu/Applications/Lugforth
+
+# the icon (ports/haiku/icon.py): of the menu entry, and of the program while it runs
+for f in $root/apps/Lugforth $root/bin/lugforth; do
+  addattr -f ports/haiku/lugforth.hvif -t "'VICN'" BEOS:ICON $f
+done
 
 cat > $root/.PackageInfo <<INFO
 name		lugforth

@@ -13,7 +13,7 @@
 \ limitations under the License.
 
 \ A small drawing program in a native window: freehand, lines, rectangles,
-\ circles; pictures opened and saved as PNG.
+\ circles; tools and colours as pictures, a colour chooser, PNG opened and saved.
 \ Needs a ui library (make -C ports/iup, docs/en/UI.md), or the web build:
 \   lugforth examples/graphics/ui_draw.fs
 \   terminal.html?run=ui_draw.fs
@@ -56,11 +56,16 @@ create text 128 allot   0 value text#
      rects of s" Rectangle" endof     circles of s" Circle" endof
      >r s" Eraser" r>
    endcase ;
+: hex-colour ( -- a n )   \ #rrggbb
+   base @ >r hex
+   colour 0 <# # # # # # # [char] # hold #>
+   r> base ! ;
 : colour-name ( -- a n )
    colour case
      $000000 of s" black" endof   $d02020 of s" red" endof
      $208030 of s" green" endof   $2050d0 of s" blue" endof
-     $f0c000 of s" yellow" endof  >r s" white" r>
+     $f0c000 of s" yellow" endof  $ffffff of s" white" endof
+     >r hex-colour r>
    endcase ;
 : status
    0 to text#
@@ -155,17 +160,127 @@ create text 128 allot   0 value text#
 : thin     1 to thickness status ;
 : medium   3 to thickness status ;
 : thick    8 to thickness status ;
+: other-colour
+   colour ui-colour-ask  dup 0< if drop exit then  to colour status ;
+
+( ---- The pictures of the buttons, drawn here: 20 by 20 pixels ---- )
+20 constant side
+create art-pixels side side * 4 * allot
+0 value art-y
+: art-new   art-pixels side side * 4 * 0 fill   0 to art-y ;
+: art-dot ( rgb x y -- )
+   side * + 4 * art-pixels +
+   over 16 rshift over c!   over 8 rshift 255 and over 1+ c!
+   swap 255 and over 2 + c!   255 swap 3 + c! ;
+: art ( a n -- )   \ one row: # dark, p pink, anything else nothing
+   side min 0 ?do
+     dup i + c@ case
+       [char] # of $303030 i art-y art-dot endof
+       [char] p of $f08090 i art-y art-dot endof
+     endcase
+   loop drop   1 +to art-y ;
+
+: art-freehand   art-new
+   s" ...................." art   s" ..............##...." art
+   s" .............####..." art   s" ............######.." art
+   s" ...........######..." art   s" ..........######...." art
+   s" .........######....." art   s" ........######......" art
+   s" .......######......." art   s" ......######........" art
+   s" .....######........." art   s" ....######.........." art
+   s" ....#####..........." art   s" ...#####............" art
+   s" ...###.............." art   s" ..##................" art
+   s" ..#....####....##..." art   s" ......##..##..##...." art
+   s" .....##....####....." art   s" ...................." art ;
+: art-line   art-new
+   s" ...................." art   s" .................##." art
+   s" ................###." art   s" ...............###.." art
+   s" ..............###..." art   s" .............###...." art
+   s" ............###....." art   s" ...........###......" art
+   s" ..........###......." art   s" .........###........" art
+   s" ........###........." art   s" .......###.........." art
+   s" ......###..........." art   s" .....###............" art
+   s" ....###............." art   s" ...###.............." art
+   s" ..###..............." art   s" .###................" art
+   s" .##................." art   s" ...................." art ;
+: art-rect   art-new
+   s" ...................." art   s" ...................." art
+   s" ...................." art   s" .##################." art
+   s" .##################." art   s" .##..............##." art
+   s" .##..............##." art   s" .##..............##." art
+   s" .##..............##." art   s" .##..............##." art
+   s" .##..............##." art   s" .##..............##." art
+   s" .##..............##." art   s" .##..............##." art
+   s" .##..............##." art   s" .##################." art
+   s" .##################." art   s" ...................." art
+   s" ...................." art   s" ...................." art ;
+: art-circle   art-new
+   s" ...................." art   s" .......######......." art
+   s" .....##########....." art   s" ....###......###...." art
+   s" ...##..........##..." art   s" ..##............##.." art
+   s" .##..............##." art   s" .##..............##." art
+   s" .##..............##." art   s" .##..............##." art
+   s" .##..............##." art   s" .##..............##." art
+   s" .##..............##." art   s" .##..............##." art
+   s" ..##............##.." art   s" ...##..........##..." art
+   s" ....###......###...." art   s" .....##########....." art
+   s" .......######......." art   s" ...................." art ;
+: art-eraser   art-new
+   s" ...................." art   s" ...................." art
+   s" ...........###......" art   s" ..........#ppp#....." art
+   s" .........#ppppp#...." art   s" ........#ppppppp#..." art
+   s" .......#ppppppppp#.." art   s" ......##ppppppppp#.." art
+   s" .....#..#ppppppp#..." art   s" ....#....#ppppp#...." art
+   s" ...#......#ppp#....." art   s" ..#........#p#......" art
+   s" ..#.........#......." art   s" ...#.......#........" art
+   s" ....#.....#........." art   s" .....#####.........." art
+   s" ...................." art   s" ..################.." art
+   s" ...................." art   s" ...................." art ;
+
+: art-swatch ( rgb -- )   \ a square of that colour, with an edge
+   art-new
+   side 0 do side 0 do
+     i 1 < i side 2 - > or  j 1 < or  j side 2 - > or
+     if $606060 else dup then   i j art-dot
+   loop loop drop ;
+: art-rainbow   \ for the colour chooser
+   art-new
+   side 0 do side 0 do
+     i 255 * side /  16 lshift   j 255 * side /  8 lshift or
+     255 i j + 255 * side 2* / - or   i j art-dot
+   loop loop ;
+
+: swatch-button ( rgb xt -- )   >r art-swatch art-pixels side side r> ui-picture-button ;
+: tool-button ( xt -- )   >r art-pixels side side r> ui-picture-button ;
+: pick0    $000000 to colour status ;   : pick1    $ffffff to colour status ;
+: pick2    $808080 to colour status ;   : pick3    $c0c0c0 to colour status ;
+: pick4    $d02020 to colour status ;   : pick5    $ff8000 to colour status ;
+: pick6    $f0c000 to colour status ;   : pick7    $208030 to colour status ;
+: pick8    $40c0c0 to colour status ;   : pick9    $2050d0 to colour status ;
+: pick10   $8030a0 to colour status ;   : pick11   $804020 to colour status ;
+: palette
+   ui-col[
+     ui-row[  $000000 ['] pick0 swatch-button    $ffffff ['] pick1 swatch-button  ]ui-row
+     ui-row[  $808080 ['] pick2 swatch-button    $c0c0c0 ['] pick3 swatch-button  ]ui-row
+     ui-row[  $d02020 ['] pick4 swatch-button    $ff8000 ['] pick5 swatch-button  ]ui-row
+     ui-row[  $f0c000 ['] pick6 swatch-button    $208030 ['] pick7 swatch-button  ]ui-row
+     ui-row[  $40c0c0 ['] pick8 swatch-button    $2050d0 ['] pick9 swatch-button  ]ui-row
+     ui-row[  $8030a0 ['] pick10 swatch-button   $804020 ['] pick11 swatch-button ]ui-row
+     ui-row[  art-rainbow  art-pixels side side ['] other-colour ui-picture-button  ]ui-row
+   ]ui-col ;
 
 : build
    s" Draw" ui-window
      ui-row[
-       s" Freehand" ['] use-freehand ui-button
-       s" Line" ['] use-lines ui-button
-       s" Rectangle" ['] use-rects ui-button
-       s" Circle" ['] use-circles ui-button
-       s" Eraser" ['] use-eraser ui-button
+       art-freehand ['] use-freehand tool-button
+       art-line ['] use-lines tool-button
+       art-rect ['] use-rects tool-button
+       art-circle ['] use-circles tool-button
+       art-eraser ['] use-eraser tool-button
      ]ui-row
-     wide high ['] on-mouse ui-canvas
+     ui-row[
+       wide high ['] on-mouse ui-canvas
+       palette
+     ]ui-row
      s" " ui-label   ui-last to w-status
    s" File" ui-menu[
      s" New" ['] new-picture ui-item
@@ -188,6 +303,7 @@ create text 128 allot   0 value text#
      s" Blue" ['] blue ui-item
      s" Yellow" ['] yellow ui-item
      s" White" ['] white ui-item
+     s" Other..." ['] other-colour ui-item
    ]ui-menu
    s" Width" ui-menu[
      s" Thin" ['] thin ui-item

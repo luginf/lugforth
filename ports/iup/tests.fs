@@ -113,6 +113,16 @@ e: test-run   ( evaluated at run time, after only forth: ui again )
   ui-run
   kinds 123 =assert   last-x -2 =assert   last-y 90 =assert ;
 
+( A button with a picture: pressed like the others. )
+create t-pixels 8 8 * 4 * allot
+: test-picture-button
+  t-pixels 8 8 * 4 * 200 fill
+  s" Image" ui-window
+    t-pixels 8 8 ['] t-hit ui-picture-button   ui-last to t-b1
+    s" fin" ['] ui-quit ui-button   ui-last to t-b3
+  0 to hits   t-b1 ui-test-press   t-b3 ui-test-press   ui-run
+  hits 1 =assert ;
+
 ( Keys and the timer: the last one, 30 ms later, ends the run. )
 0 value keys
 : t-key   keys 1000 * ui-key + to keys ;

@@ -62,6 +62,30 @@ r~
     U.running = U.dirty = U.held = false;
   };
 
+  // the title bar moves the window, which stays on the screen
+  function movable(frame, head) {
+    var dx = 0, dy = 0, from = null;
+    head.style.cssText += 'cursor:move;touch-action:none;user-select:none;';
+    head.onpointerdown = function(ev) {
+      if (ev.button !== 0) { return; }
+      if (ev.target.tagName === 'BUTTON') { return; }
+      var r = frame.getBoundingClientRect();
+      var width = document.documentElement.clientWidth, height = document.documentElement.clientHeight;
+      from = {x: ev.clientX, y: ev.clientY, dx: dx, dy: dy,
+              left: Math.min(0, -r.left), right: Math.max(0, width - r.right),
+              top: Math.min(0, -r.top), bottom: Math.max(0, height - r.bottom)};
+      try { head.setPointerCapture(ev.pointerId); } catch (e) {}
+      ev.preventDefault();
+    };
+    head.onpointermove = function(ev) {
+      if (!from) { return; }
+      dx = from.dx + Math.max(from.left, Math.min(from.right, ev.clientX - from.x));
+      dy = from.dy + Math.max(from.top, Math.min(from.bottom, ev.clientY - from.y));
+      frame.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    };
+    head.onpointerup = head.onpointercancel = function() { from = null; };
+  }
+
   U.window = function(title) {
     if (typeof document === 'undefined') { return 0; }
     U.done();
@@ -75,6 +99,7 @@ r~
     close.onclick = function() { U.push(-1, 0, 0, 0); };
     head.appendChild(U.name);
     head.appendChild(close);
+    movable(frame, head);
     U.bar = el('div', 'display:none;gap:2px;padding:2px 4px;border-bottom:1px solid #bbb;');
     U.body = el('div', COLUMN + 'padding:10px;align-items:stretch;');
     frame.appendChild(head);
@@ -145,8 +170,23 @@ r~
     U.add(e);
   };
 
+  U.pictureButton = function(bytes, w, h, id) {
+    var e = el('button', 'padding:3px;cursor:pointer;align-self:flex-start;line-height:0;');
+    var c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    var g = c.getContext('2d');
+    var picture = g.createImageData(w, h);
+    picture.data.set(bytes);
+    g.putImageData(picture, 0, 0);
+    e.appendChild(c);
+    e.setAttribute('data-ui', 'picture');
+    U.watch(e, 'click', id);
+    U.add(e);
+  };
+
   U.open = function(row) {
-    var e = el('div', row ? ROW : COLUMN);
+    var e = el('div', row ? ROW : COLUMN + 'align-self:flex-start;');
     U.add(e);
     U.box.push(e);
   };
@@ -290,6 +330,16 @@ r~
   U.message = function(text) { dialog(text, [['OK', function() { return -1; }]]); };
   U.ask = function(text) {
     dialog(text, [['No', function() { return 0; }], ['Yes', function() { return -1; }]]);
+  };
+
+  U.colourAsk = function(rgb) {
+    var input = el('input', 'width:120px;height:36px;');
+    input.type = 'color';
+    input.value = '#' + ('000000' + rgb.toString(16)).slice(-6);
+    input.setAttribute('data-ui', 'colour');
+    dialog('Choose a colour',
+           [['Cancel', function() { return -1; }],
+            ['OK', function() { return parseInt(input.value.slice(1), 16); }]], input);
   };
 
   // A browser gives no paths. To open: a file chosen by the user, read and decoded here,
@@ -532,6 +582,12 @@ JSWORD: ui-js-label { a n }
 JSWORD: ui-js-button { a n id }
   context.ui.button(GetString(a, n), id);
 ~
+JSWORD: ui-js-picture-button { a w h id }
+  context.ui.pictureButton(u8.subarray(a, a + 4 * w * h), w, h, id);
+~
+JSWORD: ui-js-colour { rgb }
+  context.ui.colourAsk(rgb);
+~
 JSWORD: ui-entry { -- w }
   return context.ui.make('entry');
 ~
@@ -716,6 +772,7 @@ create ui-xts ui-max cells allot
    0 to ui-n  0 to ui-close-xt  ui-js-window 0= if ." ui: no display" cr -1 throw then ;
 : ui-label ( a n -- )   ui-js-label ;
 : ui-button ( a n xt -- )   ui-id ui-js-button ;
+: ui-picture-button ( a w h xt -- )   ui-id ui-js-picture-button ;
 : ui-row[ ( -- )   -1 ui-js-row ;   \ side by side, up to ]ui-row
 : ]ui-row ( -- )   ui-js-end ;
 : ui-col[ ( -- )   0 ui-js-row ;
@@ -749,6 +806,7 @@ create ui-xts ui-max cells allot
 : ui-ask ( a n -- f )   ui-js-ask ui-wait ui-js-answer ;
 : ui-file-open ( -- a n )   0 ui-js-file ui-wait ui-copy ;   \ n is 0 when cancelled
 : ui-file-save ( -- a n )   -1 ui-js-file ui-wait ui-copy ;
+: ui-colour-ask ( rgb -- rgb' )   ui-js-colour ui-wait ui-js-answer ;   \ -1 when cancelled
 
 ( ---- Running ---- )
 : ui-quit ( -- )   -1 to ui-quitting ;

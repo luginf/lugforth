@@ -53,6 +53,10 @@ static intptr_t canvas_id;
 static Ihandle *timers[8];
 static intptr_t key_id;
 static char title[256];
+// the pictures of the buttons: IUP does not destroy them with the window
+#define PICTURES 128
+static Ihandle *pictures[PICTURES];
+static int picture_count;
 
 static char *text_of(const char *a, intptr_t n) {   // a zero terminated copy, to free
   char *z = (char *) malloc(n + 1);
@@ -101,6 +105,7 @@ void lug_done(void) {   // forgets the window, shown or not
   }
   key_id = 0;
   if (image) { IupDestroy(image); }
+  while (picture_count) { IupDestroy(pictures[--picture_count]); }
   free(pixels);
   free(kept);
   dialog = column = bar = canvas = image = 0;
@@ -179,6 +184,17 @@ Ihandle *lug_last(void) {
 void lug_button(const char *a, intptr_t n, intptr_t id) {
   Ihandle *ih = add(IupButton(0));
   titled(ih, a, n);
+  watch(ih, "ACTION", id);
+}
+
+// A button showing w by h pixels (red, green, blue, opacity), copied.
+void lug_picture_button(const unsigned char *rgba, intptr_t w, intptr_t h, intptr_t id) {
+  if (!rgba || w < 1 || h < 1 || w > 256 || h > 256 || picture_count >= PICTURES) { return; }
+  Ihandle *ih = add(IupButton(0));
+  if (!column) { return; }
+  Ihandle *picture = IupImageRGBA((int) w, (int) h, rgba);
+  pictures[picture_count++] = picture;
+  IupSetAttributeHandle(ih, "IMAGE", picture);
   watch(ih, "ACTION", id);
 }
 
@@ -350,6 +366,26 @@ const char *lug_file(intptr_t save) {   // the file chosen, empty when cancelled
   }
   IupDestroy(ih);
   return path;
+}
+
+intptr_t lug_colour(intptr_t rgb) {   // the colour chosen as $RRGGBB, -1 when cancelled
+  if (!opened && !lug_window("Lugforth", 8)) { return -1; }
+  Ihandle *ih = IupColorDlg();
+  char value[32];
+  snprintf(value, sizeof(value), "%d %d %d",
+           (int) (rgb >> 16 & 255), (int) (rgb >> 8 & 255), (int) (rgb & 255));
+  IupSetStrAttribute(ih, "VALUE", value);
+  IupSetStrAttribute(ih, "TITLE", title);
+  if (dialog) { IupSetAttributeHandle(ih, "PARENTDIALOG", dialog); }
+  IupPopup(ih, IUP_CENTER, IUP_CENTER);
+  intptr_t chosen = -1;
+  int r, g, b;
+  const char *z = IupGetAttribute(ih, "VALUE");
+  if (IupGetInt(ih, "STATUS") == 1 && z && sscanf(z, "%d %d %d", &r, &g, &b) == 3) {
+    chosen = (intptr_t) r << 16 | g << 8 | b;
+  }
+  IupDestroy(ih);
+  return chosen;
 }
 
 static int on_key(Ihandle *ih, int code) {

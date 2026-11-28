@@ -104,6 +104,7 @@ z" lug_load" 2 lugiup lug-load             z" lug_mouse_kind" 0 lugiup ui-mouse-
 z" lug_mouse_x" 0 lugiup lug-mouse-x       z" lug_mouse_y" 0 lugiup lug-mouse-y
 z" lug_on_key" 1 lugiup lug-on-key         z" lug_key" 0 lugiup ui-key
 z" lug_after" 2 lugiup lug-after           z" lug_test_key" 1 lugiup lug-test-key
+z" lug_picture_button" 4 lugiup lug-picture-button   z" lug_colour" 1 lugiup lug-colour
 
 ( ---- The actions: the library knows them by their number ---- )
 256 constant ui-max
@@ -124,6 +125,8 @@ create ui-xts ui-max cells allot
    0 to ui-n  0 to ui-close-xt  lug-window 0= if ." ui: no display" cr -1 throw then ;
 : ui-label ( a n -- )   lug-label drop ;
 : ui-button ( a n xt -- )   ui-id lug-button drop ;
+\ a button that shows a picture of w by h pixels, 4 bytes each: red, green, blue, opacity
+: ui-picture-button ( a w h xt -- )   ui-id lug-picture-button drop ;
 : ui-row[ ( -- )   lug-row drop ;   \ side by side, up to ]ui-row
 : ]ui-row ( -- )   lug-end drop ;
 : ui-col[ ( -- )   lug-col drop ;
@@ -171,6 +174,7 @@ create ui-xts ui-max cells allot
 : ui-title! ( a n -- )   lug-set-title drop ;
 : ui-file-open ( -- a n )   0 lug-file z>s ;   \ n is 0 when cancelled
 : ui-file-save ( -- a n )   1 lug-file z>s ;
+: ui-colour-ask ( rgb -- rgb' )   lug-colour sign-extend ;   \ $RRGGBB, -1 when cancelled
 
 ( ---- Running ---- )
 : ui-quit ( -- )   -1 to ui-quitting ;

@@ -576,7 +576,8 @@ jobs:
             set -e
             git config --global --add safe.directory "$PWD"
             python3 configure.py
-            ninja posix
+            # a test that fails writes in a file of the virtual machine: show its end
+            ninja posix || { tail -n 40 out/tests/*.out; exit 1; }
             make -C ports/haiku test package
             package list -i out/haiku/*.hpkg
 

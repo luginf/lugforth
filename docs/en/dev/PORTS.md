@@ -985,3 +985,18 @@ takes the name `lugforth-vX-haiku-x86_64.hpkg`. The release waits for
 this job (Spritz Depot follows the latest release and looks for that
 file): if it breaks for a reason outside the project, run it again, or
 take `haiku` out of the `needs` of `release` and add the package by hand.
+Seen once: `lugforth-mini` ended `common/all_tests.fs` with code 255, the
+second run passed (25 runs in the RenkuOS VM did not fail); the job now
+shows the end of the test outputs.
+
+The launcher `apps/Lugforth` starts `lugforth --gui` (and `alert`) as a
+new team, never with `exec`: started from the menu, the script is
+registered by the roster under its own file, and a BApplication that
+takes its place (SDL's) stays at two threads, waiting to be told it is
+ready, with no window. To try it without the Deskbar, call
+`BRoster::Launch` on a symbolic link to the script without resolving the
+link first: resolved, the problem does not show.
+
+The package carries the icon `ports/haiku/lugforth.hvif` (the vector
+format of Haiku, written by `ports/haiku/icon.py`) as the `BEOS:ICON`
+attribute of `apps/Lugforth` and `bin/lugforth`.
