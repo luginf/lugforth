@@ -29,7 +29,10 @@
 : sdl2 r|
 
 forth also posix also structures
-vocabulary gfx   also gfx definitions
+vocabulary gfx
+( With layers, the name gfx goes to apps: forth stays the standard. Not on Windows, which has none. )
+[defined] apps [if]   also forth  also apps definitions previous  transfer gfx  previous   [then]
+also gfx definitions
 
 sdl2-lib shared-library sdl
 
@@ -650,6 +653,7 @@ create mixed 4096 2* allot
 
 previous previous
 forth definitions
+[defined] apps [if]   also apps definitions previous   [then]
 : sdl2 ( -- ) gfx ;   \ the first name of gfx: sdl2 definitions, also sdl2 still work
 gfx definitions
 | ['] evaluate with-layers ;

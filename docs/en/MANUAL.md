@@ -47,7 +47,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.11.28.4
+Lugforth v2026.11.28.5
 :; ===========>/>
 type 'info' for help
  ok
@@ -100,9 +100,9 @@ order of the words is the order of the work.
 
 `info` (or `help`) shows the revision and the memory, and `bye` leaves.
 
-The prompt starts with the words of the Forth 2012 standard only, which
-is all this tutorial needs. The rest of Lugforth (the editors, the
-graphics, `ls` and `cd`...) is in layers: `layers` lists them and
+This tutorial only needs the words of the Forth 2012 standard. The
+prompt also finds the editors, the graphics, `ls` and `cd`...; the other
+extensions of Lugforth are one layer away: `layers` lists them and
 `full` turns them all on (see [Layers](#layers)).
 
 ## 2. The stack
@@ -206,7 +206,10 @@ Two tools to look around:
 > words
 ```
 
-`see` decompiles a word. `words` lists every word of the current
+`see` decompiles a word. For a word of C it shows the C code (not in
+`lugforth-mini`), for a vocabulary its number of words, for a C library
+function its number of arguments; a loader such as `sdl2` shows the
+first lines of its source. `words` lists every word of the current
 vocabulary, most recent first (your `square` comes first). `\` starts a
 comment to the end of the line, and `( ... )` is a comment inside a
 line.
@@ -491,8 +494,7 @@ or you get the same sequence each run: `ms-ticks 1 or rand-seed !`.
 ## 8. Files and editors
 
 Write your words in a file with any editor, or with Lugforth's own:
-`also apps ed mygame.fs` (`ed` is in the layer apps, see
-[Layers](#layers); details in [ed](#ed)). Save with Ctrl+S, quit with
+`ed mygame.fs` (details in [ed](#ed)). Save with Ctrl+S, quit with
 Ctrl+Q. A file is just the text you would type:
 
 ```
@@ -655,45 +657,60 @@ through `dlopen`/`dlsym`.
 
 ## Layers
 
-A bare `lugforth` (or `lugforth --gui` with no file) starts with the
-words of the Forth 2012 standard only: `words` lists them. The other
-words of Lugforth wait in three layers, vocabularies added when needed:
+The words of the Forth 2012 standard are in `forth`; the other words of
+Lugforth are in three layers, vocabularies that can be added or taken
+away. A bare `lugforth` (or `lugforth --gui` with no file) starts with
+`forth`, `shell` and `apps`, without `lugforth`.
 
 | layer | holds |
 |---|---|
-| `forth` | the Forth 2012 standard (every word set), and `info help needs layers full minimal` |
+| `forth` | the Forth 2012 standard (every word set), and `info help needs layers full minimal without` |
 | `lugforth` | the extensions of Lugforth and uEforth: `r\|` `z"` `s>z` `str=` `{ locals }` `+to` `for next`, `vocabulary`, `DEFINED?`, `argc argv`, tasks, images (`save restore remember`), primitives such as `sp@ -rot >link`, and the other vocabularies (`posix internals structures sockets ansi`...) |
 | `shell` | `ls cat cd pwd mkdir rmdir cp mv rm touch dump-file` |
 | `apps` | the programs and big libraries, loaded when called: `ed writhdeck gfx sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
 
 ```
 > layers
-  + forth      403  the Forth 2012 standard
-  - lugforth   165  extensions: r| z-strings str= { locals } posix...
-  - shell       11  ls cd pwd cat cp mv rm mkdir rmdir touch
-  - apps        20  ed writhdeck gfx x11 visual asm httpd telnetd
-> also shell ls        \ one layer; previous takes it away
+layers
+  + forth           404  the Forth 2012 standard
+  - lugforth        165  extensions: r| z-strings str= { locals } posix...
+  + shell            11  ls cd pwd cat cp mv rm mkdir rmdir touch
+  + apps             20  ed writhdeck gfx x11 visual asm httpd telnetd
+other vocabularies (a program such as gfx adds its own when it is loaded)
+  - sockets          33
+  ...
+total: 1456 words in 17 vocabularies
+> without shell        \ all the layers on but this one
 > full                 \ every layer
-> minimal              \ the standard words only, again
+> minimal              \ the standard words only
 ```
 
-- `also NAME` puts one layer on the search order, `previous` takes it
-  away. A layer alone holds only its own words: write `also shell`,
-  not `shell`, which replaces `forth` on the top of the order.
+- `layers` lists every vocabulary with its number of words (the figures
+  depend on the version and on what is loaded). `+` marks a layer that is
+  on, or a vocabulary in the search order. Two vocabularies are named
+  `internals`.
+- `without NAME` takes a layer away (`lugforth`, `shell` or `apps`);
+  `full` or `also NAME` brings it back.
+- `also NAME` puts one vocabulary on the search order, `previous` takes
+  it away: this is how a layer that is off is added alone. A layer alone
+  holds only its own words: write `also shell`, not `shell`, which
+  replaces `forth` on the top of the order. `previous` does not turn off
+  a layer that is on: use `without`.
 - `full` turns every layer on: the list of `forth` goes on into
   `lugforth`, `shell` and `apps`, so every word is found. The search
   order stays `FORTH`: `order`, `only forth` and `get-order` are those
-  of the standard. `minimal` turns the layers off again.
+  of the standard. `minimal` turns every layer off.
 - A file sees every layer. `include`, `needs`, `lugforth file.fs` and
   `lugforth -e ...` load with the layers on. After an `include` typed at
-  a minimal prompt the layers are off again, unless the file said
-  `full` or `minimal` itself. A loader works the same way:
-  `also apps gfx` loads the drawing words and leaves `gfx` on the
-  search order, over the standard words.
+  a prompt that is not `full` the layers are as before, unless the file
+  said `full` or `minimal` itself. A loader works the same way:
+  `gfx` loads the drawing words and leaves the vocabulary `gfx` on the
+  search order, over the layers that are on.
 - After `lugforth file.fs` or `lugforth -e ...`, the prompt keeps every
   layer: `lugforth -e full` starts with all of them.
-- `words` lists the first vocabulary of the search order only, without
-  the words that a newer word of the same name hides:
+- `words` lists the first vocabulary of the search order only, as the
+  standard says (a layer that is on is found, not listed), without the
+  words that a newer word of the same name hides:
   `also lugforth words previous` lists the layer lugforth.
 - Only the POSIX builds (`lugforth`, `lugforth-mini`, the static ones)
   have layers for now. On the web, Windows, the boards and bare metal,
@@ -739,8 +756,8 @@ The words of this section and the sound one below are the short words
 of `gfx`, described one by one in [GFX-words.md](GFX-words.md) (tour:
 [GFX.md](GFX.md), web build: [GFX-web.md](GFX-web.md)); other names
 for the same word, such as `plot` for `dot`, are listed under Aliases
-there. They load with `gfx` (in the layer apps: `also apps gfx` at a
-minimal prompt, see [Layers](#layers); SDL2 on Linux, Windows and
+there. They load with `gfx` (in the layer apps, on at the start, see
+[Layers](#layers); SDL2 on Linux, Windows and
 macOS, the framebuffer on the boards and DOS, the canvas on the web),
 and the extras with `gfx-image`, `gfx-font`, `gfx-sound` and `gfx-abc`.
 Their first names, `sdl2`, `sdl2-image`, `sdl2-ttf`, `sdl2-mixer` and
@@ -774,7 +791,7 @@ layer. In a terminal there is no window: `graphic` says so.
 ## Sound at the prompt
 
 In the console window (`lugforth --gui`) type `sound` once; elsewhere
-type `also apps gfx` (nothing to open, no window needed on Linux, the
+type `gfx` (nothing to open, no window needed on Linux, the
 sound comes out of the speakers):
 
     440 300 beep                          \ a note: frequency in Hz, length in ms
@@ -887,8 +904,8 @@ stop.
 ## ed
 
 `ed file.fs` (POSIX build, in a terminal or in the `--gui` window) opens
-or creates a text file. `ed` is in the layer apps: at a minimal prompt
-type `also apps` (or `full`) first, see [Layers](#layers). Code:
+or creates a text file. `ed` is in the layer apps, on at the start (see
+[Layers](#layers)). Code:
 `editors/editor.fs`, compiled on first use; tests:
 `editors/editor_tests.fs`.
 

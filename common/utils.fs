@@ -112,9 +112,28 @@ variable indent
    rdrop 0 ;
 \ What postpone compiles for a word that is not immediate: the xt as a literal, then ,
 : postponed? ( a -- f ) dup cell+ @ ['] , = if @ known-xt? else drop 0 then ;
+\ A loader keeps its source as a string and gives it to evaluate: a address, n
+\ length, then evaluate or ['] evaluate. a points at the first literal.
+: loader-text? ( a -- f )
+   dup cell+ @ ['] DOLIT <> if drop 0 exit then
+   3 cells + dup @ ['] evaluate = if drop -1 exit then
+   dup @ ['] DOLIT <> if drop 0 exit then
+   cell+ @ ['] evaluate = ;
+12 constant text-lines
+: first-lines ( a n -- )   \ the first lines of a text, and how many there are
+   0 >r  over + swap ( end a )
+   begin 2dup > while
+     r@ text-lines < if dup c@ emit then
+     dup c@ nl = if r> 1+ >r then
+     1+
+   repeat 2drop
+   r@ text-lines > if ." ... " then r> ." | ( " . ." lines ) " ;
 : see-one ( xt -- xt+1 )
    dup cell+ swap @
-   dup ['] DOLIT = if drop dup postponed? if ." POSTPONE " dup @ see. 2 cells + exit then
+   dup ['] DOLIT = if drop
+                     dup loader-text? if ." r| " dup @ over 2 cells + @ first-lines icr 3 cells + exit then
+                     dup postponed? if ." POSTPONE " dup @ see. 2 cells + exit then
+                     dup @ known-xt? if ." ['] " dup @ see. cell+ exit then
                       dup @ . cell+ exit then
    dup ['] DOSET = if drop ." TO " dup @ cell - see. cell+ icr exit then
    dup ['] DOFLIT = if drop dup sf@ <# [char] e hold #fs #> type space cell+ exit then
@@ -147,6 +166,58 @@ variable indent
   @ >r 'builtins begin dup >link while
     dup @ r@ = if rdrop exit then 3 cells +
   repeat drop rdrop 0 ;
+
+: nonvoc? ( xt -- f )
+  dup 0= if exit then dup >name nip swap >flags NONAMED BUILTIN_FORK or and or ;
+: >vocnext ( xt -- xt ) >body 2 cells + @ ;
+( ---- Vocabularies and the other DOES> words ---- )
+: voc? ( xt -- f )
+   >r last-vocabulary @ begin dup while
+     dup r@ = if drop rdrop -1 exit then >body 2 cells + @
+   repeat drop rdrop 0 ;
+: fork-size ( voc -- n )   \ the primitives of C that are in this vocabulary
+   >r 0 'builtins begin dup >link while
+     dup >params r@ = if swap 1+ swap then 3 cells +
+   repeat drop rdrop ;
+: voc-size ( xt -- n )   \ the words of this vocabulary, not those of the one it chains to
+   0 swap >body @ begin dup nonvoc? while
+     dup >flags BUILTIN_FORK and if dup cell+ @ fork-size rot + swap
+     else swap 1+ swap then
+     >link
+   repeat drop ;
+: colon-holding? ( a xt -- f )   \ is a inside the body of this colon definition
+   dup @ ['] see-loop @ <> if 2drop 0 exit then
+   2dup >body < if 2drop 0 exit then
+   dup >body swap >params cells + < ;
+: definer ( a -- xt | 0 )   \ the colon definition that holds this address
+   last-vocabulary @ begin dup while
+     dup >body @ begin dup nonvoc? while
+       dup >flags BUILTIN_FORK and 0= if
+         >r over r@ colon-holding? if drop drop r> exit then r>
+       then >link
+     repeat drop
+     >body 2 cells + @
+   repeat nip ;
+variable 'see-does      \ a port: ( xt -- f ) true when it has said what xt is
+variable 'see-builtin   \ a port: ( xt -- ) says what a primitive is
+: see-code ( a end -- )   begin 2dup < while swap see-one swap repeat 2drop ;
+: see-does ( xt -- )
+   dup voc? if
+     ." Vocabulary " dup see. ." of " dup voc-size . ." words:  also " >name type ."  words" cr exit
+   then
+   'see-does @ if dup 'see-does @ execute if drop exit then then
+   dup cell+ @ definer
+   dup 0= if drop ." DOES> word: " see. cr exit then
+   over see. ." was made by " dup see. ." and runs the code after its does> :"
+   1 indent ! icr
+   dup >body swap >params 1- cells +   ( xt end-of-definer )
+   swap cell+ @ swap see-code
+   0 indent ! cr ;
+: say-builtin ( xt -- )
+   'see-builtin @ if 'see-builtin @ execute else ." Built-in: " see. cr then ;
+: builtin-xt? ( xt -- f )   \ is it a primitive of the table of C
+   >r 'builtins begin dup >link while dup r@ = if drop rdrop -1 exit then 3 cells + repeat
+   drop rdrop 0 ;
 : see-xt ( xt -- )
   dup @ ['] see-loop @ = if
     ['] : see.  dup see.
@@ -157,18 +228,18 @@ variable indent
     exit
   then
   dup >flags BUILTIN_FORK and if ." Built-in-fork: " see. exit then
+  dup builtin-xt? if say-builtin exit then
   dup @ ['] input-buffer @ = if ." CREATE/VARIABLE: " see. cr exit then
-  dup @ ['] SMUDGE @ = if ." DOES>/CONSTANT: " see. cr exit then
+  dup @ ['] SMUDGE @ = if ." Constant or value " dup see. ." = " execute . cr exit then
   dup @ ['] callcode @ = if ." Code: " see. cr exit then
-  dup >params 0= if ." Built-in: " see. cr exit then
+  dup @ ['] forth @ = if see-does exit then   \ before >params: 0 on the latest word
+  dup @ ['] DOVAR @ = if ." Variable " dup see. ." = " execute @ . cr exit then
   dup opcode-of ?dup if ." C code: " swap see. ." runs the opcode " see. cr exit then
+  dup >params 0= if say-builtin exit then
   ." Unsupported: " see. cr ;
 
-: nonvoc? ( xt -- f )
-  dup 0= if exit then dup >name nip swap >flags NONAMED BUILTIN_FORK or and or ;
 : see-vocabulary ( voc )
   @ begin dup nonvoc? while dup see-xt >link repeat drop cr ;
-: >vocnext ( xt -- xt ) >body 2 cells + @ ;
 : see-all
   last-vocabulary @ begin dup while
     ." VOCABULARY " dup see. cr ." ------------------------" cr

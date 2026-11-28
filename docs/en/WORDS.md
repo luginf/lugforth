@@ -35,7 +35,7 @@ the manual). The web build has no layers: every word is in forth.
 
 ## The `forth` vocabulary
 
-627 words. 61 are described by the reference pages, 175 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 13 have no description yet.
+628 words. 61 are described by the reference pages, 176 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 13 have no description yet.
 
 
 ### Arguments
@@ -716,7 +716,7 @@ the manual). The web build has no layers: every word is in forth.
 | `forth-wordlist` |  |  | P W | forth |
 | `frame` | `( x y w h -- )` | Draws the outline of a rectangle. | - W |  |
 | `ftrunc` | `( r -- r' )` |  | P W | forth |
-| `full` | `( -- )` | Turns the layers on: forth finds every word (lugforth, shell, apps) until minimal. | P - | forth |
+| `full` | `( -- )` | Every layer: forth finds every word. | P - | forth |
 | `fvalue` | `( r "name" -- )` |  | P W | forth |
 | `gfx` | `( -- )` | Lazy loaded drawing, keys and sound words for games (SDL2 on Linux, Windows and macOS; the framebuffer on the boards and DOS; the canvas on the web); then the vocabulary they are in. See `docs/en/GFX.md`. | P W | apps |
 | `gfx-abc` | `( -- )` | Lazy loaded reader and player of tunes in ABC notation (the same as `sdl2-abc`). See `docs/en/GFX.md`. | P W | apps |
@@ -733,13 +733,13 @@ the manual). The web build has no layers: every word is in forth.
 | `hline` | `( x y w -- )` | Draws a horizontal line of w pixels. | - W |  |
 | `httpd` | `( -- )` | Lazy loaded HTTP server. See `attic/oldsite/posix_common.html`. | P - | apps |
 | `ink` | `( n -- )` | Sets the drawing color by number, 0 to 15 (0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white...). | - W |  |
-| `layers` | `( -- )` | Lists the layers, their number of words, and those in the search order (+). | P - | forth |
+| `layers` | `( -- )` | Every vocabulary with its number of words; + : in the search order, or a layer that is on. | P - | forth |
 | `line` | `( x1 y1 x2 y2 -- )` | Draws a line in the current color. Typed at the web prompt before `graphic`, it opens the drawing area first. | - W |  |
 | `lineto` | `( x y -- )` | A line from the end of the last `line`, `lineto` or `plot` to x y (gfx short words). See docs/en/GFX-words.md. | - W |  |
 | `lugforth` | `( -- )` | The layer of the extensions of Lugforth and uEforth (vocabulary): `also lugforth` adds it to the search order, `full` turns every layer on. See the Layers section of the manual. | P - | forth |
 | `lugforth-builtins` |  | The fork that holds the primitives of C that are not standard (`sp@ -rot >link`...), in the layer lugforth. | P - | lugforth |
 | `magenta` | `( -- $rrggbb )` | The color magenta, $ff00ff: `magenta color`. | - W |  |
-| `minimal` | `( -- )` | Turns the layers off: forth holds the standard words only; also NAME adds one layer. | P - | forth |
+| `minimal` | `( -- )` | No layer: forth holds the standard words only; also NAME adds one vocabulary. | P - | forth |
 | `n>r` | `( i*x n -- )` |  | P W | forth |
 | `name>compile` | `( nt -- x xt )` |  | P W | forth |
 | `name>interpret` | `( nt -- xt )` |  | P W | forth |
@@ -781,6 +781,7 @@ the manual). The web build has no layers: every word is in forth.
 | `web-interface` | `( -- )` | Lazy loaded web UI server. | P - | apps |
 | `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
 | `with-layers` | `( i*x xt -- j*x )` | Runs xt with every layer on, then off again if they were off and xt did not say `full` or `minimal`: what `include` and the loaders do. `execute` where there are no layers. | P W | lugforth |
+| `without` | `( "name" -- )` | Takes the layer name (lugforth, shell or apps) away from what `forth` finds; `full` or `also name` brings it back. | P - | forth |
 | `writhdeck` | `( "file" -- )` | The writing editor (port of WrithDeck) built on `ed`, with a file browser when called alone. See the manual. | P - | apps |
 | `x11` | `( -- )` | Lazy loaded X11 bindings. | P - | apps |
 | `yellow` | `( -- $rrggbb )` | The color yellow, $ffff00: `yellow color`. | - W |  |
@@ -808,6 +809,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `'latestxt` |  |  | P |
 | `'notfound` |  |  | P |
 | `'runner` |  |  | P |
+| `'see-builtin` |  | a port: ( xt -- ) says what a primitive is | P |
+| `'see-does` |  | a port: ( xt -- f ) true when it has said what xt is | P |
 | `'stack-cells` |  |  | P |
 | `'SYS` |  |  | P |
 | `'throw-handler` |  |  | P |
@@ -863,6 +866,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `boot-prompt` |  |  | P |
 | `boot-set-title` |  |  | P |
 | `BRANCH` |  | Primitive defined in C. | P |
+| `builtin-xt?` | `( xt -- f )` | is it a primitive of the table of C | P |
 | `BUILTIN_FORK` |  | Constant, 4. | P |
 | `BUILTIN_MARK` |  | Constant, 8. | P |
 | `c"buf` |  |  | P |
@@ -898,6 +902,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `close-throw` | `( n ior -- )` | Throws the first error of the two (n from the work, ior from closing the file), else does nothing. | P |
 | `cn` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `code-mark` | `( -- n )` |  | P |
+| `colon-holding?` | `( a xt -- f )` | is a inside the body of this colon definition | P |
 | `common-default-use` |  |  | P |
 | `cremit` | `( ch -- )` |  | P |
 | `crtype` | `( a n -- )` |  | P |
@@ -925,6 +930,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `default-fprompt` |  |  | P |
 | `default-prompt` |  |  | P |
 | `default-remember-filename` |  |  | P |
+| `definer` | `( a -- xt \| 0 )` | the colon definition that holds this address | P |
 | `digit` | `( u -- c )` |  | P |
 | `digit-at` | `( a n -- d -1 \| 0 )` |  | P |
 | `digit-char` | `( n -- ch )` | The character of a digit 0 to 35: 0-9 then A-Z. | P |
@@ -973,6 +979,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `fexp10` | `( r -- r' n )` |  | P |
 | `file-end` |  |  | P |
 | `fill32` | `( a n v )` | Primitive defined in C. | P |
+| `first-lines` | `( a n -- )` | the first lines of a text, and how many there are | P |
 | `fl` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `fl-bit` | `( x y -- a mask )` |  | P |
 | `fl-fill` | `( lx rx y -- )` | a run of row y, then the rows above and below | P |
@@ -997,6 +1004,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `flood-span` | `( x y w -- )` | Deferred: how `flood-fill` fills a run of w pixels (`hline` in each sdl2.fs). | P |
 | `fmode` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `fname` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `fork-size` | `( voc -- n )` | the primitives of C that are in this vocabulary | P |
 | `free.` | `( nf nu -- )` |  | P |
 | `fvalue-sample` |  |  | P |
 | `f~a` |  |  | P |
@@ -1045,23 +1053,29 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lay-boot` | `( -- )` |  | P |
 | `lay-boot-head` |  |  | P |
 | `lay-boot0` |  |  | P |
-| `lay-builtins#` | `( v -- n )` |  | P |
 | `lay-find` | `( a n -- xt \| 0 )` | the newest word named a n in the list of forth itself | P |
 | `lay-forth` | `( -- wid )` |  | P |
 | `lay-in-order?` | `( wid -- f )` |  | P |
 | `lay-info0` |  |  | P |
-| `lay-link` | `( f -- )` | true: forth goes on into lugforth, shell, apps; false: cut | P |
+| `lay-layer?` | `( xt -- f )` |  | P |
+| `lay-link` | `( mask -- )` | forth goes on into the layers of the mask, in this order | P |
 | `lay-lugforth` | `( -- wid )` |  | P |
+| `lay-mask` |  | the layers of a state that is not full: 1 lugforth, 2 shell, 4 apps | P |
 | `lay-move` | `( a n -- )` | every word a n of forth goes to the current vocabulary, | P |
 | `lay-name=` | `( a n b m -- f )` |  | P |
+| `lay-now` | `( -- mask )` |  | P |
+| `lay-others` | `( -- count total )` |  | P |
+| `lay-others-of` |  | the vocabularies that are not layers | P |
+| `lay-set` | `( mask -- )` |  | P |
 | `lay-shell` | `( -- wid )` |  | P |
-| `lay-size` | `( wid -- n )` | the words of this vocabulary, not those of the one it chains to | P |
+| `lay-start-mask` |  | a bare lugforth: forth, shell and apps | P |
 | `lay-tail` | `( wid -- a )` | the link that ends the list of this vocabulary | P |
 | `lay-unlink` | `( xt -- )` | takes xt out of the list of forth | P |
 | `lay-upper` | `( c -- c )` |  | P |
 | `lay-with` | `( i*x xt -- j*x )` |  | P |
-| `lay.` | `( wid a n -- )` |  | P |
-| `layers-on` |  | 0: off (minimal); -1: on (full); 1: on for a file or a loader, off again after it | P |
+| `lay.` | `( wid a n bit -- count )` | one line of layers | P |
+| `layers-of` |  |  | P |
+| `layers-on` |  | -1: every layer (full); 0: the layers of lay-mask; 1: every layer, for a file or a loader | P |
 | `layer{` | `( "name..." "}layer" -- )` | a name absent from this build is skipped | P |
 | `lc` | `( ch -- ch' )` |  | P |
 | `le-accept` | `( a n -- n )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
@@ -1139,6 +1153,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `line-end` | `( -- n )` | after the last character that is not blank | P |
 | `line-pos` |  |  | P |
 | `line-width` |  |  | P |
+| `loader-text?` | `( a -- f )` | A loader keeps its source as a string and gives it to evaluate: a address, n length, then evaluate or ['] evaluate. a points at the first literal. | P |
 | `local!` | `( n -- )` |  | P |
 | `local+!` | `( n -- )` |  | P |
 | `local-op` |  |  | P |
@@ -1158,6 +1173,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `m-t0` |  |  | P |
 | `m-t1` |  |  | P |
 | `m-t2` |  |  | P |
+| `mark-bare` | `( f -- )` | no layers (Windows) | P |
 | `mem=` | `( a a n -- f )` |  | P |
 | `name=` | `( a1 n1 a2 n2 -- f )` | the names of a substitution: the case does not count, as for the words | P |
 | `nest-depth` |  |  | P |
@@ -1172,6 +1188,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `onlines` | `( xt -- xt )` |  | P |
 | `opcode-as` | `( "op" "name" -- )` | A port with tier 2 opcodes has DO ?DO LOOP +LOOP in C: opcode-as (DO) DO gives the Forth DO the code field of the opcode, as BEGIN and IF are made above, so it stays the one word that see and utils.fs mark. Without them, on the web, the Forth versions run. | P |
 | `opcode-of` | `( xt -- xt' \| 0 )` | The builtin of C whose code field a word of the dictionary has, made by opcode-as as DO from (DO), or by create as BEGIN from NOP: 0 if none. | P |
+| `opcode-source` |  |  | P |
 | `open-blocks` | `( a n -- )` | Open a file as the block file | P |
 | `pa` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `park-code` | `( -- a )` |  | P |
@@ -1236,14 +1253,19 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `save-name` | `( a n -- )` | Save a snapshot if the current vocabulary to a file. | P |
 | `saved-order` |  |  | P |
 | `saving-base` |  |  | P |
+| `say-builtin` | `( xt -- )` |  | P |
 | `scope` |  |  | P |
 | `scope-clear` |  |  | P |
 | `scope-create` | `( a n -- )` |  | P |
 | `scope-depth` |  |  | P |
 | `scope-exit` |  |  | P |
 | `see-all` |  |  | P |
+| `see-cfunction` | `( xt -- f )` | The data of such a word: the address of the function, then call0 to call15. | P |
+| `see-code` | `( a end -- )` |  | P |
+| `see-does` | `( xt -- )` |  | P |
 | `see-loop` |  |  | P |
 | `see-one` | `( xt -- xt+1 )` |  | P |
+| `see-primitive` | `( xt -- )` |  | P |
 | `see-vocabulary` | `( voc )` |  | P |
 | `see-xt` | `( xt -- )` |  | P |
 | `see.` | `( xt -- )` |  | P |
@@ -1258,6 +1280,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `sk` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `skip-:}` | `( "... :}" -- )` |  | P |
 | `SMUDGE` |  | Constant, 2. | P |
+| `sofunc-code` |  |  | P |
 | `sourcedirname` | `( -- a n )` |  | P |
 | `sourcefilename` | `( -- a n )` |  | P |
 | `sourcefilename!` | `( a n -- )` |  | P |
@@ -1279,6 +1302,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `subst-find` | `( a n -- node \| 0 )` |  | P |
 | `subst-run` | `( a1 n1 a2 n2 -- a2 n3 n4 )` |  | P |
 | `substitutions` |  |  | P |
+| `text-lines` |  | Constant, 12. | P |
 | `thrown` | `( -- a )` | Variable: the last value passed to `throw`, kept for the prompt. | P |
 | `tib-setup` |  |  | P |
 | `u>f` | `( u -- r )` |  | P |
@@ -1289,8 +1313,10 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `use?!` |  |  | P |
 | `value-bind` | `( xt-val xt )` |  | P |
 | `vins.` | `( fork -- )` | the builtins of the fork, but those that a word of the list hides | P |
+| `voc-size` | `( xt -- n )` | the words of this vocabulary, not those of the one it chains to | P |
 | `voc-stack-end` | `( -- a )` |  | P |
 | `voc.` | `( voc -- )` |  | P |
+| `voc?` | `( xt -- f )` |  | P |
 | `voclist` |  |  | P |
 | `voclist-from` | `( voc -- )` |  | P |
 | `vocs.` | `( voc -- )` |  | P |

@@ -60,6 +60,7 @@ static void *android_dlsym(void *h, const char *name) {
 #include "ports/android/app/native/faults_android.h"
 #include "common/calling.h"
 #include "common/interp.h"
+#include "ports/posix/see_source.h"
 
 #include "gen/posix_boot.h"
 

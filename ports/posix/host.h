@@ -96,7 +96,11 @@ static const intptr_t *lug_host_const(const char *a, intptr_t n) {
   return 0;
 }
 
+// The C code of the primitive xt, or 0 (see_source.h, included after interp.h).
+static const char *lug_opcode_source(intptr_t xt);
+
 #define HOST_OPCODE_LIST \
+  XV(internals, "opcode-source", OPCODE_SOURCE, tos = (cell_t) lug_opcode_source(tos)) \
   XV(internals, "host-mac?", DARWIN_P, DUP; tos = LUG_DARWIN ? -1 : 0) \
   XV(internals, "host-haiku?", HAIKU_P, DUP; tos = LUG_HAIKU ? -1 : 0) \
   XV(internals, "host-const", HOST_CONST, tos = (cell_t) lug_host_const((const char *) n1, n0); NIP) \

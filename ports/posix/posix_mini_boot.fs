@@ -24,6 +24,7 @@ needs termios.fs
 needs ../../common/lineedit.fs
 needs ../../common/pager.fs
 needs sockets.fs
+needs see.fs
 needs ../../common/layers.fs
 needs autoboot.fs
 needs ../../common/fini.fs

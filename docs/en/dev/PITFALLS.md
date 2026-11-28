@@ -397,10 +397,12 @@ is added in one of the three `sdl2.fs`.
 
 ## Layers (common/layers.fs)
 
-- A bare `lugforth` starts minimal: a test that types at the prompt
-  (pty tests, `echo ... | lugforth` in a BUILD) sends `full` first, or
-  `ed`, `use`, `internals`, `posix`... are not found. A file given on
-  the command line and `-e` keep every layer.
+- A bare `lugforth` starts without the layer `lugforth`: a test that
+  types at the prompt (pty tests, `echo ... | lugforth` in a BUILD) sends
+  `full` first, or `use`, `internals`, `posix`... are not found. A file
+  given on the command line and `-e` keep every layer.
+- `{ }` locals have no `|` form: `{ | a }` takes `|` for a name and eats
+  the stack. `common/utils.fs` is loaded before the locals exist.
 - A new word that is not standard goes in a layer: add its name to a
   `layer{ ... }layer` list of `common/layers.fs`, or
   `common/layers_tests.fs` fails ("not standard, in forth").

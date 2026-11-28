@@ -416,11 +416,14 @@ court est ajouté dans l'un des trois `sdl2.fs`.
 
 ## Couches (common/layers.fs)
 
-- Un `lugforth` lancé seul démarre minimal: un test qui tape à l'invite
-  (tests pty, `echo ... | lugforth` dans un BUILD) envoie d'abord
-  `full`, sinon `ed`, `use`, `internals`, `posix`... sont introuvables.
-  Un fichier donné en ligne de commande et `-e` gardent toutes les
-  couches.
+- Un `lugforth` lancé seul démarre sans la couche `lugforth`: un test
+  qui tape à l'invite (tests pty, `echo ... | lugforth` dans un BUILD)
+  envoie d'abord `full`, sinon `use`, `internals`, `posix`... sont
+  introuvables. Un fichier donné en ligne de commande et `-e` gardent
+  toutes les couches.
+- Les variables locales `{ }` n'ont pas de forme `|`: `{ | a }` prend `|`
+  pour un nom et consomme la pile. `common/utils.fs` est chargé avant
+  qu'elles existent.
 - Un nouveau mot qui n'est pas standard va dans une couche: ajoutez son
   nom à une liste `layer{ ... }layer` de `common/layers.fs`, sinon
   `common/layers_tests.fs` échoue (« not standard, in forth »).

@@ -121,6 +121,7 @@ static void *lug_dlsym(void *h, const char *n) {
 #include "ports/posix/faults.h"
 #include "common/calling.h"
 #include "common/interp.h"
+#include "ports/posix/see_source.h"
 
 #ifdef LUGFORTH_MINI
 #include "gen/posix_mini_boot.h"

@@ -230,5 +230,6 @@ NOTES = {
   'shell': ('( -- )', 'The layer of the shell commands, `ls cd pwd cat cp mv rm mkdir rmdir touch dump-file` (vocabulary): `also shell` adds it.'),
   'apps': ('( -- )', 'The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm httpd telnetd`... (vocabulary): `also apps` adds it.'),
   'lugforth-builtins': ('', 'The fork that holds the primitives of C that are not standard (`sp@ -rot >link`...), in the layer lugforth.'),
+  'without': ('( "name" -- )', 'Takes the layer name (lugforth, shell or apps) away from what `forth` finds; `full` or `also name` brings it back.'),
   'with-layers': ('( i*x xt -- j*x )', 'Runs xt with every layer on, then off again if they were off and xt did not say `full` or `minimal`: what `include` and the loaders do. `execute` where there are no layers.'),
 }

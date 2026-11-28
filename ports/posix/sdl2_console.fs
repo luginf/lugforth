@@ -1219,6 +1219,7 @@ previous
 : desktop ( -- )   -1 to menu-on  0 to bar-open  ini-load  smooth-font  ini-apply ;
 
 also forth definitions
+[defined] apps [if]   also apps definitions previous   [then]
 : graphic ( -- )   \ the drawing words at the prompt, in the console window (sdl2 is loaded too)
   sdl2  s" graphic-on" ['] evaluate with-layers ;
 : sound ( -- )   \ the sound words at the prompt: 440 300 beep, s" c d e" play (sdl2 is loaded too)

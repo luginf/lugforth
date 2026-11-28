@@ -133,7 +133,18 @@ them off again after it if they were off and xt did not say `full` or
 kept as strings (`| ['] evaluate with-layers ;` in `code.fs`,
 `visual.fs`, `x11.fs`, `sdl2*.fs`, `httpd.fs`, `eval-copy`...). A bare
 start (`lugforth`, `lugforth --gui`: `lay-bare`, set by `autoexec`)
-turns the layers off at the first prompt (the `boot-prompt` hook).
+keeps `shell` and `apps` only (`lay-start-mask`) from the first prompt on
+(the `boot-prompt` hook). `lay-mask` is the state that is not `full` (bit
+1 lugforth, 2 shell, 4 apps): `without` takes a bit away.
+`ports/posix/autoboot.fs` is shared with Windows, which has no layers:
+`mark-bare` drops the flag there. The loaders of `sdl2.fs` move their
+names to `apps` only where it exists.
+
+`see` (`common/utils.fs`) has two hooks in `internals`, `'see-does` and
+`'see-builtin`, set by `ports/posix/see.fs`. The C code of the primitives
+is `ports/posix/see_source.h`: the opcode lists expanded again, to
+strings, in the order of the table of builtins (`opcode-source`); empty
+in `lugforth-mini` or with `-DLUGFORTH_NO_SEE_SOURCE`.
 `common/layers_tests.fs` checks that `forth` holds the standard words
 and the few listed beside them, and that every standard word is found
 with the layers off.

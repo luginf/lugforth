@@ -46,9 +46,14 @@ DEFINED? gui-load [IF]
    1 begin dup argc < while
       1+ e-line >r  ['] evaluate catch if 1 terminate then  r>
    repeat drop ;
+DEFINED? lay-bare [IF]
+: mark-bare ( f -- )   to lay-bare ;
+[ELSE]
+: mark-bare ( f -- )   drop ;   \ no layers (Windows)
+[THEN]
 : autoexec
    ( lugforth or lugforth --gui, with no program: the prompt starts minimal, common/layers.fs )
-   argc 1 =  argc 2 = if 1 argv s" --gui" compare 0= else 0 then  or to lay-bare
+   argc 1 =  argc 2 = if 1 argv s" --gui" compare 0= else 0 then  or mark-bare
    ( Open passed file if any. )
    argc 2 >= if
       1 argv s" -e" compare 0= if

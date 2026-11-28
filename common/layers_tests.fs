@@ -61,7 +61,7 @@ also forth only order previous
 }names
 lt-std# @ constant lt-std-end
 \ The words of forth that are not standard: the help, and the way to the layers.
-lt-names{ info help needs layers full minimal lugforth shell apps }names
+lt-names{ info help needs layers full minimal without lugforth shell apps }names
 
 : lt-upper ( c -- c ) dup [char] a [char] z 1+ within if 32 - then ;
 : lt-same? { a n b m -- f }
@@ -123,5 +123,9 @@ variable lt-off
 
 : test-layers-sealed   \ alone, a layer holds only its own words
    minimal  also apps  s" ls" lt-found  previous  full  0= assert ;
+
+: test-layers-without
+   full  s" without shell" evaluate  s" ls" lt-found  s" posix" lt-found  full
+   -1 =assert  0= assert ;
 
 only forth definitions

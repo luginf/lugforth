@@ -142,8 +142,18 @@ de nouveau après s'il étaient éteintes et que xt n'a pas dit `full` ou
 chargeurs gardés en chaînes (`| ['] evaluate with-layers ;` dans
 `code.fs`, `visual.fs`, `x11.fs`, `sdl2*.fs`, `httpd.fs`,
 `eval-copy`...). Un démarrage nu (`lugforth`, `lugforth --gui`:
-`lay-bare`, posé par `autoexec`) éteint les couches à la première invite
-(le crochet `boot-prompt`). `common/layers_tests.fs` vérifie que `forth`
+`lay-bare`, posé par `autoexec`) ne garde que `shell` et `apps`
+(`lay-start-mask`) dès la première invite (le crochet `boot-prompt`).
+`lay-mask` est l'état qui n'est pas `full` (bit 1 lugforth, 2 shell, 4
+apps): `without` retire un bit. `ports/posix/autoboot.fs` est partagé
+avec Windows, qui n'a pas de couches: `mark-bare` y jette le drapeau. Les
+chargeurs de `sdl2.fs` ne déplacent leurs noms dans `apps` que là où il
+existe. `see` (`common/utils.fs`) a deux crochets dans `internals`,
+`'see-does` et `'see-builtin`, posés par `ports/posix/see.fs`. Le code C
+des primitives vient de `ports/posix/see_source.h`: les listes d'opcodes
+développées une seconde fois, en chaînes, dans l'ordre de la table des
+primitives (`opcode-source`); vide dans `lugforth-mini` ou avec
+`-DLUGFORTH_NO_SEE_SOURCE`. `common/layers_tests.fs` vérifie que `forth`
 contient les mots standard et les quelques autres listés à côté, et que
 chaque mot standard est trouvé couches éteintes.
 

@@ -55,7 +55,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.11.28.4
+Lugforth v2026.11.28.5
 :; ===========>/>
 type 'info' for help
  ok
@@ -108,9 +108,9 @@ l'ordre des mots est l'ordre du travail.
 
 `info` (ou `help`) montre la révision et la mémoire, et `bye` quitte.
 
-L'invite démarre avec les seuls mots de la norme Forth 2012, qui
-suffisent à tout ce tutoriel. Le reste de Lugforth (les éditeurs, le
-graphisme, `ls` et `cd`...) est rangé en couches: `layers` les liste et
+Ce tutoriel n'a besoin que des mots de la norme Forth 2012. L'invite
+trouve aussi les éditeurs, le graphisme, `ls` et `cd`...; les autres
+extensions de Lugforth sont à une couche de là: `layers` les liste et
 `full` les allume toutes (voir [Couches](#couches)).
 
 ## 2. La pile
@@ -216,7 +216,11 @@ Deux outils pour regarder autour de soi:
 > words
 ```
 
-`see` décompile un mot. `words` liste tous les mots du vocabulaire
+`see` décompile un mot. Pour un mot écrit
+en C il en montre le code C (pas dans `lugforth-mini`), pour un
+vocabulaire son nombre de mots, pour une fonction d'une bibliothèque C
+son nombre d'arguments; un chargeur comme `sdl2` montre les premières
+lignes de son source. `words` liste tous les mots du vocabulaire
 courant, le plus récent d'abord (votre `square` vient en premier). `\`
 commence un commentaire jusqu'à la fin de la ligne, et `( ... )` est un
 commentaire à l'intérieur d'une ligne.
@@ -516,8 +520,7 @@ d'abord la graine, sinon vous obtenez la même suite à chaque exécution:
 ## 8. Fichiers et éditeurs
 
 Écrivez vos mots dans un fichier avec n'importe quel éditeur, ou avec
-celui de Lugforth: `also apps ed mygame.fs` (`ed` est dans la couche
-apps, voir [Couches](#couches); détails dans [ed](#ed)). Enregistrez
+celui de Lugforth: `ed mygame.fs` (détails dans [ed](#ed)). Enregistrez
 avec Ctrl+S, quittez avec Ctrl+Q. Un fichier est simplement le texte que
 vous taperiez:
 
@@ -686,48 +689,62 @@ SDL2 et X11 par `dlopen`/`dlsym`.
 
 ## Couches
 
-Un `lugforth` lancé seul (ou `lugforth --gui` sans fichier) démarre
-avec les seuls mots de la norme Forth 2012: `words` les liste. Les
-autres mots de Lugforth attendent dans trois couches, des vocabulaires
-qu'on ajoute au besoin:
+Les mots de la norme Forth 2012 sont dans `forth`; les autres mots de
+Lugforth sont dans trois couches, des vocabulaires qu'on peut ajouter ou
+retirer. Un `lugforth` lancé seul (ou `lugforth --gui` sans fichier)
+démarre avec `forth`, `shell` et `apps`, sans `lugforth`.
 
 | couche | contient |
 |---|---|
-| `forth` | la norme Forth 2012 (tous les jeux de mots), et `info help needs layers full minimal` |
+| `forth` | la norme Forth 2012 (tous les jeux de mots), et `info help needs layers full minimal without` |
 | `lugforth` | les extensions de Lugforth et d'uEforth: `r\|` `z"` `s>z` `str=` `{ locales }` `+to` `for next`, `vocabulary`, `DEFINED?`, `argc argv`, les tâches, les images (`save restore remember`), des primitives comme `sp@ -rot >link`, et les autres vocabulaires (`posix internals structures sockets ansi`...) |
 | `shell` | `ls cat cd pwd mkdir rmdir cp mv rm touch dump-file` |
 | `apps` | les programmes et les grosses bibliothèques, chargés à l'appel: `ed writhdeck gfx sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
 
 ```
 > layers
-  + forth      403  the Forth 2012 standard
-  - lugforth   165  extensions: r| z-strings str= { locals } posix...
-  - shell       11  ls cd pwd cat cp mv rm mkdir rmdir touch
-  - apps        20  ed writhdeck gfx x11 visual asm httpd telnetd
-> also shell ls        \ une couche; previous la retire
+layers
+  + forth           404  the Forth 2012 standard
+  - lugforth        165  extensions: r| z-strings str= { locals } posix...
+  + shell            11  ls cd pwd cat cp mv rm mkdir rmdir touch
+  + apps             20  ed writhdeck gfx x11 visual asm httpd telnetd
+other vocabularies (a program such as gfx adds its own when it is loaded)
+  - sockets          33
+  ...
+total: 1456 words in 17 vocabularies
+> without shell        \ toutes les couches sauf celle-là
 > full                 \ toutes les couches
-> minimal              \ de nouveau les seuls mots standard
+> minimal              \ les seuls mots standard
 ```
 
-- `also NOM` met une couche dans l'ordre de recherche, `previous` la
-  retire. Seule, une couche ne contient que ses propres mots: écrivez
-  `also shell`, pas `shell`, qui remplace `forth` en haut de l'ordre.
+- `layers` liste tous les vocabulaires avec leur nombre de mots (les
+  chiffres dépendent de la version et de ce qui est chargé). `+` marque
+  une couche allumée, ou un vocabulaire de l'ordre de recherche. Deux
+  vocabulaires s'appellent `internals`.
+- `without NOM` retire une couche (`lugforth`, `shell` ou `apps`);
+  `full` ou `also NOM` la fait revenir.
+- `also NOM` met un vocabulaire dans l'ordre de recherche, `previous` le
+  retire: c'est ainsi qu'on ajoute seule une couche éteinte. Seule, une
+  couche ne contient que ses propres mots: écrivez `also shell`, pas
+  `shell`, qui remplace `forth` en haut de l'ordre. `previous` n'éteint
+  pas une couche allumée: utilisez `without`.
 - `full` allume toutes les couches: la liste de `forth` se prolonge
   dans `lugforth`, `shell` et `apps`, et tous les mots sont trouvés.
   L'ordre de recherche reste `FORTH`: `order`, `only forth` et
-  `get-order` sont ceux de la norme. `minimal` éteint de nouveau les
+  `get-order` sont ceux de la norme. `minimal` éteint toutes les
   couches.
 - Un fichier voit toutes les couches. `include`, `needs`,
   `lugforth fichier.fs` et `lugforth -e ...` chargent avec les couches
-  allumées. Après un `include` tapé à une invite minimale, les couches
-  sont de nouveau éteintes, sauf si le fichier a dit lui-même `full` ou
-  `minimal`. Un chargeur fait de même: `also apps gfx` charge les mots
-  de dessin et laisse `gfx` dans l'ordre de recherche, par-dessus les
-  mots standard.
+  allumées. Après un `include` tapé à une invite qui n'est pas
+  `full`, les couches sont comme avant, sauf si le fichier a dit lui-même
+  `full` ou `minimal`. Un chargeur fait de même: `gfx` charge les mots
+  de dessin et laisse le vocabulaire `gfx` dans l'ordre de recherche,
+  par-dessus les couches allumées.
 - Après `lugforth fichier.fs` ou `lugforth -e ...`, l'invite garde
   toutes les couches: `lugforth -e full` démarre avec toutes.
 - `words` liste le premier vocabulaire de l'ordre de recherche
-  seulement, sans les mots qu'un mot plus récent du même nom cache:
+  seulement, comme le veut la norme (une couche allumée est trouvée, pas
+  listée), sans les mots qu'un mot plus récent du même nom cache:
   `also lugforth words previous` liste la couche lugforth.
 - Seules les versions POSIX (`lugforth`, `lugforth-mini`, les
   statiques) ont des couches pour l'instant. Sur le web, Windows, les
@@ -777,7 +794,7 @@ de `gfx`, décrits un par un dans [GFX-words.md](GFX-words_fr.md)
 (visite guidée: [GFX.md](GFX_fr.md), version web:
 [GFX-web.md](GFX-web_fr.md)); les autres noms d'un même mot, comme
 `plot` pour `dot`, y sont listés sous « Aliases ». Ils se chargent avec
-`gfx` (dans la couche apps: `also apps gfx` à une invite minimale, voir
+`gfx` (dans la couche apps, allumée au démarrage, voir
 [Couches](#couches); SDL2 sous Linux, Windows et macOS, le framebuffer
 sur les cartes et sous DOS, le canvas sur le web), et les compléments
 avec `gfx-image`, `gfx-font`, `gfx-sound` et `gfx-abc`. Leurs premiers
@@ -814,7 +831,7 @@ couche. Dans un terminal il n'y a pas de fenêtre: `graphic` le dit.
 ## Le son à l'invite
 
 Dans la fenêtre console (`lugforth --gui`) tapez `sound` une fois;
-ailleurs tapez `also apps gfx` (rien à ouvrir, pas besoin de fenêtre
+ailleurs tapez `gfx` (rien à ouvrir, pas besoin de fenêtre
 sous Linux, le son sort par les haut-parleurs):
 
     440 300 beep                          \ une note: fréquence en Hz, durée en ms
@@ -930,10 +947,10 @@ pour une ligne, `q` ou Échap pour arrêter.
 ## ed
 
 `ed fichier.fs` (version POSIX, dans un terminal ou dans la fenêtre
-`--gui`) ouvre ou crée un fichier texte. `ed` est dans la couche apps:
-à une invite minimale tapez d'abord `also apps` (ou `full`), voir
-[Couches](#couches). Code: `editors/editor.fs`, compilé au premier
-usage; tests: `editors/editor_tests.fs`.
+`--gui`) ouvre ou crée un fichier texte. `ed` est dans la couche apps,
+allumée au démarrage (voir [Couches](#couches)). Code:
+`editors/editor.fs`, compilé au premier usage; tests:
+`editors/editor_tests.fs`.
 
 | Touches | Action |
 |---|---|

@@ -51,7 +51,7 @@ Do not `pkill -f` a pattern that appears in your own command line (it kills your
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.11.28.4 (2026-11-28). The release tag is
+under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.11.28.5 (2026-11-28). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)
@@ -79,7 +79,7 @@ tags v0.5.x.)
 
 `b@` in the editor takes a *position in the text*, not an address; `{ locals }` inside a conditional or loop body break (declare
 them at the top of the word); a `|` inside an `r|` block ends it; `[char]` only inside definitions; `?do` with start > limit runs
-away; `if`, `do`, `begin` outside a definition work (common/interpret_control.fs, a temporary word compiled in a scratch buffer) except on the esp32, pico, pico-ice and gba boots. A bare `lugforth` starts minimal, the standard words only (common/layers.fs): a test that types at the prompt sends `full` first, and a new non-standard word goes in a `layer{ }layer` list. On the web build the cells are 32 bits
+away; `if`, `do`, `begin` outside a definition work (common/interpret_control.fs, a temporary word compiled in a scratch buffer) except on the esp32, pico, pico-ice and gba boots. A bare `lugforth` starts with forth, shell and apps, not the layer lugforth (common/layers.fs): a test that types at the prompt sends `full` first, and a new non-standard word goes in a `layer{ }layer` list. On the web build the cells are 32 bits
 (`*/` for 16.16 products). Silent "Error including: file" = a throw somewhere: bisect with a scratch file using `.` prints.
 
 ## Other projects to credit

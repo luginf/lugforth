@@ -22,7 +22,8 @@
 \ search order stays FORTH (ONLY, ORDER and GET-ORDER are those of the standard), and
 \ forth finds every word. Off (minimal), the lists are cut: forth is the standard alone,
 \ and `also shell` adds one layer. A file (include, needs, the command line) and a loader
-\ (gfx, ed...) run with the layers on: with-layers. A bare `lugforth` starts minimal.
+\ (gfx, ed...) run with the layers on: with-layers. A bare `lugforth` starts with forth,
+\ shell and apps (lay-start-mask); `without NAME` takes one away.
 \ The non-standard primitives are in lugforth-builtins: LUGFORTH_VOC in the C.
 \ Moving a word changes no compiled code: only the names found by the interpreter.
 
@@ -98,8 +99,11 @@ also lugforth   \ for the words below: { } cell/ >flags 'builtins...
 
 ( ---- The search order ---- )
 internals definitions
-\ 0: off (minimal); -1: on (full); 1: on for a file or a loader, off again after it
+\ -1: every layer (full); 0: the layers of lay-mask; 1: every layer, for a file or a loader
 -1 value layers-on
+\ the layers of a state that is not full: 1 lugforth, 2 shell, 4 apps
+0 value lay-mask
+6 constant lay-start-mask   \ a bare lugforth: forth, shell and apps
 : lay-forth ( -- wid ) [ ' forth >body ] literal ;
 : lay-lugforth ( -- wid ) [ ' lugforth >body ] literal ;
 : lay-shell ( -- wid ) [ ' shell >body ] literal ;
@@ -108,49 +112,78 @@ internals definitions
    context begin dup @ while 2dup @ = if 2drop -1 exit then cell+ repeat 2drop 0 ;
 : lay-tail ( wid -- a )   \ the link that ends the list of this vocabulary
    begin dup @ dup nonvoc? while nip >link& repeat drop ;
-: lay-link ( f -- )   \ true: forth goes on into lugforth, shell, apps; false: cut
-   if lay-lugforth 2 cells +  lay-shell 2 cells +  lay-apps 2 cells + else 0 0 0 then
-   lay-shell lay-tail !  lay-lugforth lay-tail !  lay-forth lay-tail ! ;
+: lay-link ( mask -- )   \ forth goes on into the layers of the mask, in this order
+   >r  lay-shell lay-tail  lay-lugforth lay-tail  lay-forth lay-tail   ( a-shell a-lug a-forth )
+   >r >r
+   r> r> rot  r>                                          ( a-lug a-forth a-shell mask )
+   >r
+   r@ 4 and if lay-apps 2 cells + else 0 then            ( a-lug a-forth a-shell next )
+   dup rot !                                              ( a-lug a-forth next )
+   r@ 2 and if drop lay-shell 2 cells + then             ( a-lug a-forth next )
+   rot over swap !                                        ( a-forth next )
+   r> 1 and if drop lay-lugforth 2 cells + then swap ! ;
+: lay-now ( -- mask )   layers-on if 7 else lay-mask then ;
+: lay-set ( mask -- )   dup to lay-mask  0 to layers-on  lay-link ;
 : lay-with ( i*x xt -- j*x )
    layers-on if execute exit then
-   1 to layers-on  -1 lay-link
+   1 to layers-on  7 lay-link
    catch
-   \ still 1: the file did not say full or minimal; the layers off again
-   layers-on 1 = if 0 to layers-on  0 lay-link then
+   \ still 1: the file did not choose; back to the layers it started with
+   layers-on 1 = if 0 to layers-on  lay-mask lay-link then
    throw ;
 ' lay-with 'with-layers !
-: lay-builtins# { v -- n }
-   0 'builtins begin dup >link while dup >params v = if swap 1+ swap then 3 cells + repeat drop ;
-: lay-size ( wid -- n )   \ the words of this vocabulary, not those of the one it chains to
-   0 swap @ begin dup nonvoc? while
-     dup >flags BUILTIN_FORK and if dup cell+ @ lay-builtins# rot + swap
-     else swap 1+ swap then
-     >link
-   repeat drop ;
-: lay. ( wid a n -- )
-   2 spaces  2 pick dup lay-forth = swap lay-in-order? or layers-on 0<> or if ." + " else ." - " then
-   dup >r type 10 r> - spaces  lay-size 4 .r 2 spaces ;
+: lay. { wid a n bit -- count }   \ one line of layers
+   2 spaces  wid lay-forth =  wid lay-in-order? or  lay-now bit and 0<> or if ." + " else ." - " then
+   a n type  14 n - spaces  wid 2 cells - voc-size  dup 5 .r  2 spaces ;
+: lay-layer? ( xt -- f )
+   >body  dup lay-forth =  over lay-lugforth = or  over lay-shell = or  swap lay-apps = or ;
+: lay-others-of { total count }   \ the vocabularies that are not layers
+   last-vocabulary @ begin dup while
+     dup lay-layer? 0= if
+       2 spaces  dup >body lay-in-order? if ." + " else ." - " then
+       dup >name dup >r type  14 r> - spaces
+       dup voc-size dup 5 .r cr  +to total  1 +to count
+     then
+     >body 2 cells + @
+   repeat drop  count total ;
+: lay-others ( -- count total )   0 0 lay-others-of ;
 \ true when lugforth starts with no program (no file, no -e): set by the autoboot of the port
 0 value lay-bare
-\ then the prompt starts with forth alone, minimal
 boot-prompt @ value lay-boot0
 : lay-boot ( -- )
-   lay-bare if 0 to layers-on  0 lay-link then
+   lay-bare if lay-start-mask lay-set then
    lay-boot0 ?dup if execute then ;
 ' lay-boot boot-prompt !
 
 forth definitions
-\ Turns the layers on: forth finds every word (lugforth, shell, apps) until minimal.
-: full ( -- )   -1 to layers-on  -1 lay-link ;
-\ Turns the layers off: forth holds the standard words only; also NAME adds one layer.
-: minimal ( -- )   0 to layers-on  0 lay-link ;
-\ Lists the layers, their number of words, and those in the search order (+).
-: layers ( -- )
-   cr [ ' forth >body ] literal s" forth" lay. ." the Forth 2012 standard" cr
-   lay-lugforth s" lugforth" lay. ." extensions: r| z-strings str= { locals } posix..." cr
-   lay-shell s" shell" lay. ." ls cd pwd cat cp mv rm mkdir rmdir touch" cr
-   lay-apps s" apps" lay. ." ed writhdeck gfx x11 visual asm httpd telnetd" cr
-   ." +: found.  also NAME: add one   full: all   minimal: the standard alone" cr ;
+\ Every layer: forth finds every word.
+: full ( -- )   -1 to layers-on  7 lay-link ;
+\ No layer: forth holds the standard words only; also NAME adds one vocabulary.
+: minimal ( -- )   0 lay-set ;
+\ Takes one layer away: without shell. also NAME or full brings it back.
+: without ( "name" -- )
+   parse-name
+   2dup s" lugforth" lay-name= if 2drop 1 else
+   2dup s" shell" lay-name= if 2drop 2 else
+   2dup s" apps" lay-name= if 2drop 4 else
+   ." not a layer (lugforth shell apps): " type cr -1 throw then then then
+   lay-now swap invert and lay-set ;
+internals definitions
+: layers-of { n others }
+   cr ." layers" cr
+   [ ' forth >body ] literal s" forth" 0 lay.  ." the Forth 2012 standard" cr  to n
+   lay-lugforth s" lugforth" 1 lay.  ." extensions: r| z-strings str= { locals } posix..." cr  +to n
+   lay-shell s" shell" 2 lay.  ." ls cd pwd cat cp mv rm mkdir rmdir touch" cr  +to n
+   lay-apps s" apps" 4 lay.  ." ed writhdeck gfx x11 visual asm httpd telnetd" cr  +to n
+   ." other vocabularies (a program such as gfx adds its own when it is loaded)" cr
+   lay-others  to others
+   ." total: " n others + . ." words in " 4 + . ." vocabularies" cr
+   ." +: found.   also NAME: add one   previous: take the last also away" cr
+   ." full: every layer   without NAME: all but that layer   minimal: forth alone" cr ;
+forth definitions also internals
+\ Every vocabulary with its number of words; + : in the search order, or a layer that is on.
+: layers ( -- )   0 0 layers-of ;
+previous
 : info ( -- )   lay-info0 execute
    ." layers: the vocabularies   full: every word   minimal: standard words only" cr ;
 : help ( -- )   info ;
@@ -159,5 +192,5 @@ internals definitions
 \ the newest word of forth at the end of the boot: the tests look at forth from there
 ' forth >body @ value lay-boot-head
 forth definitions
--1 lay-link   \ on for the rest of the boot
+7 lay-link   \ on for the rest of the boot
 only forth definitions
