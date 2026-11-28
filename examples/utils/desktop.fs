@@ -19,8 +19,8 @@
 \                  writhdeck and ed (a text terminal in a window), or a Forth program
 \                  (the desktop closes, the program runs, the desktop comes back)
 \   icons          drag them to place them; Settings: color of the background, size of the desktop
-\                  (places, color and size are kept in $HOME/.config/lugforth/desktop.ini, Forth lines)
-\   icon format    one line per icon: `kind s" label" s" command" x y icon@`, kinds: 0 file manager,
+\                  (places, color and size are kept in lugforth.ini, in ~/.config/lugforth)
+\   icon format    one line per icon: `desk-icon=kind|x|y|label|command`, kinds: 0 file manager,
 \                  1 command run in a terminal window (ed, writhdeck, repl), 2 Forth program (path from the
 \                  project folder, or absolute when it starts with /), 3 settings, 4 SDL Forth console
 \                  (`desk` brings the desktop back). The file can be edited by hand.
@@ -405,47 +405,96 @@ create dk-msg 80 allot   0 value dk-msg-n   0 value dk-msg-t
   nz 0 ?do zord i + c@ draw-win loop
   draw-bar ;
 
-( ---- Settings, kept in a file of Forth lines that desk loads when it starts ---- )
+( ---- Settings: the desk- lines of lugforth.ini, the file of the console window ---- )
+\ desk-bg=0B3D4D   desk-size=1024x768   desk-icon=kind|x|y|label|command
 also posix z" getenv" 1 sysfunc dk-getenv
 z" mkdir" 2 sysfunc dk-mkdir previous
-create ini-path 300 allot   0 value ip-n   0 value cfg-d1   0 value cfg-d2
+create ini-path 400 allot   0 value ip-n
 : ip+ ( a n -- ) { a n } a ini-path ip-n + n cmove  n +to ip-n  0 ini-path ip-n + c! ;
-: ini-name ( -- )   \ $HOME/.config/lugforth/desktop.ini, or desktop.ini here without HOME
+: env+ ( z -- f )   \ appends the variable, false when it is not set or empty
+  dk-getenv ?dup if dup c@ if z>s 200 min ip+ -1 exit then drop then 0 ;
+: ini-dir ( -- )   \ the same folder as the console window and the editors
   0 to ip-n
-  z" HOME" dk-getenv ?dup if
-    z>s 200 min ip+  s" /.config" ip+ ip-n to cfg-d1  s" /lugforth" ip+ ip-n to cfg-d2  s" /desktop.ini" ip+
-  else 0 to cfg-d1  s" desktop.ini" ip+ then ;
-: ini-dirs ( -- )   \ the two folders, made when missing
-  cfg-d1 0= if exit then
-  0 ini-path cfg-d1 + c!  ini-path 493 dk-mkdir drop  47 ini-path cfg-d1 + c!
-  0 ini-path cfg-d2 + c!  ini-path 493 dk-mkdir drop  47 ini-path cfg-d2 + c! ;
-create ini-buf 3000 allot   0 value ini-n
-create q-str 115 c, 34 c, 32 c,    ( s" and a space )
-create q-end 34 c, 32 c,
+  z" LUGFORTH_HOME" env+ if exit then
+  z" XDG_CONFIG_HOME" env+ if s" /lugforth" ip+ exit then
+  z" HOME" env+ if s" /.config/lugforth" ip+ exit then
+  z" APPDATA" env+ if s" /lugforth" ip+ exit then
+  s" ." ip+ ;
+: ini-mkdirs ( -- )   \ the folder of ini-path, and its parents
+  ip-n 1 ?do
+    ini-path i + c@ 47 = if 0 ini-path i + c!  ini-path 493 dk-mkdir drop  47 ini-path i + c! then
+  loop
+  ini-path 493 dk-mkdir drop ;
+: ini-name ( -- a n )   ini-dir s" /lugforth.ini" ip+ ini-path ip-n ;
+: ini-in-home ( a n -- a' n' )   \ $HOME and then a n, or an empty name with LUGFORTH_HOME or no HOME
+  { a n }  0 to ip-n
+  z" LUGFORTH_HOME" dk-getenv if s" " exit then
+  z" HOME" env+ 0= if s" " exit then
+  a n ip+  ini-path ip-n ;
+create ini-buf 4000 allot   0 value ini-n
+create old-buf 4000 allot   0 value old-n
 create nl-str 10 c,
-: ib+ ( a n -- ) { a n } a ini-buf ini-n + n cmove  n +to ini-n ;
-: ib-num ( n -- ) base @ >r decimal  0 <# #s #> ib+  s"  " ib+  r> base ! ;
+: ib+ ( a n -- ) { a n }  ini-n n + 4000 > if exit then  a ini-buf ini-n + n cmove  n +to ini-n ;
+: ib-nl ( -- )   nl-str 1 ib+ ;
+: ib-num ( n -- ) base @ >r decimal  0 <# #s #> ib+  r> base ! ;
+: ib-hex ( n -- ) base @ >r 16 base !  0 <# # # # # # # #> ib+  r> base ! ;
 : dk-bg! ( n -- ) to dk-bg ;
 : dk-size! ( w h -- ) 480 max to dk-h  640 max to dk-w ;
+: file>old ( a n -- f )
+  0 to old-n  dup 0= if 2drop 0 exit then
+  r/o open-file if drop 0 exit then { fid }
+  old-buf 3990 fid read-file if drop 0 then to old-n
+  fid close-file drop -1 ;
+: ini-fetch ( -- )   \ lugforth.ini, or the one of ~/.local/share as long as there is no new one
+  ini-name file>old if exit then
+  s" /.local/share/lugforth/lugforth.ini" ini-in-home file>old drop ;
+defer ini-each   ( a n -- )
+0 value ls
+: ini-lines ( -- )
+  0 to ls
+  old-n 0 ?do
+    old-buf i + c@ 10 = if old-buf ls + i ls - ini-each  i 1+ to ls then
+  loop
+  old-n ls > if old-buf ls + old-n ls - ini-each then ;
+: desk-line? ( a n -- f )   5 min s" desk-" compare 0= ;
+: keep-other ( a n -- )   2dup desk-line? if 2drop else ib+ ib-nl then ;
 : ini-save ( -- )
   0 to ini-n
-  dk-bg ib-num s" dk-bg!" ib+ nl-str 1 ib+
-  dk-w ib-num dk-h ib-num s" dk-size!" ib+ nl-str 1 ib+
+  ini-fetch  ['] keep-other is ini-each  ini-lines
+  s" desk-bg=" ib+ dk-bg ib-hex ib-nl
+  s" desk-size=" ib+ dk-w ib-num s" x" ib+ dk-h ib-num ib-nl
   nicon 0 ?do
-    i icon-kind ib-num
-    q-str 3 ib+  i icon-label ib+  q-end 2 ib+
-    q-str 3 ib+  i icon-cmd ib+  q-end 2 ib+
-    i icon-x ib-num  i icon-y ib-num  s" icon@" ib+ nl-str 1 ib+
+    s" desk-icon=" ib+  i icon-kind ib-num  s" |" ib+  i icon-x ib-num  s" |" ib+  i icon-y ib-num
+    s" |" ib+  i icon-label ib+  s" |" ib+  i icon-cmd ib+ ib-nl
   loop
-  ini-dirs
-  ini-path z>s w/o create-file if drop exit then
+  ini-dir ini-mkdirs
+  ini-name w/o create-file if drop exit then
   { fid }
   ini-buf ini-n fid write-file drop
   fid close-file drop ;
+: number-of ( a n base -- u )   base @ >r base !  0 0 2swap >number 2drop drop  r> base ! ;
+: cut { a n c } ( -- rest restn head headn )   \ at the first c
+  n 0 ?do a i + c@ c = if a i + 1+  n i - 1-  a i  unloop exit then loop
+  a n + 0  a n ;
+: key-is { a n k kn -- rest restn f }   \ does the line start with this key
+  n kn >= if a kn k kn compare 0= else 0 then
+  if a kn +  n kn -  -1 else a n 0 then ;
+0 value ik   0 value ix   0 value iy   0 value la   0 value ln
+: icon-line ( a n -- )
+  124 cut 10 number-of to ik
+  124 cut 10 number-of to ix
+  124 cut 10 number-of to iy
+  124 cut to ln to la   ( what is left is the command )
+  { ca cn }  ik la ln ca cn ix iy icon@ ;
+: size-line ( a n -- )   \ WIDTHxHEIGHT
+  120 cut 10 number-of >r  10 number-of  r> swap dk-size! ;
+: desk-line ( a n -- )
+  s" desk-bg=" key-is if 16 number-of dk-bg! exit then
+  s" desk-size=" key-is if size-line exit then
+  s" desk-icon=" key-is if icon-line exit then
+  2drop ;
 : ini-load ( -- )
-  ini-path z>s r/o open-file if drop exit then
-  close-file drop
-  ini-path z>s ['] included catch drop ;
+  ini-fetch  ['] desk-line is ini-each  ini-lines ;
 
 ( the folder of the project, found from where desk was started: here, one level up, two or three )
 create start-dir 300 allot   create try-path 300 allot   0 value tp-n
@@ -779,7 +828,7 @@ create line-buf 400 allot
 : open-console ( -- )   \ the console window of lugforth --gui, with the prompt of lugforth: `desk` comes back
   [ also internals ] gui-open gui-restore [ previous ] ;
 : desk-main ( -- console? )
-  find-home  ini-name  0 to nicon
+  find-home  0 to nicon
   ini-load  nicon 0= if default-icons ini-load then
   ['] queue-open is fl-open
   begin

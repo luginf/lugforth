@@ -4,6 +4,10 @@
 |----------|-----------|-------|
 | Linux, macOS | `ports/posix` | main build; macOS universal binary, SDL2 words tested |
 | Windows | `ports/windows` | exe built with MSVC (CI) or MinGW (`ninja windows-mingw`); SDL2 console (`--gui`), `ls`, line editor, `ed`, `writhdeck` |
+| Haiku, RenkuOS | `ports/posix` | 64-bit; tested on RenkuOS (a Haiku fork, x86_64, in VirtualBox): terminal, editors, most SDL2 examples; MIDI is refused; sockets and threads not tested |
+| Termux (Android) | `ports/posix`, `ports/termux` | the terminal Lugforth built on the phone with `sh ports/termux/install.sh`; no SDL2 words (the APK has them); checked on Debian configured as Termux, not on a phone |
+| DOS | `ports/dos` | 386 and up, 32-bit cells, DJGPP; text prompt, files, `ed`, `writhdeck`, `gfx` words (VESA, keyboard, mouse, Sound Blaster 16); tested in DOSBox and QEMU, not on a real PC |
+| TIC-80 | `ports/tic80` | a wasm module for the TIC-80 fantasy console, 32-bit cells, with its API words; tested under node |
 | Web | `ports/web` | browser, SDL2 words on a canvas |
 | Android | `ports/android` | one APK: web version or native SDL2 version; command line |
 | ESP32 | `ports/esp32` | Arduino sketch |

@@ -178,11 +178,65 @@ internals definitions
    ." other vocabularies (a program such as gfx adds its own when it is loaded)" cr
    lay-others  to others
    ." total: " n others + . ." words in " 4 + . ." vocabularies" cr
+   ." words-all: the words of every + vocabulary   which NAME: where a word is" cr
    ." +: found.   also NAME: add one   previous: take the last also away" cr
    ." full: every layer   without NAME: all but that layer   minimal: forth alone" cr ;
 forth definitions also internals
 \ Every vocabulary with its number of words; + : in the search order, or a layer that is on.
 : layers ( -- )   0 0 layers-of ;
+previous
+
+internals definitions
+\ words-all: the vocabularies where forth looks, the search order first, then the layers on
+create wa-vocs 24 cells allot   variable wa-n
+: wa-add ( wid -- )   \ once, the first place wins
+   wa-n @ 0 ?do dup wa-vocs i cells + @ = if drop unloop exit then loop
+   wa-n @ 24 < if wa-vocs wa-n @ cells + !  1 wa-n +! else drop then ;
+: wa-collect ( -- )
+   0 wa-n !
+   context begin dup @ while dup @ wa-add cell+ repeat drop
+   lay-forth lay-in-order? if
+     lay-now 1 and if lay-lugforth wa-add then
+     lay-now 2 and if lay-shell wa-add then
+     lay-now 4 and if lay-apps wa-add then
+   then ;
+: wh-prim? { a n v -- f }   \ a primitive of C of the vocabulary number v
+   0 'builtins begin dup >link while
+     dup >params v = if dup >name a n lay-name= if swap drop -1 swap then then
+     3 cells +
+   repeat drop ;
+: wh-in? { a n wid -- f }   \ the vocabulary holds this name
+   0  wid @ begin dup nonvoc? while
+     dup >flags BUILTIN_FORK and if
+       a n  2 pick cell+ @  wh-prim? if swap drop -1 swap then
+     else
+       dup >name a n lay-name= if swap drop -1 swap then
+     then
+     >link
+   repeat drop ;
+: wh-bit ( wid -- bit | 0 )
+   dup lay-lugforth = if drop 1 exit then  dup lay-shell = if drop 2 exit then
+   lay-apps = if 4 else 0 then ;
+: wh-say { wid -- }
+   2 spaces  wid 2 cells - >name type
+   wid lay-in-order?  wid wh-bit lay-now and 0<> or if exit then
+   wid wh-bit if ."  (off: also " else ."  (not searched: also " then
+   wid 2 cells - >name type ." )" ;
+: which-of { a n count -- count }
+   last-vocabulary @ begin dup while
+     a n  2 pick >body  wh-in? if dup >body wh-say cr  1 +to count then
+     >body 2 cells + @
+   repeat drop  count ;
+: wa-list ( wid -- )
+   cr ." -- " dup 2 cells - dup >name type  ."  (" voc-size . ." words)" cr
+   context @ >r  context !  vlist  r> context ! ;
+forth definitions also internals
+: words-all ( -- )   \ as words, for every vocabulary where forth looks, each under its name
+   wa-collect  wa-n @ 0 ?do wa-vocs i cells + @ wa-list loop ;
+: which ( "name" -- )   \ the vocabularies that hold a word of this name
+   parse-name dup 0= if 2drop exit then
+   2dup type ." :" cr  0 which-of
+   0= if 2 spaces ." in no vocabulary (a program such as gfx adds its words when it is loaded)" cr then ;
 previous
 : info ( -- )   lay-info0 execute
    ." layers: the vocabularies   full: every word   minimal: standard words only" cr ;

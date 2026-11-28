@@ -20,34 +20,32 @@
 
 Needs pandoc. The pages come from the Markdown files of the repository
 (docs/en/WORDS.md, ports/posix/SDL2*.md, README files, NOTICE) plus
-docs/pages/index.md and the "new words" page computed by tools/words_added.py.
+docs/pages/*.md.
 """
 
 import html, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
-sys.path.insert(0, ROOT + 'tools')
-import words_added
 
 OUT = ROOT + 'out/pages/'
 REPO = 'https://github.com/luginf/lugforth/blob/main/'
 
 NAV = [('index.html', 'Home'), ('demo/terminal.html', 'Try it'),
-       ('words.html', 'Words'), ('new-words.html', 'New words'),
-       ('sdl2.html', 'SDL2'), ('ports.html', 'Ports'),
+       ('demos.html', 'Demos'), ('words.html', 'Words'),
+       ('sdl2.html', 'Graphics and sound'), ('ports.html', 'Ports'),
        ('examples.html', 'Examples'), ('credits.html', 'Credits')]
 
 # page file -> (title, source Markdown files; several are joined)
 PAGES = {
   'index.html': ('Lugforth', ['docs/pages/index.md']),
   'words.html': ('Words', ['docs/en/WORDS.md']),
-  'sdl2.html': ('SDL2 graphics and sound', ['docs/en/GFX.md', 'docs/en/GFX-words.md', 'docs/en/GFX-web.md']),
+  'sdl2.html': ('Graphics and sound', ['docs/en/GFX.md', 'docs/en/GFX-words.md', 'docs/en/GFX-web.md']),
   'ports.html': ('Ports', ['docs/pages/ports.md', 'ports/android/README.md', 'ports/gba/README.md']),
   'demos.html': ('Try it: more demos', ['docs/pages/demos.md']),
   'examples.html': ('Examples', ['examples/README.md']),
   'credits.html': ('Credits', ['NOTICE']),
 }
-SITE_PAGES = set(['index.html', 'demos.html', 'words.html', 'new-words.html', 'sdl2.html', 'ports.html',
+SITE_PAGES = set(['index.html', 'demos.html', 'words.html', 'sdl2.html', 'ports.html',
                   'examples.html', 'credits.html'])
 # Markdown sources that have a page: links to them stay on the site
 LINKS = {'docs/en/WORDS.md': 'words.html', 'WORDS.md': 'words.html',
@@ -90,30 +88,6 @@ Apache License 2.0.</footer></body></html>
 """ % (html.escape(title), nav, body)
 
 
-def new_words_md():
-  """The page of the words Lugforth added, with the descriptions of WORDS.md."""
-  desc = {}
-  for line in open(ROOT + 'docs/en/WORDS.md', encoding='utf-8'):
-    cells = [c.strip() for c in line.strip().strip('|').split('|')]
-    if len(cells) >= 3 and cells[0].startswith('`') and cells[0].endswith('`'):
-      desc.setdefault(cells[0].strip('`').lower(), (cells[1], cells[2]))
-  md = ['# New words\n',
-        'Words that Lugforth has and the original uEforth does not, found by '
-        'comparing the two interpreters (`tools/words_added.py`). The ones '
-        'loaded on demand (`sdl2`, `sdl2-image`, `sdl2-ttf`, `sdl2-mixer`, '
-        '`sdl2-abc`) have their own [reference](sdl2.html).\n']
-  for vocab, words in words_added.added().items():
-    md.append('## Vocabulary `%s` (%d words)\n' % (vocab, len(words)))
-    md.append('| Word | Stack | What it does |\n|------|-------|--------------|')
-    for w in words:
-      stack, what = desc.get(w, ('', ''))
-      if what.strip() == 'ANS.':
-        what = 'Standard ANS Forth word, see [forth-standard.org](https://forth-standard.org/standard/words).'
-      md.append('| `%s` | %s | %s |' % (w, stack, what))
-    md.append('')
-  return '\n'.join(md)
-
-
 def main():
   if os.path.isdir(OUT):
     shutil.rmtree(OUT)
@@ -129,9 +103,6 @@ def main():
         continue
       parts.append(fix_links(page, src, pandoc(open(path, encoding='utf-8').read())))
     open(OUT + page, 'w', encoding='utf-8').write(layout(page, title, '\n<hr>\n'.join(parts)))
-  open(OUT + 'new-words.html', 'w', encoding='utf-8').write(
-      layout('new-words.html', 'New words', fix_links('new-words.html', 'docs/en/WORDS.md',
-                                                     pandoc(new_words_md()))))
   # the web version, with its games
   demo = ROOT + 'out/web/'
   if os.path.isdir(demo):
@@ -147,7 +118,7 @@ def main():
                  'gfx_2048.fs', '2048.fs', 'gfx_snake.fs', 'gfx_pacman.fs', 'gfx_digger.fs', 'gfx_corridor.fs', 'gfx_digger_sprites.fs', 'gfx_loderunner.fs', 'gfx_loderunner_sprites.fs', 'gfx_dungeon.fs', 'dungeon_levels.fs', 'gfx_spr.fs', 'abc_random.fs', 'abc_random_web.fs', 'abc_random.html', 'abc_random_page.fs', 'gfx_tetris.fs',
                  'gfx_minesweeper.fs', 'gfx_mastermind.fs', 'gfx_invaders.fs',
                  'gfx_magnoquill.fs', 'gfx_demo.fs', 'gfx_3d.fs', '3d.fs',
-                 'gfx_turtle.fs'):
+                 'gfx_turtle.fs', 'gfx_leaves.fs'):
       if os.path.exists(demo + name):
         shutil.copy(demo + name, OUT + 'demo/' + name)
   # the HTML examples of examples/web, which load lugforth.js from out/web in the repository

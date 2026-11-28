@@ -35,7 +35,7 @@ the manual). The web build has no layers: every word is in forth.
 
 ## The `forth` vocabulary
 
-628 words. 61 are described by the reference pages, 176 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 13 have no description yet.
+630 words. 61 are described by the reference pages, 178 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 13 have no description yet.
 
 
 ### Arguments
@@ -779,9 +779,11 @@ the manual). The web build has no layers: every word is in forth.
 | `wd-src` |  |  | P - | lugforth |
 | `web` | `( -- )` | Web build: the vocabulary of the words specific to the browser (the JS interpreter, `JSWORD:`...). | - W |  |
 | `web-interface` | `( -- )` | Lazy loaded web UI server. | P - | apps |
+| `which` | `( "name" -- )` | The vocabularies that hold a word of this name, and how to reach those not searched. | P - | forth |
 | `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
 | `with-layers` | `( i*x xt -- j*x )` | Runs xt with every layer on, then off again if they were off and xt did not say `full` or `minimal`: what `include` and the loaders do. `execute` where there are no layers. | P W | lugforth |
 | `without` | `( "name" -- )` | Takes the layer name (lugforth, shell or apps) away from what `forth` finds; `full` or `also name` brings it back. | P - | forth |
+| `words-all` | `( -- )` | Like `words`, for every vocabulary where `forth` looks (the search order, then the layers that are on), each under its name. | P - | forth |
 | `writhdeck` | `( "file" -- )` | The writing editor (port of WrithDeck) built on `ed`, with a file browser when called alone. See the manual. | P - | apps |
 | `x11` | `( -- )` | Lazy loaded X11 bindings. | P - | apps |
 | `yellow` | `( -- $rrggbb )` | The color yellow, $ffff00: `yellow color`. | - W |  |
@@ -1320,8 +1322,18 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `voclist` |  |  | P |
 | `voclist-from` | `( voc -- )` |  | P |
 | `vocs.` | `( voc -- )` |  | P |
+| `wa-add` | `( wid -- )` | once, the first place wins | P |
+| `wa-collect` | `( -- )` |  | P |
+| `wa-list` | `( wid -- )` |  | P |
+| `wa-n` |  |  | P |
+| `wa-vocs` |  | words-all: the vocabularies where forth looks, the search order first, then the layers on | P |
 | `wascr` |  |  | P |
 | `wbuf` | `( -- a )` | Buffer of 256 characters used by `compare` and `search`. | P |
+| `wh-bit` | `( wid -- bit \| 0 )` |  | P |
+| `wh-in?` | `( a n wid -- f )` | the vocabulary holds this name | P |
+| `wh-prim?` | `( a n v -- f )` | a primitive of C of the vocabulary number v | P |
+| `wh-say` | `( wid -- )` |  | P |
+| `which-of` | `( a n count -- count )` |  | P |
 | `wlen` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `words-fork` |  |  | P |
 | `words-head` |  |  | P |

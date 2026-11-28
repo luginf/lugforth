@@ -839,20 +839,21 @@ restore locals; a program that touches the real tty (editor-raw) is
 stopped when started in a pipeline: use `timeout --foreground` and
 `< /dev/null` in tests. Settings (2026-10-24): icons are dragged and
 their places, the background color (8 swatches) and the size of the
-desktop (4 sizes, the screen is opened again) are saved as Forth lines
-in `$HOME/.config/lugforth/desktop.ini` (folders made when missing, room
-for other settings later) (`dk-bg!`, `dk-size!`, `icon@`, loaded with
-`included`). One line per icon: `kind s" label" s" command" x y icon@`;
-kinds 0 file manager, 1 command in a terminal window (`ed`, `writhdeck`,
-`repl`), 2 Forth program (path from the project folder, absolute if it
-starts with `/`), 3 settings, 4 SDL Forth console (the desktop closes,
-the console opens as with `--gui`, `desk` brings the desktop back); the
-file may be edited by hand. The project folder is found by looking for
-`examples/utils/desktop.fs` in `./`, `../`, `../../`, `../../../`, so
-`desk` starts from examples/utils as from the root. Tested under Xvfb
-(drag, swatch, size, restart from the root, Snake). Next steps: rename,
-copy, new folder in the file manager (needs a text field), mouse
-selection in terminal windows.
+desktop (4 sizes, the screen is opened again) are saved. Since
+2026-11-28 they are the `desk-` lines of `lugforth.ini` in
+`~/.config/lugforth` (`desk-bg=0B3D4D`, `desk-size=1024x768`, one
+`desk-icon=kind|x|y|label|command` per icon); the console window keeps
+those lines when it writes the file, and `desk` keeps the others. The
+older `desktop.ini` is not read (nobody used it). Kinds: 0 file manager, 1 command in a terminal window (`ed`,
+`writhdeck`, `repl`), 2 Forth program (path from the project folder,
+absolute if it starts with `/`), 3 settings, 4 SDL Forth console (the
+desktop closes, the console opens as with `--gui`, `desk` brings the
+desktop back); the file may be edited by hand. The project folder is
+found by looking for `examples/utils/desktop.fs` in `./`, `../`,
+`../../`, `../../../`, so `desk` starts from examples/utils as from the
+root. Tested under Xvfb (drag, swatch, size, restart from the root,
+Snake). Next steps: rename, copy, new folder in the file manager (needs
+a text field), mouse selection in terminal windows.
 
 `examples/utils/desktop_bm.fs`: the same idea for the bare-metal PC and
 Pi (no libSDL2 there): icons, draggable windows (file manager, settings

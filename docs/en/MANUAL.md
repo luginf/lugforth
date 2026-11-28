@@ -47,7 +47,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.11.28.5
+Lugforth v2026.11.28.8
 :; ===========>/>
 type 'info' for help
  ok
@@ -651,6 +651,7 @@ Pushing a tag such as `v7.0.8.1` (or running
 | Termux (Android) | No binary: `sh ports/termux/install.sh` builds the terminal Lugforth inside Termux from a git clone and puts it in `$PREFIX/bin` (see `ports/termux/README.md`). `restore` refuses an image saved by another run: Android loads the binary at another address each time. |
 | Windows x64 | `lugforth-<version>-windows-x64.zip`: `lugforth.exe`, `SDL2.dll` and `SDL2_ttf.dll` (zlib and FreeType licenses), the Forth bindings in `lib/` and `examples/`. `gfx` and `gfx-font` load them, and `lugforth.exe --gui`, the `lugforth-gui.bat` of the zip (a double click) or `gui` at the prompt open the same console window as on Linux, with its menu, colors, fonts (Consolas) and the Examples menu; its settings are in `%APPDATA%\lugforth`. Tested in CI with the dummy video driver, not yet by the maintainer on a real screen. Run lugforth from its folder. `ls`, `dir`, `cd`, `pwd`, the line editor and `/` or `\` in paths work. `ed`, `writhdeck` and the sound (`play`) are POSIX only. |
 | macOS | `lugforth-<version>-macos-universal.zip` (Apple silicon and Intel, macOS 11 or later). Not signed: right click, Open, or `xattr -d com.apple.quarantine lugforth`. Tested in CI on Apple silicon: the prompt, the tests, Tab completion and the SDL2 words (38 tests, headless) after `brew install sdl2 sdl2_ttf` (the libraries are looked up in the system and in `/opt/homebrew/lib`, `/usr/local/lib`); the console window, the editors and sockets have not been tried. |
+| Haiku, RenkuOS | No binary: build from a git clone with `./configure.py && ninja posix` (`pkgman install python3.12 ninja`, and a `python3` command; 64 bits only). Tested on RenkuOS only, a fork of Haiku: the prompt, the tests, the editors and most SDL2 examples. MIDI files and ABC tunes are refused there; sockets are not tested (see `docs/en/dev/PORTS.md`). |
 
 Static binaries are not possible: Lugforth reaches libc, SDL2 and X11
 through `dlopen`/`dlsym`.
@@ -664,7 +665,7 @@ away. A bare `lugforth` (or `lugforth --gui` with no file) starts with
 
 | layer | holds |
 |---|---|
-| `forth` | the Forth 2012 standard (every word set), and `info help needs layers full minimal without` |
+| `forth` | the Forth 2012 standard (every word set), and `info help needs layers full minimal without words-all which` |
 | `lugforth` | the extensions of Lugforth and uEforth: `r\|` `z"` `s>z` `str=` `{ locals }` `+to` `for next`, `vocabulary`, `DEFINED?`, `argc argv`, tasks, images (`save restore remember`), primitives such as `sp@ -rot >link`, and the other vocabularies (`posix internals structures sockets ansi`...) |
 | `shell` | `ls cat cd pwd mkdir rmdir cp mv rm touch dump-file` |
 | `apps` | the programs and big libraries, loaded when called: `ed writhdeck gfx sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
@@ -712,6 +713,10 @@ total: 1456 words in 17 vocabularies
   standard says (a layer that is on is found, not listed), without the
   words that a newer word of the same name hides:
   `also lugforth words previous` lists the layer lugforth.
+- `words-all` lists the words of every vocabulary where `forth` looks,
+  each under its name: the search order first, then the layers that are
+  on. `which NAME` says which vocabularies hold a word of that name, and
+  how to reach those that are not searched.
 - Only the POSIX builds (`lugforth`, `lugforth-mini`, the static ones)
   have layers for now. On the web, Windows, the boards and bare metal,
   `forth` holds every word, as before.
@@ -739,8 +744,14 @@ older one the middle click pastes the clipboard). Text selected here
 with the mouse is offered to the other programs the same way. Ctrl + and
 Ctrl - change the text size, Ctrl 0 resets it. Alt+Enter is full screen.
 
-Settings are kept in `~/.local/share/lugforth/lugforth.ini`
-(`LUGFORTH_HOME` changes the directory):
+Settings are kept in `~/.config/lugforth/lugforth.ini`
+(`$XDG_CONFIG_HOME/lugforth` when set, `%APPDATA%\lugforth` on Windows;
+`LUGFORTH_HOME` changes the directory). The desktop `desk` keeps its
+settings in the same file (`desk-bg=`, `desk-size=`, `desk-icon=`), and
+the editors keep `editor.ini` and `writhdeck.ini` beside it. Older
+versions kept the console and editor settings in
+`~/.local/share/lugforth`: those files are read as long as the new ones
+do not exist, and left as they are.
 
 | Key | Value |
 |---|---|
@@ -975,7 +986,7 @@ after a blank), `yes`/`no` for booleans. Only the keys this editor uses
 are written. The file is read each time a text is opened and rewritten
 when a setting changes in the Esc menu. It is **not** the Tcl program's
 file (`~/Documents/writhdeck/writhdeck.ini`): it lives beside
-`lugforth.ini` (`~/.local/share/lugforth`, or `LUGFORTH_HOME`), and in
+`lugforth.ini` (`~/.config/lugforth`, or `LUGFORTH_HOME`), and in
 the root of the disk on the Pi and PC. As in WrithDeck, a file named
 `writhdec.ini`, `writhd.ini`, `wrid.ini` or `writhdeck.ini` in the
 current folder wins (first found, in that order). Without any, the

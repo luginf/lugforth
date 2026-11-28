@@ -400,8 +400,7 @@ interroge les vrais interpréteurs sur leurs mots et réécrit
 `docs/en/WORDS.md` (descriptions tirées de `attic/oldsite/*.html`,
 `tools/words_notes.py`, des commentaires de pile des sources; ajoutez
 une note dans `words_notes.py` pour un mot qu'il laisse sans
-description). `tools/words_added.py` liste ce qui diffère d'uEforth
-d'origine pour la page « New words » du site.
+description).
 
 Écrivez l'explication d'un nouveau mot dans le source:
 `: nom ( pile ) ( ce qu'il fait )` ou `: nom ( pile )   \ ce qu'il fait`
@@ -421,6 +420,12 @@ court est ajouté dans l'un des trois `sdl2.fs`.
   envoie d'abord `full`, sinon `use`, `internals`, `posix`... sont
   introuvables. Un fichier donné en ligne de commande et `-e` gardent
   toutes les couches.
+- Deux programmes écrivent `lugforth.ini` (la fenêtre console, `desk`):
+  chacun garde les lignes qui ne sont pas à lui. Un troisième doit faire
+  de même. Le `lugforth.ini` de la clé EFI (`ports/efi/sound_ini.fs`)
+  est un fichier à part, d'une autre plateforme.
+- Ouvrir un fichier au nom vide échoue sous Linux, pas sous DOS: testez
+  la longueur avant `open-file`.
 - Les variables locales `{ }` n'ont pas de forme `|`: `{ | a }` prend `|`
   pour un nom et consomme la pile. `common/utils.fs` est chargé avant
   qu'elles existent.

@@ -814,22 +814,24 @@ les locales; un programme qui touche au vrai tty (editor-raw) est arrêté
 quand il est lancé dans un pipeline: utilisez `timeout --foreground` et
 `< /dev/null` dans les tests. Réglages (2026-10-24): les icônes se
 déplacent et leurs places, la couleur de fond (8 échantillons) et la
-taille du bureau (4 tailles, l'écran est rouvert) sont enregistrées sous
-forme de lignes Forth dans `$HOME/.config/lugforth/desktop.ini`
-(dossiers créés s'ils manquent, place pour d'autres réglages plus tard)
-(`dk-bg!`, `dk-size!`, `icon@`, chargé avec `included`). Une ligne par
-icône: `genre s" label" s" commande" x y icon@`; genres 0 gestionnaire
-de fichiers, 1 commande dans une fenêtre de terminal (`ed`, `writhdeck`,
-`repl`), 2 programme Forth (chemin depuis le dossier du projet, absolu
-s'il commence par `/`), 3 réglages, 4 console Forth SDL (le bureau se
-ferme, la console s'ouvre comme avec `--gui`, `desk` ramène le bureau);
-le fichier peut être édité à la main. Le dossier du projet est trouvé en
-cherchant `examples/utils/desktop.fs` dans `./`, `../`, `../../`,
-`../../../`, donc `desk` démarre depuis examples/utils comme depuis la
-racine. Testé sous Xvfb (glisser, échantillon, taille, redémarrage
-depuis la racine, Snake). Étapes suivantes: renommer, copier, nouveau
-dossier dans le gestionnaire de fichiers (demande un champ de texte),
-sélection à la souris dans les fenêtres de terminal.
+taille du bureau (4 tailles, l'écran est rouvert) sont enregistrées.
+Depuis le 2026-11-28 ce sont les lignes `desk-` de `lugforth.ini` dans
+`~/.config/lugforth` (`desk-bg=0B3D4D`, `desk-size=1024x768`, une ligne
+`desk-icon=genre|x|y|label|commande` par icône); la fenêtre console garde
+ces lignes quand elle écrit le fichier, et `desk` garde les autres.
+L'ancien `desktop.ini` n'est pas lu (personne ne s'en servait).
+Les genres 0 gestionnaire de fichiers, 1 commande dans une fenêtre de
+terminal (`ed`, `writhdeck`, `repl`), 2 programme Forth (chemin depuis
+le dossier du projet, absolu s'il commence par `/`), 3 réglages, 4
+console Forth SDL (le bureau se ferme, la console s'ouvre comme avec
+`--gui`, `desk` ramène le bureau); le fichier peut être édité à la main.
+Le dossier du projet est trouvé en cherchant `examples/utils/desktop.fs`
+dans `./`, `../`, `../../`, `../../../`, donc `desk` démarre depuis
+examples/utils comme depuis la racine. Testé sous Xvfb (glisser,
+échantillon, taille, redémarrage depuis la racine, Snake). Étapes
+suivantes: renommer, copier, nouveau dossier dans le gestionnaire de
+fichiers (demande un champ de texte), sélection à la souris dans les
+fenêtres de terminal.
 
 ## Unicode dans la fenêtre console (`lugforth --gui`)
 

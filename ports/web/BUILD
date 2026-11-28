@@ -69,7 +69,7 @@ for _name, _dir in [
     ('gfx_tetris', 'games'), ('gfx_minesweeper', 'games'),
     ('gfx_mastermind', 'games'), ('gfx_invaders', 'games'),
     ('gfx_magnoquill', 'graphics'), ('gfx_demo', 'graphics'),
-    ('gfx_turtle', 'graphics'), ('gfx_3d', 'graphics'), ('3d', 'graphics')]:
+    ('gfx_turtle', 'graphics'), ('gfx_leaves', 'graphics'), ('gfx_3d', 'graphics'), ('3d', 'graphics')]:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/%s/%s.fs' % (_dir, _name))]
 
 if D8_AVAILABLE:

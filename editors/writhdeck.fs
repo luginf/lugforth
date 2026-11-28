@@ -124,7 +124,9 @@ wd-defaults
   s" writhd.ini" ini-from if exit then
   s" wrid.ini" ini-from if exit then
   s" writhdeck.ini" ini-from if exit then
-  s" editor.ini" ini-in-dir ini-read drop ;   \ the settings of older versions, kept in writhdeck.ini from now on
+  s" writhdeck.ini" ini-in-old ini-read if exit then   \ saved in the new folder from now on
+  s" editor.ini" ini-in-dir ini-read if exit then
+  s" editor.ini" ini-in-old ini-read drop ;   \ the settings of older versions, kept in writhdeck.ini from now on
 
 ( ---- Visual lines: a paragraph is cut into segments of at most ww columns ---- )
 0 value sq   0 value sc   0 value sbrk   0 value sp   0 value sch
@@ -857,7 +859,8 @@ create cp-buf sl-sz allot   0 value cp-n   0 value cp-dirty   ( cp-n: length of 
   repeat ;
 : lst-load ( -- )
   0 fav-cnt !  0 rec-cnt !  0 st-cnt !  0 cp-cnt !  ini-init
-  s" writhdeck.rec" ini-in-dir r/o open-file if drop exit then  { fh }
+  s" writhdeck.rec" ini-in-dir r/o open-file if
+    drop s" writhdeck.rec" ini-in-old ini-open if drop exit then then  { fh }
   fh file-size throw d>s { sz }
   sz 1+ bytes { b }
   b sz fh read-file throw { got }

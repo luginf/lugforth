@@ -381,8 +381,7 @@ After adding words to the interpreter, build (`ninja posix web`) and run
 their words and rewrites `docs/en/WORDS.md` (descriptions from
 `attic/oldsite/*.html`, `tools/words_notes.py`, the stack comments of
 the sources; add a note in `words_notes.py` for a word it leaves
-undescribed). `tools/words_added.py` lists what differs from upstream
-uEforth for the "New words" page of the site.
+undescribed).
 
 Write the explanation of a new word in the source:
 `: name ( stack ) ( what it does )` or
@@ -401,6 +400,12 @@ is added in one of the three `sdl2.fs`.
   types at the prompt (pty tests, `echo ... | lugforth` in a BUILD) sends
   `full` first, or `use`, `internals`, `posix`... are not found. A file
   given on the command line and `-e` keep every layer.
+- Two programs write `lugforth.ini` (the console window, `desk`): each
+  keeps the lines it does not own. A third writer must do the same.
+  The `lugforth.ini` of the EFI stick (`ports/efi/sound_ini.fs`) is a
+  separate file of another platform.
+- Opening a file of empty name fails on Linux, not on DOS: test the
+  length before `open-file`.
 - `{ }` locals have no `|` form: `{ | a }` takes `|` for a name and eats
   the stack. `common/utils.fs` is loaded before the locals exist.
 - A new word that is not standard goes in a layer: add its name to a

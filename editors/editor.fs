@@ -487,9 +487,15 @@ z" mkdir" 2 sysfunc ed-mkdir
 : ini-dir ( -- )
   0 to inil
   z" LUGFORTH_HOME" ed-getenv ?dup if z>s inip+ exit then
-  z" HOME" ed-getenv ?dup if z>s inip+ s" /.local/share/lugforth" inip+ exit then
+  z" XDG_CONFIG_HOME" ed-getenv ?dup if dup c@ if z>s inip+ s" /lugforth" inip+ exit then drop then
+  z" HOME" ed-getenv ?dup if z>s inip+ s" /.config/lugforth" inip+ exit then
   z" APPDATA" ed-getenv ?dup if z>s inip+ s" /lugforth" inip+ exit then
   s" ." inip+ ;
+: ini-old-dir ( -- f )   \ the folder used before ~/.config, when there is one to look at
+  0 to inil
+  z" LUGFORTH_HOME" ed-getenv if 0 exit then
+  z" HOME" ed-getenv ?dup if z>s inip+ s" /.local/share/lugforth" inip+ -1 exit then
+  0 ;
 : mk-dirs ( -- )
   0 inip inil + c!
   inil 1 ?do
@@ -501,6 +507,7 @@ z" mkdir" 2 sysfunc ed-mkdir
 : inip+ ( a n -- )   dup >r inip inil + swap cmove  r> +to inil ;
 : ed-mkdir ( z mode -- n )   drop [ also rpi ] z>s mkdir [ previous ] ;
 : ini-dir ( -- )   0 to inil ;
+: ini-old-dir ( -- f )   0 ;
 : mk-dirs ( -- ) ;
 [then]
 defer ini-kv ( ka kn va vn -- )     \ one `key = value` of the file
@@ -511,6 +518,8 @@ defer ini-load   defer ini-save
 : ini-init ( -- )   inip 0= if 400 bytes to inip then ;
 : inic! ( a n -- )   inic 0= if 400 bytes to inic then  dup to inicn  inic swap cmove ;
 : ini-in-dir ( a n -- a' n' )   ini-dir s" /" inip+ inip+  inip inil ;
+: ini-in-old ( a n -- a' n' )   \ the same name in the old folder, or an empty name
+  ini-old-dir if s" /" inip+ inip+ inip inil else 2drop s" " then ;
 : ini-target ( -- a n )   inicn if inic inicn exit then  ini-defname ini-in-dir ;
 : trim ( a n -- a' n' )   \ without the blanks around
   begin dup 0> if over c@ 33 < else 0 then while 1 /string repeat
@@ -537,8 +546,10 @@ defer ini-load   defer ini-save
     b s +  e s -  ini-line
     e 1+ to s
   repeat ;
+: ini-open ( a n -- fh ior )   \ an empty name is no file (DOS would open one)
+  dup 0= if 2drop 0 -1 exit then  r/o open-file ;
 : ini-read ( a n -- flag )   \ reads the file; false when it cannot be opened
-  r/o open-file if drop 0 exit then  { fh }
+  ini-open if drop 0 exit then  { fh }
   fh file-size throw d>s { sz }
   sz 1+ bytes { b }
   b sz fh read-file throw { got }
@@ -574,7 +585,7 @@ defer ini-load   defer ini-save
   s" wrap" key= wrap-on wyes eol+ ;
 : ed-ini-load ( -- )
   ini-init  0 to inicn
-  ed-defname ini-in-dir 2dup ini-read if inic! else 2drop then ;
+  ed-defname ini-in-dir 2dup ini-read if inic! else 2drop  ed-defname ini-in-old ini-read drop then ;
 : ed-ini-save ( -- )
   ini-init
   inicn 0= if ini-dir mk-dirs then

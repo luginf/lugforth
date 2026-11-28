@@ -264,7 +264,7 @@ remonter, Ctrl+molette, Ctrl +/-, Ctrl 0 pour la taille du texte. ASCII
 seulement.
 
 Les réglages sont gardés dans `lugforth.ini` dans
-`~/.local/share/lugforth` (ou `LUGFORTH_HOME`):
+`~/.config/lugforth` (ou `LUGFORTH_HOME`):
 
 ```
 size=15

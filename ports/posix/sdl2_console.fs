@@ -493,15 +493,16 @@ create text-queue q-size allot
 mkdir-z 2 sysfunc c-mkdir
 create fpath 300 allot      ( the TrueType font file, empty for the bitmap font )
 create inipath 400 allot   0 value inin
-create ibuf 1200 allot   0 value ibn
-create obuf 1200 allot   0 value obn
+create ibuf 4000 allot   0 value ibn
+create obuf 4000 allot   0 value obn
 0 value ini-size
 0 value ka   0 value kn   0 value va   0 value vn   0 value lstart
 : ini+ ( a n -- ) dup >r inipath inin + swap cmove r> +to inin ;
-: ini-dir ( -- )   \ LUGFORTH_HOME, or ~/.local/share/lugforth
+: ini-dir ( -- )   \ LUGFORTH_HOME, or $XDG_CONFIG_HOME/lugforth, or ~/.config/lugforth
   0 to inin
   z" LUGFORTH_HOME" c-getenv ?dup if z>s ini+ exit then
-  z" HOME" c-getenv ?dup if z>s ini+ s" /.local/share/lugforth" ini+ exit then
+  z" XDG_CONFIG_HOME" c-getenv ?dup if dup c@ if z>s ini+ s" /lugforth" ini+ exit then drop then
+  z" HOME" c-getenv ?dup if z>s ini+ s" /.config/lugforth" ini+ exit then
   z" APPDATA" c-getenv ?dup if z>s ini+ s" /lugforth" ini+ exit then
   s" ." ini+ ;
 : mkdirs ( -- )   \ the directory of inipath, and its parents
@@ -513,10 +514,18 @@ create obuf 1200 allot   0 value obn
   loop
   inipath 493 c-mkdir drop ;
 : ini-file ( -- a n ) ini-dir s" /lugforth.ini" ini+ inipath inin ;
+: ini-old-file ( -- a n )   \ where it was before ~/.config, or an empty name
+  0 to inin
+  z" LUGFORTH_HOME" c-getenv 0= if
+    z" HOME" c-getenv ?dup if z>s ini+ s" /.local/share/lugforth/lugforth.ini" ini+ then then
+  inipath inin ;
+: ini-open ( -- fid ior )   \ the old file as long as there is no new one
+  ini-file r/o open-file dup 0= if exit then
+  2drop ini-old-file dup 0= if 2drop 0 -1 exit then  r/o open-file ;
 : ini-read ( -- )
   0 to ibn
-  ini-file r/o open-file if drop exit then
-  >r ibuf 1190 r@ read-file if drop 0 then to ibn
+  ini-open if drop exit then
+  >r ibuf 3990 r@ read-file if drop 0 then to ibn
   r> close-file drop ;
 : key= ( a n -- f ) ka kn 2swap compare 0= ;
 : num ( a n base -- u )
@@ -575,16 +584,21 @@ s" Alt+Enter" fs-set
   2dup eq-pos dup 0< if drop 2drop exit then
   to kn   over to ka   kn - 1- to vn   kn + 1+ to va
   ini-kv ;
-: ini-parse ( -- )
+defer each-ini   ( a n -- )   \ one line of the file
+: ini-lines ( -- )
   0 to lstart
   ibn 0 ?do
-    ibuf i + c@ 10 = if ibuf lstart + i lstart - ini-line  i 1+ to lstart then
+    ibuf i + c@ 10 = if ibuf lstart + i lstart - each-ini  i 1+ to lstart then
   loop
-  ibn lstart > if ibuf lstart + ibn lstart - ini-line then ;
+  ibn lstart > if ibuf lstart + ibn lstart - each-ini then ;
+: ini-parse ( -- )   ['] ini-line is each-ini  ini-lines ;
 : ini-load ( -- )   ini-read ini-parse ;
 : ob+ ( a n -- ) dup >r obuf obn + swap cmove r> +to obn ;
 : ob-nl ( -- ) 10 obuf obn + c!  1 +to obn ;
 : hex6 ( u -- a n )   base @ >r 16 base !  0 <# # # # # # # #> r> base ! ;
+: keep-desk ( a n -- )   \ the settings of desk, kept in the same file, stay as they are
+  2dup 5 min s" desk-" compare 0= if ob+ ob-nl else 2drop then ;
+: ini-keep ( -- )   ini-read  ['] keep-desk is each-ini  ini-lines ;
 : env-font? ( -- f )   \ the font comes from LUGFORTH_FONT (the AppImage), whose path changes at each run
   z" LUGFORTH_FONT" c-getenv ?dup if z>s fpath z>s compare 0= else 0 then ;
 : ini-save ( -- )
@@ -598,6 +612,7 @@ s" Alt+Enter" fs-set
   s" margin=" ob+  margin str ob+ ob-nl
   s" fullscreen=" ob+  fsname z>s ob+ ob-nl
   fpath c@ env-font? 0= and if s" font=" ob+  fpath z>s ob+ ob-nl then
+  ini-keep
   ini-dir mkdirs ini-file w/o create-file if drop exit then
   >r obuf obn r@ write-file drop r> close-file drop ;
 ' ini-save is save-ini
@@ -810,7 +825,7 @@ defer font-pick ( k -- )   ' drop is font-pick
   dup 3 = if drop s" Examples: run a file of your examples folder." exit then
   dup 4 = if drop s" View: text size (Ctrl+wheel, Ctrl + and Ctrl - too)." exit then
   dup 5 = if drop s" Colors (with a picker) and Font: kept with the size in" exit then
-  dup 6 = if drop s" ~/.local/share/lugforth/lugforth.ini" exit then
+  dup 6 = if drop s" ~/.config/lugforth/lugforth.ini" exit then
   dup 7 = if drop s" Mouse: drag to select and copy, middle click pastes the selection (of this window or of another program)." exit then
   dup 8 = if drop s" Wheel, PageUp and PageDown scroll back." exit then
   dup 9 = if drop s" Tab completes words and file names, Up and Down" exit then

@@ -25,14 +25,18 @@ Everything runs in your browser, no install. See also the
 * [Dungeon](demo/terminal.html?run=dungeon_levels.fs,gfx_dungeon.fs): a
   first-person dungeon crawler in the style of Dungeon Master, square by
   square, on three levels
-* [Magnoquill](demo/terminal.html?run=gfx_magnoquill.fs)
 
 ## Graphics
 
 * [A 3D cube](demo/terminal.html?run=3d.fs,gfx_3d.fs)
 * [Logo turtle](demo/terminal.html?run=gfx_turtle.fs) (type commands
   under the drawing)
-* [SDL2 tour](demo/terminal.html?run=gfx_demo.fs)
+* [Tour of the graphics words](demo/terminal.html?run=gfx_demo.fs)
+* [Magnoquill](demo/terminal.html?run=gfx_magnoquill.fs): 4000 points
+  drawn from the formulas of a shader
+* [Leaves](demo/terminal.html?run=gfx_leaves.fs): falling leaves, after
+  *Leaves* by [rostok](https://www.lexaloffle.com/bbs/?pid=157099) (arrows:
+  speed and number of leaves)
 
 ## Music
 

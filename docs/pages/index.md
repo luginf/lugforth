@@ -18,34 +18,36 @@ The <a href="demo/terminal.html">web version</a>,
 <a href="demo/gfx_drums.html">drums</a>, a
 <a href="demo/gfx_roguelike.html">roguelike</a>, and
 <a href="demos.html">more</a>.</div>
-<div class="card"><h3>Words</h3>
-<a href="words.html">All words</a>,
-<a href="new-words.html">words added by Lugforth</a>,
-<a href="sdl2.html">SDL2 graphics and sound</a>.</div>
+<div class="card"><h3>Reference</h3>
+<a href="words.html">Words</a>, each with its stack effect, and
+<a href="sdl2.html">graphics and sound</a>.</div>
 <div class="card"><h3>Platforms</h3>
-Linux, macOS, Windows, web, Android, Raspberry Pi, PC (UEFI), ESP32,
-Raspberry Pi Pico, pico-ice, Game Boy Advance. See <a
+Linux, macOS, Windows, Haiku / RenkuOS, web, Android, Raspberry Pi, PC
+(UEFI), ESP32, Raspberry Pi Pico, pico-ice, Game Boy Advance, Termux, DOS, TIC-80. See <a
 href="ports.html">ports</a>.</div>
 </div>
 
-## Added to uEforth
+## Strong points
 
-* About 70 missing ANS words (`pick`, `roll`, `compare`, `>number`,
-  doubles...).
-* SDL2 bindings: windows, drawing, input, images, text, sound, ABC
-  music, also on the web with the same words.
-* A terminal line editor: history, cursor keys, Tab completion of words
-  and file names. A pager (`common/pager.fs`) stops long output at each
-  screenful on a terminal and on the bare-metal consoles: space, Enter,
-  `q`; `pager-off`.
-* New ports: Android, Game Boy Advance, Raspberry Pi Pico, Raspberry Pi
-  and PC UEFI (bare metal), SDL2 on Windows and macOS, a console window
-  in SDL2 (<code>lugforth --gui</code>).
-* Two text editors, <code>ed</code> and <code>writhdeck</code> (Linux,
-  macOS, Windows; also under gforth).
-* Examples: games (Breakout, roguelike, 2048 with animation, a Z-machine
-  interpreter for interactive fiction), turning 3D wireframes, a rule
-  based inference engine, benchmarks, a txt2tags converter.
+* **Standard**: passes the 12 word sets of the Forth 2012 test suite
+  run on it (floating point is not run).
+* **Small**: one program of about 400 KB on Linux, about 180 KB for the
+  mini version.
+* **Graphics and sound**: windows, drawing, images, text, sound and ABC
+  tunes with the same `gfx` words on the desktop (SDL2) and in the
+  browser.
+* **Easy to explore**: `see` shows how a word is written (the C code of
+  a primitive too), `which` where it comes from, `words-all` everything
+  that is loaded. At the prompt, history, cursor keys, Tab completion
+  and a pager.
+* **Tidy**: the words are in layers, with the standard ones apart.
+* **Tools included**: two text editors, <code>ed</code> and
+  <code>writhdeck</code>, and a console window
+  (<code>lugforth --gui</code>).
+* **Many machines**: from a PC or a phone to bare metal, a
+  microcontroller or a Game Boy Advance.
+* **Examples**: games, 3D wireframes, a Z-machine interpreter for
+  interactive fiction, an inference engine, benchmarks.
 
 ## Quick start
 

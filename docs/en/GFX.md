@@ -245,7 +245,7 @@ pixels). Also: mouse selection (copied), middle click or Ctrl+V to
 paste, wheel or PageUp/PageDown to scroll back, Ctrl+wheel, Ctrl +/-,
 Ctrl 0 for the text size. ASCII only.
 
-Settings are kept in `lugforth.ini` in `~/.local/share/lugforth` (or
+Settings are kept in `lugforth.ini` in `~/.config/lugforth` (or
 `LUGFORTH_HOME`):
 
 ```
