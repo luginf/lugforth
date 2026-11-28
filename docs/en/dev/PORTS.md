@@ -708,12 +708,15 @@ hrev60072+1284, x86_64, in VirtualBox, g++ 15.3). Needs
   and runs itself again, so that `restore` accepts the image of another
   run. Child processes inherit the variable.
 - Haiku numbers many constants its own way (open and `mmap` flags,
-  negative `errno`, signals, clocks, `termios`, sockets). The posix
-  sources hold none of the numbers that change with the system: they ask
-  the C compiler by name, `sysconst O_CREAT` (a constant) or
-  `[ host: d_name ] literal` (posix.fs); the table is in
-  ports/posix/host.h. `on-mac?` and `on-haiku?` are left for
-  differences of behaviour.
+  negative `errno`, signals, clocks, `termios`, sockets). The files of
+  ports/posix hold almost none of the numbers that change with the
+  system: they ask the C compiler by name, `sysconst O_CREAT` (a
+  constant) or `[ host: d_name ] literal` (posix.fs); the table is in
+  ports/posix/host.h. `on-mac?` and `on-haiku?` are left for differences
+  of behaviour. Still written by hand: `RTLD_LAZY` and `RTLD_NOW`
+  (posix.fs; 0 and 1 on Haiku), and the Linux terminal flags of
+  editors/editor.fs and common/blocks_editor.fs (`IEXTEN` is $200 on
+  Haiku, not $8000).
 - A `dirent` has no `d_type`: `dirent-type!` (main.c) works it out with
   `fstatat`.
 - Raw mode sets `VMIN` to 1 (every system): with 0 a blocking read

@@ -772,12 +772,15 @@ Il faut `pkgman install python3.12 ninja` et une commande
   autre exécution. Les processus fils héritent de la variable.
 - Haiku numérote beaucoup de constantes à sa façon (drapeaux d'ouverture
   et de `mmap`, `errno` négatifs, signaux, horloges, `termios`,
-  sockets). Les sources posix ne contiennent plus aucun des nombres qui
-  changent avec le système : elles les demandent au compilateur C par
-  leur nom, `sysconst O_CREAT` (une constante) ou
-  `[ host: d_name ] literal` (posix.fs) ; la table est dans
+  sockets). Les fichiers de ports/posix ne contiennent presque plus de
+  nombres qui changent avec le système : ils les demandent au
+  compilateur C par leur nom, `sysconst O_CREAT` (une constante) ou `[
+  host: d_name ] literal` (posix.fs) ; la table est dans
   ports/posix/host.h. `on-mac?` et `on-haiku?` restent pour les
-  différences de comportement.
+  différences de comportement. Encore écrits à la main : `RTLD_LAZY` et
+  `RTLD_NOW` (posix.fs ; 0 et 1 sur Haiku), et les drapeaux Linux du
+  terminal dans editors/editor.fs et common/blocks_editor.fs (`IEXTEN`
+  vaut $200 sur Haiku, pas $8000).
 - Un `dirent` n'a pas de `d_type` : `dirent-type!` (main.c) le calcule
   avec `fstatat`.
 - Le mode brut met `VMIN` à 1 (tous les systèmes) : avec 0, une lecture
