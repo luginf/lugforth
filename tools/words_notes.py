@@ -21,6 +21,9 @@ The names of standard (ANS Forth) words are in ANS, so they need no note.
 NOTES = {
   'on-mac?': ('( -- f )', 'True when Lugforth runs on macOS: the library names and the values of `os` follow it.'),
   'host-mac?': ('( -- f )', 'Internal: true when the C program was built for macOS (read by `on-mac?`).'),
+  '?haiku': ('( n haiku -- n\' )', 'The second value when Lugforth runs on Haiku, else the first: follows `os` for the constants.'),
+  'host-haiku?': ('( -- f )', 'Internal: true when the C program was built for Haiku (read by `?haiku`).'),
+  'dirent-type!': ('( dh ent -- ent )', 'Internal: on Haiku, writes the type of a directory entry where `.d_type` reads it.'),
   'field': ('( n "name" )', 'Defines a field of n bytes in the structure being built (see `struct`): `name` adds the offset of the field to an address.'),
   'plot': ('( x y -- )', 'Alias of `dot` (gfx short words): draws one pixel, and `lineto` starts there. See docs/en/GFX-words.md.'),
   'lineto': ('( x y -- )', 'A line from the end of the last `line`, `lineto` or `plot` to x y (gfx short words). See docs/en/GFX-words.md.'),

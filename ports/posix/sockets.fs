@@ -37,15 +37,17 @@ z" gethostbyname" 1 sysfunc gethostbyname
 2 constant SOCK_DGRAM
 3 constant SOCK_RAW
 
-2 constant AF_INET
-16 constant sizeof(sockaddr_in)
-1 constant SOL_SOCKET
-2 constant SO_REUSEADDR
+2 1 ?haiku constant AF_INET
+16 32 ?haiku constant sizeof(sockaddr_in)
+1 -1 ?haiku constant SOL_SOCKET
+2 64 ?haiku constant SO_REUSEADDR
 
 : bs, ( n -- ) dup 8 rshift c, c, ;
 : s, ( n -- ) dup c, 8 rshift c, ;
 : l, ( n -- ) dup s, 16 rshift s, ;
-: sockaddr   create AF_INET s, 0 bs, 0 l, 0 l, 0 l, ;
+( On Haiku the structure starts with a length byte, then the family, and is 32 bytes long )
+: sockaddr   create sizeof(sockaddr_in) 32 = if 32 c, AF_INET c, else AF_INET s, then
+   0 bs, 0 l, 0 l, 0 l,   sizeof(sockaddr_in) 16 - 0 ?do 0 c, loop ;
 : ->port@ ( a -- n ) 2 + >r r@ c@ 8 lshift r> 1+ c@ + ;
 : ->port! ( n a --  ) 2 + >r dup 8 rshift r@ c! r> 1+ c! ;
 : ->addr@ ( a -- n ) 4 + ul@ ;

@@ -97,7 +97,9 @@ elif LINUX:
     '--remove-section=.note.ABI-tag',
   ]
 
-LIBS = ['-ldl']
+# Haiku has dlopen in libroot (no libdl) and the sockets in libnetwork.
+HAIKU = sys.platform.startswith('haiku')
+LIBS = ['-lnetwork'] if HAIKU else ['-ldl']
 
 # The C++ compiler and strip of the posix builds: clang and llvm-strip where gcc
 # and binutils are missing (Termux).

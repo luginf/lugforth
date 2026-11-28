@@ -695,6 +695,31 @@ session). The start looped because of Apple arm64:
   `( ... )` comment must hold no inner `)`: it ended a comment early and
   the boot faulted without a message.
 
+## Haiku (ports/posix) - 2026-11-28
+
+Haiku R1 beta6 (hrev60072) x86_64 in VirtualBox, g++ 15.3. Needs
+`pkgman install python3.12 ninja` and a `python3` command
+(`ln -s /boot/system/bin/python3.12 ~/config/non-packaged/bin/python3`).
+64 bits only: not the `x86_gcc2h` system.
+- Linked with `-lnetwork`, no `-ldl` (`configure.py`).
+- Programs are loaded at a random address: `main.c` sets `DISABLE_ASLR`
+  and runs itself again, so that `restore` accepts the image of another
+  run. Child processes inherit the variable.
+- Haiku numbers many constants its own way (open and `mmap` flags,
+  negative `errno`, signals, clocks, `termios`, sockets):
+  `?haiku ( n haiku -- n' )` in posix.fs, after `os`.
+- A `dirent` has no `d_type`: `dirent-type!` (main.c) works it out with
+  `fstatat`.
+- Raw mode keeps `VMIN` at 1: with 0 a blocking read returns at once and
+  `key` answers -1 for ever.
+- `fcntl` refuses the flags on `/dev/null`: `delay-mode` and
+  `nodelay-mode` drop its result.
+Checked: `ninja posix` (all the tests), a session in a terminal over ssh
+(typing, history, `ms`, `bye`), `ed` and `writhdeck` in
+`tools/editors_pty_test.py` (its idle CPU check needs `/proc`, which
+Haiku does not have). Not checked: Haiku's own Terminal window, SDL2,
+sockets, pthreads (`libpthread.so` does not exist there).
+
 ## ed and writhdeck under gforth
 
 `gforth ports/gforth/writhdeck-gforth.fs` (then `ed file`,

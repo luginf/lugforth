@@ -82,6 +82,7 @@ previous
 ( The system: values that macOS numbers differently from Linux )
 also internals host-mac? previous constant on-mac?
 : os ( linux darwin -- n ) on-mac? if swap drop else drop then ;   \ the value for this system: the second on macOS, else the first
+: ?haiku ( n haiku -- n' ) [ also internals host-haiku? previous ] literal if nip else drop then ;   \ the second value on Haiku
 ( Library file names: the SDL2 bindings ask for them by these words, as on Windows )
 : lib-try ( file-a file-n prefix-a prefix-n -- z or 0 )   ( the name made at here, when that library opens )
   dup >r here swap cmove                 ( file-a file-n )
@@ -98,8 +99,11 @@ also internals host-mac? previous constant on-mac?
 : sdl2-ttf-lib ( -- z ) z" libSDL2_ttf-2.0.so.0" s" libSDL2_ttf-2.0.0.dylib" lib-name ;   \ the file name of libSDL2_ttf on this system
 : sdl2-image-lib ( -- z ) z" libSDL2_image-2.0.so.0" s" libSDL2_image-2.0.0.dylib" lib-name ;   \ the file name of libSDL2_image on this system
 : sdl2-mixer-lib ( -- z ) z" libSDL2_mixer-2.0.so.0" s" libSDL2_mixer-2.0.0.dylib" lib-name ;   \ the file name of libSDL2_mixer on this system
-: .d_type ( a -- n ) 18 20 os + c@ ;
-: .d_name ( a -- z ) 19 21 os + ;
+: .d_type ( a -- n ) 18 20 os 0 ?haiku + c@ ;
+: .d_name ( a -- z ) 19 21 os 26 ?haiku + ;
+also internals host-haiku? previous [if]
+: readdir ( dh -- ent ) dup readdir [ also internals ] dirent-type! [ previous ] ;
+[then]
 
 ( Default Pipes )
 0 constant stdin
@@ -117,8 +121,8 @@ also internals host-mac? previous constant on-mac?
 2 constant PROT_WRITE
 4 constant PROT_EXEC
 $2 constant MAP_PRIVATE
-$10 constant MAP_FIXED
-$20 $1000 os constant MAP_ANONYMOUS
+$10 4 ?haiku constant MAP_FIXED
+$20 $1000 os 8 ?haiku constant MAP_ANONYMOUS
 
 ( open )
 octal
@@ -126,11 +130,11 @@ octal
 1 constant O_WRONLY
 2 constant O_RDWR
 decimal
-$40 $200 os constant O_CREAT
-$80 $800 os constant O_EXCL
-$200 $400 os constant O_TRUNC
-$400 $8 os constant O_APPEND
-$800 $4 os constant O_NONBLOCK
+$40 $200 os $200 ?haiku constant O_CREAT
+$80 $800 os $100 ?haiku constant O_EXCL
+$200 $400 os $400 ?haiku constant O_TRUNC
+$400 $8 os $800 ?haiku constant O_APPEND
+$800 $4 os $80 ?haiku constant O_NONBLOCK
 
 ( Hookup I/O )
 : stdout-write ( a n -- ) stdout -rot write drop ;
@@ -156,8 +160,8 @@ only posix definitions
 : d0=ior ( n -- n ior ) dup 0=ior ;
 
 ( errno.h )
-11 35 os constant EAGAIN
-32 constant EPIPE
+11 35 os -2147483637 ?haiku constant EAGAIN
+32 -2147459059 ?haiku constant EPIPE
 
 ( Signal Handling )
 0 constant SIG_DFL
@@ -167,8 +171,8 @@ only posix definitions
 1 constant SIGHUP
 2 constant SIGINT
 9 constant SIGKILL
-7 10 os constant SIGBUS
-13 constant SIGPIPE
+7 10 os 30 ?haiku constant SIGBUS
+13 7 ?haiku constant SIGPIPE
 
 ( Ignore SIGPIPE )
 SIGPIPE SIG_IGN signal drop
@@ -179,11 +183,11 @@ octal 777 constant 0777 decimal
 ( Clock )
 z" clock_gettime" 2 sysfunc clock_gettime
 : timespec ( "name" ) create 0 , 0 , ;
-0 constant CLOCK_REALTIME
-1 constant CLOCK_MONOTONIC
+0 -1 ?haiku constant CLOCK_REALTIME
+1 0 ?haiku constant CLOCK_MONOTONIC
 2 constant CLOCK_PROCESS_CPUTIME_ID
 3 constant CLOCK_THREAD_CPUTIME_ID
-4 constant CLOCK_MONOTONIC_RAW
+4 0 ?haiku constant CLOCK_MONOTONIC_RAW
 5 constant CLOCK_REALTIME_COARSE
 6 constant CLOCK_MONOTONIC_COARSE
 7 constant CLOCK_BOOTTIME
@@ -192,8 +196,8 @@ z" clock_gettime" 2 sysfunc clock_gettime
 
 ( File control )
 z" fcntl" 3 sysfunc fcntl
-4 constant F_SETFL
-2048 4 os constant FNDELAY ( O_NONBLOCK )
+4 16 ?haiku constant F_SETFL
+2048 4 os 128 ?haiku constant FNDELAY ( O_NONBLOCK )
 
 forth definitions posix
 

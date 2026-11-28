@@ -757,6 +757,31 @@ session pty). Le démarrage bouclait à cause d'Apple arm64:
   il terminait un commentaire trop tôt et le démarrage plantait sans
   message.
 
+## Haiku (ports/posix) - 2026-11-28
+
+Haiku R1 beta6 (hrev60072) x86_64 dans VirtualBox, g++ 15.3. Il faut
+`pkgman install python3.12 ninja` et une commande `python3`
+(`ln -s /boot/system/bin/python3.12 ~/config/non-packaged/bin/python3`).
+64 bits seulement : pas le système `x86_gcc2h`.
+- Liaison avec `-lnetwork`, sans `-ldl` (`configure.py`).
+- Les programmes sont chargés à une adresse aléatoire : `main.c` pose
+  `DISABLE_ASLR` et se relance, pour que `restore` accepte l'image d'une
+  autre exécution. Les processus fils héritent de la variable.
+- Haiku numérote beaucoup de constantes à sa façon (drapeaux d'ouverture
+  et de `mmap`, `errno` négatifs, signaux, horloges, `termios`,
+  sockets) : `?haiku ( n haiku -- n' )` dans posix.fs, après `os`.
+- Un `dirent` n'a pas de `d_type` : `dirent-type!` (main.c) le calcule
+  avec `fstatat`.
+- Le mode brut garde `VMIN` à 1 : avec 0, une lecture bloquante revient
+  aussitôt et `key` répond -1 sans fin.
+- `fcntl` refuse les drapeaux sur `/dev/null` : `delay-mode` et
+  `nodelay-mode` ignorent son résultat.
+Vérifié : `ninja posix` (tous les tests), une session dans un terminal
+par ssh (saisie, historique, `ms`, `bye`), `ed` et `writhdeck` dans
+`tools/editors_pty_test.py` (sa mesure du processeur au repos demande
+`/proc`, que Haiku n'a pas). Pas vérifié : la fenêtre Terminal de Haiku,
+SDL2, les sockets, les pthreads (`libpthread.so` n'y existe pas).
+
 ## ed et writhdeck sous gforth
 
 `gforth ports/gforth/writhdeck-gforth.fs` (puis `ed fichier`,
