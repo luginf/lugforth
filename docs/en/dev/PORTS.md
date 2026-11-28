@@ -881,3 +881,27 @@ whatever its libc.
   xdotool's.
 - Not in the release workflow (the Debian 10 container has no musl-gcc):
   decision of the maintainer.
+
+## Native windows (ports/iup, ports/posix/ui.fs) - 2026-11-28
+
+The words are in `docs/en/UI.md`. `ports/iup/Makefile` fetches the
+iup-go repository at a fixed commit and builds its C library (IUP 4.1.0)
+with the relay `lugiup.c` into one `out/iup/liblugiup.so`, without cmake
+(Haiku has none by default). Linux: the GTK3 driver; Haiku: the Interface
+Kit driver. To move to another commit, compare the source lists with
+`cmake/IUPDriver*.cmake`.
+
+* Lugforth cannot be called from C: the relay puts clicks, keys, mouse
+  and timer events in a queue, `ui-run` reads it after each
+  `IupLoopStepWait` and runs the Forth word of the number.
+* Strings go to C as address and length. `IupSetAttribute` keeps the
+  pointer: the relay uses `IupSetStrAttribute`.
+* The canvas is an RGBA buffer of the relay, shown as an IUP image; PNG
+  files are written by `IupImageSave` and read by the driver.
+* Haiku: `BApplication` only runs inside `IupMainLoop`, which is not
+  used: `hey` hangs on the application, and the quit requests of the
+  system probably get no answer. Open.
+* Tested: `make -C ports/iup test` on Linux and RenkuOS (8 tests). The
+  three programs `ui_*` were driven by mouse and keyboard on Linux under
+  Xvfb; on RenkuOS they were only shown. Not tested: GTK4, Qt, a file
+  chosen in the Haiku file panel.

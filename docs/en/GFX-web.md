@@ -19,6 +19,8 @@ At the prompt of `terminal.html`, as in the console window on Linux,
 graphic-size` for another size). Each of its pixels takes a whole number
 of screen pixels, in half the height of the page, or up to three
 quarters of it for one to one; a narrower page shrinks and smooths it.
+`n graphic-zoom` asks for n screen pixels for each (0: automatic as
+above); what goes past the page or three quarters of its height is cut.
 The drawing words work from the prompt, the terminal staying usable,
 also on a phone: `graphic`, then `10 10 150 140 line`,
 `red color 200 20 100 60 box`, `cls`. `gfx` alone also gives the sound

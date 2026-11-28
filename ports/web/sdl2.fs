@@ -37,6 +37,7 @@ r~
     sdown: new Uint8Array(512), shit: new Uint8Array(512), ssnap: new Uint8Array(512),
     mx: 0, my: 0, wheel: 0, pwheel: 0, lastKey: 0, quit: 0, frame: false, typed: [],
     ac: null, beepEnd: 0, hitEnd: 0, nodes: [], noise: null, cursorHidden: false,
+    gzoom: 0,   // what graphic-zoom asked for, 0 is automatic
     layer: false, spacer: null   // layer: the drawing above the text of the terminal (graphic)
   };
   S.setColor = function(r, g, b, a) {
@@ -49,7 +50,8 @@ r~
     if (S.layer) {
       // a whole number of screen pixels for each drawing pixel, so that lines stay sharp
       var dpr = window.devicePixelRatio ? window.devicePixelRatio : 1;
-      var k = Math.floor(Math.min(window.innerWidth * dpr / S.w, window.innerHeight * dpr * 0.5 / S.h));
+      var k = S.gzoom;
+      if (!k) { k = Math.floor(Math.min(window.innerWidth * dpr / S.w, window.innerHeight * dpr * 0.5 / S.h)); }
       // half the height is too little for 1: take more of it rather than blur
       if (k < 1) {
         if (S.w <= window.innerWidth * dpr) {
@@ -60,7 +62,10 @@ r~
       S.canvas.style.width = (S.w * sl) + 'px';
       S.canvas.style.height = (S.h * sl) + 'px';
       S.canvas.style.imageRendering = k < 1 ? 'auto' : 'pixelated';   // smooth when reduced: thin lines stay whole
-      if (S.spacer) { S.spacer.style.height = (S.h * sl) + 'px'; }
+      // what a zoom makes too tall is cut, so that the text stays in sight
+      var shown = Math.min(S.h * sl, window.innerHeight * 0.75);
+      S.canvas.style.clipPath = 'inset(0 0 ' + (S.h * sl - shown) + 'px 0)';
+      if (S.spacer) { S.spacer.style.height = shown + 'px'; }
       return;
     }
     var s = Math.min(S.zoom, window.innerWidth / S.w, window.innerHeight / S.h);
@@ -273,6 +278,14 @@ JSWORD: js-layer { w h }
 ~
 : graphic-size ( w h -- ) 2dup to height to width js-layer ;
 : graphic-on ( -- ) 640 480 graphic-size ;
+JSWORD: js-graphic-zoom { n }
+  var S = context.sdl;
+  S.gzoom = n < 0 ? 0 : (n > 16 ? 16 : n);
+  S.layout();
+  if (S.layer) { window.scrollTo(0, document.body.scrollHeight); }
+~
+: graphic-zoom ( n -- )   ( shows the drawing n times its size, 0 for as many times as fits )
+  js-graphic-zoom ;
 
 JSWORD: js-screen { w h z }
   var S = context.sdl;

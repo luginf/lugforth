@@ -103,6 +103,9 @@ variable lt-off
    s" dup" lt-minimal-finds assert   s" layers-all" lt-minimal-finds assert
    s" ls" lt-found assert   s\" z\"" lt-found assert   s" SP@" lt-found assert ;
 
+: test-layers-ui   \ the loader of the window words is in apps (posix, not on every system)
+   s" ui" lt-found if s" ui" lt-minimal-finds 0= assert then ;
+
 : test-layers-also
    layers-base  also shell  s" ls" lt-found  s" posix" lt-found  previous  layers-all
    0= assert  assert ;

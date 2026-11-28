@@ -1,0 +1,164 @@
+# Fenêtres natives: les mots `ui`
+
+*Traduction française de [docs/en/UI.md](../en/UI.md).*
+
+Des fenêtres avec boutons, menus, listes, une toile de dessin et le
+sélecteur de fichier du système, pour de petits programmes. Linux (GTK3)
+et Haiku/RenkuOS. Pas dans la version web, ni dans les binaires
+statiques (ils ne peuvent pas ouvrir de bibliothèque).
+
+Le travail est fait par [IUP](https://github.com/gen2brain/iup-go) (la
+bibliothèque C du projet iup-go, licence MIT) et un petit relais,
+`ports/iup/lugiup.c`, compilés ensemble dans `out/iup/liblugiup.so`. Rien
+de tout cela n'est dans `lugforth`: la bibliothèque est ouverte quand on
+tape `ui`.
+
+## Compiler la bibliothèque
+
+```sh
+make -C ports/iup         # télécharge IUP à une version fixe, une fois, et compile
+make -C ports/iup test    # il faut un écran (ou xvfb-run)
+```
+
+Linux demande `g++`, `git`, `pkg-config` et les en-têtes de GTK3 (Debian,
+Ubuntu: `libgtk-3-dev`). Haiku ne demande que son compilateur et `git`.
+
+`ui` cherche la bibliothèque dans `LUGFORTH_UI` (le nom complet du
+fichier), puis dans `../iup/` à côté de `lugforth`, le dossier de
+`lugforth`, et les dossiers du système.
+
+## Une première fenêtre
+
+```forth
+ui
+
+0 value nom   0 value reponse
+
+: saluer   nom ui-text@ reponse ui-text! ;
+
+: construire
+  s" Bonjour" ui-window
+    s" Votre nom :" ui-label
+    ui-entry to nom
+    s" Saluer" ['] saluer ui-button
+    s" " ui-label   ui-last to reponse
+  s" Fichier" ui-menu[
+    s" Quitter" ['] ui-quit ui-item
+  ]ui-menu ;
+
+construire
+ui-run
+```
+
+On décrit la fenêtre de haut en bas, puis `ui-run` l'affiche et exécute
+les mots donnés aux boutons, menus et autres événements, jusqu'à
+`ui-quit` ou la case de fermeture. Ces mots, les *actions*, ne prennent
+et ne laissent rien.
+
+Dans une définition on écrit `['] saluer`; `' saluer` sert à l'invite et
+au premier niveau d'un fichier.
+
+## Éléments
+
+Une *poignée* `w` désigne un élément, pour le lire ou le changer ensuite.
+Les éléments s'empilent en colonne; `ui-row[` ... `]ui-row` les met côte à
+côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
+
+| mot | pile | quoi |
+|---|---|---|
+| `ui-window` | `( a n -- )` | une nouvelle fenêtre avec ce titre |
+| `ui-label` | `( a n -- )` | une ligne de texte |
+| `ui-button` | `( a n xt -- )` | un bouton qui exécute xt |
+| `ui-entry` | `( -- w )` | une ligne de saisie |
+| `ui-textarea` | `( -- w )` | plusieurs lignes, avec ascenseurs |
+| `ui-check` | `( a n -- w )` | une case à cocher |
+| `ui-list` | `( -- w )` | une liste, avec ascenseur |
+| `ui-choice` | `( -- w )` | une liste déroulante |
+| `ui-slider` | `( -- w )` | un curseur de 0 à 100 |
+| `ui-menu[` | `( a n -- )` | un menu de la barre, ou un sous-menu |
+| `]ui-menu` | `( -- )` | sa fin |
+| `ui-item` | `( a n xt -- )` | une ligne du menu, qui exécute xt |
+| `ui-last` | `( -- w )` | l'élément qui vient d'être ajouté |
+| `ui-onchange` | `( xt -- )` | xt s'exécute quand le dernier élément change |
+
+## Lire et changer
+
+| mot | pile | quoi |
+|---|---|---|
+| `ui-text@` | `( w -- a n )` | le texte: le copier pour le garder |
+| `ui-text!` | `( a n w -- )` | le change |
+| `ui-value@` | `( w -- n )` | case: vrai ou faux; liste et choix: la ligne à partir de 1, 0 pour aucune; curseur |
+| `ui-value!` | `( n w -- )` | la change |
+| `ui-add` | `( a n w -- )` | une ligne de plus dans une liste ou un choix |
+| `ui-clear` | `( w -- )` | la vide |
+| `ui-title!` | `( a n -- )` | le titre de la fenêtre |
+
+## Boîtes de dialogue
+
+| mot | pile | quoi |
+|---|---|---|
+| `ui-message` | `( a n -- )` | montre un message |
+| `ui-ask` | `( a n -- f )` | une question, vrai pour Yes |
+| `ui-file-open` | `( -- a n )` | le sélecteur de fichier; n vaut 0 si annulé |
+| `ui-file-save` | `( -- a n )` | le même, pour enregistrer |
+
+## Exécution, touches, temps
+
+| mot | pile | quoi |
+|---|---|---|
+| `ui-run` | `( -- )` | affiche la fenêtre et lui obéit |
+| `ui-quit` | `( -- )` | termine `ui-run` |
+| `ui-onclose` | `( xt -- )` | la case de fermeture exécute xt, qui appelle `ui-quit` ou non |
+| `ui-onkey` | `( xt -- )` | xt s'exécute sur une touche |
+| `ui-key` | `( -- c )` | son code |
+| `ui-after` | `( ms xt -- )` | xt s'exécute une fois, ms millisecondes plus tard |
+
+Redemander `ui-after` pour le même mot avant son exécution la repousse. Un
+mot qui se redemande lui-même a besoin d'un `defer`.
+
+## La toile
+
+Une par fenêtre. Elle commence blanche; les couleurs sont en `$RRGGBB`;
+l'origine est en haut à gauche.
+
+| mot | pile | quoi |
+|---|---|---|
+| `ui-canvas` | `( w h xt -- )` | une toile de cette taille; xt s'exécute sur la souris |
+| `ui-mouse` | `( -- x y )` | où est la souris, dans xt |
+| `ui-mouse-kind` | `( -- n )` | `ui-down`, `ui-drag` ou `ui-up` (bouton gauche) |
+| `ui-ink` | `( rgb -- )` | la couleur |
+| `ui-pen` | `( n -- )` | l'épaisseur, de 1 à 64 |
+| `ui-dot` | `( x y -- )` | un point |
+| `ui-line` | `( x0 y0 x1 y1 -- )` | une ligne |
+| `ui-rect` | `( x0 y0 x1 y1 -- )` | un rectangle, par deux coins |
+| `ui-circle` | `( x y r -- )` | un cercle |
+| `ui-erase` | `( -- )` | tout en blanc |
+| `ui-keep` | `( -- )` | garde l'image, |
+| `ui-restore` | `( -- )` | et la ramène: pour une forme en cours de tracé |
+| `ui-pixel@` | `( x y -- rgb )` | un pixel, -1 en dehors |
+| `ui-picture-save` | `( a n -- f )` | écrit un fichier PNG |
+| `ui-picture-load` | `( a n -- f )` | lit une image en haut à gauche |
+
+## Programmes
+
+* `examples/utils/ui_convert.fs`: températures, longueurs et poids,
+  choisis par un menu.
+* `examples/graphics/ui_draw.fs`: dessin libre, lignes, rectangles,
+  cercles; fichiers PNG ouverts et enregistrés.
+* `examples/games/pig/ui_pig.fs`: le jeu de dés du cochon.
+
+```sh
+out/posix/lugforth examples/graphics/ui_draw.fs
+```
+
+## Limites
+
+* Une fenêtre à la fois, avec une toile. Tous les éléments se déclarent
+  avant `ui-run`.
+* Pendant qu'une action s'exécute, la fenêtre attend: un long calcul la
+  fige.
+* Avec la fenêtre console (`--gui`), la console n'est pas redessinée
+  pendant `ui-run`.
+* Haiku: l'application ne répond pas à `hey`, et sans doute ni au
+  "Quitter" de la Deskbar ni à l'arrêt du système, pendant `ui-run`. La
+  case de fermeture de la fenêtre marche.

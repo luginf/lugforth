@@ -55,7 +55,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.11.28.11
+Lugforth v2026.11.28.13
 :; ===========>/>
 type 'info' for help
  ok
@@ -620,6 +620,10 @@ argument:
 > 3 ' .name rep
 Lugforth Lugforth Lugforth  ok
 ```
+
+**Fenêtres natives.** Sous Linux et Haiku, `ui` donne boutons, menus,
+listes, une toile et le sélecteur de fichier du système, une fois sa
+bibliothèque compilée (`make -C ports/iup`): voir [UI.md](UI_fr.md).
 
 **La suite.** Les jeux avec graphismes et sons utilisent les mots SDL2
 ([GFX.md](GFX_fr.md) est la visite guidée,

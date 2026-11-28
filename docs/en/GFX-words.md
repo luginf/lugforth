@@ -466,7 +466,7 @@ are listed here with the others.
 | `graphic-size` | `( w h -- )` | Opens the drawing area with another size, up to 1920 by 1440. The console screen itself is 640 by 480 times `console-zoom`. Web: `graphic-on` does the same with 640 by 480. |
 | `gfx-mode` | `( -- f )` | Value. True (-1) while the drawing words work under the console. |
 | `gfx-cls` | `( -- )` | At the prompt: clears the drawing area to black, whatever the pen. `cls` calls it. |
-| `graphic-zoom` | `( n -- )` | Console window of Linux, macOS, Windows, Haiku: shows the drawing area n times its size (1 to 16), what does not fit is cut; 0, the default, takes as many whole times as the window holds. The drawing itself does not change. |
+| `graphic-zoom` | `( n -- )` | Web, and the console window of Linux, macOS, Windows, Haiku: shows the drawing area n times its size (1 to 16), what does not fit is cut; 0, the default, takes as many whole times as the window holds. The drawing itself does not change. |
 | `graphic-on` | `( -- )` | Web only: `640 480 graphic-size`. |
 
 ### Keys on the boards (internal)

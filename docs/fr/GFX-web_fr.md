@@ -23,7 +23,9 @@ virgule fixe 16.16 doit multiplier par `*/` (voir le raycaster).
 `w h graphic-size` pour une autre taille). Chacun de ses pixels prend un
 nombre entier de pixels d'écran, dans la moitié de la hauteur de la
 page, ou jusqu'aux trois quarts pour du un pour un; une page plus
-étroite la réduit en la lissant. Les mots de dessin marchent depuis
+étroite la réduit en la lissant. `n graphic-zoom` demande n pixels
+d'écran pour chacun (0: automatique comme ci-dessus); ce qui dépasse de
+la page ou des trois quarts de sa hauteur est coupé. Les mots de dessin marchent depuis
 l'invite, le terminal restant utilisable, aussi sur un téléphone:
 `graphic`, puis `10 10 150 140 line`,
 `red color 200 20 100 60 box`, `cls`. `gfx` seul

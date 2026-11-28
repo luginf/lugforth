@@ -1,0 +1,127 @@
+\ Copyright 2026 Luginfo10
+\
+\ Licensed under the Apache License, Version 2.0 (the "License");
+\ you may not use this file except in compliance with the License.
+\ You may obtain a copy of the License at
+\
+\     http://www.apache.org/licenses/LICENSE-2.0
+\
+\ Unless required by applicable law or agreed to in writing, software
+\ distributed under the License is distributed on an "AS IS" BASIS,
+\ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+\ See the License for the specific language governing permissions and
+\ limitations under the License.
+
+\ Tests of the window words: make -C ports/iup test (needs a display).
+
+needs ../../common/testing.fs
+
+ui
+
+0 value t-entry   0 value t-check   0 value t-list   0 value t-choice
+0 value t-slider  0 value t-text    0 value t-label
+0 value t-b1      0 value t-b2      0 value t-b3
+0 value hits
+
+: t-hit   1 +to hits ;
+: t-hit10   10 +to hits ;
+: t-boom   -5 throw ;
+
+: t-build
+  s" Tests" ui-window
+    s" avant" ui-label   ui-last to t-label
+    ui-entry to t-entry
+    ui-row[
+      s" un" ['] t-hit ui-button   ui-last to t-b1
+      s" faux" ['] t-boom ui-button   ui-last to t-b2
+      s" fin" ['] ui-quit ui-button   ui-last to t-b3
+    ]ui-row
+    s" case" ui-check to t-check
+    ui-list to t-list   s" a" t-list ui-add   s" b" t-list ui-add
+    ui-choice to t-choice   s" rouge" t-choice ui-add   s" vert" t-choice ui-add
+    ui-slider to t-slider
+    ui-textarea to t-text
+  s" Fichier" ui-menu[   s" Dix" ['] t-hit10 ui-item   ]ui-menu ;
+
+: test-text
+  t-build
+  t-label ui-text@ s" avant" compare 0 =assert
+  s" héllo" t-entry ui-text!   t-entry ui-text@ s" héllo" compare 0 =assert
+  s" après" t-label ui-text!   t-label ui-text@ s" après" compare 0 =assert
+  t-entry ui-text@ nip 6 =assert ;
+
+: test-values
+  t-build
+  t-check ui-value@ 0 =assert   -1 t-check ui-value!   t-check ui-value@ -1 =assert
+  t-list ui-value@ 0 =assert   2 t-list ui-value!   t-list ui-value@ 2 =assert
+  t-choice ui-value@ 1 =assert
+  42 t-slider ui-value!   t-slider ui-value@ 42 =assert ;
+
+( The presses are queued, then ui-run obeys them: the one that fails must not stop it. )
+e: test-run   ( evaluated at run time, after only forth: ui again )
+  ui
+  t-build   0 to hits
+  t-b1 ui-test-press   t-b2 ui-test-press   t-b1 ui-test-press   t-b3 ui-test-press
+  ui-run
+  hits 2 =assert
+  out: ui: error -5 in an action
+;e
+
+: test-after-run   ( shown, then another window )
+  t-build   0 to hits
+  t-b1 ui-test-press   t-b3 ui-test-press   ui-run
+  t-build   t-b1 ui-test-press   t-b3 ui-test-press   ui-run
+  hits 2 =assert ;
+
+0 value kinds   0 value last-x   0 value last-y
+: t-mouse   kinds 10 * ui-mouse-kind + to kinds   ui-mouse to last-y to last-x ;
+
+: t-canvas   s" Dessin" ui-window   100 80 ['] t-mouse ui-canvas ;
+
+: test-drawing
+  t-canvas
+  10 10 ui-pixel@ $ffffff =assert
+  -1 0 ui-pixel@ -1 =assert
+  $ff0000 ui-ink   1 ui-pen   0 0 20 20 ui-line
+  10 10 ui-pixel@ $ff0000 =assert   10 12 ui-pixel@ $ffffff =assert
+  $00ff00 ui-ink   30 10 60 40 ui-rect
+  30 25 ui-pixel@ $00ff00 =assert   60 40 ui-pixel@ $00ff00 =assert   45 25 ui-pixel@ $ffffff =assert
+  $0000ff ui-ink   50 55 15 ui-circle
+  65 55 ui-pixel@ $0000ff =assert   50 40 ui-pixel@ $0000ff =assert   50 55 ui-pixel@ $ffffff =assert
+  ui-keep   ui-erase   10 10 ui-pixel@ $ffffff =assert
+  ui-restore   10 10 ui-pixel@ $ff0000 =assert
+  $123456 ui-ink   9 ui-pen   80 20 ui-dot
+  84 20 ui-pixel@ $123456 =assert   86 20 ui-pixel@ $ffffff =assert
+  ( far outside: cut, not a long loop )
+  -5 -5 1000000000 5 ui-line ;
+
+: test-png
+  t-canvas
+  $ff0000 ui-ink  5 5 ui-dot   $00ff00 ui-ink  6 5 ui-dot   $0000ff ui-ink  7 5 ui-dot
+  s" ../../out/iup/test.png" ui-picture-save -1 =assert
+  ui-erase
+  s" ../../out/iup/test.png" ui-picture-load -1 =assert
+  5 5 ui-pixel@ $ff0000 =assert   6 5 ui-pixel@ $00ff00 =assert
+  7 5 ui-pixel@ $0000ff =assert   8 5 ui-pixel@ $ffffff =assert
+  s" no/such/file.png" ui-picture-load 0 =assert ;
+
+: test-mouse
+  t-canvas   0 to kinds
+  3 4 ui-down ui-test-mouse   5 6 ui-drag ui-test-mouse   -2 90 ui-up ui-test-mouse
+  ( the close box is not there to press: a button after the events )
+  s" fin" ['] ui-quit ui-button   ui-last ui-test-press
+  ui-run
+  kinds 123 =assert   last-x -2 =assert   last-y 90 =assert ;
+
+( Keys and the timer: the last one, 30 ms later, ends the run. )
+0 value keys
+: t-key   keys 1000 * ui-key + to keys ;
+: test-key-timer
+  s" Temps" ui-window   s" x" ui-label   ['] t-key ui-onkey
+  0 to keys  97 ui-test-key  98 ui-test-key
+  30 ['] ui-quit ui-after
+  ui-run
+  keys 97098 =assert ;
+
+run-tests
+bye

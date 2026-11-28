@@ -47,7 +47,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.11.28.11
+Lugforth v2026.11.28.13
 :; ===========>/>
 type 'info' for help
  ok
@@ -589,6 +589,10 @@ create flags limit allot
 > 3 ' .name rep
 Lugforth Lugforth Lugforth  ok
 ```
+
+**Native windows.** On Linux and Haiku, `ui` gives buttons, menus, lists,
+a canvas and the file selector of the system, once its library is built
+(`make -C ports/iup`): see [UI.md](UI.md).
 
 **Where next.** Games with graphics and sound use the SDL2 words
 ([GFX.md](GFX.md) is the tour, [GFX-words.md](GFX-words.md) the list

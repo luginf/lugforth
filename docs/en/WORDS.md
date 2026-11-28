@@ -35,7 +35,7 @@ the manual). The web build has no layers: every word is in forth.
 
 ## The `forth` vocabulary
 
-630 words. 61 are described by the reference pages, 178 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 13 have no description yet.
+631 words. 61 are described by the reference pages, 179 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 13 have no description yet.
 
 
 ### Arguments
@@ -774,6 +774,7 @@ the manual). The web build has no layers: every word is in forth.
 | `termios` | `( -- )` | Vocabulary of terminal handling. | P - | lugforth |
 | `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
 | `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W | lugforth |
+| `ui` | `( -- )` | Lazy loaded words for native windows (Linux and Haiku), after `make -C ports/iup`; then the vocabulary they are in. See `docs/en/UI.md`. | P - | apps |
 | `wd-go` |  |  | P - | lugforth |
 | `wd-loaded` |  |  | P - | lugforth |
 | `wd-src` |  |  | P - | lugforth |
@@ -1455,6 +1456,16 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `sysfree` | `( a -- )` | System free | P |
 | `sysfunc` | `( z n "name" -- )` |  | P |
 | `timespec` | `( "name" )` |  | P |
+| `ui+` | `( a n -- )` | adds to the path being made, always zero terminated | P |
+| `ui-beside?` | `( a n -- f )` | that name in the folder of lugforth | P |
+| `ui-exe` |  |  | P |
+| `ui-exe-dir` | `( -- a n )` | the folder of the running lugforth, with its last / | P |
+| `ui-find` | `( -- z )` | LUGFORTH_UI, then beside lugforth, then where the system looks | P |
+| `ui-getenv` |  | C function `getenv`, 1 argument. | P |
+| `ui-open?` | `( -- f )` |  | P |
+| `ui-path` |  |  | P |
+| `ui-path#` |  |  | P |
+| `ui-readlink` |  | C function `readlink`, 3 arguments. | P |
 | `unlink` |  | C function `unlink`, 1 argument. | P |
 | `usleep` |  | C function `usleep`, 1 argument. | P |
 | `wait` |  | C function `wait`, 1 argument. | P |

@@ -954,3 +954,27 @@ avec un serveur X, quelle que soit sa libc.
   audible, d'autres claviers que celui de xdotool.
 - Pas dans le workflow de publication (le conteneur Debian 10 n'a pas de
   musl-gcc): décision du mainteneur.
+
+## Fenêtres natives (ports/iup, ports/posix/ui.fs) - 2026-11-28
+
+Les mots sont dans `docs/fr/UI_fr.md`. `ports/iup/Makefile` télécharge le
+dépôt iup-go à un commit fixe et compile sa bibliothèque C (IUP 4.1.0)
+avec le relais `lugiup.c` en un seul `out/iup/liblugiup.so`, sans cmake
+(Haiku n'en a pas par défaut). Linux: le pilote GTK3; Haiku: le pilote
+Interface Kit. Pour passer à un autre commit, comparer les listes de
+sources avec `cmake/IUPDriver*.cmake`.
+
+* Lugforth ne peut pas être appelé depuis le C: le relais met clics,
+  touches, souris et temporisations dans une file, `ui-run` la lit après
+  chaque `IupLoopStepWait` et exécute le mot Forth du numéro.
+* Les chaînes vont au C par adresse et longueur. `IupSetAttribute` garde
+  le pointeur: le relais utilise `IupSetStrAttribute`.
+* La toile est un tampon RGBA du relais, montré comme une image IUP; les
+  fichiers PNG sont écrits par `IupImageSave` et lus par le pilote.
+* Haiku: `BApplication` ne tourne que dans `IupMainLoop`, qui n'est pas
+  utilisé: `hey` se bloque sur l'application, et les demandes d'arrêt du
+  système restent sans doute sans réponse. Ouvert.
+* Testé: `make -C ports/iup test` sous Linux et RenkuOS (8 tests). Les
+  trois programmes `ui_*` ont été manipulés à la souris et au clavier
+  sous Linux avec Xvfb; sous RenkuOS ils ont seulement été affichés. Non
+  testé: GTK4, Qt, un fichier choisi dans le sélecteur de Haiku.
