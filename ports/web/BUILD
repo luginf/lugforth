@@ -72,6 +72,13 @@ for _name, _dir in [
     ('gfx_turtle', 'graphics'), ('gfx_leaves', 'graphics'), ('gfx_3d', 'graphics'), ('3d', 'graphics')]:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/%s/%s.fs' % (_dir, _name))]
 
+# The programs in a window (the ui words of ports/web/ui.fs) and the pictures
+# that Pig loads with include.
+for _name, _dir in [('ui_convert', 'utils'), ('ui_draw', 'graphics'), ('ui_pig', 'games/pig')]:
+  WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/%s/%s.fs' % (_dir, _name))]
+for _name in ['pig08x08'] + ['dice0%d-10x08' % i for i in range(1, 7)]:
+  WEB_ITEMS += [Copy('$dst/web/media/%s.f' % _name, '$src/examples/games/pig/media/%s.f' % _name)]
+
 if D8_AVAILABLE:
   WEB_ITEMS += [
     TestCommand('$dst/tests/web_sanity_test.out',

@@ -500,3 +500,21 @@ court est ajouté dans l'un des trois `sdl2.fs`.
   lignes de texte l'une après l'autre avec `here r@ cmove ... allot`
   laisse des trous entre elles; copier dans un tampon avec un pointeur
   qui avance (`lr-row` dans `gfx_loderunner.fs`).
+## Mots web dans les fichiers Forth (2026-11-28)
+
+* Un accent grave ou un `~` dans un *commentaire* d'un fichier à blocs
+  `r~` casse aussi toutes les pages: tout le démarrage est une chaîne à
+  gabarit JS. Vérifier avec `node --check out/web/lugforth.js`.
+* Le corps d'un `JSWORD:` commence à la ligne qui suit ses arguments:
+  sur la même ligne il est lu comme un argument et le mot ne fait rien.
+* Dans un chargeur paresseux (`: nom r| ... | evaluate ;`) le JavaScript
+  ne peut pas non plus contenir de `|` (`||`, `|0`), et un `previous` de
+  trop laisse un ordre de recherche vide: la page s'arrête avec
+  `objects[op] is not a function`.
+* `fuse_web.js` réécrit le C des opcodes par des règles de texte
+  ordonnées: une règle générale placée avant cache une règle précise.
+  `rshift` gardait ainsi le signe jusqu'à la 2026.11.28.14 (`-1 u.`
+  arrêtait la page).
+* Les cellules ont 32 bits et les résultats de `m*/` 64: ce qui passe en
+  posix (64 et 128) peut déborder. Comparer les mêmes entrées sur les
+  deux.

@@ -13,34 +13,37 @@
 \ limitations under the License.
 
 \ Unit converter in a native window: temperatures, lengths, weights.
-\ Needs liblugiup.so (make -C ports/iup, docs/en/UI.md):
+\ Needs liblugiup.so (make -C ports/iup, docs/en/UI.md), or the web build:
 \   lugforth examples/utils/ui_convert.fs
+\   terminal.html?run=ui_convert.fs
 
 ui
 
-( ---- Numbers in millionths: exact for the factors used, no floating point ---- )
-1000000 constant one
-0 value num   0 value places   0 value digits   0 value negative   0 value good
+( ---- Numbers in millionths, as double cells: exact, and the same on 32 and 64 bits ---- )
+create num 2 cells allot
+0 value places   0 value digits   0 value negative   0 value good
 
+: cv-ten ( -- )   num 2@ 10 1 m*/ num 2! ;
 : cv-digit ( n -- )
    places 6 >= if drop exit then   \ more decimals than kept
-   num 999999999999 > places 0< and if drop 0 to good exit then
-   num 10 * + to num
-   1 +to digits
-   places 0< 0= if 1 +to places then ;
+   places 0< digits 12 >= and if drop 0 to good exit then
+   cv-ten  s>d num 2@ d+ num 2!
+   places 0< 0= if 1 +to places else
+     num 2@ or 0<> if 1 +to digits then then ;
+0 value seen
 : cv-char ( c -- )
-   dup [char] 0 >=  over [char] 9 <= and if [char] 0 - cv-digit exit then
+   dup [char] 0 >=  over [char] 9 <= and if [char] 0 - -1 to seen cv-digit exit then
    dup [char] . =  over [char] , = or if
      drop  places 0< if 0 to places else 0 to good then  exit then
-   dup [char] - =  digits 0= and  negative 0= and  places 0< and if
+   dup [char] - =  seen 0= and  negative 0= and  places 0< and if
      drop -1 to negative  exit then
    bl <> if 0 to good then ;
-: cv-parse ( a n -- v f )   \ "12.5" or "-3,25" to millionths
-   0 to num  -1 to places  0 to digits  0 to negative  -1 to good
+: cv-parse ( a n -- d f )   \ "12.5" or "-3,25" to millionths
+   0 0 num 2!  -1 to places  0 to digits  0 to negative  -1 to good  0 to seen
    over + swap ?do i c@ cv-char loop
-   places 0 max 6 swap ?do num 10 * to num loop
-   negative if num negate else num then
-   good digits 0> and ;
+   places 0 max 6 swap ?do cv-ten loop
+   num 2@ negative if dnegate then
+   good seen and ;
 
 ( ---- Text being made ---- )
 create out 128 allot   0 value out#
@@ -48,24 +51,28 @@ create out 128 allot   0 value out#
 : out+ ( a n -- )   128 out# - min 0 max  >r out out# + r@ cmove  r> +to out# ;
 : out$ ( -- a n )   out out# ;
 
-0 value frac   0 value whole   0 value kept
-: cv-number ( v -- )   \ adds v to the text, without trailing zeros
-   dup 0< if s" -" out+ negate then
-   one /mod to whole  to frac
-   whole 0 <# #s #> out+
+0 value frac   0 value kept
+create whole 2 cells allot
+: cv-number ( d -- )   \ adds d to the text, without trailing zeros
+   dup 0< if s" -" out+ dnegate then
+   2dup 1 1000000 m*/ whole 2!
+   whole 2@ 1000000 1 m*/ d- drop to frac
+   whole 2@ <# #s #> out+
    frac 0= if exit then
    6 to kept
    begin frac 10 mod 0= while frac 10 / to frac  -1 +to kept repeat
    s" ." out+
-   frac 0 <# kept 0 ?do # loop #> out+ ;
+   frac s>d <# kept 0 ?do # loop #> out+ ;
 
-( ---- The units: a name and a factor, in the smallest unit of the quantity ---- )
+( ---- The units: each is n / d x 10^e metres, or grams. All fit 32 bits ---- )
+: unit: ( n d e -- )   >r swap , , r> , ;
 create lengths-f
-   1000 ,  10000 ,  1000000 ,  1000000000 ,                  \ mm cm m km, in micrometres
-   25400 ,  304800 ,  914400 ,  1609344000 ,  1852000000 ,   \ inch foot yard mile nautical
+   1 1 -3 unit:   1 1 -2 unit:   1 1 0 unit:   1 1 3 unit:     \ mm cm m km
+   254 1 -4 unit:   3048 1 -4 unit:   9144 1 -4 unit:          \ inch foot yard
+   1609344 1 -3 unit:   1852 1 0 unit:                         \ mile, nautical mile
 create weights-f
-   1000000 ,  1000000000 ,  1000000000000 ,  1000000000000000 ,   \ mg g kg t, in nanograms
-   28349523125 ,  453592370000 ,                                  \ ounce pound
+   1 1 -3 unit:   1 1 0 unit:   1 1 3 unit:   1 1 6 unit:      \ mg g kg t
+   45359237 16 -5 unit:   45359237 1 -5 unit:                  \ ounce pound
 
 0 value quantity   \ 0 temperature, 1 length, 2 weight
 : units# ( -- n )   quantity case 0 of 3 endof 1 of 9 endof 6 swap endcase ;
@@ -89,38 +96,69 @@ create weights-f
    begin over c@ [char] ( <> while 1- swap 1+ swap repeat
    1- swap 1+ swap 1- ;
 
-: to-celsius ( v unit -- c )
-   case 1 of 32000000 - 5 9 */ endof  2 of 273150000 - endof endcase ;
-: from-celsius ( c unit -- v )
-   case 1 of 9 5 */ 32000000 + endof  2 of 273150000 + endof endcase ;
-: factor ( i -- n )
-   cells quantity 1 = if lengths-f else weights-f then + @ ;
-: round-half ( twice -- v )   dup 0< if 1- else 1+ then 2 / ;
+: unit-short ( i -- a n )   \ what is between the parentheses
+   unit-name
+   begin over c@ [char] ( <> while 1- swap 1+ swap repeat
+   1- swap 1+ swap 1- ;
 
-0 value v-from   0 value v-to   0 value v-too-big
-: cv-convert ( v from to -- v' )
-   to v-to  to v-from   0 to v-too-big
-   quantity 0= if v-from to-celsius v-to from-celsius exit then
-   \ the result must fit in a cell
-   v-from factor v-to factor > if
-     dup abs  4000000000000000000 v-to factor v-from factor */ > if
-       drop -1 to v-too-big 0 exit then
-   then
-   v-from factor 2 *  v-to factor */  round-half ;
+( ---- Converting ---- )
+0 value minus
+: d*/ ( d n1 n2 -- d' )   \ d x n1 / n2, towards zero; n1 and n2 positive
+   >r >r  dup 0< to minus  dabs  r> r> m*/  minus if dnegate then ;
+: to-celsius ( d unit -- c )
+   case 1 of 32000000 s>d d- 5 9 d*/ endof  2 of 273150000 s>d d- endof endcase ;
+: from-celsius ( c unit -- d )
+   case 1 of 9 5 d*/ 32000000 s>d d+ endof  2 of 273150000 s>d d+ endof endcase ;
+
+: gcd ( a b -- c )   begin dup while tuck mod repeat drop ;
+: unit-cells ( i -- a )   3 cells *  quantity 1 = if lengths-f else weights-f then + ;
+0 value from-n   0 value from-d   0 value from-e   0 value to-n   0 value to-d   0 value to-e
+0 value times   0 value over-by   0 value shift   \ the result: v x times / over-by x 10^shift
+: unit! ( from to -- )
+   unit-cells  dup @ to to-n  dup cell+ @ to to-d  2 cells + @ to to-e
+   unit-cells  dup @ to from-n  dup cell+ @ to from-d  2 cells + @ to from-e
+   from-n to-d * to times   to-n from-d * to over-by   from-e to-e - to shift
+   times over-by gcd  times over / to times  over-by swap / to over-by ;
+: tens ( n -- 10^n )   1 swap 0 ?do 10 * loop ;
+: figures ( d -- n )   dabs <# #s #> nip ;
+0 value v-too-big
+\ With cells of 32 bits a double has 64: no step may go past the result.
+create part 2 cells allot
+0 value rest   0 value s1   0 value s2
+: divided ( w -- w' )   \ w x times / over-by / 10^-shift
+   shift negate dup 9 > if >r times 9 tens m*/  1 r> 9 - tens m*/
+   else tens times swap m*/ then
+   1 over-by m*/ ;
+: multiplied ( w -- w' )   \ w x times / over-by x 10^shift, from quotient and remainder
+   shift 9 min to s1   shift s1 - to s2
+   2dup 1 over-by m*/ part 2!
+   part 2@ over-by 1 m*/ d- drop to rest
+   rest s>d times 1 m*/  s2 tens 1 m*/  s1 tens over-by m*/
+   part 2@ times 1 m*/  s1 tens 1 m*/  s2 tens 1 m*/  d+ ;
+: scale ( d -- d' )   \ x times / over-by x 10^shift, exact, then to the nearest
+   2dup figures  times s>d figures +  over-by s>d figures -  shift +  17 > if
+     -1 to v-too-big 2drop 0 0 exit then
+   dup 0< >r  dabs  2 1 m*/   \ twice, to round
+   shift 0< if divided else multiplied then
+   1 0 d+  1 2 m*/  r> if dnegate then ;
+: cv-convert ( d from to -- d' )
+   0 to v-too-big
+   quantity 0= if >r to-celsius r> from-celsius exit then
+   unit! scale ;
 
 ( ---- The window ---- )
 0 value w-title   0 value w-value   0 value w-from   0 value w-to   0 value w-result
 
 : unit-of ( choice -- i )   ui-value@ 1- 0 max ;
 
-0 value cv-v
+create cv-v 2 cells allot
 : cv-update
    w-value ui-text@  dup 0= if 2drop s" " w-result ui-text! exit then
-   cv-parse 0= if drop s" Not a number" w-result ui-text! exit then
-   to cv-v
-   out0  cv-v cv-number  s"  " out+  w-from unit-of unit-short out+  s"  = " out+
-   cv-v  w-from unit-of  w-to unit-of  cv-convert
-   v-too-big if drop s" too large" out+ else
+   cv-parse 0= if 2drop s" Not a number" w-result ui-text! exit then
+   cv-v 2!
+   out0  cv-v 2@ cv-number  s"  " out+  w-from unit-of unit-short out+  s"  = " out+
+   cv-v 2@  w-from unit-of  w-to unit-of  cv-convert
+   v-too-big if 2drop s" too large" out+ else
      cv-number  s"  " out+  w-to unit-of unit-short out+ then
    out$ w-result ui-text! ;
 

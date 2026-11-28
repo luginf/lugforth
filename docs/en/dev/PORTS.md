@@ -905,3 +905,43 @@ Kit driver. To move to another commit, compare the source lists with
   three programs `ui_*` were driven by mouse and keyboard on Linux under
   Xvfb; on RenkuOS they were only shown. Not tested: GTK4, Qt, a file
   chosen in the Haiku file panel.
+
+### In the browser (ports/web/ui.fs) - 2026-11-28
+
+The same words, made of DOM elements, loaded by `ui` (in `lugforth.js`).
+The queue of actions and the drawing algorithms are those of `lugiup.c`,
+so `ui-pixel@` gives the same values: after a change in one, change the
+other. While the window runs, a capturing listener on `window` keeps the
+keys away from the terminal, which would take them from the entries. The
+dialogs are boxes of the page: Forth waits with `yield`. `include`
+(`ports/web/utils.fs`) fetches a file served beside the page. `bye` on
+the web starts the interpreter again while it runs and stops the page
+(the games that end with it need a reload): `ui` makes `terminate` do
+nothing.
+
+Tested in headless Chrome: the checks of `ports/iup/tests.fs` (run by
+hand, `testing.fs` does not load there), the three programs with mouse
+and keys, a phone user agent. Not tested: Firefox, Safari, a real phone.
+
+
+### Studied, not written: a native Haiku backend and a package
+
+* A second library written on the Interface Kit, `liblughaiku.so`,
+  exporting the same `lug_*` functions, would leave the words of `ui.fs`
+  as they are: `LUGFORTH_UI` picks it (to find it alone, `ui-find` needs
+  its name). A 200 line prototype (outside the repository) ran
+  `ui_convert.fs` unchanged. With BApplication in its own thread, `hey`
+  answers and a quit request ends the program, which does not happen
+  with IUP. To write: canvas, text area, list, check, slider, questions,
+  file panel, keys, timers, and the locking around every access. Not
+  looked at on screen.
+* Spritz Depot (the third-party repository of RenkuOS) builds nothing:
+  the author provides a `.hpkg` (for instance a release asset) and a
+  small listing (web form or YAML file, with sha256),
+  <https://spritzdepot.desktoponfire.com/publish>. A trial package made
+  with `package create` (`bin/lugforth`, `lib/liblugiup.so`,
+  `data/lugforth/examples`, documentation) is about 1.1 MB, and `ui`
+  finds the library through the system library path. A real one must
+  also carry the licenses of IUP (`LICENSE` of iup-go and
+  `iup/external/COPYRIGHT`), which the trial did not, and give lugforth
+  its own application signature. It was not installed nor published.

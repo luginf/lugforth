@@ -3,9 +3,10 @@
 *Traduction française de [docs/en/UI.md](../en/UI.md).*
 
 Des fenêtres avec boutons, menus, listes, une toile de dessin et le
-sélecteur de fichier du système, pour de petits programmes. Linux (GTK3)
-et Haiku/RenkuOS. Pas dans la version web, ni dans les binaires
-statiques (ils ne peuvent pas ouvrir de bibliothèque).
+sélecteur de fichier du système, pour de petits programmes. Linux
+(GTK3), Haiku/RenkuOS et la version web (voir "Dans le navigateur"). Pas
+dans les binaires statiques (ils ne peuvent pas ouvrir de
+bibliothèque).
 
 Le travail est fait par [IUP](https://github.com/gen2brain/iup-go) (la
 bibliothèque C du projet iup-go, licence MIT) et un petit relais,
@@ -14,6 +15,8 @@ de tout cela n'est dans `lugforth`: la bibliothèque est ouverte quand on
 tape `ui`.
 
 ## Compiler la bibliothèque
+
+La version web n'en a pas besoin: ses mots sont dans `lugforth.js`.
 
 ```sh
 make -C ports/iup         # télécharge IUP à une version fixe, une fois, et compile
@@ -150,6 +153,28 @@ l'origine est en haut à gauche.
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
 ```
+
+Sur le web ce sont `terminal.html?run=ui_convert.fs`, `ui_draw.fs` et
+`ui_pig.fs`.
+
+## Dans le navigateur
+
+`terminal.html?run=ui_draw.fs` lance un programme: la fenêtre est
+dessinée dans la page, par-dessus le terminal, avec les éléments du
+navigateur. Les mêmes mots, avec ces différences:
+
+* Il n'y a pas de chemins de fichiers. `ui-file-open` demande une image
+  à l'utilisateur, que `ui-picture-load` connaît ensuite par son nom.
+  `ui-file-save` demande un nom, et `ui-picture-save` télécharge le
+  fichier PNG.
+* Les boîtes de dialogue sont des boîtes de la page, avec les mêmes
+  boutons.
+* `bye` après `ui` ne fait rien: les programmes finissent par
+  `ui-run bye`, et l'invite est là une fois la fenêtre fermée.
+* Les cellules ont 32 bits: un programme qui a besoin de grands nombres
+  utilise des doubles cellules, comme le convertisseur.
+* `include nom` lit un fichier servi à côté de la page
+  (`include media/dice.f`); les autres systèmes l'ont déjà.
 
 ## Limites
 

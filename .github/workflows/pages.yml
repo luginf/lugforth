@@ -39,7 +39,9 @@ jobs:
             out/web/gfx_tiles.png out/web/gfx_raycaster.html out/web/gfx_raycaster.fs out/web/gfx_pinball.html out/web/pinball_common.fs out/web/pinball_raid.fs out/web/pinball_night.fs out/web/pinball_menu.fs \
             out/web/gfx_2048.fs out/web/2048.fs out/web/gfx_snake.fs out/web/gfx_pacman.fs out/web/gfx_digger.fs out/web/gfx_corridor.fs out/web/gfx_digger_sprites.fs out/web/gfx_loderunner.fs out/web/gfx_loderunner_sprites.fs out/web/gfx_dungeon.fs out/web/dungeon_levels.fs out/web/gfx_spr.fs out/web/abc_random.fs out/web/abc_random_web.fs out/web/abc_random.html out/web/abc_random_page.fs out/web/gfx_tetris.fs \
             out/web/gfx_minesweeper.fs out/web/gfx_mastermind.fs out/web/gfx_invaders.fs \
-            out/web/gfx_magnoquill.fs out/web/gfx_demo.fs out/web/gfx_3d.fs out/web/3d.fs out/web/gfx_turtle.fs out/web/gfx_leaves.fs
+            out/web/gfx_magnoquill.fs out/web/gfx_demo.fs out/web/gfx_3d.fs out/web/3d.fs out/web/gfx_turtle.fs out/web/gfx_leaves.fs \
+            out/web/ui_convert.fs out/web/ui_draw.fs out/web/ui_pig.fs \
+            out/web/media/pig08x08.f out/web/media/dice01-10x08.f out/web/media/dice02-10x08.f out/web/media/dice03-10x08.f out/web/media/dice04-10x08.f out/web/media/dice05-10x08.f out/web/media/dice06-10x08.f
       - name: Build the site
         run: python3 tools/make_pages.py
       - uses: actions/upload-pages-artifact@v3

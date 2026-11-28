@@ -566,9 +566,9 @@ the manual). The web build has no layers: every word is in forth.
 | `I` |  | ANS. | P W | forth |
 | `if` |  | ANS. | P W | forth |
 | `IMMEDIATE` |  | ANS. Primitive defined in C. | P W | forth |
-| `include` | `( "name" -- )` | ANS. | P - | forth |
+| `include` | `( "name" -- )` | ANS. | P W | forth |
 | `include-file` | `( fh -- )` | ANS. | P - | forth |
-| `included` | `( a n -- )` | ANS. | P - | forth |
+| `included` | `( a n -- )` | ANS. | P W | forth |
 | `invert` | `( n -- ~n )` | ANS. Primitive defined in C. | P W | forth |
 | `is` | `( xt "name -- )` | ANS. | P W | forth |
 | `J` | `( -- n )` | ANS. | P W | forth |
@@ -774,7 +774,7 @@ the manual). The web build has no layers: every word is in forth.
 | `termios` | `( -- )` | Vocabulary of terminal handling. | P - | lugforth |
 | `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
 | `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W | lugforth |
-| `ui` | `( -- )` | Lazy loaded words for native windows (Linux and Haiku), after `make -C ports/iup`; then the vocabulary they are in. See `docs/en/UI.md`. | P - | apps |
+| `ui` | `( -- )` | Lazy loaded words for windows (the web version; Linux and Haiku after `make -C ports/iup`); then the vocabulary they are in. See `docs/en/UI.md`. | P W | apps |
 | `wd-go` |  |  | P - | lugforth |
 | `wd-loaded` |  |  | P - | lugforth |
 | `wd-src` |  |  | P - | lugforth |
@@ -1456,16 +1456,6 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `sysfree` | `( a -- )` | System free | P |
 | `sysfunc` | `( z n "name" -- )` |  | P |
 | `timespec` | `( "name" )` |  | P |
-| `ui+` | `( a n -- )` | adds to the path being made, always zero terminated | P |
-| `ui-beside?` | `( a n -- f )` | that name in the folder of lugforth | P |
-| `ui-exe` |  |  | P |
-| `ui-exe-dir` | `( -- a n )` | the folder of the running lugforth, with its last / | P |
-| `ui-find` | `( -- z )` | LUGFORTH_UI, then beside lugforth, then where the system looks | P |
-| `ui-getenv` |  | C function `getenv`, 1 argument. | P |
-| `ui-open?` | `( -- f )` |  | P |
-| `ui-path` |  |  | P |
-| `ui-path#` |  |  | P |
-| `ui-readlink` |  | C function `readlink`, 3 arguments. | P |
 | `unlink` |  | C function `unlink`, 1 argument. | P |
 | `usleep` |  | C function `usleep`, 1 argument. | P |
 | `wait` |  | C function `wait`, 1 argument. | P |
@@ -1945,6 +1935,10 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `upload-start` | `( filename n )` | JavaScript function of the web page. | W |
 | `upload-success?` | `( -- f )` | JavaScript function of the web page. | W |
 | `viewport@` | `( -- w h )` | JavaScript function of the web page. | W |
+| `web-fetch-start` | `( a n )` | JavaScript function of the web page. | W |
+| `web-fetched-copy` | `( a )` | JavaScript function of the web page. | W |
+| `web-fetched-length` | `( -- n )` | JavaScript function of the web page. | W |
+| `web-fetched?` | `( -- f )` | JavaScript function of the web page. | W |
 | `web-key` | `( -- n )` |  | W |
 | `web-key-raw` | `( -- n )` | JavaScript function of the web page. | W |
 | `web-key?` | `( -- f )` |  | W |

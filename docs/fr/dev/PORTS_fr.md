@@ -978,3 +978,46 @@ sources avec `cmake/IUPDriver*.cmake`.
   trois programmes `ui_*` ont été manipulés à la souris et au clavier
   sous Linux avec Xvfb; sous RenkuOS ils ont seulement été affichés. Non
   testé: GTK4, Qt, un fichier choisi dans le sélecteur de Haiku.
+
+### Dans le navigateur (ports/web/ui.fs) - 2026-11-28
+
+Les mêmes mots, faits d'éléments du DOM, chargés par `ui` (dans
+`lugforth.js`). La file des actions et les algorithmes de dessin sont
+ceux de `lugiup.c`, donc `ui-pixel@` donne les mêmes valeurs: après un
+changement dans l'un, changer l'autre. Tant que la fenêtre tourne, un
+écouteur en capture sur `window` garde les touches loin du terminal, qui
+les prendrait aux champs de saisie. Les boîtes de dialogue sont des
+boîtes de la page: Forth attend avec `yield`. `include`
+(`ports/web/utils.fs`) va chercher un fichier servi à côté de la page.
+`bye` sur le web relance l'interpréteur pendant qu'il tourne et arrête
+la page (les jeux qui finissent par lui demandent un rechargement): `ui`
+fait que `terminate` ne fait rien.
+
+Testé dans Chrome sans écran: les vérifications de `ports/iup/tests.fs`
+(lancées à la main, `testing.fs` ne s'y charge pas), les trois
+programmes à la souris et au clavier, un agent utilisateur de téléphone.
+Non testé: Firefox, Safari, un vrai téléphone.
+
+
+### Étudié, pas écrit: un pilote Haiku natif et un paquet
+
+* Une seconde bibliothèque écrite sur l'Interface Kit, `liblughaiku.so`,
+  exportant les mêmes fonctions `lug_*`, laisserait les mots de `ui.fs`
+  tels quels: `LUGFORTH_UI` la choisit (pour la trouver seule, `ui-find`
+  a besoin de son nom). Un prototype de 200 lignes (hors du dépôt) a
+  fait tourner `ui_convert.fs` sans changement. Avec BApplication dans
+  son propre fil, `hey` répond et une demande de quitter termine le
+  programme, ce qui n'arrive pas avec IUP. Reste à écrire: toile, zone
+  de texte, liste, case, curseur, questions, sélecteur de fichier,
+  touches, temporisations, et les verrous autour de chaque accès. Pas
+  regardé à l'écran.
+* Spritz Depot (le dépôt tiers de RenkuOS) ne compile rien: l'auteur
+  fournit un `.hpkg` (par exemple un fichier de release) et une petite
+  fiche (formulaire web ou fichier YAML, avec sha256),
+  <https://spritzdepot.desktoponfire.com/publish>. Un paquet d'essai
+  fait avec `package create` (`bin/lugforth`, `lib/liblugiup.so`,
+  `data/lugforth/examples`, documentation) pèse environ 1,1 Mo, et `ui`
+  trouve la bibliothèque par le chemin des bibliothèques du système. Un
+  vrai paquet doit aussi porter les licences d'IUP (`LICENSE` d'iup-go
+  et `iup/external/COPYRIGHT`), ce que l'essai ne faisait pas, et donner
+  à lugforth sa propre signature d'application. Ni installé ni publié.

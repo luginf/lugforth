@@ -25,6 +25,36 @@ web definitions
 
 0 value session?
 
+( ---- include: a file served beside the page ---- )
+JSWORD: web-fetch-start { a n }
+  var f = context.fetched = {done: false, data: null};
+  fetch(GetString(a, n)).then(function(r) {
+    if (!r.ok) { throw new Error(r.status); }
+    return r.arrayBuffer();
+  }).then(function(b) {
+    f.data = new Uint8Array(b);
+    f.done = true;
+  }).catch(function() { f.done = true; });
+~
+JSWORD: web-fetched? { -- f }
+  return context.fetched.done ? -1 : 0;
+~
+JSWORD: web-fetched-length { -- n }
+  return context.fetched.data ? context.fetched.data.length : -1;
+~
+JSWORD: web-fetched-copy { a }
+  u8.set(context.fetched.data, a);
+~
+also forth definitions previous   ( include is a word of forth )
+: included { a n -- }
+  a n web-fetch-start   begin yield web-fetched? until
+  web-fetched-length { len }
+  len 0< if ." include: no file " a n type cr -38 throw then
+  here { buf } len allot   buf web-fetched-copy
+  buf len evaluate ;
+: include ( "name" -- )   bl parse included ;
+web definitions
+
 : upload-file ( a n -- )
    upload-start
    begin yield upload-done? until

@@ -160,7 +160,7 @@ NOTES = {
   'blocks-editor': ('( "n" -- )', 'Full screen editor of block n (or of the block last listed) of the file chosen with use; compiled on first use.'),
   'web-interface': ('( -- )', 'Lazy loaded web UI server.'),
   'x11': ('( -- )', 'Lazy loaded X11 bindings.'),
-  'ui': ('( -- )', 'Lazy loaded words for native windows (Linux and Haiku), after `make -C ports/iup`; then the vocabulary they are in. See `docs/en/UI.md`.'),
+  'ui': ('( -- )', 'Lazy loaded words for windows (the web version; Linux and Haiku after `make -C ports/iup`); then the vocabulary they are in. See `docs/en/UI.md`.'),
   'sdl2': ('( -- )', 'The first name of `gfx`: loads the same words, and once they are loaded selects their vocabulary. See `docs/en/GFX.md`.'),
   'gfx': ('( -- )', 'Lazy loaded drawing, keys and sound words for games (SDL2 on Linux, Windows and macOS; the framebuffer on the boards and DOS; the canvas on the web); then the vocabulary they are in. See `docs/en/GFX.md`.'),
   'gfx-font': ('( -- )', 'Loads the font words: SDL2_ttf (TrueType) on Linux, Windows and macOS; on the boards and DOS the built-in 8x8 font of `gfx`. Old name `sdl2-ttf`. See `docs/en/GFX.md`.'),

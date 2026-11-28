@@ -96,7 +96,7 @@ e: test-run   ( evaluated at run time, after only forth: ui again )
   -5 -5 1000000000 5 ui-line ;
 
 : test-png
-  t-canvas
+  t-canvas   1 ui-pen   ( the pen stays from a window to the next )
   $ff0000 ui-ink  5 5 ui-dot   $00ff00 ui-ink  6 5 ui-dot   $0000ff ui-ink  7 5 ui-dot
   s" ../../out/iup/test.png" ui-picture-save -1 =assert
   ui-erase

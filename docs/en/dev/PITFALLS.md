@@ -473,3 +473,19 @@ is added in one of the three `sdl2.fs`.
   `here r@ cmove ... allot` to store lines of text one after the other
   leaves holes between them: copy to a buffer with a running pointer
   (`lr-row` in `gfx_loderunner.fs`).
+## Web words in Forth files (2026-11-28)
+
+* A backtick or a `~` in a *comment* of a file with `r~` blocks also
+  breaks every page: the whole boot is a JS template string. Check with
+  `node --check out/web/lugforth.js`.
+* The body of a `JSWORD:` starts on the line after its arguments: on the
+  same line it is read as an argument and the word does nothing.
+* In a lazy loader (`: name r| ... | evaluate ;`) the JavaScript cannot
+  contain a `|` either (`||`, `|0`), and one `previous` too many leaves
+  an empty search order: the page stops with `objects[op] is not a
+  function`.
+* `fuse_web.js` rewrites the C of the opcodes with ordered text rules: a
+  generic one placed first hides a specific one. `rshift` kept the sign
+  that way until 2026.11.28.14 (`-1 u.` stopped the page).
+* Cells have 32 bits and `m*/` results 64: what passes on posix (64 and
+  128) can overflow. Compare the same inputs on both.

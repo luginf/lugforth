@@ -1,9 +1,9 @@
 # Native windows: the `ui` words
 
 Windows with buttons, menus, lists, a drawing canvas and the file
-selector of the system, for small programs. Linux (GTK3) and
-Haiku/RenkuOS. Not in the web build, nor in the static binaries (they
-cannot open a library).
+selector of the system, for small programs. Linux (GTK3),
+Haiku/RenkuOS, and the web version (see "In the browser"). Not in the
+static binaries (they cannot open a library).
 
 The work is done by [IUP](https://github.com/gen2brain/iup-go) (the C
 library of the iup-go project, MIT license) and a small relay,
@@ -11,6 +11,8 @@ library of the iup-go project, MIT license) and a small relay,
 of it is in `lugforth`: the library is opened when `ui` is typed.
 
 ## Building the library
+
+The web version needs nothing: its words are in `lugforth.js`.
 
 ```sh
 make -C ports/iup         # fetches IUP at a fixed version, once, and builds
@@ -147,6 +149,26 @@ the top left.
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
 ```
+
+On the web they are `terminal.html?run=ui_convert.fs`, `ui_draw.fs` and
+`ui_pig.fs`.
+
+## In the browser
+
+`terminal.html?run=ui_draw.fs` runs a program: the window is drawn in
+the page, above the terminal, with the elements of the browser. The same
+words, with these differences:
+
+* There are no file paths. `ui-file-open` asks the user for a picture,
+  which `ui-picture-load` then knows by its name. `ui-file-save` asks
+  for a name, and `ui-picture-save` downloads the PNG file.
+* The dialogs are boxes of the page, with the same buttons.
+* `bye` after `ui` does nothing: the programs end with `ui-run bye`, and
+  the prompt is there once the window is closed.
+* Cells have 32 bits: a program that needs large numbers uses double
+  cells, as the converter does.
+* `include name` reads a file served beside the page (`include
+  media/dice.f`); the other systems have it already.
 
 ## Limits
 

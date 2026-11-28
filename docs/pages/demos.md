@@ -38,6 +38,14 @@ Everything runs in your browser, no install. See also the
   *Leaves* by [rostok](https://www.lexaloffle.com/bbs/?pid=157099) (arrows:
   speed and number of leaves)
 
+## Programs in a window
+
+The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
+
+* [Unit converter](demo/terminal.html?run=ui_convert.fs)
+* [Drawing](demo/terminal.html?run=ui_draw.fs): pictures saved as PNG
+* [The dice game of Pig](demo/terminal.html?run=ui_pig.fs)
+
 ## Music
 
 * [Drums](demo/gfx_drums.html)

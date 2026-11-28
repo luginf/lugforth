@@ -118,9 +118,12 @@ def main():
                  'gfx_2048.fs', '2048.fs', 'gfx_snake.fs', 'gfx_pacman.fs', 'gfx_digger.fs', 'gfx_corridor.fs', 'gfx_digger_sprites.fs', 'gfx_loderunner.fs', 'gfx_loderunner_sprites.fs', 'gfx_dungeon.fs', 'dungeon_levels.fs', 'gfx_spr.fs', 'abc_random.fs', 'abc_random_web.fs', 'abc_random.html', 'abc_random_page.fs', 'gfx_tetris.fs',
                  'gfx_minesweeper.fs', 'gfx_mastermind.fs', 'gfx_invaders.fs',
                  'gfx_magnoquill.fs', 'gfx_demo.fs', 'gfx_3d.fs', '3d.fs',
-                 'gfx_turtle.fs', 'gfx_leaves.fs'):
+                 'gfx_turtle.fs', 'gfx_leaves.fs',
+                 'ui_convert.fs', 'ui_draw.fs', 'ui_pig.fs'):
       if os.path.exists(demo + name):
         shutil.copy(demo + name, OUT + 'demo/' + name)
+    if os.path.isdir(demo + 'media'):   # the pictures of Pig
+      shutil.copytree(demo + 'media', OUT + 'demo/media')
   # the HTML examples of examples/web, which load lugforth.js from out/web in the repository
   exdir = ROOT + 'examples/web/'
   if os.path.isdir(OUT + 'demo') and os.path.isdir(exdir):
