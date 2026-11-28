@@ -41,3 +41,4 @@ main { overflow-wrap:break-word; }
 .shots figure { margin:0; }
 .shots img { display:block; width:100%; aspect-ratio:16/10; object-fit:contain; background:#000; border-radius:6px; }
 .shots figcaption { font-size:.9em; margin-top:4px; }
+header .brand img { vertical-align:middle; margin:-4px .45rem 0 0; }

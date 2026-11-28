@@ -81,8 +81,8 @@ def layout(page, title, body):
   return """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%s - Lugforth</title><script src="theme.js"></script><link rel="stylesheet" href="style.css"></head>
-<body><header><a class="brand" href="index.html">Lugforth</a><nav>%s</nav><button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Toggle light/dark theme" title="Toggle light/dark theme"></button></header>
+<title>%s - Lugforth</title><link rel="icon" type="image/png" href="logo.png"><script src="theme.js"></script><link rel="stylesheet" href="style.css"></head>
+<body><header><a class="brand" href="index.html"><img src="logo.png" alt="" width="30" height="30">Lugforth</a><nav>%s</nav><button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Toggle light/dark theme" title="Toggle light/dark theme"></button></header>
 <main>%s</main>
 <footer>Source: <a href="https://github.com/luginf/lugforth">github.com/luginf/lugforth</a>.
 Apache License 2.0.<br>
@@ -96,6 +96,7 @@ def main():
   os.makedirs(OUT)
   shutil.copy(ROOT + 'docs/pages/style.css', OUT + 'style.css')
   shutil.copy(ROOT + 'docs/pages/theme.js', OUT + 'theme.js')
+  shutil.copy(ROOT + 'docs/pages/logo.png', OUT + 'logo.png')   # docs/images/lugforth_256.png, smaller
   shutil.copytree(ROOT + 'docs/pages/shots', OUT + 'shots')   # the screenshots of the home page
   shutil.copy(ROOT + 'docs/images/lugforth_haiku01.png', OUT + 'shots/')
   jobs = dict(PAGES)
