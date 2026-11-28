@@ -1053,17 +1053,14 @@ temporaire et lancé de là. Non testé: les programmes manipulés à la main
 (souris, clavier), un fichier choisi dans le sélecteur, le paquet
 installé, son entrée de Deskbar.
 
-### Étudié, pas écrit: construire le paquet dans la CI
+### Le paquet dans la CI
 
-GitHub n'a pas de machine Haiku, mais deux actions démarrent une machine
-virtuelle Haiku r1beta6 ou r1beta5 x86_64 sur une machine Ubuntu, y
-lancent des scripts `sh` et rapatrient les fichiers:
-`vmactions/haiku-vm` (<https://github.com/vmactions/haiku-vm>, MIT) et
-`cross-platform-actions/action`
-(<https://github.com/cross-platform-actions/action>, MIT). Un job de
-`release.yml` ferait: `pkgman install` de ce qui manque (g++, ninja,
-python3, git; ce que les images contiennent n'a pas été vérifié),
-`ninja posix`, `make -C ports/haiku test package`, envoi comme les autres
-artefacts, et le job `release` le télécharge. Les tests ui demandent un
-app_server: on ne sait pas si ces machines sans écran en font tourner un.
-L'essayer d'abord avec "Run workflow", sans que `release` en dépende.
+`release.yml` a un job `haiku`: GitHub n'a pas de machine Haiku, l'action
+`vmactions/haiku-vm` (<https://github.com/vmactions/haiku-vm>, MIT,
+figée sur un commit, avec un jeton qui ne fait que lire) démarre donc une
+machine virtuelle Haiku r1beta6 x86_64, où tournent `ninja posix` et
+`make -C ports/haiku test package`; les tests `ui` y passent. Le paquet
+prend le nom `lugforth-vX-haiku-x86_64.hpkg`. La release attend ce job
+(Spritz Depot suit la dernière release et cherche ce fichier): s'il casse
+pour une raison extérieure au projet, le relancer, ou retirer `haiku` des
+`needs` de `release` et ajouter le paquet à la main.

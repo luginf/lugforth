@@ -974,17 +974,14 @@ the package listed, extracted to a temporary folder and run from there.
 Not tested: the programs driven by hand (mouse, keys), a file chosen in
 the panel, the package installed, its Deskbar entry.
 
-### Studied, not written: building the package in CI
+### The package in CI
 
-GitHub has no Haiku runner, but two actions start a Haiku r1beta6 or
-r1beta5 x86_64 virtual machine on an Ubuntu runner, run `sh` scripts in
-it and copy the files back: `vmactions/haiku-vm`
-(<https://github.com/vmactions/haiku-vm>, MIT) and
-`cross-platform-actions/action`
-(<https://github.com/cross-platform-actions/action>, MIT). A job of
-`release.yml` would be: `pkgman install` what is missing (g++, ninja,
-python3, git; which are in the images was not checked), `ninja posix`,
-`make -C ports/haiku test package`, upload as the other artifacts, and
-the `release` job downloads it. The ui tests need an app_server: not
-known whether these headless machines run one. Try it with "Run
-workflow" first, without making `release` depend on it.
+`release.yml` has a `haiku` job: GitHub has no Haiku machine, so the
+action `vmactions/haiku-vm` (<https://github.com/vmactions/haiku-vm>,
+MIT, pinned to a commit, with a token that only reads) starts a Haiku
+r1beta6 x86_64 virtual machine, where `ninja posix` and `make -C
+ports/haiku test package` run; the `ui` tests pass there. The package
+takes the name `lugforth-vX-haiku-x86_64.hpkg`. The release waits for
+this job (Spritz Depot follows the latest release and looks for that
+file): if it breaks for a reason outside the project, run it again, or
+take `haiku` out of the `needs` of `release` and add the package by hand.

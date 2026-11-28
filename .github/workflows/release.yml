@@ -1,7 +1,7 @@
 name: Release binaries
 
-# Builds Linux (plain binary + AppImage), macOS (universal) and Windows (x64)
-# binaries. Run it by hand (Actions tab, "Run workflow") to get the files as
+# Builds Linux (plain binary + AppImage), macOS (universal), Windows (x64) and Haiku
+# (x86_64 .hpkg) binaries among others. Run it by hand (Actions tab, "Run workflow") to get the files as
 # build artifacts, or push a tag like v7.0.8.1 to also publish them in a GitHub
 # release.
 #
@@ -552,8 +552,48 @@ jobs:
           name: manual
           path: dist/*
 
+  # The Haiku package, in a virtual machine (GitHub has no Haiku runner). The release waits for
+  # it: Spritz Depot follows the latest release and looks for lugforth-*-haiku-x86_64.hpkg.
+  haiku:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # the action below is not GitHub's: it gets a token that only reads
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # a third party action: pinned to the commit of v1.1.6
+      - name: Build, test and package in Haiku r1beta6
+        uses: vmactions/haiku-vm@4d49d1f4d8c265fe5b27c41aa98b7153255d9d4c
+        with:
+          release: r1beta6
+          prepare: |
+            pkgman install -y cmd:git cmd:python3 cmd:ninja cmd:g++
+          run: |
+            set -e
+            git config --global --add safe.directory "$PWD"
+            python3 configure.py
+            ninja posix
+            make -C ports/haiku test package
+            package list -i out/haiku/*.hpkg
+
+      - name: Name the package like the other files of the release
+        run: |
+          VERSION=$(git describe --tags --always)
+          mkdir -p dist
+          cp out/haiku/*.hpkg "dist/lugforth-$VERSION-haiku-x86_64.hpkg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haiku
+          path: dist/*
+          if-no-files-found: error
+
   release:
-    needs: [linux, windows, windows-mingw, macos, android, efi, rpi, manual]
+    needs: [linux, windows, windows-mingw, macos, android, efi, rpi, manual, haiku]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -593,6 +633,10 @@ jobs:
         continue-on-error: true
         with:
           name: manual
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: haiku
           path: dist
       - name: Publish
         uses: softprops/action-gh-release@v2
