@@ -87,8 +87,8 @@ GROUPS = {
 }
 
 def run_posix(vocab):
-    # full: a bare lugforth starts with the standard words only (common/layers.fs)
-    out = subprocess.run([ROOT + 'out/posix/lugforth'], input='full ." @@" also %s words previous ." @@" cr bye\n' % vocab,
+    # layers-all: a bare lugforth starts without the layer lugforth (common/layers.fs)
+    out = subprocess.run([ROOT + 'out/posix/lugforth'], input='layers-all ." @@" also %s words previous ." @@" cr bye\n' % vocab,
                          capture_output=True, text=True, timeout=60).stdout.replace('\r', '')
     parts = out.split('@@')
     return parts[-2].split() if len(parts) >= 4 else None
@@ -326,7 +326,7 @@ marked *ANS*: it does what the standard says (see the links below).
 The columns: **Word**, **Stack** effect, **What it does**, where the word
 exists: **P** Linux (POSIX) build, **W** web build, and its **Layer** on Linux:
 `forth` (the Forth 2012 standard, found at a bare prompt), `lugforth`, `shell`
-or `apps` (found after `full`, or `also lugforth`...; see the Layers section of
+or `apps` (found after `layers-all`, or `also lugforth`...; see the Layers section of
 the manual). The web build has no layers: every word is in forth.
 ''')
     T.append('## Other places to read about the words\n')

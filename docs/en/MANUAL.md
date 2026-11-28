@@ -47,7 +47,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.11.28.8
+Lugforth v2026.11.28.10
 :; ===========>/>
 type 'info' for help
  ok
@@ -103,7 +103,7 @@ order of the words is the order of the work.
 This tutorial only needs the words of the Forth 2012 standard. The
 prompt also finds the editors, the graphics, `ls` and `cd`...; the other
 extensions of Lugforth are one layer away: `layers` lists them and
-`full` turns them all on (see [Layers](#layers)).
+`layers-all` turns them all on (see [Layers](#layers)).
 
 ## 2. The stack
 
@@ -275,7 +275,7 @@ two ok
 ```
 
 > **Control words outside a definition.** `if`, `do`, `begin`, `case`,
-> `for` (with `full`: it is in the layer lugforth) and their partners
+> `for` (with `layers-all`: it is in the layer lugforth) and their partners
 > also work typed at the prompt, at the top
 > level of a file or in an `evaluate`d string: `3 0 do i . loop` prints
 > `0 1 2`, `1 if ." yes" then` prints `yes`. The structure is compiled
@@ -358,14 +358,14 @@ compiling word, defined last, is the one found when you type `do`, and
 the runtime word is moved to the vocabulary `internalized`. So `see do`
 and `see DO` show the compiling word; to see the runtime one, put
 `internalized` in the search order (`internals` is in the layer
-lugforth: `full` first):
+lugforth: `layers-all` first):
 
 ```
 > see do
 : do
     leaving( POSTPONE DO here
 ; IMMEDIATE
-> full internals internalized see DO forth
+> layers-all internals internalized see DO forth
 C code: DO runs the opcode (DO)
 ```
 
@@ -665,7 +665,7 @@ away. A bare `lugforth` (or `lugforth --gui` with no file) starts with
 
 | layer | holds |
 |---|---|
-| `forth` | the Forth 2012 standard (every word set), and `info help needs layers full minimal without words-all which` |
+| `forth` | the Forth 2012 standard (every word set), and `info help needs layers layers-all layers-base without words-all which` |
 | `lugforth` | the extensions of Lugforth and uEforth: `r\|` `z"` `s>z` `str=` `{ locals }` `+to` `for next`, `vocabulary`, `DEFINED?`, `argc argv`, tasks, images (`save restore remember`), primitives such as `sp@ -rot >link`, and the other vocabularies (`posix internals structures sockets ansi`...) |
 | `shell` | `ls cat cd pwd mkdir rmdir cp mv rm touch dump-file` |
 | `apps` | the programs and big libraries, loaded when called: `ed writhdeck gfx sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
@@ -682,8 +682,8 @@ other vocabularies (a program such as gfx adds its own when it is loaded)
   ...
 total: 1456 words in 17 vocabularies
 > without shell        \ all the layers on but this one
-> full                 \ every layer
-> minimal              \ the standard words only
+> layers-all           \ every layer
+> layers-base         \ the standard words only
 ```
 
 - `layers` lists every vocabulary with its number of words (the figures
@@ -691,24 +691,24 @@ total: 1456 words in 17 vocabularies
   on, or a vocabulary in the search order. Two vocabularies are named
   `internals`.
 - `without NAME` takes a layer away (`lugforth`, `shell` or `apps`);
-  `full` or `also NAME` brings it back.
+  `layers-all` or `also NAME` brings it back.
 - `also NAME` puts one vocabulary on the search order, `previous` takes
   it away: this is how a layer that is off is added alone. A layer alone
   holds only its own words: write `also shell`, not `shell`, which
   replaces `forth` on the top of the order. `previous` does not turn off
   a layer that is on: use `without`.
-- `full` turns every layer on: the list of `forth` goes on into
+- `layers-all` turns every layer on: the list of `forth` goes on into
   `lugforth`, `shell` and `apps`, so every word is found. The search
   order stays `FORTH`: `order`, `only forth` and `get-order` are those
-  of the standard. `minimal` turns every layer off.
+  of the standard. `layers-base` turns every layer off.
 - A file sees every layer. `include`, `needs`, `lugforth file.fs` and
   `lugforth -e ...` load with the layers on. After an `include` typed at
-  a prompt that is not `full` the layers are as before, unless the file
-  said `full` or `minimal` itself. A loader works the same way:
-  `gfx` loads the drawing words and leaves the vocabulary `gfx` on the
-  search order, over the layers that are on.
+  a prompt that is not `layers-all` the layers are as before, unless the
+  file said `layers-all` or `layers-base` itself. A loader works the
+  same way: `gfx` loads the drawing words and leaves the vocabulary
+  `gfx` on the search order, over the layers that are on.
 - After `lugforth file.fs` or `lugforth -e ...`, the prompt keeps every
-  layer: `lugforth -e full` starts with all of them.
+  layer: `lugforth -e layers-all` starts with all of them.
 - `words` lists the first vocabulary of the search order only, as the
   standard says (a layer that is on is found, not listed), without the
   words that a newer word of the same name hides:
@@ -787,7 +787,9 @@ drawing shows at once, under the text, with no `screen` and no `flip`.
     white color 300 300 80 60 frame  green color 320 320 paint \ fills inside
 
 The drawing area is 640x480 by default, whatever the console size;
-`w h graphic-size` changes it (the bigger, the finer:
+`n graphic-zoom` shows it n times bigger (0, the default, takes as
+many whole times as the window holds); `w h graphic-size` changes the
+area (the bigger, the finer:
 `1280 960 graphic-size` on a console of 1280x960 gives one drawing pixel
 per screen pixel, and on the desktop `1024 640 graphic-size` fills a
 window of that size); `dot`, `line`, `lineto`, `box`, `frame`, `disc`,
@@ -1033,7 +1035,7 @@ from uEforth). A block file is a plain file of 1024-byte blocks
 numbered from 0. In Lugforth the 64th character of each line is a
 newline, so the file also reads as text, 63 characters per line. The
 block words are standard; `use` is in the layer lugforth and
-`blocks-editor` in apps: `full` first at a minimal prompt.
+`blocks-editor` in apps: `layers-all` first at a prompt without them.
 
 | Word | Action |
 |---|---|

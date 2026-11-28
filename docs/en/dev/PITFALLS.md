@@ -5,6 +5,14 @@ platform. Part of [README.md](../../../README.md).
 
 ## Forth, loaders and SDL2
 
+- With a render target set (`SDL_SetRenderTarget`),
+  `SDL_GetRendererOutputSize` gives the size of the texture, not of the
+  window. And on Haiku window events are handled in another thread: a
+  resize while a target is set uses OpenGL from there ("UnlockGL is
+  called from wrong thread") and stops the program. The console window
+  gives the target back while it reads events (`gfx-release`,
+  `gfx-take`). SDL's software renderer is no way out on Haiku: the
+  window froze at the first resize.
 - In a loader (a colon definition compiled at boot), a name such as
   `sdl2` or `sdl2-mixer` written outside the evaluated string is bound
   to the loader that existed then: running it again reloads everything
@@ -397,9 +405,9 @@ is added in one of the three `sdl2.fs`.
 ## Layers (common/layers.fs)
 
 - A bare `lugforth` starts without the layer `lugforth`: a test that
-  types at the prompt (pty tests, `echo ... | lugforth` in a BUILD) sends
-  `full` first, or `use`, `internals`, `posix`... are not found. A file
-  given on the command line and `-e` keep every layer.
+  types at the prompt (pty tests, `echo ... | lugforth` in a BUILD)
+  sends `layers-all` first, or `use`, `internals`, `posix`... are not
+  found. A file given on the command line and `-e` keep every layer.
 - Two programs write `lugforth.ini` (the console window, `desk`): each
   keeps the lines it does not own. A third writer must do the same.
   The `lugforth.ini` of the EFI stick (`ports/efi/sound_ini.fs`) is a
@@ -412,7 +420,7 @@ is added in one of the three `sdl2.fs`.
   `layer{ ... }layer` list of `common/layers.fs`, or
   `common/layers_tests.fs` fails ("not standard, in forth").
 - A loader kept as a string runs its text with
-  `['] evaluate with-layers`, not `evaluate`: at a minimal prompt its
+  `['] evaluate with-layers`, not `evaluate`: at a prompt without them its
   `only forth also posix` would find neither `posix` nor `{`.
 - A word of `internals` is seen by every source that says
   `also internals` (the editors, the console): a helper named

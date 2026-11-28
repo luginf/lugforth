@@ -57,6 +57,7 @@ also internals ' call0 constant ccall0   ' call1 constant ccall1 previous
 : primary-get ( -- z or 0 ) primary-get-fn dup 0= if exit then ccall0 execute ;
 : primary-set ( z -- ) primary-set-fn dup 0= if 2drop exit then ccall1 execute drop ;
 z" SDL_SetRenderTarget" 2 sdl SDL_SetRenderTarget ( a a -- n )
+z" SDL_GetRenderTarget" 1 sdl SDL_GetRenderTarget ( a -- a )
 z" getenv" 1 sysfunc c-getenv ( z -- z )
 : win? ( -- f )   \ Windows sets OS=Windows_NT
   z" OS" c-getenv ?dup if z>s s" Windows_NT" compare 0= else 0 then ;
@@ -399,7 +400,10 @@ defer glyph-tint ( r g b -- )       ' bm-tint is glyph-tint
 0 value auto-size   ( the automatic size, fixed when the window opens: resizing or full screen adds columns, not a bigger font )
 create osize 8 allot
 : con-layout ( -- )
+  renderer SDL_GetRenderTarget   ( with a target set, the size asked would be its own )
+  renderer 0 SDL_SetRenderTarget drop
   renderer osize osize 4 + SDL_GetRendererOutputSize drop
+  renderer swap SDL_SetRenderTarget drop
   osize sl@ to ow   osize 4 + sl@ to oh
   user-size dup 0= if drop auto-size dup 0= if drop ow oh min hdiv / dup to auto-size then then
   hmin max hmax min to hsize
@@ -1006,9 +1010,14 @@ defer font-pick ( k -- )   ' drop is font-pick
   cc 32 > if cc px py glyph-at then ;
 ( ---- Graphics under the text: after `graphic`, the drawing words work at the prompt ---- )
 \ A texture of 640x480 receives the drawing (the renderer targets it while the program runs);
-\ the console draws it first, stretched to the window, then the text over it: the cells
-\ with the default background let it show. cls clears it, flip draws the window at once.
+\ the console draws it first, a whole number of times its size, then the text over it: the
+\ cells with the default background let it show. cls clears it, flip draws the window at once.
+\ The renderer targets the window again while the console reads events: with a target set
+\ SDL_GetRendererOutputSize gives the size of the texture, and on Haiku a resize (handled
+\ in another thread) would use OpenGL from there and stop the program.
 0 value gfx-tex
+0 value gfx-idle   \ -1 while the console reads events, the target given back to the window
+0 value gzoom      \ what graphic-zoom asked for, 0 is automatic
 create gp 4 cells allot
 : pen-save ( -- ) pen-r gp !  pen-g gp 8 + !  pen-b gp 16 + !  pen-a gp 24 + ! ;
 : pen-back ( -- ) gp @ gp 8 + @ gp 16 + @ gp 24 + @ rgba ;
@@ -1020,11 +1029,20 @@ create gp 4 cells allot
     renderer 0 SDL_SetRenderTarget drop
     gfx-tex SDL_DestroyTexture drop  0 to gfx-tex
   then ;
+: gfx-release ( -- )
+  gfx-tex if pen-save  renderer 0 SDL_SetRenderTarget drop  -1 to gfx-idle then ;
+: gfx-take ( -- )
+  gfx-idle if 0 to gfx-idle  gfx-tex if gfx-bind then  pen-back then ;
 0 value gw   0 value gh   0 value av   640 value gtw   480 value gth
 : gfx-show ( -- )   ( the layer, under the text: its 0 0 is the top left of the text area )
   gfx-tex if
-    oh top-px - margin 2* - to av   ow margin 2* - to gw   gw gth * gtw / to gh
-    gh av > if av to gh  av gtw * gth / to gw then   ( kept in proportion )
+    oh top-px - margin 2* - to av   ow margin 2* - to gw
+    gzoom dup 0= if drop gw gtw / av gth / min then
+    dup 0> if dup gth * to gh  gtw * to gw   ( sharp: a whole number of times )
+    else drop   ( the window is smaller than the drawing: shrunk, in proportion )
+      gw gth * gtw / to gh
+      gh av > if av to gh  av gtw * gth / to gw then
+    then
     margin top-px margin +  gw gh rect rect-at!
     renderer gfx-tex 0 rect SDL_RenderCopy drop
   then ;
@@ -1047,7 +1065,7 @@ create gp 4 cells allot
   0 to dirty ;
 
 : con-draw ( -- )
-  gfx-tex if
+  gfx-tex gfx-idle 0= and if
     pen-save  renderer 0 SDL_SetRenderTarget drop
     con-draw0
     gfx-bind  pen-back
@@ -1066,6 +1084,8 @@ create gp 4 cells allot
 : graphic-size ( w h -- )   ( the drawing area, in pixels: 640 480 by default, up to 4096 )
   4096 min 16 max to gth  4096 min 16 max to gtw
   gfx-off  graphic-on ;
+: graphic-zoom ( n -- )   ( shows the drawing n times its size, 0 for as many times as fits )
+  0 max 16 min to gzoom  -1 to dirty ;
 : cls ( -- ) gfx-tex if gfx-clear else cls then ;
 : flip ( -- ) gfx-tex if con-draw else flip then ;
 
@@ -1201,15 +1221,17 @@ previous
 : con-key ( -- c )
   con-ensure
   gfx-tex if -1 to dirty then
+  gfx-release
   begin
     con-pump
-    q-any? if 0 to back q-pop exit then
+    q-any? if 0 to back gfx-take q-pop exit then
     blink-tick
     dirty if con-draw then
     10 SDL_Delay drop
   again ;
 : con-key? ( -- f )   ( a program that polls, as writhdeck does, still sees its output )
-  renderer con-renderer = renderer 0<> and if con-pump blink-tick dirty if con-draw then q-any? else 0 then ;
+  renderer con-renderer = renderer 0<> and if
+    gfx-release  con-pump blink-tick dirty if con-draw then  gfx-take  q-any? else 0 then ;
 
 also internals
 : le-on ( -- )   -1 le-force ! ;   ( line editing even though stdin is no terminal )

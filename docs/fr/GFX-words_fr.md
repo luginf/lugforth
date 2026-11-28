@@ -473,6 +473,7 @@ ces versions; ils sont listés ici avec les autres.
 | `graphic-size` | `( w h -- )` | Ouvre la zone de dessin avec une autre taille, jusqu'à 1920 par 1440. L'écran de la console lui-même fait 640 par 480 fois `console-zoom`. Web: `graphic-on` fait la même chose avec 640 par 480. |
 | `gfx-mode` | `( -- f )` | Valeur. Vrai (-1) tant que les mots de dessin marchent sous la console. |
 | `gfx-cls` | `( -- )` | À l'invite: efface la zone de dessin en noir, quel que soit le crayon. `cls` l'appelle. |
+| `graphic-zoom` | `( n -- )` | Fenêtre console de Linux, macOS, Windows, Haiku: montre la zone de dessin n fois sa taille (1 à 16), ce qui dépasse est coupé; 0, par défaut, prend autant de fois entières que la fenêtre en contient. Le dessin lui-même ne change pas. |
 | `graphic-on` | `( -- )` | Web seulement: `640 480 graphic-size`. |
 
 ### Touches sur les cartes (interne)
@@ -552,8 +553,8 @@ Adding words »).
 `drum-hit` `dt` `escape` `events` `flip` `font` `forget-keys` `frame`
 `free-font` `free-image` `free-music` `free-sound` `fullscreen` `gfx`
 `gfx-abc` `gfx-cls` `gfx-font` `gfx-image` `gfx-mode` `gfx-on`
-`gfx-sound` `graphic` `graphic-on` `graphic-size` `gray` `green`
-`height` `hline` `image-alpha` `image-size` `image-tint`
+`gfx-sound` `graphic` `graphic-on` `graphic-size` `graphic-zoom` `gray`
+`green` `height` `hline` `image-alpha` `image-size` `image-tint`
 `IMG_LoadTexture` `ink` `key-backspace` `key-down` `key-enter` `key-esc`
 `key-hit` `key-hold` `key-left` `key-right` `key-space` `key-tab`
 `key-times` `key-up` `key-within` `last-key` `latency` `LEFT-BUTTON`

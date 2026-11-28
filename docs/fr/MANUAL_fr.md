@@ -55,7 +55,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.11.28.8
+Lugforth v2026.11.28.10
 :; ===========>/>
 type 'info' for help
  ok
@@ -111,7 +111,7 @@ l'ordre des mots est l'ordre du travail.
 Ce tutoriel n'a besoin que des mots de la norme Forth 2012. L'invite
 trouve aussi les éditeurs, le graphisme, `ls` et `cd`...; les autres
 extensions de Lugforth sont à une couche de là: `layers` les liste et
-`full` les allume toutes (voir [Couches](#couches)).
+`layers-all` les allume toutes (voir [Couches](#couches)).
 
 ## 2. La pile
 
@@ -289,7 +289,7 @@ two ok
 ```
 
 > **Les mots de contrôle hors définition.** `if`, `do`, `begin`, `case`,
-> `for` (avec `full`: il est dans la couche lugforth) et leurs
+> `for` (avec `layers-all`: il est dans la couche lugforth) et leurs
 > partenaires fonctionnent aussi tapés à l'invite, au
 > niveau supérieur d'un fichier ou dans une chaîne passée à
 > `evaluate`: `3 0 do i . loop` affiche `0 1 2`, `1 if ." yes" then` affiche `yes`. La structure est
@@ -377,15 +377,15 @@ mot de compilation, défini en dernier, est celui qu'on trouve quand on
 tape `do`, et le mot d'exécution est rangé dans le vocabulaire
 `internalized`. Donc `see do` et `see DO` montrent le mot de
 compilation; pour voir celui d'exécution, mettez `internalized` dans
-l'ordre de recherche (`internals` est dans la couche lugforth: `full`
-d'abord):
+l'ordre de recherche (`internals` est dans la couche lugforth:
+`layers-all` d'abord):
 
 ```
 > see do
 : do
     leaving( POSTPONE DO here
 ; IMMEDIATE
-> full internals internalized see DO forth
+> layers-all internals internalized see DO forth
 C code: DO runs the opcode (DO)
 ```
 
@@ -697,7 +697,7 @@ démarre avec `forth`, `shell` et `apps`, sans `lugforth`.
 
 | couche | contient |
 |---|---|
-| `forth` | la norme Forth 2012 (tous les jeux de mots), et `info help needs layers full minimal without words-all which` |
+| `forth` | la norme Forth 2012 (tous les jeux de mots), et `info help needs layers layers-all layers-base without words-all which` |
 | `lugforth` | les extensions de Lugforth et d'uEforth: `r\|` `z"` `s>z` `str=` `{ locales }` `+to` `for next`, `vocabulary`, `DEFINED?`, `argc argv`, les tâches, les images (`save restore remember`), des primitives comme `sp@ -rot >link`, et les autres vocabulaires (`posix internals structures sockets ansi`...) |
 | `shell` | `ls cat cd pwd mkdir rmdir cp mv rm touch dump-file` |
 | `apps` | les programmes et les grosses bibliothèques, chargés à l'appel: `ed writhdeck gfx sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
@@ -714,8 +714,8 @@ other vocabularies (a program such as gfx adds its own when it is loaded)
   ...
 total: 1456 words in 17 vocabularies
 > without shell        \ toutes les couches sauf celle-là
-> full                 \ toutes les couches
-> minimal              \ les seuls mots standard
+> layers-all           \ toutes les couches
+> layers-base         \ les seuls mots standard
 ```
 
 - `layers` liste tous les vocabulaires avec leur nombre de mots (les
@@ -723,26 +723,26 @@ total: 1456 words in 17 vocabularies
   une couche allumée, ou un vocabulaire de l'ordre de recherche. Deux
   vocabulaires s'appellent `internals`.
 - `without NOM` retire une couche (`lugforth`, `shell` ou `apps`);
-  `full` ou `also NOM` la fait revenir.
+  `layers-all` ou `also NOM` la fait revenir.
 - `also NOM` met un vocabulaire dans l'ordre de recherche, `previous` le
   retire: c'est ainsi qu'on ajoute seule une couche éteinte. Seule, une
   couche ne contient que ses propres mots: écrivez `also shell`, pas
   `shell`, qui remplace `forth` en haut de l'ordre. `previous` n'éteint
   pas une couche allumée: utilisez `without`.
-- `full` allume toutes les couches: la liste de `forth` se prolonge
-  dans `lugforth`, `shell` et `apps`, et tous les mots sont trouvés.
-  L'ordre de recherche reste `FORTH`: `order`, `only forth` et
-  `get-order` sont ceux de la norme. `minimal` éteint toutes les
+- `layers-all` allume toutes les couches: la liste de `forth` se
+  prolonge dans `lugforth`, `shell` et `apps`, et tous les mots sont
+  trouvés. L'ordre de recherche reste `FORTH`: `order`, `only forth` et
+  `get-order` sont ceux de la norme. `layers-base` éteint toutes les
   couches.
-- Un fichier voit toutes les couches. `include`, `needs`,
-  `lugforth fichier.fs` et `lugforth -e ...` chargent avec les couches
-  allumées. Après un `include` tapé à une invite qui n'est pas
-  `full`, les couches sont comme avant, sauf si le fichier a dit lui-même
-  `full` ou `minimal`. Un chargeur fait de même: `gfx` charge les mots
-  de dessin et laisse le vocabulaire `gfx` dans l'ordre de recherche,
-  par-dessus les couches allumées.
+- Un fichier voit toutes les couches. `include`, `needs`, `lugforth
+  fichier.fs` et `lugforth -e ...` chargent avec les couches allumées.
+  Après un `include` tapé à une invite qui n'est pas `layers-all`, les
+  couches sont comme avant, sauf si le fichier a dit lui-même
+  `layers-all` ou `layers-base`. Un chargeur fait de même: `gfx` charge
+  les mots de dessin et laisse le vocabulaire `gfx` dans l'ordre de
+  recherche, par-dessus les couches allumées.
 - Après `lugforth fichier.fs` ou `lugforth -e ...`, l'invite garde
-  toutes les couches: `lugforth -e full` démarre avec toutes.
+  toutes les couches: `lugforth -e layers-all` démarre avec toutes.
 - `words` liste le premier vocabulaire de l'ordre de recherche
   seulement, comme le veut la norme (une couche allumée est trouvée, pas
   listée), sans les mots qu'un mot plus récent du même nom cache:
@@ -826,7 +826,9 @@ bits: le dessin apparaît aussitôt, sous le texte, sans `screen` ni
     white color 300 300 80 60 frame  green color 320 320 paint \ remplit
 
 La zone de dessin fait 640x480 par défaut, quelle que soit la taille de
-la console; `w h graphic-size` la change (plus elle est grande, plus
+la console; `n graphic-zoom` la montre n fois plus grosse (0, par
+défaut, prend autant de fois entières que la fenêtre en contient);
+`w h graphic-size` change la zone (plus elle est grande, plus
 c'est fin: `1280 960 graphic-size` sur une console de 1280x960 donne un
 pixel de dessin par pixel d'écran, et sur le bureau
 `1024 640 graphic-size` remplit une fenêtre de cette taille); `dot`,
@@ -1081,7 +1083,7 @@ est un fichier ordinaire de blocs de 1024 octets numérotés à partir de
 0. Dans Lugforth le 64e caractère de chaque ligne est un saut de ligne:
 le fichier se lit aussi comme un texte, 63 caractères par ligne. Les
 mots de blocs sont standard; `use` est dans la couche lugforth et
-`blocks-editor` dans apps: `full` d'abord à une invite minimale.
+`blocks-editor` dans apps: `layers-all` d'abord à une invite sans elles.
 
 | Mot | Action |
 |---|---|

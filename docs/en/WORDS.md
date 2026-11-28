@@ -12,7 +12,7 @@ marked *ANS*: it does what the standard says (see the links below).
 The columns: **Word**, **Stack** effect, **What it does**, where the word
 exists: **P** Linux (POSIX) build, **W** web build, and its **Layer** on Linux:
 `forth` (the Forth 2012 standard, found at a bare prompt), `lugforth`, `shell`
-or `apps` (found after `full`, or `also lugforth`...; see the Layers section of
+or `apps` (found after `layers-all`, or `also lugforth`...; see the Layers section of
 the manual). The web build has no layers: every word is in forth.
 
 ## Other places to read about the words
@@ -716,7 +716,6 @@ the manual). The web build has no layers: every word is in forth.
 | `forth-wordlist` |  |  | P W | forth |
 | `frame` | `( x y w h -- )` | Draws the outline of a rectangle. | - W |  |
 | `ftrunc` | `( r -- r' )` |  | P W | forth |
-| `full` | `( -- )` | Every layer: forth finds every word. | P - | forth |
 | `fvalue` | `( r "name" -- )` |  | P W | forth |
 | `gfx` | `( -- )` | Lazy loaded drawing, keys and sound words for games (SDL2 on Linux, Windows and macOS; the framebuffer on the boards and DOS; the canvas on the web); then the vocabulary they are in. See `docs/en/GFX.md`. | P W | apps |
 | `gfx-abc` | `( -- )` | Lazy loaded reader and player of tunes in ABC notation (the same as `sdl2-abc`). See `docs/en/GFX.md`. | P W | apps |
@@ -734,12 +733,13 @@ the manual). The web build has no layers: every word is in forth.
 | `httpd` | `( -- )` | Lazy loaded HTTP server. See `attic/oldsite/posix_common.html`. | P - | apps |
 | `ink` | `( n -- )` | Sets the drawing color by number, 0 to 15 (0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white...). | - W |  |
 | `layers` | `( -- )` | Every vocabulary with its number of words; + : in the search order, or a layer that is on. | P - | forth |
+| `layers-all` | `( -- )` | Every layer: forth finds every word. | P - | forth |
+| `layers-base` | `( -- )` | No layer: forth holds the standard words only; also NAME adds one vocabulary. | P - | forth |
 | `line` | `( x1 y1 x2 y2 -- )` | Draws a line in the current color. Typed at the web prompt before `graphic`, it opens the drawing area first. | - W |  |
 | `lineto` | `( x y -- )` | A line from the end of the last `line`, `lineto` or `plot` to x y (gfx short words). See docs/en/GFX-words.md. | - W |  |
-| `lugforth` | `( -- )` | The layer of the extensions of Lugforth and uEforth (vocabulary): `also lugforth` adds it to the search order, `full` turns every layer on. See the Layers section of the manual. | P - | forth |
+| `lugforth` | `( -- )` | The layer of the extensions of Lugforth and uEforth (vocabulary): `also lugforth` adds it to the search order, `layers-all` turns every layer on. See the Layers section of the manual. | P - | forth |
 | `lugforth-builtins` |  | The fork that holds the primitives of C that are not standard (`sp@ -rot >link`...), in the layer lugforth. | P - | lugforth |
 | `magenta` | `( -- $rrggbb )` | The color magenta, $ff00ff: `magenta color`. | - W |  |
-| `minimal` | `( -- )` | No layer: forth holds the standard words only; also NAME adds one vocabulary. | P - | forth |
 | `n>r` | `( i*x n -- )` |  | P W | forth |
 | `name>compile` | `( nt -- x xt )` |  | P W | forth |
 | `name>interpret` | `( nt -- xt )` |  | P W | forth |
@@ -781,8 +781,8 @@ the manual). The web build has no layers: every word is in forth.
 | `web-interface` | `( -- )` | Lazy loaded web UI server. | P - | apps |
 | `which` | `( "name" -- )` | The vocabularies that hold a word of this name, and how to reach those not searched. | P - | forth |
 | `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
-| `with-layers` | `( i*x xt -- j*x )` | Runs xt with every layer on, then off again if they were off and xt did not say `full` or `minimal`: what `include` and the loaders do. `execute` where there are no layers. | P W | lugforth |
-| `without` | `( "name" -- )` | Takes the layer name (lugforth, shell or apps) away from what `forth` finds; `full` or `also name` brings it back. | P - | forth |
+| `with-layers` | `( i*x xt -- j*x )` | Runs xt with every layer on, then off again if they were off and xt did not say `layers-all` or `layers-base`: what `include` and the loaders do. `execute` where there are no layers. | P W | lugforth |
+| `without` | `( "name" -- )` | Takes the layer name (lugforth, shell or apps) away from what `forth` finds; `layers-all` or `also name` brings it back. | P - | forth |
 | `words-all` | `( -- )` | Like `words`, for every vocabulary where `forth` looks (the search order, then the layers that are on), each under its name. | P - | forth |
 | `writhdeck` | `( "file" -- )` | The writing editor (port of WrithDeck) built on `ed`, with a file browser when called alone. See the manual. | P - | apps |
 | `x11` | `( -- )` | Lazy loaded X11 bindings. | P - | apps |
@@ -1062,7 +1062,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lay-layer?` | `( xt -- f )` |  | P |
 | `lay-link` | `( mask -- )` | forth goes on into the layers of the mask, in this order | P |
 | `lay-lugforth` | `( -- wid )` |  | P |
-| `lay-mask` |  | the layers of a state that is not full: 1 lugforth, 2 shell, 4 apps | P |
+| `lay-mask` |  | the layers of a state that is not layers-all: 1 lugforth, 2 shell, 4 apps | P |
 | `lay-move` | `( a n -- )` | every word a n of forth goes to the current vocabulary, | P |
 | `lay-name=` | `( a n b m -- f )` |  | P |
 | `lay-now` | `( -- mask )` |  | P |
@@ -1077,7 +1077,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lay-with` | `( i*x xt -- j*x )` |  | P |
 | `lay.` | `( wid a n bit -- count )` | one line of layers | P |
 | `layers-of` |  |  | P |
-| `layers-on` |  | -1: every layer (full); 0: the layers of lay-mask; 1: every layer, for a file or a loader | P |
+| `layers-on` |  | -1: every layer (layers-all); 0: the layers of lay-mask; 1: every layer, for a file or a loader | P |
 | `layer{` | `( "name..." "}layer" -- )` | a name absent from this build is skipped | P |
 | `lc` | `( ch -- ch' )` |  | P |
 | `le-accept` | `( a n -- n )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |

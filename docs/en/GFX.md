@@ -219,9 +219,13 @@ synthesizer.
 
 In the console window, `graphic` makes the drawing words work at the
 prompt (`0 0 100 100 line`): a 640x480 texture receives them, drawn
-under the text, centered, in proportion; `cls` clears it, `flip` redraws
-the window. `w h graphic-size` sets the size of the texture (16 to
-4096), kept in proportion in the window. A program that calls `screen`
+under the text from its top left corner; `cls` clears it, `flip` redraws
+the window. It is shown a whole number of times its size, so that its
+pixels stay sharp: as many times as the window holds, or `n
+graphic-zoom` (`2 graphic-zoom`, 0 for automatic; what does not fit is
+cut). A window smaller than the drawing shrinks it. `w h graphic-size`
+sets the size of the texture (16 to 4096).
+A program that calls `screen`
 ends it. The pen is saved and restored around each redraw.
 
 `lugforth --gui [file.fs]` opens a console window (`type` and `key` go

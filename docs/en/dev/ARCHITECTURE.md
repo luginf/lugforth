@@ -113,9 +113,9 @@ name, the oldest first, so that a newer one still hides an older one):
 compiled code keeps its xts, only the names the interpreter finds
 change. The three layers are sealed vocabularies (head 0, flag 2 on
 their pseudo-header so that `order` does not show them as chained).
-`full` links the end of the list of `forth` to `lugforth`, its end to
-`shell`, and that one to `apps`; `minimal` cuts the three links. The
-search order itself does not change (`only forth` is `FORTH`, as the
+`layers-all` links the end of the list of `forth` to `lugforth`, its end
+to `shell`, and that one to `apps`; `layers-base` cuts the three links.
+The search order itself does not change (`only forth` is `FORTH`, as the
 standard wants), which keeps the Forth 2012 suite and the vocabulary
 tests as they were.
 
@@ -128,17 +128,17 @@ their `forth` still holds every word.
 
 `with-layers ( i*x xt -- j*x )` (`common/vocabulary.fs`, `execute`
 except where layers.fs sets it) runs xt with the layers on, and turns
-them off again after it if they were off and xt did not say `full` or
-`minimal`. `included` and `include-file` use it, and so do the loaders
-kept as strings (`| ['] evaluate with-layers ;` in `code.fs`,
+them off again after it if they were off and xt did not say `layers-all`
+or `layers-base`. `included` and `include-file` use it, and so do the
+loaders kept as strings (`| ['] evaluate with-layers ;` in `code.fs`,
 `visual.fs`, `x11.fs`, `sdl2*.fs`, `httpd.fs`, `eval-copy`...). A bare
 start (`lugforth`, `lugforth --gui`: `lay-bare`, set by `autoexec`)
-keeps `shell` and `apps` only (`lay-start-mask`) from the first prompt on
-(the `boot-prompt` hook). `lay-mask` is the state that is not `full` (bit
-1 lugforth, 2 shell, 4 apps): `without` takes a bit away.
-`ports/posix/autoboot.fs` is shared with Windows, which has no layers:
-`mark-bare` drops the flag there. The loaders of `sdl2.fs` move their
-names to `apps` only where it exists.
+keeps `shell` and `apps` only (`lay-start-mask`) from the first prompt
+on (the `boot-prompt` hook). `lay-mask` is the state that is not
+`layers-all` (bit 1 lugforth, 2 shell, 4 apps): `without` takes a bit
+away. `ports/posix/autoboot.fs` is shared with Windows, which has no
+layers: `mark-bare` drops the flag there. The loaders of `sdl2.fs` move
+their names to `apps` only where it exists.
 
 `see` (`common/utils.fs`) has two hooks in `internals`, `'see-does` and
 `'see-builtin`, set by `ports/posix/see.fs`. The C code of the primitives

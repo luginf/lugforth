@@ -234,9 +234,14 @@ mêmes mots avec un synthétiseur simple.
 
 Dans la fenêtre console, `graphic` fait marcher les mots de dessin à
 l'invite (`0 0 100 100 line`): une texture de 640x480 les reçoit,
-dessinée sous le texte, centrée, en proportion; `cls` l'efface, `flip`
-redessine la fenêtre. `w h graphic-size` fixe la taille de la texture
-(16 à 4096), gardée en proportion dans la fenêtre. Un programme qui
+dessinée sous le texte depuis son coin en haut à gauche; `cls`
+l'efface, `flip` redessine la fenêtre. Elle est montrée un nombre entier
+de fois sa taille, pour que ses pixels restent nets: autant de fois que
+la fenêtre en contient, ou `n graphic-zoom` (`2 graphic-zoom`, 0 pour
+automatique; ce qui dépasse est coupé). Une fenêtre plus petite que le
+dessin le réduit. `w h graphic-size` fixe la taille de la texture (16 à
+4096).
+Un programme qui
 appelle `screen` y met fin. Le crayon est sauvegardé et restauré autour
 de chaque redessin.
 

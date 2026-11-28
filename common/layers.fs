@@ -18,9 +18,9 @@
 \ shell     ls cd pwd cat cp mv rm mkdir rmdir touch dump-file
 \ apps      the programs loaded when called: ed writhdeck gfx x11 httpd...
 \ They are sealed: alone in the search order they hold only their own words. With the
-\ layers on (full), the list of forth goes on into lugforth, then shell, then apps: the
+\ layers on (layers-all), the list of forth goes on into lugforth, then shell, then apps: the
 \ search order stays FORTH (ONLY, ORDER and GET-ORDER are those of the standard), and
-\ forth finds every word. Off (minimal), the lists are cut: forth is the standard alone,
+\ forth finds every word. Off (layers-base), the lists are cut: forth is the standard alone,
 \ and `also shell` adds one layer. A file (include, needs, the command line) and a loader
 \ (gfx, ed...) run with the layers on: with-layers. A bare `lugforth` starts with forth,
 \ shell and apps (lay-start-mask); `without NAME` takes one away.
@@ -99,9 +99,9 @@ also lugforth   \ for the words below: { } cell/ >flags 'builtins...
 
 ( ---- The search order ---- )
 internals definitions
-\ -1: every layer (full); 0: the layers of lay-mask; 1: every layer, for a file or a loader
+\ -1: every layer (layers-all); 0: the layers of lay-mask; 1: every layer, for a file or a loader
 -1 value layers-on
-\ the layers of a state that is not full: 1 lugforth, 2 shell, 4 apps
+\ the layers of a state that is not layers-all: 1 lugforth, 2 shell, 4 apps
 0 value lay-mask
 6 constant lay-start-mask   \ a bare lugforth: forth, shell and apps
 : lay-forth ( -- wid ) [ ' forth >body ] literal ;
@@ -157,10 +157,10 @@ boot-prompt @ value lay-boot0
 
 forth definitions
 \ Every layer: forth finds every word.
-: full ( -- )   -1 to layers-on  7 lay-link ;
+: layers-all ( -- )   -1 to layers-on  7 lay-link ;
 \ No layer: forth holds the standard words only; also NAME adds one vocabulary.
-: minimal ( -- )   0 lay-set ;
-\ Takes one layer away: without shell. also NAME or full brings it back.
+: layers-base ( -- )   0 lay-set ;
+\ Takes one layer away: without shell. also NAME or layers-all brings it back.
 : without ( "name" -- )
    parse-name
    2dup s" lugforth" lay-name= if 2drop 1 else
@@ -180,7 +180,7 @@ internals definitions
    ." total: " n others + . ." words in " 4 + . ." vocabularies" cr
    ." words-all: the words of every + vocabulary   which NAME: where a word is" cr
    ." +: found.   also NAME: add one   previous: take the last also away" cr
-   ." full: every layer   without NAME: all but that layer   minimal: forth alone" cr ;
+   ." layers-all: every one   without NAME: all but it   layers-base: forth alone" cr ;
 forth definitions also internals
 \ Every vocabulary with its number of words; + : in the search order, or a layer that is on.
 : layers ( -- )   0 0 layers-of ;
@@ -239,7 +239,7 @@ forth definitions also internals
    0= if 2 spaces ." in no vocabulary (a program such as gfx adds its words when it is loaded)" cr then ;
 previous
 : info ( -- )   lay-info0 execute
-   ." layers: the vocabularies   full: every word   minimal: standard words only" cr ;
+   ." layers: the vocabularies   layers-all: every word   layers-base: standard words only" cr ;
 : help ( -- )   info ;
 
 internals definitions

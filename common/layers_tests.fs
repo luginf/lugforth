@@ -61,7 +61,7 @@ also forth only order previous
 }names
 lt-std# @ constant lt-std-end
 \ The words of forth that are not standard: the help, and the way to the layers.
-lt-names{ info help needs layers full minimal without words-all which lugforth shell apps }names
+lt-names{ info help needs layers layers-all layers-base without words-all which lugforth shell apps }names
 
 : lt-upper ( c -- c ) dup [char] a [char] z 1+ within if 32 - then ;
 : lt-same? { a n b m -- f }
@@ -84,7 +84,7 @@ variable lt-bad
      dup >flags BUILTIN_FORK and if dup cell+ @ lt-check-builtins else dup >name lt-check then
      >link
    repeat drop ;
-: test-layers-forth-is-standard   0 lt-bad !  lt-check-forth  lt-bad @ 0 =assert ;
+: test-layers-base-is-standard   0 lt-bad !  lt-check-forth  lt-bad @ 0 =assert ;
 
 \ Every standard word that exists is found with the layers off.
 : lt-found ( a n -- f ) (find) 0<> ;
@@ -93,39 +93,39 @@ variable lt-bad
      dup lt-std + count r@ execute  dup lt-std + c@ 1+ +
    repeat drop rdrop ;
 variable lt-off
-: lt-std-off ( a n -- )   2dup lt-found if  minimal  2dup lt-found 0= if ." not found when minimal: " 2dup type cr 1 lt-off +! then  full  then 2drop ;
+: lt-std-off ( a n -- )   2dup lt-found if  layers-base  2dup lt-found 0= if ." not found when layers-base: " 2dup type cr 1 lt-off +! then  layers-all  then 2drop ;
 : test-layers-standard-when-minimal   0 lt-off !  ['] lt-std-off lt-each-std  lt-off @ 0 =assert ;
 
-: lt-minimal-finds ( a n -- f )   minimal lt-found full ;
+: lt-minimal-finds ( a n -- f )   layers-base lt-found layers-all ;
 : test-layers-minimal
    s" ls" lt-minimal-finds 0= assert   s\" z\"" lt-minimal-finds 0= assert
    s" ed" lt-minimal-finds 0= assert   s" posix" lt-minimal-finds 0= assert
-   s" dup" lt-minimal-finds assert   s" full" lt-minimal-finds assert
+   s" dup" lt-minimal-finds assert   s" layers-all" lt-minimal-finds assert
    s" ls" lt-found assert   s\" z\"" lt-found assert   s" SP@" lt-found assert ;
 
 : test-layers-also
-   minimal  also shell  s" ls" lt-found  s" posix" lt-found  previous  full
+   layers-base  also shell  s" ls" lt-found  s" posix" lt-found  previous  layers-all
    0= assert  assert ;
 
-: test-layers-order-standard   \ full or not, the search order is that of the standard
+: test-layers-order-standard   \ layers-all or not, the search order is that of the standard
    get-order  only forth get-order 1 =assert forth-wordlist =assert
-   minimal get-order 1 =assert forth-wordlist =assert full  set-order ;
+   layers-base get-order 1 =assert forth-wordlist =assert layers-all  set-order ;
 
 \ A file, or a loader, sees every layer; after it, the layers are off again.
 : lt-ls? ( -- f ) s" ls" (find) 0<> ;
 : lt-in-file ( -- f ) ['] lt-ls? with-layers ;
 : test-layers-with-layers
-   minimal  lt-in-file  layers-on  s" ls" lt-found  full
+   layers-base  lt-in-file  layers-on  s" ls" lt-found  layers-all
    0= assert  0= assert  assert ;
-: lt-says-full ( -- ) s" full" evaluate ;
-: test-layers-file-says-full   \ a file that says full keeps them on
-   minimal  ['] lt-says-full with-layers  layers-on  full  -1 =assert ;
+: lt-says-full ( -- ) s" layers-all" evaluate ;
+: test-layers-file-says-full   \ a file that says layers-all keeps them on
+   layers-base  ['] lt-says-full with-layers  layers-on  layers-all  -1 =assert ;
 
 : test-layers-sealed   \ alone, a layer holds only its own words
-   minimal  also apps  s" ls" lt-found  previous  full  0= assert ;
+   layers-base  also apps  s" ls" lt-found  previous  layers-all  0= assert ;
 
 : test-layers-without
-   full  s" without shell" evaluate  s" ls" lt-found  s" posix" lt-found  full
+   layers-all  s" without shell" evaluate  s" ls" lt-found  s" posix" lt-found  layers-all
    -1 =assert  0= assert ;
 
 only forth definitions

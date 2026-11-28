@@ -10,6 +10,15 @@ web ou à une nouvelle plateforme. Fait partie de
 
 ## Forth, chargeurs et SDL2
 
+- Avec une cible de rendu (`SDL_SetRenderTarget`),
+  `SDL_GetRendererOutputSize` donne la taille de la texture, pas celle de
+  la fenêtre. Et sous Haiku les événements de fenêtre sont traités dans
+  un autre fil: un redimensionnement avec une cible posée utilise OpenGL
+  depuis celui-ci (« UnlockGL is called from wrong thread ») et arrête le
+  programme. La fenêtre console rend la cible pendant qu'elle lit les
+  événements (`gfx-release`, `gfx-take`). Le rendu logiciel de SDL n'est
+  pas une issue sous Haiku: la fenêtre s'est figée au premier
+  redimensionnement.
 - Dans un chargeur (une définition en deux-points compilée au
   démarrage), un nom comme `sdl2` ou `sdl2-mixer` écrit hors de la
   chaîne évaluée est lié au chargeur qui existait alors: l'exécuter de
@@ -417,7 +426,7 @@ court est ajouté dans l'un des trois `sdl2.fs`.
 
 - Un `lugforth` lancé seul démarre sans la couche `lugforth`: un test
   qui tape à l'invite (tests pty, `echo ... | lugforth` dans un BUILD)
-  envoie d'abord `full`, sinon `use`, `internals`, `posix`... sont
+  envoie d'abord `layers-all`, sinon `use`, `internals`, `posix`... sont
   introuvables. Un fichier donné en ligne de commande et `-e` gardent
   toutes les couches.
 - Deux programmes écrivent `lugforth.ini` (la fenêtre console, `desk`):
@@ -433,7 +442,7 @@ court est ajouté dans l'un des trois `sdl2.fs`.
   nom à une liste `layer{ ... }layer` de `common/layers.fs`, sinon
   `common/layers_tests.fs` échoue (« not standard, in forth »).
 - Un chargeur gardé en chaîne évalue son texte avec
-  `['] evaluate with-layers`, pas `evaluate`: à une invite minimale son
+  `['] evaluate with-layers`, pas `evaluate`: à une invite sans elles son
   `only forth also posix` ne trouverait ni `posix` ni `{`.
 - Un mot d'`internals` est vu par toute source qui dit `also internals`
   (les éditeurs, la console): une aide nommée `count-words` y cachait

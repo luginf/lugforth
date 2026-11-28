@@ -794,6 +794,13 @@ par ssh (saisie, historique, `ms`, `bye`), `ed` et `writhdeck` dans
 dans une fenêtre. Pas vérifié : les sockets, les pthreads
 (`libpthread.so` n'y existe pas).
 
+Redimensionner la fenêtre console avec `graphic` ouvert: sans problème à
+l'invite (essayé avec
+`hey lugforth set Frame of Window 0 to "BRect(...)"`); pendant qu'un
+programme Forth tourne avec le dessin ouvert, un redimensionnement peut
+encore arrêter Lugforth (voir PITFALLS_fr.md, cible de rendu). Une
+fenêtre `screen` redimensionnée pendant sa boucle a tenu.
+
 Le MIDI par SDL2_mixer y est refusé (`midi-guard`, sdl2_mixer.fs), airs
 ABC compris ; les sons (WAV) et `beep` ne sont pas concernés. Constaté
 avec un programme C, sans Lugforth (SDL2_mixer 2.8.1, fluidsynth

@@ -80,5 +80,20 @@ fg=ffffff
 
 forth definitions
 sdl2
+z" SDL_SetWindowSize" 3 sdl SDL_SetWindowSize ( a n n -- n )
+: gfx-resized ( w h -- )   window-handle -rot SDL_SetWindowSize drop  con-pump relayout ;
+: test-graphic-resize
+  con-open  graphic-on
+  1030 650 gfx-resized
+  ow 1030 =assert   oh 650 =assert                 ( the window, not the 640x480 drawing )
+  gfx-show  rect 8 + sl@ 640 =assert   rect 12 + sl@ 480 =assert
+  1400 1000 gfx-resized  gfx-show  rect 8 + sl@ 1280 =assert
+  3 graphic-zoom  gfx-show  rect 8 + sl@ 1920 =assert
+  0 graphic-zoom  400 300 gfx-resized  gfx-show   ( smaller than the drawing: shrunk )
+  rect 8 + sl@ 640 < assert   rect 8 + sl@ 0> assert
+  gfx-release  renderer SDL_GetRenderTarget 0 =assert
+  gfx-take  renderer SDL_GetRenderTarget gfx-tex =assert
+  gfx-off ;
+
 run-tests
 bye

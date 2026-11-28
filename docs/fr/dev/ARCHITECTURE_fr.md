@@ -121,12 +121,12 @@ nom, de la liste de `forth` vers le vocabulaire courant (tous les mots
 de ce nom, le plus ancien d'abord, pour qu'un plus récent cache encore
 un plus ancien): le code compilé garde ses xt, seuls changent les noms
 que trouve l'interpréteur. Les trois couches sont des vocabulaires
-scellés (tête à 0, drapeau 2 sur leur pseudo-en-tête pour que `order`
-ne les montre pas comme chaînés). `full` relie la fin de la liste de
-`forth` à `lugforth`, sa fin à `shell`, et celle-ci à `apps`; `minimal`
-coupe les trois liens. L'ordre de recherche lui-même ne change pas
-(`only forth` donne `FORTH`, comme le veut la norme), ce qui garde
-telles quelles la suite Forth 2012 et les tests des vocabulaires.
+scellés (tête à 0, drapeau 2 sur leur pseudo-en-tête pour que `order` ne
+les montre pas comme chaînés). `layers-all` relie la fin de la liste de
+`forth` à `lugforth`, sa fin à `shell`, et celle-ci à `apps`;
+`layers-base` coupe les trois liens. L'ordre de recherche lui-même ne
+change pas (`only forth` donne `FORTH`, comme le veut la norme), ce qui
+garde telles quelles la suite Forth 2012 et les tests des vocabulaires.
 
 Les primitives C qui ne sont pas standard sont déclarées avec `XL`/`YL`
 (`common/tier0_opcodes.h`): leur vocabulaire est `LUGFORTH_VOC`,
@@ -136,23 +136,24 @@ est déplacée dans `lugforth` comme les mots Forth. Les autres ports ne
 changent pas: leur `forth` contient toujours tous les mots.
 
 `with-layers ( i*x xt -- j*x )` (`common/vocabulary.fs`, `execute` sauf
-là où layers.fs le change) exécute xt couches allumées, et les éteint
-de nouveau après s'il étaient éteintes et que xt n'a pas dit `full` ou
-`minimal`. `included` et `include-file` s'en servent, ainsi que les
-chargeurs gardés en chaînes (`| ['] evaluate with-layers ;` dans
+là où layers.fs le change) exécute xt couches allumées, et les éteint de
+nouveau après s'il étaient éteintes et que xt n'a pas dit `layers-all`
+ou `layers-base`. `included` et `include-file` s'en servent, ainsi que
+les chargeurs gardés en chaînes (`| ['] evaluate with-layers ;` dans
 `code.fs`, `visual.fs`, `x11.fs`, `sdl2*.fs`, `httpd.fs`,
 `eval-copy`...). Un démarrage nu (`lugforth`, `lugforth --gui`:
 `lay-bare`, posé par `autoexec`) ne garde que `shell` et `apps`
 (`lay-start-mask`) dès la première invite (le crochet `boot-prompt`).
-`lay-mask` est l'état qui n'est pas `full` (bit 1 lugforth, 2 shell, 4
-apps): `without` retire un bit. `ports/posix/autoboot.fs` est partagé
-avec Windows, qui n'a pas de couches: `mark-bare` y jette le drapeau. Les
-chargeurs de `sdl2.fs` ne déplacent leurs noms dans `apps` que là où il
-existe. `see` (`common/utils.fs`) a deux crochets dans `internals`,
-`'see-does` et `'see-builtin`, posés par `ports/posix/see.fs`. Le code C
-des primitives vient de `ports/posix/see_source.h`: les listes d'opcodes
-développées une seconde fois, en chaînes, dans l'ordre de la table des
-primitives (`opcode-source`); vide dans `lugforth-mini` ou avec
+`lay-mask` est l'état qui n'est pas `layers-all` (bit 1 lugforth, 2
+shell, 4 apps): `without` retire un bit. `ports/posix/autoboot.fs` est
+partagé avec Windows, qui n'a pas de couches: `mark-bare` y jette le
+drapeau. Les chargeurs de `sdl2.fs` ne déplacent leurs noms dans `apps`
+que là où il existe. `see` (`common/utils.fs`) a deux crochets dans
+`internals`, `'see-does` et `'see-builtin`, posés par
+`ports/posix/see.fs`. Le code C des primitives vient de
+`ports/posix/see_source.h`: les listes d'opcodes développées une seconde
+fois, en chaînes, dans l'ordre de la table des primitives
+(`opcode-source`); vide dans `lugforth-mini` ou avec
 `-DLUGFORTH_NO_SEE_SOURCE`. `common/layers_tests.fs` vérifie que `forth`
 contient les mots standard et les quelques autres listés à côté, et que
 chaque mot standard est trouvé couches éteintes.

@@ -729,6 +729,13 @@ Checked: `ninja posix` (all the tests), a session in a terminal over ssh
 Haiku does not have). SDL2: most examples work in a window. Not
 checked: sockets, pthreads (`libpthread.so` does not exist there).
 
+Resizing the console window with `graphic` open: fine at the prompt
+(tested with
+`hey lugforth set Frame of Window 0 to "BRect(100,100,820,640)"`);
+while a Forth program runs with the drawing open, a resize can still
+stop Lugforth (see PITFALLS.md, render target). A `screen` window
+resized during its loop was fine.
+
 MIDI through SDL2_mixer is refused there (`midi-guard`, sdl2_mixer.fs),
 ABC tunes included; sounds (WAV) and `beep` are not concerned. Seen with
 a C program, without Lugforth (SDL2_mixer 2.8.1, fluidsynth 2.1.8):

@@ -52,7 +52,7 @@ DEFINED? lay-bare [IF]
 : mark-bare ( f -- )   drop ;   \ no layers (Windows)
 [THEN]
 : autoexec
-   ( lugforth or lugforth --gui, with no program: the prompt starts minimal, common/layers.fs )
+   ( lugforth or lugforth --gui, with no program: the prompt starts with forth, shell and apps, common/layers.fs )
    argc 1 =  argc 2 = if 1 argv s" --gui" compare 0= else 0 then  or mark-bare
    ( Open passed file if any. )
    argc 2 >= if
