@@ -15,9 +15,11 @@ cells of the web build are 32 bits: a game that works in 16.16 fixed
 point must multiply through `*/` (see the raycaster).
 
 At the prompt of `terminal.html`, as in the console window on Linux,
-`graphic` opens a drawing area above the text (640x480, scaled to half
-the height of the page at most; `w h graphic-size` for another size) and
-the drawing words work from the prompt, the terminal staying usable,
+`graphic` opens a drawing area above the text (640x480; `w h
+graphic-size` for another size). Each of its pixels takes a whole number
+of screen pixels, in half the height of the page, or up to three
+quarters of it for one to one; a narrower page shrinks and smooths it.
+The drawing words work from the prompt, the terminal staying usable,
 also on a phone: `graphic`, then `10 10 150 140 line`,
 `red color 200 20 100 60 box`, `cls`. `gfx` alone also gives the sound
 words at the prompt (`s" t200 o4 c d e" play`, `440 300 beep`): the

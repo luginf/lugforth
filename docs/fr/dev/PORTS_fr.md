@@ -794,6 +794,12 @@ par ssh (saisie, historique, `ms`, `bye`), `ed` et `writhdeck` dans
 dans une fenêtre. Pas vérifié : les sockets, les pthreads
 (`libpthread.so` n'y existe pas).
 
+Polices de la fenêtre console: cherchées dans `/boot/system/data/fonts`,
+`/boot/system/non-packaged/data/fonts` et les deux dossiers de
+`~/config`; Noto Sans Mono est celle par défaut. Elle ne se déclare pas à
+chasse fixe: une police nommée `Mono` dont le `i` est aussi large que le
+`M` compte donc aussi. `desk` cherche encore les polices DejaVu de Linux.
+
 Redimensionner la fenêtre console avec `graphic` ouvert: sans problème à
 l'invite (essayé avec
 `hey lugforth set Frame of Window 0 to "BRect(...)"`); pendant qu'un

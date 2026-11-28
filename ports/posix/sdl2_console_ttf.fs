@@ -51,6 +51,7 @@ create gz 8 allot
   p c@ 46 = p 1+ c@ lower dup 116 = swap 111 = or and
   p 2 + c@ lower 116 = and   p 3 + c@ lower 102 = and ;
 : plain-name? ( a n -- f )   ( a regular face: no Bold, Italic... in its name )
+  2dup s" Emoji" has? if 2drop 0 exit then
   2dup s" Bold" has? if 2drop 0 exit then
   2dup s" Italic" has? if 2drop 0 exit then
   2dup s" Oblique" has? if 2drop 0 exit then
@@ -64,11 +65,16 @@ create gz 8 allot
   2dup s" Narrow" has? if 2drop 0 exit then
   2dup s" Condensed" has? if 2drop 0 exit then
   2drop -1 ;
+: text-w ( font z -- w )   tsize tsize 4 + TTF_SizeUTF8 drop  tsize sl@ ;
+: fixed? ( font -- f )   \ says so; or is named Mono with i as wide as M (Noto Sans Mono of Haiku says nothing)
+  dup TTF_FaceFixed $ffffffff and if drop -1 exit then
+  spath bname s" Mono" has? 0= if drop 0 exit then
+  dup z" iiii" text-w  swap z" MMMM" text-w = ;
 : font-add ( -- )   ( spath is a font file: keep it when it is fixed width )
   fcount fl-max >= if exit then
   spath bname plain-name? 0= if exit then
   spath 12 TTF_OpenFont ?dup 0= if exit then
-  dup TTF_FaceFixed $ffffffff and 0<> swap TTF_CloseFont drop
+  dup fixed? swap TTF_CloseFont drop
   0= if exit then
   fused splen 1+ + fpool-size > if exit then
   spath fpool fused + splen 1+ cmove
@@ -108,9 +114,13 @@ create gz 8 allot
   win? if s" C:/Windows/Fonts" scan-root then
   s" /usr/share/fonts" scan-root
   s" /usr/local/share/fonts" scan-root
+  s" /boot/system/data/fonts" scan-root   ( Haiku )
+  s" /boot/system/non-packaged/data/fonts" scan-root
   z" HOME" c-getenv ?dup if
     z>s 100 min 2dup s" /.local/share/fonts" scan-home
-    s" /.fonts" scan-home
+    2dup s" /.fonts" scan-home
+    2dup s" /config/data/fonts" scan-home
+    s" /config/non-packaged/data/fonts" scan-home
   then
   -1 to fscanned ;
 : ttf-fill ( -- )

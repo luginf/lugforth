@@ -729,6 +729,12 @@ Checked: `ninja posix` (all the tests), a session in a terminal over ssh
 Haiku does not have). SDL2: most examples work in a window. Not
 checked: sockets, pthreads (`libpthread.so` does not exist there).
 
+Fonts of the console window: looked for in `/boot/system/data/fonts`,
+`/boot/system/non-packaged/data/fonts` and the two folders of
+`~/config`; Noto Sans Mono is the default. It does not say it is fixed
+width, so a font named `Mono` whose `i` is as wide as its `M` counts too.
+`desk` still looks for the DejaVu fonts of Linux.
+
 Resizing the console window with `graphic` open: fine at the prompt
 (tested with
 `hey lugforth set Frame of Window 0 to "BRect(100,100,820,640)"`);

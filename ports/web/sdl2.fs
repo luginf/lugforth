@@ -47,10 +47,19 @@ r~
   S.layout = function() {
     if (!S.open) { return; }
     if (S.layer) {
-      var sl = Math.min(window.innerWidth / S.w, window.innerHeight * 0.5 / S.h);
+      // a whole number of screen pixels for each drawing pixel, so that lines stay sharp
+      var dpr = window.devicePixelRatio ? window.devicePixelRatio : 1;
+      var k = Math.floor(Math.min(window.innerWidth * dpr / S.w, window.innerHeight * dpr * 0.5 / S.h));
+      // half the height is too little for 1: take more of it rather than blur
+      if (k < 1) {
+        if (S.w <= window.innerWidth * dpr) {
+          if (S.h <= window.innerHeight * dpr * 0.75) { k = 1; }
+        }
+      }
+      var sl = k < 1 ? Math.min(window.innerWidth / S.w, window.innerHeight * 0.5 / S.h) : k / dpr;
       S.canvas.style.width = (S.w * sl) + 'px';
       S.canvas.style.height = (S.h * sl) + 'px';
-      S.canvas.style.imageRendering = sl < 1 ? 'auto' : 'pixelated';   // smooth when reduced: thin lines stay whole
+      S.canvas.style.imageRendering = k < 1 ? 'auto' : 'pixelated';   // smooth when reduced: thin lines stay whole
       if (S.spacer) { S.spacer.style.height = (S.h * sl) + 'px'; }
       return;
     }

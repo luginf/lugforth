@@ -628,11 +628,12 @@ create theme-bg $000000 , $f4f4f0 , $001a08 , $1a1000 , $002b36 , $10205a ,
   dup cells theme-fg + @ to fg-col   cells theme-bg + @ to bg-col   -1 to dirty save-ini ;
 
 ( System fonts to choose from: their names are kept here, TrueType loads them )
-create fcand 20 cells allot
+create fcand 24 cells allot
 : c+ ( a z -- a' ) over ! cell+ ;
 : cands ( -- )
   fcand
   z" C:/Windows/Fonts/consola.ttf" c+
+  z" /boot/system/data/fonts/ttfonts/NotoSansMono-Regular.ttf" c+   ( Haiku )
   z" /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf" c+
   z" /usr/share/fonts/dejavu/DejaVuSansMono.ttf" c+
   z" /usr/share/fonts/TTF/DejaVuSansMono.ttf" c+

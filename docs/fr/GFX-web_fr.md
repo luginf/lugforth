@@ -19,11 +19,14 @@ Les cellules de la version web font 32 bits: un jeu qui calcule en
 virgule fixe 16.16 doit multiplier par `*/` (voir le raycaster).
 
 À l'invite de `terminal.html`, comme dans la fenêtre console sous Linux,
-`graphic` ouvre une zone de dessin au-dessus du texte (640x480, réduite
-à la moitié de la hauteur de la page au plus; `w h graphic-size` pour
-une autre taille) et les mots de dessin marchent depuis l'invite, le
-terminal restant utilisable, aussi sur un téléphone: `graphic`, puis
-`10 10 150 140 line`, `red color 200 20 100 60 box`, `cls`. `gfx` seul
+`graphic` ouvre une zone de dessin au-dessus du texte (640x480;
+`w h graphic-size` pour une autre taille). Chacun de ses pixels prend un
+nombre entier de pixels d'écran, dans la moitié de la hauteur de la
+page, ou jusqu'aux trois quarts pour du un pour un; une page plus
+étroite la réduit en la lissant. Les mots de dessin marchent depuis
+l'invite, le terminal restant utilisable, aussi sur un téléphone:
+`graphic`, puis `10 10 150 140 line`,
+`red color 200 20 100 60 box`, `cls`. `gfx` seul
 donne aussi les mots de son à l'invite (`s" t200 o4 c d e" play`,
 `440 300 beep`): la première touche pressée ou le premier toucher permet
 à la page de jouer des sons.
