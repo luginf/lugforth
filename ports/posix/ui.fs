@@ -12,17 +12,31 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-\ Native windows with IUP, for Linux (GTK3) and Haiku: `ui` loads the words, see
-\ docs/en/UI.md. The work is done in liblugiup.so (ports/iup, make -C ports/iup),
-\ opened when `ui` is typed: nothing of it is in lugforth.
+\ Native windows, for Linux (GTK3), Haiku and Windows: `ui` loads the words, see
+\ docs/en/UI.md. The work is done in a library opened when `ui` is typed, nothing of it
+\ is in lugforth: liblugiup.so or liblugiup.dll (IUP, ports/iup) or, on Haiku,
+\ liblughaiku.so (ports/haiku). The Windows boot includes this file too.
 
 : ui r|
 
 forth also posix also structures also internals
+[DEFINED] windows [IF] also windows [ELSE] also internals [THEN]
 
-( ---- Finding liblugiup.so; nothing runs before `ui`: the static binary has no readlink ---- )
+( ---- Finding the library; nothing runs before `ui`: the static binary has no readlink ---- )
 definitions   ( into internals, the top of the search order )
 z" getenv" 1 sysfunc ui-getenv
+DEFINED? GetProcAddress [IF]   \ Windows
+: ui-open? ( z -- f )   LoadLibraryA 0<> ;
+: ui-find ( -- z )   \ LUGFORTH_UI, then where Windows looks: beside lugforth.exe first
+   z" LUGFORTH_UI" ui-getenv ?dup if
+     dup c@ if
+       dup ui-open? if exit then
+       ." ui: cannot open LUGFORTH_UI: " z>s type cr -1 throw
+     then drop then
+   z" liblugiup.dll" dup ui-open? if exit then drop
+   ." ui: liblugiup.dll is missing, it goes beside lugforth.exe (docs: UI.md)" cr
+   -1 throw ;
+[ELSE]
 z" readlink" 3 sysfunc ui-readlink
 create ui-path 1024 allot   variable ui-path#
 create ui-exe 800 allot
@@ -35,19 +49,26 @@ create ui-exe 800 allot
    dup 0> if ui-exe swap else drop 0 argv then
    begin dup if 2dup + 1- c@ [char] / <> else 0 then while 1- repeat ;
 : ui-open? ( -- f )   ui-path RTLD_NOW dlopen 0<> ;
-: ui-beside? ( a n -- f )   \ that name in the folder of lugforth
+: ui-beside? ( a n -- f )   \ that name in the folder of lugforth, when it is known
+   ui-exe-dir nip 0= if 2drop 0 exit then
    0 ui-path# !  ui-exe-dir ui+  ui+  ui-open? ;
+: ui-system? ( a n -- f )   0 ui-path# !  ui+  ui-open? ;
 : ui-find ( -- z )   \ LUGFORTH_UI, then beside lugforth, then where the system looks
    z" LUGFORTH_UI" ui-getenv ?dup if
      dup c@ if
        dup RTLD_NOW dlopen if exit then
        ." ui: cannot open LUGFORTH_UI: " z>s type cr -1 throw
      then drop then
+   \ the native library of Haiku (ports/haiku), where it was built, before IUP
+   s" ../haiku/liblughaiku.so" ui-beside? if ui-path exit then
    s" ../iup/liblugiup.so" ui-beside? if ui-path exit then
+   s" liblughaiku.so" ui-beside? if ui-path exit then
    s" liblugiup.so" ui-beside? if ui-path exit then
-   0 ui-path# !  s" liblugiup.so" ui+  ui-open? if ui-path exit then
-   ." ui: liblugiup.so not found. Build it: make -C ports/iup (docs/en/UI.md)" cr
+   s" liblughaiku.so" ui-system? if ui-path exit then
+   s" liblugiup.so" ui-system? if ui-path exit then
+   ." ui: no library. Build it: make -C ports/iup, or ports/haiku (docs/en/UI.md)" cr
    -1 throw ;
+[THEN]
 also forth definitions previous
 
 ui-find   ( the name of the library: the load stops here when there is none )
@@ -172,6 +193,6 @@ create ui-xts ui-max cells allot
 : ui-test-key ( c -- )   lug-test-key drop ;
 : ui-test-mouse ( x y kind -- )   -rot lug-test-mouse drop ;   \ a mouse event on the canvas
 
-previous previous previous previous forth definitions
+previous previous previous previous previous forth definitions
 ui
 | ['] evaluate with-layers ;

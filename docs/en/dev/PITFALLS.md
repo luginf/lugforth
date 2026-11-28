@@ -5,6 +5,14 @@ platform. Part of [README.md](../../../README.md).
 
 ## Forth, loaders and SDL2
 
+- Windows has a `posix` vocabulary too (`windows_sdl2.fs`, for SDL2),
+  without most POSIX words, and boots with `autoboot.fs` and `ui.fs`:
+  `DEFINED? posix` does not tell the systems apart.
+
+- Haiku: SDL changes the current folder to the one of the executable
+  when it opens. `gui-open` (ports/posix/autoboot.fs) comes back; a
+  program that loads `sdl2` from a terminal still moves.
+
 - With a render target set (`SDL_SetRenderTarget`),
   `SDL_GetRendererOutputSize` gives the size of the texture, not of the
   window. And on Haiku window events are handled in another thread: a

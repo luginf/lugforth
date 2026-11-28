@@ -14,11 +14,12 @@
 
 // The window words of ports/posix/ui.fs, on top of IUP; linked with it into liblugiup.so.
 // Lugforth cannot be called from C: a click puts the number of its action in a queue
-// that Forth reads (lug_wait). Strings come as address and length, cells as long.
+// that Forth reads (lug_wait). Strings come as address and length, cells as intptr_t.
 
 #include <iup.h>
 #include <iupdraw.h>
 #include <iupkey.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -40,33 +41,33 @@ static Ihandle *boxes[DEPTH], *menus[DEPTH];
 static int box_top, menu_top;
 // an action to run; mouse: 0, or 1 pressed, 2 dragged, 3 released on the canvas at x, y;
 // a key has its code in x
-typedef struct { long id, mouse, x, y; } Event;
+typedef struct { intptr_t id, mouse, x, y; } Event;
 static Event queue[QUEUE], now;
 static int head, tail;
 
 // the canvas of the window (one): its pixels, a kept copy, and the image IUP shows
+#include "pixels.h"
 static Ihandle *canvas, *image;
-static int width, height, dirty, held;
-static unsigned char *pixels, *kept;
-static long ink, pen = 1, canvas_id;
+static int held;
+static intptr_t canvas_id;
 static Ihandle *timers[8];
-static long key_id;
+static intptr_t key_id;
 static char title[256];
 
-static char *text_of(const char *a, long n) {   // a zero terminated copy, to free
+static char *text_of(const char *a, intptr_t n) {   // a zero terminated copy, to free
   char *z = (char *) malloc(n + 1);
   memcpy(z, a, n);
   z[n] = 0;
   return z;
 }
 
-static void set_str(Ihandle *ih, const char *name, const char *a, long n) {
+static void set_str(Ihandle *ih, const char *name, const char *a, intptr_t n) {
   char *z = text_of(a, n);
   IupSetStrAttribute(ih, name, z);
   free(z);
 }
 
-static void push_event(long id, long mouse, long x, long y) {
+static void push_event(intptr_t id, intptr_t mouse, intptr_t x, intptr_t y) {
   int next = (tail + 1) % QUEUE;
   if (next != head) {
     Event e = {id, mouse, x, y};
@@ -74,12 +75,12 @@ static void push_event(long id, long mouse, long x, long y) {
     tail = next;
   }
 }
-static void push(long id) { push_event(id, 0, 0, 0); }
+static void push(intptr_t id) { push_event(id, 0, 0, 0); }
 
 static int on_event(Ihandle *ih) { push(IupGetInt(ih, "LUGID")); return IUP_DEFAULT; }
 static int on_close(Ihandle *ih) { (void) ih; push(CLOSE_ID); return IUP_IGNORE; }
 
-static void watch(Ihandle *ih, const char *callback, long id) {
+static void watch(Ihandle *ih, const char *callback, intptr_t id) {
   IupSetInt(ih, "LUGID", (int) id);
   IupSetCallback(ih, callback, (Icallback) on_event);
 }
@@ -109,14 +110,39 @@ void lug_done(void) {   // forgets the window, shown or not
   head = tail = 0;
 }
 
-long lug_window(const char *a, long n) {   // 0 when there is no display
+#ifdef _WIN32
+#include <windows.h>
+// The controls of today, as the manifest of this DLL (windows.rc) asks: lugforth.exe has none.
+static void modern_controls(void) {
+  HMODULE self;
+  wchar_t path[MAX_PATH];
+  ACTCTXW context;
+  ULONG_PTR cookie;
+  if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS
+                          | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                          (LPCWSTR) &opened, &self)
+      || !GetModuleFileNameW(self, path, MAX_PATH)) { return; }
+  memset(&context, 0, sizeof(context));
+  context.cbSize = sizeof(context);
+  context.dwFlags = ACTCTX_FLAG_RESOURCE_NAME_VALID;
+  context.lpSource = path;
+  context.lpResourceName = MAKEINTRESOURCEW(2);
+  HANDLE made = CreateActCtxW(&context);
+  if (made != INVALID_HANDLE_VALUE) { ActivateActCtx(made, &cookie); }   // for good
+}
+#endif
+
+intptr_t lug_window(const char *a, intptr_t n) {   // 0 when there is no display
   if (!opened) {
+#ifdef _WIN32
+    modern_controls();
+#endif
     if (IupOpen(0, 0) == IUP_ERROR) { return 0; }
     IupSetGlobal("UTF8MODE", "YES");
     opened = 1;
   }
   lug_done();
-  if (n > (long) sizeof(title) - 1) { n = sizeof(title) - 1; }
+  if (n > (intptr_t) sizeof(title) - 1) { n = sizeof(title) - 1; }
   memcpy(title, a, n);
   title[n] = 0;
   column = empty(IupVboxv);
@@ -132,12 +158,12 @@ static Ihandle *add(Ihandle *ih) {   // at the end of the row or column being fi
   return ih;
 }
 
-static Ihandle *titled(Ihandle *ih, const char *a, long n) {
+static Ihandle *titled(Ihandle *ih, const char *a, intptr_t n) {
   set_str(ih, "TITLE", a, n);
   return ih;
 }
 
-void lug_label(const char *a, long n) {
+void lug_label(const char *a, intptr_t n) {
   Ihandle *ih = add(IupLabel(0));
   titled(ih, a, n);
   IupSetAttribute(ih, "EXPAND", "HORIZONTAL");   // room for a longer text later
@@ -150,7 +176,7 @@ Ihandle *lug_last(void) {
   return count ? IupGetChild(box, count - 1) : 0;
 }
 
-void lug_button(const char *a, long n, long id) {
+void lug_button(const char *a, intptr_t n, intptr_t id) {
   Ihandle *ih = add(IupButton(0));
   titled(ih, a, n);
   watch(ih, "ACTION", id);
@@ -171,7 +197,7 @@ Ihandle *lug_textarea(void) {
   return ih;
 }
 
-Ihandle *lug_check(const char *a, long n) { return titled(add(IupToggle(0)), a, n); }
+Ihandle *lug_check(const char *a, intptr_t n) { return titled(add(IupToggle(0)), a, n); }
 
 Ihandle *lug_list(void) {
   Ihandle *ih = add(IupList());
@@ -197,7 +223,7 @@ static int is(Ihandle *ih, const char *name) { return !strcmp(IupGetClassName(ih
 
 // The items of a list or choice. LUGCOUNT counts them: before the window is shown the
 // list takes them by number, after it by APPENDITEM.
-void lug_add(Ihandle *ih, const char *a, long n) {
+void lug_add(Ihandle *ih, const char *a, intptr_t n) {
   if (!ih || !is(ih, "list")) { return; }
   int count = IupGetInt(ih, "LUGCOUNT") + 1;
   char *z = text_of(a, n);
@@ -221,7 +247,7 @@ void lug_clear(Ihandle *ih) {
   IupSetInt(ih, "LUGCOUNT", 0);
 }
 
-void lug_on_change(Ihandle *ih, long id) {
+void lug_on_change(Ihandle *ih, intptr_t id) {
   if (ih) { watch(ih, "VALUECHANGED_CB", id); }
 }
 
@@ -235,7 +261,7 @@ void lug_row(void) { open_box(IupHboxv); }
 void lug_col(void) { open_box(IupVboxv); }
 void lug_end(void) { if (box_top > 0) { --box_top; } }
 
-void lug_menu(const char *a, long n) {   // a menu of the bar, or a submenu
+void lug_menu(const char *a, intptr_t n) {   // a menu of the bar, or a submenu
   if (!column) { lug_window("Lugforth", 8); }
   if (!column || menu_top + 1 >= DEPTH) { return; }
   if (!bar) { bar = empty(IupMenuv); }
@@ -248,7 +274,7 @@ void lug_menu(const char *a, long n) {   // a menu of the bar, or a submenu
 
 void lug_menu_end(void) { if (menu_top > 0) { --menu_top; } }
 
-void lug_item(const char *a, long n, long id) {
+void lug_item(const char *a, intptr_t n, intptr_t id) {
   if (!menu_top) { return; }
   Ihandle *ih = IupMenuItem(0);
   titled(ih, a, n);
@@ -260,7 +286,7 @@ static const char *text_name(Ihandle *ih) {   // the attribute that holds the te
   return is(ih, "label") || is(ih, "button") || is(ih, "toggle") ? "TITLE" : "VALUE";
 }
 
-void lug_set_text(Ihandle *ih, const char *a, long n) {
+void lug_set_text(Ihandle *ih, const char *a, intptr_t n) {
   if (!ih) { return; }
   set_str(ih, text_name(ih), a, n);
   if (dialog) { IupRefresh(ih); }
@@ -271,15 +297,15 @@ const char *lug_text(Ihandle *ih) {
   return z ? z : "";
 }
 
-long lug_value(Ihandle *ih) {   // check: -1 or 0; list, choice: the item from 1, 0 for none; slider
+intptr_t lug_value(Ihandle *ih) {   // check: -1 or 0; list, choice: the item from 1, 0 for none; slider
   const char *z = ih ? IupGetAttribute(ih, "VALUE") : 0;
   if (!z) { return 0; }
   if (!strcmp(z, "ON")) { return -1; }
   if (!strcmp(z, "OFF")) { return 0; }
-  return (long) (atof(z) + (atof(z) < 0 ? -0.5 : 0.5));
+  return (intptr_t) (atof(z) + (atof(z) < 0 ? -0.5 : 0.5));
 }
 
-void lug_set_value(Ihandle *ih, long v) {
+void lug_set_value(Ihandle *ih, intptr_t v) {
   if (!ih) { return; }
   if (is(ih, "toggle")) {
     IupSetAttribute(ih, "VALUE", v ? "ON" : "OFF");
@@ -288,14 +314,14 @@ void lug_set_value(Ihandle *ih, long v) {
   }
 }
 
-void lug_message(const char *a, long n) {
+void lug_message(const char *a, intptr_t n) {
   if (!opened && !lug_window("Lugforth", 8)) { return; }
   char *z = text_of(a, n);
   IupMessage(title, z);
   free(z);
 }
 
-long lug_ask(const char *a, long n) {   // -1 for yes
+intptr_t lug_ask(const char *a, intptr_t n) {   // -1 for yes
   if (!opened && !lug_window("Lugforth", 8)) { return 0; }
   char *z = text_of(a, n);
   int answer = IupAlarm(title, z, "Yes", "No", 0);
@@ -303,14 +329,14 @@ long lug_ask(const char *a, long n) {   // -1 for yes
   return answer == 1 ? -1 : 0;
 }
 
-void lug_set_title(const char *a, long n) {
-  if (n > (long) sizeof(title) - 1) { n = sizeof(title) - 1; }
+void lug_set_title(const char *a, intptr_t n) {
+  if (n > (intptr_t) sizeof(title) - 1) { n = sizeof(title) - 1; }
   memcpy(title, a, n);
   title[n] = 0;
   if (dialog) { IupSetStrAttribute(dialog, "TITLE", title); }
 }
 
-const char *lug_file(long save) {   // the file chosen, empty when cancelled
+const char *lug_file(intptr_t save) {   // the file chosen, empty when cancelled
   static char path[4096];
   path[0] = 0;
   if (!opened && !lug_window("Lugforth", 8)) { return path; }
@@ -332,7 +358,7 @@ static int on_key(Ihandle *ih, int code) {
   return IUP_CONTINUE;
 }
 
-void lug_on_key(long id) {
+void lug_on_key(intptr_t id) {
   key_id = id;
   if (dialog) { IupSetCallback(dialog, "K_ANY", (Icallback) (void *) on_key); }
 }
@@ -344,7 +370,7 @@ static int on_timer(Ihandle *ih) {   // once
 }
 
 // The action id once, in ms milliseconds. Asking again before it ran puts it off; 8 at a time.
-void lug_after(long ms, long id) {
+void lug_after(intptr_t ms, intptr_t id) {
   for (int i = 0; i < 8; ++i) {
     if (timers[i] && IupGetInt(timers[i], "RUN") && IupGetInt(timers[i], "LUGID") == id) {
       IupSetAttribute(timers[i], "RUN", "NO");
@@ -362,7 +388,7 @@ void lug_after(long ms, long id) {
   }
 }
 
-long lug_show(void) {   // 0 when there is nothing to show
+intptr_t lug_show(void) {   // 0 when there is nothing to show
   if (!column || dialog) { return 0; }
   dialog = IupDialog(column);
   IupSetStrAttribute(dialog, "TITLE", title);
@@ -406,7 +432,7 @@ static int on_motion(Ihandle *ih, int x, int y, char *status) {
   return IUP_DEFAULT;
 }
 
-void lug_canvas(long w, long h, long id) {
+void lug_canvas(intptr_t w, intptr_t h, intptr_t id) {
   if (canvas || w < 1 || h < 1 || w > 4096 || h > 4096) { return; }
   char size[32];
   canvas = add(IupCanvas());
@@ -428,106 +454,27 @@ void lug_canvas(long w, long h, long id) {
   dirty = 1;
 }
 
-void lug_ink(long rgb) { ink = rgb; }
-void lug_pen(long n) { pen = n < 1 ? 1 : n > 64 ? 64 : n; }
+#include "canvas.h"
 
-static void set_pixel(long x, long y) {
-  if (x < 0 || y < 0 || x >= width || y >= height) { return; }
-  unsigned char *p = pixels + 4 * (y * width + x);
-  p[0] = (ink >> 16) & 255;
-  p[1] = (ink >> 8) & 255;
-  p[2] = ink & 255;
-  p[3] = 255;
-}
-
-void lug_dot(long x, long y) {   // a round dot as wide as the pen
-  if (!pixels) { return; }
-  long lo = -(pen - 1) / 2, hi = pen / 2;
-  for (long j = lo; j <= hi; ++j) {
-    for (long i = lo; i <= hi; ++i) {
-      long u = 2 * i - (lo + hi), v = 2 * j - (lo + hi);
-      if (pen < 3 || u * u + v * v <= pen * pen) { set_pixel(x + i, y + j); }
-    }
-  }
-  dirty = 1;
-}
-
-static long bounded(long v) { return v < -10000 ? -10000 : v > 10000 ? 10000 : v; }
-
-void lug_line(long x0, long y0, long x1, long y1) {
-  x0 = bounded(x0); y0 = bounded(y0); x1 = bounded(x1); y1 = bounded(y1);
-  long dx = labs(x1 - x0), sx = x0 < x1 ? 1 : -1;
-  long dy = -labs(y1 - y0), sy = y0 < y1 ? 1 : -1;
-  long error = dx + dy;
-  for (;;) {
-    lug_dot(x0, y0);
-    if (x0 == x1 && y0 == y1) { break; }
-    long twice = 2 * error;
-    if (twice >= dy) { error += dy; x0 += sx; }
-    if (twice <= dx) { error += dx; y0 += sy; }
-  }
-}
-
-void lug_rect(long x0, long y0, long x1, long y1) {
-  lug_line(x0, y0, x1, y0);
-  lug_line(x1, y0, x1, y1);
-  lug_line(x1, y1, x0, y1);
-  lug_line(x0, y1, x0, y0);
-}
-
-void lug_circle(long cx, long cy, long r) {
-  cx = bounded(cx); cy = bounded(cy); r = bounded(labs(r));
-  long x = r, y = 0, error = 1 - r;
-  while (x >= y) {
-    lug_dot(cx + x, cy + y); lug_dot(cx - x, cy + y);
-    lug_dot(cx + x, cy - y); lug_dot(cx - x, cy - y);
-    lug_dot(cx + y, cy + x); lug_dot(cx - y, cy + x);
-    lug_dot(cx + y, cy - x); lug_dot(cx - y, cy - x);
-    ++y;
-    if (error < 0) {
-      error += 2 * y + 1;
-    } else {
-      --x;
-      error += 2 * (y - x) + 1;
-    }
-  }
-}
-
-void lug_erase(void) {
-  if (pixels) { memset(pixels, 255, 4 * width * height); dirty = 1; }
-}
-void lug_keep(void) {
-  if (pixels) { memcpy(kept, pixels, 4 * width * height); }
-}
-void lug_restore(void) {
-  if (pixels) { memcpy(pixels, kept, 4 * width * height); dirty = 1; }
-}
-
-long lug_pixel(long x, long y) {   // $RRGGBB, -1 outside
-  if (!pixels || x < 0 || y < 0 || x >= width || y >= height) { return -1; }
-  unsigned char *p = pixels + 4 * (y * width + x);
-  return ((long) p[0] << 16) | (p[1] << 8) | p[2];
-}
-
-long lug_save(const char *a, long n) {   // the canvas as a PNG file, -1 when written
+intptr_t lug_save(const char *a, intptr_t n) {   // the canvas as a PNG file, -1 when written
   if (!pixels || n < 1) { return 0; }
   char *path = text_of(a, n);
   Ihandle *picture = IupImageRGBA(width, height, pixels);
-  long ok = IupImageSave(picture, path, "PNG");
+  intptr_t ok = IupImageSave(picture, path, "PNG");
   IupDestroy(picture);
   free(path);
   return ok ? -1 : 0;
 }
 
 // A picture file at the top left of the canvas, cut if larger, on white; -1 when read.
-long lug_load(const char *a, long n) {
+intptr_t lug_load(const char *a, intptr_t n) {
   if (!pixels || n < 1) { return 0; }
   char *path = text_of(a, n);
   void *handle = iupdrvImageLoad(path, IMAGE);
   free(path);
   if (!handle) { return 0; }
   int w = 0, h = 0, bpp = 0;
-  long ok = 0;
+  intptr_t ok = 0;
   if (iupdrvImageGetInfo(handle, &w, &h, &bpp) && (bpp == 24 || bpp == 32) && w > 0 && h > 0) {
     int channels = bpp / 8;
     unsigned char *data = (unsigned char *) malloc((size_t) w * h * channels);
@@ -553,7 +500,7 @@ long lug_load(const char *a, long n) {
 
 // ---- Events ----
 
-long lug_wait(void) {   // the next action, CLOSE_ID, or 0
+intptr_t lug_wait(void) {   // the next action, CLOSE_ID, or 0
   if (head == tail) {
     if (dirty && canvas && dialog) { show_pixels(); IupUpdate(canvas); }
     IupLoopStepWait();
@@ -564,10 +511,10 @@ long lug_wait(void) {   // the next action, CLOSE_ID, or 0
   return now.id;
 }
 
-long lug_mouse_kind(void) { return now.mouse; }
-long lug_mouse_x(void) { return now.x; }
-long lug_mouse_y(void) { return now.y; }
-long lug_key(void) { return now.x; }
+intptr_t lug_mouse_kind(void) { return now.mouse; }
+intptr_t lug_mouse_x(void) { return now.x; }
+intptr_t lug_mouse_y(void) { return now.y; }
+intptr_t lug_key(void) { return now.x; }
 
 // For the tests: what a click on this button, or on the item of that title, would do,
 // and a mouse event on the canvas.
@@ -575,9 +522,9 @@ void lug_press(Ihandle *ih) {
   Icallback f = ih ? IupGetCallback(ih, "ACTION") : 0;
   if (f) { f(ih); }
 }
-void lug_test_key(long code) {
+void lug_test_key(intptr_t code) {
   if (key_id) { push_event(key_id, 0, code, 0); }
 }
-void lug_test_mouse(long mouse, long x, long y) {
+void lug_test_mouse(intptr_t mouse, intptr_t x, intptr_t y) {
   if (canvas) { push_event(canvas_id, mouse, x, y); }
 }

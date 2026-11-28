@@ -1014,6 +1014,9 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `f~b` |  |  | P |
 | `f~c` |  |  | P |
 | `grow-blocks` | `( n -- )` |  | P |
+| `gui-folder` |  |  | P |
+| `gui-folder!` | `( f -- )` |  | P |
+| `gui-folder@` | `( -- f )` |  | P |
 | `gui-open` | `( -- )` | Opens the console window (`--gui`): loads its code and runs `console`. | P |
 | `gui-restore` | `( -- )` | Puts the search order back as the interpreter had it before the console window. | P |
 | `gui-start` | `( -- )` | Starts the console window at boot for `lugforth --gui`; prints a message and ends when the build has no window (lugforth-mini). | P |

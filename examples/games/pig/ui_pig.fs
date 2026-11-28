@@ -8,7 +8,7 @@
 \ with 100 points wins. The computer holds at 20 points.
 \ Keys: r roll, h hold, n new game.
 \
-\ Needs liblugiup.so (make -C ports/iup, docs/en/UI.md), or the web build:
+\ Needs a ui library (make -C ports/iup, docs/en/UI.md), or the web build:
 \   lugforth examples/games/pig/ui_pig.fs
 \   terminal.html?run=ui_pig.fs
 

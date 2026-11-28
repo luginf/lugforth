@@ -30,10 +30,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 OUT = ROOT + 'out/pages/'
 REPO = 'https://github.com/luginf/lugforth/blob/main/'
 
+# examples.html is linked at the bottom of the demos, credits.html at the bottom of every page
 NAV = [('index.html', 'Home'), ('demo/terminal.html', 'Try it'),
+       ('https://github.com/luginf/lugforth/releases', 'Get it'),
        ('demos.html', 'Demos'), ('words.html', 'Words'),
-       ('sdl2.html', 'Graphics and sound'), ('ports.html', 'Ports'),
-       ('examples.html', 'Examples'), ('credits.html', 'Credits')]
+       ('sdl2.html', 'Graphics and sound'), ('ports.html', 'Ports')]
 
 # page file -> (title, source Markdown files; several are joined)
 PAGES = {
@@ -84,7 +85,8 @@ def layout(page, title, body):
 <body><header><a class="brand" href="index.html">Lugforth</a><nav>%s</nav><button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Toggle light/dark theme" title="Toggle light/dark theme"></button></header>
 <main>%s</main>
 <footer>Source: <a href="https://github.com/luginf/lugforth">github.com/luginf/lugforth</a>.
-Apache License 2.0.</footer></body></html>
+Apache License 2.0.<br>
+<a href="credits.html">Credits</a></footer></body></html>
 """ % (html.escape(title), nav, body)
 
 

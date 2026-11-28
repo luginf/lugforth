@@ -205,6 +205,7 @@ jobs:
           path: dist/*
 
   windows:
+    needs: [mingw-build]
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -215,6 +216,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mingw-exe
+          path: mingw
 
       - uses: ilammy/msvc-dev-cmd@v1
         with:
@@ -280,6 +286,19 @@ jobs:
           grep -qi "fonts/.*ttf" ../sdl2_test.log
           test "$(grep -c "include ok" ../sdl2_test.log)" = 2
 
+      - name: Test the ui words
+        shell: bash
+        run: |
+          cp mingw/iup/* pkg/
+          mkdir -p out/iup
+          (cd ports/iup && timeout 60 ../../pkg/lugforth.exe tests.fs < /dev/null | tee ../../ui_test.log) || true
+          grep -q "ALL TESTS PASSED" ui_test.log
+          cp ports/windows/ui_test.fs pkg/
+          (cd pkg && timeout 60 ./lugforth.exe ui_test.fs < /dev/null | tee ../ui_test2.log) || true
+          rm pkg/ui_test.fs
+          # a warning only: the windows work without, drawn the old way
+          grep -q "COMCTL32VER6 YES" ui_test2.log || echo "::warning::liblugiup.dll: old style controls (comctl32 5)"
+
       - name: Package
         shell: bash
         run: |
@@ -288,12 +307,13 @@ jobs:
           mkdir -p "release/$D"
           cp dist/lugforth.exe README.md "release/$D/"
           cp -R pkg/lib pkg/*.dll pkg/*.txt "release/$D/" 2>/dev/null || true
+          test -f "release/$D/liblugiup.dll"
           cp ports/windows/lugforth-gui.bat "release/$D/"
           rm -f "release/$D/sdl2_test.fs"
           sh tools/release_examples.sh "release/$D/examples"
           sh tools/release_docs.sh "release/$D/docs"
           (cd release && 7z a -tzip "../dist/$D.zip" "$D" > /dev/null)
-          rm dist/lugforth.exe
+          rm -rf dist/lugforth.exe dist/iup
 
       - uses: actions/upload-artifact@v4
         with:
@@ -312,15 +332,23 @@ jobs:
       - name: Build lugforth.exe with MinGW
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+          sudo apt-get install -y ninja-build gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           ./configure.py
           ninja out/windows-mingw/lugforth.exe
           mkdir -p dist && cp out/windows-mingw/lugforth.exe dist/
+      # the windows of the `ui` words: IUP (MIT) with the relay of ports/iup, and its licenses
+      - name: Build liblugiup.dll
+        run: |
+          make -C ports/iup windows -j4
+          mkdir -p dist/iup
+          cp out/iup/liblugiup.dll dist/iup/
+          cp out/iup/src/LICENSE dist/iup/IUP-GO-LICENSE.txt
+          cp out/iup/src/iup/external/COPYRIGHT dist/iup/IUP-LICENSE.txt
       - uses: actions/upload-artifact@v4
         with:
           name: mingw-exe
-          path: dist/lugforth.exe
+          path: dist/
 
   windows-mingw:
     needs: [mingw-build]
@@ -368,6 +396,19 @@ jobs:
           grep -qi "fonts/.*ttf" ../sdl2_test.log
           test "$(grep -c "include ok" ../sdl2_test.log)" = 2
 
+      - name: Test the ui words
+        shell: bash
+        run: |
+          cp dist/iup/* pkg/
+          mkdir -p out/iup
+          (cd ports/iup && timeout 60 ../../pkg/lugforth.exe tests.fs < /dev/null | tee ../../ui_test.log) || true
+          grep -q "ALL TESTS PASSED" ui_test.log
+          cp ports/windows/ui_test.fs pkg/
+          (cd pkg && timeout 60 ./lugforth.exe ui_test.fs < /dev/null | tee ../ui_test2.log) || true
+          rm pkg/ui_test.fs
+          # a warning only: the windows work without, drawn the old way
+          grep -q "COMCTL32VER6 YES" ui_test2.log || echo "::warning::liblugiup.dll: old style controls (comctl32 5)"
+
       - name: Package
         shell: bash
         run: |
@@ -376,12 +417,13 @@ jobs:
           mkdir -p "release/$D"
           cp dist/lugforth.exe README.md "release/$D/"
           cp -R pkg/lib pkg/*.dll pkg/*.txt "release/$D/" 2>/dev/null || true
+          test -f "release/$D/liblugiup.dll"
           cp ports/windows/lugforth-gui.bat "release/$D/"
           rm -f "release/$D/sdl2_test.fs"
           sh tools/release_examples.sh "release/$D/examples"
           sh tools/release_docs.sh "release/$D/docs"
           (cd release && 7z a -tzip "../dist/$D.zip" "$D" > /dev/null)
-          rm dist/lugforth.exe
+          rm -rf dist/lugforth.exe dist/iup
 
       - uses: actions/upload-artifact@v4
         with:

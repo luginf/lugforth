@@ -13,7 +13,7 @@
 \ limitations under the License.
 
 \ Unit converter in a native window: temperatures, lengths, weights.
-\ Needs liblugiup.so (make -C ports/iup, docs/en/UI.md), or the web build:
+\ Needs a ui library (make -C ports/iup, docs/en/UI.md), or the web build:
 \   lugforth examples/utils/ui_convert.fs
 \   terminal.html?run=ui_convert.fs
 

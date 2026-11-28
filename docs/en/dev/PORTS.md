@@ -900,7 +900,8 @@ Kit driver. To move to another commit, compare the source lists with
   files are written by `IupImageSave` and read by the driver.
 * Haiku: `BApplication` only runs inside `IupMainLoop`, which is not
   used: `hey` hangs on the application, and the quit requests of the
-  system probably get no answer. Open.
+  system probably get no answer. The native library below has neither
+  problem.
 * Tested: `make -C ports/iup test` on Linux and RenkuOS (8 tests). The
   three programs `ui_*` were driven by mouse and keyboard on Linux under
   Xvfb; on RenkuOS they were only shown. Not tested: GTK4, Qt, a file
@@ -924,24 +925,49 @@ hand, `testing.fs` does not load there), the three programs with mouse
 and keys, a phone user agent. Not tested: Firefox, Safari, a real phone.
 
 
-### Studied, not written: a native Haiku backend and a package
+### Windows (liblugiup.dll) - 2026-11-28
 
-* A second library written on the Interface Kit, `liblughaiku.so`,
-  exporting the same `lug_*` functions, would leave the words of `ui.fs`
-  as they are: `LUGFORTH_UI` picks it (to find it alone, `ui-find` needs
-  its name). A 200 line prototype (outside the repository) ran
-  `ui_convert.fs` unchanged. With BApplication in its own thread, `hey`
-  answers and a quit request ends the program, which does not happen
-  with IUP. To write: canvas, text area, list, check, slider, questions,
-  file panel, keys, timers, and the locking around every access. Not
-  looked at on screen.
-* Spritz Depot (the third-party repository of RenkuOS) builds nothing:
-  the author provides a `.hpkg` (for instance a release asset) and a
-  small listing (web form or YAML file, with sha256),
-  <https://spritzdepot.desktoponfire.com/publish>. A trial package made
-  with `package create` (`bin/lugforth`, `lib/liblugiup.so`,
-  `data/lugforth/examples`, documentation) is about 1.1 MB, and `ui`
-  finds the library through the system library path. A real one must
-  also carry the licenses of IUP (`LICENSE` of iup-go and
-  `iup/external/COPYRIGHT`), which the trial did not, and give lugforth
-  its own application signature. It was not installed nor published.
+`make -C ports/iup windows` cross builds IUP's Win32 driver and the
+relay with MinGW (gcc and g++), one DLL of 1.3 MB that needs only the
+DLLs of Windows. The Windows boot includes `ports/posix/ui.fs`; the
+posix vocabulary of `windows_sdl2.fs` gives what it asks. The cells of
+the relay are `intptr_t`: `long` has 32 bits on Windows. The DLL carries
+a manifest (`windows.rc`) and activates it before `IupOpen`, for the
+controls of today (comctl32 6), as `lugforth.exe` has none. In
+`release.yml`, `mingw-build` builds the DLL; both Windows jobs run the
+tests of `ports/iup/tests.fs` and `ports/windows/ui_test.fs` on the
+runner, and put the DLL and the IUP licenses in their zip.
+
+Tested under wine 9: the 8 tests, the three `ui_*` programs shown. Not
+tested: a real Windows (the release workflow will be the first),
+comctl32 6 (wine answers 5.81 even to a program with a manifest), the
+programs driven by hand, file names with accents, a high DPI screen, the
+console window (`--gui`) with `ui`.
+
+### Native Haiku library and package (ports/haiku) - 2026-11-28
+
+`lughaiku.cpp` exports the `lug_*` functions of `lugiup.c`, written on
+the Interface Kit: `ui.fs` is the same, and `ui-find` takes it before
+IUP. The pixels and drawing algorithms are shared
+(`ports/iup/pixels.h`, `canvas.h`). BApplication runs in its own thread,
+the windows in theirs: every access to a view locks the window, and
+messages only put numbers in the queue, which `lug_wait` reads. With
+`--gui` the application is the one of SDL, and the windows hang on it.
+
+`make -C ports/haiku package` (`package.sh`) writes
+`out/haiku/lugforth-VERSION-1-x86_64.hpkg`: `bin/lugforth`,
+`lib/liblughaiku.so`, `data/lugforth/examples`, documentation,
+`apps/Lugforth` (a script, `lugforth --gui`) and its Deskbar entry.
+`IUP=1` adds `liblugiup.so` with the licenses of IUP. It requires SDL2
+for the console window. Nothing publishes it: HaikuPorts is not a target
+(it would probably refuse code written with AI tools), and Spritz Depot,
+the third-party repository of RenkuOS, builds nothing: the author
+provides the `.hpkg` (for instance a release asset) and a small listing
+with an identifier that never changes and the sha256,
+<https://spritzdepot.desktoponfire.com/publish>.
+
+Tested on RenkuOS: the 8 tests of `ports/iup/tests.fs`; the four dialogs
+opened and closed with `hey`; the three `ui_*` programs shown and seen;
+the package listed, extracted to a temporary folder and run from there.
+Not tested: the programs driven by hand (mouse, keys), a file chosen in
+the panel, the package installed, its Deskbar entry.

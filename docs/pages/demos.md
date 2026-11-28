@@ -67,3 +67,8 @@ Sources: [examples/web](https://github.com/luginf/lugforth/tree/main/examples/we
 Any game file of the examples also runs in the console page with
 `terminal.html?run=gfx_roguelike.fs`. Several files are separated by
 commas: `?run=2048.fs,gfx_2048.fs`.
+
+## All the examples
+
+The programs of the repository, folder by folder, those for the desktop
+included: [list of the examples](examples.html).

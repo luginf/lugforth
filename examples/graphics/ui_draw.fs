@@ -14,7 +14,7 @@
 
 \ A small drawing program in a native window: freehand, lines, rectangles,
 \ circles; pictures opened and saved as PNG.
-\ Needs liblugiup.so (make -C ports/iup, docs/en/UI.md), or the web build:
+\ Needs a ui library (make -C ports/iup, docs/en/UI.md), or the web build:
 \   lugforth examples/graphics/ui_draw.fs
 \   terminal.html?run=ui_draw.fs
 

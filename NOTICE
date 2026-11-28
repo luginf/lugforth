@@ -128,3 +128,8 @@ freetype 2.13.2 is used under the FreeType License (FTL, BSD-style, requires the
 The FreeType Project (www.freetype.org). All rights reserved."). alsa-lib 1.2.11 is under the GNU LGPL 2.1: the executable that links it
 statically must be distributed with the means to relink it (the object files or the sources of Lugforth and tools/build_musl_sdl.sh,
 which rebuilds alsa-lib from the original tarball) and the text of the LGPL.
+
+liblugiup.dll, in the Windows releases (and liblugiup.so when built with `make -C ports/iup`), contains IUP:
+the C library of https://github.com/gen2brain/iup-go (MIT License, Copyright (c) 2022 gen2brain; IUP itself,
+Copyright (C) 1994-2025 Tecgraf/PUC-Rio and 2022-2026 gen2brain, MIT license). Their texts are beside the
+DLL (IUP-GO-LICENSE.txt, IUP-LICENSE.txt). Nothing of them is in this repository.

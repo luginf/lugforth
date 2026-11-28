@@ -1,14 +1,18 @@
 # Native windows: the `ui` words
 
 Windows with buttons, menus, lists, a drawing canvas and the file
-selector of the system, for small programs. Linux (GTK3),
+selector of the system, for small programs. Linux (GTK3), Windows,
 Haiku/RenkuOS, and the web version (see "In the browser"). Not in the
 static binaries (they cannot open a library).
 
-The work is done by [IUP](https://github.com/gen2brain/iup-go) (the C
-library of the iup-go project, MIT license) and a small relay,
-`ports/iup/lugiup.c`, built together into `out/iup/liblugiup.so`. Nothing
-of it is in `lugforth`: the library is opened when `ui` is typed.
+The work is done by a library, opened when `ui` is typed: nothing of it
+is in `lugforth`. There are two, with the same words:
+
+* `out/iup/liblugiup.so`, Linux and Haiku (`liblugiup.dll` on Windows):
+  [IUP](https://github.com/gen2brain/iup-go) (the C library of the
+  iup-go project, MIT license) and a small relay, `ports/iup/lugiup.c`.
+* `out/haiku/liblughaiku.so`, Haiku only: written on the Interface Kit
+  (`ports/haiku/lughaiku.cpp`), nothing to fetch.
 
 ## Building the library
 
@@ -17,15 +21,25 @@ The web version needs nothing: its words are in `lugforth.js`.
 ```sh
 make -C ports/iup         # fetches IUP at a fixed version, once, and builds
 make -C ports/iup test    # needs a display (or xvfb-run)
+make -C ports/iup windows # on Linux with MinGW: out/iup/liblugiup.dll
+make -C ports/haiku       # Haiku: the native library
+make -C ports/haiku test
+make -C ports/haiku package   # Haiku: a .hpkg with lugforth in it
 ```
 
 Linux needs `g++`, `git`, `pkg-config` and the headers of GTK3 (Debian,
 Ubuntu: `libgtk-3-dev`). Haiku needs nothing more than its compiler and
 `git`.
 
-`ui` looks for the library in `LUGFORTH_UI` (the full name of the file),
-then `../iup/` beside `lugforth`, the folder of `lugforth`, and the
-folders of the system.
+`ui` takes the library named by `LUGFORTH_UI` (the full name of the
+file). Without it, it looks in `../haiku/` and `../iup/` beside
+`lugforth`, in the folder of `lugforth`, then in the folders of the
+system, the native library before IUP each time.
+
+On Windows the releases carry `liblugiup.dll` beside `lugforth.exe`,
+and there is nothing to build. `ui` takes `LUGFORTH_UI`, or
+`liblugiup.dll` where Windows looks: the folder of `lugforth.exe`
+first.
 
 ## A first window
 
@@ -177,6 +191,10 @@ words, with these differences:
 * While an action runs, the window waits: a long computation freezes it.
 * With the console window (`--gui`), the console is not redrawn while
   `ui-run` runs.
-* Haiku: the application does not answer `hey`, and probably neither the
-  "Quit" of the Deskbar nor the shutdown of the system, while `ui-run`
-  runs. The close box of the window works.
+* With `--gui`, type `ui` before defining words of your own: it changes
+  the search order, and what was defined before is no longer found.
+* Haiku with IUP: the application does not answer `hey`, and probably
+  neither the "Quit" of the Deskbar nor the shutdown of the system,
+  while `ui-run` runs. The close box of the window works. The native
+  library answers, and a quit request does what the close box does
+  (tried from a terminal, not with `--gui`).

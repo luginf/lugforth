@@ -17,7 +17,20 @@
 internals definitions
 ( lugforth --gui [file.fs]: the console window with a menu; a terminal if it cannot open )
 DEFINED? gui-load [IF]
-: gui-open ( -- )   gui-load s" sdl2 desktop console" eval-copy ;
+\ SDL on Haiku moves to the folder of lugforth when it opens: come back, or the relative
+\ names of the user (lugforth --gui prog.fs, include, cat...) are not found
+DEFINED? posix [IF] also posix [ELSE] also forth [THEN]
+DEFINED? getcwd [IF]
+create gui-folder 4096 allot
+: gui-folder@ ( -- f )   gui-folder 4096 getcwd 0<> ;
+: gui-folder! ( f -- )   if gui-folder chdir drop then ;
+[ELSE]   \ Windows, which boots with this file too (its posix vocabulary is only for SDL2)
+: gui-folder@ ( -- f )   0 ;
+: gui-folder! ( f -- )   drop ;
+[THEN]
+previous
+: gui-open ( -- )
+   gui-folder@  gui-load s" sdl2 desktop console" eval-copy  gui-folder! ;
 : gui-restore ( -- )
    only forth also internals 1 'argc ! previous
    \ as in a terminal where `sdl2` loaded the words: what a program defines goes in sdl2, over the

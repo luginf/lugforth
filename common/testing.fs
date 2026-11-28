@@ -93,13 +93,16 @@ variable tests-found   variable tests-run    variable tests-passed
                 fdepth if }confirm ."  FDEPTH LEAK! " fdepth . 1 throw then ;
 : wrap-test ( xt -- ) expect-reset >r check-fresh r> execute check-fresh expect-finish ;
 : red ;   : green ;   : replace-line cr ;   : old-normal normal ;   : normal ;
-DEFINED? posix [IF]
-  also posix stdout isatty previous [IF]
+( Windows has a posix vocabulary too, for SDL2, without stdout )
+DEFINED? posix [IF] also posix [ELSE] also forth [THEN]
+DEFINED? stdout [IF] DEFINED? isatty [IF]
+  stdout isatty [IF]
     : red   1 fg ;   : green   2 fg ;
     : replace-line   13 emit clear-to-eol ;
     : normal old-normal ;
   [THEN]
-[THEN]
+[THEN] [THEN]
+previous
 ( TODO: Figure out how to detect console in windows. )
 (
 DEFINED? windows [IF]

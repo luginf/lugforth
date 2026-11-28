@@ -45,7 +45,7 @@ FETCHED = $(OUT)/src/.fetched
 endif
 
 # The sources are known once fetched: a second make compiles them.
-$(LIB): lugiup.c Makefile $(FETCHED)
+$(LIB): lugiup.c canvas.h pixels.h Makefile $(FETCHED)
 	$(MAKE) --no-print-directory objects IUP_SRC=$(IUP_SRC)
 
 SOURCES = $(wildcard $(E)/src/iup_*.c) $(E)/src/iup.c $(wildcard $(DRIVER)) \
@@ -66,7 +66,7 @@ $(OUT)/obj/%.cpp.o: $(E)/src/%.cpp
 	@mkdir -p $(dir $@)
 	g++ $(CFLAGS_IUP) -w -c $< -o $@
 
-$(OUT)/obj/lugiup.c.o: lugiup.c
+$(OUT)/obj/lugiup.c.o: lugiup.c canvas.h pixels.h
 	@mkdir -p $(dir $@)
 	gcc $(CFLAGS_IUP) -Wall -Wextra -c $< -o $@
 
@@ -78,6 +78,46 @@ test: $(LIB)
 	grep -q "ALL TESTS PASSED" $(OUT)/tests.out
 
 clean:
-	rm -rf $(OUT)/obj $(LIB)
+	rm -rf $(OUT)/obj $(LIB) $(OUT)/windows $(OUT)/liblugiup.dll
 
-.PHONY: all objects test clean
+# Windows, from Linux with MinGW (Debian: gcc-mingw-w64, g++-mingw-w64):
+# make -C ports/iup windows: out/iup/liblugiup.dll, to put beside lugforth.exe. The libraries of gcc are linked in.
+WIN = $(OUT)/windows
+MINGW = x86_64-w64-mingw32-
+DLL = $(OUT)/liblugiup.dll
+WIN_FLAGS = -Os -w -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -DCOBJMACROS -DNOTREEVIEW -DUNICODE \
+            -D_UNICODE -DE_BOUNDS=0x8000000BL -DIUP_BUILD_LIBRARY -I$(E)/include -I$(E)/src \
+            -I$(E)/src/win -I$(E)/src/win/wdl
+WIN_LIBS = -lgdi32 -lcomdlg32 -lcomctl32 -luuid -loleaut32 -lole32
+
+windows: $(DLL)
+
+$(DLL): lugiup.c canvas.h pixels.h windows.rc windows.manifest Makefile $(FETCHED)
+	$(MAKE) --no-print-directory windows-objects IUP_SRC=$(IUP_SRC)
+
+# Windows has its own date picker
+WIN_SOURCES = $(filter-out %/iup_datepick.c,$(wildcard $(E)/src/iup_*.c)) $(E)/src/iup.c $(wildcard $(E)/src/win/iupwin_*.c) \
+              $(wildcard $(E)/src/win/iupwindows_*.c) $(wildcard $(E)/src/win/wdl/*.c)
+WIN_CPP = $(wildcard $(E)/src/win/iupwin_*.cpp)
+WIN_OBJECTS = $(WIN_SOURCES:$(E)/src/%.c=$(WIN)/%.c.o) $(WIN_CPP:$(E)/src/%.cpp=$(WIN)/%.cpp.o) $(WIN)/lugiup.c.o $(WIN)/manifest.o
+
+windows-objects: $(WIN_OBJECTS)
+	$(MINGW)g++ -shared -static -s $(WIN_OBJECTS) $(WIN_LIBS) -Wl,--export-all-symbols -o $(DLL)
+
+$(WIN)/%.c.o: $(E)/src/%.c
+	@mkdir -p $(dir $@)
+	$(MINGW)gcc $(WIN_FLAGS) -c $< -o $@
+
+$(WIN)/%.cpp.o: $(E)/src/%.cpp
+	@mkdir -p $(dir $@)
+	$(MINGW)g++ $(WIN_FLAGS) -c $< -o $@
+
+$(WIN)/lugiup.c.o: lugiup.c canvas.h pixels.h
+	@mkdir -p $(dir $@)
+	$(MINGW)gcc $(WIN_FLAGS) -Wall -Wextra -c $< -o $@
+
+$(WIN)/manifest.o: windows.rc windows.manifest
+	@mkdir -p $(dir $@)
+	$(MINGW)windres $< -o $@
+
+.PHONY: all objects test clean windows windows-objects

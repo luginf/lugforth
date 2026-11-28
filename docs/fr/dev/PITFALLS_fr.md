@@ -10,6 +10,13 @@ web ou à une nouvelle plateforme. Fait partie de
 
 ## Forth, chargeurs et SDL2
 
+- Windows a aussi un vocabulaire `posix` (`windows_sdl2.fs`, pour SDL2),
+  sans la plupart des mots POSIX, et démarre avec `autoboot.fs` et
+  `ui.fs`: `DEFINED? posix` ne distingue pas les systèmes.
+- Haiku: SDL change le dossier courant pour celui de l'exécutable à son
+  ouverture. `gui-open` (ports/posix/autoboot.fs) revient; un programme
+  qui charge `sdl2` depuis un terminal se déplace toujours.
+
 - Avec une cible de rendu (`SDL_SetRenderTarget`),
   `SDL_GetRendererOutputSize` donne la taille de la texture, pas celle de
   la fenêtre. Et sous Haiku les événements de fenêtre sont traités dans
