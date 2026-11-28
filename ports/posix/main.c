@@ -105,39 +105,11 @@ static void *lug_dlsym(void *h, const char *n) {
 #elif !defined(LUGFORTH_STATIC)
 #define LUG_DLSYM dlsym
 #endif
-#ifdef __APPLE__
-#define LUG_DARWIN 1
-#else
-#define LUG_DARWIN 0
-#endif
-
-// Haiku: no d_type in a dirent. It is worked out from fstatat and left in the first
-// byte of the entry (in d_dev, which the Forth does not read): see .d_type in posix.fs.
-#ifdef __HAIKU__
-#include <dirent.h>
-#include <fcntl.h>
-#include <stdlib.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#define LUG_HAIKU 1
-static struct dirent *lug_dirent_type(DIR *dh, struct dirent *e) {
-  struct stat st;
-  if (e) {
-    int dir = fstatat(dirfd(dh), e->d_name, &st, AT_SYMLINK_NOFOLLOW) == 0 && S_ISDIR(st.st_mode);
-    *(unsigned char *) e = dir ? 4 : 8;
-  }
-  return e;
-}
-#else
-#define LUG_HAIKU 0
-#define lug_dirent_type(dh, e) (e)
-#endif
+#include "ports/posix/host.h"
 
 #define PLATFORM_OPCODE_LIST \
   YL(DLSYM, tos = (cell_t) LUG_DLSYM(a1 ? a1 : RTLD_DEFAULT, c0); NIP) \
-  XV(internals, "host-mac?", DARWIN_P, DUP; tos = LUG_DARWIN ? -1 : 0) \
-  XV(internals, "host-haiku?", HAIKU_P, DUP; tos = LUG_HAIKU ? -1 : 0) \
-  XV(internals, "dirent-type!", DIRENT_TYPE, tos = (cell_t) lug_dirent_type((DIR *) n1, (struct dirent *) a0); NIP) \
+  HOST_OPCODE_LIST \
   XV(internals, "errno", ERRNO_INTERNAL, DUP; tos = (cell_t) errno) \
   CALLING_OPCODE_LIST \
   FLOATING_POINT_LIST

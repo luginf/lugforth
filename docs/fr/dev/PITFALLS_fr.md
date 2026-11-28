@@ -450,11 +450,17 @@ court est ajouté dans l'un des trois `sdl2.fs`.
 - Un opcode utilisé par un fichier Forth partagé doit exister dans
   chaque `main*.c` qui le charge: l'application Android a sa propre
   liste (ports/android/app/native/main_android.cpp). `host-mac?`
-  (utilisé par `os` dans ports/posix/posix.fs) y manquait dans la v0.5.0
-  et la console SDL2 restait noire, sans message. Après avoir ajouté un
-  opcode à ports/posix/main.c, ajoutez-le aussi à main_android.cpp, et
+  (utilisé dans ports/posix/posix.fs) y manquait dans la v0.5.0 et la
+  console SDL2 restait noire, sans message ; `host-haiku?` y a manqué à
+  son tour dans la 2026.11.28.1. Les opcodes sur le système sont
+  désormais partagés (`HOST_OPCODE_LIST`, ports/posix/host.h) : mettez-y
+  les nouveaux. Pour un autre opcode, ajoutez-le aux deux `main`, et
   essayez l'APK sur un téléphone (`adb logcat` ne montre rien du côté
   Forth).
+- Un nombre ou un décalage tiré d'un en-tête système ne s'écrit pas dans
+  un `.fs` : `sysconst` / `host:` (posix.fs) et une ligne dans
+  ports/posix/host.h. Le décalage de `c_cc` écrit à la main valait 16 là
+  où glibc a 17, sans que personne le voie pendant des mois.
 
 - Une bibliothèque partagée par plusieurs jeux
   (`examples/graphics/gfx_spr.fs`) ne doit pas prendre de noms courts

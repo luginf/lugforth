@@ -77,7 +77,7 @@ create midi-magic 4 allot
   midi-magic 4 fh read-file if drop 0 then   fh close-file drop
   4 = if midi-magic 4 s" MThd" str= else 0 then ;
 : midi-guard ( a n -- a n )
-  [ 0 -1 ?haiku ] literal if
+  [ on-haiku? ] literal if
     2dup midi-file? if ." MIDI music is disabled on Haiku: it would freeze or crash" cr -1 throw then
   then ;
 : load-music ( a n -- mus )

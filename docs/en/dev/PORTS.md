@@ -681,10 +681,10 @@ session). The start looped because of Apple arm64:
   (ports/posix/main.c) hands out fixed-argument wrappers for them;
 - arm64 does not trap an integer division by zero: `DIV0_CHECK`
   (common/tier0_opcodes.h, defined for aarch64 in main.c) raises SIGFPE;
-- the Linux numbers that Darwin changes (open flags, `EAGAIN`,
-  `MAP_ANONYMOUS`, `SIGBUS`, `FNDELAY`, the `termios` layout and flags,
-  `TIOCGWINSZ`, the `dirent` offsets) are chosen with
-  `os ( linux darwin -- n )` (`host-mac?` opcode). Checked in CI on
+- the numbers that Darwin changes (open flags, `EAGAIN`, the `termios`
+  layout, sockets, `dirent` offsets...) come from the C headers since
+  2026.11.28.4 (`sysconst`, ports/posix/host.h). Checked in CI, before
+  that change, on
   macos-latest (arm64): all the tests pass (229), and a pty session
   (prompt, `1 2 + .`, Tab completion, `bye`). Not checked: the SDL2
   console, the editors, sockets (sockets.fs has the Linux constants;
@@ -708,12 +708,16 @@ hrev60072+1284, x86_64, in VirtualBox, g++ 15.3). Needs
   and runs itself again, so that `restore` accepts the image of another
   run. Child processes inherit the variable.
 - Haiku numbers many constants its own way (open and `mmap` flags,
-  negative `errno`, signals, clocks, `termios`, sockets):
-  `?haiku ( n haiku -- n' )` in posix.fs, after `os`.
+  negative `errno`, signals, clocks, `termios`, sockets). The posix
+  sources hold none of the numbers that change with the system: they ask
+  the C compiler by name, `sysconst O_CREAT` (a constant) or
+  `[ host: d_name ] literal` (posix.fs); the table is in
+  ports/posix/host.h. `on-mac?` and `on-haiku?` are left for
+  differences of behaviour.
 - A `dirent` has no `d_type`: `dirent-type!` (main.c) works it out with
   `fstatat`.
-- Raw mode keeps `VMIN` at 1: with 0 a blocking read returns at once and
-  `key` answers -1 for ever.
+- Raw mode sets `VMIN` to 1 (every system): with 0 a blocking read
+  returns at once and `key` answers -1 for ever.
 - `fcntl` refuses the flags on `/dev/null`: `delay-mode` and
   `nodelay-mode` drop its result.
 Checked: `ninja posix` (all the tests), a session in a terminal over ssh

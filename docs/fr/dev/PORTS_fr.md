@@ -742,10 +742,10 @@ session pty). Le démarrage bouclait à cause d'Apple arm64:
   arguments fixes;
 - arm64 ne piège pas une division entière par zéro: `DIV0_CHECK`
   (common/tier0_opcodes.h, défini pour aarch64 dans main.c) lève SIGFPE;
-- les nombres Linux que Darwin change (options de `open`, `EAGAIN`,
-  `MAP_ANONYMOUS`, `SIGBUS`, `FNDELAY`, la disposition et les options de
-  `termios`, `TIOCGWINSZ`, les décalages de `dirent`) sont choisis avec
-  `os ( linux darwin -- n )` (opcode `host-mac?`). Vérifié en CI sur
+- les nombres que Darwin change (options de `open`, `EAGAIN`, la
+  disposition de `termios`, les sockets, les décalages de `dirent`...)
+  viennent des en-têtes C depuis la version 2026.11.28.4 (`sysconst`,
+  ports/posix/host.h). Vérifié en CI, avant ce changement, sur
   macos-latest (arm64): tous les tests passent (229), et une session pty
   (invite, `1 2 + .`, complétion par Tab, `bye`). Non vérifié: la
   console SDL2, les éditeurs, les sockets (sockets.fs a les constantes
@@ -772,11 +772,16 @@ Il faut `pkgman install python3.12 ninja` et une commande
   autre exécution. Les processus fils héritent de la variable.
 - Haiku numérote beaucoup de constantes à sa façon (drapeaux d'ouverture
   et de `mmap`, `errno` négatifs, signaux, horloges, `termios`,
-  sockets) : `?haiku ( n haiku -- n' )` dans posix.fs, après `os`.
+  sockets). Les sources posix ne contiennent plus aucun des nombres qui
+  changent avec le système : elles les demandent au compilateur C par
+  leur nom, `sysconst O_CREAT` (une constante) ou
+  `[ host: d_name ] literal` (posix.fs) ; la table est dans
+  ports/posix/host.h. `on-mac?` et `on-haiku?` restent pour les
+  différences de comportement.
 - Un `dirent` n'a pas de `d_type` : `dirent-type!` (main.c) le calcule
   avec `fstatat`.
-- Le mode brut garde `VMIN` à 1 : avec 0, une lecture bloquante revient
-  aussitôt et `key` répond -1 sans fin.
+- Le mode brut met `VMIN` à 1 (tous les systèmes) : avec 0, une lecture
+  bloquante revient aussitôt et `key` répond -1 sans fin.
 - `fcntl` refuse les drapeaux sur `/dev/null` : `delay-mode` et
   `nodelay-mode` ignorent son résultat.
 Vérifié : `ninja posix` (tous les tests), une session dans un terminal

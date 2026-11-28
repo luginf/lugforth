@@ -1018,7 +1018,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `hist-slot` | `( k -- a )` | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
 | `hist@` | `( k -- a n )` | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
 | `hl` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
-| `host-haiku?` | `( -- f )` | Internal: true when the C program was built for Haiku (read by `?haiku`). | P |
+| `host-const` | `( a n -- a \| 0 )` | Internal: the address of the value of that name in the C table of the system (ports/posix/host.h), or 0. | P |
+| `host-haiku?` | `( -- f )` | Internal: true when the C program was built for Haiku (read by `on-haiku?`). | P |
 | `host-mac?` | `( -- f )` | Internal: true when the C program was built for macOS (read by `on-mac?`). | P |
 | `icr` |  |  | P |
 | `image-head` |  |  | P |
@@ -1319,20 +1320,19 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `0777` |  |  | P |
 | `0<ior` | `( n -- ior )` |  | P |
 | `0=ior` | `( n -- ior )` |  | P |
-| `?haiku` | `( n haiku -- n' )` | The second value when Lugforth runs on Haiku, else the first: follows `os` for the constants. | P |
 | `calls` |  |  | P |
 | `chdir` |  | C function `chdir`, 1 argument. | P |
 | `CLOCK_BOOTTIME` |  | Constant, 7. | P |
 | `CLOCK_BOOTTIME_ALARM` |  | Constant, 9. | P |
 | `clock_gettime` |  | C function `clock_gettime`, 2 arguments. | P |
-| `CLOCK_MONOTONIC` |  | Constant, 1 (0 on Haiku). | P |
+| `CLOCK_MONOTONIC` |  | Constant of the system, as the C compiler gives it. | P |
 | `CLOCK_MONOTONIC_COARSE` |  | Constant, 6. | P |
-| `CLOCK_MONOTONIC_RAW` |  | Constant, 4 (0 on Haiku). | P |
-| `CLOCK_PROCESS_CPUTIME_ID` |  | Constant, 2. | P |
-| `CLOCK_REALTIME` |  | Constant, 0 (-1 on Haiku). | P |
+| `CLOCK_MONOTONIC_RAW` |  | Constant of the system, as the C compiler gives it. | P |
+| `CLOCK_PROCESS_CPUTIME_ID` |  | Constant of the system, as the C compiler gives it. | P |
+| `CLOCK_REALTIME` |  | Constant of the system, as the C compiler gives it. | P |
 | `CLOCK_REALTIME_ALARM` |  | Constant, 8. | P |
 | `CLOCK_REALTIME_COARSE` |  | Constant, 5. | P |
-| `CLOCK_THREAD_CPUTIME_ID` |  | Constant, 3. | P |
+| `CLOCK_THREAD_CPUTIME_ID` |  | Constant of the system, as the C compiler gives it. | P |
 | `close` |  | C function `close`, 1 argument. | P |
 | `closedir` |  | C function `closedir`, 1 argument. | P |
 | `creat` |  | C function `creat`, 2 arguments. | P |
@@ -1340,41 +1340,42 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `d0=ior` | `( n -- n ior )` |  | P |
 | `dlopen` | `( z n -- a )` |  | P |
 | `dup2` |  | C function `dup2`, 2 arguments. | P |
-| `EAGAIN` |  | Constant, 11 (35 on macOS, -2147483637 on Haiku). | P |
-| `EPIPE` |  | Constant, 32 (-2147459059 on Haiku). | P |
+| `EAGAIN` |  | Constant of the system, as the C compiler gives it. | P |
+| `EPIPE` |  | Constant of the system, as the C compiler gives it. | P |
 | `errno` | `( -- err )` | -- ESP32 only as of v7.0.7.2 | P |
 | `execvp` |  | C function `execvp`, 2 arguments. | P |
-| `F_SETFL` |  | Constant, 4 (16 on Haiku). | P |
+| `F_SETFL` |  | Constant of the system, as the C compiler gives it. | P |
 | `fcntl` |  | C function `fcntl`, 3 arguments. | P |
-| `FNDELAY` |  | Constant, 2048 (4 on macOS, 128 on Haiku). | P |
+| `FNDELAY` |  | Constant of the system, as the C compiler gives it. | P |
 | `fork` |  | C function `fork`, 0 arguments. | P |
 | `fsync` |  | C function `fsync`, 1 argument. | P |
 | `ftruncate` |  | C function `ftruncate`, 2 arguments. | P |
 | `getcwd` |  | C function `getcwd`, 2 arguments. | P |
+| `host:` | `( "name" -- n )` | The value of that constant or structure offset in the C headers of this system; throws if the table does not have it. | P |
 | `isatty` |  | C function `isatty`, 1 argument. | P |
 | `lib-name` | `( z-linux a-mac n-mac -- z )` | the file name of a shared library on this system | P |
 | `lib-try` | `( file-a file-n prefix-a prefix-n -- z or 0 )` | the name made at here, when that library opens | P |
 | `lseek` |  | C function `lseek`, 3 arguments. | P |
 | `mac-lib` | `( a n -- z )` | a library of macOS: in the system, else in the Homebrew folders | P |
 | `malloc` | `( n -- a \| 0 )` | System malloc | P |
-| `MAP_ANONYMOUS` |  | Constant, $20 ($1000 on macOS, 8 on Haiku). | P |
-| `MAP_FIXED` |  | Constant, $10 (4 on Haiku). | P |
+| `MAP_ANONYMOUS` |  | Constant of the system, as the C compiler gives it. | P |
+| `MAP_FIXED` |  | Constant of the system, as the C compiler gives it. | P |
 | `MAP_PRIVATE` |  | Constant, $2. | P |
 | `mmap` |  | C function `mmap`, 6 arguments. | P |
 | `mprotect` |  | C function `mprotect`, 3 arguments. | P |
 | `munmap` |  | C function `munmap`, 2 arguments. | P |
-| `O_APPEND` |  | Constant, $400 ($8 on macOS, $800 on Haiku). | P |
-| `O_CREAT` |  | Constant, $40 ($200 on macOS, $200 on Haiku). | P |
-| `O_EXCL` |  | Constant, $80 ($800 on macOS, $100 on Haiku). | P |
-| `O_NONBLOCK` |  | Constant, $800 ($4 on macOS, $80 on Haiku). | P |
+| `O_APPEND` |  | Constant of the system, as the C compiler gives it. | P |
+| `O_CREAT` |  | Constant of the system, as the C compiler gives it. | P |
+| `O_EXCL` |  | Constant of the system, as the C compiler gives it. | P |
+| `O_NONBLOCK` |  | Constant of the system, as the C compiler gives it. | P |
 | `O_RDONLY` |  | Constant, 0. | P |
 | `O_RDWR` |  | Constant, 2. | P |
-| `O_TRUNC` |  | Constant, $200 ($400 on macOS, $400 on Haiku). | P |
+| `O_TRUNC` |  | Constant of the system, as the C compiler gives it. | P |
 | `O_WRONLY` |  | Constant, 1. | P |
-| `on-mac?` | `( -- f )` | True when Lugforth runs on macOS: the library names and the values of `os` follow it. | P |
+| `on-haiku?` | `( -- f )` | True when Lugforth runs on Haiku, for its differences of behaviour. | P |
+| `on-mac?` | `( -- f )` | True when Lugforth runs on macOS: the library names and some behaviours follow it. | P |
 | `open` |  | C function `open`, 3 arguments. | P |
 | `opendir` |  | C function `opendir`, 1 argument. | P |
-| `os` | `( linux darwin -- n )` | the value for this system: the second on macOS, else the first | P |
 | `pipe` |  | C function `pipe`, 1 argument. | P |
 | `PROT_EXEC` |  | Constant, 4. | P |
 | `PROT_NONE` |  | Constant, 0. | P |
@@ -1396,13 +1397,13 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `shared-library` | `( z "name" -- )` |  | P |
 | `SIG_DFL` |  | Constant, 0. | P |
 | `SIG_IGN` |  | Constant, 1. | P |
-| `SIGBUS` |  | Constant, 7 (10 on macOS, 30 on Haiku). | P |
+| `SIGBUS` |  | Constant of the system, as the C compiler gives it. | P |
 | `SIGHUP` |  | Constant, 1. | P |
 | `SIGINT` |  | Constant, 2. | P |
 | `SIGKILL` |  | Constant, 9. | P |
 | `sign-extend` | `( n -- n )` |  | P |
 | `signal` |  | C function `signal`, 2 arguments. | P |
-| `SIGPIPE` |  | Constant, 13 (7 on Haiku). | P |
+| `SIGPIPE` |  | Constant of the system, as the C compiler gives it. | P |
 | `sofunc` | `( z n a "name" -- )` |  | P |
 | `stderr` |  | Constant, 2. | P |
 | `stdin` |  | Constant, 0. | P |
@@ -1411,6 +1412,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `stdin-key` | `( -- n )` |  | P |
 | `stdout` |  | Constant, 1. | P |
 | `stdout-write` | `( a n -- )` |  | P |
+| `sysconst` | `( "name" -- )` | Defines a constant of that name with the value of the C headers of this system. | P |
 | `sysexit` |  | C function `exit`, 1 argument. | P |
 | `sysfree` | `( a -- )` | System free | P |
 | `sysfunc` | `( z n "name" -- )` |  | P |
@@ -1510,7 +1512,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `->h_addr` | `( hostent -- n )` |  | P |
 | `->port!` | `( n a -- )` | set port in sockaddr | P |
 | `->port@` | `( a -- n )` | get port from sockaddr | P |
-| `AF_INET` |  | Constant, 2 (1 on Haiku). | P |
+| `AF_INET` |  | Constant of the system, as the C compiler gives it. | P |
 | `bind` | `( sock addr addrlen -- 0/err )` | C function `bind`, 3 arguments. | P |
 | `bs,` | `( n -- )` |  | P |
 | `connect` | `( sock addr addrlen -- 0/err )` | C function `connect`, 3 arguments. | P |
@@ -1528,15 +1530,15 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `sendmsg` | `( sock msg flags -- n/err )` | C function `sendmsg`, 3 arguments. | P |
 | `sendto` | `( sock a n flags addr addrlen -- n/err )` | C function `sendto`, 6 arguments. | P |
 | `setsockopt` | `( sock level optname optval optlen -- 0/err )` | C function `setsockopt`, 5 arguments. | P |
-| `sizeof(sockaddr_in)` |  | Constant, 16 (32 on Haiku). | P |
-| `SO_REUSEADDR` |  | Constant, 2 (64 on Haiku). | P |
-| `SOCK_DGRAM` |  | Constant, 2. | P |
-| `SOCK_RAW` |  | Constant, 3. | P |
-| `SOCK_STREAM` |  | Constant, 1. | P |
+| `sizeof(sockaddr_in)` |  | Constant of the system, as the C compiler gives it. | P |
+| `SO_REUSEADDR` |  | Constant of the system, as the C compiler gives it. | P |
+| `SOCK_DGRAM` |  | Constant of the system, as the C compiler gives it. | P |
+| `SOCK_RAW` |  | Constant of the system, as the C compiler gives it. | P |
+| `SOCK_STREAM` |  | Constant of the system, as the C compiler gives it. | P |
 | `sockaccept` | `( sock addr addrlen -- sock/err )` | -- varies from bsd socks | P |
 | `sockaddr` | `( "name" -- )` | creates a sockaddr structure | P |
 | `socket` | `( domain type protocol -- sock/err )` | C function `socket`, 3 arguments. | P |
-| `SOL_SOCKET` |  | Constant, 1 (-1 on Haiku). | P |
+| `SOL_SOCKET` |  | Constant of the system, as the C compiler gives it. | P |
 
 ## The `x11` vocabulary (Linux)
 
@@ -1775,10 +1777,10 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 |------|-------|--------------|---|
 | `.c_cc[]` |  |  | P |
 | `.c_lflag` |  |  | P |
-| `_ECHO` |  | Constant, 8. | P |
+| `_ECHO` |  | Constant of the system, as the C compiler gives it. | P |
 | `delay-mode` |  |  | P |
 | `form-hook` | `( -- xt\|0 )` | Value: 0, or the xt of a word giving the size ( h w ) of a console that is not the tty (the console window sets it), used by `form`. | P |
-| `ICANON` |  | Constant, 2 ($100 on macOS). | P |
+| `ICANON` |  | Constant of the system, as the C compiler gives it. | P |
 | `ioctl` |  | C function `ioctl`, 3 arguments. | P |
 | `new-termios` |  |  | P |
 | `nodelay-mode` |  |  | P |
@@ -1786,19 +1788,19 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `old-termios` |  |  | P |
 | `pending` |  |  | P |
 | `raw-mode` |  |  | P |
-| `sizeof(termios)` |  |  | P |
-| `sizeof(winsize)` |  |  | P |
+| `sizeof(termios)` |  | Constant of the system, as the C compiler gives it. | P |
+| `sizeof(winsize)` |  | Constant of the system, as the C compiler gives it. | P |
 | `tcgetattr` |  | C function `tcgetattr`, 2 arguments. | P |
-| `TCSAFLUSH` |  | Constant, 2 (4 on Haiku). | P |
+| `TCSAFLUSH` |  | Constant of the system, as the C compiler gives it. | P |
 | `tcsetattr` |  | C function `tcsetattr`, 3 arguments. | P |
 | `termios!` | `( a -- )` |  | P |
 | `termios-key` | `( -- n )` |  | P |
 | `termios-key?` | `( -- f )` |  | P |
 | `termios-terminate` | `( n -- )` |  | P |
 | `termios@` | `( a -- )` |  | P |
-| `TIOCGWINSZ` |  | Constant, $5413 ($40087468 on macOS, $800c on Haiku). | P |
-| `VMIN` |  | Constant, 6 (16 on macOS, 4 on Haiku). | P |
-| `VTIME` |  | Constant, 5 (17 on macOS). | P |
+| `TIOCGWINSZ` |  | Constant of the system, as the C compiler gives it. | P |
+| `VMIN` |  | Constant of the system, as the C compiler gives it. | P |
+| `VTIME` |  | Constant of the system, as the C compiler gives it. | P |
 | `winsize` |  |  | P |
 
 ## The `visual` vocabulary (Linux)

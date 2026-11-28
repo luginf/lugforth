@@ -427,11 +427,17 @@ is added in one of the three `sdl2.fs`.
 
 - An opcode used by a shared Forth file must exist in every `main*.c`
   that loads it: the Android app has its own list
-  (ports/android/app/native/main_android.cpp). `host-mac?` (used by `os`
-  in ports/posix/posix.fs) was missing there in v0.5.0 and the SDL2
-  console stayed black, with no message. After adding an opcode to
-  ports/posix/main.c, add it to main_android.cpp too, and try the APK on
-  a phone (`adb logcat` shows nothing from the Forth side).
+  (ports/android/app/native/main_android.cpp). `host-mac?` (used in
+  ports/posix/posix.fs) was missing there in v0.5.0 and the SDL2 console
+  stayed black, with no message; `host-haiku?` was missing again in
+  2026.11.28.1. The opcodes about the system are now shared
+  (`HOST_OPCODE_LIST`, ports/posix/host.h): put new ones there. For
+  another opcode, add it to both mains, and try the APK on a phone
+  (`adb logcat` shows nothing from the Forth side).
+- A number or a structure offset of a system header is not written in a
+  `.fs` file: `sysconst` / `host:` (posix.fs) and a line in
+  ports/posix/host.h. The old hand written offset of `c_cc` was 16 where
+  glibc has 17, unnoticed for months.
 
 - A library shared by several games (`examples/graphics/gfx_spr.fs`) must
   not take short names a game may define: `cell` (a word of

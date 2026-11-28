@@ -44,10 +44,12 @@ static void *android_dlsym(void *h, const char *name) {
   return dlsym(h, name);
 }
 
+#include "ports/posix/host.h"
+
 #define PLATFORM_OPCODE_LIST \
   Y(DLSYM, tos = (cell_t) android_dlsym(a1 ? a1 : RTLD_DEFAULT, c0); NIP) \
   XV(internals, "errno", ERRNO_INTERNAL, DUP; tos = (cell_t) errno) \
-  XV(internals, "host-mac?", DARWIN_P, DUP; tos = 0) \
+  HOST_OPCODE_LIST \
   CALLING_OPCODE_LIST \
   FLOATING_POINT_LIST
 

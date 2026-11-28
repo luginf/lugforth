@@ -27,16 +27,16 @@ z" ioctl" 3 sysfunc ioctl
 : delay-mode   stdin F_SETFL 0 fcntl drop ;
 
 ( Raw Mode )
-4 16 * 20 + constant sizeof(termios)
+sysconst sizeof(termios)
 create old-termios sizeof(termios) allot
 create new-termios sizeof(termios) allot
-: .c_lflag   12 24 os + ;   ( on macOS the flags are 8 bytes, the low half counts )
-: .c_cc[]   16 32 os 19 ?haiku + + ;
-2 $100 os constant ICANON
-8 constant _ECHO
-2 4 ?haiku constant TCSAFLUSH
-5 17 os constant VTIME
-6 16 os 4 ?haiku constant VMIN
+: .c_lflag   [ host: c_lflag ] literal + ;   ( 2, 4 or 8 bytes: the low 16 bits hold ICANON and ECHO )
+: .c_cc[]   [ host: c_cc ] literal + + ;
+sysconst ICANON
+host: ECHO constant _ECHO
+sysconst TCSAFLUSH
+sysconst VTIME
+sysconst VMIN
 : termios@ ( a -- ) stdin swap tcgetattr drop ;
 : termios! ( a -- ) stdin TCSAFLUSH rot tcsetattr throw ;
 old-termios termios@
@@ -44,15 +44,15 @@ old-termios termios@
              new-termios termios@
              _ECHO ICANON or invert new-termios .c_lflag sl@ and new-termios .c_lflag l!
              0 VTIME new-termios .c_cc[] c!
-             0 1 ?haiku VMIN new-termios .c_cc[] c!   ( Haiku: a blocking read must wait for a byte )
+             1 VMIN new-termios .c_cc[] c!   ( a blocking read waits for a byte: with 0, key would answer -1 for ever )
              new-termios termios! ;
 : normal-mode   delay-mode   ( O_NONBLOCK belongs to the terminal, the shell too )
                 stdin isatty 0= if exit then
                 old-termios termios! ;
 
 ( Screen Size )
-$5413 $40087468 os $800c ?haiku constant TIOCGWINSZ
-4 2 * constant sizeof(winsize)
+sysconst TIOCGWINSZ
+sysconst sizeof(winsize)
 create winsize sizeof(winsize) allot
 0 value form-hook   ( a console that is not the tty gives its own size here )
 : form ( -- h w ) form-hook ?dup if execute exit then

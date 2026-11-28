@@ -19,10 +19,13 @@ The names of standard (ANS Forth) words are in ANS, so they need no note.
 """
 
 NOTES = {
-  'on-mac?': ('( -- f )', 'True when Lugforth runs on macOS: the library names and the values of `os` follow it.'),
+  'on-mac?': ('( -- f )', 'True when Lugforth runs on macOS: the library names and some behaviours follow it.'),
+  'on-haiku?': ('( -- f )', 'True when Lugforth runs on Haiku, for its differences of behaviour.'),
   'host-mac?': ('( -- f )', 'Internal: true when the C program was built for macOS (read by `on-mac?`).'),
-  '?haiku': ('( n haiku -- n\' )', 'The second value when Lugforth runs on Haiku, else the first: follows `os` for the constants.'),
-  'host-haiku?': ('( -- f )', 'Internal: true when the C program was built for Haiku (read by `?haiku`).'),
+  'host-haiku?': ('( -- f )', 'Internal: true when the C program was built for Haiku (read by `on-haiku?`).'),
+  'host-const': ('( a n -- a | 0 )', 'Internal: the address of the value of that name in the C table of the system (ports/posix/host.h), or 0.'),
+  'host:': ('( "name" -- n )', 'The value of that constant or structure offset in the C headers of this system; throws if the table does not have it.'),
+  'sysconst': ('( "name" -- )', 'Defines a constant of that name with the value of the C headers of this system.'),
   'dirent-type!': ('( dh ent -- ent )', 'Internal: on Haiku, writes the type of a directory entry where `.d_type` reads it.'),
   'field': ('( n "name" )', 'Defines a field of n bytes in the structure being built (see `struct`): `name` adds the offset of the field to an address.'),
   'plot': ('( x y -- )', 'Alias of `dot` (gfx short words): draws one pixel, and `lineto` starts there. See docs/en/GFX-words.md.'),

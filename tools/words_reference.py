@@ -232,13 +232,12 @@ def source_info():
             m = re.match(r'^z" (\w+)" (\d+) (?:sysfunc|sofunc)\s+(\S+)', line)
             if m:
                 desc.setdefault(m.group(3).lower(), 'C function `%s`, %s argument%s.' % (m.group(1), m.group(2), '' if m.group(2) == '1' else 's'))
-            # value constant, linux macOS os constant, and either one followed by "haiku ?haiku"
-            num = r'(-?\d+|\$[0-9a-fA-F]+)'
-            m = re.match(r'^%s(?:\s+%s\s+os)?(?:\s+%s\s+\?haiku)?\s+constant\s+(\S+)' % (num, num, num), line)
+            m = re.match(r'^(-?\d+|\$[0-9a-fA-F]+)\s+constant\s+(\S+)', line)
             if m:
-                value, mac, haiku, name = m.groups()
-                others = ['%s on %s' % (v, system) for v, system in ((mac, 'macOS'), (haiku, 'Haiku')) if v]
-                desc.setdefault(name.lower(), 'Constant, %s%s.' % (value, ' (%s)' % ', '.join(others) if others else ''))
+                desc.setdefault(m.group(2).lower(), 'Constant, %s.' % m.group(1))
+            m = re.match(r'^(?:sysconst|host:\s+\S+\s+constant)\s+(\S+)', line)   # a value of the C headers
+            if m:
+                desc.setdefault(m.group(1).lower(), 'Constant of the system, as the C compiler gives it.')
             m = re.match(r'^JSWORD:\s+(\S+)\s+\{([^}]*)\}', line)
             if m:
                 args = m.group(2).strip()
