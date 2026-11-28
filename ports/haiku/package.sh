@@ -2,7 +2,8 @@
 # Haiku only: out/haiku/lugforth-VERSION-1-x86_64.hpkg, from out/posix/lugforth
 # (ninja posix) and out/haiku/liblughaiku.so (make -C ports/haiku package does both
 # steps after the first). IUP=1 adds out/iup/liblugiup.so (make -C ports/iup) and its
-# licenses, chosen at run time with LUGFORTH_UI. Nothing is installed or published.
+# licenses, chosen at run time with LUGFORTH_UI. REVISION=2: a new package of the same
+# version. Nothing is installed or published.
 set -e
 cd "$(dirname "$0")/../.."
 [ "$(uname -s)" = Haiku ] || { echo "package.sh: run it on Haiku" >&2; exit 1; }
@@ -11,7 +12,8 @@ cd "$(dirname "$0")/../.."
 version=$(sed -n "s/^ *version='\([0-9.]*\)',.*/\1/p" BUILD)
 [ -n "$version" ] || { echo "package.sh: no version in BUILD" >&2; exit 1; }
 root=out/haiku/package
-out=out/haiku/lugforth-$version-1-x86_64.hpkg
+revision=${REVISION:-1}
+out=out/haiku/lugforth-$version-$revision-x86_64.hpkg
 rm -rf $root $out
 mkdir -p $root/bin $root/lib $root/apps $root/data/deskbar/menu/Applications \
   $root/data/lugforth $root/documentation/packages/lugforth
@@ -36,6 +38,17 @@ for d in "$HOME/config/data" /boot/system/data; do
   fi
 done
 cd "$HOME"
+# SDL2 is not required by the package: say what is missing, the Deskbar shows no output
+sdl=
+for d in /boot/system/lib /boot/system/non-packaged/lib "$HOME/config/lib" "$HOME/config/non-packaged/lib"; do
+  [ -e "$d/libSDL2-2.0.so.0" ] && sdl=yes
+done
+if [ -z "$sdl" ]; then
+  exec alert "The Lugforth window needs SDL2. In a Terminal:
+pkgman install libsdl2 sdl2_ttf sdl2_image sdl2_mixer
+
+lugforth also works in the Terminal, without it." OK
+fi
 exec lugforth --gui
 LAUNCH
 chmod 755 $root/apps/Lugforth
@@ -43,12 +56,16 @@ ln -s ../../../../apps/Lugforth $root/data/deskbar/menu/Applications/Lugforth
 
 cat > $root/.PackageInfo <<INFO
 name		lugforth
-version		$version-1
+version		$version-$revision
 architecture	x86_64
 summary		"A small Forth with editors, graphics, sound and native windows"
 description	"Lugforth is a 64 bit Forth, a fork of ueForth: terminal and console
 window, the editors ed and writhdeck, SDL2 graphics and sound, windows made with
-the ui words, and many examples (in data/lugforth/examples)."
+the ui words, and many examples (in data/lugforth/examples).
+
+Lugforth works in the Terminal as it is. For its window, the graphics, the
+fonts, the pictures and the sound, add SDL2:
+pkgman install libsdl2 sdl2_ttf sdl2_image sdl2_mixer"
 packager	"Luginfo10"
 vendor		"Luginfo10"
 copyrights {
@@ -62,14 +79,13 @@ urls {
 	"https://github.com/luginf/lugforth"
 }
 provides {
-	lugforth = $version-1
-	cmd:lugforth = $version-1
+	lugforth = $version-$revision
+	cmd:lugforth = $version-$revision
 }
 requires {
 	haiku
 	lib:libgcc_s
 	lib:libstdc++
-	lib:libsdl2_2.0
 }
 INFO
 

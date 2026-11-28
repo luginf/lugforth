@@ -65,7 +65,7 @@ def fix_links(page, source, body):
   def repl(m):
     url = m.group(1)
     if re.match(r'^(https?:|mailto:|#)', url) or url.split('#')[0] in SITE_PAGES \
-        or url.startswith('demo/'):
+        or url.startswith(('demo/', 'shots/')):
       return m.group(0)
     path, _, frag = url.partition('#')
     full = os.path.normpath(os.path.join(base, path))
@@ -96,6 +96,8 @@ def main():
   os.makedirs(OUT)
   shutil.copy(ROOT + 'docs/pages/style.css', OUT + 'style.css')
   shutil.copy(ROOT + 'docs/pages/theme.js', OUT + 'theme.js')
+  shutil.copytree(ROOT + 'docs/pages/shots', OUT + 'shots')   # the screenshots of the home page
+  shutil.copy(ROOT + 'docs/images/lugforth_haiku01.png', OUT + 'shots/')
   jobs = dict(PAGES)
   for page, (title, sources) in jobs.items():
     parts = []

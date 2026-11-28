@@ -37,3 +37,7 @@ main { overflow-wrap:break-word; }
   main { padding:.8rem; }
   footer { padding:0 .8rem; }
 }
+.shots { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px; }
+.shots figure { margin:0; }
+.shots img { display:block; width:100%; aspect-ratio:16/10; object-fit:contain; background:#000; border-radius:6px; }
+.shots figcaption { font-size:.9em; margin-top:4px; }

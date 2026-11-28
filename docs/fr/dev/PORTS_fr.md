@@ -1036,8 +1036,10 @@ fenêtres s'y rattachent.
 `out/haiku/lugforth-VERSION-1-x86_64.hpkg`: `bin/lugforth`,
 `lib/liblughaiku.so`, `data/lugforth/examples`, la documentation,
 `apps/Lugforth` (un script, `lugforth --gui`) et son entrée de Deskbar.
-`IUP=1` ajoute `liblugiup.so` avec les licences d'IUP. Il demande SDL2
-pour la fenêtre console. Rien ne le publie: HaikuPorts n'est pas visé
+`IUP=1` ajoute `liblugiup.so` avec les licences d'IUP. Il n'exige pas
+SDL2: Lugforth marche sans dans le Terminal, la description dit quoi
+installer (les paquets n'ont pas de champ "recommends") et l'entrée de
+Deskbar l'affiche dans une alerte. Rien ne le publie: HaikuPorts n'est pas visé
 (il refuserait sans doute du code écrit avec des outils d'IA), et Spritz
 Depot, le dépôt tiers de RenkuOS, ne compile rien: l'auteur fournit le
 `.hpkg` (par exemple un fichier de release) et une petite fiche avec un
@@ -1050,3 +1052,18 @@ boîtes de dialogue ouvertes et fermées avec `hey`; les trois programmes
 temporaire et lancé de là. Non testé: les programmes manipulés à la main
 (souris, clavier), un fichier choisi dans le sélecteur, le paquet
 installé, son entrée de Deskbar.
+
+### Étudié, pas écrit: construire le paquet dans la CI
+
+GitHub n'a pas de machine Haiku, mais deux actions démarrent une machine
+virtuelle Haiku r1beta6 ou r1beta5 x86_64 sur une machine Ubuntu, y
+lancent des scripts `sh` et rapatrient les fichiers:
+`vmactions/haiku-vm` (<https://github.com/vmactions/haiku-vm>, MIT) et
+`cross-platform-actions/action`
+(<https://github.com/cross-platform-actions/action>, MIT). Un job de
+`release.yml` ferait: `pkgman install` de ce qui manque (g++, ninja,
+python3, git; ce que les images contiennent n'a pas été vérifié),
+`ninja posix`, `make -C ports/haiku test package`, envoi comme les autres
+artefacts, et le job `release` le télécharge. Les tests ui demandent un
+app_server: on ne sait pas si ces machines sans écran en font tourner un.
+L'essayer d'abord avec "Run workflow", sans que `release` en dépende.

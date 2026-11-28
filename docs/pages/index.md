@@ -27,6 +27,18 @@ Linux, macOS, Windows, Haiku / RenkuOS, web, Android, Raspberry Pi, PC
 href="ports.html">ports</a>.</div>
 </div>
 
+## Screenshots
+
+<div class="shots">
+<figure><a href="shots/roguelike.png"><img src="shots/roguelike.png" alt="A hero with a sword in the lit corridors of a dungeon seen from above, a green potion and a row of hearts" loading="lazy"></a><figcaption><a href="demo/gfx_roguelike.html">Roguelike</a></figcaption></figure>
+<figure><a href="shots/pinball.png"><img src="shots/pinball.png" alt="A pinball table drawn in magenta and cyan, titled Night Strike" loading="lazy"></a><figcaption><a href="demo/gfx_pinball.html">Pinball</a></figcaption></figure>
+<figure><a href="shots/raycaster.png"><img src="shots/raycaster.png" alt="A maze seen in 3D with a small map in the corner" loading="lazy"></a><figcaption><a href="demo/gfx_raycaster.html">Raycaster</a></figcaption></figure>
+<figure><a href="shots/ui-draw.png"><img src="shots/ui-draw.png" alt="A drawing program with menus and buttons, showing a house, a tree and the sun" loading="lazy"></a><figcaption><a href="demo/terminal.html?run=ui_draw.fs">Drawing</a>, a program in a native window</figcaption></figure>
+<figure><a href="shots/writhdeck.png"><img src="shots/writhdeck.png" alt="A text editor on a black screen, with a status line" loading="lazy"></a><figcaption><code>writhdeck</code>, the editor for writing</figcaption></figure>
+<figure><a href="shots/console.png"><img src="shots/console.png" alt="The Lugforth console: a word is defined, run and decompiled" loading="lazy"></a><figcaption>The console window, <code>lugforth --gui</code></figcaption></figure>
+<figure><a href="shots/lugforth_haiku01.png"><img src="shots/lugforth_haiku01.png" alt="On a Haiku desktop, the source of a program in writhdeck beside its unit converter window" loading="lazy"></a><figcaption>On Haiku: <code>writhdeck</code> and the unit converter</figcaption></figure>
+</div>
+
 ## Strong points
 
 * **Standard**: passes the 12 word sets of the Forth 2012 test suite
