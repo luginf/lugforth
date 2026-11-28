@@ -40,7 +40,8 @@ variable expect-used   variable result-used
 : expected ( -- a n ) expect-buffer expect-used @ ;
 : resulted ( -- a n ) result-buffer result-used @ ;
 : out:cr   13 expect-emit nl expect-emit ;
-: out:\ ( "line" -- ) nl parse expect-type ;
+: out:\ ( "line" -- )   nl parse   \ without the CR of a file checked out with CRLF (Windows)
+   dup if 2dup + 1- c@ 13 = if 1- then then expect-type ;
 : out: ( "line" -- ) out:\ out:cr ;
 variable confirm-old-type
 : confirm{   ['] type >body @ confirm-old-type ! ['] result-type is type ;

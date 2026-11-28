@@ -482,7 +482,7 @@ jobs:
   # The PC (UEFI) and Raspberry Pi bare-metal images. They are not built or tried on a real
   # machine by the maintainer for every release, so a failure here must not stop the release.
   efi:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # 26.04 (gcc 15, gnu-efi 4) does not build it yet
     timeout-minutes: 30
     continue-on-error: true
     steps:
@@ -505,7 +505,7 @@ jobs:
           path: dist/*
 
   rpi:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # 26.04 (gcc 15, gnu-efi 4) does not build it yet
     timeout-minutes: 30
     continue-on-error: true
     steps:
