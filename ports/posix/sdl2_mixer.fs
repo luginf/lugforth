@@ -68,8 +68,20 @@ z" Mix_SetSoundFonts" 1 sdlmix Mix_SetSoundFonts ( z -- n )
 : stop-sounds ( -- ) -1 Mix_HaltChannel drop ;
 : sounds-playing ( -- n ) -1 Mix_Playing sign-extend ;
 
+\ Haiku: SDL2_mixer must not be given a MIDI file. Without a soundfont it starts two
+\ real time threads of the MIDI Kit that can freeze the whole system (one processor);
+\ with one it crashes, libmidi.so and libfluidsynth exporting the same names.
+create midi-magic 4 allot
+: midi-file? ( a n -- f )   ( the file starts with MThd )
+  r/o open-file if drop 0 exit then { fh }
+  midi-magic 4 fh read-file if drop 0 then   fh close-file drop
+  4 = if midi-magic 4 s" MThd" str= else 0 then ;
+: midi-guard ( a n -- a n )
+  [ 0 -1 ?haiku ] literal if
+    2dup midi-file? if ." MIDI music is disabled on Haiku: it would freeze or crash" cr -1 throw then
+  then ;
 : load-music ( a n -- mus )
-  mixer-init s>z Mix_LoadMUS
+  midi-guard mixer-init s>z Mix_LoadMUS
   dup 0= if sdl-error type cr -1 throw then
 ;
 : free-music ( mus -- ) Mix_FreeMusic drop ;

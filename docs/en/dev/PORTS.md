@@ -695,9 +695,11 @@ session). The start looped because of Apple arm64:
   `( ... )` comment must hold no inner `)`: it ended a comment early and
   the boot faulted without a message.
 
-## Haiku (ports/posix) - 2026-11-28
+## Haiku and RenkuOS (ports/posix) - 2026-11-28
 
-Haiku R1 beta6 (hrev60072) x86_64 in VirtualBox, g++ 15.3. Needs
+RenkuOS is a fork of Haiku; its `uname` says Haiku. What follows says
+Haiku for both, and was tested on RenkuOS only (R1 beta6+development,
+hrev60072+1284, x86_64, in VirtualBox, g++ 15.3). Needs
 `pkgman install python3.12 ninja` and a `python3` command
 (`ln -s /boot/system/bin/python3.12 ~/config/non-packaged/bin/python3`).
 64 bits only: not the `x86_gcc2h` system.
@@ -717,8 +719,22 @@ Haiku R1 beta6 (hrev60072) x86_64 in VirtualBox, g++ 15.3. Needs
 Checked: `ninja posix` (all the tests), a session in a terminal over ssh
 (typing, history, `ms`, `bye`), `ed` and `writhdeck` in
 `tools/editors_pty_test.py` (its idle CPU check needs `/proc`, which
-Haiku does not have). Not checked: Haiku's own Terminal window, SDL2,
-sockets, pthreads (`libpthread.so` does not exist there).
+Haiku does not have). SDL2: most examples work in a window. Not
+checked: sockets, pthreads (`libpthread.so` does not exist there).
+
+MIDI through SDL2_mixer is refused there (`midi-guard`, sdl2_mixer.fs),
+ABC tunes included; sounds (WAV) and `beep` are not concerned. Seen with
+a C program, without Lugforth (SDL2_mixer 2.8.1, fluidsynth 2.1.8):
+- no soundfont: the MIDI Kit starts `MidiEventThread` (priority 120)
+  and `MidiRunThread` (110), real time, about 37 % of a processor each
+  for three notes. On a virtual machine with one processor,
+  `gfx_roguelike.fs` froze the whole system; with two it stays usable.
+- a soundfont in `SDL_SOUNDFONTS`: segmentation fault.
+  `new_fluid_synth` of libfluidsynth calls `delete_fluid_synth` of
+  `libmidi.so`, which SDL2_mixer links and which exports its own copy of
+  FluidSynth.
+That the real time threads are what freezes one processor is deduced,
+not measured.
 
 ## ed and writhdeck under gforth
 

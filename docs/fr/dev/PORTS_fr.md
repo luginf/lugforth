@@ -757,10 +757,13 @@ session pty). Le démarrage bouclait à cause d'Apple arm64:
   il terminait un commentaire trop tôt et le démarrage plantait sans
   message.
 
-## Haiku (ports/posix) - 2026-11-28
+## Haiku et RenkuOS (ports/posix) - 2026-11-28
 
-Haiku R1 beta6 (hrev60072) x86_64 dans VirtualBox, g++ 15.3. Il faut
-`pkgman install python3.12 ninja` et une commande `python3`
+RenkuOS est un fork de Haiku ; son `uname` annonce Haiku. La suite dit
+Haiku pour les deux, et n'a été testée que sur RenkuOS (R1
+beta6+development, hrev60072+1284, x86_64, dans VirtualBox, g++ 15.3).
+Il faut `pkgman install python3.12 ninja` et une commande
+`python3`
 (`ln -s /boot/system/bin/python3.12 ~/config/non-packaged/bin/python3`).
 64 bits seulement : pas le système `x86_gcc2h`.
 - Liaison avec `-lnetwork`, sans `-ldl` (`configure.py`).
@@ -779,8 +782,25 @@ Haiku R1 beta6 (hrev60072) x86_64 dans VirtualBox, g++ 15.3. Il faut
 Vérifié : `ninja posix` (tous les tests), une session dans un terminal
 par ssh (saisie, historique, `ms`, `bye`), `ed` et `writhdeck` dans
 `tools/editors_pty_test.py` (sa mesure du processeur au repos demande
-`/proc`, que Haiku n'a pas). Pas vérifié : la fenêtre Terminal de Haiku,
-SDL2, les sockets, les pthreads (`libpthread.so` n'y existe pas).
+`/proc`, que Haiku n'a pas). SDL2 : la plupart des exemples marchent
+dans une fenêtre. Pas vérifié : les sockets, les pthreads
+(`libpthread.so` n'y existe pas).
+
+Le MIDI par SDL2_mixer y est refusé (`midi-guard`, sdl2_mixer.fs), airs
+ABC compris ; les sons (WAV) et `beep` ne sont pas concernés. Constaté
+avec un programme C, sans Lugforth (SDL2_mixer 2.8.1, fluidsynth
+2.1.8) :
+- sans soundfont : le MIDI Kit lance `MidiEventThread` (priorité 120) et
+  `MidiRunThread` (110), temps réel, environ 37 % d'un processeur chacun
+  pour trois notes. Dans une machine virtuelle à un processeur,
+  `gfx_roguelike.fs` a figé tout le système ; avec deux il reste
+  utilisable.
+- avec un soundfont dans `SDL_SOUNDFONTS` : erreur de segmentation.
+  `new_fluid_synth` de libfluidsynth appelle `delete_fluid_synth` de
+  `libmidi.so`, que SDL2_mixer lie et qui exporte sa propre copie de
+  FluidSynth.
+Que ce soient les fils temps réel qui figent un processeur unique est
+déduit, pas mesuré.
 
 ## ed et writhdeck sous gforth
 
