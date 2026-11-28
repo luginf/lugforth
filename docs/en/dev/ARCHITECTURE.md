@@ -98,8 +98,45 @@ Boot sequence (platform e.g. posix):
    case
 4. `common/phase_filetools.fs`, `common/phase_desktop.fs` — file I/O,
    desktop integration
-5. `common/fini.fs` — transfers builtins into dictionary, sets up
+5. `common/layers.fs` (posix only, before `autoboot.fs`) — moves the
+   words that are not in the Forth 2012 standard out of `forth`, into
+   the vocabularies `lugforth`, `shell` and `apps`; see "Layers" below
+6. `common/fini.fs` — transfers builtins into dictionary, sets up
    save/restore baseline, executes autoboot xt
+
+### Layers (posix)
+
+`common/layers.fs` runs at the end of the posix boots, once every word
+is defined. `layer{ names }layer` moves each named word, by name, from
+the list of `forth` to the current vocabulary (all the words of that
+name, the oldest first, so that a newer one still hides an older one):
+compiled code keeps its xts, only the names the interpreter finds
+change. The three layers are sealed vocabularies (head 0, flag 2 on
+their pseudo-header so that `order` does not show them as chained).
+`full` links the end of the list of `forth` to `lugforth`, its end to
+`shell`, and that one to `apps`; `minimal` cuts the three links. The
+search order itself does not change (`only forth` is `FORTH`, as the
+standard wants), which keeps the Forth 2012 suite and the vocabulary
+tests as they were.
+
+The C primitives that are not standard are declared with `XL`/`YL`
+(`common/tier0_opcodes.h`): their vocabulary is `LUGFORTH_VOC`, `forth`
+by default. `ports/posix/main.c` sets it to `lugforth` and adds
+`V(lugforth)` to its `VOCABULARY_LIST`: the fork `lugforth-builtins` is
+moved to `lugforth` like the Forth words. Other ports are unchanged:
+their `forth` still holds every word.
+
+`with-layers ( i*x xt -- j*x )` (`common/vocabulary.fs`, `execute`
+except where layers.fs sets it) runs xt with the layers on, and turns
+them off again after it if they were off and xt did not say `full` or
+`minimal`. `included` and `include-file` use it, and so do the loaders
+kept as strings (`| ['] evaluate with-layers ;` in `code.fs`,
+`visual.fs`, `x11.fs`, `sdl2*.fs`, `httpd.fs`, `eval-copy`...). A bare
+start (`lugforth`, `lugforth --gui`: `lay-bare`, set by `autoexec`)
+turns the layers off at the first prompt (the `boot-prompt` hook).
+`common/layers_tests.fs` checks that `forth` holds the standard words
+and the few listed beside them, and that every standard word is found
+with the layers off.
 
 ### The `importation.py` Tool
 

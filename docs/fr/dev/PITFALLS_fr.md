@@ -414,6 +414,27 @@ sur la même ligne, ou des lignes `\` juste au-dessus de la définition.
 `docs/en/GFX-web.md` la version web): ajoutez-y une ligne quand un mot
 court est ajouté dans l'un des trois `sdl2.fs`.
 
+## Couches (common/layers.fs)
+
+- Un `lugforth` lancé seul démarre minimal: un test qui tape à l'invite
+  (tests pty, `echo ... | lugforth` dans un BUILD) envoie d'abord
+  `full`, sinon `ed`, `use`, `internals`, `posix`... sont introuvables.
+  Un fichier donné en ligne de commande et `-e` gardent toutes les
+  couches.
+- Un nouveau mot qui n'est pas standard va dans une couche: ajoutez son
+  nom à une liste `layer{ ... }layer` de `common/layers.fs`, sinon
+  `common/layers_tests.fs` échoue (« not standard, in forth »).
+- Un chargeur gardé en chaîne évalue son texte avec
+  `['] evaluate with-layers`, pas `evaluate`: à une invite minimale son
+  `only forth also posix` ne trouverait ni `posix` ni `{`.
+- Un mot d'`internals` est vu par toute source qui dit `also internals`
+  (les éditeurs, la console): une aide nommée `count-words` y cachait
+  celle de writhdeck et cassait ses tests. Les aides de layers.fs
+  s'appellent `lay-...`.
+- `layer{` déplace tous les mots d'un nom; fait du plus récent au plus
+  ancien, l'ancien `+to` se retrouvait au-dessus et cachait le nouveau.
+  Il déplace maintenant le plus ancien d'abord.
+
 ## Pièges Forth rencontrés encore et encore
 
 - `b@` dans l'éditeur prend une *position dans le texte*, pas une

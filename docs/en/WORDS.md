@@ -9,8 +9,11 @@ pages `attic/oldsite/*.html`, from short notes in `tools/words_notes.py`, and
 from the stack comments and bindings in the Forth sources. A word of the ANS Forth standard that the project does not describe is
 marked *ANS*: it does what the standard says (see the links below).
 
-The columns: **Word**, **Stack** effect, **What it does**, and where the word
-exists: **P** Linux (POSIX) build, **W** web build.
+The columns: **Word**, **Stack** effect, **What it does**, where the word
+exists: **P** Linux (POSIX) build, **W** web build, and its **Layer** on Linux:
+`forth` (the Forth 2012 standard, found at a bare prompt), `lugforth`, `shell`
+or `apps` (found after `full`, or `also lugforth`...; see the Layers section of
+the manual). The web build has no layers: every word is in forth.
 
 ## Other places to read about the words
 
@@ -32,748 +35,755 @@ exists: **P** Linux (POSIX) build, **W** web build.
 
 ## The `forth` vocabulary
 
-620 words. 62 are described by the reference pages, 170 by the notes, 207 are standard words the project leaves to the standard, 169 have only a stack comment or binding, 12 have no description yet.
+627 words. 61 are described by the reference pages, 175 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 13 have no description yet.
 
 
 ### Arguments
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `argc` | `( -- n )` | The number of command line arguments. | P - |
-| `argv` | `( n -- a n )` | Command line argument number n, as a string (0 is the program, 1 the script). | P - |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `argc` | `( -- n )` | The number of command line arguments. | P - | lugforth |
+| `argv` | `( n -- a n )` | Command line argument number n, as a string (0 is the program, 1 the script). | P - | lugforth |
 
 ### Assembler
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `asm` | `( -- )` | Vocabulary of the inline assembler for the native CPU. See `common/assembler.fs`. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `asm` | `( -- )` | Vocabulary of the inline assembler for the native CPU. See `common/assembler.fs`. | P W | apps |
 
 ### Blocks
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `block` | `( n -- a )` | ANS. Get a 1024 byte block | P - |
-| `block-fid` | `( -- n )` | Value. The file handle of the file that holds the blocks, -1 if none. | P - |
-| `block-id` | `( -- n )` | Value. The number of the block now in the block buffer, -1 if none. | P - |
-| `buffer` | `( n -- a )` | ANS. Get a 1024 byte block without regard to old contents | P - |
-| `copy` | `( from to -- )` | Copies a block to another block. | P - |
-| `default-use` | `( -- )` | Deferred word run to open the default block file, `blocks.fb`. | P - |
-| `editor` | `( -- )` | Vocabulary of the block editor. | P - |
-| `empty-buffers` | `( -- )` | ANS. Empty all buffers | P - |
-| `flush` | `( -- )` | ANS. Save and empty all buffers | P - |
-| `list` | `( n -- )` | ANS. List a block | P - |
-| `load` | `( n -- )` | ANS. Evaluate a block | P - |
-| `open-blocks` | `( a n -- )` | Open a file as the block file | P - |
-| `save-buffers` | `( -- )` | ANS. Save all buffers | P - |
-| `scr` | `( -- a )` | ANS. Pointer to last listed block | P - |
-| `thru` | `( a b -- )` | ANS. Load blocks a thru b | P - |
-| `update` | `( -- )` | ANS. Mark the last block modified | P - |
-| `use` | `( "name" -- )` | Use "name" as the blockfile, e.g. USE /spiffs/foo | P - |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `block` | `( n -- a )` | ANS. Get a 1024 byte block | P - | forth |
+| `block-fid` | `( -- n )` | Value. The file handle of the file that holds the blocks, -1 if none. | P - | lugforth |
+| `block-id` | `( -- n )` | Value. The number of the block now in the block buffer, -1 if none. | P - | lugforth |
+| `buffer` | `( n -- a )` | ANS. Get a 1024 byte block without regard to old contents | P - | forth |
+| `copy` | `( from to -- )` | Copies a block to another block. | P - | lugforth |
+| `default-use` | `( -- )` | Deferred word run to open the default block file, `blocks.fb`. | P - | lugforth |
+| `editor` | `( -- )` | Vocabulary of the block editor. | P - | forth |
+| `empty-buffers` | `( -- )` | ANS. Empty all buffers | P - | forth |
+| `flush` | `( -- )` | ANS. Save and empty all buffers | P - | forth |
+| `list` | `( n -- )` | ANS. List a block | P - | forth |
+| `load` | `( n -- )` | ANS. Evaluate a block | P - | forth |
+| `save-buffers` | `( -- )` | ANS. Save all buffers | P - | forth |
+| `scr` | `( -- a )` | ANS. Pointer to last listed block | P - | forth |
+| `thru` | `( a b -- )` | ANS. Load blocks a thru b | P - | forth |
+| `update` | `( -- )` | ANS. Mark the last block modified | P - | forth |
+| `use` | `( "name" -- )` | Use "name" as the blockfile, e.g. USE /spiffs/foo | P - | lugforth |
 
 ### Boot and system
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `#!` | `( -- )` | Skips the rest of the line, so a script can start with `#! /usr/bin/env lugforth`. Immediate. | P W |
-| `(evaluate)` | `( a n -- )` | evaluate, the block being loaded stays: see load | P W |
-| `aft` | `( -- )` | eForth loop word: in `n for A aft B then C next`, A runs only the first time round, B every other time, C every time. | P W |
-| `binary` | `( -- )` | Sets the number base to 2. | P W |
-| `echo` | `( -- a )` | Variable. Typed characters are echoed while it is true. | P W |
-| `extend-line` | `( -- f )` | the input goes on to the end of the next line: false at the end of the file | P W |
-| `extract` | `( n base -- n2 c )` | Pictured numeric output: splits off the last digit of n. | P W |
-| `file-end` |  |  | P W |
-| `for` | `( n -- )` | eForth counted loop: `n for ... next` runs the body n+1 times, `r@` gives the count from n down to 0. | P W |
-| `fp0` | `( -- a )` | The float stack pointer at the start. | P W |
-| `help` | `( -- )` | Same as `info`. | P W |
-| `hld` | `( -- a )` | Variable. The position in the pictured numeric output buffer. | P W |
-| `info` | `( -- )` | Prints the version, the revision and the date of the build, the free dictionary, the stacks and a few hints. | P W |
-| `K` | `( -- n )` | The index of the third enclosing `do` loop, after `i` and `j`. | P W |
-| `line-end` | `( -- n )` | after the last character that is not blank | P W |
-| `n.` | `( n -- )` | Prints a number without a trailing space. | P W |
-| `next` | `( -- )` | Ends a `for` loop. | P W |
-| `octal` | `( -- )` | Sets the number base to 8. | P W |
-| `parse-more` | `( ch -- a n )` | as parse, but over as many lines of a file as it takes to find ch | P W |
-| `parse-name-more` | `( -- a n )` | the next name, over as many lines of a file as it takes: empty at the end | P W |
-| `pm-start` |  |  | P W |
-| `postpone,` | `( xt -- )` | Compiles a word the way `postpone` would. | P W |
-| `prompt` | `( -- )` | Deferred word that prints the input prompt. | P W |
-| `refill-file` | `( -- f )` | the next line of the file is the input: false at the end of the file | P W |
-| `refill-keys` |  |  | P W |
-| `rp0` | `( -- a )` | The return stack pointer at the start. | P W |
-| `r~` | `( "string~" -- a n )` | Raw string ending with `~`, on several lines if needed: `r~ text with \| bars ~`. Like `r"` and `r\|`, it needs no escapes. | P W |
-| `s>zt` | `( a n -- z )` | a transient s>z: here stays where it was, so a file word does not move pad | P W |
-| `script-bye` | `( -- )` | Ends a script: leaves the program when it ran from a file, and does nothing at the prompt. | P W |
-| `sp0` | `( -- a )` | The data stack pointer at the start. | P W |
-| `src-fid` |  |  | P W |
-| `str` | `( n -- a u )` | Converts a signed number to a string in the current base. | P W |
-| `structures` | `( -- )` | Vocabulary for building C-style structures. | P W |
-| `tib` | `( -- a )` | The address of the terminal input buffer. | P W |
-| `used` | `( -- n )` | The number of bytes of the dictionary in use. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `#!` | `( -- )` | Skips the rest of the line, so a script can start with `#! /usr/bin/env lugforth`. Immediate. | P W | lugforth |
+| `(evaluate)` | `( a n -- )` | evaluate, the block being loaded stays: see load | - W |  |
+| `aft` | `( -- )` | eForth loop word: in `n for A aft B then C next`, A runs only the first time round, B every other time, C every time. | P W | lugforth |
+| `binary` | `( -- )` | Sets the number base to 2. | P W | lugforth |
+| `echo` | `( -- a )` | Variable. Typed characters are echoed while it is true. | P W | lugforth |
+| `extend-line` | `( -- f )` | the input goes on to the end of the next line: false at the end of the file | P W | lugforth |
+| `extract` | `( n base -- n2 c )` | Pictured numeric output: splits off the last digit of n. | P W | lugforth |
+| `file-end` |  |  | - W |  |
+| `for` | `( n -- )` | eForth counted loop: `n for ... next` runs the body n+1 times, `r@` gives the count from n down to 0. | P W | lugforth |
+| `fp0` | `( -- a )` | The float stack pointer at the start. | P W | lugforth |
+| `help` | `( -- )` | Same as `info`. | P W | forth |
+| `hld` | `( -- a )` | Variable. The position in the pictured numeric output buffer. | P W | lugforth |
+| `info` | `( -- )` | Prints the version, the revision and the date of the build, the free dictionary, the stacks and a few hints. | P W | forth |
+| `K` | `( -- n )` | The index of the third enclosing `do` loop, after `i` and `j`. | P W | lugforth |
+| `line-end` | `( -- n )` | after the last character that is not blank | - W |  |
+| `n.` | `( n -- )` | Prints a number without a trailing space. | P W | lugforth |
+| `next` | `( -- )` | Ends a `for` loop. | P W | lugforth |
+| `octal` | `( -- )` | Sets the number base to 8. | P W | lugforth |
+| `parse-more` | `( ch -- a n )` | as parse, but over as many lines of a file as it takes to find ch | P W | lugforth |
+| `parse-name-more` | `( -- a n )` | the next name, over as many lines of a file as it takes: empty at the end | P W | lugforth |
+| `pm-start` |  |  | - W |  |
+| `postpone,` | `( xt -- )` | Compiles a word the way `postpone` would. | P W | lugforth |
+| `prompt` | `( -- )` | Deferred word that prints the input prompt. | P W | lugforth |
+| `refill-file` | `( -- f )` | the next line of the file is the input: false at the end of the file | - W |  |
+| `refill-keys` |  |  | - W |  |
+| `rp0` | `( -- a )` | The return stack pointer at the start. | P W | lugforth |
+| `r~` | `( "string~" -- a n )` | Raw string ending with `~`, on several lines if needed: `r~ text with \| bars ~`. Like `r"` and `r\|`, it needs no escapes. | P W | lugforth |
+| `s>zt` | `( a n -- z )` | a transient s>z: here stays where it was, so a file word does not move pad | P W | lugforth |
+| `script-bye` | `( -- )` | Ends a script: leaves the program when it ran from a file, and does nothing at the prompt. | P W | lugforth |
+| `sp0` | `( -- a )` | The data stack pointer at the start. | P W | lugforth |
+| `src-fid` |  |  | - W |  |
+| `str` | `( n -- a u )` | Converts a signed number to a string in the current base. | P W | lugforth |
+| `structures` | `( -- )` | Vocabulary for building C-style structures. | P W | lugforth |
+| `tib` | `( -- a )` | The address of the terminal input buffer. | P W | lugforth |
+| `used` | `( -- n )` | The number of bytes of the dictionary in use. | P W | lugforth |
 
 ### Desktop
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `graphics` | `( -- )` | Lazy loaded generic graphics interface (a window and a back buffer, on X11 or the web). See `common/graphics.fs`. | P - |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `graphics` | `( -- )` | Lazy loaded generic graphics interface (a window and a back buffer, on X11 or the web). See `common/graphics.fs`. | P - | apps |
 
 ### Dictionary Images and Startup
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `remember` | `( -- )` | Save a snapshot to the default file (./myforth or /spiffs/myforth on ESP32). | P - |
-| `reset` | `( -- )` | Delete the default filename. | P - |
-| `restore` | `( "name" -- )` | Restore a snapshot from a file. | P - |
-| `revive` | `( -- )` | Restore the default filename. | P - |
-| `save` | `( "name" -- )` | Saves a snapshot of the current dictionary to a file. | P - |
-| `startup:` | `( "name" -- )` | Save a snapshot to the default file arranging for "name" to be run on startup. | P - |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `remember` | `( -- )` | Save a snapshot to the default file (./myforth or /spiffs/myforth on ESP32). | P - | lugforth |
+| `reset` | `( -- )` | Delete the default filename. | P - | lugforth |
+| `restore` | `( "name" -- )` | Restore a snapshot from a file. | P - | lugforth |
+| `revive` | `( -- )` | Restore the default filename. | P - | lugforth |
+| `save` | `( "name" -- )` | Saves a snapshot of the current dictionary to a file. | P - | lugforth |
+| `startup:` | `( "name" -- )` | Save a snapshot to the default file arranging for "name" to be run on startup. | P - | lugforth |
 
 ### Dictionary entries
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `>flags` | `( xt -- n )` | The flag byte of a definition (bit 0 is set for immediate words). | P W |
-| `>flags&` | `( xt -- a )` | The address of the flag byte of a definition. | P W |
-| `>link` | `( xt -- xt2 )` | The definition that comes before this one in its vocabulary. | P W |
-| `>link&` | `( xt -- a )` | The address of the link field of a definition. | P W |
-| `>name` | `( xt -- a n )` | The name of a definition, as a string. | P W |
-| `>params` | `( xt -- n )` | The number of parameter cells a definition keeps in its header. | P W |
-| `>size` | `( xt -- n )` | The size in bytes of a definition header: name, flags, link and its parameter cells. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `>flags` | `( xt -- n )` | The flag byte of a definition (bit 0 is set for immediate words). | P W | lugforth |
+| `>flags&` | `( xt -- a )` | The address of the flag byte of a definition. | P W | lugforth |
+| `>link` | `( xt -- xt2 )` | The definition that comes before this one in its vocabulary. | P W | lugforth |
+| `>link&` | `( xt -- a )` | The address of the link field of a definition. | P W | lugforth |
+| `>name` | `( xt -- a n )` | The name of a definition, as a string. | P W | lugforth |
+| `>params` | `( xt -- n )` | The number of parameter cells a definition keeps in its header. | P W | lugforth |
+| `>size` | `( xt -- n )` | The size in bytes of a definition header: name, flags, link and its parameter cells. | P W | lugforth |
 
 ### Files
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `BIN` | `( fh -- fh )` | ANS. | P - |
-| `blocks-editor` | `( "n" -- )` | Full screen editor of block n (or of the block last listed) of the file chosen with use; compiled on first use. | P - |
-| `CLOSE-DIR` | `( dh -- ior )` | Closes a directory opened with `open-dir`. | P - |
-| `CLOSE-FILE` | `( fh -- ior )` | ANS. | P - |
-| `CREATE-FILE` | `( a n fam -- fh ior )` | ANS. | P - |
-| `DELETE-FILE` | `( a n -- ior )` | ANS. | P - |
-| `file-exists?` | `( a n -- f )` | True if the named file can be opened. | P - |
-| `file-position` | `( fh -- ud ior )` | ANS. | P - |
-| `file-size` | `( fh -- ud ior )` | ANS. | P - |
-| `included?` | `( a n -- f )` | True if the file was already included. | P - |
-| `needs` | `( "name" -- )` | Includes a file unless it was already included. | P - |
-| `NON-BLOCK` | `( fh -- ior )` | Puts an open file or socket in non-blocking mode. | P - |
-| `OPEN-DIR` | `( a n -- dh ior )` | Opens a directory by name. | P - |
-| `OPEN-FILE` | `( a n fam -- fh ior )` | ANS. | P - |
-| `R/O` | `( -- mode )` | ANS. | P - |
-| `R/W` | `( -- mode )` | ANS. | P - |
-| `READ-DIR` | `( dh -- a n )` | The name of the next entry of an open directory, or 0 at the end. | P - |
-| `READ-FILE` | `( a n fh -- n ior )` | ANS. | P - |
-| `reposition-file` | `( ud fh -- ior )` | ANS. | P - |
-| `require` | `( "name" -- )` |  | P - |
-| `streams` | `( -- )` | Vocabulary of byte streams (ring buffers). | P - |
-| `visual` | `( -- )` | Lazy loaded visual (full screen) editor. | P - |
-| `W/O` | `( -- mode )` | ANS. | P - |
-| `WRITE-FILE` | `( a n fh -- ior )` | ANS. | P - |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `BIN` | `( fh -- fh )` | ANS. | P - | forth |
+| `blocks-editor` | `( "n" -- )` | Full screen editor of block n (or of the block last listed) of the file chosen with use; compiled on first use. | P - | apps |
+| `CLOSE-DIR` | `( dh -- ior )` | Closes a directory opened with `open-dir`. | P - | lugforth |
+| `CLOSE-FILE` | `( fh -- ior )` | ANS. | P - | forth |
+| `CREATE-FILE` | `( a n fam -- fh ior )` | ANS. | P - | forth |
+| `DELETE-FILE` | `( a n -- ior )` | ANS. | P - | forth |
+| `file-exists?` | `( a n -- f )` | True if the named file can be opened. | P - | lugforth |
+| `file-position` | `( fh -- ud ior )` | ANS. | P - | forth |
+| `file-size` | `( fh -- ud ior )` | ANS. | P - | forth |
+| `included?` | `( a n -- f )` | True if the file was already included. | P - | lugforth |
+| `needs` | `( "name" -- )` | Includes a file unless it was already included. | P - | forth |
+| `NON-BLOCK` | `( fh -- ior )` | Puts an open file or socket in non-blocking mode. | P - | lugforth |
+| `OPEN-DIR` | `( a n -- dh ior )` | Opens a directory by name. | P - | lugforth |
+| `OPEN-FILE` | `( a n fam -- fh ior )` | ANS. | P - | forth |
+| `R/O` | `( -- mode )` | ANS. | P - | forth |
+| `R/W` | `( -- mode )` | ANS. | P - | forth |
+| `READ-DIR` | `( dh -- a n )` | The name of the next entry of an open directory, or 0 at the end. | P - | lugforth |
+| `READ-FILE` | `( a n fh -- n ior )` | ANS. | P - | forth |
+| `reposition-file` | `( ud fh -- ior )` | ANS. | P - | forth |
+| `require` | `( "name" -- )` |  | P - | forth |
+| `streams` | `( -- )` | Vocabulary of byte streams (ring buffers). | P - | lugforth |
+| `visual` | `( -- )` | Lazy loaded visual (full screen) editor. | P - | apps |
+| `W/O` | `( -- mode )` | ANS. | P - | forth |
+| `WRITE-FILE` | `( a n fh -- ior )` | ANS. | P - | forth |
 
 ### Floating-Point
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `#fs` | `( r -- )` | Pictured numeric output for a float: adds its digits (and a minus sign) to the number being built. Used by `f.`. | P W |
-| `1/F` | `( r -- r2 )` | The inverse of a float, 1/r. | P W |
-| `afliteral` | `( r -- )` | Compiles a float as a literal. Immediate. | P W |
-| `F*` | `( r r -- r )` | ANS. Primitive defined in C. | P W |
-| `F+` | `( r r -- r )` | ANS. Primitive defined in C. | P W |
-| `F-` | `( r r -- r )` | ANS. Primitive defined in C. | P W |
-| `f.s` | `( -- )` | Print float stack. | P W |
-| `F/` | `( r r -- r )` | ANS. Primitive defined in C. | P W |
-| `F0<` | `( r -- f )` | ANS. Primitive defined in C. | P W |
-| `F0=` | `( r -- f )` | ANS. Primitive defined in C. | P W |
-| `F<` | `( r r -- f )` | ANS. Primitive defined in C. | P W |
-| `F<=` | `( r1 r2 -- f )` | True if r1 is less than or equal to r2. | P W |
-| `F<>` | `( r1 r2 -- f )` | True if r1 and r2 are different. | P W |
-| `F=` | `( r1 r2 -- f )` | True if r1 and r2 are equal. | P W |
-| `F>` | `( r1 r2 -- f )` | True if r1 is greater than r2. | P W |
-| `F>=` | `( r1 r2 -- f )` | True if r1 is greater than or equal to r2. | P W |
-| `F>S` | `( r -- n )` | ANS. Primitive defined in C. | P W |
-| `fconstant` | `( r "name" )` | ANS. | P W |
-| `FDROP` | `( r -- )` | ANS. Primitive defined in C. | P W |
-| `FDUP` | `( r -- r r )` | ANS. Primitive defined in C. | P W |
-| `fliteral` | `( r -- )` | ANS. IMMEDIATE | P W |
-| `FNIP` | `( ra rb -- rb )` | Drops the float below the top of the float stack. | P W |
-| `FOVER` | `( ra rb -- ra rb ra )` | ANS. Primitive defined in C. | P W |
-| `FP!` | `( a -- )` | Sets the float stack pointer. | P W |
-| `FP@` | `( -- a )` | The float stack pointer. | P W |
-| `FSQRT` | `( r -- r )` | ANS. Primitive defined in C. | P W |
-| `FSWAP` | `( ra rb -- rb ra )` | ANS. Primitive defined in C. | P W |
-| `fvariable` | `( "name" )` | ANS. | P W |
-| `PI` | `( -- r )` | The constant pi. | P W |
-| `S>F` | `( n -- r )` | ANS. Primitive defined in C. | P W |
-| `SF!` | `( r a -- )` | ANS. Single precision store | P W |
-| `sf,` | `( r -- )` | Compiles a float into the dictionary. | P W |
-| `SF@` | `( a -- r )` | ANS. Single precision load | P W |
-| `SFLOAT` | `( -- 4 )` | Constant, the size in bytes of a float (single precision). | P W |
-| `SFLOAT+` | `( a -- a+4 )` | ANS. Primitive defined in C. | P W |
-| `SFLOATS` | `( n -- n*4 )` | ANS. Primitive defined in C. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `#fs` | `( r -- )` | Pictured numeric output for a float: adds its digits (and a minus sign) to the number being built. Used by `f.`. | P W | lugforth |
+| `1/F` | `( r -- r2 )` | The inverse of a float, 1/r. | P W | lugforth |
+| `afliteral` | `( r -- )` | Compiles a float as a literal. Immediate. | P W | lugforth |
+| `F*` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `F+` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `F-` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `f.s` | `( -- )` | Print float stack. | P W | lugforth |
+| `F/` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `F0<` | `( r -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `F0=` | `( r -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `F<` | `( r r -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `F<=` | `( r1 r2 -- f )` | True if r1 is less than or equal to r2. | P W | lugforth |
+| `F<>` | `( r1 r2 -- f )` | True if r1 and r2 are different. | P W | lugforth |
+| `F=` | `( r1 r2 -- f )` | True if r1 and r2 are equal. | P W | lugforth |
+| `F>` | `( r1 r2 -- f )` | True if r1 is greater than r2. | P W | lugforth |
+| `F>=` | `( r1 r2 -- f )` | True if r1 is greater than or equal to r2. | P W | lugforth |
+| `F>S` | `( r -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `fconstant` | `( r "name" )` | ANS. | P W | forth |
+| `FDROP` | `( r -- )` | ANS. Primitive defined in C. | P W | forth |
+| `FDUP` | `( r -- r r )` | ANS. Primitive defined in C. | P W | forth |
+| `fliteral` | `( r -- )` | ANS. IMMEDIATE | P W | forth |
+| `FNIP` | `( ra rb -- rb )` | Drops the float below the top of the float stack. | P W | lugforth |
+| `FOVER` | `( ra rb -- ra rb ra )` | ANS. Primitive defined in C. | P W | forth |
+| `FP!` | `( a -- )` | Sets the float stack pointer. | P W | lugforth |
+| `FP@` | `( -- a )` | The float stack pointer. | P W | lugforth |
+| `FSQRT` | `( r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `FSWAP` | `( ra rb -- rb ra )` | ANS. Primitive defined in C. | P W | forth |
+| `fvariable` | `( "name" )` | ANS. | P W | forth |
+| `PI` | `( -- r )` | The constant pi. | P W | lugforth |
+| `S>F` | `( n -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `SF!` | `( r a -- )` | ANS. Single precision store | P W | forth |
+| `sf,` | `( r -- )` | Compiles a float into the dictionary. | P W | lugforth |
+| `SF@` | `( a -- r )` | ANS. Single precision load | P W | forth |
+| `SFLOAT` | `( -- 4 )` | Constant, the size in bytes of a float (single precision). | P W | lugforth |
+| `SFLOAT+` | `( a -- a+4 )` | ANS. Primitive defined in C. | P W | forth |
+| `SFLOATS` | `( n -- n*4 )` | ANS. Primitive defined in C. | P W | forth |
 
 ### Interpret Time Conditions
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `(defined?)` | `( "name" -- xt\|0 )` | the xt of the next word, in any state | P W |
-| `[ELSE]` | `( -- )` | ANS. Interpret time ELSE. | P W |
-| `[IF]` | `( f -- )` | ANS. Conditionally interpret the text the follows. | P W |
-| `[THEN]` | `( -- )` | ANS. Interpret time THEN. | P W |
-| `DEFINED?` | `( "name" -- xt\|0 )` | Check if a word exists (works at compile time too). | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `(defined?)` | `( "name" -- xt\|0 )` | the xt of the next word, in any state | - W |  |
+| `[ELSE]` | `( -- )` | ANS. Interpret time ELSE. | P W | forth |
+| `[IF]` | `( f -- )` | ANS. Conditionally interpret the text the follows. | P W | forth |
+| `[THEN]` | `( -- )` | ANS. Interpret time THEN. | P W | forth |
+| `DEFINED?` | `( "name" -- xt\|0 )` | Check if a word exists (works at compile time too). | P W | lugforth |
 
 ### Linux Opcodes
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `DLSYM` | `( module name-z -- fn )` | C `dlsym`: the address of a symbol in a shared library, or of the main program's symbols when module is 0. | P - |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `DLSYM` | `( module name-z -- fn )` | C `dlsym`: the address of a symbol in a shared library, or of the main program's symbols when module is 0. | P - | lugforth |
 
 ### Locals
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `+to` | `( n "name" -- )` | Adds n to a `value` or a local: `1 +to count`. | P W |
-| `{` | `( "names" -- )` | Declares locals: `{ a b -- c }`. The values are taken from the stack; what follows `--` is only a comment. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `+to` | `( n "name" -- )` | Adds n to a `value` or a local: `1 +to count`. | P W | lugforth |
+| `{` | `( "names" -- )` | Declares locals: `{ a b -- c }`. The values are taken from the stack; what follows `--` is only a comment. | P W | lugforth |
 
 ### Null Terminated Strings
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `s>z` | `( a n -- z )` | Conver a counted string string to null terminated (copies string to heap) | P W |
-| `z"` | `( "string" -- z )` | Creates a null terminated string on the heap | P W |
-| `z>s` | `( z -- a n )` | Convert a null terminated string to a counted string | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `s>z` | `( a n -- z )` | Conver a counted string string to null terminated (copies string to heap) | P W | lugforth |
+| `z"` | `( "string" -- z )` | Creates a null terminated string on the heap | P W | lugforth |
+| `z>s` | `( z -- a n )` | Convert a null terminated string to a counted string | P W | lugforth |
 
 ### Primitives
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `(FIND)` |  | Primitive defined in C. | P W |
-| `-rot` | `( a b c -- c a b )` | The reverse of `rot`. | P W |
-| `3dup` | `( a b c -- a b c a b c )` | Duplicates the top three cells. | P W |
-| `4*` | `( n -- n*4 )` | Multiplies by 4. | P W |
-| `4/` | `( n -- n/4 )` | Divides by 4 with an arithmetic shift. | P W |
-| `<=` | `( a b -- f )` | True if a is less than or equal to b. | P W |
-| `>=` | `( a b -- f )` | True if a is greater than or equal to b. | P W |
-| `ARSHIFT` | `( n u -- n2 )` | Shifts n right by u bits, keeping the sign. | P W |
-| `CELL` | `( -- n )` | The size of a cell in bytes. | P W |
-| `cell/` | `( n -- n2 )` | Divides a size in bytes by the size of a cell. | P W |
-| `context` | `( -- a )` | The address of the top of the search order. | P W |
-| `current` | `( -- a )` | The address of the variable that says which vocabulary `definitions` go to. | P W |
-| `L!` | `( n a -- )` | Stores the low 32 bits of n at address a. | P W |
-| `latestxt` | `( -- xt )` | The execution token of the word defined last. | P W |
-| `nl` | `( -- n )` | The newline character, 10. | P W |
-| `rdrop` | `( r: n n -- )` | Primitive defined in C. | P W |
-| `RP!` | `( a -- )` | Sets the return stack pointer. | P W |
-| `RP@` | `( -- a )` | The return stack pointer. | P W |
-| `SL@` | `( a -- n )` | Fetches a signed 32 bit number. | P W |
-| `SP!` | `( a -- )` | Sets the data stack pointer. | P W |
-| `SP@` | `( -- a )` | The data stack pointer. | P W |
-| `SW@` | `( a -- n )` | Fetches a signed 16 bit number. | P W |
-| `U/MOD` | `( u u2 -- rem quot )` | Unsigned division with the remainder. | P W |
-| `UL@` | `( a -- u )` | Fetches an unsigned 32 bit number. | P W |
-| `UW@` | `( a -- u )` | Fetches an unsigned 16 bit number. | P W |
-| `W!` | `( n a -- )` | Stores the low 16 bits of n at address a. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `(FIND)` |  |  | P W | lugforth |
+| `-rot` | `( a b c -- c a b )` | The reverse of `rot`. | P W | lugforth |
+| `3dup` | `( a b c -- a b c a b c )` | Duplicates the top three cells. | P W | lugforth |
+| `4*` | `( n -- n*4 )` | Multiplies by 4. | P W | lugforth |
+| `4/` | `( n -- n/4 )` | Divides by 4 with an arithmetic shift. | P W | lugforth |
+| `<=` | `( a b -- f )` | True if a is less than or equal to b. | P W | lugforth |
+| `>=` | `( a b -- f )` | True if a is greater than or equal to b. | P W | lugforth |
+| `ARSHIFT` | `( n u -- n2 )` | Shifts n right by u bits, keeping the sign. | P W | lugforth |
+| `CELL` | `( -- n )` | The size of a cell in bytes. | P W | lugforth |
+| `cell/` | `( n -- n2 )` | Divides a size in bytes by the size of a cell. | P W | lugforth |
+| `context` | `( -- a )` | The address of the top of the search order. | P W | lugforth |
+| `current` | `( -- a )` | The address of the variable that says which vocabulary `definitions` go to. | P W | lugforth |
+| `L!` | `( n a -- )` | Stores the low 32 bits of n at address a. | P W | lugforth |
+| `latestxt` | `( -- xt )` | The execution token of the word defined last. | P W | lugforth |
+| `nl` | `( -- n )` | The newline character, 10. | P W | lugforth |
+| `rdrop` | `( r: n n -- )` |  | P W | lugforth |
+| `RP!` | `( a -- )` | Sets the return stack pointer. | P W | lugforth |
+| `RP@` | `( -- a )` | The return stack pointer. | P W | lugforth |
+| `SL@` | `( a -- n )` | Fetches a signed 32 bit number. | P W | lugforth |
+| `SP!` | `( a -- )` | Sets the data stack pointer. | P W | lugforth |
+| `SP@` | `( -- a )` | The data stack pointer. | P W | lugforth |
+| `SW@` | `( a -- n )` | Fetches a signed 16 bit number. | P W | lugforth |
+| `U/MOD` | `( u u2 -- rem quot )` | Unsigned division with the remainder. | P W | lugforth |
+| `UL@` | `( a -- u )` | Fetches an unsigned 32 bit number. | P W | lugforth |
+| `UW@` | `( a -- u )` | Fetches an unsigned 16 bit number. | P W | lugforth |
+| `W!` | `( n a -- )` | Stores the low 16 bits of n at address a. | P W | lugforth |
 
 ### Raw Strings
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `r"` | `( "string" -- a n )` | Creates a temporary counted string | P W |
-| `r\|` | `( string\| -- a n )` | Creates a temporary counted string ending with \| | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `r"` | `( "string" -- a n )` | Creates a temporary counted string | P W | lugforth |
+| `r\|` | `( string\| -- a n )` | Creates a temporary counted string ending with \| | P W | lugforth |
 
 ### Shell Utilities
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `cat` | `( "path" -- )` | Print contents of "path" file. | P - |
-| `cd` | `( "path" -- )` | Change director to "path". | P - |
-| `cp` | `( "src" "dst" -- )` | Copy "src" file to "dst". | P - |
-| `ls` | `( "path" -- )` | List files or directories in "path". | P - |
-| `mkdir` | `( "path" -- )` | Create directory "path". | P - |
-| `mv` | `( "src" "dst" -- )` | Rename "src" file to "dst". | P - |
-| `pwd` | `( -- )` | Print current directory. | P - |
-| `rm` | `( "path" -- )` | Remove "path" file. | P - |
-| `rmdir` | `( "path" -- )` | Remove directory "path". | P - |
-| `touch` | `( "path" -- )` | Create "path" file if it doesn't exist. | P - |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `cat` | `( "path" -- )` | Print contents of "path" file. | P - | shell |
+| `cd` | `( "path" -- )` | Change director to "path". | P - | shell |
+| `cp` | `( "src" "dst" -- )` | Copy "src" file to "dst". | P - | shell |
+| `ls` | `( "path" -- )` | List files or directories in "path". | P - | shell |
+| `mkdir` | `( "path" -- )` | Create directory "path". | P - | shell |
+| `mv` | `( "src" "dst" -- )` | Rename "src" file to "dst". | P - | shell |
+| `pwd` | `( -- )` | Print current directory. | P - | shell |
+| `rm` | `( "path" -- )` | Remove "path" file. | P - | shell |
+| `rmdir` | `( "path" -- )` | Remove directory "path". | P - | shell |
+| `touch` | `( "path" -- )` | Create "path" file if it doesn't exist. | P - | shell |
 
 ### System
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `ms` | `( n -- )` | ANS. Pause for some number of milliseconds. | P W |
-| `ms-ticks` | `( -- n )` | Time since start in milliseconds. | P W |
-| `terminate` | `( n -- )` | Call system exit. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `ms` | `( n -- )` | ANS. Pause for some number of milliseconds. | P W | forth |
+| `ms-ticks` | `( -- n )` | Time since start in milliseconds. | P W | lugforth |
+| `terminate` | `( n -- )` | Call system exit. | P W | lugforth |
 
 ### Tasks
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `pause` | `( -- )` | Yield to other tasks. | P W |
-| `pause?` | `( -- f )` | True if another task is waiting to run. | P W |
-| `start-task` | `( task -- )` | Activate a task. | P W |
-| `task` | `( xt dsz rsz "name" -- )` | Create a new task with dsz size data stack and rsz size return stack running xt. | P W |
-| `tasks` | `( -- )` | Vocabulary of the cooperative tasks. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `pause` | `( -- )` | Yield to other tasks. | P W | lugforth |
+| `pause?` | `( -- f )` | True if another task is waiting to run. | P W | lugforth |
+| `start-task` | `( task -- )` | Activate a task. | P W | lugforth |
+| `task` | `( xt dsz rsz "name" -- )` | Create a new task with dsz size data stack and rsz size return stack running xt. | P W | lugforth |
+| `tasks` | `( -- )` | Vocabulary of the cooperative tasks. | P W | lugforth |
 
 ### Terminal colors
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `ansi` | `( -- )` | Vocabulary of terminal escape sequences: colors, cursor, screen. | P W |
-| `bg` | `( n -- )` | Sets the terminal background color, 0 to 255 (ANSI escape sequence). | P W |
-| `fg` | `( n -- )` | Sets the terminal text color, 0 to 255 (ANSI escape sequence). | P W |
-| `normal` | `( -- )` | Resets the terminal colors and attributes. | P W |
-| `set-title` | `( a n -- )` | Sets the title of the terminal window. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `ansi` | `( -- )` | Vocabulary of terminal escape sequences: colors, cursor, screen. | P W | lugforth |
+| `bg` | `( n -- )` | Sets the terminal background color, 0 to 255 (ANSI escape sequence). | P W | lugforth |
+| `fg` | `( n -- )` | Sets the terminal text color, 0 to 255 (ANSI escape sequence). | P W | lugforth |
+| `normal` | `( -- )` | Resets the terminal colors and attributes. | P W | lugforth |
+| `set-title` | `( a n -- )` | Sets the title of the terminal window. | P W | lugforth |
 
 ### Utilities
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `assert` | `( f -- )` | Testing framework: throws if the flag is false. See `common/testing.fs`. | P W |
-| `dump` | `( a n -- )` | ANS. Dump a memory region | P W |
-| `dump-file` | `( data data# fn fn# -- )` | Write contents of a file throws on error. | P - |
-| `remaining` | `( -- n )` | Bytes remaining in Forth heap. | P W |
-| `see` | `( "name" -- )` | ANS. Attempt to decompile a word | P W |
-| `startswith?` | `( a n a2 n2 -- f )` | True if the first string starts with the second. | P W |
-| `str=` | `( a n a2 n2 -- f )` | True if two strings are equal. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `assert` | `( f -- )` | Testing framework: throws if the flag is false. See `common/testing.fs`. | P W | lugforth |
+| `dump` | `( a n -- )` | ANS. Dump a memory region | P W | forth |
+| `dump-file` | `( data data# fn fn# -- )` | Write contents of a file throws on error. | P - | shell |
+| `remaining` | `( -- n )` | Bytes remaining in Forth heap. | P W | lugforth |
+| `see` | `( "name" -- )` | ANS. Attempt to decompile a word | P W | forth |
+| `startswith?` | `( a n a2 n2 -- f )` | True if the first string starts with the second. | P W | lugforth |
+| `str=` | `( a n a2 n2 -- f )` | True if two strings are equal. | P W | lugforth |
 
 ### Vocabularies
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `also` | `( -- )` | ANS. Duplicate the vocabulary at the top of the vocabulary stack | P W |
-| `definitions` | `( -- )` | ANS. Make the context vocabulary the current vocabulary | P W |
-| `FORTH` | `( -- )` | ANS. Make the FORTH vocabulary the context vocabulary | P W |
-| `internals` | `( -- )` | Vocabulary of the inner workings of the system. | P W |
-| `only` | `( -- )` | ANS. Reset context stack to one item, the FORTH dictionary Non-standard, as there's no distinct ONLY vocabulary | P W |
-| `order` | `( -- )` | ANS. Print the vocabulary search order | P W |
-| `previous` | `( -- )` | ANS. Drop the vocabulary at the top of the vocabulary stack | P W |
-| `recognizers` | `( -- )` | Vocabulary of the recognizers, which decide what to do with a word that is not found. | P W |
-| `sealed` | `( -- )` | Alter the last vocabulary defined so it doesn't chain | P W |
-| `transfer` | `( "name" )` | Move a word from its current dictionary to the current vocabulary Useful for "hiding" built-in words | P W |
-| `transfer{` | `( -- )` | Starts a list of names to copy into the current vocabulary, ended by `}transfer`: `transfer{ dup drop }transfer`. | P W |
-| `vlist` | `( -- )` | List the words in the context vocabulary (not chains) | P W |
-| `vocabulary` | `( "name" )` | Create a vocabulary with the current vocabulary as parent | P W |
-| `words` | `( -- )` | ANS. List the words in the context vocabulary (including chains) | P W |
-| `}transfer` | `( -- )` | Ends a `transfer{` list. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `also` | `( -- )` | ANS. Duplicate the vocabulary at the top of the vocabulary stack | P W | forth |
+| `definitions` | `( -- )` | ANS. Make the context vocabulary the current vocabulary | P W | forth |
+| `FORTH` | `( -- )` | ANS. Make the FORTH vocabulary the context vocabulary | P W | forth |
+| `internals` | `( -- )` | Vocabulary of the inner workings of the system. | P W | lugforth |
+| `only` | `( -- )` | ANS. Reset context stack to one item, the FORTH dictionary Non-standard, as there's no distinct ONLY vocabulary | P W | forth |
+| `order` | `( -- )` | ANS. Print the vocabulary search order | P W | forth |
+| `previous` | `( -- )` | ANS. Drop the vocabulary at the top of the vocabulary stack | P W | forth |
+| `recognizers` | `( -- )` | Vocabulary of the recognizers, which decide what to do with a word that is not found. | P W | lugforth |
+| `sealed` | `( -- )` | Alter the last vocabulary defined so it doesn't chain | P W | lugforth |
+| `transfer` | `( "name" )` | Move a word from its current dictionary to the current vocabulary Useful for "hiding" built-in words | P W | lugforth |
+| `transfer{` | `( -- )` | Starts a list of names to copy into the current vocabulary, ended by `}transfer`: `transfer{ dup drop }transfer`. | P W | lugforth |
+| `vlist` | `( -- )` | List the words in the context vocabulary (not chains) | P W | lugforth |
+| `vocabulary` | `( "name" )` | Create a vocabulary with the current vocabulary as parent | P W | lugforth |
+| `words` | `( -- )` | ANS. List the words in the context vocabulary (including chains) | P W | forth |
+| `}transfer` | `( -- )` | Ends a `transfer{` list. | P W | lugforth |
 
 ### µEforth Internals
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `CREATE` | `( "name" -- )` | ANS. Primitive defined in C. | P W |
-| `find` | `( c-addr -- c-addr 0 \| xt 1 \| xt -1 )` | ANS. The standard FIND: a counted string in, 1 for an immediate word, -1 for the others, the string and 0 if missing. | P W |
-| `PARSE` | `( ch -- a n )` | ANS. Primitive defined in C. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `CREATE` | `( "name" -- )` | ANS. Primitive defined in C. | P W | forth |
+| `find` | `( c-addr -- c-addr 0 \| xt 1 \| xt -1 )` | ANS. The standard FIND: a counted string in, 1 for an immediate word, -1 for the others, the string and 0 if missing. | P W | forth |
+| `PARSE` | `( ch -- a n )` | ANS. Primitive defined in C. | P W | forth |
 
 ### Standard words
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `!` |  | ANS. Primitive defined in C. | P W |
-| `#` | `( ud -- ud' )` | ANS. | P W |
-| `#>` | `( xd -- a n )` | ANS. | P W |
-| `#s` | `( ud -- 0 0 )` | ANS. | P W |
-| `#tib` |  | ANS. Primitive defined in C. | P W |
-| `'` |  | ANS. | P W |
-| `(` |  | ANS. | P W |
-| `(local)` | `( a n -- )` | ANS. | P W |
-| `*` | `( n n -- n )` | ANS. Primitive defined in C. | P W |
-| `*/` | `( n n n -- n )` | ANS. | P W |
-| `*/MOD` |  | ANS. Primitive defined in C. | P W |
-| `+` |  | ANS. Primitive defined in C. | P W |
-| `+!` | `( n a -- )` | ANS. Primitive defined in C. | P W |
-| `+loop` | `( n -- )` | ANS. The loop ends on the signed overflow of x + n, x = index - limit + MIN_INT (see tier2_opcodes.h). | P W |
-| `,` | `( n -- )` | ANS. | P W |
-| `-` | `( n n -- n )` | ANS. Primitive defined in C. | P W |
-| `-trailing` | `( a n -- a n' )` | ANS. | P W |
-| `.` | `( w -- )` | ANS. | P W |
-| `."` |  | ANS. | P W |
-| `.(` | `( -- )` | ANS. | P W |
-| `.r` | `( n width -- )` | ANS. | P W |
-| `.s` |  | ANS. | P W |
-| `/` | `( n n -- n )` | ANS. Primitive defined in C. | P W |
-| `/mod` | `( n n -- n n )` | ANS. Primitive defined in C. | P W |
-| `/string` | `( a n k -- a n )` | ANS. | P W |
-| `0<` |  | ANS. Primitive defined in C. | P W |
-| `0<>` | `( n -- n )` | ANS. Primitive defined in C. | P W |
-| `0=` |  | ANS. Primitive defined in C. | P W |
-| `0>` | `( n -- f )` | ANS. | P W |
-| `1+` |  | ANS. Primitive defined in C. | P W |
-| `1-` |  | ANS. Primitive defined in C. | P W |
-| `2!` | `( x1 x2 a -- )` | ANS. Primitive defined in C. | P W |
-| `2*` |  | ANS. Primitive defined in C. | P W |
-| `2/` |  | ANS. Primitive defined in C. | P W |
-| `2>r` | `( a b -- )` | ANS. | P W |
-| `2@` | `( a -- x1 x2 )` | ANS. As the standard has them: x2 is at a, x1 in the next cell. | P W |
-| `2constant` | `( a b "name" -- )` | ANS. | P W |
-| `2drop` | `( n n -- )` | ANS. Primitive defined in C. | P W |
-| `2dup` | `( a b -- a b a b )` | ANS. Primitive defined in C. | P W |
-| `2literal` | `( a b -- )` | ANS. | P W |
-| `2over` | `( a b c d -- a b c d a b )` | ANS. | P W |
-| `2r>` | `( -- a b )` | ANS. | P W |
-| `2r@` | `( -- a b )` | ANS. | P W |
-| `2rot` | `( d1 d2 d3 -- d2 d3 d1 )` | ANS. | P W |
-| `2swap` | `( a b c d -- c d a b )` | ANS. | P W |
-| `2value` | `( x1 x2 "name" -- )` | ANS. | P W |
-| `2variable` | `( "name" -- )` | ANS. | P W |
-| `:` |  | ANS. Primitive defined in C. | P W |
-| `:noname` | `( -- xt )` | ANS. | P W |
-| `;` |  | ANS. | P W |
-| `<` | `( a b -- a<b )` | ANS. Primitive defined in C. | P W |
-| `<#` | `( -- )` | ANS. | P W |
-| `<>` | `( a b -- a!=b )` | ANS. Primitive defined in C. | P W |
-| `=` | `( a b -- a!=b )` | ANS. Primitive defined in C. | P W |
-| `>` | `( a b -- a>b )` | ANS. Primitive defined in C. | P W |
-| `>BODY` |  | ANS. Primitive defined in C. | P W |
-| `>in` | `( c -- )` | ANS. Primitive defined in C. | P W |
-| `>number` | `( lo hi a n -- lo hi a n )` | ANS. | P W |
-| `>R` |  | ANS. Primitive defined in C. | P W |
-| `?` | `( a -- )` | ANS. | P W |
-| `?do` | `( n n -- n n f .. )` | ANS. | P W |
-| `?dup` |  | ANS. Primitive defined in C. | P W |
-| `@` |  | ANS. Primitive defined in C. | P W |
-| `[` |  | ANS. | P W |
-| `[']` |  | ANS. | P W |
-| `[char]` |  | ANS. | P W |
-| `[compile]` | `( "name" -- )` | ANS. | P W |
-| `\` |  | ANS. | P W |
-| `]` |  | ANS. | P W |
-| `abort` |  | ANS. | P W |
-| `abort"` | `( x -- )` | ANS. | P W |
-| `abs` | `( n -- +n )` | ANS. Primitive defined in C. | P W |
-| `accept` | `( a n -- n )` | ANS. | P W |
-| `action-of` | `( "name" -- xt )` | ANS. | P W |
-| `again` |  | ANS. | P W |
-| `ahead` |  | ANS. | P W |
-| `align` |  | ANS. Primitive defined in C. | P W |
-| `aligned` | `( a -- a )` | ANS. Primitive defined in C. | P W |
-| `allocate` | `( n -- a ior )` | ANS. | P - |
-| `allot` | `( n -- )` | ANS. Primitive defined in C. | P W |
-| `AND` |  | ANS. Primitive defined in C. | P W |
-| `at-xy` | `( x y -- )` | ANS. | P W |
-| `base` |  | ANS. Primitive defined in C. | P W |
-| `begin` |  | ANS. | P W |
-| `bl` |  | ANS. Primitive defined in C. | P W |
-| `blank` |  | ANS. Primitive defined in C. | P W |
-| `blk` | `( -- a )` | ANS. | P W |
-| `buffer:` | `( u "name" -- )` | ANS. | P W |
-| `bye` |  | ANS. | P W |
-| `C!` |  | ANS. Primitive defined in C. | P W |
-| `c"` | `( "ccc<quote>" -- c-addr )` | ANS. A counted string: the length in the first byte. Compiled as an s" whose text starts with that byte, so see and the r\| copies treat it as any string. | P W |
-| `c,` | `( ch -- )` | ANS. | P W |
-| `C@` |  | ANS. Primitive defined in C. | P W |
-| `CASE` | `( n -- )` | ANS. | P W |
-| `catch` | `( xt -- n )` | ANS. | P W |
-| `cell+` | `( n -- n )` | ANS. Primitive defined in C. | P W |
-| `cells` | `( n -- n )` | ANS. Primitive defined in C. | P W |
-| `char` |  | ANS. | P W |
-| `char+` | `( a -- a )` | ANS. | P W |
-| `chars` | `( n -- n )` | ANS. | P W |
-| `cmove` | `( a a n -- )` | ANS. Primitive defined in C. | P W |
-| `cmove>` | `( a a n -- )` | ANS. Primitive defined in C. | P W |
-| `compare` | `( a1 n1 a2 n2 -- -1\|0\|1 )` | ANS. | P W |
-| `compile,` | `( xt -- )` | ANS. | P W |
-| `CONSTANT` |  | ANS. Primitive defined in C. | P W |
-| `count` | `( a -- a n )` | ANS. | P W |
-| `cr` |  | ANS. | P W |
-| `d+` | `( lo1 hi1 lo2 hi2 -- lo hi )` | ANS. | P W |
-| `d-` | `( d d -- d )` | ANS. | P W |
-| `d.` | `( d -- )` | ANS. | P W |
-| `d.r` | `( d width -- )` | ANS. | P W |
-| `d0<` | `( d -- f )` | ANS. | P W |
-| `d0=` | `( d -- f )` | ANS. | P W |
-| `d2*` | `( lo hi -- lo hi )` | ANS. | P W |
-| `d2/` | `( lo hi -- lo hi )` | ANS. | P W |
-| `d<` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W |
-| `d=` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W |
-| `d>f` | `( d -- r )` | ANS. | P W |
-| `d>s` | `( d -- n )` | ANS. | P W |
-| `dabs` | `( d -- d )` | ANS. | P W |
-| `decimal` | `( -- )` | ANS. | P W |
-| `defer` | `( "name" -- )` | ANS. | P W |
-| `defer!` | `( xt' xt -- )` | ANS. | P W |
-| `defer@` | `( xt -- xt' )` | ANS. | P W |
-| `depth` | `( -- n )` | ANS. | P W |
-| `dmax` | `( d1 d2 -- d )` | ANS. | P W |
-| `dmin` | `( d1 d2 -- d )` | ANS. | P W |
-| `dnegate` | `( d -- d )` | ANS. | P W |
-| `do` | `( n n -- .. )` | ANS. | P W |
-| `does>` |  | ANS. The locals of the defining part end at DOES>: the part that follows has its own. | P W |
-| `DROP` |  | ANS. Primitive defined in C. | P W |
-| `du<` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W |
-| `DUP` |  | ANS. Primitive defined in C. | P W |
-| `else` |  | ANS. | P W |
-| `emit` | `( n -- )` | ANS. | P W |
-| `ENDCASE` |  | ANS. | P W |
-| `ENDOF` |  | ANS. | P W |
-| `environment?` | `( a n -- 0 \| val -1 )` | ANS. | P W |
-| `erase` | `( a n -- )` | ANS. Primitive defined in C. | P W |
-| `evaluate` | `( a n -- )` | ANS. | P W |
-| `EXECUTE` |  | ANS. Primitive defined in C. | P W |
-| `exit` |  | ANS. Primitive defined in C. | P W |
-| `f!` | `( r a -- )` | ANS. | P W |
-| `F**` |  | ANS. Primitive defined in C. | P W |
-| `f.` | `( r -- )` | ANS. | P W |
-| `f>d` | `( r -- d )` | ANS. Within the range of a cell. | P W |
-| `f@` | `( a -- r )` | ANS. | P W |
-| `FABS` |  | ANS. Primitive defined in C. | P W |
-| `facos` | `( r -- r' )` | ANS. | P W |
-| `facosh` | `( r -- r' )` | ANS. | P W |
-| `falign` | `( -- )` | ANS. | P W |
-| `faligned` | `( a -- a' )` | ANS. | P W |
-| `falog` | `( r -- r' )` | ANS. | P W |
-| `false` |  | ANS. Constant, 0. | P W |
-| `fasin` | `( r -- r' )` | ANS. | P W |
-| `fasinh` | `( r -- r' )` | ANS. | P W |
-| `fatan` | `( r -- r' )` | ANS. | P W |
-| `FATAN2` |  | ANS. Primitive defined in C. | P W |
-| `fatanh` | `( r -- r' )` | ANS. | P W |
-| `FCOS` |  | ANS. Primitive defined in C. | P W |
-| `fcosh` | `( r -- r' )` | ANS. | P W |
-| `fdepth` | `( -- n )` | ANS. | P W |
-| `fe.` | `( r -- )` | ANS. Engineering notation: an exponent that is a multiple of 3. | P W |
-| `FEXP` |  | ANS. Primitive defined in C. | P W |
-| `fexpm1` | `( r -- r' )` | ANS. | P W |
-| `ffield:` | `( n1 "name" -- n2 )` | ANS. | P W |
-| `file-status` | `( a n -- x ior )` | ANS. | P - |
-| `fill` | `( a n ch -- )` | ANS. JavaScript function of the web page. | P W |
-| `FLN` |  | ANS. Primitive defined in C. | P W |
-| `flnp1` | `( r -- r' )` | ANS. | P W |
-| `float+` | `( a -- a' )` | ANS. | P W |
-| `floats` | `( n -- n' )` | ANS. | P W |
-| `flog` | `( r -- r' )` | ANS. | P W |
-| `FLOOR` |  | ANS. Primitive defined in C. | P W |
-| `FLUSH-FILE` | `( fh -- ior )` | ANS. | P - |
-| `fm/mod` | `( lo hi n -- rem quot )` | ANS. | P W |
-| `FMAX` |  | ANS. Primitive defined in C. | P W |
-| `FMIN` |  | ANS. Primitive defined in C. | P W |
-| `FNEGATE` |  | ANS. Primitive defined in C. | P W |
-| `forget` | `( "name" )` | ANS. | P W |
-| `free` | `( a -- ior )` | ANS. | P - |
-| `FROT` |  | ANS. Primitive defined in C. | P W |
-| `fround` | `( r -- r' )` | ANS. | P W |
-| `fs.` | `( r -- )` | ANS. Scientific notation: one digit before the point. | P W |
-| `FSIN` |  | ANS. Primitive defined in C. | P W |
-| `FSINCOS` |  | ANS. Primitive defined in C. | P W |
-| `fsinh` | `( r -- r' )` | ANS. | P W |
-| `ftan` | `( r -- r' )` | ANS. | P W |
-| `ftanh` | `( r -- r' )` | ANS. | P W |
-| `f~` | `( r1 r2 r3 -- f )` | ANS. r3 > 0: \|r1-r2\| < r3; r3 = 0: r1 = r2; r3 < 0: \|r1-r2\| < \|r3\| * (\|r1\|+\|r2\|). | P W |
-| `get-current` | `( -- wid )` | ANS. | P W |
-| `get-order` | `( -- widn .. wid1 n )` | ANS. | P W |
-| `here` | `( -- a )` | ANS. Primitive defined in C. | P W |
-| `hex` | `( -- )` | ANS. | P W |
-| `hold` | `( c -- )` | ANS. | P W |
-| `holds` | `( a n -- )` | ANS. | P W |
-| `I` |  | ANS. | P W |
-| `if` |  | ANS. | P W |
-| `IMMEDIATE` |  | ANS. Primitive defined in C. | P W |
-| `include` | `( "name" -- )` | ANS. | P - |
-| `include-file` | `( fh -- )` | ANS. | P - |
-| `included` | `( a n -- )` | ANS. | P - |
-| `invert` | `( n -- ~n )` | ANS. Primitive defined in C. | P W |
-| `is` | `( xt "name -- )` | ANS. | P W |
-| `J` | `( -- n )` | ANS. | P W |
-| `key` |  | ANS. | P W |
-| `key?` |  | ANS. | P W |
-| `leave` |  | ANS. | P W |
-| `literal` |  | ANS. Primitive defined in C. | P W |
-| `locals\|` | `( "names \|" -- )` | ANS. The first name takes the top of the stack. | P W |
-| `loop` |  | ANS. | P W |
-| `LSHIFT` |  | ANS. Primitive defined in C. | P W |
-| `m*` | `( n n -- d )` | ANS. | P W |
-| `m*/` | `( d1 n1 +n2 -- d2 )` | ANS. d1 * n1 / n2 through a triple-cell product, floored as / is. | P W |
-| `m+` | `( d n -- d )` | ANS. | P W |
-| `marker` | `( "name" -- )` | ANS. | P W |
-| `max` |  | ANS. Primitive defined in C. | P W |
-| `min` |  | ANS. Primitive defined in C. | P W |
-| `mod` | `( n n -- n )` | ANS. Primitive defined in C. | P W |
-| `move` | `( src dst n -- )` | ANS. | P W |
-| `name>string` | `( nt -- a n )` | ANS. | P W |
-| `negate` | `( n -- -n )` | ANS. Primitive defined in C. | P W |
-| `nip` | `( a b -- b )` | ANS. Primitive defined in C. | P W |
-| `OF` | `( n -- )` | ANS. | P W |
-| `OR` |  | ANS. Primitive defined in C. | P W |
-| `OVER` |  | ANS. Primitive defined in C. | P W |
-| `pad` | `( -- a )` | ANS. | P W |
-| `page` |  | ANS. | P W |
-| `parse-name` | `( "name" -- a n )` | ANS. | P W |
-| `pick` | `( xu .. x0 u -- xu .. x0 xu )` | ANS. | P W |
-| `postpone` | `( "name" -- )` | ANS. | P W |
-| `precision` |  | ANS. | P W |
-| `quit` |  | ANS. | P W |
-| `R>` |  | ANS. Primitive defined in C. | P W |
-| `R@` |  | ANS. Primitive defined in C. | P W |
-| `read-line` | `( a u fh -- n f ior )` | ANS. | P - |
-| `recurse` |  | ANS. | P W |
-| `refill` | `( -- f )` | ANS. REFILL: the next line of the file being read, the next line typed at the keyboard, and false for the text of EVALUATE (or the end of the file). | P W |
-| `RENAME-FILE` | `( a n a n -- ior )` | ANS. | P - |
-| `repeat` |  | ANS. | P W |
-| `replaces` | `( a1 n1 a2 n2 -- )` | ANS. Gives the name a2 n2 the text a1 n1, for SUBSTITUTE. | P W |
-| `required` | `( a n -- )` | ANS. | P - |
-| `resize` | `( a n -- a ior )` | ANS. | P - |
-| `resize-file` | `( ud fh -- ior )` | ANS. | P - |
-| `restore-input` | `( xn .. x1 n -- f )` | ANS. | P W |
-| `roll` | `( xu .. x0 u -- xu-1 .. x0 xu )` | ANS. | P W |
-| `rot` | `( a b c -- c a b )` | ANS. Primitive defined in C. | P W |
-| `RSHIFT` |  | ANS. Primitive defined in C. | P W |
-| `s"` |  | ANS. | P W |
-| `s>d` | `( n -- d )` | ANS. | P W |
-| `s\"` | `( "ccc<quote>" -- a n )` | ANS. Like s" with the escapes of the standard: \n \t \" \\ \xHH ... | P W |
-| `save-input` | `( -- x3 x2 x1 3 )` | ANS. | P W |
-| `search` | `( a1 n1 a2 n2 -- a3 n3 f )` | ANS. | P W |
-| `search-wordlist` | `( a n wid -- 0 \| xt 1 \| xt -1 )` | ANS. | P W |
-| `set-current` | `( wid -- )` | ANS. | P W |
-| `set-order` | `( widn .. wid1 n -- )` | ANS. | P W |
-| `set-precision` | `( n -- )` | ANS. | P W |
-| `sfalign` | `( -- )` | ANS. | P W |
-| `sfaligned` | `( a -- a' )` | ANS. | P W |
-| `sign` | `( n -- )` | ANS. | P W |
-| `sliteral` | `( a n -- )` | ANS. | P W |
-| `sm/rem` | `( lo hi n -- rem quot )` | ANS. | P W |
-| `source` | `( -- a n )` | ANS. | P W |
-| `source-id` | `( -- 0 \| -1 \| fileid )` | ANS. the keyboard, EVALUATE text, an included file | P W |
-| `space` |  | ANS. | P W |
-| `spaces` | `( n -- )` | ANS. | P W |
-| `state` |  | ANS. Primitive defined in C. | P W |
-| `substitute` | `( a1 n1 a2 n2 -- a2 n3 n4 )` | ANS. Copies a1 n1 to a2 (room for n2 characters), %name% replaced by its text and %% by %. n4: the number of replacements, negative when the result does not fit. | P W |
-| `SWAP` |  | ANS. Primitive defined in C. | P W |
-| `synonym` | `( "new" "old" -- )` | ANS. | P W |
-| `then` |  | ANS. | P W |
-| `throw` | `( n -- )` | ANS. | P W |
-| `to` | `( x \| x1 x2 \| r "name" -- )` | ANS. TO also stores in a 2value and in an fvalue. | P W |
-| `true` |  | ANS. Constant, -1. | P W |
-| `tuck` | `( a b -- b a b )` | ANS. | P W |
-| `type` |  | ANS. | P W |
-| `u.` | `( u -- )` | ANS. | P W |
-| `u.r` | `( u width -- )` | ANS. | P W |
-| `U<` |  | ANS. Primitive defined in C. | P W |
-| `u>` | `( u u -- f )` | ANS. | P W |
-| `um*` | `( u u -- ud )` | ANS. | P W |
-| `um/mod` | `( lo hi u -- rem quot )` | ANS. | P W |
-| `unescape` | `( a1 n1 a2 -- a2 n2 )` | ANS. Doubles each % of a1 n1, copied to a2. | P W |
-| `UNLOOP` |  | ANS. | P W |
-| `until` |  | ANS. | P W |
-| `unused` | `( -- u )` | ANS. | P W |
-| `value` | `( n -- )` | ANS. | P W |
-| `VARIABLE` |  | ANS. Primitive defined in C. | P W |
-| `while` |  | ANS. | P W |
-| `within` | `( n lo hi -- f )` | ANS. | P W |
-| `word` | `( ch -- a )` | ANS. | P W |
-| `wordlist` | `( -- wid )` | ANS. | P W |
-| `write-line` | `( a n fh -- ior )` | ANS. | P - |
-| `XOR` |  | ANS. Primitive defined in C. | P W |
-| `{:` | `( "args \| vals -- outs :}" -- )` | ANS. | P W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `!` |  | ANS. Primitive defined in C. | P W | forth |
+| `#` | `( ud -- ud' )` | ANS. | P W | forth |
+| `#>` | `( xd -- a n )` | ANS. | P W | forth |
+| `#s` | `( ud -- 0 0 )` | ANS. | P W | forth |
+| `#tib` |  | ANS. | P W | lugforth |
+| `'` |  | ANS. | P W | forth |
+| `(` |  | ANS. | P W | forth |
+| `(local)` | `( a n -- )` | ANS. | P W | forth |
+| `*` | `( n n -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `*/` | `( n n n -- n )` | ANS. | P W | forth |
+| `*/MOD` |  | ANS. Primitive defined in C. | P W | forth |
+| `+` |  | ANS. Primitive defined in C. | P W | forth |
+| `+!` | `( n a -- )` | ANS. Primitive defined in C. | P W | forth |
+| `+loop` | `( n -- )` | ANS. The loop ends on the signed overflow of x + n, x = index - limit + MIN_INT (see tier2_opcodes.h). | P W | forth |
+| `,` | `( n -- )` | ANS. | P W | forth |
+| `-` | `( n n -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `-trailing` | `( a n -- a n' )` | ANS. | P W | forth |
+| `.` | `( w -- )` | ANS. | P W | forth |
+| `."` |  | ANS. | P W | forth |
+| `.(` | `( -- )` | ANS. | P W | forth |
+| `.r` | `( n width -- )` | ANS. | P W | forth |
+| `.s` |  | ANS. | P W | forth |
+| `/` | `( n n -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `/mod` | `( n n -- n n )` | ANS. Primitive defined in C. | P W | forth |
+| `/string` | `( a n k -- a n )` | ANS. | P W | forth |
+| `0<` |  | ANS. Primitive defined in C. | P W | forth |
+| `0<>` | `( n -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `0=` |  | ANS. Primitive defined in C. | P W | forth |
+| `0>` | `( n -- f )` | ANS. | P W | forth |
+| `1+` |  | ANS. Primitive defined in C. | P W | forth |
+| `1-` |  | ANS. Primitive defined in C. | P W | forth |
+| `2!` | `( x1 x2 a -- )` | ANS. Primitive defined in C. | P W | forth |
+| `2*` |  | ANS. Primitive defined in C. | P W | forth |
+| `2/` |  | ANS. Primitive defined in C. | P W | forth |
+| `2>r` | `( a b -- )` | ANS. | P W | forth |
+| `2@` | `( a -- x1 x2 )` | ANS. As the standard has them: x2 is at a, x1 in the next cell. | P W | forth |
+| `2constant` | `( a b "name" -- )` | ANS. | P W | forth |
+| `2drop` | `( n n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `2dup` | `( a b -- a b a b )` | ANS. Primitive defined in C. | P W | forth |
+| `2literal` | `( a b -- )` | ANS. | P W | forth |
+| `2over` | `( a b c d -- a b c d a b )` | ANS. | P W | forth |
+| `2r>` | `( -- a b )` | ANS. | P W | forth |
+| `2r@` | `( -- a b )` | ANS. | P W | forth |
+| `2rot` | `( d1 d2 d3 -- d2 d3 d1 )` | ANS. | P W | forth |
+| `2swap` | `( a b c d -- c d a b )` | ANS. | P W | forth |
+| `2value` | `( x1 x2 "name" -- )` | ANS. | P W | forth |
+| `2variable` | `( "name" -- )` | ANS. | P W | forth |
+| `:` |  | ANS. Primitive defined in C. | P W | forth |
+| `:noname` | `( -- xt )` | ANS. | P W | forth |
+| `;` |  | ANS. | P W | forth |
+| `<` | `( a b -- a<b )` | ANS. Primitive defined in C. | P W | forth |
+| `<#` | `( -- )` | ANS. | P W | forth |
+| `<>` | `( a b -- a!=b )` | ANS. Primitive defined in C. | P W | forth |
+| `=` | `( a b -- a!=b )` | ANS. Primitive defined in C. | P W | forth |
+| `>` | `( a b -- a>b )` | ANS. Primitive defined in C. | P W | forth |
+| `>BODY` |  | ANS. Primitive defined in C. | P W | forth |
+| `>in` | `( c -- )` | ANS. Primitive defined in C. | P W | forth |
+| `>number` | `( lo hi a n -- lo hi a n )` | ANS. | P W | forth |
+| `>R` |  | ANS. Primitive defined in C. | P W | forth |
+| `?` | `( a -- )` | ANS. | P W | forth |
+| `?do` | `( n n -- n n f .. )` | ANS. | P W | forth |
+| `?dup` |  | ANS. Primitive defined in C. | P W | forth |
+| `@` |  | ANS. Primitive defined in C. | P W | forth |
+| `[` |  | ANS. | P W | forth |
+| `[']` |  | ANS. | P W | forth |
+| `[char]` |  | ANS. | P W | forth |
+| `[compile]` | `( "name" -- )` | ANS. | P W | forth |
+| `\` |  | ANS. | P W | forth |
+| `]` |  | ANS. | P W | forth |
+| `abort` |  | ANS. | P W | forth |
+| `abort"` | `( x -- )` | ANS. | P W | forth |
+| `abs` | `( n -- +n )` | ANS. Primitive defined in C. | P W | forth |
+| `accept` | `( a n -- n )` | ANS. | P W | forth |
+| `action-of` | `( "name" -- xt )` | ANS. | P W | forth |
+| `again` |  | ANS. | P W | forth |
+| `ahead` |  | ANS. | P W | forth |
+| `align` |  | ANS. Primitive defined in C. | P W | forth |
+| `aligned` | `( a -- a )` | ANS. Primitive defined in C. | P W | forth |
+| `allocate` | `( n -- a ior )` | ANS. | P - | forth |
+| `allot` | `( n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `AND` |  | ANS. Primitive defined in C. | P W | forth |
+| `at-xy` | `( x y -- )` | ANS. | P W | forth |
+| `base` |  | ANS. Primitive defined in C. | P W | forth |
+| `begin` |  | ANS. | P W | forth |
+| `bl` |  | ANS. Primitive defined in C. | P W | forth |
+| `blank` |  | ANS. Primitive defined in C. | P W | forth |
+| `blk` | `( -- a )` | ANS. | P W | forth |
+| `buffer:` | `( u "name" -- )` | ANS. | P W | forth |
+| `bye` |  | ANS. | P W | forth |
+| `C!` |  | ANS. Primitive defined in C. | P W | forth |
+| `c"` | `( "ccc<quote>" -- c-addr )` | ANS. A counted string: the length in the first byte. Compiled as an s" whose text starts with that byte, so see and the r\| copies treat it as any string. | P W | forth |
+| `c,` | `( ch -- )` | ANS. | P W | forth |
+| `C@` |  | ANS. Primitive defined in C. | P W | forth |
+| `CASE` | `( n -- )` | ANS. | P W | forth |
+| `catch` | `( xt -- n )` | ANS. | P W | forth |
+| `cell+` | `( n -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `cells` | `( n -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `char` |  | ANS. | P W | forth |
+| `char+` | `( a -- a )` | ANS. | P W | forth |
+| `chars` | `( n -- n )` | ANS. | P W | forth |
+| `cmove` | `( a a n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `cmove>` | `( a a n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `compare` | `( a1 n1 a2 n2 -- -1\|0\|1 )` | ANS. | P W | forth |
+| `compile,` | `( xt -- )` | ANS. | P W | forth |
+| `CONSTANT` |  | ANS. Primitive defined in C. | P W | forth |
+| `count` | `( a -- a n )` | ANS. | P W | forth |
+| `cr` |  | ANS. | P W | forth |
+| `d+` | `( lo1 hi1 lo2 hi2 -- lo hi )` | ANS. | P W | forth |
+| `d-` | `( d d -- d )` | ANS. | P W | forth |
+| `d.` | `( d -- )` | ANS. | P W | forth |
+| `d.r` | `( d width -- )` | ANS. | P W | forth |
+| `d0<` | `( d -- f )` | ANS. | P W | forth |
+| `d0=` | `( d -- f )` | ANS. | P W | forth |
+| `d2*` | `( lo hi -- lo hi )` | ANS. | P W | forth |
+| `d2/` | `( lo hi -- lo hi )` | ANS. | P W | forth |
+| `d<` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W | forth |
+| `d=` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W | forth |
+| `d>f` | `( d -- r )` | ANS. | P W | forth |
+| `d>s` | `( d -- n )` | ANS. | P W | forth |
+| `dabs` | `( d -- d )` | ANS. | P W | forth |
+| `decimal` | `( -- )` | ANS. | P W | forth |
+| `defer` | `( "name" -- )` | ANS. | P W | forth |
+| `defer!` | `( xt' xt -- )` | ANS. | P W | forth |
+| `defer@` | `( xt -- xt' )` | ANS. | P W | forth |
+| `depth` | `( -- n )` | ANS. | P W | forth |
+| `dmax` | `( d1 d2 -- d )` | ANS. | P W | forth |
+| `dmin` | `( d1 d2 -- d )` | ANS. | P W | forth |
+| `dnegate` | `( d -- d )` | ANS. | P W | forth |
+| `do` | `( n n -- .. )` | ANS. | P W | forth |
+| `does>` |  | ANS. The locals of the defining part end at DOES>: the part that follows has its own. | P W | forth |
+| `DROP` |  | ANS. Primitive defined in C. | P W | forth |
+| `du<` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W | forth |
+| `DUP` |  | ANS. Primitive defined in C. | P W | forth |
+| `else` |  | ANS. | P W | forth |
+| `emit` | `( n -- )` | ANS. | P W | forth |
+| `ENDCASE` |  | ANS. | P W | forth |
+| `ENDOF` |  | ANS. | P W | forth |
+| `environment?` | `( a n -- 0 \| val -1 )` | ANS. | P W | forth |
+| `erase` | `( a n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `evaluate` | `( a n -- )` | ANS. | P W | forth |
+| `EXECUTE` |  | ANS. Primitive defined in C. | P W | forth |
+| `exit` |  | ANS. Primitive defined in C. | P W | forth |
+| `f!` | `( r a -- )` | ANS. | P W | forth |
+| `F**` |  | ANS. Primitive defined in C. | P W | forth |
+| `f.` | `( r -- )` | ANS. | P W | forth |
+| `f>d` | `( r -- d )` | ANS. Within the range of a cell. | P W | forth |
+| `f@` | `( a -- r )` | ANS. | P W | forth |
+| `FABS` |  | ANS. Primitive defined in C. | P W | forth |
+| `facos` | `( r -- r' )` | ANS. | P W | forth |
+| `facosh` | `( r -- r' )` | ANS. | P W | forth |
+| `falign` | `( -- )` | ANS. | P W | forth |
+| `faligned` | `( a -- a' )` | ANS. | P W | forth |
+| `falog` | `( r -- r' )` | ANS. | P W | forth |
+| `false` |  | ANS. Constant, 0. | P W | forth |
+| `fasin` | `( r -- r' )` | ANS. | P W | forth |
+| `fasinh` | `( r -- r' )` | ANS. | P W | forth |
+| `fatan` | `( r -- r' )` | ANS. | P W | forth |
+| `FATAN2` |  | ANS. Primitive defined in C. | P W | forth |
+| `fatanh` | `( r -- r' )` | ANS. | P W | forth |
+| `FCOS` |  | ANS. Primitive defined in C. | P W | forth |
+| `fcosh` | `( r -- r' )` | ANS. | P W | forth |
+| `fdepth` | `( -- n )` | ANS. | P W | forth |
+| `fe.` | `( r -- )` | ANS. Engineering notation: an exponent that is a multiple of 3. | P W | forth |
+| `FEXP` |  | ANS. Primitive defined in C. | P W | forth |
+| `fexpm1` | `( r -- r' )` | ANS. | P W | forth |
+| `ffield:` | `( n1 "name" -- n2 )` | ANS. | P W | forth |
+| `file-status` | `( a n -- x ior )` | ANS. | P - | forth |
+| `fill` | `( a n ch -- )` | ANS. JavaScript function of the web page. | P W | forth |
+| `FLN` |  | ANS. Primitive defined in C. | P W | forth |
+| `flnp1` | `( r -- r' )` | ANS. | P W | forth |
+| `float+` | `( a -- a' )` | ANS. | P W | forth |
+| `floats` | `( n -- n' )` | ANS. | P W | forth |
+| `flog` | `( r -- r' )` | ANS. | P W | forth |
+| `FLOOR` |  | ANS. Primitive defined in C. | P W | forth |
+| `FLUSH-FILE` | `( fh -- ior )` | ANS. | P - | forth |
+| `fm/mod` | `( lo hi n -- rem quot )` | ANS. | P W | forth |
+| `FMAX` |  | ANS. Primitive defined in C. | P W | forth |
+| `FMIN` |  | ANS. Primitive defined in C. | P W | forth |
+| `FNEGATE` |  | ANS. Primitive defined in C. | P W | forth |
+| `forget` | `( "name" )` | ANS. | P W | forth |
+| `free` | `( a -- ior )` | ANS. | P - | forth |
+| `FROT` |  | ANS. Primitive defined in C. | P W | forth |
+| `fround` | `( r -- r' )` | ANS. | P W | forth |
+| `fs.` | `( r -- )` | ANS. Scientific notation: one digit before the point. | P W | forth |
+| `FSIN` |  | ANS. Primitive defined in C. | P W | forth |
+| `FSINCOS` |  | ANS. Primitive defined in C. | P W | forth |
+| `fsinh` | `( r -- r' )` | ANS. | P W | forth |
+| `ftan` | `( r -- r' )` | ANS. | P W | forth |
+| `ftanh` | `( r -- r' )` | ANS. | P W | forth |
+| `f~` | `( r1 r2 r3 -- f )` | ANS. r3 > 0: \|r1-r2\| < r3; r3 = 0: r1 = r2; r3 < 0: \|r1-r2\| < \|r3\| * (\|r1\|+\|r2\|). | P W | forth |
+| `get-current` | `( -- wid )` | ANS. | P W | forth |
+| `get-order` | `( -- widn .. wid1 n )` | ANS. | P W | forth |
+| `here` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
+| `hex` | `( -- )` | ANS. | P W | forth |
+| `hold` | `( c -- )` | ANS. | P W | forth |
+| `holds` | `( a n -- )` | ANS. | P W | forth |
+| `I` |  | ANS. | P W | forth |
+| `if` |  | ANS. | P W | forth |
+| `IMMEDIATE` |  | ANS. Primitive defined in C. | P W | forth |
+| `include` | `( "name" -- )` | ANS. | P - | forth |
+| `include-file` | `( fh -- )` | ANS. | P - | forth |
+| `included` | `( a n -- )` | ANS. | P - | forth |
+| `invert` | `( n -- ~n )` | ANS. Primitive defined in C. | P W | forth |
+| `is` | `( xt "name -- )` | ANS. | P W | forth |
+| `J` | `( -- n )` | ANS. | P W | forth |
+| `key` |  | ANS. | P W | forth |
+| `key?` |  | ANS. | P W | forth |
+| `leave` |  | ANS. | P W | forth |
+| `literal` |  | ANS. Primitive defined in C. | P W | forth |
+| `locals\|` | `( "names \|" -- )` | ANS. The first name takes the top of the stack. | P W | forth |
+| `loop` |  | ANS. | P W | forth |
+| `LSHIFT` |  | ANS. Primitive defined in C. | P W | forth |
+| `m*` | `( n n -- d )` | ANS. | P W | forth |
+| `m*/` | `( d1 n1 +n2 -- d2 )` | ANS. d1 * n1 / n2 through a triple-cell product, floored as / is. | P W | forth |
+| `m+` | `( d n -- d )` | ANS. | P W | forth |
+| `marker` | `( "name" -- )` | ANS. | P W | forth |
+| `max` |  | ANS. Primitive defined in C. | P W | forth |
+| `min` |  | ANS. Primitive defined in C. | P W | forth |
+| `mod` | `( n n -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `move` | `( src dst n -- )` | ANS. | P W | forth |
+| `name>string` | `( nt -- a n )` | ANS. | P W | forth |
+| `negate` | `( n -- -n )` | ANS. Primitive defined in C. | P W | forth |
+| `nip` | `( a b -- b )` | ANS. Primitive defined in C. | P W | forth |
+| `OF` | `( n -- )` | ANS. | P W | forth |
+| `OR` |  | ANS. Primitive defined in C. | P W | forth |
+| `OVER` |  | ANS. Primitive defined in C. | P W | forth |
+| `pad` | `( -- a )` | ANS. | P W | forth |
+| `page` |  | ANS. | P W | forth |
+| `parse-name` | `( "name" -- a n )` | ANS. | P W | forth |
+| `pick` | `( xu .. x0 u -- xu .. x0 xu )` | ANS. | P W | forth |
+| `postpone` | `( "name" -- )` | ANS. | P W | forth |
+| `precision` |  | ANS. | P W | forth |
+| `quit` |  | ANS. | P W | forth |
+| `R>` |  | ANS. Primitive defined in C. | P W | forth |
+| `R@` |  | ANS. Primitive defined in C. | P W | forth |
+| `read-line` | `( a u fh -- n f ior )` | ANS. | P - | forth |
+| `recurse` |  | ANS. | P W | forth |
+| `refill` | `( -- f )` | ANS. REFILL: the next line of the file being read, the next line typed at the keyboard, and false for the text of EVALUATE (or the end of the file). | P W | forth |
+| `RENAME-FILE` | `( a n a n -- ior )` | ANS. | P - | forth |
+| `repeat` |  | ANS. | P W | forth |
+| `replaces` | `( a1 n1 a2 n2 -- )` | ANS. Gives the name a2 n2 the text a1 n1, for SUBSTITUTE. | P W | forth |
+| `required` | `( a n -- )` | ANS. | P - | forth |
+| `resize` | `( a n -- a ior )` | ANS. | P - | forth |
+| `resize-file` | `( ud fh -- ior )` | ANS. | P - | forth |
+| `restore-input` | `( xn .. x1 n -- f )` | ANS. | P W | forth |
+| `roll` | `( xu .. x0 u -- xu-1 .. x0 xu )` | ANS. | P W | forth |
+| `rot` | `( a b c -- c a b )` | ANS. Primitive defined in C. | P W | forth |
+| `RSHIFT` |  | ANS. Primitive defined in C. | P W | forth |
+| `s"` |  | ANS. | P W | forth |
+| `s>d` | `( n -- d )` | ANS. | P W | forth |
+| `s\"` | `( "ccc<quote>" -- a n )` | ANS. Like s" with the escapes of the standard: \n \t \" \\ \xHH ... | P W | forth |
+| `save-input` | `( -- x3 x2 x1 3 )` | ANS. | P W | forth |
+| `search` | `( a1 n1 a2 n2 -- a3 n3 f )` | ANS. | P W | forth |
+| `search-wordlist` | `( a n wid -- 0 \| xt 1 \| xt -1 )` | ANS. | P W | forth |
+| `set-current` | `( wid -- )` | ANS. | P W | forth |
+| `set-order` | `( widn .. wid1 n -- )` | ANS. | P W | forth |
+| `set-precision` | `( n -- )` | ANS. | P W | forth |
+| `sfalign` | `( -- )` | ANS. | P W | forth |
+| `sfaligned` | `( a -- a' )` | ANS. | P W | forth |
+| `sign` | `( n -- )` | ANS. | P W | forth |
+| `sliteral` | `( a n -- )` | ANS. | P W | forth |
+| `sm/rem` | `( lo hi n -- rem quot )` | ANS. | P W | forth |
+| `source` | `( -- a n )` | ANS. | P W | forth |
+| `source-id` | `( -- 0 \| -1 \| fileid )` | ANS. the keyboard, EVALUATE text, an included file | P W | forth |
+| `space` |  | ANS. | P W | forth |
+| `spaces` | `( n -- )` | ANS. | P W | forth |
+| `state` |  | ANS. Primitive defined in C. | P W | forth |
+| `substitute` | `( a1 n1 a2 n2 -- a2 n3 n4 )` | ANS. Copies a1 n1 to a2 (room for n2 characters), %name% replaced by its text and %% by %. n4: the number of replacements, negative when the result does not fit. | P W | forth |
+| `SWAP` |  | ANS. Primitive defined in C. | P W | forth |
+| `synonym` | `( "new" "old" -- )` | ANS. | P W | forth |
+| `then` |  | ANS. | P W | forth |
+| `throw` | `( n -- )` | ANS. | P W | forth |
+| `to` | `( x \| x1 x2 \| r "name" -- )` | ANS. TO also stores in a 2value and in an fvalue. | P W | forth |
+| `true` |  | ANS. Constant, -1. | P W | forth |
+| `tuck` | `( a b -- b a b )` | ANS. | P W | forth |
+| `type` |  | ANS. | P W | forth |
+| `u.` | `( u -- )` | ANS. | P W | forth |
+| `u.r` | `( u width -- )` | ANS. | P W | forth |
+| `U<` |  | ANS. Primitive defined in C. | P W | forth |
+| `u>` | `( u u -- f )` | ANS. | P W | forth |
+| `um*` | `( u u -- ud )` | ANS. | P W | forth |
+| `um/mod` | `( lo hi u -- rem quot )` | ANS. | P W | forth |
+| `unescape` | `( a1 n1 a2 -- a2 n2 )` | ANS. Doubles each % of a1 n1, copied to a2. | P W | forth |
+| `UNLOOP` |  | ANS. | P W | forth |
+| `until` |  | ANS. | P W | forth |
+| `unused` | `( -- u )` | ANS. | P W | forth |
+| `value` | `( n -- )` | ANS. | P W | forth |
+| `VARIABLE` |  | ANS. Primitive defined in C. | P W | forth |
+| `while` |  | ANS. | P W | forth |
+| `within` | `( n lo hi -- f )` | ANS. | P W | forth |
+| `word` | `( ch -- a )` | ANS. | P W | forth |
+| `wordlist` | `( -- wid )` | ANS. | P W | forth |
+| `write-line` | `( a n fh -- ior )` | ANS. | P - | forth |
+| `XOR` |  | ANS. Primitive defined in C. | P W | forth |
+| `{:` | `( "args \| vals -- outs :}" -- )` | ANS. | P W | forth |
 
 ### Other
 
-| Word | Stack | What it does | P W |
-|------|-------|--------------|-----|
-| `+field` | `( n1 n2 "name" -- n3 )` |  | P W |
-| `2+` | `( n -- n )` | Adds 2 to a number. | P W |
-| `2-` | `( n -- n )` | Subtracts 2 from a number. | P W |
-| `>float` | `( a n -- r true \| false )` | The standard text of a float: the exponent may be left out, a blank text is 0. | P W |
-| `>name-length` | `( xt -- n )` | The length in bytes of the name of a definition. | - W |
-| `[defined]` | `( "name" -- f )` | True when the next word is found in the dictionary. Mostly used with [if]: [defined] foo [if] ... [then]. As the standard has it, the flag is left on the stack in any state: in a definition it is for a [if] (or [ [defined] foo ] literal). | P W |
-| `[undefined]` | `( "name" -- f )` | True when the next word is not found in the dictionary: the reverse of [defined]. | P W |
-| `alpha` | `( a -- )` | Sets the opacity of the drawing color, 0 to 255 (after `color`, which resets it). | - W |
-| `anew` | `( "name" -- )` | Like marker, but first forgets the word of that name and everything after it if it exists, so a file can be loaded again without piling up its words. | P W |
-| `begin-structure` | `( "name" -- addr 0 )` |  | P W |
-| `black` | `( -- $rrggbb )` | The color black, $000000: `black color`. | - W |
-| `blue` | `( -- $rrggbb )` | The color blue, $0000ff: `blue color`. | - W |
-| `box` | `( x y w h -- )` | Fills a rectangle. At the web prompt it opens the drawing area first. | - W |
-| `brown` | `( -- $rrggbb )` | The color brown, $804000: `brown color`. | - W |
-| `CALL` | `( xt -- )` | Calls a foreign function through the FFI. Used by `sofunc`, `sysfunc` (POSIX) and `JSWORD:` (web). | - W |
-| `cell-` | `( a -- a )` | The address of the previous cell: a minus the size of a cell (8 bytes). | P W |
-| `cfield:` | `( n1 "name" -- n2 )` |  | P W |
-| `circle` | `( cx cy r -- )` | Draws the outline of a circle. | - W |
-| `cls` | `( -- )` | Clears the drawing area to black. | - W |
-| `color` | `( $rrggbb -- )` | Sets the drawing color: `red color`, `$ff8000 color`. | - W |
-| `colors` | `( -- )` | Web build: prints all 256 terminal colors, to see what `fg` and `bg` give. | - W |
-| `cs-pick` | `( n -- )` |  | P W |
-| `cs-roll` | `( n -- )` |  | P W |
-| `cyan` | `( -- $rrggbb )` | The color cyan, $00ffff: `cyan color`. | - W |
-| `d>` | `( d d -- f )` | True when the signed double d1 is greater than d2. | P W |
-| `default-key` | `( -- c )` | The standard input `key` of the platform, what `key` does by default. | P - |
-| `default-type` | `( a n -- )` | The standard output `type` of the platform, what `type` does by default. | P - |
-| `disc` | `( cx cy r -- )` | Fills a disc. | - W |
-| `dot` | `( x y -- )` | Draws a pixel. At the web prompt it opens the drawing area first. | - W |
-| `ed` | `( "file" -- )` | The text editor written in Forth. See the manual. | P - |
-| `ed-arg` |  |  | P - |
-| `ed-arg-n` | `( -- n )` | Length of the file name kept in `ed-arg` (the name typed after `ed` or `writhdeck`). | P - |
-| `ed-go` |  |  | P - |
-| `ed-loaded` |  |  | P - |
-| `ed-src` |  |  | P - |
-| `ekey` | `( -- u )` |  | P W |
-| `ekey>char` | `( u -- u false \| ch true )` |  | P W |
-| `ekey?` | `( -- f )` |  | P W |
-| `emit?` | `( -- f )` |  | P W |
-| `end-structure` | `( addr n -- )` |  | P W |
-| `eval-copy` | `( a n -- )` | Evaluates the string a n after copying it to the heap, then restores the input source. Used for code kept as a string that evaluating would overwrite (the code of ed, writhdeck and the console window). | P - |
-| `field:` | `( n1 "name" -- n2 )` |  | P W |
-| `fill32` | `( a n v )` | Primitive defined in C. | - W |
-| `form` | `( -- h w )` | The height and width of the terminal, in characters. | P - |
-| `forth-builtins` | `( -- )` | The vocabulary at the bottom of `forth`, holding the words defined in C. They are moved into `forth` when the system starts. | P W |
-| `forth-wordlist` |  |  | P W |
-| `frame` | `( x y w h -- )` | Draws the outline of a rectangle. | - W |
-| `ftrunc` | `( r -- r' )` |  | P W |
-| `fvalue` | `( r "name" -- )` |  | P W |
-| `gfx` | `( -- )` | Lazy loaded drawing, keys and sound words for games (SDL2 on Linux, Windows and macOS; the framebuffer on the boards and DOS; the canvas on the web); then the vocabulary they are in. See `docs/en/GFX.md`. | P W |
-| `gfx-abc` | `( -- )` | Lazy loaded reader and player of tunes in ABC notation (the same as `sdl2-abc`). See `docs/en/GFX.md`. | P W |
-| `gfx-font` | `( -- )` | Loads the font words: SDL2_ttf (TrueType) on Linux, Windows and macOS; on the boards and DOS the built-in 8x8 font of `gfx`. Old name `sdl2-ttf`. See `docs/en/GFX.md`. | P - |
-| `gfx-image` | `( -- )` | Loads the image words: SDL2_image (files) on Linux, Windows and macOS; on the boards, DOS and the web those of `gfx`. Old name `sdl2-image`. See `docs/en/GFX.md`. | P W |
-| `gfx-sound` | `( -- )` | Loads the sound and music file words: SDL2_mixer on Linux, Windows and macOS; on the boards, DOS and the web those of `gfx`. Old name `sdl2-mixer`. See `docs/en/GFX.md`. | P W |
-| `graphic` | `( -- )` | Loads `sdl2` and makes the drawing words (`line`, `box`, `color`, `cls`...) work at the prompt: in the console window under the text, on the web page in a drawing area above it. | - W |
-| `gray` | `( -- $rrggbb )` | The color gray, $808080: `gray color`. | - W |
-| `green` | `( -- $rrggbb )` | The color green, $00c000: `green color`. | - W |
-| `gui-load` | `( -- )` | Compiles the code of the console window (`gui-src`) if it is not yet. | P - |
-| `gui-src` | `( -- a n )` | The source of the console window (`lugforth --gui`), a string compiled when the window is first opened. | P - |
-| `gui-ttf-src` | `( -- a n )` | The source of the TrueType font part of the console window, compiled only when a font is asked for. | P - |
-| `gui-tty?` | `( -- f )` | True when standard input is a terminal (then the window is not needed). | P - |
-| `hline` | `( x y w -- )` | Draws a horizontal line of w pixels. | - W |
-| `httpd` | `( -- )` | Lazy loaded HTTP server. See `attic/oldsite/posix_common.html`. | P - |
-| `ink` | `( n -- )` | Sets the drawing color by number, 0 to 15 (0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white...). | - W |
-| `line` | `( x1 y1 x2 y2 -- )` | Draws a line in the current color. Typed at the web prompt before `graphic`, it opens the drawing area first. | - W |
-| `lineto` | `( x y -- )` | A line from the end of the last `line`, `lineto` or `plot` to x y (gfx short words). See docs/en/GFX-words.md. | - W |
-| `magenta` | `( -- $rrggbb )` | The color magenta, $ff00ff: `magenta color`. | - W |
-| `n>r` | `( i*x n -- )` |  | P W |
-| `name>compile` | `( nt -- x xt )` |  | P W |
-| `name>interpret` | `( nt -- xt )` |  | P W |
-| `noop` | `( -- )` | Does nothing. Handy as the default of a defer. | P W |
-| `not` | `( f -- f )` | Flag inversion (same as 0=): 0 gives -1 (true), any other value gives 0 (false). | P W |
-| `nr>` | `( -- i*x n )` |  | P W |
-| `ok` | `( -- )` | Prints the ` ok` after a line is interpreted. | P W |
-| `orange` | `( -- $rrggbb )` | The color orange, $ff8000: `orange color`. | - W |
-| `pager-off` | `( -- )` | Turns the pager off. | P - |
-| `pager-on` | `( -- )` | Stops the output at each screenful at the prompt (space, Enter or q). | P - |
-| `paint` | `( x y -- )` | Flood fill with the pen: the area of the color found at x y, up to any other color (gfx short words, common/flood.fs). See docs/en/GFX-words.md. | - W |
-| `pink` | `( -- $rrggbb )` | The color pink, $ff80c0: `pink color`. | - W |
-| `place` | `( a n dst -- )` | Copies the string a n to dst as a counted string: the length in the first byte, then the characters. | P W |
-| `plot` | `( x y -- )` | Alias of `dot` (gfx short words): draws one pixel, and `lineto` starts there. See docs/en/GFX-words.md. | - W |
-| `posix` | `( -- )` | Vocabulary of the system calls and constants of Linux and macOS. | P - |
-| `purple` | `( -- $rrggbb )` | The color purple, $800080: `purple color`. | - W |
-| `rand-seed` |  | The seed of random (a linear congruential generator). Change it to get another sequence: ms-ticks 1 or rand-seed ! | P W |
-| `random` | `( n -- r )` | JavaScript function of the web page. | P W |
-| `red` | `( -- $rrggbb )` | The color red, $ff0000: `red color`. | - W |
-| `rgb` | `( r g b -- )` | Sets the drawing color from its three components, 0 to 255. | - W |
-| `rgba` | `( r g b a -- )` | Same as `rgb`, with the alpha (opacity). | - W |
-| `scan` | `( a n ch -- a n )` | Skips characters of the string a n until the first ch. Leaves the rest, starting at that character (n is 0 if ch is not found). | P W |
-| `sdl2` | `( -- )` | The first name of `gfx`: loads the same words, and once they are loaded selects their vocabulary. See `docs/en/GFX.md`. | P W |
-| `sdl2-abc` | `( -- )` | Lazy loaded reader and player of tunes in ABC notation. See `docs/en/GFX.md`. | P W |
-| `sdl2-image` | `( -- )` | Lazy loaded SDL2_image sprites. See `docs/en/GFX.md`. | P W |
-| `sdl2-mixer` | `( -- )` | Lazy loaded SDL2_mixer sound, music and soundfont. See `docs/en/GFX.md`. | P W |
-| `sdl2-ttf` | `( -- )` | Lazy loaded SDL2_ttf text. See `docs/en/GFX.md`. | P - |
-| `skip` | `( a n ch -- a n )` | Skips the leading characters ch of the string a n. Leaves the rest, starting at the first character that is not ch. | P W |
-| `sockets` | `( -- )` | Lazy loaded BSD sockets. | P - |
-| `telnetd` | `( -- )` | Lazy loaded telnet server. | P - |
-| `termios` | `( -- )` | Vocabulary of terminal handling. | P - |
-| `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W |
-| `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W |
-| `wd-go` |  |  | P - |
-| `wd-loaded` |  |  | P - |
-| `wd-src` |  |  | P - |
-| `web` | `( -- )` | Web build: the vocabulary of the words specific to the browser (the JS interpreter, `JSWORD:`...). | - W |
-| `web-interface` | `( -- )` | Lazy loaded web UI server. | P - |
-| `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |
-| `writhdeck` | `( "file" -- )` | The writing editor (port of WrithDeck) built on `ed`, with a file browser when called alone. See the manual. | P - |
-| `x11` | `( -- )` | Lazy loaded X11 bindings. | P - |
-| `yellow` | `( -- $rrggbb )` | The color yellow, $ffff00: `yellow color`. | - W |
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `+field` | `( n1 n2 "name" -- n3 )` |  | P W | forth |
+| `2+` | `( n -- n )` | Adds 2 to a number. | P W | lugforth |
+| `2-` | `( n -- n )` | Subtracts 2 from a number. | P W | lugforth |
+| `>float` | `( a n -- r true \| false )` | The standard text of a float: the exponent may be left out, a blank text is 0. | P W | forth |
+| `>name-length` | `( xt -- n )` | The length in bytes of the name of a definition. | - W |  |
+| `[defined]` | `( "name" -- f )` | True when the next word is found in the dictionary. Mostly used with [if]: [defined] foo [if] ... [then]. As the standard has it, the flag is left on the stack in any state: in a definition it is for a [if] (or [ [defined] foo ] literal). | P W | forth |
+| `[undefined]` | `( "name" -- f )` | True when the next word is not found in the dictionary: the reverse of [defined]. | P W | forth |
+| `alpha` | `( a -- )` | Sets the opacity of the drawing color, 0 to 255 (after `color`, which resets it). | - W |  |
+| `anew` | `( "name" -- )` | Like marker, but first forgets the word of that name and everything after it if it exists, so a file can be loaded again without piling up its words. | P W | lugforth |
+| `apps` | `( -- )` | The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm httpd telnetd`... (vocabulary): `also apps` adds it. | P - | forth |
+| `begin-structure` | `( "name" -- addr 0 )` |  | P W | forth |
+| `black` | `( -- $rrggbb )` | The color black, $000000: `black color`. | - W |  |
+| `blue` | `( -- $rrggbb )` | The color blue, $0000ff: `blue color`. | - W |  |
+| `box` | `( x y w h -- )` | Fills a rectangle. At the web prompt it opens the drawing area first. | - W |  |
+| `brown` | `( -- $rrggbb )` | The color brown, $804000: `brown color`. | - W |  |
+| `CALL` | `( xt -- )` | Calls a foreign function through the FFI. Used by `sofunc`, `sysfunc` (POSIX) and `JSWORD:` (web). | - W |  |
+| `cell-` | `( a -- a )` | The address of the previous cell: a minus the size of a cell (8 bytes). | P W | lugforth |
+| `cfield:` | `( n1 "name" -- n2 )` |  | P W | forth |
+| `circle` | `( cx cy r -- )` | Draws the outline of a circle. | - W |  |
+| `cls` | `( -- )` | Clears the drawing area to black. | - W |  |
+| `color` | `( $rrggbb -- )` | Sets the drawing color: `red color`, `$ff8000 color`. | - W |  |
+| `colors` | `( -- )` | Web build: prints all 256 terminal colors, to see what `fg` and `bg` give. | - W |  |
+| `cs-pick` | `( n -- )` |  | P W | forth |
+| `cs-roll` | `( n -- )` |  | P W | forth |
+| `cyan` | `( -- $rrggbb )` | The color cyan, $00ffff: `cyan color`. | - W |  |
+| `d>` | `( d d -- f )` | True when the signed double d1 is greater than d2. | P W | lugforth |
+| `default-key` | `( -- c )` | The standard input `key` of the platform, what `key` does by default. | P - | lugforth |
+| `default-type` | `( a n -- )` | The standard output `type` of the platform, what `type` does by default. | P - | lugforth |
+| `disc` | `( cx cy r -- )` | Fills a disc. | - W |  |
+| `dot` | `( x y -- )` | Draws a pixel. At the web prompt it opens the drawing area first. | - W |  |
+| `ed` | `( "file" -- )` | The text editor written in Forth. See the manual. | P - | apps |
+| `ed-arg` |  |  | P - | lugforth |
+| `ed-arg-n` | `( -- n )` | Length of the file name kept in `ed-arg` (the name typed after `ed` or `writhdeck`). | P - | lugforth |
+| `ed-go` |  |  | P - | lugforth |
+| `ed-loaded` |  |  | P - | lugforth |
+| `ed-src` |  |  | P - | lugforth |
+| `ekey` | `( -- u )` |  | P W | forth |
+| `ekey>char` | `( u -- u false \| ch true )` |  | P W | forth |
+| `ekey?` | `( -- f )` |  | P W | forth |
+| `emit?` | `( -- f )` |  | P W | forth |
+| `end-structure` | `( addr n -- )` |  | P W | forth |
+| `eval-copy` | `( a n -- )` | Evaluates the string a n after copying it to the heap, then restores the input source. Used for code kept as a string that evaluating would overwrite (the code of ed, writhdeck and the console window). | P - | lugforth |
+| `field:` | `( n1 "name" -- n2 )` |  | P W | forth |
+| `fill32` | `( a n v )` | Primitive defined in C. | - W |  |
+| `form` | `( -- h w )` | The height and width of the terminal, in characters. | P - | lugforth |
+| `forth-builtins` | `( -- )` | The vocabulary at the bottom of `forth`, holding the words defined in C. They are moved into `forth` when the system starts. | P W | forth |
+| `forth-wordlist` |  |  | P W | forth |
+| `frame` | `( x y w h -- )` | Draws the outline of a rectangle. | - W |  |
+| `ftrunc` | `( r -- r' )` |  | P W | forth |
+| `full` | `( -- )` | Turns the layers on: forth finds every word (lugforth, shell, apps) until minimal. | P - | forth |
+| `fvalue` | `( r "name" -- )` |  | P W | forth |
+| `gfx` | `( -- )` | Lazy loaded drawing, keys and sound words for games (SDL2 on Linux, Windows and macOS; the framebuffer on the boards and DOS; the canvas on the web); then the vocabulary they are in. See `docs/en/GFX.md`. | P W | apps |
+| `gfx-abc` | `( -- )` | Lazy loaded reader and player of tunes in ABC notation (the same as `sdl2-abc`). See `docs/en/GFX.md`. | P W | apps |
+| `gfx-font` | `( -- )` | Loads the font words: SDL2_ttf (TrueType) on Linux, Windows and macOS; on the boards and DOS the built-in 8x8 font of `gfx`. Old name `sdl2-ttf`. See `docs/en/GFX.md`. | P - | apps |
+| `gfx-image` | `( -- )` | Loads the image words: SDL2_image (files) on Linux, Windows and macOS; on the boards, DOS and the web those of `gfx`. Old name `sdl2-image`. See `docs/en/GFX.md`. | P W | apps |
+| `gfx-sound` | `( -- )` | Loads the sound and music file words: SDL2_mixer on Linux, Windows and macOS; on the boards, DOS and the web those of `gfx`. Old name `sdl2-mixer`. See `docs/en/GFX.md`. | P W | apps |
+| `graphic` | `( -- )` | Loads `sdl2` and makes the drawing words (`line`, `box`, `color`, `cls`...) work at the prompt: in the console window under the text, on the web page in a drawing area above it. | - W |  |
+| `gray` | `( -- $rrggbb )` | The color gray, $808080: `gray color`. | - W |  |
+| `green` | `( -- $rrggbb )` | The color green, $00c000: `green color`. | - W |  |
+| `gui-load` | `( -- )` | Compiles the code of the console window (`gui-src`) if it is not yet. | P - | lugforth |
+| `gui-src` | `( -- a n )` | The source of the console window (`lugforth --gui`), a string compiled when the window is first opened. | P - | lugforth |
+| `gui-ttf-src` | `( -- a n )` | The source of the TrueType font part of the console window, compiled only when a font is asked for. | P - | lugforth |
+| `gui-tty?` | `( -- f )` | True when standard input is a terminal (then the window is not needed). | P - | lugforth |
+| `hline` | `( x y w -- )` | Draws a horizontal line of w pixels. | - W |  |
+| `httpd` | `( -- )` | Lazy loaded HTTP server. See `attic/oldsite/posix_common.html`. | P - | apps |
+| `ink` | `( n -- )` | Sets the drawing color by number, 0 to 15 (0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white...). | - W |  |
+| `layers` | `( -- )` | Lists the layers, their number of words, and those in the search order (+). | P - | forth |
+| `line` | `( x1 y1 x2 y2 -- )` | Draws a line in the current color. Typed at the web prompt before `graphic`, it opens the drawing area first. | - W |  |
+| `lineto` | `( x y -- )` | A line from the end of the last `line`, `lineto` or `plot` to x y (gfx short words). See docs/en/GFX-words.md. | - W |  |
+| `lugforth` | `( -- )` | The layer of the extensions of Lugforth and uEforth (vocabulary): `also lugforth` adds it to the search order, `full` turns every layer on. See the Layers section of the manual. | P - | forth |
+| `lugforth-builtins` |  | The fork that holds the primitives of C that are not standard (`sp@ -rot >link`...), in the layer lugforth. | P - | lugforth |
+| `magenta` | `( -- $rrggbb )` | The color magenta, $ff00ff: `magenta color`. | - W |  |
+| `minimal` | `( -- )` | Turns the layers off: forth holds the standard words only; also NAME adds one layer. | P - | forth |
+| `n>r` | `( i*x n -- )` |  | P W | forth |
+| `name>compile` | `( nt -- x xt )` |  | P W | forth |
+| `name>interpret` | `( nt -- xt )` |  | P W | forth |
+| `noop` | `( -- )` | Does nothing. Handy as the default of a defer. | P W | lugforth |
+| `not` | `( f -- f )` | Flag inversion (same as 0=): 0 gives -1 (true), any other value gives 0 (false). | P W | lugforth |
+| `nr>` | `( -- i*x n )` |  | P W | forth |
+| `ok` | `( -- )` | Prints the ` ok` after a line is interpreted. | P W | lugforth |
+| `orange` | `( -- $rrggbb )` | The color orange, $ff8000: `orange color`. | - W |  |
+| `pager-off` | `( -- )` | Turns the pager off. | P - | lugforth |
+| `pager-on` | `( -- )` | Stops the output at each screenful at the prompt (space, Enter or q). | P - | lugforth |
+| `paint` | `( x y -- )` | Flood fill with the pen: the area of the color found at x y, up to any other color (gfx short words, common/flood.fs). See docs/en/GFX-words.md. | - W |  |
+| `pink` | `( -- $rrggbb )` | The color pink, $ff80c0: `pink color`. | - W |  |
+| `place` | `( a n dst -- )` | Copies the string a n to dst as a counted string: the length in the first byte, then the characters. | P W | lugforth |
+| `plot` | `( x y -- )` | Alias of `dot` (gfx short words): draws one pixel, and `lineto` starts there. See docs/en/GFX-words.md. | - W |  |
+| `posix` | `( -- )` | Vocabulary of the system calls and constants of Linux and macOS. | P - | lugforth |
+| `purple` | `( -- $rrggbb )` | The color purple, $800080: `purple color`. | - W |  |
+| `rand-seed` |  | The seed of random (a linear congruential generator). Change it to get another sequence: ms-ticks 1 or rand-seed ! | P W | lugforth |
+| `random` | `( n -- r )` | JavaScript function of the web page. | P W | lugforth |
+| `red` | `( -- $rrggbb )` | The color red, $ff0000: `red color`. | - W |  |
+| `rgb` | `( r g b -- )` | Sets the drawing color from its three components, 0 to 255. | - W |  |
+| `rgba` | `( r g b a -- )` | Same as `rgb`, with the alpha (opacity). | - W |  |
+| `scan` | `( a n ch -- a n )` | Skips characters of the string a n until the first ch. Leaves the rest, starting at that character (n is 0 if ch is not found). | P W | lugforth |
+| `sdl2` | `( -- )` | The first name of `gfx`: loads the same words, and once they are loaded selects their vocabulary. See `docs/en/GFX.md`. | P W | apps |
+| `sdl2-abc` | `( -- )` | Lazy loaded reader and player of tunes in ABC notation. See `docs/en/GFX.md`. | P W | apps |
+| `sdl2-image` | `( -- )` | Lazy loaded SDL2_image sprites. See `docs/en/GFX.md`. | P W | apps |
+| `sdl2-mixer` | `( -- )` | Lazy loaded SDL2_mixer sound, music and soundfont. See `docs/en/GFX.md`. | P W | apps |
+| `sdl2-ttf` | `( -- )` | Lazy loaded SDL2_ttf text. See `docs/en/GFX.md`. | P - | apps |
+| `shell` | `( -- )` | The layer of the shell commands, `ls cd pwd cat cp mv rm mkdir rmdir touch dump-file` (vocabulary): `also shell` adds it. | P - | forth |
+| `skip` | `( a n ch -- a n )` | Skips the leading characters ch of the string a n. Leaves the rest, starting at the first character that is not ch. | P W | lugforth |
+| `sockets` | `( -- )` | Lazy loaded BSD sockets. | P - | lugforth |
+| `telnetd` | `( -- )` | Lazy loaded telnet server. | P - | apps |
+| `termios` | `( -- )` | Vocabulary of terminal handling. | P - | lugforth |
+| `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
+| `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W | lugforth |
+| `wd-go` |  |  | P - | lugforth |
+| `wd-loaded` |  |  | P - | lugforth |
+| `wd-src` |  |  | P - | lugforth |
+| `web` | `( -- )` | Web build: the vocabulary of the words specific to the browser (the JS interpreter, `JSWORD:`...). | - W |  |
+| `web-interface` | `( -- )` | Lazy loaded web UI server. | P - | apps |
+| `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
+| `with-layers` | `( i*x xt -- j*x )` | Runs xt with every layer on, then off again if they were off and xt did not say `full` or `minimal`: what `include` and the loaders do. `execute` where there are no layers. | P W | lugforth |
+| `writhdeck` | `( "file" -- )` | The writing editor (port of WrithDeck) built on `ed`, with a file browser when called alone. See the manual. | P - | apps |
+| `x11` | `( -- )` | Lazy loaded X11 bindings. | P - | apps |
+| `yellow` | `( -- $rrggbb )` | The color yellow, $ffff00: `yellow color`. | - W |  |
 
 ## The `internals` vocabulary (Linux)
 
@@ -802,10 +812,13 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `'SYS` |  |  | P |
 | `'throw-handler` |  |  | P |
 | `'tib` |  |  | P |
+| `'with-layers` |  |  | P |
 | `(+LOOP)` |  |  | P |
 | `(+to)` | `( xt -- )` |  | P |
 | `(?DO)` |  |  | P |
+| `(defined?)` | `( "name" -- xt\|0 )` | the xt of the next word, in any state | P |
 | `(DO)` |  |  | P |
+| `(evaluate)` | `( a n -- )` | evaluate, the block being loaded stays: see load | P |
 | `(LOOP)` |  |  | P |
 | `(search)` | `( a1 n1 a2 n2 a0 n0 -- a n f )` | Helper of `search`: looks for the string a2 n2 in a1 n1, starting at a0 n0. | P |
 | `(to)` | `( xt -- )` |  | P |
@@ -958,6 +971,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `fbuf` |  |  | P |
 | `fdir` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `fexp10` | `( r -- r' n )` |  | P |
+| `file-end` |  |  | P |
 | `fill32` | `( a n v )` | Primitive defined in C. | P |
 | `fl` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `fl-bit` | `( x y -- a mask )` |  | P |
@@ -1011,6 +1025,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `image-ok?` | `( a n -- f )` | the image was saved where the code is now | P |
 | `immediate?` | `( xt -- f )` |  | P |
 | `IMMEDIATE_MARK` |  | Constant, 1. | P |
+| `iname=` | `( a n b m -- f )` | the same name, case ignored | P |
 | `include+` |  |  | P |
 | `include-fid` | `( fh -- )` |  | P |
 | `included-files` |  |  | P |
@@ -1018,13 +1033,35 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `indent+!` | `( n -- )` |  | P |
 | `input-buffer` |  |  | P |
 | `input-limit` |  | Constant, 200. | P |
-| `ins.` | `( n xt -- n )` |  | P |
 | `internalized` |  |  | P |
 | `internals-builtins` |  |  | P |
 | `interpret0` |  |  | P |
 | `known-xt?` | `( x -- f )` | True when x is the xt of a word: of a vocabulary, or a builtin of C. | P |
 | `la` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `last-vocabulary` |  |  | P |
+| `lay-apps` | `( -- wid )` |  | P |
+| `lay-bare` |  | true when lugforth starts with no program (no file, no -e): set by the autoboot of the port | P |
+| `lay-boot` | `( -- )` |  | P |
+| `lay-boot-head` |  |  | P |
+| `lay-boot0` |  |  | P |
+| `lay-builtins#` | `( v -- n )` |  | P |
+| `lay-find` | `( a n -- xt \| 0 )` | the newest word named a n in the list of forth itself | P |
+| `lay-forth` | `( -- wid )` |  | P |
+| `lay-in-order?` | `( wid -- f )` |  | P |
+| `lay-info0` |  |  | P |
+| `lay-link` | `( f -- )` | true: forth goes on into lugforth, shell, apps; false: cut | P |
+| `lay-lugforth` | `( -- wid )` |  | P |
+| `lay-move` | `( a n -- )` | every word a n of forth goes to the current vocabulary, | P |
+| `lay-name=` | `( a n b m -- f )` |  | P |
+| `lay-shell` | `( -- wid )` |  | P |
+| `lay-size` | `( wid -- n )` | the words of this vocabulary, not those of the one it chains to | P |
+| `lay-tail` | `( wid -- a )` | the link that ends the list of this vocabulary | P |
+| `lay-unlink` | `( xt -- )` | takes xt out of the list of forth | P |
+| `lay-upper` | `( c -- c )` |  | P |
+| `lay-with` | `( i*x xt -- j*x )` |  | P |
+| `lay.` | `( wid a n -- )` |  | P |
+| `layers-on` |  | 0: off (minimal); -1: on (full); 1: on for a file or a loader, off again after it | P |
+| `layer{` | `( "name..." "}layer" -- )` | a name absent from this build is skipped | P |
 | `lc` | `( ch -- ch' )` |  | P |
 | `le-accept` | `( a n -- n )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-back` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
@@ -1098,6 +1135,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `leaving(` |  |  | P |
 | `leaving,` |  |  | P |
 | `lf` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `line-end` | `( -- n )` | after the last character that is not blank | P |
 | `line-pos` |  |  | P |
 | `line-width` |  |  | P |
 | `local!` | `( n -- )` |  | P |
@@ -1133,6 +1171,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `onlines` | `( xt -- xt )` |  | P |
 | `opcode-as` | `( "op" "name" -- )` | A port with tier 2 opcodes has DO ?DO LOOP +LOOP in C: opcode-as (DO) DO gives the Forth DO the code field of the opcode, as BEGIN and IF are made above, so it stays the one word that see and utils.fs mark. Without them, on the web, the Forth versions run. | P |
 | `opcode-of` | `( xt -- xt' \| 0 )` | The builtin of C whose code field a word of the dictionary has, made by opcode-as as DO from (DO), or by create as BEGIN from NOP: 0 if none. | P |
+| `open-blocks` | `( a n -- )` | Open a file as the block file | P |
 | `pa` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `park-code` | `( -- a )` |  | P |
 | `park-forth` | `( -- a )` |  | P |
@@ -1162,6 +1201,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `pg-type` | `( a n -- )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
 | `pg-wait` | `( -- c )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
 | `pl` | `( a n -- )` | Prints the text a n on the next row of the outline in writhdeck. | P |
+| `pm-start` |  |  | P |
 | `pool` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
 | `pool-cnt` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
 | `pool-max` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
@@ -1178,6 +1218,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `rawf.s` |  |  | P |
 | `rec-ctl` | `( a n -- xt rectype \| rectype-none )` |  | P |
 | `RECTYPE-CTL` |  |  | P |
+| `refill-file` | `( -- f )` | the next line of the file is the input: false at the end of the file | P |
+| `refill-keys` |  |  | P |
 | `remember-filename` | `( -- a n )` | Deferred word specifying the platform specific default snapshot filename. | P |
 | `restore-name` | `( a n -- )` | Restore a snapshot from a file. | P |
 | `run-lines` |  |  | P |
@@ -1205,6 +1247,9 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `see-xt` | `( xt -- )` |  | P |
 | `see.` | `( xt -- )` |  | P |
 | `setup-saving-base` |  |  | P |
+| `sh-a` |  | True when a word of the list, from head up to stop, is named a n: a newer word hides it. | P |
+| `sh-n` |  |  | P |
+| `shadowed?` | `( a n stop head -- f )` |  | P |
 | `sink` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `size-all` |  |  | P |
 | `size-vocabulary` | `( voc )` |  | P |
@@ -1218,6 +1263,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `sourcefilename#` |  |  | P |
 | `sourcefilename&` |  |  | P |
 | `sp-limit` |  |  | P |
+| `src-fid` |  |  | P |
 | `src-ref` | `( -- a )` | Variable: set when a string literal points into the text being read (see `include-file`). | P |
 | `starts../` | `( a n -- f )` |  | P |
 | `starts./` | `( a n -- f )` |  | P |
@@ -1237,10 +1283,11 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `u>f` | `( u -- r )` |  | P |
 | `ud/base` | `( lo hi -- rem lo hi )` | divide by the current base | P |
 | `ud>s` | `( lo hi -- a n )` | Converts an unsigned double to a string in the current base, in a buffer of 80 characters. | P |
+| `up-char` | `( c -- c )` |  | P |
 | `upc` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `use?!` |  |  | P |
 | `value-bind` | `( xt-val xt )` |  | P |
-| `vins.` | `( voc -- )` |  | P |
+| `vins.` | `( fork -- )` | the builtins of the fork, but those that a word of the list hides | P |
 | `voc-stack-end` | `( -- a )` |  | P |
 | `voc.` | `( voc -- )` |  | P |
 | `voclist` |  |  | P |
@@ -1249,6 +1296,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `wascr` |  |  | P |
 | `wbuf` | `( -- a )` | Buffer of 256 characters used by `compare` and `search`. | P |
 | `wlen` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `words-fork` |  |  | P |
+| `words-head` |  |  | P |
 | `wsv` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `xt-find&` | `( xt -- xt& )` |  | P |
 | `xt-hide` | `( xt -- )` |  | P |
@@ -1485,7 +1534,6 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `SOCK_RAW` |  | Constant, 3. | P |
 | `SOCK_STREAM` |  | Constant, 1. | P |
 | `sockaccept` | `( sock addr addrlen -- sock/err )` | -- varies from bsd socks | P |
-| `sockaccept` | `( sock addr addrlen -- sock/err )` | -- varies from bsd socks | P |
 | `sockaddr` | `( "name" -- )` | creates a sockaddr structure | P |
 | `socket` | `( domain type protocol -- sock/err )` | C function `socket`, 3 arguments. | P |
 | `SOL_SOCKET` |  | Constant, 1 (-1 on Haiku). | P |
@@ -1658,6 +1706,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `crnl=` | `( n -- f )` |  | P |
 | `eat` | `( n ch -- n a n )` |  | P |
 | `end<` | `( n -- f )` |  | P |
+| `ERROR` |  |  | P |
 | `goal` |  |  | P |
 | `goal#` |  |  | P |
 | `handleClient` | `( -- )` | Get next request. | P |
@@ -1690,6 +1739,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `client-len` |  |  | P |
 | `clientfd` |  |  | P |
 | `connection` | `( n -- )` |  | P |
+| `ERROR` |  |  | P |
 | `server` | `( port -- )` | Start telnet daemon on port. | P |
 | `sockfd` |  |  | P |
 | `telnet-emit` | `( ch -- )` |  | P |
@@ -1703,6 +1753,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | Word | Stack | What it does | P |
 |------|-------|--------------|---|
 | `do-serve` |  |  | P |
+| `ERROR` |  |  | P |
 | `handle-index` |  |  | P |
 | `handle-input` |  |  | P |
 | `handle1` |  |  | P |

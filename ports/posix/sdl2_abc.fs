@@ -29,9 +29,9 @@ also internals
 \ The names sdl2 and sdl2-mixer are looked up when this runs, by evaluate: written
 \ directly they would be the loaders that existed when this was compiled.
 : sdl2-abc
-  s" sdl2" evaluate
-  s" defined? load-music" evaluate 0= if s" sdl2-mixer" evaluate then
-  s" sdl2" evaluate
+  s" sdl2" ['] evaluate with-layers
+  s" defined? load-music" ['] evaluate with-layers 0= if s" sdl2-mixer" ['] evaluate with-layers then
+  s" sdl2" ['] evaluate with-layers
   abc-parser evaluate
   r|
 sdl2 definitions also abc-int also posix
@@ -127,6 +127,6 @@ create tmpl 64 allot
 : abc-loop ( a n -- ) abc tune-loop ;
 
 previous previous
-  | evaluate ;
+  | ['] evaluate with-layers ;
 previous
 : gfx-abc ( -- ) sdl2-abc ;   \ the same, under the name of gfx

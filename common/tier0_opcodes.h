@@ -24,6 +24,14 @@ typedef uintptr_t ucell_t;
 #define YV(flags, op, code) Z(flags, #op, op, code)
 #define X(name, op, code) Z(forth, name, op, code)
 #define Y(op, code) Z(forth, #op, op, code)
+// The primitives that are not in the Forth 2012 standard. Their vocabulary is LUGFORTH_VOC:
+// forth by default; a port that splits forth in layers (common/layers.fs) defines it as
+// lugforth and adds V(lugforth) to its VOCABULARY_LIST.
+#ifndef LUGFORTH_VOC
+# define LUGFORTH_VOC forth
+#endif
+#define XL(name, op, code) XV(LUGFORTH_VOC, name, op, code)
+#define YL(op, code) YV(LUGFORTH_VOC, op, code)
 
 #define NIP (--sp)
 #define NIPn(n) (sp -= (n))
@@ -114,12 +122,12 @@ typedef struct {
   X("0<", ZLESS, tos = (tos|0) < 0 ? -1 : 0) \
   X("U<", ULESS, tos = ((ucell_t) *sp) < ((ucell_t) tos) ? -1 : 0; --sp) \
   X("+", PLUS, tos += *sp--) \
-  X("U/MOD", USMOD, DIV0_CHECK w = *sp; *sp = (ucell_t) w % (ucell_t) tos; \
+  XL("U/MOD", USMOD, DIV0_CHECK w = *sp; *sp = (ucell_t) w % (ucell_t) tos; \
                     tos = (ucell_t) w / (ucell_t) tos) \
   X("*/MOD", SSMOD, SSMOD_FUNC) \
   Y(LSHIFT, tos = (*sp << tos); --sp) \
   Y(RSHIFT, tos = (((ucell_t) *sp) >> tos); --sp) \
-  Y(ARSHIFT, tos = (*sp >> tos); --sp) \
+  YL(ARSHIFT, tos = (*sp >> tos); --sp) \
   Y(AND, tos &= *sp--) \
   Y(OR, tos |= *sp--) \
   Y(XOR, tos ^= *sp--) \
@@ -128,19 +136,19 @@ typedef struct {
   Y(OVER, DUP; tos = sp[-1]) \
   X("DROP", ALTDROP, DROP) \
   X("@", AT, tos = *(cell_t *) tos) \
-  X("SL@", SLAT, tos = *(int32_t *) tos) \
-  X("UL@", ULAT, tos = *(uint32_t *) tos) \
-  X("SW@", SWAT, tos = *(int16_t *) tos) \
-  X("UW@", UWAT, tos = *(uint16_t *) tos) \
+  XL("SL@", SLAT, tos = *(int32_t *) tos) \
+  XL("UL@", ULAT, tos = *(uint32_t *) tos) \
+  XL("SW@", SWAT, tos = *(int16_t *) tos) \
+  XL("UW@", UWAT, tos = *(uint16_t *) tos) \
   X("C@", CAT, tos = *(uint8_t *) tos) \
   X("!", STORE, *(cell_t *) tos = *sp--; DROP) \
-  X("L!", LSTORE, *(int32_t *) tos = *sp--; DROP) \
-  X("W!", WSTORE, *(int16_t *) tos = *sp--; DROP) \
+  XL("L!", LSTORE, *(int32_t *) tos = *sp--; DROP) \
+  XL("W!", WSTORE, *(int16_t *) tos = *sp--; DROP) \
   X("C!", CSTORE, *(uint8_t *) tos = *sp--; DROP) \
-  X("SP@", SPAT, DUP; tos = (cell_t) sp) \
-  X("SP!", SPSTORE, sp = (cell_t *) tos; DROP) \
-  X("RP@", RPAT, DUP; tos = (cell_t) rp) \
-  X("RP!", RPSTORE, rp = (cell_t *) tos; DROP) \
+  XL("SP@", SPAT, DUP; tos = (cell_t) sp) \
+  XL("SP!", SPSTORE, sp = (cell_t *) tos; DROP) \
+  XL("RP@", RPAT, DUP; tos = (cell_t) rp) \
+  XL("RP!", RPSTORE, rp = (cell_t *) tos; DROP) \
   X(">R", TOR, *++rp = tos; DROP) \
   X("R>", FROMR, DUP; tos = *rp; --rp) \
   X("R@", RAT, DUP; tos = *rp) \
@@ -158,9 +166,9 @@ typedef struct {
                         ++rp; *rp = (cell_t) ip; \
                         ip = (cell_t *) *(cell_t *) (w + sizeof(cell_t))) \
   YV(internals, ALITERAL, COMMA(g_sys->DOLIT_XT); COMMA(tos); DROP) \
-  Y(CELL, DUP; tos = sizeof(cell_t)) \
+  YL(CELL, DUP; tos = sizeof(cell_t)) \
   XV(internals, "LONG-SIZE", LONG_SIZE, DUP; tos = sizeof(long)) \
-  X("(FIND)", PFIND, tos = find((const char *) *sp, tos); --sp) \
+  XL("(FIND)", PFIND, tos = find((const char *) *sp, tos); --sp) \
   Y(PARSE, DUP; tos = parse(tos, sp)) \
   XV(internals, "S>NUMBER?", \
       CONVERT, tos = convert((const char *) *sp, tos, g_sys->base, sp); \

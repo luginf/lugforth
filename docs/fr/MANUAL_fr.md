@@ -32,7 +32,8 @@ programmes](#10-trois-petits-programmes) -
 [Réponses](#réponses-aux-exercices)
 
 **Référence** [Arborescence](#arborescence) - [Binaires](#binaires) -
-[Fenêtre console](#fenêtre-console) - [Version mini](#version-mini) -
+[Couches](#couches) - [Fenêtre console](#fenêtre-console) - [Version
+mini](#version-mini) -
 [Édition de ligne](#édition-de-ligne) - [Pagineur](#pagineur) -
 [ed](#ed) - [writhdeck](#writhdeck) - [Blocs](#blocs) -
 [Exemples](#exemples) -
@@ -54,7 +55,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.11.28.1
+Lugforth v2026.11.28.2
 :; ===========>/>
 type 'info' for help
  ok
@@ -106,6 +107,11 @@ c'est-à-dire `(1 + 2) * 3`. Il n'y a ni parenthèses ni priorités:
 l'ordre des mots est l'ordre du travail.
 
 `info` (ou `help`) montre la révision et la mémoire, et `bye` quitte.
+
+L'invite démarre avec les seuls mots de la norme Forth 2012, qui
+suffisent à tout ce tutoriel. Le reste de Lugforth (les éditeurs, le
+graphisme, `ls` et `cd`...) est rangé en couches: `layers` les liste et
+`full` les allume toutes (voir [Couches](#couches)).
 
 ## 2. La pile
 
@@ -279,7 +285,8 @@ two ok
 ```
 
 > **Les mots de contrôle hors définition.** `if`, `do`, `begin`, `case`,
-> `for` et leurs partenaires fonctionnent aussi tapés à l'invite, au
+> `for` (avec `full`: il est dans la couche lugforth) et leurs
+> partenaires fonctionnent aussi tapés à l'invite, au
 > niveau supérieur d'un fichier ou dans une chaîne passée à
 > `evaluate`: `3 0 do i . loop` affiche `0 1 2`, `1 if ." yes" then` affiche `yes`. La structure est
 > compilée dans un mot anonyme temporaire, exécutée dès qu'elle est
@@ -366,14 +373,15 @@ mot de compilation, défini en dernier, est celui qu'on trouve quand on
 tape `do`, et le mot d'exécution est rangé dans le vocabulaire
 `internalized`. Donc `see do` et `see DO` montrent le mot de
 compilation; pour voir celui d'exécution, mettez `internalized` dans
-l'ordre de recherche:
+l'ordre de recherche (`internals` est dans la couche lugforth: `full`
+d'abord):
 
 ```
 > see do
 : do
     leaving( POSTPONE DO here
 ; IMMEDIATE
-> internals internalized see DO forth
+> full internals internalized see DO forth
 C code: DO runs the opcode (DO)
 ```
 
@@ -508,7 +516,8 @@ d'abord la graine, sinon vous obtenez la même suite à chaque exécution:
 ## 8. Fichiers et éditeurs
 
 Écrivez vos mots dans un fichier avec n'importe quel éditeur, ou avec
-celui de Lugforth: `ed mygame.fs` (détails dans [ed](#ed)). Enregistrez
+celui de Lugforth: `also apps ed mygame.fs` (`ed` est dans la couche
+apps, voir [Couches](#couches); détails dans [ed](#ed)). Enregistrez
 avec Ctrl+S, quittez avec Ctrl+Q. Un fichier est simplement le texte que
 vous taperiez:
 
@@ -675,6 +684,55 @@ Pousser une étiquette comme `v7.0.8.1` (ou lancer
 Les binaires statiques ne sont pas possibles: Lugforth atteint libc,
 SDL2 et X11 par `dlopen`/`dlsym`.
 
+## Couches
+
+Un `lugforth` lancé seul (ou `lugforth --gui` sans fichier) démarre
+avec les seuls mots de la norme Forth 2012: `words` les liste. Les
+autres mots de Lugforth attendent dans trois couches, des vocabulaires
+qu'on ajoute au besoin:
+
+| couche | contient |
+|---|---|
+| `forth` | la norme Forth 2012 (tous les jeux de mots), et `info help needs layers full minimal` |
+| `lugforth` | les extensions de Lugforth et d'uEforth: `r\|` `z"` `s>z` `str=` `{ locales }` `+to` `for next`, `vocabulary`, `DEFINED?`, `argc argv`, les tâches, les images (`save restore remember`), des primitives comme `sp@ -rot >link`, et les autres vocabulaires (`posix internals structures sockets ansi`...) |
+| `shell` | `ls cat cd pwd mkdir rmdir cp mv rm touch dump-file` |
+| `apps` | les programmes et les grosses bibliothèques, chargés à l'appel: `ed writhdeck gfx sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
+
+```
+> layers
+  + forth      403  the Forth 2012 standard
+  - lugforth   165  extensions: r| z-strings str= { locals } posix...
+  - shell       11  ls cd pwd cat cp mv rm mkdir rmdir touch
+  - apps        20  ed writhdeck gfx x11 visual asm httpd telnetd
+> also shell ls        \ une couche; previous la retire
+> full                 \ toutes les couches
+> minimal              \ de nouveau les seuls mots standard
+```
+
+- `also NOM` met une couche dans l'ordre de recherche, `previous` la
+  retire. Seule, une couche ne contient que ses propres mots: écrivez
+  `also shell`, pas `shell`, qui remplace `forth` en haut de l'ordre.
+- `full` allume toutes les couches: la liste de `forth` se prolonge
+  dans `lugforth`, `shell` et `apps`, et tous les mots sont trouvés.
+  L'ordre de recherche reste `FORTH`: `order`, `only forth` et
+  `get-order` sont ceux de la norme. `minimal` éteint de nouveau les
+  couches.
+- Un fichier voit toutes les couches. `include`, `needs`,
+  `lugforth fichier.fs` et `lugforth -e ...` chargent avec les couches
+  allumées. Après un `include` tapé à une invite minimale, les couches
+  sont de nouveau éteintes, sauf si le fichier a dit lui-même `full` ou
+  `minimal`. Un chargeur fait de même: `also apps gfx` charge les mots
+  de dessin et laisse `gfx` dans l'ordre de recherche, par-dessus les
+  mots standard.
+- Après `lugforth fichier.fs` ou `lugforth -e ...`, l'invite garde
+  toutes les couches: `lugforth -e full` démarre avec toutes.
+- `words` liste le premier vocabulaire de l'ordre de recherche
+  seulement, sans les mots qu'un mot plus récent du même nom cache:
+  `also lugforth words previous` liste la couche lugforth.
+- Seules les versions POSIX (`lugforth`, `lugforth-mini`, les
+  statiques) ont des couches pour l'instant. Sur le web, Windows, les
+  cartes et le matériel nu, `forth` contient tous les mots, comme avant.
+
 ## Fenêtre console
 
 `lugforth -e mots...` (POSIX) exécute le reste de la ligne de commande
@@ -719,12 +777,13 @@ de `gfx`, décrits un par un dans [GFX-words.md](GFX-words_fr.md)
 (visite guidée: [GFX.md](GFX_fr.md), version web:
 [GFX-web.md](GFX-web_fr.md)); les autres noms d'un même mot, comme
 `plot` pour `dot`, y sont listés sous « Aliases ». Ils se chargent avec
-`gfx` (SDL2 sous Linux, Windows et macOS, le framebuffer sur les cartes
-et sous DOS, le canvas sur le web), et les compléments avec
-`gfx-image`, `gfx-font`, `gfx-sound` et `gfx-abc`. Leurs premiers noms,
-`sdl2`, `sdl2-image`, `sdl2-ttf`, `sdl2-mixer` et `sdl2-abc`, marchent
-toujours; le tableau « Noms » de GFX.md dit ce que fait chacun sur
-chaque plateforme.
+`gfx` (dans la couche apps: `also apps gfx` à une invite minimale, voir
+[Couches](#couches); SDL2 sous Linux, Windows et macOS, le framebuffer
+sur les cartes et sous DOS, le canvas sur le web), et les compléments
+avec `gfx-image`, `gfx-font`, `gfx-sound` et `gfx-abc`. Leurs premiers
+noms, `sdl2`, `sdl2-image`, `sdl2-ttf`, `sdl2-mixer` et `sdl2-abc`,
+marchent toujours; le tableau « Noms » de GFX.md dit ce que fait chacun
+sur chaque plateforme.
 
 Tapez `graphic` une fois, puis dessinez comme en BASIC sur un micro 8
 bits: le dessin apparaît aussitôt, sous le texte, sans `screen` ni
@@ -755,8 +814,8 @@ couche. Dans un terminal il n'y a pas de fenêtre: `graphic` le dit.
 ## Le son à l'invite
 
 Dans la fenêtre console (`lugforth --gui`) tapez `sound` une fois;
-ailleurs tapez `gfx` (rien à ouvrir, pas besoin de fenêtre sous Linux,
-le son sort par les haut-parleurs):
+ailleurs tapez `also apps gfx` (rien à ouvrir, pas besoin de fenêtre
+sous Linux, le son sort par les haut-parleurs):
 
     440 300 beep                          \ une note: fréquence en Hz, durée en ms
     sine \ la forme: square triangle saw noise sine
@@ -871,8 +930,10 @@ pour une ligne, `q` ou Échap pour arrêter.
 ## ed
 
 `ed fichier.fs` (version POSIX, dans un terminal ou dans la fenêtre
-`--gui`) ouvre ou crée un fichier texte. Code: `editors/editor.fs`,
-compilé au premier usage; tests: `editors/editor_tests.fs`.
+`--gui`) ouvre ou crée un fichier texte. `ed` est dans la couche apps:
+à une invite minimale tapez d'abord `also apps` (ou `full`), voir
+[Couches](#couches). Code: `editors/editor.fs`, compilé au premier
+usage; tests: `editors/editor_tests.fs`.
 
 | Touches | Action |
 |---|---|
@@ -899,7 +960,8 @@ cartes (Pi, PC) il est à la racine du disque.
 
 ## writhdeck
 
-`writhdeck fichier.t2t` est le même éditeur pour écrire, d'après
+`writhdeck fichier.t2t` (couche apps, comme `ed`) est le même éditeur
+pour écrire, d'après
 [WrithDeck](https://github.com/luginf/writhdeck)
 (`editors/writhdeck.fs`, construit sur `editor.fs`: les deux fichiers
 sont nécessaires). Les lignes sont repliées dans une colonne centrée;
@@ -989,7 +1051,9 @@ versions qui ont des fichiers (PC, Windows, Raspberry Pi, PC UEFI,
 ESP32; code `common/blocks.fs`, venu d'uEforth). Un fichier de blocs
 est un fichier ordinaire de blocs de 1024 octets numérotés à partir de
 0. Dans Lugforth le 64e caractère de chaque ligne est un saut de ligne:
-le fichier se lit aussi comme un texte, 63 caractères par ligne.
+le fichier se lit aussi comme un texte, 63 caractères par ligne. Les
+mots de blocs sont standard; `use` est dans la couche lugforth et
+`blocks-editor` dans apps: `full` d'abord à une invite minimale.
 
 | Mot | Action |
 |---|---|

@@ -179,7 +179,7 @@ variable indent
 : voclist   last-vocabulary @ voclist-from ;
 : voc. ( voc -- ) 2 cells - see. ;
 : vocs. ( voc -- ) dup voc. @ begin dup while
-    dup nonvoc? 0= if ." >> " dup 2 cells - voc. then
+    dup nonvoc? 0= if dup >flags 2 and 0= if ." >> " dup 2 cells - voc. then then   \ 2: a layer, see layers.fs
     >link
   repeat drop cr ;
 
@@ -207,16 +207,33 @@ internals definitions
 : onlines ( xt -- xt )
    line-pos line-width > if cr 0 to line-pos then
    dup >name nip 1+ line-pos + to line-pos ;
-: vins. ( voc -- )
-  >r 'builtins begin dup >link while
-    dup >params r@ = if dup onlines see. then
+: up-char ( c -- c ) dup [char] a >= over [char] z <= and if 32 - then ;
+: iname= ( a n b m -- f )   \ the same name, case ignored
+  rot over <> if drop 2drop 0 exit then
+  0 ?do over i + c@ up-char over i + c@ up-char <> if 2drop 0 unloop exit then loop 2drop -1 ;
+\ True when a word of the list, from head up to stop, is named a n: a newer word hides it.
+0 value sh-a   0 value sh-n
+: shadowed? ( a n stop head -- f )
+  >r >r to sh-n to sh-a r> r>
+  begin 2dup <> while
+    dup >flags BUILTIN_FORK and 0= if dup >name sh-a sh-n iname= if 2drop -1 exit then then
+    >link
+  repeat 2drop 0 ;
+0 value words-head   0 value words-fork
+: vins. ( fork -- )   \ the builtins of the fork, but those that a word of the list hides
+  dup to words-fork  cell+ @ >r 'builtins begin dup >link while
+    dup >params r@ = if dup >name words-fork words-head shadowed? 0= if dup onlines see. then then
     3 cells +
   repeat drop rdrop ;
-: ins. ( n xt -- n ) cell+ @ vins. ;
-: ?ins. ( xt -- xt ) dup >flags BUILTIN_FORK and if dup ins. then ;
+: ?ins. ( xt -- xt ) dup >flags BUILTIN_FORK and if dup vins. then ;
 forth definitions also internals
-: vlist   0 to line-pos context @ @
-          begin dup nonvoc? while ?ins. dup onlines see. >link repeat drop cr ;
-: words   0 to line-pos context @ @
-          begin dup while ?ins. dup onlines see. >link repeat drop cr ;
+: vlist   0 to line-pos context @ @ dup to words-head
+          begin dup nonvoc? while
+            ?ins. dup >name nip if   \ a :noname has no name to show
+              dup dup >r >name r> words-head shadowed? 0= if dup onlines see. then
+            then
+            >link
+          repeat drop cr ;
+\ The words of the first vocabulary of the search order, not those of the one it chains to.
+: words   vlist ;
 only forth definitions

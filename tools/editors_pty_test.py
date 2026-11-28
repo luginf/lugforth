@@ -26,6 +26,10 @@ class Term:
     if GF:
       self.pump(2.5)      # gforth prints no ok before the first line
       os.write(self.fd, b'\r')
+    else:
+      self.pump(1.0)      # a bare lugforth starts minimal: ed and writhdeck are in the layer apps
+      os.write(self.fd, b'full\r')
+      self.pump(0.5)
 
   def pump(self, secs):
     end = time.time() + secs

@@ -71,6 +71,8 @@ static void *lug_static_dlsym(void *h, const char *n) {
 #define LUG_DLSYM lug_static_dlsym
 #endif
 
+// Layers (common/layers.fs): the non-standard primitives go in the vocabulary lugforth.
+#define LUGFORTH_VOC lugforth
 #include "common/tier0_opcodes.h"
 #include "common/tier1_opcodes.h"
 #include "common/tier2_opcodes.h"
@@ -132,7 +134,7 @@ static struct dirent *lug_dirent_type(DIR *dh, struct dirent *e) {
 #endif
 
 #define PLATFORM_OPCODE_LIST \
-  Y(DLSYM, tos = (cell_t) LUG_DLSYM(a1 ? a1 : RTLD_DEFAULT, c0); NIP) \
+  YL(DLSYM, tos = (cell_t) LUG_DLSYM(a1 ? a1 : RTLD_DEFAULT, c0); NIP) \
   XV(internals, "host-mac?", DARWIN_P, DUP; tos = LUG_DARWIN ? -1 : 0) \
   XV(internals, "host-haiku?", HAIKU_P, DUP; tos = LUG_HAIKU ? -1 : 0) \
   XV(internals, "dirent-type!", DIRENT_TYPE, tos = (cell_t) lug_dirent_type((DIR *) n1, (struct dirent *) a0); NIP) \
@@ -140,7 +142,7 @@ static struct dirent *lug_dirent_type(DIR *dh, struct dirent *e) {
   CALLING_OPCODE_LIST \
   FLOATING_POINT_LIST
 
-#define VOCABULARY_LIST V(forth) V(internals)
+#define VOCABULARY_LIST V(forth) V(internals) V(lugforth)
 
 #include "common/bits.h"
 #include "common/core.h"

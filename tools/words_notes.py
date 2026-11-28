@@ -223,4 +223,9 @@ NOTES = {
   'pink': ('( -- $rrggbb )', 'The color pink, $ff80c0: `pink color`.'),
   'brown': ('( -- $rrggbb )', 'The color brown, $804000: `brown color`.'),
   'gray': ('( -- $rrggbb )', 'The color gray, $808080: `gray color`.'),
+  'lugforth': ('( -- )', 'The layer of the extensions of Lugforth and uEforth (vocabulary): `also lugforth` adds it to the search order, `full` turns every layer on. See the Layers section of the manual.'),
+  'shell': ('( -- )', 'The layer of the shell commands, `ls cd pwd cat cp mv rm mkdir rmdir touch dump-file` (vocabulary): `also shell` adds it.'),
+  'apps': ('( -- )', 'The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm httpd telnetd`... (vocabulary): `also apps` adds it.'),
+  'lugforth-builtins': ('', 'The fork that holds the primitives of C that are not standard (`sp@ -rot >link`...), in the layer lugforth.'),
+  'with-layers': ('( i*x xt -- j*x )', 'Runs xt with every layer on, then off again if they were off and xt did not say `full` or `minimal`: what `include` and the loaders do. `execute` where there are no layers.'),
 }

@@ -21,6 +21,8 @@ class Term:
       os.chdir(home)
       os.execvpe(LF, [LF], env)
     self.buf = b''
+    time.sleep(1.0)       # a bare lugforth starts minimal: use and blocks-editor are in the layers
+    os.write(self.fd, b'full\r')
 
   def pump(self, secs):
     end = time.time() + secs

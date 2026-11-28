@@ -13,13 +13,13 @@
 // limitations under the License.
 
 #define TIER2_OPCODE_LIST \
-  X(">flags", TOFLAGS, tos = *TOFLAGS(tos)) \
-  X(">flags&", TOFLAGSAT, tos = (cell_t) TOFLAGS(tos)) \
-  X(">params", TOPARAMS, tos = *TOPARAMS(tos)) \
-  X(">size", TOSIZE, tos = TOSIZE(tos)) \
-  X(">link&", TOLINKAT, tos = (cell_t) TOLINK(tos)) \
-  X(">link", TOLINK, tos = *TOLINK(tos)) \
-  X(">name", TONAME, DUP; *sp = (cell_t) TONAME(tos); tos = *TONAMELEN(tos)) \
+  XL(">flags", TOFLAGS, tos = *TOFLAGS(tos)) \
+  XL(">flags&", TOFLAGSAT, tos = (cell_t) TOFLAGS(tos)) \
+  XL(">params", TOPARAMS, tos = *TOPARAMS(tos)) \
+  XL(">size", TOSIZE, tos = TOSIZE(tos)) \
+  XL(">link&", TOLINKAT, tos = (cell_t) TOLINK(tos)) \
+  XL(">link", TOLINK, tos = *TOLINK(tos)) \
+  XL(">name", TONAME, DUP; *sp = (cell_t) TONAME(tos); tos = *TONAMELEN(tos)) \
   Y(aligned, tos = CELL_ALIGNED(tos)) \
   Y(align, g_sys->heap = (cell_t *) CELL_ALIGNED(g_sys->heap)) \
   YV(internals, fill32, cell_t c = tos; DROP; cell_t n = tos; DROP; \

@@ -395,6 +395,26 @@ files nor `_tests.fs`). Helpers with a common prefix (`le-`, `pg-`,
 `docs/en/GFX-web.md` the web build): add a row there when a short word
 is added in one of the three `sdl2.fs`.
 
+## Layers (common/layers.fs)
+
+- A bare `lugforth` starts minimal: a test that types at the prompt
+  (pty tests, `echo ... | lugforth` in a BUILD) sends `full` first, or
+  `ed`, `use`, `internals`, `posix`... are not found. A file given on
+  the command line and `-e` keep every layer.
+- A new word that is not standard goes in a layer: add its name to a
+  `layer{ ... }layer` list of `common/layers.fs`, or
+  `common/layers_tests.fs` fails ("not standard, in forth").
+- A loader kept as a string runs its text with
+  `['] evaluate with-layers`, not `evaluate`: at a minimal prompt its
+  `only forth also posix` would find neither `posix` nor `{`.
+- A word of `internals` is seen by every source that says
+  `also internals` (the editors, the console): a helper named
+  `count-words` there hid the one of writhdeck and broke its tests. The
+  helpers of layers.fs are named `lay-...`.
+- `layer{` moves every word of a name; done newest first, the older
+  `+to` ended up on top and hid the newer one. It now moves the oldest
+  first.
+
 ## Forth pitfalls hit again and again
 
 - `b@` in the editor takes a *position in the text*, not an address.

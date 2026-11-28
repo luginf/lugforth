@@ -39,5 +39,6 @@ needs sockets.fs
 needs telnetd.fs
 needs httpd.fs
 needs web_interface.fs
+needs ../../common/layers.fs
 needs autoboot.fs
 needs ../../common/fini.fs

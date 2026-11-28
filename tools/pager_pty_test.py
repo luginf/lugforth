@@ -47,6 +47,8 @@ class Session:
     fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, 80, 0, 0))
     self.out = b''
     self.wait(b'> ')
+    os.write(self.fd, b'full\r')   # a bare lugforth starts minimal: pager-on is in lugforth
+    self.wait(b'> ')
 
   def wait(self, text, timeout=5):
     end = time.time() + timeout

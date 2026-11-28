@@ -59,4 +59,4 @@ defer broker
 
 only forth definitions
 telnetd
-| evaluate ;
+| ['] evaluate with-layers ;

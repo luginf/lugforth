@@ -125,4 +125,4 @@ previous
 assembler
 current !
 
-| evaluate ;
+| ['] evaluate with-layers ;

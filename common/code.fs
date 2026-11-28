@@ -66,4 +66,4 @@ also forth definitions
 previous previous previous
 asm
 
-| evaluate ;
+| ['] evaluate with-layers ;

@@ -17,7 +17,7 @@
   XV(internals, "1", ONE, PUSH 1) \
   XV(internals, "-1", NEGATIVEONE, PUSH -1) \
   Y(nip, NIP) \
-  Y(rdrop, --rp) \
+  YL(rdrop, --rp) \
   XV(forth, "*/", STARSLASH, SSMOD_FUNC; NIP) \
   X("*", STAR, tos *= *sp--) \
   X("/mod", SLASHMOD, SLASHMOD_FUNC) \
@@ -27,30 +27,30 @@
   Y(negate, tos = -tos) \
   X("-", MINUS, tos = (*sp--) - tos) \
   Y(rot, w = sp[-1]; sp[-1] = *sp; *sp = tos; tos = w) \
-  X("-rot", MROT, w = tos; tos = *sp; *sp = sp[-1]; sp[-1] = w) \
+  XL("-rot", MROT, w = tos; tos = *sp; *sp = sp[-1]; sp[-1] = w) \
   X("?dup", QDUP, if (tos) DUP) \
   X("<", LESS, tos = *sp < tos ? -1 : 0; --sp) \
   X(">", GREATER, tos = *sp > tos ? -1 : 0; --sp) \
-  X("<=", LESSEQ, tos = *sp <= tos ? -1 : 0; --sp) \
-  X(">=", GREATEREQ, tos = *sp >= tos ? -1 : 0; --sp) \
+  XL("<=", LESSEQ, tos = *sp <= tos ? -1 : 0; --sp) \
+  XL(">=", GREATEREQ, tos = *sp >= tos ? -1 : 0; --sp) \
   X("=", EQUAL, tos = *sp == tos ? -1 : 0; --sp) \
   X("<>", NOTEQUAL, tos = *sp != tos ? -1 : 0; --sp) \
   X("0<>", ZNOTEQUAL, tos = tos ? -1 : 0) \
   Y(bl, DUP; tos = ' ') \
-  Y(nl, DUP; tos = '\n') \
+  YL(nl, DUP; tos = '\n') \
   X("1+", ONEPLUS, ++tos) \
   X("1-", ONEMINUS, --tos) \
   X("2*", TWOSTAR, tos = tos << 1) \
   X("2/", TWOSLASH, tos = tos >> 1) \
-  X("4*", FOURSTAR, tos = tos << 2) \
-  X("4/", FOURSLASH, tos = tos >> 2) \
+  XL("4*", FOURSTAR, tos = tos << 2) \
+  XL("4/", FOURSLASH, tos = tos >> 2) \
   X("+!", PLUSSTORE, *((cell_t *) tos) += *sp--; DROP) \
   X("cell+", CELLPLUS, tos += sizeof(cell_t)) \
   Y(cells, tos *= sizeof(cell_t)) \
-  X("cell/", CELLSLASH, CELLSLASH_FUNC) \
+  XL("cell/", CELLSLASH, CELLSLASH_FUNC) \
   X("2drop", TWODROP, NIP; DROP) \
   X("2dup", TWODUP, DUP; tos = sp[-1]; DUP; tos = sp[-1]) \
-  X("3dup", THREEDUP, sp += 3; sp[-2] = tos; sp[-1] = sp[-4]; *sp = sp[-3]) \
+  XL("3dup", THREEDUP, sp += 3; sp[-2] = tos; sp[-1] = sp[-4]; *sp = sp[-3]) \
   X("2@", TWOAT, DUP; *sp = ((cell_t *) tos)[1]; tos = *(cell_t *) tos) \
   X("2!", TWOSTORE, *(cell_t *) tos = *sp; \
       ((cell_t *) tos)[1] = sp[-1]; sp -= 2; DROP) \
@@ -67,7 +67,7 @@
   X(",", COMMA, COMMA(tos); DROP) \
   X("c,", CCOMMA, CCOMMA(tos); DROP) \
   XV(internals, "'heap", THEAP, DUP; tos = (cell_t) &g_sys->heap) \
-  Y(current, DUP; tos = (cell_t) &g_sys->current) \
+  YL(current, DUP; tos = (cell_t) &g_sys->current) \
   XV(internals, "'context", TCONTEXT, DUP; tos = (cell_t) &g_sys->context) \
   XV(internals, "'latestxt", TLATESTXT, DUP; tos = (cell_t) &g_sys->latestxt) \
   XV(internals, "'notfound", TNOTFOUND, DUP; tos = (cell_t) &g_sys->notfound) \
@@ -77,7 +77,7 @@
   XV(internals, "'boot", TBOOT, DUP; tos = (cell_t) &g_sys->boot) \
   XV(internals, "'boot-size", TBOOT_SIZE, DUP; tos = (cell_t) &g_sys->boot_size) \
   XV(internals, "'tib", TTIB, DUP; tos = (cell_t) &g_sys->tib) \
-  X("#tib", NTIB, DUP; tos = (cell_t) &g_sys->ntib) \
+  XL("#tib", NTIB, DUP; tos = (cell_t) &g_sys->ntib) \
   X(">in", TIN, DUP; tos = (cell_t) &g_sys->tin) \
   Y(state, DUP; tos = (cell_t) &g_sys->state) \
   Y(base, DUP; tos = (cell_t) &g_sys->base) \
@@ -85,8 +85,8 @@
   XV(internals, "'argv", ARGV, DUP; tos = (cell_t) &g_sys->argv) \
   XV(internals, "'runner", RUNNER, DUP; tos = (cell_t) &g_sys->runner) \
   XV(internals, "'throw-handler", TTHROW_HANDLER, DUP; tos = (cell_t) &g_sys->throw_handler) \
-  Y(context, DUP; tos = (cell_t) (g_sys->context + 1)) \
-  Y(latestxt, DUP; tos = (cell_t) g_sys->latestxt) \
+  YL(context, DUP; tos = (cell_t) (g_sys->context + 1)) \
+  YL(latestxt, DUP; tos = (cell_t) g_sys->latestxt) \
   XV(forth_immediate, "[", LBRACKET, g_sys->state = 0) \
   XV(forth_immediate, "]", RBRACKET, g_sys->state = -1) \
   YV(forth_immediate, literal, COMMA(g_sys->DOLIT_XT); COMMA(tos); DROP)
