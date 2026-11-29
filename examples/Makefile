@@ -19,7 +19,7 @@ UXNCLI    ?= uxncli
 UXNEMU    ?= uxnemu
 SMOKE_TIMEOUT ?= 5
 
-SDL2_EXAMPLES := graphics/gfx_demo.fs games/gfx_breakout.fs music/gfx_drums.fs music/fm/gfx_fm.fs music/gfx_pianoroll.fs games/gfx_roguelike.fs graphics/gfx_3d.fs games/gfx_2048.fs games/gfx_tetris.fs games/gfx_pacman.fs games/gfx_digger.fs games/gfx_corridor.fs games/gfx_loderunner.fs games/gfx_dungeon.fs graphics/gfx_sprited.fs games/gfx_snake.fs games/gfx_invaders.fs games/gfx_minesweeper.fs games/gfx_mastermind.fs graphics/gfx_mouse_test.fs graphics/gfx_magnoquill.fs games/gfx_raycaster.fs graphics/gfx_turtle.fs games/pinball/pinball.fs games/pinball/play_raid.fs games/pinball/play_night.fs system/varvara/varvara.fs system/varvara/launch.fs utils/filer.fs utils/desktop.fs
+SDL2_EXAMPLES := graphics/gfx_demo.fs games/gfx_breakout.fs music/gfx_drums.fs music/fm/gfx_fm.fs music/gfx_pianoroll.fs games/gfx_roguelike.fs graphics/gfx_3d.fs games/gfx_2048.fs games/gfx_tetris.fs games/gfx_pacman.fs games/gfx_digger.fs games/gfx_corridor.fs games/gfx_loderunner.fs games/gfx_dungeon.fs graphics/gfx_sprited.fs games/gfx_snake.fs games/gfx_invaders.fs games/gfx_minesweeper.fs games/gfx_mastermind.fs graphics/gfx_mouse_test.fs graphics/gfx_magnoquill.fs games/gfx_raycaster.fs graphics/gfx_turtle.fs games/chess/gfx_chess.fs games/pinball/pinball.fs games/pinball/play_raid.fs games/pinball/play_night.fs system/varvara/varvara.fs system/varvara/launch.fs utils/filer.fs utils/desktop.fs
 
 .PHONY: help bench test-ports \
         bench-sieve bench-sieve-c bench-sieve-fs bench-sieve-uxn \
@@ -35,7 +35,7 @@ help:
 	@echo "make view-lines-c       bench_lines.c in a real SDL2 window (C)"
 	@echo "make view-lines-uxn     bench_lines.tal in uxnemu (real window)"
 	@echo "make view              all three of the above, one after another"
-	@echo "make test-ports         tests of the logic of 2048, 3d, inference, the r3 games and the random ABC tunes"
+	@echo "make test-ports         tests of the logic of 2048, 3d, inference, the r3 games, chess and the random ABC tunes"
 	@echo "make smoke              headless load-test of every SDL2 example (catches load/syntax errors)"
 	@echo "make clean              remove built binaries and .rom files"
 
@@ -106,7 +106,7 @@ view: view-lines view-lines-c view-lines-uxn
 # the logic of the ports from eForth Windows (2048, 3d, inference) and of the games
 # after r3forth (tetris, snake, minesweeper) and mastermind: each test prints PASS
 test-ports:
-	@for t in games/2048_tests.fs graphics/3d_tests.fs utils/inference/inference_tests.fs utils/inference/lamp_diagnosis_tests.fs games/games_tests.fs games/raycaster_tests.fs graphics/turtle_tests.fs games/zmachine_tests.fs; do \
+	@for t in games/2048_tests.fs graphics/3d_tests.fs utils/inference/inference_tests.fs utils/inference/lamp_diagnosis_tests.fs games/games_tests.fs games/raycaster_tests.fs graphics/turtle_tests.fs games/zmachine_tests.fs games/chess/chess_tests.fs; do \
 	  printf "%-20s " "$$t"; \
 	  out=$$(cd .. && SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy $(LUGFORTH:../%=%) examples/$$t 2>&1 | tail -1); echo "$$out"; \
 	  case "$$out" in PASS*) ;; *) exit 1;; esac; \

@@ -169,6 +169,8 @@ l'origine est en haut à gauche.
 * `examples/graphics/ui_draw.fs`: dessin libre, lignes, rectangles,
   cercles; fichiers PNG ouverts et enregistrés.
 * `examples/games/pig/ui_pig.fs`: le jeu de dés du cochon.
+* `examples/games/chess/ui_chess.fs`: les échecs contre l'ordinateur,
+  avec le moteur de `chess.fs` (voir `examples/games/chess/README.md`).
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs

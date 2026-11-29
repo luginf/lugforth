@@ -940,3 +940,40 @@ exclut les méta-commandes comme `score`.
 - Reconstruisez les disques EFI/Pi après avoir ajouté un `.z5`:
   `ports/efi/Makefile` prend `examples/games/zmachine/*.z3|*.z5` par
   joker.
+
+## Échecs (examples/games/chess) - fait le 2026-11-29
+
+Un moteur en Forth standard (`chess.fs`) et trois interfaces: le
+terminal (`chess_console.fs`, en mots standard aussi), SDL2
+(`gfx_chess.fs`) et les mots `ui` (`ui_chess.fs`). `chess_art.fs`
+(pièces 12x12, police 3x5) et `chess_play.fs` (la partie à la souris:
+pièce prise, retour en arrière, camps) sont partagés par les deux
+fenêtres. Détails dans `examples/games/chess/README.md`.
+
+- Testé: `chess_tests.fs` (101 vérifications, dans
+  `make -C examples test-ports`): perft de la position de départ
+  (jusqu'à 3), de Kiwipete (jusqu'à 2) et de trois autres positions,
+  roque, prise en passant, promotion, les quatre fins de partie, mats
+  en 1 trouvés, les commandes de la console, la partie à la souris.
+  Perft 4 du départ et 3 de Kiwipete vérifiés à la main (197281,
+  97862). Le moteur, la console, les dessins et la partie à la souris
+  sont lus ligne à ligne avec `layers-base`: un mot hors de la norme
+  fait échouer le test (vérifié avec un `-rot` ajouté exprès).
+- `gfx_chess.fs` dans `make -C examples smoke`, et joué sous Xvfb avec
+  xdotool (coups, annulation, niveau, changement de camp; captures
+  d'écran).
+- `ui_chess.fs` joué sous Xvfb avec IUP (GTK3): coups, réponse de
+  l'ordinateur, bouton « Change sides ». Les touches n'ont pas été vues
+  sous Xvfb sans gestionnaire de fenêtres (xdotool ne peut pas donner
+  le focus); pas essayé sous Windows, Haiku ni sur le web.
+- Vitesse sur un PC: niveau 4 environ une seconde, niveau 5 quelques
+  secondes, niveau 6 dix secondes ou plus en milieu de partie.
+- Reste: la répétition d'une position (il faut un hachage des
+  positions), une page web (`?run=` avec les fichiers), une
+  bibliothèque d'ouvertures.
+- Pièges rencontrés: un mot défini au niveau supérieur d'un fichier
+  avec `s"` et `here ... allot` recopie sur sa propre chaîne (la
+  chaîne est à `here`): allouer la table d'abord. Un commentaire
+  `( ... )` qui contient une parenthèse se ferme trop tôt. Les noms du
+  moteur ne doivent pas cacher un mot que d'autre code trouve par son
+  nom: `search` (STRING) et `mv` (shell) ont été renommés.

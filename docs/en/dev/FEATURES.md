@@ -959,3 +959,37 @@ count excludes meta commands such as `score`.
   French words to English ones: abandoned).
 - Rebuild the EFI/Pi disks after adding a `.z5`: `ports/efi/Makefile`
   takes `examples/games/zmachine/*.z3|*.z5` by wildcard.
+
+## Chess (examples/games/chess) - done 2026-11-29
+
+One engine in standard Forth (`chess.fs`) and three front ends: the
+terminal (`chess_console.fs`, standard words too), SDL2
+(`gfx_chess.fs`) and the `ui` words (`ui_chess.fs`). `chess_art.fs`
+(pieces 12x12, font 3x5) and `chess_play.fs` (the mouse game: piece
+taken, take back, sides) are shared by the two windows. Details in
+`examples/games/chess/README.md`.
+
+- Tested: `chess_tests.fs` (101 checks, in `make -C examples
+  test-ports`): perft of the start position (to 3), Kiwipete (to 2) and
+  three other positions, castling, en passant, promotion, the four
+  endings, mates in 1 found, the console commands, the mouse game.
+  Perft to 4 of the start and to 3 of Kiwipete were checked by hand
+  (197281, 97862). The engine, the console, the pictures and the mouse
+  game are read line by line with `layers-base`: a word outside the
+  standard makes the test fail (checked with a `-rot` added on purpose).
+- `gfx_chess.fs` in `make -C examples smoke`, and played under Xvfb
+  with xdotool (moves, undo, level, change sides; screenshots).
+- `ui_chess.fs` played under Xvfb with IUP (GTK3): moves, the computer's
+  answer, the button "Change sides". The keys were not seen under Xvfb
+  without a window manager (xdotool cannot give the focus); not tried
+  on Windows, Haiku or the web.
+- Speed on a PC: level 4 about a second, level 5 a few seconds, level 6
+  ten seconds or more in the middle of a game.
+- Left: the repetition of a position (it needs a hash of the
+  positions), a web page (`?run=` with the files), an opening book.
+- Traps met: a word defined at the top of a file with `s"` and
+  `here ... allot` copies over its own string (the string sits at
+  `here`): allot the table first. A comment `( ... )` holding a
+  parenthesis ends early. The engine's names must not hide a word that
+  other code finds by name: `search` (STRING) and `mv` (shell) were
+  renamed.

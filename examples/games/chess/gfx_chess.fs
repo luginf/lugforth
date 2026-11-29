@@ -1,0 +1,177 @@
+#! /usr/bin/env lugforth
+
+\ Copyright 2026 Luginfo10
+\
+\ Licensed under the Apache License, Version 2.0 (the "License");
+\ you may not use this file except in compliance with the License.
+\ You may obtain a copy of the License at
+\
+\     http://www.apache.org/licenses/LICENSE-2.0
+\
+\ Unless required by applicable law or agreed to in writing, software
+\ distributed under the License is distributed on an "AS IS" BASIS,
+\ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+\ See the License for the specific language governing permissions and
+\ limitations under the License.
+
+\ Chess with SDL2, against the computer: the engine of chess.fs, the
+\ pictures of chess_art.fs, sounds made by gfx (only libSDL2 is needed).
+\   lugforth examples/games/chess/gfx_chess.fs
+\ Click a piece, then the square where it goes (the dots show them). A pawn
+\ that reaches the last rank becomes a queen, or the piece chosen before
+\ with q r b k (k for a knight).
+\   n  a new game        u  take back your move     f  change sides
+\   1 to 6  the level    t  two players, or against the computer again
+\   esc  quit
+
+include chess.fs
+include chess_art.fs
+include chess_play.fs
+gfx
+
+24 constant sq-size              \ a square: a piece of 12 pixels, twice as large
+12 constant board-x   12 constant board-y
+330 constant w   216 constant h
+222 constant panel-x
+$f0d9b5 constant light   $b58863 constant dark
+$f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dark
+
+-1 value dirty         \ something to draw again
+0 value thinking       \ the computer is about to think: the screen says so first
+
+( ---- Text: the font of 3x5 of chess_art.fs ---- )
+0 value tx   0 value ty   2 value tscale
+: glyph-at {: bits x y :}   \ one character, its top left at x y
+   5 0 do 3 0 do
+     bits 14 j 3 * - i - rshift 1 and if
+       x i tscale * +  y j tscale * +  tscale tscale box
+     then
+   loop loop ;
+: say ( a n x y -- )   to ty to tx
+   0 ?do dup i + c@ glyph tx ty glyph-at  tscale 4 * +to tx loop drop ;
+0 value text-y
+: pline ( a n -- )   \ the next line of the panel
+   panel-x text-y say  tscale 6 * 2 + +to text-y ;
+: gap ( -- )   tscale 4 * +to text-y ;
+
+( ---- The board ---- )
+: corner ( file rank -- x y )   \ the top left of a square on the screen
+   sq-size >screen  board-y + swap board-x + swap ;
+: sq-corner ( sq -- x y )   dup sq-file swap sq-rank corner ;
+: last? ( sq -- f )
+   last-move 0= if drop 0 exit then
+   dup last-move m-from =  swap last-move m-to =  or ;
+: square-color ( sq -- rgb )
+   dup selected = if drop chosen exit then
+   dup sq-file over sq-rank + 1 and   ( sq light? )
+   swap last? if if last-light else last-dark then exit then
+   if light else dark then ;
+: draw-piece {: p x y | kind a c :}   \ 12x12, each pixel drawn as 2x2
+   p abs to kind
+   12 0 do
+     kind i art-row to a
+     12 0 do
+       a i + c@ to c
+       c [char] . <> if
+         c [char] x = if p 0> if $202020 else $000000 then
+         else p 0> if $f8f8f8 else $3a3a3a then then color
+         x i 2* +  y j 2* +  2 2 box
+       then
+     loop
+   loop ;
+: draw-square ( sq -- )
+   dup square-color color  dup sq-corner sq-size sq-size box
+   dup sq@ ?dup if over sq-corner draw-piece then
+   dup target? if $505050 color  sq-corner swap sq-size 2/ + swap sq-size 2/ + 3 disc
+   else drop then ;
+: draw-labels ( -- )
+   1 to tscale  $c0c0c0 color
+   8 0 do
+     s" abcdefgh" drop i + 1  i 0 corner drop 10 + board-y 8 sq-size * + 2 + say
+     s" 12345678" drop i + 1  4  0 i corner nip 10 + say
+   loop
+   2 to tscale ;
+
+( ---- The panel ---- )
+: .color ( color -- )   0> if s" WHITE" else s" BLACK" then ;
+: .status ( -- )
+   outcome case
+     1 of s" CHECKMATE" pline  side negate .color pline  s" WINS" pline endof
+     2 of s" STALEMATE" pline endof
+     3 of s" DRAW: 50" pline s" MOVES" pline endof
+     4 of s" DRAW" pline endof
+     drop
+     thinking if s" THINKING" pline else side .color pline s" TO PLAY" pline then
+     in-check? if s" CHECK!" pline then
+     0
+   endcase ;
+create level-text 8 allot
+: draw-panel ( -- )
+   $303040 color panel-x 4 - 0 w panel-x - 4 + h box
+   white color  14 to text-y
+   computer if s" YOU:" pline computer negate .color pline else s" TWO PLAYERS" pline then
+   s" LEVEL " level-text swap move  [char] 0 level + level-text 6 + c!
+   level-text 7 pline  gap
+   $f0e070 color .status
+   last-move if gap $a0c0ff color last-move move>s pline then
+   1 to tscale  $9090a0 color
+   s" N NEW  U UNDO" panel-x 176 say  s" F SIDES  T TWO" panel-x 184 say
+   s" 1-6 LEVEL" panel-x 192 say  s" Q R B K PROMOTE" panel-x 200 say
+   2 to tscale ;
+: draw-all ( -- )
+   $202028 color cls
+   99 21 do i sq@ off-board <> if i draw-square then loop
+   draw-labels draw-panel flip  0 to dirty ;
+
+( ---- Sounds ---- )
+: move-sound ( capture? -- )
+   if 3 wave 300 90 drum-hit else 4 wave 520 60 beep then ;
+: check-sound ( -- )   1 wave 880 70 beep 1175 110 beep ;
+: end-sound ( -- )
+   outcome 1 = side computer = and if s" t150 o4 l8 c e g >c4" play exit then   \ you won
+   outcome 1 = if s" t90 o3 l4 g e c2" play exit then
+   s" t120 o4 l8 e d c4" play ;
+
+( ---- Playing ---- )
+: gfx-moved ( capture? -- )
+   move-sound
+   outcome if end-sound else in-check? if check-sound then then ;
+' gfx-moved is moved
+: gfx-changed ( -- )   -1 to dirty ;
+' gfx-changed is changed
+: think-now ( -- )   computer-plays  0 to thinking  -1 to dirty ;
+
+( ---- Keys and the mouse ---- )
+create was 256 allot   was 256 erase
+: just ( k -- f )   \ pressed now, not at the last look
+   dup pressed? swap 255 and was + 2dup c@ 0= and >r c! r> ;
+: handle-keys ( -- )
+   [char] n just if restart then
+   [char] u just if take-back then
+   [char] f just if change-sides then
+   [char] t just if two-players then
+   7 1 do [char] 0 i + just if i to level -1 to dirty then loop
+   [char] q just if queen to promote-to then  [char] r just if rook to promote-to then
+   [char] b just if bishop to promote-to then [char] k just if knight to promote-to then
+   LEFT-BUTTON just if
+     mouse-x board-x - mouse-y board-y - sq-size screen> if click then
+   then ;
+
+: step ( -- )
+   events
+   key-esc pressed? if quit! then
+   handle-keys
+   thinking if think-now exit then   \ the screen says THINKING meanwhile
+   computer-turn? if -1 to thinking -1 to dirty then
+   dirty if draw-all else 20 delay then ;
+: run ( -- )   begin step quit? until close-screen ;
+
+[defined] chess-no-run [if] [else]
+ms-ticks chess-seed !
+3 to zoom
+w h screen
+s" Chess" title
+restart
+run
+script-bye
+[then]
