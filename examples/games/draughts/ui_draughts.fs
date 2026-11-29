@@ -18,43 +18,52 @@
 \   lugforth examples/games/draughts/ui_draughts.fs
 \ Needs a ui library (make -C ports/iup, docs/en/UI.md).
 \ Click a piece, then the square where it ends. The menus choose the side and
-\ the level. Keys: n new, u undo, f sides, t two players, 1 to 8 the level.
+\ the level. Keys: n new, u undo, f sides, t two players, 1 to 8 the level,
+\ c the next board (the menu Board, board_themes.fs). The board follows the
+\ size of the window.
 
 ui
 
 include draughts.fs
 include draughts_play.fs
+include ../board_themes.fs
 
-36 constant sq-size
-$f0d9b5 constant light   $b58863 constant dark
-$f6f669 constant chosen  $aaa23a constant last-dark   $d07050 constant taken-dark
+44 value sq-size      \ a square: it follows the size of the window
+0 value board-x   0 value board-y   \ the top left of the board on the canvas
 
 0 value w-status   0 value w-info
 0 value thinking
 
 ( ---- Drawing on the canvas ---- )
-: fill-square {: x y rgb :}
-   rgb ui-ink  1 ui-pen
-   sq-size 0 do  x y i +  x sq-size + 1-  y i +  ui-line  loop ;
-: square-color ( n -- rgb )
-   dup selected = if drop chosen exit then
-   dup last-square? if
-     last-move m-from over = last-move m-to rot = or if last-dark else taken-dark then exit
-   then drop dark ;
-: draw-piece {: p x y | cx cy :}
-   x sq-size 2/ + to cx  y sq-size 2/ + to cy
-   p 0> if $6a6a6a else $9a9a9a then ui-ink  28 ui-pen  cx cy ui-dot
-   p 0> if $f4efe2 else $2a2a2a then ui-ink  24 ui-pen  cx cy ui-dot
-   p 0> if $c8c0b0 else $505050 then ui-ink  2 ui-pen  cx cy 7 ui-circle
-   p abs 2 = if $e0b020 ui-ink 8 ui-pen cx cy ui-dot then ;   \ a king: a crown
+: layout ( -- )   \ the largest board in the canvas, at its middle
+   ui-canvas-size  2dup min 10 / 1 max to sq-size
+   sq-size 10 * - 2/ to board-y  sq-size 10 * - 2/ to board-x ;
+: tint ( n -- rgb true | false )   \ the piece taken and the last move
+   dup selected = if drop chosen-color theme-color true exit then
+   dup last-square? 0= if drop false exit then
+   last-move m-from over = last-move m-to rot = or
+   if last-dark-color else taken-color then theme-color true ;
+: part ( n -- r )   sq-size 16 * * 72 / ;   \ n 72nds of a square, in sixteenths
+: draw-piece {: p x y | cx cy rim body ring :}
+   x 16 * 36 part + to cx   y 16 * 36 part + to cy
+   p 0> if $6a6a6a $f4efe2 $c8c0b0 else $9a9a9a $2a2a2a $606060 then
+   to ring to body to rim
+   cx cy 28 part rim board-disc    cx cy 24 part body board-disc
+   cx cy 16 part ring board-disc   cx cy 13 part body board-disc
+   p abs 2 = if cx cy 9 part $e0b020 board-disc then ;   \ a king: a crown
 : draw-square {: n | x y :}
-   n sq-size num>screen to y to x
-   x y n square-color fill-square
+   n sq-size num>screen  board-y + to y  board-x + to x
+   n tint if x y sq-size sq-size 4 roll board-rect
+   else x y sq-size 0 board-square then
    n square@ ?dup if x y draw-piece then
-   n target? if $405040 ui-ink 8 ui-pen  x sq-size 2/ +  y sq-size 2/ +  ui-dot then ;
+   n target? if
+     x 16 * 36 part +  y 16 * 36 part +  8 part  dot-color theme-color board-disc
+   then ;
 : draw-board ( -- )
    10 0 do 10 0 do
-     i j + 1 and 0= if i sq-size * j sq-size * light fill-square then
+     i j + 1 and 0= if
+       i sq-size * board-x +  j sq-size * board-y +  sq-size -1 board-square
+     then
    loop loop
    51 1 do i draw-square loop ;
 
@@ -82,7 +91,7 @@ create text 80 allot   0 value text#
    s" , level " text+  [char] 0 level + text text# + c!  text# 1+ to text#
    last? if s" . Last move: " text+ last-move move>s text+ then
    w-info show ;
-: refresh ( -- )   ui-erase draw-board status ;
+: refresh ( -- )   layout ui-erase draw-board status ;
 
 ( ---- The computer: after the window has shown the last move ---- )
 defer next-think
@@ -102,10 +111,14 @@ defer next-think
 : on-mouse ( -- )
    ui-mouse-kind ui-down = if
      thinking if exit then
-     ui-mouse sq-size screen> click
+     ui-mouse board-y - swap board-x - swap  sq-size screen> click
    then ;
 : level! ( n -- )   to level status ;
 : level-2 2 level! ;   : level-4 4 level! ;   : level-6 6 level! ;   : level-8 8 level! ;
+: theme! ( n -- )   to board-theme refresh ;
+: next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
+: classic-board 0 theme! ;   : green-board 1 theme! ;   : blue-board 2 theme! ;
+: slate-board 3 theme! ;   : walnut-board 4 theme! ;   : marble-board 5 theme! ;
 : play-white 1 play-as ;   : play-black -1 play-as ;
 : new-game! thinking 0= if restart then ;
 : undo! thinking 0= if take-back then ;
@@ -117,6 +130,7 @@ defer next-think
      [char] u of undo! endof
      [char] f of sides! endof
      [char] t of two! endof
+     [char] c of next-theme endof
      dup [char] 1 [char] 9 within if dup [char] 0 - level! then
    endcase ;
 : rules ( -- )
@@ -127,6 +141,7 @@ defer next-think
    s" Draughts" ui-window
      s" " ui-label   ui-last to w-status
      sq-size 10 * dup ['] on-mouse ui-canvas
+     ['] refresh ui-onresize
      ui-row[
        s" New game" ['] new-game! ui-button
        s" Undo" ['] undo! ui-button
@@ -144,6 +159,11 @@ defer next-think
    s" Level" ui-menu[
      s" 2 (quick)" ['] level-2 ui-item   s" 4" ['] level-4 ui-item
      s" 6" ['] level-6 ui-item   s" 8 (slow)" ['] level-8 ui-item
+   ]ui-menu
+   s" Board" ui-menu[
+     s" Classic" ['] classic-board ui-item   s" Green" ['] green-board ui-item
+     s" Blue" ['] blue-board ui-item   s" Slate" ['] slate-board ui-item
+     s" Walnut" ['] walnut-board ui-item   s" Marble" ['] marble-board ui-item
    ]ui-menu
    s" Help" ui-menu[
      s" How to play" ['] rules ui-item

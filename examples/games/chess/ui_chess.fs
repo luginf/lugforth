@@ -24,7 +24,7 @@
 \ follows the size of the window; a red frame shows a king in check.
 \ Keys: n new, u undo,
 \ f sides, t two players, 1 to 6 the level, q r b k the promotion, s the
-\ other pictures.
+\ other pictures, c the next board (the menu Board, board_themes.fs).
 
 ui
 
@@ -32,11 +32,10 @@ include chess.fs
 include chess_art.fs
 include chess_art_vec.fs
 include chess_play.fs
+include ../board_themes.fs
 
 56 value sq-size      \ a square: it follows the size of the window
 0 value board-x   0 value board-y   \ the top left of the board on the canvas
-$f0d9b5 constant light   $b58863 constant dark
-$f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dark
 $e02020 constant check-red
 
 0 value w-status   0 value w-info
@@ -44,12 +43,6 @@ $e02020 constant check-red
 0 value skin           \ the pictures of the pieces: 0 vector, 1 pixels
 
 ( ---- Drawing on the canvas ---- )
-create corners 8 cells allot
-: corner! ( x y i -- )   2* cells corners + >r  16 * r@ cell+ !  16 * r> ! ;
-: fill-rect {: x y w h rgb :}
-   rgb ui-ink
-   x y 0 corner!  x w + y 1 corner!  x w + y h + 2 corner!  x y h + 3 corner!
-   corners 4 ui-polygon ;
 : layout ( -- )   \ the largest board in the canvas, at its middle
    ui-canvas-size  2dup min 8 / 1 max to sq-size
    sq-size 8 * - 2/ to board-y  sq-size 8 * - 2/ to board-x ;
@@ -58,11 +51,14 @@ create corners 8 cells allot
 : last? ( sq -- f )
    last-move 0= if drop 0 exit then
    dup last-move m-from =  swap last-move m-to =  or ;
-: square-color ( sq -- rgb )
-   dup selected = if drop chosen exit then
-   dup sq-file over sq-rank + 1 and
-   swap last? if if last-light else last-dark then exit then
-   if light else dark then ;
+: light-square? ( sq -- f )   dup sq-file swap sq-rank + 1 and 0<> ;
+: tint ( sq -- rgb true | false )   \ the piece taken and the last move
+   dup selected = if drop chosen-color theme-color true exit then
+   dup last? 0= if drop false exit then
+   light-square? if last-light-color else last-dark-color then theme-color true ;
+: draw-ground {: s x y :}
+   s tint if x y sq-size sq-size 4 roll board-rect
+   else x y sq-size s light-square? board-square then ;
 : outline-of ( p -- rgb )   0> if $202020 else $000000 then ;
 : fill-of ( p -- rgb )   0> if $f8f8f8 else $3a3a3a then ;
 : line-of ( p -- rgb )   0> if $202020 else $b0b0b0 then ;
@@ -76,7 +72,7 @@ create corners 8 cells allot
          a start + c@ dup [char] . <> if
            [char] x = if p outline-of else p fill-of then
            ox start scale * +  oy j scale * +  i start - scale *  scale
-           4 roll fill-rect
+           4 roll board-rect
          else drop then
          i to start
        then
@@ -93,17 +89,18 @@ create corners 8 cells allot
    sq-size 16 / + swap sq-size 16 / + swap  sq-size dup 16 / 2* -  vector-piece ;
 : draw-square {: s | x y :}
    s sq-corner to y to x
-   x y sq-size sq-size s square-color fill-rect
+   s x y draw-ground
    s sq@ ?dup if x y draw-piece then
    s target? if
-     $505050 ui-ink  x 16 * sq-size 8 * +  y 16 * sq-size 8 * +  sq-size 16 * 12 /  vdisc
+     x 16 * sq-size 8 * +  y 16 * sq-size 8 * +  sq-size 16 * 12 /
+     dot-color theme-color board-disc
    then ;
 : draw-check {: s | x y t :}   \ a red frame around the square of the king in check
    s sq-corner to y to x   sq-size 14 / 2 max to t
-   x y sq-size t check-red fill-rect
-   x  y sq-size + t -  sq-size t check-red fill-rect
-   x y t sq-size check-red fill-rect
-   x sq-size + t -  y t sq-size check-red fill-rect ;
+   x y sq-size t check-red board-rect
+   x  y sq-size + t -  sq-size t check-red board-rect
+   x y t sq-size check-red board-rect
+   x sq-size + t -  y t sq-size check-red board-rect ;
 : draw-board ( -- )
    99 21 do i sq@ off-board <> if i draw-square then loop
    in-check? if side king-sq draw-check then ;
@@ -162,6 +159,10 @@ defer next-think
 : promote! ( kind -- )   to promote-to ;
 : skin! ( n -- )   to skin refresh ;
 : vector-skin 0 skin! ;   : pixel-skin 1 skin! ;
+: theme! ( n -- )   to board-theme refresh ;
+: next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
+: classic-board 0 theme! ;   : green-board 1 theme! ;   : blue-board 2 theme! ;
+: slate-board 3 theme! ;   : walnut-board 4 theme! ;   : marble-board 5 theme! ;
 : to-queen queen promote! ;   : to-rook rook promote! ;
 : to-bishop bishop promote! ;   : to-knight knight promote! ;
 : play-white 1 play-as ;   : play-black -1 play-as ;
@@ -179,6 +180,7 @@ defer next-think
      [char] q of to-queen endof   [char] r of to-rook endof
      [char] b of to-bishop endof  [char] k of to-knight endof
      [char] s of 1 skin - skin! endof
+     [char] c of next-theme endof
      dup [char] 1 [char] 7 within if dup [char] 0 - level! then
    endcase ;
 : rules ( -- )
@@ -215,6 +217,11 @@ defer next-think
    ]ui-menu
    s" Pieces" ui-menu[
      s" Vector" ['] vector-skin ui-item   s" Pixels" ['] pixel-skin ui-item
+   ]ui-menu
+   s" Board" ui-menu[
+     s" Classic" ['] classic-board ui-item   s" Green" ['] green-board ui-item
+     s" Blue" ['] blue-board ui-item   s" Slate" ['] slate-board ui-item
+     s" Walnut" ['] walnut-board ui-item   s" Marble" ['] marble-board ui-item
    ]ui-menu
    s" Help" ui-menu[
      s" How to play" ['] rules ui-item

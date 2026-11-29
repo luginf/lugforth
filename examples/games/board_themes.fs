@@ -1,0 +1,115 @@
+\ Copyright 2026 Luginfo10
+\
+\ Licensed under the Apache License, Version 2.0 (the "License");
+\ you may not use this file except in compliance with the License.
+\ You may obtain a copy of the License at
+\
+\     http://www.apache.org/licenses/LICENSE-2.0
+\
+\ Unless required by applicable law or agreed to in writing, software
+\ distributed under the License is distributed on an "AS IS" BASIS,
+\ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+\ See the License for the specific language governing permissions and
+\ limitations under the License.
+
+\ The boards of ui_chess.fs and ui_draughts.fs, and a few shapes they draw.
+\ Load it after ui.
+\   board-theme          0 Classic 1 Green 2 Blue 3 Slate 4 Walnut 5 Marble
+\   theme-color ( i -- rgb )   a colour of that board, see the names below
+\   board-rect ( x y w h rgb -- )    in pixels
+\   board-disc ( x y r rgb -- )      in sixteenths of a pixel, smooth
+\   board-square ( x y size light? -- )   a square of the board, in pixels
+
+6 constant board-themes
+0 value board-theme
+
+\ the colours of a theme: the squares, the piece taken, the last move on a light
+\ and on a dark square, a square a piece was taken from, the dots of the moves
+0 constant light-color    1 constant dark-color
+2 constant chosen-color   3 constant last-light-color
+4 constant last-dark-color   5 constant taken-color   6 constant dot-color
+create theme-table
+\ Classic
+$f0d9b5 , $b58863 , $f6f669 , $cdd26a , $aaa23a , $d07050 , $505050 ,
+\ Green
+$eeeed2 , $769656 , $f6f669 , $baca44 , $a9bb3c , $d07050 , $404040 ,
+\ Blue
+$dee3e6 , $6f8fa8 , $f2ea7a , $a9d3e8 , $4f9fc4 , $c87a68 , $303848 ,
+\ Slate
+$e4e4e4 , $8c8c94 , $f0e070 , $d2d49a , $a9ab62 , $c87060 , $303030 ,
+\ Walnut: with the grain of the wood
+$e6c595 , $8e5f3c , $f4e268 , $d6cc6c , $a89436 , $c0603c , $3a2a1c ,
+\ Marble: with veins
+$ebe9e2 , $6d877e , $f1e777 , $c9d391 , $98ac5a , $c47664 , $2c3a36 ,
+: theme-color ( i -- rgb )   board-theme 7 * + cells theme-table + @ ;
+
+( ---- Shapes ---- )
+create board-points 64 cells allot   0 value board-count
+: board-point ( x y -- )   \ in sixteenths of a pixel
+   board-count 32 < 0= if 2drop exit then
+   board-count 2* cells board-points + >r  r@ cell+ !  r> !
+   board-count 1+ to board-count ;
+: board-fill ( -- )   board-points board-count ui-polygon  0 to board-count ;
+: board-rect {: x y w h rgb :}
+   rgb ui-ink  0 to board-count
+   x 16 * y 16 * board-point   x w + 16 * y 16 * board-point
+   x w + 16 * y h + 16 * board-point   x 16 * y h + 16 * board-point
+   board-fill ;
+\ the cosines of 0 to 90 degrees, 32 steps for the full turn, times 16384
+create board-cosines 16384 , 16069 , 15137 , 13623 , 11585 , 9102 , 6270 , 3196 , 0 ,
+: board-cosine ( i -- n )
+   31 and
+   dup 16 > if 32 swap - then
+   dup 8 > if 16 swap - cells board-cosines + @ negate
+   else cells board-cosines + @ then ;
+: board-disc {: x y r rgb :}
+   rgb ui-ink  0 to board-count
+   32 0 do
+     r i board-cosine 16384 */ x +  r i 24 + board-cosine 16384 */ y +  board-point
+   loop board-fill ;
+
+( ---- The wood and the marble: streaks, the same each time for a square ---- )
+1 value board-seed
+: board-random ( n -- r )   \ 0 to n-1
+   board-seed 75 * 74 + 65537 mod dup to board-seed  swap mod ;
+: shade {: rgb d | c :}   \ d added to red, green and blue
+   rgb 16 rshift 255 and d + 0 max 255 min 16 lshift
+   rgb 8 rshift 255 and d + 0 max 255 min 8 lshift or
+   rgb 255 and d + 0 max 255 min or ;
+create path 5 cells allot   \ across the square, in sixteenths
+: streak {: x y size thick upright | u v t :}
+   \ a thin band through five places of path, across the square or up it
+   0 to board-count
+   5 0 do
+     size 16 * i 4 */ to u   path i cells + @ to v
+     upright if x 16 * v +  y 16 * u + else x 16 * u +  y 16 * v + then board-point
+   loop
+   5 0 do
+     size 16 * 4 i - 4 */ to u
+     path 4 i - cells + @ thick + size 16 * min to v
+     upright if x 16 * v +  y 16 * u + else x 16 * u +  y 16 * v + then board-point
+   loop
+   board-fill ;
+: grain {: x y size rgb upright | v :}
+   5 0 do
+     rgb  12 board-random 18 - ( darker )  i 2 = if negate 2/ then  shade ui-ink
+     size 16 * 5 / i *  size 2* board-random + to v
+     5 0 do  v size board-random + size 2/ -  0 max  size 15 * min  path i cells + !  loop
+     x y size  8 size board-random + upright  streak
+   loop ;
+: veins {: x y size rgb light | v step :}
+   3 0 do
+     rgb light if -26 else 34 then  10 board-random -  shade ui-ink
+     size 16 * board-random to v   size 16 * 3 / board-random size 16 * 6 / - to step
+     5 0 do
+       v  size 3 * board-random + size 3 * 2/ -  0 max  size 15 * min  path i cells + !
+       v step 2/ + to v
+     loop
+     x y size  i if 8 else 20 then  i 1 and  streak
+   loop ;
+: board-square {: x y size light | rgb :}
+   light if light-color else dark-color then theme-color to rgb
+   x y size size rgb board-rect
+   board-theme 4 < if exit then
+   x 131 * y 17 * + light + 65535 and 1+ to board-seed
+   board-theme 4 = if x y size rgb light 0= grain else x y size rgb light veins then ;

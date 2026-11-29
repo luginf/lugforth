@@ -525,3 +525,12 @@ court est ajouté dans l'un des trois `sdl2.fs`.
 * Les cellules ont 32 bits et les résultats de `m*/` 64: ce qui passe en
   posix (64 et 128) peut déborder. Comparer les mêmes entrées sur les
   deux.
+
+## `include` web d'un fichier d'un autre dossier (2026-11-29)
+
+La version web copie les programmes à plat à côté de la page, et le site
+les sert dans un sous-dossier : `include ../nom.fs` demandait au serveur
+un dossier au-dessus. `included` (ports/web/utils.fs) cherche maintenant
+un tel nom à côté de la page, par sa dernière partie. Un essai avec
+`out/web` comme racine du serveur le cache (`/../x` devient `/x`) :
+servir `out/` et ouvrir `/web/terminal.html`.

@@ -24,6 +24,7 @@ In the browser: `chess.html` (the SDL2 version), and
 | `chess_play.fs` | the game played with the mouse: the piece taken, taking back, sides | standard |
 | `gfx_chess.fs` | the SDL2 window, with sounds | `gfx` |
 | `ui_chess.fs` | the native window: menus, buttons, a canvas | `ui` |
+| `../board_themes.fs` | the boards of the native window, shared with draughts | `ui` |
 | `chess_tests.fs` | perft counts, rules, the computer, the console, the mouse | |
 
 ## The engine
@@ -79,7 +80,9 @@ plays its move just after showing yours. Its board follows the size of
 the window (in the browser, drag the corner at the bottom right). Its
 menu Pieces chooses the pictures: "Vector", the default, or "Pixels"
 (the 12x12 of the SDL2 window, a whole number of times as large); `s`
-switches.
+switches. Its menu Board chooses among six boards: Classic, Green, Blue,
+Slate, Walnut (with the grain of the wood) and Marble; `c` takes the
+next one.
 
 The vector pieces of `chess_art_vec.fs` are lists of circles,
 ellipses, rectangles, polygons and lines on a square of 360 units,

@@ -497,3 +497,12 @@ is added in one of the three `sdl2.fs`.
   that way until 2026.11.28.14 (`-1 u.` stopped the page).
 * Cells have 32 bits and `m*/` results 64: what passes on posix (64 and
   128) can overflow. Compare the same inputs on both.
+
+## Web include of a file in another folder (2026-11-29)
+
+The web build copies the programs flat beside the page, and the site
+serves them in a subfolder: `include ../name.fs` asked the server for a
+folder above it. `included` (ports/web/utils.fs) now looks for such a
+name beside the page, by its last part. Testing with `out/web` as the
+root of the server hides this (`/../x` becomes `/x`): serve `out/` and
+open `/web/terminal.html`.

@@ -28,7 +28,10 @@ web definitions
 ( ---- include: a file served beside the page ---- )
 JSWORD: web-fetch-start { a n }
   var f = context.fetched = {done: false, data: null};
-  fetch(GetString(a, n)).then(function(r) {
+  var name = GetString(a, n);
+  // the files beside the page are flat: a name that goes up a folder is looked for there
+  if (name.indexOf('../') === 0) { name = name.slice(name.lastIndexOf('/') + 1); }
+  fetch(name).then(function(r) {
     if (!r.ok) { throw new Error(r.status); }
     return r.arrayBuffer();
   }).then(function(b) {
