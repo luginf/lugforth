@@ -9,15 +9,16 @@ et triangles. Pas encore de textures.
 lugforth examples/graphics/gl_demo.fs
 ```
 
-L'exemple dessine les lettres `: LugForth ;` et une petite maison.
-Glisser pour tourner, espace ou un clic pour l'autre scène, Échap pour
-quitter. Sur le web, c'est la page `gl_demo.html`, avec le même fichier
-Forth.
+L'exemple dessine les lettres `: LugForth ;`, une petite maison
+construite par le programme, et une maison lue dans un modèle OBJ.
+Glisser pour tourner, espace ou un clic pour la scène suivante, Échap
+pour quitter. Sur le web, c'est la page `gl_demo.html`, avec le même
+fichier Forth.
 
 Il faut : sous Linux, libSDL2 et un pilote OpenGL ES 3.0 ; dans un
 navigateur, WebGL 2. Pas sous Windows (pas de chargeur), ni dans les
-binaires statiques. Cela ne marchera pas tel quel sous macOS, qui n'a pas
-OpenGL ES. Pas essayé sous Haiku ni Termux.
+binaires statiques. Cela ne marchera pas tel quel sous macOS, qui n'a
+pas OpenGL ES. Pas essayé sous Haiku ni Termux.
 
 ## Fenêtre et images
 
@@ -65,6 +66,36 @@ une précision par défaut : `gl-program` les ajoute.
 
 Rappelle `gl-pointer` après chaque `gl-bind`.
 
+## Fichiers et modèles OBJ
+
+| mot | pile | effet |
+|---|---|---|
+| `gl-file` | `( a n -- a' n' )` | lit un fichier entier dans le dictionnaire (sur le web : chargé à côté de la page) |
+
+`examples/graphics/gl_obj.fs` lit les modèles Wavefront OBJ avec leurs
+couleurs MTL. C'est du Forth seul : aucune fenêtre n'est nécessaire.
+
+```
+opengl
+include gl_obj.fs
+s" model.mtl" gl-file obj-colors
+2e obj-scale sf!
+s" model.obj" gl-file obj-mesh   ( -- a octets )
+gl-buffer                        ( après gl-screen : la carte les a )
+```
+
+`obj-mesh` donne trois sommets par triangle, chacun de 9 flottants
+(position, normale, couleur ; `obj-corner` est sa taille en octets). Les
+positions sont multipliées par `obj-scale` puis déplacées de `obj-dx`,
+`obj-dy`, `obj-dz`. Il lit `v`, `vn`, `f` (avec autant de sommets qu'on
+veut, indices négatifs compris), `usemtl`, `newmtl` et `Kd` ; il laisse
+les textures de côté.
+
+Beaucoup de modèles prennent leurs couleurs dans une image, une palette.
+`tools/obj_bake.py` en fait des matériaux `Kd` unis (il lui faut Python
+et Pillow). La maison et l'arbre de l'exemple viennent ainsi de « City
+Kit Suburban » de [Kenney](https://www.kenney.nl) (CC0).
+
 ## Un triangle
 
 ```
@@ -105,4 +136,5 @@ Forth : voir `examples/graphics/gl_demo.fs`.
 
 ```
 xvfb-run -a out/posix/lugforth ports/posix/gl_tests.fs </dev/null
+out/posix/lugforth examples/graphics/gl_obj_tests.fs </dev/null
 ```

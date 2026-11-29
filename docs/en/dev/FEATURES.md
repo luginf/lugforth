@@ -1038,7 +1038,11 @@ Details in `examples/games/draughts/README.md`.
 ## 3D, the `opengl` words (ports/posix/gl.fs, ports/web/gl.fs) - 2026-11-30
 
 OpenGL ES 3.0 through SDL2 and WebGL 2, same words ([GL.md](../GL.md)).
-Demo: `examples/graphics/gl_demo.fs`. Tested: Linux under Xvfb (Mesa
+Demo: `examples/graphics/gl_demo.fs`. OBJ reader
+`examples/graphics/gl_obj.fs` (tests in `make -C examples test-ports`),
+models baked from Kenney's palette-textured kit by `tools/obj_bake.py`
+(CC0, see NOTICE; kenney.nl refuses scripted downloads, the kit was taken
+from OpenGameArt). Tested: Linux under Xvfb (Mesa
 llvmpipe) and headless Chrome (SwiftShader); no real GPU run, no Windows,
 macOS or Haiku. `bye` on any web demo logs `objects[op] is not a function`
 in the browser console (seen in gfx_breakout too), not looked into.

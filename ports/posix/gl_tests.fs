@@ -69,5 +69,6 @@ gl-size 2/ swap 2/ swap gl-pixel@ $c86432 = 5 check
 gl-flip
 gl-close
 screen-open? 0= 7 check
+s" ports/posix/gl_tests.fs" gl-file nip 1000 > 8 check
 ." PASS " checks . cr
 bye

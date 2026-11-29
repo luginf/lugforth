@@ -1,0 +1,13 @@
+# building-type-a, City Kit Suburban 2.0 by Kenney (www.kenney.nl), CC0; colors baked by tools/obj_bake.py
+newmtl c505060
+Kd 0.3137 0.3137 0.3765
+newmtl c60c888
+Kd 0.3765 0.7843 0.5333
+newmtl c8888a0
+Kd 0.5333 0.5333 0.6275
+newmtl cd0e8ff
+Kd 0.8157 0.9098 1.0000
+newmtl cf09870
+Kd 0.9412 0.5961 0.4392
+newmtl cffffff
+Kd 1.0000 1.0000 1.0000

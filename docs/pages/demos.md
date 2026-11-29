@@ -8,8 +8,9 @@ Everything runs in your browser, no install. See also the
 * [Breakout](demo/gfx_breakout.html)
 * [Roguelike](demo/gfx_roguelike.html)
 * [Pinball](demo/gfx_pinball.html) (touch buttons on phones)
-* [3D](demo/gl_demo.html): the letters `: LugForth ;` and a small house,
-  with the graphics card (WebGL 2)
+* [3D](demo/gl_demo.html): the letters `: LugForth ;` and two small
+  houses (one from an OBJ model by Kenney, CC0), with the graphics card
+  (WebGL 2)
 * [Raycaster](demo/gfx_raycaster.html): a 3D maze, steered with the
   mouse
 * [Chess](demo/chess.html) against the computer, also

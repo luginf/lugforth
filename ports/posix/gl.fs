@@ -134,6 +134,13 @@ create gl-one 4 allot   1e gl-one sf!
   $1800 0 color glClearBufferfv drop
   $1801 0 gl-one glClearBufferfv drop ;
 
+( ---- Files: shaders, models... ---- )
+: gl-read { fid size buf }   ( fid size buf -- buf size )
+  size allot  buf size fid read-file throw drop  fid close-file throw  buf size ;
+: gl-file { a n }   ( a n -- a' n' )   ( the whole file, kept in the dictionary )
+  a n r/o open-file if drop ." gl-file: no file " a n type cr -38 throw then
+  dup file-size throw d>s  align here  gl-read ;
+
 ( ---- Shaders: GLSL ES 3.00, the two first lines are added here ---- )
 create gl-head 80 allot   0 value gl-head#
 : gl-head+ ( a n -- ) dup >r gl-head gl-head# + swap cmove  r> +to gl-head# ;

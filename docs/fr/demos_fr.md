@@ -8,8 +8,9 @@ Tout tourne dans le navigateur, sans rien installer. Voir aussi la
 * [Casse-briques](demo/gfx_breakout.html)
 * [Roguelike](demo/gfx_roguelike.html)
 * [Flipper](demo/gfx_pinball.html) (boutons tactiles sur téléphone)
-* [3D](demo/gl_demo.html) : les lettres `: LugForth ;` et une petite
-  maison, avec la carte graphique (WebGL 2)
+* [3D](demo/gl_demo.html) : les lettres `: LugForth ;` et deux petites
+  maisons (dont un modèle OBJ de Kenney, CC0), avec la carte graphique
+  (WebGL 2)
 * [Raycaster](demo/gfx_raycaster.html) : un labyrinthe 3D, dirigé à la
   souris
 * [Échecs](demo/chess.html) contre l'ordinateur, aussi

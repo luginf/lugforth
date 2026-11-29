@@ -12,13 +12,15 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-\ The letters ": LugForth ;" and a small house in 3D, with the opengl words:
+\ The letters ": LugForth ;", a small house made here and a house read from an
+\ OBJ model, in 3D, with the opengl words:
 \ OpenGL ES 3.0 through SDL2, or WebGL 2 in the page gl_demo.html.
 \   lugforth examples/graphics/gl_demo.fs
-\ Drag with the mouse (or the arrows) to turn, space or a click for the other
+\ Drag with the mouse (or the arrows) to turn, space or a click for the next
 \ scene, Esc to leave. See docs/en/GL.md.
 
 opengl
+include gl_obj.fs
 
 ( ---- The meshes: 9 floats for each corner: place, normal, color ---- )
 \ Places are given in hundredths. A face has four corners, seen turning left.
@@ -144,6 +146,19 @@ create corners 12 cells allot
   -203 -200 window-side  200 203 window-side
   tree ;
 
+( ---- Models of City Kit Suburban, by Kenney, CC0: see NOTICE ---- )
+also internals
+[defined] sourcedirname [if]   ( a file of the folder of this one )
+  sourcedirname 2constant demo-folder   ( kept now: demo may be typed later )
+  : beside ( a n -- a' n' )   demo-folder 2swap path-join ;
+[else]   ( the web page: the files are all beside it )
+  : beside ( a n -- a n ) ;
+[then]
+previous
+: model-corners ( mtl-a mtl-n obj-a obj-n -- a bytes )
+  beside gl-file  2swap beside gl-file obj-colors  obj-mesh ;
+: place-model ( F: scale x z -- )   obj-dz sf!  obj-dx sf!  obj-scale sf!  0e obj-dy sf! ;
+
 ( ---- Matrices of 16 floats, column by column ---- )
 : matrix ( "name" -- ) create 16 sfloats allot ;
 matrix projection   matrix view-turn   matrix view-move   matrix view
@@ -211,17 +226,27 @@ create sky 4 sfloats allot
 0 value program   0 value u-mvp   0 value u-model
 0 value letters-buffer   0 value letters-count
 0 value house-buffer     0 value house-count
+0 value ground-buffer    0 value ground-count
+0 value cottage-buffer   0 value cottage-count   ( the house of the model )
+0 value tree-buffer      0 value tree-count
 : mesh ( xt -- buffer count )   ( builds a mesh and gives it to the card )
   align here { start }  execute  here start - { bytes }
   start bytes gl-buffer  bytes corner-size / ;
+: card ( a bytes -- buffer count )   dup corner-size / >r  gl-buffer  r> ;
 : prepare ( -- )
   vertex-shader fragment-shader gl-program to program
   program s" mvp" gl-uniform to u-mvp
   program s" model" gl-uniform to u-model
   ['] build-letters mesh to letters-count to letters-buffer
-  ['] build-house mesh to house-count to house-buffer ;
+  ['] build-house mesh to house-count to house-buffer
+  ['] ground mesh to ground-count to ground-buffer
+  3.8e 0e -0.2e place-model
+  s" gl_house.mtl" s" gl_house.obj" model-corners card to cottage-count to cottage-buffer
+  3.4e 3.3e 1.2e place-model
+  s" gl_tree.mtl" s" gl_tree.obj" model-corners card to tree-count to tree-buffer ;
 
-0 value scene          ( 0 the letters, 1 the house )
+0 value scene          ( 0 the letters, 1 the house made here, 2 the house of the model )
+3 constant scenes
 0 value yaw   0 value pitch
 0 value held   0 value dragged   0 value drag-x   0 value drag-y   0 value space-held
 0 value clock          ( milliseconds, while nobody turns the picture )
@@ -231,7 +256,7 @@ create sky 4 sfloats allot
 : scene-default ( -- )
   0 to dragged  0 to clock
   scene if 25 to yaw  20 to pitch else 0 to yaw  12 to pitch then ;
-: switch-scene ( -- )   1 scene - to scene  scene-default ;
+: switch-scene ( -- )   scene 1+ scenes mod to scene  scene-default ;
 0 value press-x   0 value press-y   0 value moved
 : mouse-turn ( -- )   ( a drag turns, a click that does not move changes the scene )
   LEFT-BUTTON pressed? if
@@ -276,16 +301,24 @@ create sky 4 sfloats allot
   view model seen m*
   projection seen mvp m* ;
 
+: corners-of ( buffer count -- )   ( draws that buffer with the matrices set )
+  swap gl-bind
+  0 3 corner-size 0 gl-pointer
+  1 3 corner-size 12 gl-pointer
+  2 3 corner-size 24 gl-pointer
+  0 swap gl-triangles ;
 : draw ( -- )
   cameras
   scene if sky else night then gl-clear
   program gl-use
   u-mvp mvp gl-matrix   u-model model gl-matrix
-  scene if house-buffer else letters-buffer then gl-bind
-  0 3 corner-size 0 gl-pointer
-  1 3 corner-size 12 gl-pointer
-  2 3 corner-size 24 gl-pointer
-  0  scene if house-count else letters-count then  gl-triangles ;
+  scene case
+    0 of letters-buffer letters-count corners-of endof
+    1 of house-buffer house-count corners-of endof
+    ground-buffer ground-count corners-of
+    cottage-buffer cottage-count corners-of
+    tree-buffer tree-count corners-of
+  endcase ;
 
 : demo ( -- )
   800 600 gl-screen   s" Lugforth in 3D" title

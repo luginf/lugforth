@@ -70,6 +70,14 @@ JSWORD: gl-clear { color }
   g.clear(g.COLOR_BUFFER_BIT + g.DEPTH_BUFFER_BIT);
 ~
 
+( ---- Files: fetched from beside the page ---- )
+: gl-fetched { len buf }   ( len buf -- buf len )
+  len allot  buf web-fetched-copy  buf len ;
+: gl-file ( a n -- a' n' )   ( the whole file, kept in the dictionary )
+  2dup web-fetch-start  begin yield web-fetched? until
+  web-fetched-length dup 0< if drop ." gl-file: no file " type cr -38 throw then
+  nip nip  align here  gl-fetched ;
+
 ( ---- Shaders ---- )
 JSWORD: gl-js-program { va vn fa fn log -- p n }
   var G = context.gl3d, g = G.gl;

@@ -9,13 +9,14 @@ No textures yet.
 lugforth examples/graphics/gl_demo.fs
 ```
 
-The demo draws the letters `: LugForth ;` and a small house. Drag to
-turn, space or a click for the other scene, Esc to leave. On the web it
+The demo draws the letters `: LugForth ;`, a small house made by the
+program, and a house read from an OBJ model. Drag to turn, space or a
+click for the next scene, Esc to leave. On the web it
 is the page `gl_demo.html`, with the same Forth file.
 
 Needs: on Linux, libSDL2 and a driver with OpenGL ES 3.0; in a browser,
-WebGL 2. Not on Windows (no loader there), nor in the static binaries. It
-will not work as it is on macOS, which has no OpenGL ES. Not tried on
+WebGL 2. Not on Windows (no loader there), nor in the static binaries.
+It will not work as it is on macOS, which has no OpenGL ES. Not tried on
 Haiku or Termux.
 
 ## Window and frames
@@ -64,6 +65,35 @@ default precision: `gl-program` adds them.
 
 Call `gl-pointer` again after each `gl-bind`.
 
+## Files and OBJ models
+
+| word | stack | what it does |
+|---|---|---|
+| `gl-file` | `( a n -- a' n' )` | reads a whole file into the dictionary (on the web: fetched from beside the page) |
+
+`examples/graphics/gl_obj.fs` reads Wavefront OBJ models with their MTL
+colors. It is plain Forth: no window is needed.
+
+```
+opengl
+include gl_obj.fs
+s" model.mtl" gl-file obj-colors
+2e obj-scale sf!
+s" model.obj" gl-file obj-mesh   ( -- a bytes )
+gl-buffer                        ( after gl-screen: the card has them )
+```
+
+`obj-mesh` gives three corners for each triangle, each of 9 floats
+(place, normal, color; `obj-corner` is its size in bytes). The places
+are multiplied by `obj-scale` then moved by `obj-dx`, `obj-dy`,
+`obj-dz`. It reads `v`, `vn`, `f` (any number of corners, negative
+indices too), `usemtl`, `newmtl` and `Kd`; it leaves textures aside.
+
+Many models take their colors from one picture, a palette.
+`tools/obj_bake.py` makes plain `Kd` materials of it (it needs Python
+and Pillow). The demo's house and tree were made that way, from "City
+Kit Suburban" by [Kenney](https://www.kenney.nl) (CC0).
+
 ## A triangle
 
 ```
@@ -104,4 +134,5 @@ by value, so no GL function taking one is bound (`glClearColor`,
 
 ```
 xvfb-run -a out/posix/lugforth ports/posix/gl_tests.fs </dev/null
+out/posix/lugforth examples/graphics/gl_obj_tests.fs </dev/null
 ```
