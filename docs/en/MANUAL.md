@@ -47,7 +47,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.11.29.6
+Lugforth v2026.11.29.7
 :; ===========>/>
 type 'info' for help
  ok
@@ -1122,7 +1122,7 @@ the Raspberry Pi, Windows or the ESP32.
 | `gfx_dungeon.fs` | a first-person dungeon crawler (Dungeon Master, Captive, Bard's Tale): perspective view square by square, three levels of 20x20 (data in `dungeon_levels.fs`, made by `dungeon_gen.py`), keys and doors, stairs, rats to liches hunting you in real time, hunger, potions, the Amulet; wasd move, qe turn, space strikes, `h` potion, `m` map, `v` switches to a roguelike view from above, `k` changes the keys (QWERTY or AZERTY presets); also on the web (`?run=dungeon_levels.fs,gfx_dungeon.fs`); `gfx_dungeon_edit.fs` is its level editor (mouse and keys, check, test, save; POSIX only) |
 | `gfx_tetris.fs`, `gfx_snake.fs`, `gfx_minesweeper.fs` | rewritten after the games of r3forth |
 | `gfx_mastermind.fs` | mastermind: four colors out of six in ten tries, keyboard or mouse |
-| `chess/` | chess against the computer, three times on one engine written in standard Forth: `chess_console.fs` in the terminal (moves typed as `e2e4`, standard words only), `gfx_chess.fs` with SDL2 (mouse, sounds), `ui_chess.fs` in a native window (`ui`); levels 1 to 6, all the rules but repetition (README in the folder) |
+| `chess/` | chess against the computer, three times on one engine written in standard Forth: `chess_console.fs` in the terminal (moves typed as `e2e4`, standard words only), `gfx_chess.fs` with SDL2 (mouse, sounds), `ui_chess.fs` in a native window (`ui`, two sets of pieces: vector or pixels); levels 1 to 6, all the rules but repetition (README in the folder) |
 | `draughts/` | draughts on 10x10 with the French (international) rules against the computer, the same three ways on one standard Forth engine: `draughts_console.fs` (moves typed as `32-28`), `gfx_draughts.fs`, `ui_draughts.fs`; compulsory and longest captures, flying kings (README in the folder) |
 | `gfx_3d.fs` | turning wireframes |
 | `gfx_sprited.fs` | sprite editor (with `gfx_spr.fs`, the sprite words; POSIX): draws the sprites of `gfx_digger_sprites.fs` (or of any file of sprites, `o` opens another) and saves them |

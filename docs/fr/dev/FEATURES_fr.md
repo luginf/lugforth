@@ -973,6 +973,16 @@ fenêtres. Détails dans `examples/games/chess/README.md`.
   `?run=ui_chess.fs` (elles incluent le moteur, servi à côté de la
   page). Les trois joués dans Chromium sans écran, un coup et la réponse
   de l'ordinateur chacun (le niveau 3 y répond en une demi-seconde).
+- Deux skins dans `ui_chess.fs` (2026-11-29), choisis dans le menu
+  Pieces ou avec `s`: « Vector », par défaut, les pièces de
+  `chess_art_vec.fs` (des formes sur 360 unités, remplies rangée par
+  rangée à toute taille, en Forth standard; la fenêtre fournit `vspan`,
+  `vstroke`, `vink`), et « Pixels », les 12x12 de `chess_art.fs` quatre
+  fois plus grands. Les cases passent à 56 pixels. Essayé sous Xvfb
+  avec IUP (les deux skins, le menu, un coup) et dans Chromium sans
+  écran; les tests vérifient que chaque segment des six pièces reste
+  dans sa case. Pas d'anticrénelage: la toile de `ui` n'en a pas, et
+  les bords sont nets à cette taille.
 - Reste: la répétition d'une position (il faut un hachage des
   positions), une bibliothèque d'ouvertures.
 - Pièges rencontrés: un mot défini au niveau supérieur d'un fichier

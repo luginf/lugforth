@@ -990,6 +990,15 @@ taken, take back, sides) are shared by the two windows. Details in
   `?run=ui_chess.fs` (they include the engine, served beside the page).
   The three played in headless Chromium, a move and the answer of the
   computer each (level 3 answers in about half a second there).
+- Two skins in `ui_chess.fs` (2026-11-29), chosen in the menu Pieces
+  or with `s`: "Vector", the default, the pieces of `chess_art_vec.fs`
+  (shapes on 360 units, filled row by row at any size, in standard
+  Forth; the window passes `vspan`, `vstroke`, `vink`), and "Pixels",
+  the 12x12 of `chess_art.fs` four times as large. The squares grew to
+  56 pixels. Tried under Xvfb with IUP (both skins, the menu, a move)
+  and in headless Chromium; the tests check that every span of the six
+  pieces stays in their square. No anti-aliasing: the canvas of `ui`
+  has none, and the edges are clean at that size.
 - Left: the repetition of a position (it needs a hash of the
   positions), an opening book.
 - Traps met: a word defined at the top of a file with `s"` and

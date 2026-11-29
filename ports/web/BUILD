@@ -63,7 +63,7 @@ WEB_ITEMS = [
 # terminal.html?run=chess_console.fs and ?run=ui_chess.fs. They include the
 # engine and its parts, read beside the page.
 WEB_ITEMS += [Copy('$dst/web/chess.html', '$src/ports/web/chess.html')]
-for _name in ['gfx_chess', 'chess', 'chess_art', 'chess_play', 'chess_console', 'ui_chess']:
+for _name in ['gfx_chess', 'chess', 'chess_art', 'chess_art_vec', 'chess_play', 'chess_console', 'ui_chess']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/chess/%s.fs' % _name)]
 
 # Draughts, the same way: draughts.html plays gfx_draughts.fs, and
