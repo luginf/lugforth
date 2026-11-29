@@ -20,6 +20,7 @@ In the browser: `chess.html` (the SDL2 version), and
 | `chess.fs` | the engine: rules, moves, search | standard |
 | `chess_console.fs` | the game in a terminal, moves typed as `e2e4` | standard |
 | `chess_art.fs` | pictures of the pieces (12x12) and a font of 3x5 | standard |
+| `chess_art_vec.fs` | the pieces as shapes, drawn at any size: the skin "vector" of `ui_chess.fs` | standard |
 | `chess_play.fs` | the game played with the mouse: the piece taken, taking back, sides | standard |
 | `gfx_chess.fs` | the SDL2 window, with sounds | `gfx` |
 | `ui_chess.fs` | the native window: menus, buttons, a canvas | `ui` |
@@ -73,4 +74,16 @@ last move is tinted. SDL2: `n` new game, `u` undo, `f` change sides,
 `t` two players, `1` to `6` the level, `q r b k` the piece a pawn
 becomes, Esc quits; a move, a capture, a check and the end of the game
 have their sounds. The native window has the same as menus and buttons
-(the keys too), and plays its move just after showing yours.
+(the keys too), and plays its move just after showing yours. Its menu
+Pieces chooses the pictures: "Vector", the default, or "Pixels" (the
+12x12 of the SDL2 window, four times as large); `s` switches.
+
+The vector pieces of `chess_art_vec.fs` are lists of circles,
+ellipses, rectangles, polygons and lines on a square of 360 units,
+drawn at the size of the square in three passes: the shapes a little
+larger in the color of the outline (the edges of the polygons as thick
+lines), the shapes in the color of the inside, then the lines of the
+details. Each shape is filled a row of pixels at a time (a polygon by
+the even-odd rule), so the front end only gives three words: a span of
+pixels, a thick line and the ink (`vspan`, `vstroke`, `vink`); another
+front end could use them too, at another size.

@@ -18,21 +18,26 @@
 \   lugforth examples/games/chess/ui_chess.fs
 \ Needs a ui library (make -C ports/iup, docs/en/UI.md).
 \ Click a piece, then the square where it goes. The menus choose the side,
-\ the level and the piece a pawn becomes. Keys: n new, u undo, f sides,
-\ t two players, 1 to 6 the level, q r b k the promotion.
+\ the level, the piece a pawn becomes and the pictures of the pieces: vector
+\ (shapes drawn at the size of the square, chess_art_vec.fs) or pixels
+\ (the 12x12 of chess_art.fs, 4 times as large). Keys: n new, u undo,
+\ f sides, t two players, 1 to 6 the level, q r b k the promotion, s the
+\ other pictures.
 
 ui
 
 include chess.fs
 include chess_art.fs
+include chess_art_vec.fs
 include chess_play.fs
 
-40 constant sq-size   \ a piece of 12 pixels drawn 3 times as large, and a margin
+56 constant sq-size   \ a square: the pieces are drawn in it, with a margin
 $f0d9b5 constant light   $b58863 constant dark
 $f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dark
 
 0 value w-status   0 value w-info
 0 value thinking
+0 value skin           \ the pictures of the pieces: 0 vector, 1 pixels
 
 ( ---- Drawing on the canvas ---- )
 : fill-square {: x y rgb :}
@@ -46,20 +51,42 @@ $f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dar
    dup sq-file over sq-rank + 1 and
    swap last? if if last-light else last-dark then exit then
    if light else dark then ;
-: art-pass {: kind x y ch :}   \ the pixels of the piece written ch
+: outline-of ( p -- rgb )   0> if $202020 else $000000 then ;
+: fill-of ( p -- rgb )   0> if $f8f8f8 else $3a3a3a then ;
+: line-of ( p -- rgb )   0> if $202020 else $b0b0b0 then ;
+4 constant px-scale   \ the pixel skin: each pixel of 12x12 is a square of 4
+: pixel-piece {: p x y | a start ox oy :}   \ a line for each run of a row
+   1 ui-pen
+   x sq-size 12 px-scale * - 2/ + to ox  y sq-size 12 px-scale * - 2/ + to oy
    12 0 do
-     kind i art-row
-     12 0 do
-       dup i + c@ ch = if x 3 + i 3 * +  y 3 + j 3 * +  ui-dot then
-     loop drop
+     p abs i art-row to a  0 to start
+     13 1 do
+       i 12 = if -1 else a i + c@ a start + c@ <> then if
+         a start + c@ dup [char] . <> if
+           [char] x = if p outline-of else p fill-of then ui-ink
+           px-scale 0 do
+             ox start px-scale * +  oy k px-scale * + i +
+             ox j px-scale * + 1-  oy k px-scale * + i +  ui-line
+           loop
+         else drop then
+         i to start
+       then
+     loop
    loop ;
-: draw-piece {: p x y :}
-   3 ui-pen
-   p 0> if $f8f8f8 else $3a3a3a then ui-ink  p abs x y [char] o art-pass
-   p 0> if $202020 else $000000 then ui-ink  p abs x y [char] x art-pass ;
-: draw-square {: s | x y :}
+0 value v-piece
+: ui-vspan ( x0 x1 y -- )   1 ui-pen  tuck ui-line ;
+: ui-vstroke ( x0 y0 x1 y1 w -- )   ui-pen ui-line ;
+: ui-vink ( class -- )
+   case 0 of v-piece outline-of endof  1 of v-piece fill-of endof
+        2 of v-piece line-of endof  0 swap endcase ui-ink ;
+' ui-vspan is vspan   ' ui-vstroke is vstroke   ' ui-vink is vink
+: draw-piece ( p x y -- )
+   skin if pixel-piece exit then
+   rot dup to v-piece abs -rot  3 + swap 3 + swap  sq-size 6 - vector-piece ;
+: draw-square {: s | x y bg :}
    s sq-file s sq-rank sq-size >screen to y to x
-   x y s square-color fill-square
+   s square-color to bg
+   x y bg fill-square
    s sq@ ?dup if x y draw-piece then
    s target? if $505050 ui-ink 9 ui-pen  x sq-size 2/ +  y sq-size 2/ +  ui-dot then ;
 : draw-board ( -- )
@@ -117,6 +144,8 @@ defer next-think
 : level-1 1 level! ;   : level-2 2 level! ;   : level-3 3 level! ;
 : level-4 4 level! ;   : level-5 5 level! ;   : level-6 6 level! ;
 : promote! ( kind -- )   to promote-to ;
+: skin! ( n -- )   to skin refresh ;
+: vector-skin 0 skin! ;   : pixel-skin 1 skin! ;
 : to-queen queen promote! ;   : to-rook rook promote! ;
 : to-bishop bishop promote! ;   : to-knight knight promote! ;
 : play-white 1 play-as ;   : play-black -1 play-as ;
@@ -133,6 +162,7 @@ defer next-think
      [char] t of two! endof
      [char] q of to-queen endof   [char] r of to-rook endof
      [char] b of to-bishop endof  [char] k of to-knight endof
+     [char] s of 1 skin - skin! endof
      dup [char] 1 [char] 7 within if dup [char] 0 - level! then
    endcase ;
 : rules ( -- )
@@ -165,6 +195,9 @@ defer next-think
    s" Promotion" ui-menu[
      s" Queen" ['] to-queen ui-item   s" Rook" ['] to-rook ui-item
      s" Bishop" ['] to-bishop ui-item   s" Knight" ['] to-knight ui-item
+   ]ui-menu
+   s" Pieces" ui-menu[
+     s" Vector" ['] vector-skin ui-item   s" Pixels" ['] pixel-skin ui-item
    ]ui-menu
    s" Help" ui-menu[
      s" How to play" ['] rules ui-item
