@@ -1042,7 +1042,10 @@ Demo: `examples/graphics/gl_demo.fs`. OBJ reader
 `examples/graphics/gl_obj.fs` (tests in `make -C examples test-ports`),
 models baked from Kenney's palette-textured kit by `tools/obj_bake.py`
 (CC0, see NOTICE; kenney.nl refuses scripted downloads, the kit was taken
-from OpenGameArt). Tested: Linux under Xvfb (Mesa
+from OpenGameArt).
+`gl_viewer.fs` (2026-11-30): a `ui` window of buttons and an SDL GL window
+in one process, frames driven by `ui-after`; worked under Xvfb, not tried
+under a real window manager. Matrices and shader shared in `gl_scene.fs`. Tested: Linux under Xvfb (Mesa
 llvmpipe) and headless Chrome (SwiftShader); no real GPU run, no Windows,
 macOS or Haiku. `bye` on any web demo logs `objects[op] is not a function`
 in the browser console (seen in gfx_breakout too), not looked into.

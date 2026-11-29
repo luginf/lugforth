@@ -543,3 +543,6 @@ reçoit n'importe quoi. Lier la forme à pointeur (`glUniform4fv`,
 `glClearBufferfv`) ou écrire un relais en C.
 Dans un chargeur `r|`, des locales `{: a | b :}` ferment le bloc à la
 barre, et le démarrage tourne alors en boucle.
+
+Une locale nommée `i` ou `j` masque l'indice d'une boucle `do` du même
+mot : `3 0 do ... i ... loop` lit alors la locale, sans erreur.

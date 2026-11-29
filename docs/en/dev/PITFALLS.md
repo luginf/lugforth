@@ -514,3 +514,6 @@ function that takes a `float` or `double` by value gets garbage. Bind the
 pointer form (`glUniform4fv`, `glClearBufferfv`) or write a C relay.
 Inside an `r|` loader, locals written `{: a | b :}` end the block at the
 bar, and the whole boot then loops.
+
+A local named `i` or `j` hides the index of a `do` loop in the same word:
+`3 0 do ... i ... loop` then reads the local, with no error.

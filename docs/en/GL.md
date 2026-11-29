@@ -94,6 +94,24 @@ Many models take their colors from one picture, a palette.
 and Pillow). The demo's house and tree were made that way, from "City
 Kit Suburban" by [Kenney](https://www.kenney.nl) (CC0).
 
+## A viewer of models
+
+```
+lugforth examples/graphics/gl_viewer.fs
+```
+
+A window of buttons (the [ui words](UI.md)) beside a 3D window.
+`Open...` looks for an OBJ file with the selector of the system; the MTL
+file it names is read from the same folder, and the model is centered
+and scaled to fit. `Zoom +` and `Zoom -` (or the wheel), `Spin`, `Turn
+upright` (for models with z up), `Reset view`, `Quit`; drag in the 3D
+window to turn.
+
+Needs the ui library (`make -C ports/iup`) as well as OpenGL ES. Not on
+the web. Textures are not shown: a model that takes its colors from a
+picture comes out plain (see `tools/obj_bake.py` above). A model larger
+than about an eighth of the free memory is refused.
+
 ## A triangle
 
 ```

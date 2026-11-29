@@ -215,7 +215,7 @@ def main():
     for name in ('terminal.html', 'lugforth.js', 'gfx_breakout.html', 'gfx_breakout.fs',
                  'gfx_drums.html', 'gfx_drums.fs', 'gfx_fm.html', 'gfx_fm.fs',
                  'fm_midi_parser.fs', 'fm_engine_web.fs', 'gfx_roguelike.html',
-                 'gfx_roguelike.fs', 'gfx_tiles.png', 'gfx_raycaster.html', 'gfx_raycaster.fs', 'gl_demo.html', 'gl_demo.fs', 'gl_obj.fs',
+                 'gfx_roguelike.fs', 'gfx_tiles.png', 'gfx_raycaster.html', 'gfx_raycaster.fs', 'gl_demo.html', 'gl_demo.fs', 'gl_scene.fs', 'gl_obj.fs',
                  'gl_house.obj', 'gl_house.mtl', 'gl_tree.obj', 'gl_tree.mtl',
                  'gfx_pinball.html',
                  'pinball_common.fs', 'pinball_raid.fs', 'pinball_night.fs',

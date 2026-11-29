@@ -49,6 +49,7 @@ WEB_ITEMS = [
   Copy('$dst/web/fm_engine_web.fs', '$src/examples/music/fm/engine_web.fs'),
   Copy('$dst/web/gl_demo.html', '$src/ports/web/gl_demo.html'),
   Copy('$dst/web/gl_demo.fs', '$src/examples/graphics/gl_demo.fs'),
+  Copy('$dst/web/gl_scene.fs', '$src/examples/graphics/gl_scene.fs'),
   Copy('$dst/web/gl_obj.fs', '$src/examples/graphics/gl_obj.fs'),
   Copy('$dst/web/gl_house.obj', '$src/examples/graphics/gl_house.obj'),
   Copy('$dst/web/gl_house.mtl', '$src/examples/graphics/gl_house.mtl'),

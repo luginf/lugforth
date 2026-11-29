@@ -96,6 +96,25 @@ Beaucoup de modèles prennent leurs couleurs dans une image, une palette.
 et Pillow). La maison et l'arbre de l'exemple viennent ainsi de « City
 Kit Suburban » de [Kenney](https://www.kenney.nl) (CC0).
 
+## Un visualiseur de modèles
+
+```
+lugforth examples/graphics/gl_viewer.fs
+```
+
+Une fenêtre de boutons (les [mots ui](UI_fr.md)) à côté d'une fenêtre
+3D. `Open...` cherche un fichier OBJ avec le sélecteur du système ; le
+fichier MTL qu'il nomme est lu dans le même dossier, et le modèle est
+centré et mis à l'échelle. `Zoom +` et `Zoom -` (ou la molette), `Spin`
+(rotation), `Turn upright` (pour les modèles dont le haut est z), `Reset
+view`, `Quit` ; glisser dans la fenêtre 3D pour tourner.
+
+Il faut la bibliothèque ui (`make -C ports/iup`) en plus d'OpenGL ES.
+Pas sur le web. Les textures ne sont pas affichées : un modèle qui prend
+ses couleurs dans une image sort uni (voir `tools/obj_bake.py`
+ci-dessus). Un modèle de plus d'un huitième environ de la mémoire libre
+est refusé.
+
 ## Un triangle
 
 ```
