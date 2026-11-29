@@ -42,3 +42,7 @@ main { overflow-wrap:break-word; }
 .shots img { display:block; width:100%; aspect-ratio:16/10; object-fit:contain; background:#000; border-radius:6px; }
 .shots figcaption { font-size:.9em; margin-top:4px; }
 header .brand img { vertical-align:middle; margin:-4px .45rem 0 0; }
+header .lang { margin-left:auto; margin-right:.75rem; color:var(--fg); text-decoration:none; font-size:.9rem; }
+header .lang:hover { color:var(--accent); }
+header .lang + .theme-toggle { margin-left:0; }
+@media (max-width:640px) { header .lang { order:2; } }

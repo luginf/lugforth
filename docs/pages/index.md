@@ -54,7 +54,7 @@ href="ports.html">ports</a>.</div>
   a primitive too), `which` where it comes from, `words-all` everything
   that is loaded. At the prompt, history, cursor keys, Tab completion
   and a pager.
-* **Tidy**: the words are in layers, with the standard ones apart.
+* **Tidy**: the words are in `layers`, with the standard ones apart.
 * **Tools included**: two text editors, <code>ed</code> and
   <code>writhdeck</code>, and a console window
   (<code>lugforth --gui</code>).

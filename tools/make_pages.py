@@ -36,6 +36,21 @@ NAV = [('index.html', 'Home'), ('demo/terminal.html', 'Try it'),
        ('demos.html', 'Demos'), ('words.html', 'Words'),
        ('sdl2.html', 'Graphics and sound'), ('ports.html', 'Ports')]
 
+# The same pages in French, under fr/ (credits and examples stay in English)
+NAV_FR = [('index.html', 'Accueil'), ('demo/terminal.html', 'Essayer'),
+          ('https://github.com/luginf/lugforth/releases', 'Télécharger'),
+          ('demos.html', 'Démos'), ('words.html', 'Mots'),
+          ('sdl2.html', 'Graphismes et son'), ('ports.html', 'Portages')]
+PAGES_FR = {
+  'index.html': ('Lugforth', ['docs/fr/index_fr.md']),
+  'words.html': ('Mots', ['docs/en/WORDS.md']),   # french_words() translates the frame
+  'sdl2.html': ('Graphismes et son', ['docs/fr/GFX_fr.md', 'docs/fr/GFX-words_fr.md', 'docs/fr/GFX-web_fr.md']),
+  'ports.html': ('Portages', ['docs/fr/ports_fr.md']),
+  'demos.html': ('Essayer : les démonstrations', ['docs/fr/demos_fr.md']),
+}
+LINKS_FR = {'GFX_fr.md': 'sdl2.html', 'GFX-words_fr.md': 'sdl2.html',
+            'GFX-web_fr.md': 'sdl2.html', 'index_fr.md': 'index.html', 'ports_fr.md': 'ports.html'}
+
 # page file -> (title, source Markdown files; several are joined)
 PAGES = {
   'index.html': ('Lugforth', ['docs/pages/index.md']),
@@ -75,19 +90,95 @@ def fix_links(page, source, body):
   return re.sub(r'href="([^"]*)"', repl, body)
 
 
+def french_links(source, body):
+  """The links of a page under fr/: what the site holds is one folder up."""
+  base = os.path.dirname(source)
+  def repl(m):
+    attr, url = m.group(1), m.group(2)
+    path, _, frag = url.partition('#')
+    tail = '#' + frag if frag else ''
+    if re.match(r'^(https?:|mailto:|#)', url):
+      return m.group(0)
+    if url.startswith(('demo/', 'shots/')) or path == 'examples.html':
+      return '%s="../%s"' % (attr, url)
+    if url == '../ports.html' or path in PAGES_FR:
+      return m.group(0)
+    if path in LINKS_FR:
+      return '%s="%s%s"' % (attr, LINKS_FR[path], tail)
+    return '%s="%s%s%s"' % (attr, REPO, os.path.normpath(os.path.join(base, path)), tail)
+  return re.sub(r'\b(href|src)="([^"]*)"', repl, body)
+
+
+def french_words(text):
+  """The French twin: the headings and the explanations in French, the tables as they are
+  (the descriptions of the words come from English sources)."""
+  start = text.index('## The `forth` vocabulary')
+  head = '''# Les mots de Lugforth
+
+Les mots de la version Linux (`out/posix/lugforth`) et de la version web
+(`out/web/lugforth.js`), tels que les interpréteurs les énumèrent
+eux-mêmes. **Les descriptions des mots sont en anglais.**
+
+La liste est produite par `tools/words_reference.py`.
+
+Les colonnes : **Word** le mot, **Stack** son effet sur la pile, **What
+it does** ce qu'il fait, puis là où il existe : **P** version Linux
+(POSIX), **W** version web, et sa couche sous Linux (**Layer**) : `forth`
+(le standard Forth 2012, trouvé à l'invite), `lugforth`, `shell` ou
+`apps` (trouvés après `layers-all`, ou `also lugforth`... ; voir les
+couches dans le manuel). La version web n'a pas de couches : tous les
+mots sont dans forth.
+
+## Ailleurs sur les mots
+
+* Le [site de Lugforth](https://luginf.github.io/lugforth/), et
+  [uEforth](https://github.com/flagxor/ueforth), dont il vient.
+* [esp32.arduino-forth.com](https://esp32.arduino-forth.com/index/glossaire),
+  en français : un glossaire et un lexique par version d'ESP32forth, le
+  même langage, avec une page d'aide par mot.
+* Le [glossaire ESP32forth](https://esp32forth.forth2020.org/glossary).
+* La [norme ANS Forth](https://forth-standard.org/standard/words), pour
+  les mots standard (marqués *ANS*).
+* Les mots graphiques sont dans [GFX-words_fr.md](GFX-words_fr.md).
+
+'''
+  body = text[start:]
+  body = re.sub(r'^## The `(\S+)` vocabulary \(Linux\)$', r'## Le vocabulaire `\1` (Linux)', body, flags=re.M)
+  body = re.sub(r'^## The `(\S+)` vocabulary \(web only\)$', r'## Le vocabulaire `\1` (web seulement)', body, flags=re.M)
+  body = body.replace('## The `forth` vocabulary', '## Le vocabulaire `forth`')
+  body = re.sub(r'^(\d+) words\. .*$', r'\1 mots.', body, count=1, flags=re.M)
+  return head + body
+
+
+def layout_fr(page, title, body):
+  nav = ''.join('<a href="%s"%s>%s</a>' % ('../' + h if h.startswith('demo/') else h,
+                ' class="here"' if h == page else '', t) for h, t in NAV_FR)
+  return """<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s - Lugforth</title><link rel="icon" type="image/png" href="../logo.png"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"></head>
+<body><header><a class="brand" href="index.html"><img src="../logo.png" alt="" width="30" height="30">Lugforth</a><nav>%s</nav><a class="lang" href="../%s" hreflang="en" lang="en">English</a><button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Thème clair ou sombre" title="Thème clair ou sombre"></button></header>
+<main>%s</main>
+<footer>Source : <a href="https://github.com/luginf/lugforth">github.com/luginf/lugforth</a>.
+Licence Apache 2.0.<br>
+<a href="../credits.html">Crédits</a></footer></body></html>
+""" % (html.escape(title), nav, page, body)
+
+
 def layout(page, title, body):
   nav = ''.join('<a href="%s"%s>%s</a>' % (h, ' class="here"' if h == page else '', t)
                 for h, t in NAV)
+  lang = '<a class="lang" href="fr/%s" hreflang="fr" lang="fr">Français</a>' % (page if page in PAGES_FR else 'index.html')
   return """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s - Lugforth</title><link rel="icon" type="image/png" href="logo.png"><script src="theme.js"></script><link rel="stylesheet" href="style.css"></head>
-<body><header><a class="brand" href="index.html"><img src="logo.png" alt="" width="30" height="30">Lugforth</a><nav>%s</nav><button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Toggle light/dark theme" title="Toggle light/dark theme"></button></header>
+<body><header><a class="brand" href="index.html"><img src="logo.png" alt="" width="30" height="30">Lugforth</a><nav>%s</nav>%s<button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Toggle light/dark theme" title="Toggle light/dark theme"></button></header>
 <main>%s</main>
 <footer>Source: <a href="https://github.com/luginf/lugforth">github.com/luginf/lugforth</a>.
 Apache License 2.0.<br>
 <a href="credits.html">Credits</a></footer></body></html>
-""" % (html.escape(title), nav, body)
+""" % (html.escape(title), nav, lang, body)
 
 
 def main():
@@ -108,6 +199,15 @@ def main():
         continue
       parts.append(fix_links(page, src, pandoc(open(path, encoding='utf-8').read())))
     open(OUT + page, 'w', encoding='utf-8').write(layout(page, title, '\n<hr>\n'.join(parts)))
+  os.makedirs(OUT + 'fr')
+  for page, (title, sources) in PAGES_FR.items():
+    parts = []
+    for src in sources:
+      text = open(ROOT + src, encoding='utf-8').read()
+      if src == 'docs/en/WORDS.md':   # its links are those of a file of docs/fr
+        text, src = french_words(text), 'docs/fr/WORDS.md'
+      parts.append(french_links(src, pandoc(text)))
+    open(OUT + 'fr/' + page, 'w', encoding='utf-8').write(layout_fr(page, title, '\n<hr>\n'.join(parts)))
   # the web version, with its games
   demo = ROOT + 'out/web/'
   if os.path.isdir(demo):

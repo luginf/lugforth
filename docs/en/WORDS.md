@@ -1059,23 +1059,28 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lay-boot` | `( -- )` |  | P |
 | `lay-boot-head` |  |  | P |
 | `lay-boot0` |  |  | P |
+| `lay-column` |  | width used on a line of `layers` | P |
 | `lay-find` | `( a n -- xt \| 0 )` | the newest word named a n in the list of forth itself | P |
 | `lay-forth` | `( -- wid )` |  | P |
 | `lay-in-order?` | `( wid -- f )` |  | P |
 | `lay-info0` |  |  | P |
 | `lay-layer?` | `( xt -- f )` |  | P |
+| `lay-length` |  | length of the word being named | P |
 | `lay-link` | `( mask -- )` | forth goes on into the layers of the mask, in this order | P |
 | `lay-lugforth` | `( -- wid )` |  | P |
 | `lay-mask` |  | the layers of a state that is not layers-all: 1 lugforth, 2 shell, 4 apps | P |
 | `lay-move` | `( a n -- )` | every word a n of forth goes to the current vocabulary, | P |
 | `lay-name=` | `( a n b m -- f )` |  | P |
+| `lay-names` | `( a n wid -- )` |  | P |
 | `lay-now` | `( -- mask )` |  | P |
 | `lay-others` | `( -- count total )` |  | P |
 | `lay-others-of` |  | the vocabularies that are not layers | P |
+| `lay-say` | `( a m wid -- )` | names the word if this build has it and the line still holds it | P |
 | `lay-set` | `( mask -- )` |  | P |
 | `lay-shell` | `( -- wid )` |  | P |
 | `lay-start-mask` |  | a bare lugforth: forth, shell and apps | P |
 | `lay-tail` | `( wid -- a )` | the link that ends the list of this vocabulary | P |
+| `lay-token` |  |  | P |
 | `lay-unlink` | `( xt -- )` | takes xt out of the list of forth | P |
 | `lay-upper` | `( c -- c )` |  | P |
 | `lay-with` | `( i*x xt -- j*x )` |  | P |

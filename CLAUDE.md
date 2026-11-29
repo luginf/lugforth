@@ -54,7 +54,7 @@ Do not `pkill -f` a pattern that appears in your own command line (it kills your
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.11.29.2 (2026-11-29). The release tag is
+under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.11.29.3 (2026-11-29). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)
@@ -75,6 +75,8 @@ tags v0.5.x.)
   of every `docs/**/*.md` at 72 columns (the EFI console has 80, `writhdeck` wraps at 72): tables and code blocks stay as they are.
 - The website copies its demo files by name from `out/web` (`ports/web/BUILD`): adding a web page means a line in `ports/web/BUILD`,
   in the demo list of `tools/make_pages.py` and in the `ninja` targets of `.github/workflows/pages.yml`.
+- The French site (published under `fr/`) is built from `docs/fr/index_fr.md`, `demos_fr.md`, `ports_fr.md`, `GFX*_fr.md`, and its
+  words page from `docs/en/WORDS.md` (`french_words` in make_pages.py): a change to `docs/pages/*.md` goes in its French twin too.
 - `python3 tools/make_pdf.py` builds `docs/lugforth_manual.pdf` (pandoc + xelatex) from every `.md` of `docs/en/` (`--fr`: `docs/fr/`); run it again after editing the docs.
 - The bare-metal disk and the USB stick keep the folders of `examples/` and carry `MANUAL.md` and `WORDS.md`.
 

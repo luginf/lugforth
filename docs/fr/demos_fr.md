@@ -1,0 +1,79 @@
+# Essayer : d'autres démonstrations
+
+Tout tourne dans le navigateur, sans rien installer. Voir aussi la
+[version web](demo/terminal.html) (la console Forth elle-même).
+
+## Jeux et jouets
+
+* [Casse-briques](demo/gfx_breakout.html)
+* [Roguelike](demo/gfx_roguelike.html)
+* [Flipper](demo/gfx_pinball.html) (boutons tactiles sur téléphone)
+* [Raycaster](demo/gfx_raycaster.html) : un labyrinthe 3D, dirigé à la
+  souris
+* [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
+* [Snake](demo/terminal.html?run=gfx_snake.fs)
+* [Tetris](demo/terminal.html?run=gfx_tetris.fs)
+* [Démineur](demo/terminal.html?run=gfx_minesweeper.fs)
+* [Mastermind](demo/terminal.html?run=gfx_mastermind.fs)
+* [Space Invaders](demo/terminal.html?run=gfx_invaders.fs)
+* [Pac-Man](demo/terminal.html?run=gfx_pacman.fs)
+* [Digger](demo/terminal.html?run=gfx_spr.fs,gfx_digger_sprites.fs,gfx_digger.fs)
+* [Corridor](demo/terminal.html?run=gfx_corridor.fs) : un jeu de tir en
+  fil de fer 3D
+* [Lode Runner](demo/terminal.html?run=gfx_spr.fs,gfx_loderunner_sprites.fs,gfx_loderunner.fs) :
+  de l'or, des échelles, des cordes et des gardiens, avec des trous
+  creusés dans les briques
+* [Donjon](demo/terminal.html?run=dungeon_levels.fs,gfx_dungeon.fs) : un
+  jeu de donjon à la première personne dans le style de Dungeon Master,
+  case par case, sur trois niveaux
+
+## Graphismes
+
+* [Un cube en 3D](demo/terminal.html?run=3d.fs,gfx_3d.fs)
+* [La tortue Logo](demo/terminal.html?run=gfx_turtle.fs) (les commandes
+  se tapent sous le dessin)
+* [Visite des mots graphiques](demo/terminal.html?run=gfx_demo.fs)
+* [Magnoquill](demo/terminal.html?run=gfx_magnoquill.fs) : 4000 points
+  tracés d'après les formules d'un shader
+* [Feuilles](demo/terminal.html?run=gfx_leaves.fs) : des feuilles qui
+  tombent, d'après *Leaves* de
+  [rostok](https://www.lexaloffle.com/bbs/?pid=157099) (flèches : vitesse
+  et nombre de feuilles)
+
+## Programmes dans une fenêtre
+
+Les mots `ui` (boutons, menus, une toile), les mêmes que sous Linux et
+Haiku.
+
+* [Convertisseur d'unités](demo/terminal.html?run=ui_convert.fs)
+* [Dessin](demo/terminal.html?run=ui_draw.fs) : les images s'enregistrent
+  en PNG
+* [Le jeu de dés du cochon](demo/terminal.html?run=ui_pig.fs)
+
+## Musique
+
+* [Boîte à rythmes](demo/gfx_drums.html)
+* [Synthétiseur FM](demo/gfx_fm.html)
+* [Musique aléatoire](demo/abc_random.html) : un nouvel air à chaque
+  fois, avec sa partition, son texte ABC et une case pour la graine
+
+## Dessiner depuis du HTML
+
+* [Un mot Forth appelé par un bouton](demo/button.html)
+* [Lettres vectorielles](demo/vector_logo.html)
+* [Lettres en contour](demo/vector_logo_outline.html)
+* [String art](demo/string_art.html)
+
+Sources :
+[examples/web](https://github.com/luginf/lugforth/tree/main/examples/web).
+
+## Lancer son propre fichier
+
+Tout fichier de jeu des exemples tourne aussi dans la page de la console
+avec `terminal.html?run=gfx_roguelike.fs`. Plusieurs fichiers se
+séparent par des virgules : `?run=2048.fs,gfx_2048.fs`.
+
+## Tous les exemples
+
+Les programmes du dépôt, dossier par dossier, ceux pour ordinateur
+compris : [la liste des exemples](examples.html) (en anglais).

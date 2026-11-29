@@ -1,61 +1,68 @@
 # Lugforth
 
-*Traduction française de [docs/pages/index.md](../pages/index.md), la
-page d'accueil du site (le site lui-même est en anglais).*
-
-Un petit interpréteur Forth: un noyau C plus du code de démarrage en
+Un petit interpréteur Forth : un noyau en C et du code de démarrage en
 Forth, dans l'esprit d'(u)eForth.
 
-**Télécharger.** [Le manuel
-(PDF)](https://github.com/luginf/lugforth/releases/latest).
-Les versions de la [dernière
-publication](https://github.com/luginf/lugforth/releases/latest): Linux
-(archive, AppImage), Windows (zip, compilé avec MSVC ou MinGW, avec les
-DLL SDL2, les exemples et la doc), macOS (zip), Android (APK), images
-Raspberry Pi et PC UEFI. Les zips contiennent `examples/` et `docs/`.
+<div class="cards">
+<div class="card"><h3>Télécharger</h3>
+<a href="https://github.com/luginf/lugforth/releases/latest">Le manuel (PDF)</a>.
+Les versions de la <a
+href="https://github.com/luginf/lugforth/releases/latest">dernière
+publication</a> : Linux (archive, AppImage), Windows (zip, compilé avec
+MSVC ou MinGW, avec les DLL SDL2, les exemples et la documentation),
+macOS (zip), Android (APK), images Raspberry Pi et PC UEFI. Les zips
+contiennent <code>examples/</code> et <code>docs/</code>.</div>
+<div class="card"><h3>Essayer</h3>
+La <a href="demo/terminal.html">version web</a>, le
+<a href="demo/gfx_breakout.html">casse-briques</a>, la
+<a href="demo/gfx_drums.html">boîte à rythmes</a>, un
+<a href="demo/gfx_roguelike.html">roguelike</a>, et
+<a href="demos.html">d'autres</a>.</div>
+<div class="card"><h3>Référence</h3>
+Les <a href="words.html">mots</a>, chacun avec son effet sur la pile, et
+les <a href="sdl2.html">graphismes et le son</a>.</div>
+<div class="card"><h3>Plateformes</h3>
+Linux, macOS, Windows, Haiku / RenkuOS, web, Android, Raspberry Pi, PC
+(UEFI), ESP32, Raspberry Pi Pico, pico-ice, Game Boy Advance, Termux,
+DOS, TIC-80. Voir les <a href="ports.html">portages</a>.</div>
+</div>
 
-**Essayer.** La [version
-web](https://luginf.github.io/lugforth/demo/terminal.html), avec le
-casse-briques, les percussions, un roguelike, un labyrinthe 3D (le
-raycaster, dirigé à la souris) et un flipper (boutons tactiles sur
-téléphone). D'autres jeux tournent dans la même page: 2048
-(`?run=2048.fs,gfx_2048.fs`), Snake, Tetris, Minesweeper, Mastermind,
-Space Invaders, Magnoquill, un cube 3D (`?run=3d.fs,gfx_3d.fs`), la tortue Logo
-(`gfx_turtle.fs`, les commandes se tapent sous le dessin) et la
-visite SDL2 (`gfx_demo.fs`). Tout fichier de jeu tourne aussi avec
-`terminal.html?run=gfx_roguelike.fs` (plusieurs fichiers séparés par
-des virgules). Du dessin depuis des boutons
-HTML: un mot Forth appelé par un bouton, des lettres vectorielles, des
-lettres en contour, du string art
-([sources](https://github.com/luginf/lugforth/tree/main/examples/web)).
+## Captures d'écran
 
-**Mots.** [Tous les mots](https://luginf.github.io/lugforth/words.html),
-les mots ajoutés par Lugforth, [graphismes et son SDL2](GFX_fr.md).
+<div class="shots">
+<figure><a href="shots/roguelike.png"><img src="shots/roguelike.png" alt="Un héros muni d'une épée dans les couloirs éclairés d'un donjon vu de dessus, une potion verte et une rangée de coeurs" loading="lazy"></a><figcaption><a href="demo/gfx_roguelike.html">Roguelike</a></figcaption></figure>
+<figure><a href="shots/pinball.png"><img src="shots/pinball.png" alt="Un flipper dessiné en magenta et cyan, intitulé Night Strike" loading="lazy"></a><figcaption><a href="demo/gfx_pinball.html">Flipper</a></figcaption></figure>
+<figure><a href="shots/raycaster.png"><img src="shots/raycaster.png" alt="Un labyrinthe vu en 3D avec un petit plan dans le coin" loading="lazy"></a><figcaption><a href="demo/gfx_raycaster.html">Raycaster</a></figcaption></figure>
+<figure><a href="shots/drums.png"><img src="shots/drums.png" alt="Une boîte à rythmes : une grille de seize pas pour quatre instruments" loading="lazy"></a><figcaption><a href="demo/gfx_drums.html">Boîte à rythmes</a></figcaption></figure>
+<figure><a href="shots/fm-synth.png"><img src="shots/fm-synth.png" alt="Un synthétiseur avec des curseurs et un clavier de piano, un accord tenu" loading="lazy"></a><figcaption><a href="demo/gfx_fm.html">Synthétiseur FM</a></figcaption></figure>
+<figure><a href="shots/ui-draw.png"><img src="shots/ui-draw.png" alt="Un programme de dessin avec des outils en images et une palette : Lugforth écrit en carrés au-dessus d'une maison, d'arbres et de fleurs" loading="lazy"></a><figcaption><a href="demo/terminal.html?run=ui_draw.fs">Dessin</a>, un programme dans une fenêtre native</figcaption></figure>
+<figure><a href="shots/writhdeck.png"><img src="shots/writhdeck.png" alt="Un éditeur de texte sur écran noir, avec une ligne d'état" loading="lazy"></a><figcaption><code>writhdeck</code>, l'éditeur pour écrire</figcaption></figure>
+<figure><a href="shots/console.png"><img src="shots/console.png" alt="La console de Lugforth : un mot est défini, exécuté et décompilé" loading="lazy"></a><figcaption>La fenêtre console, <code>lugforth --gui</code></figcaption></figure>
+<figure><a href="shots/lugforth_haiku01.png"><img src="shots/lugforth_haiku01.png" alt="Sur un bureau Haiku, le source d'un programme dans writhdeck à côté de sa fenêtre de conversion d'unités" loading="lazy"></a><figcaption>Sous Haiku : <code>writhdeck</code> et le convertisseur d'unités</figcaption></figure>
+</div>
 
-**Plateformes.** Linux, macOS, Windows, web, Android, Raspberry Pi, PC
-(UEFI), ESP32, Raspberry Pi Pico, pico-ice, Game Boy Advance. Voir les
-[ports](ports_fr.md).
+## Points forts
 
-## Ajouts à uEforth
-
-* Environ 70 mots ANS manquants (`pick`, `roll`, `compare`, `>number`,
-  doubles...).
-* Des liaisons SDL2: fenêtres, dessin, entrées, images, texte, son,
-  musique ABC, aussi sur le web avec les mêmes mots.
-* Un éditeur de ligne de terminal: historique, touches de curseur,
-  complétion par Tab des mots et des noms de fichiers. Un pagineur
-  (`common/pager.fs`) arrête les longues sorties à chaque écran sur un
-  terminal et sur les consoles en matériel nu: espace, Entrée, `q`;
-  `pager-off`.
-* De nouveaux ports: Android, Game Boy Advance, Raspberry Pi Pico,
-  Raspberry Pi et PC UEFI (matériel nu), SDL2 sur Windows et macOS, une
-  fenêtre console en SDL2 (`lugforth --gui`).
-* Deux éditeurs de texte, `ed` et `writhdeck` (Linux, macOS, Windows;
-  aussi sous gforth).
-* Des exemples: jeux (casse-briques, roguelike, 2048 avec animation, un
-  interpréteur de Z-machine pour la fiction interactive), fils de fer 3D
-  qui tournent, un moteur d'inférence à règles, des bancs d'essai, un
-  convertisseur txt2tags.
+* **Standard** : passe les 12 jeux de mots de la suite de tests Forth
+  2012 exécutés dessus (le calcul flottant n'est pas testé).
+* **Petit** : un programme d'environ 400 Ko sous Linux, environ 180 Ko
+  pour la version mini.
+* **Graphismes et son** : fenêtres, dessin, images, texte, son et airs
+  en ABC avec les mêmes mots `gfx` sur ordinateur (SDL2) et dans le
+  navigateur.
+* **Facile à explorer** : `see` montre comment un mot est écrit (le code
+  C d'une primitive aussi), `which` d'où il vient, `words-all` tout ce
+  qui est chargé. À l'invite, l'historique, les touches de curseur, la
+  complétion par Tab et un pagineur.
+* **Rangé** : les mots sont dans des `layers` (couches), les mots
+  standard à part.
+* **Outils fournis** : deux éditeurs de texte, `ed` et `writhdeck`, et
+  une fenêtre console (`lugforth --gui`).
+* **De nombreuses machines** : d'un PC ou d'un téléphone au matériel nu,
+  à un microcontrôleur ou à une Game Boy Advance.
+* **Exemples** : des jeux, des fils de fer 3D, un interpréteur de
+  Z-machine pour la fiction interactive, un moteur d'inférence, des
+  bancs d'essai.
 
 ## Démarrage rapide
 

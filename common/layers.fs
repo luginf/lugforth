@@ -169,12 +169,42 @@ forth definitions
    ." not a layer (lugforth shell apps): " type cr -1 throw then then then
    lay-now swap invert and lay-set ;
 internals definitions
+: wh-prim? { a n v -- f }   \ a primitive of C of the vocabulary number v
+   0 'builtins begin dup >link while
+     dup >params v = if dup >name a n lay-name= if swap drop -1 swap then then
+     3 cells +
+   repeat drop ;
+: wh-in? { a n wid -- f }   \ the vocabulary holds this name
+   0  wid @ begin dup nonvoc? while
+     dup >flags BUILTIN_FORK and if
+       a n  2 pick cell+ @  wh-prim? if swap drop -1 swap then
+     else
+       dup >name a n lay-name= if swap drop -1 swap then
+     then
+     >link
+   repeat drop ;
+variable lay-column   \ width used on a line of `layers`
+: lay-token { a n } ( -- len )   n 0 ?do a i + c@ bl = if i unloop exit then loop n ;
+\ names the word if this build has it and the line still holds it
+: lay-say { a m wid -- }
+   a m wid wh-in? 0= if exit then
+   lay-column @ 52 > if exit then
+   lay-column @ m + 52 > if ." ..." 100 lay-column ! exit then
+   a m type space  m 1+ lay-column +! ;
+0 value lay-length   \ length of the word being named
+: lay-names { a n wid -- }
+   0 lay-column !
+   begin n 0> while
+     a n lay-token to lay-length
+     a lay-length wid lay-say
+     n lay-length 1+ - to n   a lay-length 1+ + to a
+   repeat ;
 : layers-of { n others }
    cr ." layers" cr
    [ ' forth >body ] literal s" forth" 0 lay.  ." the Forth 2012 standard" cr  to n
    lay-lugforth s" lugforth" 1 lay.  ." extensions: r| z-strings str= { locals } posix..." cr  +to n
-   lay-shell s" shell" 2 lay.  ." ls cd pwd cat cp mv rm mkdir rmdir touch" cr  +to n
-   lay-apps s" apps" 4 lay.  ." ed writhdeck gfx ui x11 visual asm httpd telnetd" cr  +to n
+   lay-shell s" shell" 2 lay.  s" ls cd pwd cat cp mv rm mkdir rmdir touch" lay-shell lay-names cr  +to n
+   lay-apps s" apps" 4 lay.  s" ed writhdeck gfx ui x11 visual asm httpd telnetd graphics blocks-editor" lay-apps lay-names cr  +to n
    ." other vocabularies (a program such as gfx adds its own when it is loaded)" cr
    lay-others  to others
    ." total: " n others + . ." words in " 4 + . ." vocabularies" cr
@@ -200,20 +230,6 @@ create wa-vocs 24 cells allot   variable wa-n
      lay-now 2 and if lay-shell wa-add then
      lay-now 4 and if lay-apps wa-add then
    then ;
-: wh-prim? { a n v -- f }   \ a primitive of C of the vocabulary number v
-   0 'builtins begin dup >link while
-     dup >params v = if dup >name a n lay-name= if swap drop -1 swap then then
-     3 cells +
-   repeat drop ;
-: wh-in? { a n wid -- f }   \ the vocabulary holds this name
-   0  wid @ begin dup nonvoc? while
-     dup >flags BUILTIN_FORK and if
-       a n  2 pick cell+ @  wh-prim? if swap drop -1 swap then
-     else
-       dup >name a n lay-name= if swap drop -1 swap then
-     then
-     >link
-   repeat drop ;
 : wh-bit ( wid -- bit | 0 )
    dup lay-lugforth = if drop 1 exit then  dup lay-shell = if drop 2 exit then
    lay-apps = if 4 else 0 then ;
