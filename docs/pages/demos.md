@@ -10,6 +10,9 @@ Everything runs in your browser, no install. See also the
 * [Pinball](demo/gfx_pinball.html) (touch buttons on phones)
 * [Raycaster](demo/gfx_raycaster.html): a 3D maze, steered with the
   mouse
+* [Chess](demo/chess.html) against the computer, also
+  [in the terminal](demo/terminal.html?run=chess_console.fs) (moves typed
+  as e2e4, standard Forth only)
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
 * [Snake](demo/terminal.html?run=gfx_snake.fs)
 * [Tetris](demo/terminal.html?run=gfx_tetris.fs)
@@ -45,6 +48,7 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 * [Unit converter](demo/terminal.html?run=ui_convert.fs)
 * [Drawing](demo/terminal.html?run=ui_draw.fs): pictures saved as PNG
 * [The dice game of Pig](demo/terminal.html?run=ui_pig.fs)
+* [Chess](demo/terminal.html?run=ui_chess.fs), with menus and buttons
 
 ## Music
 

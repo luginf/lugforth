@@ -176,8 +176,8 @@ l'origine est en haut à gauche.
 out/posix/lugforth examples/graphics/ui_draw.fs
 ```
 
-Sur le web ce sont `terminal.html?run=ui_convert.fs`, `ui_draw.fs` et
-`ui_pig.fs`.
+Sur le web ce sont `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
+`ui_pig.fs` et `ui_chess.fs`.
 
 ## Dans le navigateur
 

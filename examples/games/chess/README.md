@@ -11,6 +11,10 @@ lugforth examples/games/chess/ui_chess.fs        # a native window (make -C port
 lugforth examples/games/chess/chess_tests.fs     # the tests, PASS at the end
 ```
 
+In the browser: `chess.html` (the SDL2 version), and
+`terminal.html?run=chess_console.fs` or `?run=ui_chess.fs`, from
+`out/web` after `ninja web` (on the site: Try it, more demos).
+
 | file | what | words |
 |---|---|---|
 | `chess.fs` | the engine: rules, moves, search | standard |

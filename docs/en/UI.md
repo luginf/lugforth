@@ -172,8 +172,8 @@ the top left.
 out/posix/lugforth examples/graphics/ui_draw.fs
 ```
 
-On the web they are `terminal.html?run=ui_convert.fs`, `ui_draw.fs` and
-`ui_pig.fs`.
+On the web they are `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
+`ui_pig.fs` and `ui_chess.fs`.
 
 ## In the browser
 

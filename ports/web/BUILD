@@ -59,6 +59,13 @@ WEB_ITEMS = [
   Copy('$dst/web/pinball_menu.fs', '$src/examples/games/pinball/pinball.fs'),
 ]
 
+# Chess: chess.html plays gfx_chess.fs; the console and the window run with
+# terminal.html?run=chess_console.fs and ?run=ui_chess.fs. They include the
+# engine and its parts, read beside the page.
+WEB_ITEMS += [Copy('$dst/web/chess.html', '$src/ports/web/chess.html')]
+for _name in ['gfx_chess', 'chess', 'chess_art', 'chess_play', 'chess_console', 'ui_chess']:
+  WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/chess/%s.fs' % _name)]
+
 # Other games and demos: no page of their own, they run with
 # terminal.html?run=<file>.fs (the pages of the site link them like that).
 for _name, _dir in [
