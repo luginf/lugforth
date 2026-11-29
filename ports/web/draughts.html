@@ -1,0 +1,58 @@
+<!--
+Copyright 2026 Luginfo10
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lugforth Draughts</title>
+<!--
+  Draughts on 10x10 (the French rules) against the computer, the SDL2 version
+  written with the short words of gfx: the very same file,
+  examples/games/draughts/gfx_draughts.fs, runs on Linux with SDL2. It
+  includes the engine draughts.fs (standard Forth) and the mouse game
+  draughts_play.fs, read beside this page.
+  Click a piece, then the square where it ends. n new game, u undo,
+  f change sides, t two players, 1 to 8 the level, Esc quits.
+  Serve it over http from out/web, where ninja web copies this page, its
+  .fs files and lugforth.js:
+  ninja web && cd out/web && python3 -m http.server
+-->
+<style>
+  body { background: #202028; color: #fff; font-family: sans-serif; }
+  #again { position: fixed; inset: 0; display: none; align-items: center;
+           justify-content: center; flex-direction: column; gap: 1em;
+           z-index: 200000; background: #202028; color: #fff; }
+  #again button { font-size: 1.5em; padding: 0.5em 1.5em; cursor: pointer; }
+</style>
+<div id="again">
+  <div>Game closed.</div>
+  <button onclick="location.reload()">Play again</button>
+</div>
+<script>
+  // Show "Play again" when the game closes its screen (Esc). The Forth
+  // interpreter stops there because the game file ends with bye.
+  (function() {
+    var was = false;
+    setInterval(function() {
+      var s = window.lugforth && window.lugforth.sdl;
+      var open = !!(s && s.open);
+      if (was && !open) { document.getElementById('again').style.display = 'flex'; }
+      was = open;
+    }, 300);
+  })();
+</script>
+<script type="text/forth" src="gfx_draughts.fs"></script>
+<script src="lugforth.js"></script>

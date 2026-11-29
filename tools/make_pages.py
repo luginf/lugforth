@@ -226,7 +226,9 @@ def main():
                  'gfx_turtle.fs', 'gfx_leaves.fs',
                  'ui_convert.fs', 'ui_draw.fs', 'ui_pig.fs',
                  'chess.html', 'gfx_chess.fs', 'chess.fs', 'chess_art.fs', 'chess_play.fs',
-                 'chess_console.fs', 'ui_chess.fs'):
+                 'chess_console.fs', 'ui_chess.fs',
+                 'draughts.html', 'gfx_draughts.fs', 'draughts.fs', 'draughts_play.fs',
+                 'draughts_console.fs', 'ui_draughts.fs'):
       if os.path.exists(demo + name):
         shutil.copy(demo + name, OUT + 'demo/' + name)
     if os.path.isdir(demo + 'media'):   # the pictures of Pig

@@ -13,6 +13,9 @@ Tout tourne dans le navigateur, sans rien installer. Voir aussi la
 * [Échecs](demo/chess.html) contre l'ordinateur, aussi
   [dans le terminal](demo/terminal.html?run=chess_console.fs) (coups tapés
   comme e2e4, Forth standard seul)
+* [Dames](demo/draughts.html) sur 10x10, règles françaises, aussi
+  [dans le terminal](demo/terminal.html?run=draughts_console.fs) (coups
+  tapés comme 32-28)
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
 * [Snake](demo/terminal.html?run=gfx_snake.fs)
 * [Tetris](demo/terminal.html?run=gfx_tetris.fs)
@@ -53,6 +56,7 @@ Haiku.
   en PNG
 * [Le jeu de dés du cochon](demo/terminal.html?run=ui_pig.fs)
 * [Les échecs](demo/terminal.html?run=ui_chess.fs), avec menus et boutons
+* [Les dames](demo/terminal.html?run=ui_draughts.fs), avec menus et boutons
 
 ## Musique
 

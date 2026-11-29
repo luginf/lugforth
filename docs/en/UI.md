@@ -167,13 +167,15 @@ the top left.
 * `examples/games/pig/ui_pig.fs`: the dice game of Pig.
 * `examples/games/chess/ui_chess.fs`: chess against the computer, the
   engine of `chess.fs` (see `examples/games/chess/README.md`).
+* `examples/games/draughts/ui_draughts.fs`: draughts on 10x10, French
+  rules, against the computer (see its README).
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
 ```
 
 On the web they are `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
-`ui_pig.fs` and `ui_chess.fs`.
+`ui_pig.fs`, `ui_chess.fs` and `ui_draughts.fs`.
 
 ## In the browser
 
