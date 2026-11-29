@@ -13,6 +13,9 @@ Everything runs in your browser, no install. See also the
 * [Chess](demo/chess.html) against the computer, also
   [in the terminal](demo/terminal.html?run=chess_console.fs) (moves typed
   as e2e4, standard Forth only)
+* [Draughts](demo/draughts.html) on 10x10, French rules, also
+  [in the terminal](demo/terminal.html?run=draughts_console.fs) (moves
+  typed as 32-28)
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
 * [Snake](demo/terminal.html?run=gfx_snake.fs)
 * [Tetris](demo/terminal.html?run=gfx_tetris.fs)
@@ -49,6 +52,7 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 * [Drawing](demo/terminal.html?run=ui_draw.fs): pictures saved as PNG
 * [The dice game of Pig](demo/terminal.html?run=ui_pig.fs)
 * [Chess](demo/terminal.html?run=ui_chess.fs), with menus and buttons
+* [Draughts](demo/terminal.html?run=ui_draughts.fs), with menus and buttons
 
 ## Music
 

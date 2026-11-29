@@ -998,3 +998,30 @@ taken, take back, sides) are shared by the two windows. Details in
   parenthesis ends early. The engine's names must not hide a word that
   other code finds by name: `search` (STRING) and `mv` (shell) were
   renamed.
+
+## Draughts (examples/games/draughts) - done 2026-11-29
+
+Draughts on 10x10 with the French (international) rules, made as chess
+was: one engine in standard Forth (`draughts.fs`), the terminal
+(`draughts_console.fs`, standard words too), SDL2 (`gfx_draughts.fs`),
+the `ui` words (`ui_draughts.fs`), the mouse game shared by the two
+windows (`draughts_play.fs`), and the three on the web (`draughts.html`,
+`terminal.html?run=draughts_console.fs`, `?run=ui_draughts.fs`).
+Details in `examples/games/draughts/README.md`.
+
+- Rules: compulsory and longest capture, flying kings, pieces taken at
+  the end of the sequence and not jumped twice, promotion only at the
+  end of a move, loss without a move; draws by 25 king moves and king
+  against king. Not done: repetition, the endings of 16 moves.
+- Tested: `draughts_tests.fs` (103 checks, in `make -C examples
+  test-ports`): perft of the start to 4 (to 7 by hand: 1049442), the
+  capture rules one by one, the end of a game, the computer, the
+  console, the mouse game; the engine, console and mouse game are read
+  with `layers-base` (checked with a `-rot` added on purpose).
+- `gfx_draughts.fs` in `make -C examples smoke`, played under Xvfb (a
+  move, a capture and the recapture); `ui_draughts.fs` played under
+  Xvfb with IUP; the three in headless Chromium (level 6 answers in
+  about two seconds there, one on a PC; level 8 takes several seconds).
+- Traps met: a `case` whose default leaves a value (`0 swap` before
+  `endcase` where nothing should stay) shows only as a stack that grows
+  in the tests; `p-num` and `p-next` are words of gfx too, renamed.

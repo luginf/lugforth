@@ -171,13 +171,15 @@ l'origine est en haut à gauche.
 * `examples/games/pig/ui_pig.fs`: le jeu de dés du cochon.
 * `examples/games/chess/ui_chess.fs`: les échecs contre l'ordinateur,
   avec le moteur de `chess.fs` (voir `examples/games/chess/README.md`).
+* `examples/games/draughts/ui_draughts.fs`: les dames sur 10x10, règles
+  françaises, contre l'ordinateur (voir son README).
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
 ```
 
 Sur le web ce sont `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
-`ui_pig.fs` et `ui_chess.fs`.
+`ui_pig.fs`, `ui_chess.fs` et `ui_draughts.fs`.
 
 ## Dans le navigateur
 

@@ -981,3 +981,35 @@ fenêtres. Détails dans `examples/games/chess/README.md`.
   `( ... )` qui contient une parenthèse se ferme trop tôt. Les noms du
   moteur ne doivent pas cacher un mot que d'autre code trouve par son
   nom: `search` (STRING) et `mv` (shell) ont été renommés.
+
+## Dames (examples/games/draughts) - fait le 2026-11-29
+
+Le jeu de dames sur 10x10 aux règles françaises (internationales), fait
+comme les échecs: un moteur en Forth standard (`draughts.fs`), le
+terminal (`draughts_console.fs`, en mots standard aussi), SDL2
+(`gfx_draughts.fs`), les mots `ui` (`ui_draughts.fs`), la partie à la
+souris partagée par les deux fenêtres (`draughts_play.fs`), et les trois
+sur le web (`draughts.html`, `terminal.html?run=draughts_console.fs`,
+`?run=ui_draughts.fs`). Détails dans
+`examples/games/draughts/README.md`.
+
+- Règles: prise obligatoire et majoritaire, dames volantes, pièces
+  prises retirées à la fin de la rafle et non sautées deux fois,
+  promotion seulement à la fin d'un coup, perte sans coup possible;
+  nulles par 25 coups de dames et dame contre dame. Pas fait: la
+  répétition, les finales de 16 coups.
+- Testé: `draughts_tests.fs` (103 vérifications, dans
+  `make -C examples test-ports`): perft du départ jusqu'à 4 (jusqu'à 7
+  à la main: 1049442), les règles de prise une à une, la fin de partie,
+  l'ordinateur, la console, la partie à la souris; le moteur, la console
+  et la partie à la souris sont lus avec `layers-base` (vérifié avec un
+  `-rot` ajouté exprès).
+- `gfx_draughts.fs` dans `make -C examples smoke`, joué sous Xvfb (un
+  coup, une prise et la reprise); `ui_draughts.fs` joué sous Xvfb avec
+  IUP; les trois dans Chromium sans écran (le niveau 6 y répond en deux
+  secondes environ, une sur un PC; le niveau 8 prend plusieurs
+  secondes).
+- Pièges rencontrés: un `case` dont le cas par défaut laisse une valeur
+  (`0 swap` avant `endcase` là où rien ne doit rester) ne se voit que
+  par une pile qui grandit dans les tests; `p-num` et `p-next` sont
+  aussi des mots de gfx, renommés.
