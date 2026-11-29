@@ -10,6 +10,9 @@ Tout tourne dans le navigateur, sans rien installer. Voir aussi la
 * [Flipper](demo/gfx_pinball.html) (boutons tactiles sur téléphone)
 * [Raycaster](demo/gfx_raycaster.html) : un labyrinthe 3D, dirigé à la
   souris
+* [Échecs](demo/chess.html) contre l'ordinateur, aussi
+  [dans le terminal](demo/terminal.html?run=chess_console.fs) (coups tapés
+  comme e2e4, Forth standard seul)
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
 * [Snake](demo/terminal.html?run=gfx_snake.fs)
 * [Tetris](demo/terminal.html?run=gfx_tetris.fs)
@@ -49,6 +52,7 @@ Haiku.
 * [Dessin](demo/terminal.html?run=ui_draw.fs) : les images s'enregistrent
   en PNG
 * [Le jeu de dés du cochon](demo/terminal.html?run=ui_pig.fs)
+* [Les échecs](demo/terminal.html?run=ui_chess.fs), avec menus et boutons
 
 ## Musique
 

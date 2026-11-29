@@ -985,8 +985,13 @@ taken, take back, sides) are shared by the two windows. Details in
   on Windows, Haiku or the web.
 - Speed on a PC: level 4 about a second, level 5 a few seconds, level 6
   ten seconds or more in the middle of a game.
+- Web (2026-11-29): `chess.html` plays `gfx_chess.fs`; the console and
+  the window run with `terminal.html?run=chess_console.fs` and
+  `?run=ui_chess.fs` (they include the engine, served beside the page).
+  The three played in headless Chromium, a move and the answer of the
+  computer each (level 3 answers in about half a second there).
 - Left: the repetition of a position (it needs a hash of the
-  positions), a web page (`?run=` with the files), an opening book.
+  positions), an opening book.
 - Traps met: a word defined at the top of a file with `s"` and
   `here ... allot` copies over its own string (the string sits at
   `here`): allot the table first. A comment `( ... )` holding a

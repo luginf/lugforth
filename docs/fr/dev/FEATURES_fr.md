@@ -968,9 +968,13 @@ fenêtres. Détails dans `examples/games/chess/README.md`.
   le focus); pas essayé sous Windows, Haiku ni sur le web.
 - Vitesse sur un PC: niveau 4 environ une seconde, niveau 5 quelques
   secondes, niveau 6 dix secondes ou plus en milieu de partie.
+- Web (2026-11-29): `chess.html` joue `gfx_chess.fs`; la console et la
+  fenêtre tournent avec `terminal.html?run=chess_console.fs` et
+  `?run=ui_chess.fs` (elles incluent le moteur, servi à côté de la
+  page). Les trois joués dans Chromium sans écran, un coup et la réponse
+  de l'ordinateur chacun (le niveau 3 y répond en une demi-seconde).
 - Reste: la répétition d'une position (il faut un hachage des
-  positions), une page web (`?run=` avec les fichiers), une
-  bibliothèque d'ouvertures.
+  positions), une bibliothèque d'ouvertures.
 - Pièges rencontrés: un mot défini au niveau supérieur d'un fichier
   avec `s"` et `here ... allot` recopie sur sa propre chaîne (la
   chaîne est à `here`): allouer la table d'abord. Un commentaire

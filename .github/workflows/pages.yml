@@ -41,6 +41,7 @@ jobs:
             out/web/gfx_minesweeper.fs out/web/gfx_mastermind.fs out/web/gfx_invaders.fs \
             out/web/gfx_magnoquill.fs out/web/gfx_demo.fs out/web/gfx_3d.fs out/web/3d.fs out/web/gfx_turtle.fs out/web/gfx_leaves.fs \
             out/web/ui_convert.fs out/web/ui_draw.fs out/web/ui_pig.fs \
+            out/web/chess.html out/web/gfx_chess.fs out/web/chess.fs out/web/chess_art.fs out/web/chess_play.fs out/web/chess_console.fs out/web/ui_chess.fs \
             out/web/media/pig08x08.f out/web/media/dice01-10x08.f out/web/media/dice02-10x08.f out/web/media/dice03-10x08.f out/web/media/dice04-10x08.f out/web/media/dice05-10x08.f out/web/media/dice06-10x08.f
       - name: Build the site
         run: python3 tools/make_pages.py
