@@ -506,3 +506,11 @@ folder above it. `included` (ports/web/utils.fs) now looks for such a
 name beside the page, by its last part. Testing with `out/web` as the
 root of the server hides this (`/../x` becomes `/x`): serve `out/` and
 open `/web/terminal.html`.
+
+## C calls and floats (2026-11-30)
+
+`CALL0`..`CALL15` (common/calls.h) pass cells, so integer registers: a C
+function that takes a `float` or `double` by value gets garbage. Bind the
+pointer form (`glUniform4fv`, `glClearBufferfv`) or write a C relay.
+Inside an `r|` loader, locals written `{: a | b :}` end the block at the
+bar, and the whole boot then loops.

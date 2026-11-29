@@ -75,7 +75,7 @@ apps definitions
 layer{
   writhdeck ed gfx sdl2 sdl2-image gfx-image sdl2-ttf gfx-font sdl2-mixer
   gfx-sound sdl2-abc gfx-abc x11 httpd telnetd web-interface blocks-editor
-  visual asm graphics ui
+  visual asm graphics ui opengl
 }layer
 
 lugforth definitions
@@ -204,7 +204,7 @@ variable lay-column   \ width used on a line of `layers`
    [ ' forth >body ] literal s" forth" 0 lay.  ." the Forth 2012 standard" cr  to n
    lay-lugforth s" lugforth" 1 lay.  ." extensions: r| z-strings str= { locals } posix..." cr  +to n
    lay-shell s" shell" 2 lay.  s" ls cd pwd cat cp mv rm mkdir rmdir touch" lay-shell lay-names cr  +to n
-   lay-apps s" apps" 4 lay.  s" ed writhdeck gfx ui x11 visual asm httpd telnetd graphics blocks-editor" lay-apps lay-names cr  +to n
+   lay-apps s" apps" 4 lay.  s" ed writhdeck gfx ui opengl x11 visual asm httpd telnetd graphics blocks-editor" lay-apps lay-names cr  +to n
    ." other vocabularies (a program such as gfx adds its own when it is loaded)" cr
    lay-others  to others
    ." total: " n others + . ." words in " 4 + . ." vocabularies" cr

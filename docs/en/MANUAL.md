@@ -47,7 +47,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.11.29.9
+Lugforth v2026.11.30.1
 :; ===========>/>
 type 'info' for help
  ok
@@ -594,6 +594,9 @@ Lugforth Lugforth Lugforth  ok
 selector: in the web version, in the Windows releases, and on Linux and
 Haiku once its library is built (`make -C ports/iup`, or on Haiku `make
 -C ports/haiku`). See [UI.md](UI.md).
+
+**3D.** `opengl` draws with the graphics card, on Linux and in the web
+version. See [GL.md](GL.md).
 
 **Where next.** Games with graphics and sound use the SDL2 words
 ([GFX.md](GFX.md) is the tour, [GFX-words.md](GFX-words.md) the list

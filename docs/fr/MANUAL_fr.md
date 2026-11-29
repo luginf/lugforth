@@ -55,7 +55,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.11.29.9
+Lugforth v2026.11.30.1
 :; ===========>/>
 type 'info' for help
  ok
@@ -626,6 +626,9 @@ sélecteur de fichier: dans la version web, dans les versions Windows
 publiées, et sous Linux et Haiku une fois sa bibliothèque compilée
 (`make -C ports/iup`, ou sous Haiku `make -C ports/haiku`). Voir
 [UI.md](UI_fr.md).
+
+**3D.** `opengl` dessine avec la carte graphique, sous Linux et dans la
+version web. Voir [GL.md](GL_fr.md).
 
 **La suite.** Les jeux avec graphismes et sons utilisent les mots SDL2
 ([GFX.md](GFX_fr.md) est la visite guidée,

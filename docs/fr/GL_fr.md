@@ -1,0 +1,108 @@
+# 3D : les mots `opengl`
+
+Quelques mots pour dessiner en 3D avec la carte graphique, les mêmes
+sous Linux (OpenGL ES 3.0, via SDL2) et dans la page web (WebGL 2).
+C'est un premier jeu, réduit : shaders, tampons de flottants, uniformes
+et triangles. Pas encore de textures.
+
+```
+lugforth examples/graphics/gl_demo.fs
+```
+
+L'exemple dessine les lettres `: LugForth ;` et une petite maison.
+Glisser pour tourner, espace ou un clic pour l'autre scène, Échap pour
+quitter. Sur le web, c'est la page `gl_demo.html`, avec le même fichier
+Forth.
+
+Il faut : sous Linux, libSDL2 et un pilote OpenGL ES 3.0 ; dans un
+navigateur, WebGL 2. Pas sous Windows (pas de chargeur), ni dans les
+binaires statiques. Cela ne marchera pas tel quel sous macOS, qui n'a pas
+OpenGL ES. Pas essayé sous Haiku ni Termux.
+
+## Fenêtre et images
+
+`opengl` charge les mots, et `gfx` avec eux : `events`, `pressed?`,
+`mouse-x`, `mouse-y`, `quit?`, `title`, `dt` marchent comme dans
+[GFX_fr.md](GFX_fr.md). Les mots de dessin de `gfx` (`box`, `line`,
+`text`...) ne dessinent pas dans une fenêtre 3D.
+
+| mot | pile | effet |
+|---|---|---|
+| `gl-screen` | `( w h -- )` | ouvre la fenêtre (le canvas), test de profondeur actif |
+| `gl-close` | `( -- )` | la ferme |
+| `gl-size` | `( -- w h )` | pixels du dessin (suit la fenêtre) |
+| `gl-clear` | `( couleur -- )` | efface avec les 4 flottants à `couleur`, et la profondeur |
+| `gl-flip` | `( -- )` | montre le dessin, attend l'écran |
+| `gl-version` | `( -- a n )` | le texte de version du pilote |
+
+## Shaders et uniformes
+
+| mot | pile | effet |
+|---|---|---|
+| `gl-program` | `( va vn fa fn -- programme )` | compile les shaders de sommets et de fragments, les lie ; en cas d'erreur affiche le journal et lève -1 |
+| `gl-use` | `( programme -- )` | le programme des dessins suivants |
+| `gl-delete-program` | `( programme -- )` | |
+| `gl-uniform` | `( programme a n -- emplacement )` | -1 s'il n'y a pas d'uniforme de ce nom |
+| `gl-vec3`, `gl-vec4` | `( emplacement a -- )` | le règle avec 3 ou 4 flottants |
+| `gl-matrix` | `( emplacement a -- )` | une matrice 4x4 : 16 flottants, colonne par colonne |
+
+Les shaders sont en GLSL ES 3.00. N'écris ni leur ligne `#version` ni
+une précision par défaut : `gl-program` les ajoute.
+
+## Sommets et dessin
+
+| mot | pile | effet |
+|---|---|---|
+| `gl-buffer` | `( a n -- tampon )` | copie `n` octets de flottants sur la carte, le laisse lié |
+| `gl-bind` | `( tampon -- )` | le tampon que lit `gl-pointer` |
+| `gl-delete-buffer` | `( tampon -- )` | |
+| `gl-pointer` | `( index taille pas décalage -- )` | l'attribut `index` (`layout(location = n)`) prend `taille` flottants tous les `pas` octets |
+| `gl-triangles` | `( premier nombre -- )` | dessine `nombre` sommets en triangles |
+| `gl-lines` | `( premier nombre -- )` | de même, en segments |
+| `gl-cull` | `( f -- )` | écarte les faces arrière si `f` n'est pas 0 |
+| `gl-error` | `( -- n )` | 0 si tout va bien |
+| `gl-pixel@` | `( x y -- $rrvvbb )` | lit un pixel avant `gl-flip` |
+
+Rappelle `gl-pointer` après chaque `gl-bind`.
+
+## Un triangle
+
+```
+opengl
+
+: vs r|
+layout(location = 0) in vec2 place;
+void main() { gl_Position = vec4(place, 0.0, 1.0); }
+| ;
+: fs r|
+out vec4 color;
+void main() { color = vec4(1.0, 0.6, 0.1, 1.0); }
+| ;
+
+create triangle  -0.8e sf, -0.8e sf,  0.8e sf, -0.8e sf,  0e sf, 0.8e sf,
+create black  0e sf, 0e sf, 0e sf, 1e sf,
+
+: demo ( -- )
+  400 400 gl-screen
+  vs fs gl-program gl-use
+  triangle 24 gl-buffer drop
+  0 2 8 0 gl-pointer
+  begin events  black gl-clear  0 3 gl-triangles  gl-flip
+  key-esc pressed? quit? or until
+  gl-close ;
+demo
+```
+
+## Les flottants
+
+Couleurs, matrices et sommets sont lus en mémoire, en flottants 32 bits
+écrits par `sf!` et `sf,`. Les appels C de Lugforth ne savent pas passer
+un flottant par valeur : aucune fonction GL qui en prend un n'est liée
+(`glClearColor`, `glUniform1f`...). Les matrices sont calculées en
+Forth : voir `examples/graphics/gl_demo.fs`.
+
+## Tests
+
+```
+xvfb-run -a out/posix/lugforth ports/posix/gl_tests.fs </dev/null
+```

@@ -35,6 +35,7 @@ leave changes in the working tree, and do not remind them that they can read the
     ninja web                               # out/web: pages and lugforth.js; serve from there (python3 -m http.server)
     make -C ports/iup test                  # out/iup/liblugiup.so (IUP fetched at a fixed commit) and the tests of the `ui` window words; needs a display or xvfb-run
     make -C ports/iup windows               # out/iup/liblugiup.dll (MinGW); copy it beside out/windows-mingw/lugforth.exe, or LUGFORTH_UI, to test under wine
+    xvfb-run -a out/posix/lugforth ports/posix/gl_tests.fs </dev/null   # the `opengl` words (OpenGL ES 3.0 / WebGL 2): ports/posix/gl.fs and ports/web/gl.fs say the same words
     make -C ports/haiku test package        # Haiku only: the native `ui` library (liblughaiku.so), its tests, the .hpkg
     ninja forth2012                         # the Forth 2012 test suite (Hayes, Gerry Jackson), cloned into out/forth2012-suite or $F2012_DIR; all word sets must pass
     make -C ports/tic80 test                # out/tic80/lugforth-tic80.wasm, the module for TIC-80, tested under node
@@ -54,7 +55,7 @@ Do not `pkill -f` a pattern that appears in your own command line (it kills your
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.11.29.9 (2026-11-29). The release tag is
+under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.11.30.1 (2026-11-30). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)

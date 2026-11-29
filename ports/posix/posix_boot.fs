@@ -34,6 +34,7 @@ needs sdl2_abc.fs
 needs sdl2_console_ttf.fs
 needs sdl2_console.fs
 needs ui.fs
+needs gl.fs
 needs ../../editors/editor.fs
 needs ../../editors/writhdeck.fs
 needs sockets.fs

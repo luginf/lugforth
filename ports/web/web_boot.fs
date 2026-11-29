@@ -22,6 +22,7 @@ needs utils.fs
 needs ../../common/lineedit.fs
 needs sdl2.fs
 needs ui.fs
+needs gl.fs
 needs ../../common/abc.fs
 needs sdl2_abc.fs
 needs fini.fs

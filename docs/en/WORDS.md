@@ -35,7 +35,7 @@ the manual). The web build has no layers: every word is in forth.
 
 ## The `forth` vocabulary
 
-631 words. 61 are described by the reference pages, 179 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 13 have no description yet.
+632 words. 61 are described by the reference pages, 179 by the notes, 208 are standard words the project leaves to the standard, 171 have only a stack comment or binding, 13 have no description yet.
 
 
 ### Arguments
@@ -747,6 +747,7 @@ the manual). The web build has no layers: every word is in forth.
 | `not` | `( f -- f )` | Flag inversion (same as 0=): 0 gives -1 (true), any other value gives 0 (false). | P W | lugforth |
 | `nr>` | `( -- i*x n )` |  | P W | forth |
 | `ok` | `( -- )` | Prints the ` ok` after a line is interpreted. | P W | lugforth |
+| `opengl` | `( -- )` | loads the 3D words (OpenGL ES 3.0, WebGL 2) and gfx | P W | apps |
 | `orange` | `( -- $rrggbb )` | The color orange, $ff8000: `orange color`. | - W |  |
 | `pager-off` | `( -- )` | Turns the pager off. | P - | lugforth |
 | `pager-on` | `( -- )` | Stops the output at each screenful at the prompt (space, Enter or q). | P - | lugforth |

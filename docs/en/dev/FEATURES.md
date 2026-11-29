@@ -1034,3 +1034,11 @@ Details in `examples/games/draughts/README.md`.
 - Traps met: a `case` whose default leaves a value (`0 swap` before
   `endcase` where nothing should stay) shows only as a stack that grows
   in the tests; `p-num` and `p-next` are words of gfx too, renamed.
+
+## 3D, the `opengl` words (ports/posix/gl.fs, ports/web/gl.fs) - 2026-11-30
+
+OpenGL ES 3.0 through SDL2 and WebGL 2, same words ([GL.md](../GL.md)).
+Demo: `examples/graphics/gl_demo.fs`. Tested: Linux under Xvfb (Mesa
+llvmpipe) and headless Chrome (SwiftShader); no real GPU run, no Windows,
+macOS or Haiku. `bye` on any web demo logs `objects[op] is not a function`
+in the browser console (seen in gfx_breakout too), not looked into.

@@ -534,3 +534,12 @@ un dossier au-dessus. `included` (ports/web/utils.fs) cherche maintenant
 un tel nom à côté de la page, par sa dernière partie. Un essai avec
 `out/web` comme racine du serveur le cache (`/../x` devient `/x`) :
 servir `out/` et ouvrir `/web/terminal.html`.
+
+## Appels C et flottants (2026-11-30)
+
+`CALL0`..`CALL15` (common/calls.h) passent des cells, donc des registres
+entiers : une fonction C qui prend un `float` ou un `double` par valeur
+reçoit n'importe quoi. Lier la forme à pointeur (`glUniform4fv`,
+`glClearBufferfv`) ou écrire un relais en C.
+Dans un chargeur `r|`, des locales `{: a | b :}` ferment le bloc à la
+barre, et le démarrage tourne alors en boucle.

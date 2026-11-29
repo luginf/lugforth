@@ -47,6 +47,8 @@ WEB_ITEMS = [
   Copy('$dst/web/gfx_fm.fs', '$src/examples/music/fm/gfx_fm.fs'),
   Copy('$dst/web/fm_midi_parser.fs', '$src/examples/music/fm/midi_parser.fs'),
   Copy('$dst/web/fm_engine_web.fs', '$src/examples/music/fm/engine_web.fs'),
+  Copy('$dst/web/gl_demo.html', '$src/ports/web/gl_demo.html'),
+  Copy('$dst/web/gl_demo.fs', '$src/examples/graphics/gl_demo.fs'),
   Copy('$dst/web/gfx_raycaster.html', '$src/ports/web/gfx_raycaster.html'),
   Copy('$dst/web/gfx_raycaster.fs', '$src/examples/games/gfx_raycaster.fs'),
   Copy('$dst/web/gfx_roguelike.html', '$src/ports/web/gfx_roguelike.html'),
