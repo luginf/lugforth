@@ -50,6 +50,7 @@ static int head, tail;
 static Ihandle *canvas, *image;
 static int held;
 static intptr_t canvas_id;
+static intptr_t resize_id;   // not 0: the canvas follows the size of the window
 static Ihandle *timers[8];
 static intptr_t key_id;
 static char title[256];
@@ -111,6 +112,7 @@ void lug_done(void) {   // forgets the window, shown or not
   dialog = column = bar = canvas = image = 0;
   pixels = kept = 0;
   width = height = dirty = held = 0;
+  resize_id = 0;
   box_top = menu_top = 0;
   head = tail = 0;
 }
@@ -432,6 +434,8 @@ intptr_t lug_show(void) {   // 0 when there is nothing to show
   IupSetCallback(dialog, "CLOSE_CB", (Icallback) on_close);
   if (key_id) { IupSetCallback(dialog, "K_ANY", (Icallback) (void *) on_key); }
   IupShowXY(dialog, IUP_CENTER, IUP_CENTER);
+  // the first size was asked for: from now on the window may be made smaller
+  if (canvas && resize_id) { IupSetAttribute(canvas, "RASTERSIZE", 0); }
   return -1;
 }
 
@@ -491,6 +495,36 @@ void lug_canvas(intptr_t w, intptr_t h, intptr_t id) {
 }
 
 #include "canvas.h"
+
+// ---- A canvas that follows the size of the window ----
+
+static void resized(intptr_t w, intptr_t h) {   // one event is enough for many sizes
+  if (!resize_pixels(w, h)) { return; }
+  for (int i = head; i != tail; i = (i + 1) % QUEUE) {
+    if (queue[i].id == resize_id && !queue[i].mouse) { return; }
+  }
+  push(resize_id);
+}
+
+static int on_resize(Ihandle *ih, int w, int h) {
+  (void) ih;
+  resized(w, h);
+  return IUP_DEFAULT;
+}
+
+void lug_on_resize(intptr_t id) {
+  if (!canvas) { return; }
+  char size[32];
+  resize_id = id;
+  IupSetAttribute(canvas, "EXPAND", "YES");
+  snprintf(size, sizeof(size), "%dx%d", width < 160 ? width : 160, height < 160 ? height : 160);
+  IupSetStrAttribute(canvas, "MINSIZE", size);
+  IupSetCallback(canvas, "RESIZE_CB", (Icallback) (void *) on_resize);
+}
+
+void lug_test_resize(intptr_t w, intptr_t h) {
+  if (canvas && resize_id) { resized(w, h); }
+}
 
 intptr_t lug_save(const char *a, intptr_t n) {   // the canvas as a PNG file, -1 when written
   if (!pixels || n < 1) { return 0; }

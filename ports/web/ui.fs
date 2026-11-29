@@ -28,7 +28,7 @@ r~
     widgets: [], box: [], menus: [], root: null, body: null, bar: null, title: 'Lugforth',
     running: false, queue: [], now: {id: 0, mouse: 0, x: 0, y: 0}, timers: {},
     canvas: null, ctx: null, width: 0, height: 0, pixels: null, kept: null, dirty: false,
-    ink: 0, pen: 1, keyId: 0, canvasId: 0, held: false, answered: true, answer: 0,
+    ink: 0, pen: 1, keyId: 0, canvasId: 0, resizeId: 0, frame: null, held: false, answered: true, answer: 0,
     out: new Uint8Array(0), files: {}
   };
   function el(tag, css, text) {
@@ -58,7 +58,8 @@ r~
     window.removeEventListener('keyup', U.swallow, true);
     U.widgets = []; U.box = []; U.menus = []; U.timers = {}; U.queue = [];
     U.root = U.body = U.bar = U.canvas = U.ctx = U.pixels = U.kept = null;
-    U.keyId = U.width = U.height = 0;
+    U.keyId = U.width = U.height = U.resizeId = 0;
+    U.frame = null;
     U.running = U.dirty = U.held = false;
   };
 
@@ -83,6 +84,13 @@ r~
       dy = from.dy + Math.max(from.top, Math.min(from.bottom, ev.clientY - from.y));
       frame.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
     };
+    // after a change of size: moves the window so that its top left stays at left, top
+    frame.uiPlace = function(left, top) {
+      var r = frame.getBoundingClientRect();
+      dx += left - r.left;
+      dy += top - r.top;
+      frame.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    };
     head.onpointerup = head.onpointercancel = function() { from = null; };
   }
 
@@ -100,6 +108,7 @@ r~
     head.appendChild(U.name);
     head.appendChild(close);
     movable(frame, head);
+    U.frame = frame;
     U.bar = el('div', 'display:none;gap:2px;padding:2px 4px;border-bottom:1px solid #bbb;');
     U.body = el('div', COLUMN + 'padding:10px;align-items:stretch;');
     frame.appendChild(head);
@@ -408,8 +417,8 @@ r~
     U.dirty = true;
     var at = function(ev, kind) {
       var r = c.getBoundingClientRect();
-      var x = Math.floor((ev.clientX - r.left) * w / r.width);
-      var y = Math.floor((ev.clientY - r.top) * h / r.height);
+      var x = Math.floor((ev.clientX - r.left) * U.width / r.width);   // its size of now
+      var y = Math.floor((ev.clientY - r.top) * U.height / r.height);
       U.push(U.canvasId, kind, x, y);
     };
     c.onpointerdown = function(ev) {
@@ -425,6 +434,123 @@ r~
       at(ev, 3);
     };
   };
+  // ---- A canvas that follows the size of the window: a grip at its bottom right ----
+  U.resize = function(w, h) {
+    if (!U.pixels) { return; }
+    if (!U.resizeId) { return; }
+    w = Math.max(1, Math.min(4096, Math.round(w)));
+    h = Math.max(1, Math.min(4096, Math.round(h)));
+    if (w === U.width) { if (h === U.height) { return; } }
+    var made = U.ctx.createImageData(w, h);
+    made.data.fill(255);
+    var saved = new Uint8ClampedArray(made.data);
+    var bytes = 4 * Math.min(w, U.width);
+    for (var y = 0; y < Math.min(h, U.height); ++y) {
+      made.data.set(U.pixels.data.subarray(4 * y * U.width, 4 * y * U.width + bytes), 4 * y * w);
+      saved.set(U.kept.subarray(4 * y * U.width, 4 * y * U.width + bytes), 4 * y * w);
+    }
+    var r = U.frame.getBoundingClientRect();
+    U.canvas.width = w;
+    U.canvas.height = h;
+    U.canvas.style.width = w + 'px';
+    U.canvas.style.height = h + 'px';
+    if (U.root.isConnected) { U.frame.uiPlace(r.left, r.top); }
+    U.pixels = made;
+    U.kept = saved;
+    U.width = w;
+    U.height = h;
+    U.ctx.putImageData(made, 0, 0);
+    U.dirty = false;
+    for (var i = 0; i < U.queue.length; ++i) {
+      if (U.queue[i].id === U.resizeId) { if (!U.queue[i].mouse) { return; } }
+    }
+    U.push(U.resizeId, 0, 0, 0);
+  };
+  U.onResize = function(id) {
+    var c = U.canvas;
+    if (!c) { return; }
+    if (U.resizeId) { U.resizeId = id; return; }
+    U.resizeId = id;
+    c.style.maxWidth = 'none';
+    c.style.alignSelf = 'center';
+    c.style.width = U.width + 'px';
+    c.style.height = U.height + 'px';
+    U.frame.style.maxWidth = 'none';
+    U.frame.style.position = 'relative';
+    var grip = el('div', 'position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;' +
+                  'touch-action:none;border-radius:0 0 6px 0;background:' +
+                  'repeating-linear-gradient(135deg,transparent 0 3px,#666 3px 4px);' +
+                  'clip-path:polygon(100% 0,100% 100%,0 100%);');
+    grip.setAttribute('data-ui', 'grip');
+    var from = null;
+    grip.onpointerdown = function(ev) {
+      if (ev.button !== 0) { return; }
+      // up to the edges of the page: the grip stays where it can be taken again
+      var r = U.frame.getBoundingClientRect(), page = document.documentElement;
+      from = {x: ev.clientX, y: ev.clientY, w: U.width, h: U.height,
+              most: U.width + Math.max(0, page.clientWidth - r.right),
+              tallest: U.height + Math.max(0, page.clientHeight - r.bottom)};
+      try { grip.setPointerCapture(ev.pointerId); } catch (e) {}
+      ev.preventDefault();
+    };
+    grip.onpointermove = function(ev) {
+      if (!from) { return; }
+      U.resize(Math.max(160, Math.min(from.most, from.w + ev.clientX - from.x)),
+               Math.max(160, Math.min(from.tallest, from.h + ev.clientY - from.y)));
+    };
+    grip.onpointerup = grip.onpointercancel = function() { from = null; };
+    U.frame.appendChild(grip);
+    // a narrow screen: the canvas starts at what fits
+    var room = document.documentElement.clientWidth - 24;
+    if (U.width > room) { U.resize(room, U.height * room / U.width); }
+  };
+
+  // ---- A filled polygon with smooth edges, as ports/iup/canvas.h ----
+  U.polygon = function(points) {   // x y pairs, in sixteenths of a pixel
+    var n = points.length >> 1;
+    if (!U.pixels) { return; }
+    if (n < 3) { return; }
+    var top = points[1], bottom = points[1], left = points[0], right = points[0];
+    for (var i = 1; i < n; ++i) {
+      left = Math.min(left, points[2 * i]);
+      right = Math.max(right, points[2 * i]);
+      top = Math.min(top, points[2 * i + 1]);
+      bottom = Math.max(bottom, points[2 * i + 1]);
+    }
+    var y0 = Math.max(0, Math.floor(top / 16)), y1 = Math.min(U.height - 1, Math.floor(bottom / 16));
+    var x0 = Math.max(0, Math.floor(left / 16)), x1 = Math.min(U.width - 1, Math.floor(right / 16));
+    if (x0 > x1) { return; }
+    var cover = new Uint8Array(U.width), d = U.pixels.data;
+    var r = (U.ink >> 16) & 255, g = (U.ink >> 8) & 255, b = U.ink & 255;
+    for (var y = y0; y <= y1; ++y) {
+      cover.fill(0, x0, x1 + 1);
+      for (var s = 0; s < 4; ++s) {
+        var sy = 16 * y + 2 + 4 * s, xs = [];
+        for (var i = 0, j = n - 1; i < n; j = i++) {
+          var ax = points[2 * i], ay = points[2 * i + 1], bx = points[2 * j], by = points[2 * j + 1];
+          if ((ay > sy) !== (by > sy)) { xs.push(ax + Math.trunc((sy - ay) * (bx - ax) / (by - ay))); }
+        }
+        xs.sort(function(p, q) { return p - q; });
+        for (var k = 0; k + 1 < xs.length; k += 2) {
+          var from = Math.max(0, xs[k]), to = Math.min(16 * U.width, xs[k + 1]);
+          for (var x = Math.floor(from / 16); 16 * x < to; ++x) {
+            cover[x] += Math.min(to, 16 * x + 16) - Math.max(from, 16 * x);
+          }
+        }
+      }
+      for (var x = x0; x <= x1; ++x) {
+        var c = cover[x];
+        if (!c) { continue; }
+        var o = 4 * (y * U.width + x);
+        d[o] = Math.floor((d[o] * (64 - c) + r * c + 32) / 64);
+        d[o + 1] = Math.floor((d[o + 1] * (64 - c) + g * c + 32) / 64);
+        d[o + 2] = Math.floor((d[o + 2] * (64 - c) + b * c + 32) / 64);
+        d[o + 3] = 255;
+      }
+    }
+    U.dirty = true;
+  };
+
   U.flush = function() {
     if (!U.dirty) { return; }
     if (!U.ctx) { return; }
@@ -702,6 +828,20 @@ JSWORD: ui-rect { x0 y0 x1 y1 }
 JSWORD: ui-circle { x y r }
   context.ui.circle(x, y, r);
 ~
+JSWORD: ui-polygon { a n }
+  if (n >= 3) {
+    if (n <= 256) { context.ui.polygon(i32.subarray(a >> 2, (a >> 2) + 2 * n)); }
+  }
+~
+JSWORD: ui-js-on-resize { id }
+  context.ui.onResize(id);
+~
+JSWORD: ui-canvas-size { -- w h }
+  return [context.ui.width, context.ui.height];
+~
+JSWORD: ui-test-resize { w h }
+  context.ui.resize(w, h);
+~
 JSWORD: ui-erase { }
   context.ui.erase();
 ~
@@ -791,6 +931,8 @@ create ui-xts ui-max cells allot
 
 ( ---- The canvas ---- )
 : ui-canvas ( w h xt -- )   ui-id ui-js-canvas ;   \ xt runs on each mouse event
+\ the canvas follows the size of the window, and xt runs when its size changed
+: ui-onresize ( xt -- )   ui-id ui-js-on-resize ;
 1 constant ui-down   2 constant ui-drag   3 constant ui-up   \ ui-mouse-kind
 
 ( ---- Reading and changing ---- )

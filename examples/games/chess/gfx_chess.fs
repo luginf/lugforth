@@ -84,6 +84,10 @@ $f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dar
    dup sq@ ?dup if over sq-corner draw-piece then
    dup target? if $505050 color  sq-corner swap sq-size 2/ + swap sq-size 2/ + 3 disc
    else drop then ;
+: draw-check ( sq -- )   \ a red frame around the square of the king in check
+   $e02020 color  sq-corner
+   2dup sq-size 2 box   2dup sq-size 2 - + sq-size 2 box
+   2dup 2 sq-size box   swap sq-size 2 - + swap 2 sq-size box ;
 : draw-labels ( -- )
    1 to tscale  $c0c0c0 color
    8 0 do
@@ -121,6 +125,7 @@ create level-text 8 allot
 : draw-all ( -- )
    $202028 color cls
    99 21 do i sq@ off-board <> if i draw-square then loop
+   in-check? if side king-sq draw-check then
    draw-labels draw-panel flip  0 to dirty ;
 
 ( ---- Sounds ---- )

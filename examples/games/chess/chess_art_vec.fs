@@ -15,17 +15,16 @@
 \ The pieces as shapes, drawn at any size: the skin "vector" of ui_chess.fs.
 \ Standard Forth. Each piece is a list of circles, ellipses, rectangles,
 \ polygons and lines, on a square of 360 units (y goes down). It is drawn in
-\ three passes: the shapes a little larger in the color of the outline (the
-\ edges of a polygon as thick lines), the shapes in the color of the inside,
-\ then the lines in the color of the details. Rows of pixels are filled by
-\ spans, so a front end gives three deferred words:
-\   vspan ( x0 x1 y -- )           a row of pixels, from x0 to x1 included
-\   vstroke ( x0 y0 x1 y1 w -- )   a line w pixels thick (round ends)
-\   vink ( class -- )              0 outline, 1 inside, 2 details
+\ three passes: the shapes a little larger in the color of the outline, the
+\ shapes in the color of the inside, then the lines in the color of the
+\ details. Every shape becomes a polygon, so a front end gives only two
+\ deferred words:
+\   vpolygon ( a n -- )   fills n points: x y cells, in sixteenths of a pixel
+\   vink ( class -- )     0 outline, 1 inside, 2 details
 \ and draws a piece with  vector-piece ( kind x y size -- ), kind 1 to 6.
+\ vdisc ( x y r -- ) fills a disc, in sixteenths of a pixel too.
 
-defer vspan ( x0 x1 y -- )
-defer vstroke ( x0 y0 x1 y1 w -- )
+defer vpolygon ( a n -- )
 defer vink ( class -- )
 
 ( ---- The shapes: a kind, then its numbers; 0 ends a list ---- )
@@ -67,87 +66,78 @@ create king-shapes   3 , 166 , 8 , 194 , 90 ,   3 , 135 , 32 , 225 , 58 ,
 create piece-shapes   pawn-shapes , knight-shapes , bishop-shapes ,
    rook-shapes , queen-shapes , king-shapes ,
 
-( ---- From units to pixels ---- )
-0 value v-x   0 value v-y   0 value v-size
-0 value grow       \ how much larger the shapes are in the pass of the outline, in units
-0 value pass       \ 0 outline, 1 inside, 2 details
-: floor/ ( n d -- q )   >r s>d r> fm/mod nip ;
-: >px ( u -- px )   v-size * 180 + 360 floor/ ;   \ rounded
-: row-u ( y -- u )   2* 1+ 360 * v-size 2* floor/ ;   \ the middle of a row, in units
-: hspan ( a b y -- )   \ the pixels of row y whose middle is between a and b
-   >r >px 1- swap >px swap
-   2dup > if 2drop r> drop exit then
-   v-x + swap v-x + swap r> v-y + vspan ;
+( ---- Polygons in sixteenths of a pixel ---- )
+create points 64 2* cells allot   0 value #points
+: point0 ( -- )   0 to #points ;
+: point, ( x y -- )
+   #points 64 < 0= if 2drop exit then
+   #points 2* cells points + >r  r@ cell+ !  r> !  #points 1+ to #points ;
+: fill-points ( -- )   points #points vpolygon ;
 : isqrt ( n -- r )
    dup 2 < if exit then
    dup >r 2/ begin dup r@ over / + 2/ 2dup > while nip repeat drop r> drop ;
-: outline-px ( -- n )   v-size 12 + 24 / 1 max ;
 
-( ---- Shapes, one row of pixels at a time ---- )
-: circle-row {: cx cy r y | dy :}
-   y row-u cy - to dy
-   dy abs r > if exit then
-   r r * dy dy * - isqrt  dup cx swap - swap cx + y hspan ;
-: ellipse-row {: cx cy rx ry y | dy :}
-   y row-u cy - to dy
-   dy abs ry > if exit then
-   ry ry * dy dy * - isqrt rx ry */  dup cx swap - swap cx + y hspan ;
-: rect-row {: x0 y0 x1 y1 y | u :}
-   y row-u to u
-   u y0 < u y1 > or if exit then
-   x0 x1 y hspan ;
-create xs 16 cells allot   0 value #xs
-: x@ ( i -- x )   cells xs + @ ;
-: add-x ( x -- )   #xs 16 < if #xs cells xs + !  #xs 1+ to #xs else drop then ;
-: sort-xs {: | k v :}   \ insertion sort of the crossings
-   #xs 2 < if exit then
-   #xs 1 do
-     i x@ to v  i to k
-     begin k 0> if k 1- x@ v > else 0 then while
-       k 1- x@ k cells xs + !  k 1- to k
-     repeat
-     v k cells xs + !
-   loop ;
-: point ( a i -- x y )   2* cells + dup @ swap cell+ @ ;
-: poly-row {: a n y | u ax ay bx by :}   \ a: the n points; even-odd rule
-   y row-u to u  0 to #xs
-   n 0 do
-     a i point to ay to ax  a i 1+ n mod point to by to bx
-     ay u > by u > <> if
-       u ay - bx ax - by ay - */ ax + add-x
-     then
-   loop
-   sort-xs
-   #xs 1 > if #xs 1- 0 do i x@ i 1+ x@ y hspan 2 +loop then ;
+\ the cosines of 0 to 90 degrees, 32 steps for the full turn, times 16384
+create cosines 16384 , 16069 , 15137 , 13623 , 11585 , 9102 , 6270 , 3196 , 0 ,
+: cosine ( i -- n )   \ i in 32ths of a turn
+   31 and
+   dup 16 > if 32 swap - then
+   dup 8 > if 16 swap - cells cosines + @ negate else cells cosines + @ then ;
+: sine ( i -- n )   24 + cosine ;
+: vellipse {: x y rx ry :}
+   point0
+   32 0 do  rx i cosine 16384 */ x +  ry i sine 16384 */ y +  point,  loop
+   fill-points ;
+: vdisc ( x y r -- )   dup vellipse ;
+: quad {: x0 y0 x1 y1 x2 y2 x3 y3 :}
+   point0 x0 y0 point, x1 y1 point, x2 y2 point, x3 y3 point, fill-points ;
+: vsegment {: x0 y0 x1 y1 h | dx dy len nx ny :}   \ 2h thick, round ends
+   x1 x0 - to dx  y1 y0 - to dy
+   dx dx * dy dy * + isqrt to len
+   len if
+     dy negate h len */ to nx  dx h len */ to ny
+     x0 nx + y0 ny +  x1 nx + y1 ny +  x1 nx - y1 ny -  x0 nx - y0 ny -  quad
+   then
+   x0 y0 h vdisc  x1 y1 h vdisc ;
+
+( ---- From units to pixels ---- )
+0 value v-x   0 value v-y   0 value v-size
+0 value grow       \ how much larger the shapes are in the pass of the outline, in units
+0 value thinnest   \ a pixel, in units
+0 value pass       \ 0 outline, 1 inside, 2 details
+: >len ( u -- n )   v-size 16 * 360 */ ;
+: >x ( u -- x )   >len v-x + ;
+: >y ( u -- y )   >len v-y + ;
 
 ( ---- Walking the list of a piece ---- )
-: v-line ( x0 y0 x1 y1 w -- )   \ units to pixels
-   v-size * 360 / 1 max >r
-   >px v-y + >r >px v-x + >r >px v-y + >r >px v-x + r> r> r> r> vstroke ;
-: poly-edges {: a n | w :}   \ the edges as thick lines, for the outline
-   outline-px 2* 1+ to w
-   n 0 do
-     a i point >px v-y + swap >px v-x + swap
-     a i 1+ n mod point >px v-y + swap >px v-x + swap  w vstroke
-   loop ;
+: poly-point ( a i -- x y )   2* cells + dup @ >x swap cell+ @ >y ;
 : do-circle {: a :}
-   pass 2 < if v-size 0 ?do a @  a cell+ @  a 2 cells + @ grow +  i circle-row loop then ;
+   pass 2 < if a @ >x  a cell+ @ >y  a 2 cells + @ grow + >len  vdisc then ;
 : do-ellipse {: a :}
-   pass 2 < if v-size 0 ?do
-     a @  a cell+ @  a 2 cells + @ grow +  a 3 cells + @ grow +  i ellipse-row
-   loop then ;
-: do-rect {: a :}
-   pass 2 < if v-size 0 ?do
-     a @ grow -  a cell+ @ grow -  a 2 cells + @ grow +  a 3 cells + @ grow +  i rect-row
-   loop then ;
+   pass 2 < if
+     a @ >x  a cell+ @ >y  a 2 cells + @ grow + >len  a 3 cells + @ grow + >len  vellipse
+   then ;
+: do-rect {: a | x0 y0 x1 y1 :}
+   pass 2 < if
+     a @ grow - >x to x0  a cell+ @ grow - >y to y0
+     a 2 cells + @ grow + >x to x1  a 3 cells + @ grow + >y to y1
+     x0 y0 x1 y0 x1 y1 x0 y1 quad
+   then ;
 : do-poly {: a | n :}   \ the outline: the polygon and its edges as thick lines
    a @ to n
    pass 2 < if
-     v-size 0 ?do a cell+ n i poly-row loop
-     pass 0= if a cell+ n poly-edges then
+     point0  n 0 do a cell+ i poly-point point, loop  fill-points
+     pass 0= if
+       n 0 do
+         a cell+ i poly-point  a cell+ i 1+ n mod poly-point  grow >len vsegment
+       loop
+     then
    then ;
 : do-line {: a :}
-   pass 2 = if a @  a cell+ @  a 2 cells + @  a 3 cells + @  a 4 cells + @  v-line then ;
+   pass 2 = if
+     a @ >x  a cell+ @ >y  a 2 cells + @ >x  a 3 cells + @ >y
+     a 4 cells + @ thinnest max >len 2/  vsegment
+   then ;
 : walk-list ( a -- )
    begin dup @ ?dup while
      swap cell+ swap
@@ -162,10 +152,11 @@ create xs 16 cells allot   0 value #xs
    repeat drop ;
 0 value v-list
 : vector-piece ( kind x y size -- )   \ kind 1 to 6, x y the top left, size the side
-   to v-size to v-y to v-x
+   to v-size  16 * to v-y  16 * to v-x
+   360 v-size 1 max / to thinnest
    1- cells piece-shapes + @ to v-list
    3 0 do
      i to pass
-     pass 0= if outline-px 360 v-size */ else 0 then to grow
+     pass 0= if 12 thinnest max else 0 then to grow
      i vink  v-list walk-list
    loop ;

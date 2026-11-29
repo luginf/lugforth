@@ -55,7 +55,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.11.29.7
+Lugforth v2026.11.29.8
 :; ===========>/>
 type 'info' for help
  ok

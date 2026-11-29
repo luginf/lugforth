@@ -155,12 +155,30 @@ l'origine est en haut à gauche.
 | `ui-line` | `( x0 y0 x1 y1 -- )` | une ligne |
 | `ui-rect` | `( x0 y0 x1 y1 -- )` | un rectangle, par deux coins |
 | `ui-circle` | `( x y r -- )` | un cercle |
+| `ui-polygon` | `( a n -- )` | une forme pleine aux bords lissés |
 | `ui-erase` | `( -- )` | tout en blanc |
 | `ui-keep` | `( -- )` | garde l'image, |
 | `ui-restore` | `( -- )` | et la ramène: pour une forme en cours de tracé |
 | `ui-pixel@` | `( x y -- rgb )` | un pixel, -1 en dehors |
 | `ui-picture-save` | `( a n -- f )` | écrit un fichier PNG |
 | `ui-picture-load` | `( a n -- f )` | lit une image en haut à gauche |
+
+`ui-polygon` prend n points à l'adresse a, une cellule x puis une
+cellule y pour chacun, en seizièmes de pixel (`16 *` pour des pixels
+entiers), 256 au plus. La forme est remplie avec la couleur, selon la
+règle pair-impair.
+
+## Une toile qui suit la fenêtre
+
+| mot | pile | quoi |
+|---|---|---|
+| `ui-onresize` | `( xt -- )` | la toile suit la fenêtre ; xt s'exécute à chaque taille |
+| `ui-canvas-size` | `( -- w h )` | sa taille actuelle, en pixels |
+
+Dire `ui-onresize` juste après `ui-canvas`. La fenêtre peut alors être
+redimensionnée, par ses bords ou, dans le navigateur, par le coin en bas
+à droite. Le dessin reste en haut à gauche et le reste est blanc : xt
+redessine en général le tout.
 
 ## Programmes
 
@@ -187,7 +205,8 @@ Sur le web ce sont `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
 dessinée dans la page, par-dessus le terminal, avec les éléments du
 navigateur. Les mêmes mots, avec ces différences:
 
-* La fenêtre se déplace par sa barre de titre, dans la page.
+* La fenêtre se déplace par sa barre de titre, dans la page. Avec
+  `ui-onresize` elle a une poignée dans son coin en bas à droite.
 
 * Il n'y a pas de chemins de fichiers. `ui-file-open` demande une image
   à l'utilisateur, que `ui-picture-load` connaît ensuite par son nom.

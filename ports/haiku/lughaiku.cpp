@@ -194,6 +194,11 @@ static bool shown;
 static LugCanvas *canvas;
 static BBitmap *bitmap;
 static long canvas_id;
+// not 0: the canvas follows the size of the window. The size asked for is written by
+// the thread of the window; the pixels change in the thread of Forth, in lug_wait.
+static long resize_id;
+static long wanted_width, wanted_height;
+static void ask_size(long w, long h);
 static BMessageRunner *timers[8];
 static long timer_ids[8];
 static std::map<BView *, BTextView *> areas;   // scroll view -> its text
@@ -206,6 +211,9 @@ public:
     SetExplicitMinSize(BSize(w - 1, h - 1));
     SetExplicitMaxSize(BSize(w - 1, h - 1));
     SetViewColor(B_TRANSPARENT_COLOR);
+  }
+  void FrameResized(float w, float h) {
+    if (resize_id) { ask_size((long) w + 1, (long) h + 1); }
   }
   void Draw(BRect) {
     if (bitmap) { DrawBitmap(bitmap, BPoint(0, 0)); }
@@ -270,9 +278,52 @@ static void show_pixels(void) {   // RGBA to the BGRA of the bitmap
   dirty = 0;
 }
 
+static void ask_size(long w, long h) {   // one event is enough for many sizes
+  queue_lock.Lock();
+  wanted_width = w;
+  wanted_height = h;
+  bool waiting = false;
+  for (int i = head; i != tail; i = (i + 1) % QUEUE) {
+    if (queue[i].id == resize_id && !queue[i].mouse) { waiting = true; }
+  }
+  queue_lock.Unlock();
+  if (!waiting) { push(resize_id); }
+}
+
 extern "C" {
 
 #include "../iup/canvas.h"
+
+static void take_size(void) {   // new pixels, and a new bitmap to show them
+  queue_lock.Lock();
+  long w = wanted_width, h = wanted_height;
+  queue_lock.Unlock();
+  {
+    Locked locked;
+    if (!resize_pixels(w, h)) { return; }
+    delete bitmap;
+    bitmap = new BBitmap(BRect(0, 0, width - 1, height - 1), B_RGBA32);
+  }
+  show_pixels();
+}
+
+void lug_on_resize(long id) {
+  if (!canvas) { return; }
+  Locked locked;
+  resize_id = id;
+  canvas->SetFlags(canvas->Flags() | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE);
+  canvas->SetExplicitPreferredSize(BSize(width - 1, height - 1));
+  canvas->SetExplicitMinSize(BSize((width < 160 ? width : 160) - 1,
+                                   (height < 160 ? height : 160) - 1));
+  canvas->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
+  canvas->SetExplicitAlignment(BAlignment(B_ALIGN_USE_FULL_WIDTH, B_ALIGN_USE_FULL_HEIGHT));
+}
+
+void lug_test_resize(long w, long h) {   // at once, as the other libraries
+  if (!canvas || !resize_id) { return; }
+  ask_size(w, h);
+  take_size();
+}
 
 void lug_done(void) {   // forgets the window, shown or not
   for (int i = 0; i < 8; ++i) {
@@ -290,6 +341,7 @@ void lug_done(void) {   // forgets the window, shown or not
   last = 0;
   pixels = kept = 0;
   width = height = dirty = 0;
+  resize_id = 0;
   box_top = menu_top = 0;
   shown = false;
   key_id = 0;
@@ -789,6 +841,7 @@ long lug_wait(void) {   // the next action, CLOSE_ID, or 0
     id = now.id;
   }
   queue_lock.Unlock();
+  if (resize_id && id == resize_id && !now.mouse) { take_size(); }
   return id;
 }
 

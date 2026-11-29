@@ -73,17 +73,19 @@ Click a piece, then the square where it goes: dots show the moves, the
 last move is tinted. SDL2: `n` new game, `u` undo, `f` change sides,
 `t` two players, `1` to `6` the level, `q r b k` the piece a pawn
 becomes, Esc quits; a move, a capture, a check and the end of the game
-have their sounds. The native window has the same as menus and buttons
-(the keys too), and plays its move just after showing yours. Its menu
-Pieces chooses the pictures: "Vector", the default, or "Pixels" (the
-12x12 of the SDL2 window, four times as large); `s` switches.
+have their sounds. A red frame shows a king in check, in both windows.
+The native window has the same as menus and buttons (the keys too), and
+plays its move just after showing yours. Its board follows the size of
+the window (in the browser, drag the corner at the bottom right). Its
+menu Pieces chooses the pictures: "Vector", the default, or "Pixels"
+(the 12x12 of the SDL2 window, a whole number of times as large); `s`
+switches.
 
 The vector pieces of `chess_art_vec.fs` are lists of circles,
 ellipses, rectangles, polygons and lines on a square of 360 units,
 drawn at the size of the square in three passes: the shapes a little
-larger in the color of the outline (the edges of the polygons as thick
-lines), the shapes in the color of the inside, then the lines of the
-details. Each shape is filled a row of pixels at a time (a polygon by
-the even-odd rule), so the front end only gives three words: a span of
-pixels, a thick line and the ink (`vspan`, `vstroke`, `vink`); another
-front end could use them too, at another size.
+larger in the color of the outline, the shapes in the color of the
+inside, then the lines of the details. Every shape becomes a polygon,
+so the front end only gives two words: fill a polygon (`vpolygon`, in
+sixteenths of a pixel) and set the ink (`vink`). In `ui_chess.fs` the
+polygon is `ui-polygon`, which smooths the edges.

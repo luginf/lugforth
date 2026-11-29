@@ -107,15 +107,16 @@ two-players computer 0 t=   two-players computer side negate t=
 -1 to flipped   0 0 40 >screen 0 t= 280 t=   5 285 40 screen> drop 98 t=   0 to flipped
 \ the pictures: a row of the king, the glyph of A
 king 0 art-row 12 s" .....xx....." compare 0 t=
-\ the vector pieces: every span and line inside the square, the three inks used
-variable spans   variable outside   variable inks
-: in? ( n -- f )   0 48 within ;
-: t-span ( x0 x1 y -- )   1 spans +!  in? -rot in? swap in? and and 0= if 1 outside +! then ;
-: t-stroke ( x0 y0 x1 y1 w -- )   drop in? swap in? and -rot in? swap in? and and 0= if 1 outside +! then ;
+\ the vector pieces: the polygons in the square (a pixel more), the three inks used
+variable polygons   variable outside   variable inks
+: in? ( n -- f )   -16 785 within ;   \ 48 pixels in sixteenths, and a pixel around
+: t-polygon ( a n -- )
+   1 polygons +!
+   2* 0 do dup i cells + @ in? 0= if 1 outside +! then loop drop ;
 : t-ink ( class -- )   1 swap lshift inks @ or inks ! ;
-' t-span is vspan   ' t-stroke is vstroke   ' t-ink is vink
-7 1 do 0 spans ! 0 outside ! 0 inks !  i 0 0 48 vector-piece
-  spans @ 50 > -1 t=  outside @ 0 t=  inks @ 7 t= loop
+' t-polygon is vpolygon   ' t-ink is vink
+7 1 do 0 polygons ! 0 outside ! 0 inks !  i 0 0 48 vector-piece
+  polygons @ 5 > -1 t=  outside @ 0 t=  inks @ 7 t= loop
 char A glyph 31725 t=   char a glyph 31725 t=
 
 depth 0 t=

@@ -151,12 +151,29 @@ the top left.
 | `ui-line` | `( x0 y0 x1 y1 -- )` | a line |
 | `ui-rect` | `( x0 y0 x1 y1 -- )` | a rectangle, from two corners |
 | `ui-circle` | `( x y r -- )` | a circle |
+| `ui-polygon` | `( a n -- )` | a filled shape with smooth edges |
 | `ui-erase` | `( -- )` | all white |
 | `ui-keep` | `( -- )` | keeps the picture, |
 | `ui-restore` | `( -- )` | and brings it back: for a shape being drawn |
 | `ui-pixel@` | `( x y -- rgb )` | a pixel, -1 outside |
 | `ui-picture-save` | `( a n -- f )` | writes a PNG file |
 | `ui-picture-load` | `( a n -- f )` | reads a picture at the top left |
+
+`ui-polygon` takes n points at the address a, an x cell then a y cell
+for each, in sixteenths of a pixel (`16 *` for whole pixels), up to 256
+of them. It is filled with the ink, by the even-odd rule.
+
+## A canvas that follows the window
+
+| word | stack | what |
+|---|---|---|
+| `ui-onresize` | `( xt -- )` | the canvas follows the window; xt runs on a new size |
+| `ui-canvas-size` | `( -- w h )` | its size now, in pixels |
+
+Say `ui-onresize` right after `ui-canvas`. The window can then be
+resized, by its edges or, in the browser, by the corner at the bottom
+right. What was drawn stays at the top left and the rest is white: xt
+usually draws everything again.
 
 ## Programs
 
@@ -183,7 +200,8 @@ On the web they are `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
 the page, above the terminal, with the elements of the browser. The same
 words, with these differences:
 
-* The window is moved by its title bar, inside the page.
+* The window is moved by its title bar, inside the page. With
+  `ui-onresize` it has a grip at its bottom right corner.
 
 * There are no file paths. `ui-file-open` asks the user for a picture,
   which `ui-picture-load` then knows by its name. `ui-file-save` asks

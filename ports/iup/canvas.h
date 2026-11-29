@@ -80,6 +80,99 @@ void lug_circle(intptr_t cx, intptr_t cy, intptr_t r) {
   }
 }
 
+// A filled polygon with smooth edges (even-odd rule): n points, x y pairs, in
+// sixteenths of a pixel. Each row of pixels is cut in 4, and the part of each pixel
+// that is inside, out of 64, mixes the ink with what was there.
+#define LUG_POINTS 256
+#define LUG_WIDEST 4096
+
+void lug_polygon(const intptr_t *points, intptr_t n) {
+  static unsigned char cover[LUG_WIDEST];
+  intptr_t xs[LUG_POINTS], px[LUG_POINTS], py[LUG_POINTS];
+  if (!pixels || !points || n < 3 || n > LUG_POINTS) { return; }
+  for (intptr_t i = 0; i < n; ++i) {
+    px[i] = bounded(points[2 * i] / 16) * 16 + points[2 * i] % 16;
+    py[i] = bounded(points[2 * i + 1] / 16) * 16 + points[2 * i + 1] % 16;
+  }
+  intptr_t top = py[0], bottom = py[0], left = px[0], right = px[0];
+  for (intptr_t i = 1; i < n; ++i) {
+    if (py[i] < top) { top = py[i]; }
+    if (py[i] > bottom) { bottom = py[i]; }
+    if (px[i] < left) { left = px[i]; }
+    if (px[i] > right) { right = px[i]; }
+  }
+  intptr_t wide = width < LUG_WIDEST ? width : LUG_WIDEST;
+  intptr_t y0 = top < 0 ? 0 : top / 16, y1 = bottom < 0 ? -1 : bottom / 16;
+  intptr_t x0 = left < 0 ? 0 : left / 16, x1 = right < 0 ? -1 : right / 16;
+  if (y1 >= height) { y1 = height - 1; }
+  if (x1 >= wide) { x1 = wide - 1; }
+  if (x0 > x1) { return; }
+  for (intptr_t y = y0; y <= y1; ++y) {
+    memset(cover + x0, 0, x1 - x0 + 1);
+    for (int s = 0; s < 4; ++s) {
+      intptr_t sy = 16 * y + 2 + 4 * s, count = 0;
+      for (intptr_t i = 0, j = n - 1; i < n; j = i++) {
+        if ((py[i] > sy) != (py[j] > sy)) {   // where the edge crosses, kept in order
+          intptr_t x = px[i] + (intptr_t) ((long long) (sy - py[i]) * (px[j] - px[i])
+                                           / (py[j] - py[i]));
+          intptr_t k = count++;
+          while (k > 0 && xs[k - 1] > x) { xs[k] = xs[k - 1]; --k; }
+          xs[k] = x;
+        }
+      }
+      for (intptr_t k = 0; k + 1 < count; k += 2) {
+        intptr_t a = xs[k] < 0 ? 0 : xs[k];
+        intptr_t b = xs[k + 1] > 16 * wide ? 16 * wide : xs[k + 1];
+        for (intptr_t x = a / 16; 16 * x < b; ++x) {
+          intptr_t from = a > 16 * x ? a : 16 * x;
+          intptr_t to = b < 16 * x + 16 ? b : 16 * x + 16;
+          cover[x] += (unsigned char) (to - from);
+        }
+      }
+    }
+    for (intptr_t x = x0; x <= x1; ++x) {
+      int c = cover[x];
+      if (!c) { continue; }
+      unsigned char *p = pixels + 4 * (y * width + x);
+      p[0] = (unsigned char) ((p[0] * (64 - c) + ((ink >> 16) & 255) * c + 32) / 64);
+      p[1] = (unsigned char) ((p[1] * (64 - c) + ((ink >> 8) & 255) * c + 32) / 64);
+      p[2] = (unsigned char) ((p[2] * (64 - c) + (ink & 255) * c + 32) / 64);
+      p[3] = 255;
+    }
+  }
+  dirty = 1;
+}
+
+// The canvas takes another size: what is common stays, the rest is white; 0 when
+// nothing changes.
+static int resize_pixels(intptr_t w, intptr_t h) {
+  if (!pixels) { return 0; }
+  w = w < 1 ? 1 : w > LUG_WIDEST ? LUG_WIDEST : w;
+  h = h < 1 ? 1 : h > LUG_WIDEST ? LUG_WIDEST : h;
+  if (w == width && h == height) { return 0; }
+  unsigned char *made = (unsigned char *) malloc(4 * w * h);
+  unsigned char *saved = (unsigned char *) malloc(4 * w * h);
+  if (!made || !saved) { free(made); free(saved); return 0; }
+  memset(made, 255, 4 * w * h);
+  memset(saved, 255, 4 * w * h);
+  for (intptr_t y = 0; y < h && y < height; ++y) {
+    size_t bytes = 4 * (size_t) (w < width ? w : width);
+    memcpy(made + 4 * y * w, pixels + 4 * y * width, bytes);
+    memcpy(saved + 4 * y * w, kept + 4 * y * width, bytes);
+  }
+  free(pixels);
+  free(kept);
+  pixels = made;
+  kept = saved;
+  width = (int) w;
+  height = (int) h;
+  dirty = 1;
+  return 1;
+}
+
+intptr_t lug_canvas_width(void) { return pixels ? width : 0; }
+intptr_t lug_canvas_height(void) { return pixels ? height : 0; }
+
 void lug_erase(void) {
   if (pixels) { memset(pixels, 255, 4 * width * height); dirty = 1; }
 }

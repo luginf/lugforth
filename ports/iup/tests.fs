@@ -95,6 +95,35 @@ e: test-run   ( evaluated at run time, after only forth: ui again )
   ( far outside: cut, not a long loop )
   -5 -5 1000000000 5 ui-line ;
 
+create t-points 32 cells allot
+: t-point! ( x y i -- )   2* cells t-points + >r  r@ cell+ !  r> ! ;
+: test-polygon   ( sixteenths of a pixel; an edge in the middle of a pixel mixes )
+  t-canvas   $000000 ui-ink
+  160 160 0 t-point!  488 160 1 t-point!  488 320 2 t-point!  160 320 3 t-point!
+  t-points 4 ui-polygon
+  10 10 ui-pixel@ 0 =assert   29 19 ui-pixel@ 0 =assert
+  9 10 ui-pixel@ $ffffff =assert   10 20 ui-pixel@ $ffffff =assert
+  30 10 ui-pixel@ $808080 =assert
+  ( far outside, and too few points: cut or nothing )
+  -100000 -100000 0 t-point!  100000000 0 1 t-point!  0 100000000 2 t-point!
+  t-points 3 ui-polygon   t-points 2 ui-polygon ;
+
+0 value t-w   0 value t-h
+: t-resized   t-w 0= if ui-canvas-size to t-h to t-w ui-quit then ;
+: t-grow   140 90 ui-test-resize ;
+: test-resize
+  t-canvas   ['] t-resized ui-onresize
+  ui-canvas-size 80 =assert 100 =assert
+  $ff0000 ui-ink  1 ui-pen  50 50 ui-dot
+  120 60 ui-test-resize   ui-canvas-size 60 =assert 120 =assert
+  50 50 ui-pixel@ $ff0000 =assert   110 10 ui-pixel@ $ffffff =assert
+  100 70 ui-pixel@ -1 =assert
+  ( shown: the action of ui-onresize runs )
+  s" fin" ['] ui-quit ui-button
+  0 to t-w   100 ['] t-grow ui-after   3000 ['] ui-quit ui-after
+  ui-run
+  t-w 0> -1 =assert ;
+
 : test-png
   t-canvas   1 ui-pen   ( the pen stays from a window to the next )
   $ff0000 ui-ink  5 5 ui-dot   $00ff00 ui-ink  6 5 ui-dot   $0000ff ui-ink  7 5 ui-dot

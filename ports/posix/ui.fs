@@ -105,6 +105,10 @@ z" lug_mouse_x" 0 lugiup lug-mouse-x       z" lug_mouse_y" 0 lugiup lug-mouse-y
 z" lug_on_key" 1 lugiup lug-on-key         z" lug_key" 0 lugiup ui-key
 z" lug_after" 2 lugiup lug-after           z" lug_test_key" 1 lugiup lug-test-key
 z" lug_picture_button" 4 lugiup lug-picture-button   z" lug_colour" 1 lugiup lug-colour
+z" lug_polygon" 2 lugiup lug-polygon       z" lug_on_resize" 1 lugiup lug-on-resize
+z" lug_canvas_width" 0 lugiup lug-canvas-width
+z" lug_canvas_height" 0 lugiup lug-canvas-height
+z" lug_test_resize" 2 lugiup lug-test-resize
 
 ( ---- The actions: the library knows them by their number ---- )
 256 constant ui-max
@@ -154,6 +158,11 @@ create ui-xts ui-max cells allot
 : ui-line ( x0 y0 x1 y1 -- )   lug-line drop ;
 : ui-rect ( x0 y0 x1 y1 -- )   lug-rect drop ;   \ two opposite corners
 : ui-circle ( x y r -- )   lug-circle drop ;
+\ filled, smooth edges: n points at a, x y in cells, in sixteenths of a pixel
+: ui-polygon ( a n -- )   lug-polygon drop ;
+\ the canvas follows the size of the window, and xt runs when its size changed
+: ui-onresize ( xt -- )   ui-id lug-on-resize drop ;
+: ui-canvas-size ( -- w h )   lug-canvas-width lug-canvas-height ;
 : ui-erase ( -- )   lug-erase drop ;
 : ui-keep ( -- )   lug-keep drop ;         \ keeps the picture,
 : ui-restore ( -- )   lug-restore drop ;   \ and brings it back: for a shape being drawn
@@ -195,6 +204,7 @@ create ui-xts ui-max cells allot
 
 : ui-test-press ( w -- )   lug-press drop ;                  \ as a click on that button
 : ui-test-key ( c -- )   lug-test-key drop ;
+: ui-test-resize ( w h -- )   lug-test-resize drop ;        \ as a window made that size
 : ui-test-mouse ( x y kind -- )   -rot lug-test-mouse drop ;   \ a mouse event on the canvas
 
 previous previous previous previous previous forth definitions

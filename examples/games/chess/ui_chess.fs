@@ -20,7 +20,9 @@
 \ Click a piece, then the square where it goes. The menus choose the side,
 \ the level, the piece a pawn becomes and the pictures of the pieces: vector
 \ (shapes drawn at the size of the square, chess_art_vec.fs) or pixels
-\ (the 12x12 of chess_art.fs, 4 times as large). Keys: n new, u undo,
+\ (the 12x12 of chess_art.fs, a whole number of times as large). The board
+\ follows the size of the window; a red frame shows a king in check.
+\ Keys: n new, u undo,
 \ f sides, t two players, 1 to 6 the level, q r b k the promotion, s the
 \ other pictures.
 
@@ -31,18 +33,28 @@ include chess_art.fs
 include chess_art_vec.fs
 include chess_play.fs
 
-56 constant sq-size   \ a square: the pieces are drawn in it, with a margin
+56 value sq-size      \ a square: it follows the size of the window
+0 value board-x   0 value board-y   \ the top left of the board on the canvas
 $f0d9b5 constant light   $b58863 constant dark
 $f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dark
+$e02020 constant check-red
 
 0 value w-status   0 value w-info
 0 value thinking
 0 value skin           \ the pictures of the pieces: 0 vector, 1 pixels
 
 ( ---- Drawing on the canvas ---- )
-: fill-square {: x y rgb :}
-   rgb ui-ink  1 ui-pen
-   sq-size 0 do  x y i +  x sq-size + 1-  y i +  ui-line  loop ;
+create corners 8 cells allot
+: corner! ( x y i -- )   2* cells corners + >r  16 * r@ cell+ !  16 * r> ! ;
+: fill-rect {: x y w h rgb :}
+   rgb ui-ink
+   x y 0 corner!  x w + y 1 corner!  x w + y h + 2 corner!  x y h + 3 corner!
+   corners 4 ui-polygon ;
+: layout ( -- )   \ the largest board in the canvas, at its middle
+   ui-canvas-size  2dup min 8 / 1 max to sq-size
+   sq-size 8 * - 2/ to board-y  sq-size 8 * - 2/ to board-x ;
+: sq-corner ( sq -- x y )
+   dup sq-file swap sq-rank sq-size >screen  board-y + swap board-x + swap ;
 : last? ( sq -- f )
    last-move 0= if drop 0 exit then
    dup last-move m-from =  swap last-move m-to =  or ;
@@ -54,43 +66,47 @@ $f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dar
 : outline-of ( p -- rgb )   0> if $202020 else $000000 then ;
 : fill-of ( p -- rgb )   0> if $f8f8f8 else $3a3a3a then ;
 : line-of ( p -- rgb )   0> if $202020 else $b0b0b0 then ;
-4 constant px-scale   \ the pixel skin: each pixel of 12x12 is a square of 4
-: pixel-piece {: p x y | a start ox oy :}   \ a line for each run of a row
-   1 ui-pen
-   x sq-size 12 px-scale * - 2/ + to ox  y sq-size 12 px-scale * - 2/ + to oy
+: pixel-piece {: p x y | a start ox oy scale :}   \ a rectangle for each run of a row
+   sq-size 14 / 1 max to scale
+   x sq-size 12 scale * - 2/ + to ox  y sq-size 12 scale * - 2/ + to oy
    12 0 do
      p abs i art-row to a  0 to start
      13 1 do
        i 12 = if -1 else a i + c@ a start + c@ <> then if
          a start + c@ dup [char] . <> if
-           [char] x = if p outline-of else p fill-of then ui-ink
-           px-scale 0 do
-             ox start px-scale * +  oy k px-scale * + i +
-             ox j px-scale * + 1-  oy k px-scale * + i +  ui-line
-           loop
+           [char] x = if p outline-of else p fill-of then
+           ox start scale * +  oy j scale * +  i start - scale *  scale
+           4 roll fill-rect
          else drop then
          i to start
        then
      loop
    loop ;
 0 value v-piece
-: ui-vspan ( x0 x1 y -- )   1 ui-pen  tuck ui-line ;
-: ui-vstroke ( x0 y0 x1 y1 w -- )   ui-pen ui-line ;
 : ui-vink ( class -- )
    case 0 of v-piece outline-of endof  1 of v-piece fill-of endof
         2 of v-piece line-of endof  0 swap endcase ui-ink ;
-' ui-vspan is vspan   ' ui-vstroke is vstroke   ' ui-vink is vink
+' ui-polygon is vpolygon   ' ui-vink is vink
 : draw-piece ( p x y -- )
    skin if pixel-piece exit then
-   rot dup to v-piece abs -rot  3 + swap 3 + swap  sq-size 6 - vector-piece ;
-: draw-square {: s | x y bg :}
-   s sq-file s sq-rank sq-size >screen to y to x
-   s square-color to bg
-   x y bg fill-square
+   rot dup to v-piece abs -rot
+   sq-size 16 / + swap sq-size 16 / + swap  sq-size dup 16 / 2* -  vector-piece ;
+: draw-square {: s | x y :}
+   s sq-corner to y to x
+   x y sq-size sq-size s square-color fill-rect
    s sq@ ?dup if x y draw-piece then
-   s target? if $505050 ui-ink 9 ui-pen  x sq-size 2/ +  y sq-size 2/ +  ui-dot then ;
+   s target? if
+     $505050 ui-ink  x 16 * sq-size 8 * +  y 16 * sq-size 8 * +  sq-size 16 * 12 /  vdisc
+   then ;
+: draw-check {: s | x y t :}   \ a red frame around the square of the king in check
+   s sq-corner to y to x   sq-size 14 / 2 max to t
+   x y sq-size t check-red fill-rect
+   x  y sq-size + t -  sq-size t check-red fill-rect
+   x y t sq-size check-red fill-rect
+   x sq-size + t -  y t sq-size check-red fill-rect ;
 : draw-board ( -- )
-   99 21 do i sq@ off-board <> if i draw-square then loop ;
+   99 21 do i sq@ off-board <> if i draw-square then loop
+   in-check? if side king-sq draw-check then ;
 
 ( ---- What the labels say ---- )
 create text 80 allot   0 value text#
@@ -118,7 +134,7 @@ create text 80 allot   0 value text#
    s" , level " text+  [char] 0 level + text text# + c!  text# 1+ to text#
    last-move if s" . Last move: " text+ last-move move>s text+ then
    w-info show ;
-: refresh ( -- )   ui-erase draw-board status ;
+: refresh ( -- )   layout ui-erase draw-board status ;
 
 ( ---- The computer: after the window has shown the last move ---- )
 defer next-think
@@ -138,7 +154,7 @@ defer next-think
 : on-mouse ( -- )
    ui-mouse-kind ui-down = if
      thinking if exit then
-     ui-mouse sq-size screen> if click then
+     ui-mouse board-y - swap board-x - swap  sq-size screen> if click then
    then ;
 : level! ( n -- )   to level status ;
 : level-1 1 level! ;   : level-2 2 level! ;   : level-3 3 level! ;
@@ -173,6 +189,7 @@ defer next-think
    s" Chess" ui-window
      s" " ui-label   ui-last to w-status
      sq-size 8 * dup ['] on-mouse ui-canvas
+     ['] refresh ui-onresize
      ui-row[
        s" New game" ['] new-game! ui-button
        s" Undo" ['] undo! ui-button
