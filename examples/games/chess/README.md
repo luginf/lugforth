@@ -1,0 +1,72 @@
+# Chess
+
+A game of chess against the computer, three times: in a terminal, in
+an SDL2 window, and in a native window. The engine is the same, written
+with the words of the Forth 2012 standard only.
+
+```sh
+lugforth examples/games/chess/chess_console.fs   # the terminal
+lugforth examples/games/chess/gfx_chess.fs       # SDL2: pictures and sounds
+lugforth examples/games/chess/ui_chess.fs        # a native window (make -C ports/iup first)
+lugforth examples/games/chess/chess_tests.fs     # the tests, PASS at the end
+```
+
+| file | what | words |
+|---|---|---|
+| `chess.fs` | the engine: rules, moves, search | standard |
+| `chess_console.fs` | the game in a terminal, moves typed as `e2e4` | standard |
+| `chess_art.fs` | pictures of the pieces (12x12) and a font of 3x5 | standard |
+| `chess_play.fs` | the game played with the mouse: the piece taken, taking back, sides | standard |
+| `gfx_chess.fs` | the SDL2 window, with sounds | `gfx` |
+| `ui_chess.fs` | the native window: menus, buttons, a canvas | `ui` |
+| `chess_tests.fs` | perft counts, rules, the computer, the console, the mouse | |
+
+## The engine
+
+* A 10x12 mailbox: the border squares hold "off board", so a knight or
+  a rook stops by itself. Pieces are 1 to 6 (pawn to king), positive
+  for white, negative for black.
+* Every rule but the repetition of a position: castling, en passant,
+  promotion to any piece, checkmate, stalemate, the 50 moves rule,
+  insufficient material.
+* The moves are generated, made and taken back on a stack; a move that
+  leaves the king in check is dropped. The counts of perft on the
+  usual test positions are right (start position, "Kiwipete" and
+  three others).
+* The search: alpha-beta with iterative deepening, the captures and
+  promotions searched to the end at the leaves, the best looking moves
+  first (promotions, then the largest piece taken by the smallest one).
+  The evaluation is the material and the tables of the "simplified
+  evaluation function" of the chess programming wiki, kept up to date
+  at each move.
+* `level` is the depth, in half moves: 1 to 6. Level 3 answers at once,
+  level 4 in about a second, level 5 in a few seconds in the middle of
+  a game, on a PC.
+
+Words for another front end: `new-game`, `fen!`, `side`, `piece@`,
+`legal`, `legal-move`, `make-move`, `unmake-move`, `>move`, `move>s`,
+`think`, `outcome`, `in-check?` (see the top of `chess.fs`).
+
+## Standard Forth only
+
+`chess_tests.fs` reads `chess.fs`, `chess_console.fs`, `chess_art.fs`
+and `chess_play.fs` one line at a time and evaluates each line with the
+layers of Lugforth off (`layers-base`): a word that is not in the
+standard is not found and the test fails. The console therefore runs in
+another Forth 2012 too, given `include` (it is in the FILE word set).
+
+## The terminal
+
+Moves are typed as two squares: `e2e4`, `e1g1` to castle, `e7e8n` to
+promote to a knight (a queen when nothing is said). `help` lists the
+commands: `moves`, `undo`, `new`, `white`, `black`, `two` (two players),
+`go`, `level N`, `board`, `fen TEXT`, `quit`.
+
+## The windows
+
+Click a piece, then the square where it goes: dots show the moves, the
+last move is tinted. SDL2: `n` new game, `u` undo, `f` change sides,
+`t` two players, `1` to `6` the level, `q r b k` the piece a pawn
+becomes, Esc quits; a move, a capture, a check and the end of the game
+have their sounds. The native window has the same as menus and buttons
+(the keys too), and plays its move just after showing yours.

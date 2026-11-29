@@ -165,6 +165,8 @@ the top left.
 * `examples/graphics/ui_draw.fs`: freehand, lines, rectangles, circles;
   PNG files opened and saved.
 * `examples/games/pig/ui_pig.fs`: the dice game of Pig.
+* `examples/games/chess/ui_chess.fs`: chess against the computer, the
+  engine of `chess.fs` (see `examples/games/chess/README.md`).
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
