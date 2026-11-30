@@ -27,6 +27,8 @@
 \ a small persistent FluidSynth of its own so it uses the same instrument
 \ sound, falling back to the plain SDL2 beeper if no soundfont can be found.
 \ "SAV" exports the song as both a .mid and a .abc file.
+\ Without Linux (Raspberry Pi) the song is played from its ABC text instead:
+\ one waveform for the four tracks, no instruments, a beep to hear a note.
 \ Mouse:
 \   grid            click sets a note; drag sideways to hold it longer, up or
 \                    down (same step) to add notes to a chord; right click
@@ -50,6 +52,7 @@
 gfx
 gfx-sound
 s" gfx_pianoroll.sf2" soundfont? drop   \ optional, a soundfont beside this file
+defined? posix 0= [if] gfx-abc [then]   ( no MIDI player there: the song is played from its ABC text )
 
 ( ---- sizes and the pattern bank ---- )
 16 constant steps            4 constant tracks
@@ -239,7 +242,7 @@ create abc-letter  0 , 0 , 1 , 1 , 2 , 3 , 3 , 4 , 4 , 5 , 5 , 6 ,
   begin abc-semi 11 > while -12 +to abc-semi  1 +to abc-oct  repeat ;
 : emit-note-raw ( note -- )
   abc-split
-  abc-semi cells abc-sharp + @ if [char] ^ ac, then
+  abc-semi cells abc-sharp + @ if [char] ^ else [char] = then ac,   ( = too: a ^ lasts the bar )
   abc-semi cells abc-letter + @ cells abc-letters + @ { ch }
   abc-oct 0 > if
     ch 32 + ac,   abc-oct 1 - 0 ?do [char] ' ac, loop
@@ -294,6 +297,7 @@ create abc-letter  0 , 0 , 1 , 1 , 2 , 3 , 3 , 4 , 4 , 5 , 5 , 6 ,
   cr ." saved gfx_pianoroll_song.mid and gfx_pianoroll_song.abc" cr ;
 
 ( ---- playing the song: MIDI through the soundfont ---- )
+defined? posix [if]
 also posix   ( sysfunc, and the raw z/mkstemps/close/fluidsynth bindings below, live there )
 z" mkstemps" 2 sysfunc c-mkstemps ( z n -- n )
 z" close" 1 sysfunc c-close ( n -- n )
@@ -321,6 +325,10 @@ create tmpl 64 allot
   to song-music
   a n delete-file drop ;
 : song-play ( -- ) song-load song-music music ;
+[else]
+: song-stop ( -- ) tune-stop ;
+: song-play ( -- ) build-abc  abctxt abc-n abc-loop ;
+[then]
 : stop-if-playing ( -- ) playing if song-stop 0 to playing then ;
 
 : toggle-play
@@ -360,7 +368,7 @@ create tmpl 64 allot
 create gm-names 128 name-w * allot
 gm-names 128 name-w * erase
 : def-instr ( a n idx -- )
-  { a n idx } a n name-w min { n2 }
+  { a n idx } n name-w min { n2 }
   a  idx name-w * gm-names +  n2 cmove ;
 s" Grand Piano" 0 def-instr   s" Bright Piano" 1 def-instr   s" El Grand Pno" 2 def-instr
 s" Honky-Tonk" 3 def-instr   s" El Piano 1" 4 def-instr   s" El Piano 2" 5 def-instr
@@ -519,6 +527,7 @@ create semi-ratio 10000 , 10595 , 11225 , 11892 , 12599 , 13348 , 14142 , 14983 
   4000 to beep-volume   1 to wave   0 to pitch-drop
   f 150 drum-hit ;
 
+defined? posix [if]
 ( a small FluidSynth of its own, so a click sounds like the real instrument;
   lazy: the first preview opens it, silently falls back to beep-preview if no
   soundfont can be reached or the library is missing )
@@ -557,6 +566,9 @@ z" Mix_GetSoundFonts" 0 sdlmix mix-get-soundfonts ( -- z )
   else
     note beep-preview
   then ;
+[else]
+: preview-pitch ( note -- ) beep-preview ;
+[then]
 : preview-note ( row -- ) row-note preview-pitch ;
 
 ( ---- editing: click adds a note; dragging sideways ties it longer, up or

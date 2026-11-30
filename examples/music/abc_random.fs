@@ -23,13 +23,14 @@
 \
 \ On a PC with the SDL2 mixer:      sdl2-abc  include examples/music/abc_random.fs
 \                                   random-music        \ any key: another tune
+\ On a Raspberry Pi: include music/abc_random.fs   then   random-music
 \ On a Pico (GP18 buzzer, GP20 button to ground):
 \                                   pico-abc  18 buzzer  include abc_random.fs
 \                                   20 music-button  random-music
 \ On an ESP32:                      esp32-abc  4 buzzer  include /spiffs/abc_random.fs
 \                                   5 music-button  random-music
 \ The tune plays again and again; the button (or, without one, a key) makes another
-\ tune; on a board a key typed on the serial line ends random-music.
+\ tune, Esc ends; on a Pico or ESP32 board any key typed on the serial line ends.
 \ The number shown ("tune 495408161") is the seed of the tune:
 \   495408161 music-seed                 plays that tune again
 \   495408161 rand-seed !  new-tune type   shows it as ABC text (to copy and keep)
@@ -211,7 +212,7 @@ defined? esp32-abc [if]
     -1 to rm-new  begin rm-pressed? while 20 ms repeat  -1 exit
   then
   key? if
-    key drop  rm-key-quits if -1 to rm-quit else -1 to rm-new then  -1 exit
+    key 27 = rm-key-quits or if -1 to rm-quit else -1 to rm-new then  -1 exit   \ esc always ends
   then
   0 ;
 defined? abc-halt-with [if]
@@ -237,6 +238,7 @@ defined? tune-playing? 0= defined? abc-play and [if]   \ a board: abc-play retur
 defined? rm-play [if]               \ a player is loaded (abc-play): else only new-tune
 : music-loop ( -- )                         \ plays the tune of rand-seed, then others
   0 to rm-quit  rm-hook
+  rm-key-quits 0= if ." any key: another tune, esc: stop" cr then
   begin
     0 to rm-new  new-tune  ." tune " rt-seed @ . cr
     begin 2dup rm-play  rm-new rm-quit or until
@@ -245,4 +247,5 @@ defined? rm-play [if]               \ a player is loaded (abc-play): else only n
   until ;
 : random-music ( -- ) ms-ticks rand-seed +!  music-loop ;      \ another tune each time
 : music-seed ( n -- ) rand-seed !  music-loop ;                \ the tune of the number shown
+." type random-music to hear a tune" cr
 [then]

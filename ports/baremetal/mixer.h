@@ -120,10 +120,12 @@ static void snd_tune_clear(void) { snd_tune_n = 0; }
 
 static void snd_tune_add(cell_t key, cell_t at, cell_t ms) {
   if (snd_tune_n >= SND_TUNE_MAX) return;
-  snd_tune[snd_tune_n].start = snd_ms(at);
-  snd_tune[snd_tune_n].len = snd_ms(ms);
-  snd_tune[snd_tune_n].freq = (uint32_t) (440.0 * pow(2.0, (double) (key - 69) / 12.0) + 0.5);
-  snd_tune_n++;
+  uint32_t start = snd_ms(at);
+  int i = snd_tune_n++;                          // kept in order of time: the voices
+  while (i && snd_tune[i - 1].start > start) { snd_tune[i] = snd_tune[i - 1]; i--; }   // come one after another
+  snd_tune[i].start = start;
+  snd_tune[i].len = snd_ms(ms);
+  snd_tune[i].freq = (uint32_t) (440.0 * pow(2.0, (double) (key - 69) / 12.0) + 0.5);
 }
 
 static void snd_tune_stop(void) {

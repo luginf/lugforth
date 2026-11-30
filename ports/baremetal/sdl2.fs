@@ -350,6 +350,7 @@ variable abc-loaded
   abc-parser ['] evaluate with-layers
   r~
 also abc-int also rpi
+-1 to voices?   ( V:1 V:2 ... are voices that sound together )
 : ticks>ms ( ticks -- ms ) 125 * tune-bpm / ;
 : tune-send ( loop -- )
   snd-tune-clear
