@@ -47,6 +47,7 @@
 #define DOS_INPUT_SUPPORT \
   XV(dos, "INPUT-EVENTS", INPUT_EVENTS, input_snapshot()) \
   XV(dos, "INPUT-DOWN?", INPUT_DOWN, n0 = input_down(n0)) \
+  XV(dos, "INPUT-SCAN?", INPUT_SCAN, n0 = input_scan(n0)) \
   XV(dos, "INPUT-LAST-KEY", INPUT_LAST_KEY, PUSH input_last_key()) \
   XV(dos, "INPUT-MOUSE-X", INPUT_MOUSE_X, PUSH in_mouse_x) \
   XV(dos, "INPUT-MOUSE-Y", INPUT_MOUSE_Y, PUSH in_mouse_y) \

@@ -168,6 +168,118 @@ static int snd_env_gain(const SND_ENV_T *e) {
   return (int) ((uint64_t) snd_env_ad(rs, e->a, e->d, e->s) * (e->total - i) / (e->total - rs));
 }
 
+// ---- A two operator FM synthesizer: examples/music/fm (engine_bm.fs) ----
+// The same sums as its Forth engine (engine_posix.fs): a modulator bends the
+// phase of a carrier, each with its envelope, updated every 32 samples. Phases
+// are in 1/16777216 of a cycle, levels from 0 to 32767.
+#define SND_FM 8
+static struct snd_fm_voice {
+  int stage, note;                     // stage: 0 free, 1 attack, 2 decay and sustain, 3 release
+  uint32_t phc, phm, inc, age;
+  int32_t ratio, ea, em, amp, idx, astep, kd, sus, kr, kmd, msus;
+} snd_fm[SND_FM];
+static int16_t snd_fm_sine[4096];
+static uint32_t snd_fm_bendmul = 65536, snd_fm_clock, snd_fm_tick;
+
+// The share of the way to a target made per block, 16 bits, for a time in ms.
+static int32_t snd_fm_k(cell_t ms) {
+  return ms < 1 ? 65536 : (int32_t) ((1.0 - exp(-128000.0 / (SND_RATE * (double) ms))) * 65536);
+}
+
+static void snd_fm_approach(int32_t *value, int32_t target, int32_t k) {
+  *value += (int32_t) (((int64_t) (target - *value) * k) >> 16);
+}
+
+static void snd_fm_envelope(struct snd_fm_voice *v) {
+  if (v->stage == 1) {
+    v->ea += v->astep;
+    if (v->ea >= 32767) { v->ea = 32767; v->stage = 2; }
+    snd_fm_approach(&v->em, v->msus, v->kmd);
+  } else if (v->stage == 2) {
+    snd_fm_approach(&v->ea, v->sus, v->kd);
+    snd_fm_approach(&v->em, v->msus, v->kmd);
+  } else {
+    snd_fm_approach(&v->ea, 0, v->kr);
+    snd_fm_approach(&v->em, 0, v->kr);
+    if (v->ea < 8) { v->ea = 0; v->stage = 0; }
+  }
+}
+
+// patch: ratio x100, index x10, attack, decay ms, sustain %, mdecay ms, msus %, volume %.
+__attribute__((unused)) static void snd_fm_on(cell_t note, cell_t vel, const cell_t *patch) {
+  snd_wake();
+  if (!snd_fm_sine[1024])
+    for (int i = 0; i < 4096; i++) snd_fm_sine[i] = (int16_t) (32767 * sin(i * 6.283185307179586 / 4096));
+  note &= 127;
+  vel = vel < 1 ? 1 : vel > 127 ? 127 : vel;
+  struct snd_fm_voice *v = &snd_fm[0];
+  int64_t best = INT64_MAX;
+  for (int i = 0; i < SND_FM; i++) {     // the same note, a free voice, a released one, the oldest
+    struct snd_fm_voice *o = &snd_fm[i];
+    int64_t score = !o->stage ? -1 : o->note == note && o->stage != 3 ? -2 : o->stage == 3 ? o->ea : (int64_t) o->age + 40000;   // signed: -2 must stay below
+    if (score < best) { best = score; v = o; }
+  }
+  cell_t ratio = patch[0], index = patch[1], attack = patch[2], decay = patch[3];
+  cell_t sustain = patch[4], mdecay = patch[5], msus = patch[6], volume = patch[7];
+  v->stage = attack < 1 ? 2 : 1;
+  v->note = (int) note;
+  v->phc = v->phm = 0;
+  v->inc = (uint32_t) (440.0 * pow(2.0, (double) (note - 69) / 12.0) * 16777216.0 / SND_RATE);
+  v->ratio = (int32_t) ratio;
+  v->ea = attack < 1 ? 32767 : 0;
+  v->em = 32767;
+  v->amp = (int32_t) (32767 * volume * vel / 38100);
+  v->idx = (int32_t) (index * 267018 * (vel + 127) / 254);
+  v->astep = attack < 1 ? 32767 : (int32_t) (23778 / attack > 0 ? 23778 / attack : 1);
+  v->kd = snd_fm_k(decay);   v->sus = (int32_t) (sustain * 32767 / 100);
+  v->kmd = snd_fm_k(mdecay); v->msus = (int32_t) (msus * 32767 / 100);
+  v->age = ++snd_fm_clock;
+}
+
+static void snd_fm_release(struct snd_fm_voice *v, cell_t ms) { v->stage = 3; v->kr = snd_fm_k(ms); }
+
+__attribute__((unused)) static void snd_fm_off(cell_t note, cell_t ms) {
+  for (int i = 0; i < SND_FM; i++)
+    if ((snd_fm[i].stage == 1 || snd_fm[i].stage == 2) && snd_fm[i].note == note) snd_fm_release(&snd_fm[i], ms);
+}
+
+__attribute__((unused)) static void snd_fm_all_off(cell_t ms) {
+  for (int i = 0; i < SND_FM; i++) if (snd_fm[i].stage) snd_fm_release(&snd_fm[i], ms);
+}
+
+__attribute__((unused)) static void snd_fm_reset(void) {
+  memset(snd_fm, 0, sizeof snd_fm);
+  snd_fm_bendmul = 65536;
+}
+
+__attribute__((unused)) static void snd_fm_bend(cell_t n) {   // -8192..8191: two semitones either way
+  snd_fm_bendmul = (uint32_t) (pow(2.0, (double) n / 8192.0 / 6.0) * 65536);
+}
+
+__attribute__((unused)) static cell_t snd_fm_active(void) {
+  cell_t n = 0;
+  for (int i = 0; i < SND_FM; i++) n += snd_fm[i].stage != 0;
+  return n;
+}
+
+static int32_t snd_fm_next(void) {
+  int update = !(snd_fm_tick++ & 31);
+  int32_t s = 0;
+  for (int i = 0; i < SND_FM; i++) {
+    struct snd_fm_voice *v = &snd_fm[i];
+    if (!v->stage) continue;
+    if (update) snd_fm_envelope(v);
+    uint32_t inc = (uint32_t) (((uint64_t) v->inc * snd_fm_bendmul) >> 16);
+    int32_t depth = (int32_t) (((int64_t) v->idx * v->em) >> 15);
+    int32_t gain = (int32_t) (((int64_t) v->amp * v->ea) >> 15);
+    uint32_t at = v->phc + (uint32_t) (((int64_t) snd_fm_sine[(v->phm >> 12) & 4095] * depth) >> 15);
+    s += (snd_fm_sine[(at >> 12) & 4095] * gain) >> 15;
+    v->phc += inc;
+    v->phm += (uint32_t) ((uint64_t) inc * v->ratio / 100);
+  }
+  return s;
+}
+
 __attribute__((unused)) static int16_t snd_next(void) {   // unused on the Pi 4 (no output yet)
   int32_t s = 0;
   for (int c = 0; c < SND_CH; c++) {
@@ -218,6 +330,7 @@ __attribute__((unused)) static int16_t snd_next(void) {   // unused on the Pi 4 
     snd_voices[v].phase += (uint32_t) ((uint64_t) snd_voices[v].freq * 65536 * 65536 / SND_RATE);
     snd_voices[v].left--;
   }
+  s += snd_fm_next();
   if (s > 32767) s = 32767;
   if (s < -32768) s = -32768;
   return (int16_t) s;

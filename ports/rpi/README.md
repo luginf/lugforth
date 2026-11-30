@@ -385,6 +385,11 @@ behind the hub of its VL805 (2026-11-30). The boot prints each step
 (`pcie:`, `xhci:`, then the devices): a photo of the screen tells where it
 stopped. The USB-C port is not handled.
 
+## The FM synthesizer
+
+`include music/fm/gfx_fm.fs` runs on bare metal too: `engine_bm.fs`, whose 8
+voices are computed by the mixer (`mixer.h`). No MIDI input there.
+
 ## Word layers
 
 As on Linux (`common/layers.fs`), the prompt starts with `forth`, `shell` and

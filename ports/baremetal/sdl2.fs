@@ -160,7 +160,7 @@ forget-keys
   dup [char] A >= over [char] Z <= and if 32 + then 255 and
   dup input-down? if drop -1 exit then
   cells key-times + @ ticks swap - key-hold < ;
-: scan? ( k -- f ) drop 0 ;
+: scan? ( k -- f ) input-scan? ;   ( a key by its place, SDL scancodes; USB and virtio keyboards )
 : quit? ( -- f ) quitting ;
 : quit! ( -- ) -1 to quitting ;
 : mouse-x ( -- n ) input-mouse-x ;

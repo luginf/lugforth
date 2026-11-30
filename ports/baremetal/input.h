@@ -23,6 +23,7 @@
 
 // ---- the state read by the sdl2 words ----
 static uint8_t in_down[256], in_hit[256], in_snap[256];
+static uint8_t in_code_down[128], in_code_hit[128], in_code_snap[128];   // by Linux key code: scan?
 static int in_last_key;            // last key pressed, sdl2 code, for last-key
 static int64_t in_mouse_x, in_mouse_y, in_mouse_rx, in_mouse_ry, in_wheel, in_wheel_acc;
 static int in_mouse_seen;          // a pointer device sent something
@@ -159,6 +160,10 @@ __attribute__((unused)) static void input_key(int code, int value) {
   if (code == KEY_RIGHTALT) in_altgr = value != 0;
   if (code == KEY_LEFTALT) in_alt = value != 0;
   if (in_alt && value == 1 && code >= 59 && code <= 62) { term_request(code - 59); return; }   // Alt+F1 to F4: a terminal (term.h)
+  if (code > 0 && code < 128 && value != 2) {
+    in_code_down[code] = value != 0;
+    if (value) in_code_hit[code] = 1;
+  }
   int k = key_sdl_code(code);
   if (k) {
     if (value == 1) { in_down[k] = 1; in_hit[k] = 1; if (k < 224) in_last_key = k; }
@@ -334,8 +339,19 @@ static void input_snapshot(void) {
   input_poll();
   in_chars_tail = in_chars_head;
   for (int k = 0; k < 256; k++) { in_snap[k] = in_down[k] | in_hit[k]; in_hit[k] = 0; }
+  for (int k = 0; k < 128; k++) { in_code_snap[k] = in_code_down[k] | in_code_hit[k]; in_code_hit[k] = 0; }
   in_wheel = in_wheel_acc; in_wheel_acc = 0;
 }
 
 static cell_t input_last_key(void) { if (!TERM_FOCUSED()) return 0; int k = in_last_key; in_last_key = 0; return k; }
+// scan?: a key by its place, whatever the layout. SDL's scancodes are the USB
+// usages; here the ones of the main block, as Linux key codes.
+__attribute__((unused)) static cell_t input_scan(cell_t scancode) {
+  static const uint8_t codes[53] = {            // scancodes 4 (A) to 56 (/)
+    30, 48, 46, 32, 18, 33, 34, 35, 23, 36, 37, 38, 50, 49, 24, 25, 16, 19, 31, 20, 22, 47, 17, 45, 21, 44,
+    2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 28, 1, 14, 15, 57, 12, 13, 26, 27, 43, 43, 39, 40, 41, 51, 52, 53};
+  if (scancode < 4 || scancode > 56) return 0;
+  return TERM_FOCUSED() && in_code_snap[codes[scancode - 4]] ? -1 : 0;
+}
+
 static cell_t input_down(cell_t k) { return TERM_FOCUSED() && in_snap[k & 255] ? -1 : 0; }

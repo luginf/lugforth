@@ -37,8 +37,11 @@
 \ window says NONE when there is no input. In a browser the sound starts after the first
 \ click or key press, and the browser asks before it opens MIDI.
 
-\ On Linux the synthesizer is included here; the web page has already loaded it.
-[undefined] sdl2-fm [if] include engine_posix.fs [then]
+\ The synthesizer is included here (Linux, or bare metal: a Pi, a UEFI PC); the web
+\ page has already loaded it.
+[undefined] sdl2-fm [if]
+  defined? posix [if] include engine_posix.fs [else] include engine_bm.fs [then]
+[then]
 
 gfx
 sdl2-fm

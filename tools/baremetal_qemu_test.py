@@ -952,6 +952,25 @@ def test_xhci(tmp, out):
       b.pos = b.prompt_end
     r = b.run('n @ .')
     check('xhci: 30 lines typed, past the end of the rings', r, r.split()[0] == '30')
+    # The FM synth of examples/music/fm (mixer.h) and scan?, used by its piano keys.
+    b.run('also rpi create patch 100 , 25 , 3 , 900 , 15 , 250 , 10 , 70 ,')
+    b.run(': on ( n -- ) 90 patch snd-fm-on ;')
+    b.run('60 on 64 on 67 on 60 on')
+    r = b.run('snd-fm-active .')
+    b.run('snd-fm-reset')
+    r += ' ' + b.run('snd-fm-active . previous')
+    check('xhci: fm voices: three notes (one twice), then reset', r, r.split()[0] == '3' and '0' in r.split()[1:])
+    b.run('gfx : zk 40 0 do events 29 scan? if unloop -1 exit then 50 delay loop 0 ; previous')
+    b.proc.stdin.write(b'also gfx zk . previous\r')
+    b.proc.stdin.flush()
+    time.sleep(0.5)
+    b.qmp([qkey('z', True)])
+    time.sleep(0.5)
+    b.qmp([qkey('z', False)])
+    i = b.wait_for(PROMPT, b.pos, 10)
+    r = b.out[b.pos:i]
+    b.pos = b.prompt_end
+    check('xhci: scan? sees the Z key by its place', r, '-1' in r.split())
     # A held key repeats (usbhid.h): after 0.4 s, 25 a second.
     b.qmp([qkey('z', True)])
     time.sleep(1.2)

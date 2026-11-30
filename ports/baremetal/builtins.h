@@ -47,6 +47,7 @@
 #define BM_INPUT_SUPPORT \
   XV(BM_VOC, "INPUT-EVENTS", INPUT_EVENTS, input_snapshot()) \
   XV(BM_VOC, "INPUT-DOWN?", INPUT_DOWN, n0 = input_down(n0)) \
+  XV(BM_VOC, "INPUT-SCAN?", INPUT_SCAN, n0 = input_scan(n0)) \
   XV(BM_VOC, "INPUT-LAST-KEY", INPUT_LAST_KEY, PUSH input_last_key()) \
   XV(BM_VOC, "INPUT-MOUSE-X", INPUT_MOUSE_X, PUSH in_mouse_x) \
   XV(BM_VOC, "INPUT-MOUSE-Y", INPUT_MOUSE_Y, PUSH in_mouse_y) \
@@ -76,7 +77,13 @@
   XV(BM_VOC, "SND-TUNE-ADD", SND_TUNE_ADD, snd_tune_add(n2, n1, n0); DROPn(3)) \
   XV(BM_VOC, "SND-TUNE-RUN", SND_TUNE_RUN, snd_tune_run(n3, n2, n1, n0); DROPn(4)) \
   XV(BM_VOC, "SND-TUNE-STOP", SND_TUNE_STOP, snd_tune_stop()) \
-  XV(BM_VOC, "SND-TUNE-PLAYING", SND_TUNE_PLAYING, PUSH snd_tune_playing())
+  XV(BM_VOC, "SND-TUNE-PLAYING", SND_TUNE_PLAYING, PUSH snd_tune_playing()) \
+  XV(BM_VOC, "SND-FM-ON", SND_FM_ON, snd_fm_on(n2, n1, (const cell_t *) a0); DROPn(3)) \
+  XV(BM_VOC, "SND-FM-OFF", SND_FM_OFF, snd_fm_off(n1, n0); DROPn(2)) \
+  XV(BM_VOC, "SND-FM-ALL-OFF", SND_FM_ALL_OFF, snd_fm_all_off(n0); DROP) \
+  XV(BM_VOC, "SND-FM-RESET", SND_FM_RESET, snd_fm_reset()) \
+  XV(BM_VOC, "SND-FM-BEND", SND_FM_BEND, snd_fm_bend(n0); DROP) \
+  XV(BM_VOC, "SND-FM-ACTIVE", SND_FM_ACTIVE, PUSH snd_fm_active())
 
 // Files (fat.h on the Pi, files.h on the PC): the standard words, with
 // the stack effects of ports/esp32 (positions and sizes in one cell).
