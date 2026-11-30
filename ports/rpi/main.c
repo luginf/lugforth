@@ -413,8 +413,8 @@ int main(int argc, char *argv[]) {
   void *heap = malloc(HEAP_SIZE);
   if (!heap) { uart_puts("lugforth: no memory for the heap\n"); rpi_halt(); }
   clock_init();
+  con_init();          // the screen first: input_init says what it finds
   input_init();
-  con_init();
   snd_init();
   fs_init();
   forth_init(argc, argv, heap, HEAP_SIZE, boot, sizeof(boot));

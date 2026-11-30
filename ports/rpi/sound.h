@@ -21,7 +21,7 @@
 // - QEMU virt: virtio-sound (-device virtio-sound-device,audiodev=...),
 //   16-bit stereo, 8 periods of 10 ms in flight.
 // - Pi 3: the PWM of the headphone jack (GPIO 40 and 41), fed by DMA from a
-//   ring of samples. WRITTEN WITHOUT A BOARD: QEMU does not emulate the PWM
+//   ring of samples. Works on a Pi 3 B; QEMU does not emulate the PWM
 //   (snd_init sees it and stays silent there).
 // Without either, the words are silent.
 
@@ -115,10 +115,12 @@ static void snd_pump(void) {
 }
 
 // ---- Pi 3: PWM on the headphone jack, DMA channel 5 ----
-// Two control blocks, each half of a ring of samples. The chain always ends:
-// while the DMA plays one half, snd_pump fills the other and links it after
-// it. (A chain looping on itself would be simpler, but QEMU runs a whole DMA
-// chain at once, without the PWM's pacing, and would never come back.)
+// Two control blocks, each half of a ring of samples, linked in a loop:
+// snd_pump fills the half that is not being played. The links are set before
+// the start, since the DMA copies a block's NEXTCONBK when it loads it. QEMU
+// runs a whole DMA chain at once, without the PWM's pacing, and would never
+// come back from a loop: snd_init first tries a single block, and loops only
+// when that one is still playing.
 #elif defined(RPI_BOARD_PI3)
 # define PWM_BASE (PERIPHERAL_BASE + 0x20C000UL)
 # define CM_BASE (PERIPHERAL_BASE + 0x101000UL)
@@ -127,7 +129,7 @@ static void snd_pump(void) {
 static uint32_t snd_range;
 static uint32_t *snd_ring;              // left, right words, 0..range
 static volatile struct { uint32_t ti, src, dst, len, stride, next, pad[2]; } *snd_cb;
-static int snd_filled[2];
+static int snd_playing;                 // the half the DMA was last seen in
 
 static uint32_t snd_bus(const volatile void *p) { return (uint32_t) (uint64_t) p | 0xC0000000u; }
 
@@ -140,17 +142,13 @@ static void snd_fill_half(int h) {
     w[2 * f + 1] = (uint32_t) ((int32_t) r + 32768) * snd_range / 65536;
   }
   dcache_clean(w, SND_HALF * 8);
-  snd_cb[h].next = 0;
-  dcache_clean((const void *) &snd_cb[h], 32);
-  snd_filled[h] = 1;
 }
 
 static void snd_start(void) {
-  snd_fill_half(0);
-  snd_filled[1] = 0;
   REG(DMA5_BASE + 0x00) = 1u << 31;                          // reset
   REG(DMA5_BASE + 0x04) = snd_bus(&snd_cb[0]);               // CONBLK_AD
   REG(DMA5_BASE + 0x00) = 1u | (8u << 16) | (8u << 20);      // active, priorities
+  snd_playing = 0;
 }
 
 static void snd_init(void) {
@@ -183,22 +181,27 @@ static void snd_init(void) {
     snd_cb[h].next = 0;
   }
   REG(PERIPHERAL_BASE + 0x7FF0) |= 1u << 5;                  // DMA ENABLE: channel 5
-  snd_start();
+  snd_fill_half(0);
+  snd_fill_half(1);
+  dcache_clean((const void *) snd_cb, 64);
+  snd_start();                                               // a single block
   // Done already? Nothing paces it (QEMU): stay silent rather than spin.
   if (!(REG(DMA5_BASE + 0x00) & 1)) return;
+  REG(DMA5_BASE + 0x00) = 1u << 31;
+  snd_cb[0].next = snd_bus(&snd_cb[1]);
+  snd_cb[1].next = snd_bus(&snd_cb[0]);
+  dcache_clean((const void *) snd_cb, 64);
+  snd_start();
   snd_ready = 1;
 }
 
 static void snd_pump(void) {
   if (!snd_ready) return;
-  if (!(REG(DMA5_BASE + 0x00) & 1)) { snd_start(); return; }  // ran dry: start again
-  uint32_t at = REG(DMA5_BASE + 0x04);                        // the block being played
-  int h = at == snd_bus(&snd_cb[1]) ? 1 : 0;
-  if (!snd_filled[1 - h]) {                                   // fill the other, link it
+  if (!(REG(DMA5_BASE + 0x00) & 1)) { snd_start(); return; }  // stopped (an error): again
+  int h = REG(DMA5_BASE + 0x04) == snd_bus(&snd_cb[1]) ? 1 : 0;   // the block being played
+  if (h != snd_playing) {                                     // it moved on: refill the other
     snd_fill_half(1 - h);
-    snd_cb[h].next = snd_bus(&snd_cb[1 - h]);
-    dcache_clean((const void *) &snd_cb[h], 32);
-    snd_filled[h] = 0;                                        // h is being played: refill it next
+    snd_playing = h;
   }
 }
 

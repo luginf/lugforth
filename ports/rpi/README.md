@@ -9,7 +9,7 @@ picolibc, used for `malloc`, `math.h` and `setjmp`.
 |--------|-------|--------|
 | QEMU `virt` (Cortex-A53) | `out/rpi/virt/lugforth.elf` | yes, `make test` |
 | QEMU `raspi3b` | `out/rpi/pi3/kernel8.img` | yes, `make test` |
-| Raspberry Pi 3 | same `pi3/kernel8.img` | not yet on a real board |
+| Raspberry Pi 3 | same `pi3/kernel8.img` | 3 B: screen, USB keyboard and mouse, sound (2026-11-30) |
 | Raspberry Pi 4 | `out/rpi/pi4/kernel8.img` | written blind: QEMU 8.2 has no `raspi4b` |
 
 ## Status
@@ -22,9 +22,9 @@ picolibc, used for `malloc`, `math.h` and `setjmp`.
 | Screen, drawing, lines, flip | `-device ramfb`, tested | mailbox, tested | to try | written blind |
 | Text (8x8 font) | tested | tested | to try | written blind |
 | Images (built-in PNGs) | tested | tested | to try | written blind |
-| Keyboard and mouse | virtio-input, tested | USB (DWC2), tested | Pi 3 A+ only: no split transactions | not done (xHCI) |
+| Keyboard and mouse | virtio-input, tested | USB (DWC2), tested | works on a 3 B (behind its hub: split transactions); 3 B+ and A+ to try | not done (xHCI) |
 | Keys from the serial line | tested | tested | to try | written blind |
-| Sound, ABC tunes | virtio-sound, tested | silent (QEMU has no PWM sound) | written blind (PWM + DMA) | not done |
+| Sound, ABC tunes | virtio-sound, tested | silent (QEMU has no PWM sound) | 3 B: works (2026-11-30) | not done |
 | GPIO words | none on virt | tested | to try | written blind |
 | Files: SD card or disk, FAT12/16/32 | virtio-blk, FAT16 and FAT12, tested | SD card, MBR + FAT32, tested | to try | written blind (EMMC2) |
 | `include`, `ls`, `cat`, `autoexec.fs` at boot | tested | tested | to try | written blind |
@@ -49,16 +49,16 @@ on every run, 174 checks in all:
   Once QEMU has stopped, the image is read back with `mtools` and checked
   with `fsck.fat`.
 
-To check on a real Pi 3, for these were never run on one:
+A Pi 3 B booted `pi3/kernel8.img` on 2026-11-30: the console on the HDMI
+screen, a USB keyboard and a USB mouse behind its hub worked, and the sound
+on the headphone jack (once its DMA ring looped). Still to check
+on a real Pi 3, for these were never run on one:
 
 * The serial console. The PL011 UART is muxed onto GPIO 14/15 by the
   kernel itself, at 115200 baud, assuming the firmware's default 48 MHz
   UART clock.
-* The screen. The mailbox goes through the 0xC0000000 bus alias, and the
-  data cache is cleaned after each `flip`.
-* The USB keyboard on a Pi 3 A+. On a Pi 3 B, the ports are behind the
-  LAN9514 high speed hub, which needs split transactions (not done).
-* The sound on the headphone jack: PWM clock from PLLD, DMA channel 5.
+* Graphics (the console works). The data cache is cleaned after each
+  `flip`.
 * The SD card. The EMMC controller is polled, the CPU moves the data, and
   the pins 48 to 53 are set to ALT3. The clock comes from the firmware's
   EMMC clock rate, and the card runs at 25 MHz on one data line. Real cards
@@ -95,8 +95,9 @@ build it here; the logic is the PC's, checked under QEMU there.
 
 `pager.fs` stops long output at each screenful of the console (`pager-off` to disable).
 The keys of the window (USB or virtio keyboard) reach `key` as on the serial
-line, so `make gui` needs no terminal. It is the same on a Pi with an HDMI
-screen and a USB keyboard. Without a framebuffer (virt without `-device
+line, so `make gui` needs no terminal. A Pi 3 with an HDMI screen and a USB
+keyboard works the same (tried on a 3 B); a Pi 4 does not (its USB-A ports
+need a driver of their own). Without a framebuffer (virt without `-device
 ramfb`) nothing changes. The keyboard is US (QWERTY) at boot; type `azerty` for
 the French layout (`qwerty` goes back). QEMU sends key positions, so the
 layout is the board's: AltGr (right Alt) gives `~ # { [ | ` \\ ^ @ ] }`, and
@@ -334,6 +335,33 @@ TX to GPIO15 (pin 10). Settings: 115200 8N1 (`picocom -b 115200 /dev/ttyUSB0`).
 setup does not matter. It assumes the PL011 clock is the firmware's default
 48 MHz.
 
+## Sound on a Pi 3
+
+The headphone jack: PWM clocked from PLLD, DMA channel 5 over a ring of two
+halves of 46 ms. A program that computes longer than that without `pause`, a
+wait for a key or `ms` hears the last 93 ms again.
+
+## USB
+
+At boot, a Pi 3 lists what it found on USB above the banner, and `usb-devices`
+(vocabulary `rpi`) shows it again:
+
+```
+usb:
+    device 1: 0409:55aa full speed, hub
+  hub 1 port 1:
+    device 2: 0627:0001 full speed
+      keyboard on endpoint 1
+  device 2: 0 reports, 30 naks, 0 errors
+```
+
+Each device has its vendor and product numbers, its speed, and `split` when it
+is reached through a high speed hub. The last lines count the polls of each
+keyboard or mouse: `reports` when it had something to say, `naks` when not.
+Errors, or a device that failed, come with the value of the controller's
+`HCINT` register. Devices are looked for at boot only: plug them before the
+power. On a real board, a photo of these lines is what is needed to fix them.
+
 ## Words
 
 The vocabulary `rpi` holds:
@@ -341,6 +369,7 @@ The vocabulary `rpi` holds:
 | Word | Meaning |
 |------|---------|
 | `board` | the board name, e.g. `rpi board type` |
+| `usb-devices` | what was found on USB, and how the polls went (Pi 3) |
 | `us-ticks` | microseconds from the generic timer |
 | `cntfrq` | the timer frequency |
 | `uart-base` | address of the PL011 registers |

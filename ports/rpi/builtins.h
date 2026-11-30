@@ -38,7 +38,8 @@
   XV(rpi, "CNTFRQ", CNTFRQ, PUSH timer_freq()) \
   XV(rpi, "UART-BASE", UART_BASE_OP, PUSH UART_BASE) \
   XV(rpi, "GPIO-BASE", GPIO_BASE_OP, PUSH GPIO_BASE) \
-  XV(rpi, "BOARD", BOARD, PUSH BOARD_NAME; PUSH sizeof(BOARD_NAME) - 1)
+  XV(rpi, "BOARD", BOARD, PUSH BOARD_NAME; PUSH sizeof(BOARD_NAME) - 1) \
+  XV(rpi, "USB-REPORT", USB_REPORT, { const char *t = usb_report(); PUSH t; PUSH strlen(t); })
 
 #define BM_VOC rpi
 #include "ports/baremetal/builtins.h"

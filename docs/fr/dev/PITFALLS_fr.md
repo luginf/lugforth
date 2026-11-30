@@ -546,3 +546,8 @@ barre, et le démarrage tourne alors en boucle.
 
 Une locale nommée `i` ou `j` masque l'indice d'une boucle `do` du même
 mot : `3 0 do ... i ... loop` lit alors la locale, sans erreur.
+
+DMA du BCM2835 (le son du Pi) : un canal recopie le NEXTCONBK d'un bloc
+de contrôle quand il le charge ; chaîner le suivant en mémoire pendant
+qu'il joue ne fait rien, et la chaîne s'arrête là. Chaîner avant le
+départ.

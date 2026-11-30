@@ -106,6 +106,11 @@ create lz-buf 300 allot
   repeat drop
   buf n ['] evaluate catch  buf free drop  throw ;
 
+( USB: the devices found at boot, and how their polls went; see usb.h )
+also rpi
+: usb-devices ( -- ) usb-report type ;
+previous
+
 ( Setup entry )
 internals also rpi
 : ok   ." Lugforth (" board type ." )" raw-ok ;

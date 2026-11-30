@@ -54,6 +54,16 @@ Au départ le clavier est US (QWERTY) tant qu'aucun réglage n'est fait ; avec
 - QEMU envoie les positions des touches : c'est la carte qui décide de la
   disposition, quelle que soit celle de la machine hôte.
 
+### USB sur une vraie carte
+
+Pi 3 : brancher clavier et souris avant d'allumer (pas de branchement à
+chaud). Au démarrage, la liste de ce qui a été trouvé s'affiche au-dessus de la
+bannière ; `usb-devices` la redonne. Derrière le hub d'un Pi 3 B ou B+, le
+clavier passe par des « split transactions » (QEMU ne les émule pas) : écran,
+clavier et souris marchent sur un 3 B (2026-11-30), le B+ reste à essayer. En
+cas d'échec, une photo de ces lignes permet de corriger. Le clavier USB du
+Pi 4 n'est pas géré.
+
 ### Quand un programme prend l'écran
 
 Les programmes graphiques (`sdl2`, jeux, Varvara) prennent l'écran à la console.
@@ -215,7 +225,7 @@ La souris est celle de la fenêtre QEMU (cliquer d'abord dans la fenêtre).
 - Fichiers : la racine de la carte est le répertoire de travail ; un nom contenant
   `..` est refusé ; les noms longs sont acceptés.
 - Son : QEMU `virt` (virtio-sound) joue le son. Sur un Pi 3 il passe par la prise
-  jack (PWM), écrit sans carte et **non testé**. QEMU raspi3b est muet.
+  jack (PWM) et marche sur un 3 B (2026-11-30). QEMU raspi3b est muet.
 
 ### Lenteur
 
@@ -226,6 +236,6 @@ vrai Pi devrait être nettement plus rapide.
 ## 7. Ce qui reste à faire
 
 - Renommer un dossier ; un `fsck` de la carte après un arrêt brutal.
-- Tester sur un vrai Pi 3 (écran HDMI, clavier USB, jack, carte SD) ; le Pi 4 est
+- Tester sur un vrai Pi 3 (graphismes, carte SD, série) ; le Pi 4 est
   écrit sans carte pour l'essai.
 - Varvara : déposer un fichier sur la fenêtre (glisser-déposer) n'existe pas.

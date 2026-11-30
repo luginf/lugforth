@@ -56,8 +56,11 @@ virt with `-device ramfb`, set up through fw_cfg), `make test` checks
 both by screendump. Text (font8x8), images (PNGs built in by
 tools/baremetal_assets.py), keyboard/mouse (virtio-input on virt with
 `-global virtio-mmio.force-legacy=false`, DWC2 USB HID on pi3; tested
-through QMP input-send-event), sound (sound.h mixer, virtio-sound on
-virt checked from a -audiodev wav file; Pi 3 PWM+DMA written blind),
+through QMP input-send-event; split transactions for the high speed hub
+of a real Pi 3 B/B+ written blind, worked on a 3 B 2026-11-30, QEMU's hub is full speed,
+the boot report of usb.h is there to debug them from a photo), sound
+(sound.h mixer, virtio-sound on virt checked from a -audiodev wav
+file; Pi 3 PWM+DMA, works on a 3 B),
 `paste` (a whole file over serial, then Ctrl-D: multi-line strings
 work). `make roguelike` runs examples/games/gfx_roguelike.fs. QEMU runs
 a whole bcm2835 DMA chain at once: a looping chain hangs it (even

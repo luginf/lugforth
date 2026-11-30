@@ -69,7 +69,7 @@ $(OUT)/gen/REVISION: FORCE
 	mkdir -p $(OUT)/gen
 	printf '%s' '$(REVISION)' | cmp -s - $@ || printf '%s' '$(REVISION)' > $@
 
-$(OUT)/gen/rpi_boot.h: $(FORTH) $(OUT)/gen/REVISION
+$(OUT)/gen/rpi_boot.h: $(FORTH) $(ROOT)/BUILD $(OUT)/gen/REVISION
 	printf '%s' '$(REVISION)' | cut -c1-7 > $(OUT)/gen/REVSHORT
 	python3 $(ROOT)/tools/importation.py -i rpi_boot.fs -o $@ -I $(ROOT) -I $(OUT) \
 	  --name boot --header cpp -DVERSION=$(VERSION) -DSTABLE_VERSION=$(VERSION) \

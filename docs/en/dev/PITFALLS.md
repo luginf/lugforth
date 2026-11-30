@@ -517,3 +517,7 @@ bar, and the whole boot then loops.
 
 A local named `i` or `j` hides the index of a `do` loop in the same word:
 `3 0 do ... i ... loop` then reads the local, with no error.
+
+BCM2835 DMA (the Pi's sound): a channel copies a control block's
+NEXTCONBK when it loads the block; linking the next one in memory while
+it plays does nothing, and the chain ends there. Link before the start.

@@ -62,9 +62,12 @@ examples/games/gfx_breakout.fs dans une fenêtre QEMU raspi3b
 `make test` vérifie les deux par copie d'écran. Texte (font8x8), images
 (PNG intégrés par tools/baremetal_assets.py), clavier/souris
 (virtio-input sur virt avec `-global virtio-mmio.force-legacy=false`,
-USB HID DWC2 sur pi3; testé par input-send-event de QMP), son (mixer de
+USB HID DWC2 sur pi3; testé par input-send-event de QMP ; les « split
+transactions » pour le hub rapide d'un vrai Pi 3 B/B+ écrites à l'aveugle
+et marchant sur un 3 B le 2026-11-30, le hub de QEMU étant « full speed » : le compte rendu de
+démarrage de usb.h sert à les déboguer d'après une photo), son (mixer de
 sound.h, virtio-sound sur virt vérifié depuis un fichier
-`-audiodev wav`; PWM+DMA du Pi 3 écrit à l'aveugle), `paste` (un fichier
+`-audiodev wav`; PWM+DMA du Pi 3, qui marche sur un 3 B), `paste` (un fichier
 entier sur la ligne série, puis Ctrl-D: les chaînes multilignes
 marchent). `make roguelike` lance examples/games/gfx_roguelike.fs. QEMU
 lance d'un coup toute une chaîne DMA bcm2835: une chaîne qui boucle le
