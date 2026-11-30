@@ -310,28 +310,21 @@ static void vin_poll(void) {
 }
 #endif
 
-#ifndef RPI_BOARD_VIRT
 static void usb_poll(void);
-#endif
-
-#ifndef RPI_BOARD_VIRT
 static void usb_init(void);
-#endif
 
 static void input_init(void) {
 #ifdef RPI_BOARD_VIRT
   vin_init();
-#else
-  usb_init();
 #endif
+  usb_init();
 }
 
 static void input_poll(void) {
 #ifdef RPI_BOARD_VIRT
   vin_poll();
-#else
-  usb_poll();
 #endif
+  usb_poll();
 }
 
 // events: the keys held or pressed since the last call, the wheel since.

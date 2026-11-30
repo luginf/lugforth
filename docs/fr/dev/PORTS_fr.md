@@ -52,8 +52,8 @@ réponses sur la ligne série (tools/baremetal_qemu_test.py). Demande
 `gcc-aarch64-linux-gnu picolibc-aarch64-linux-gnu qemu-system-arm` (apt,
 installable dans le conteneur du nuage). Pas de système, picolibc,
 console PL011, table de pages MMU en identité (nécessaire: les accès non
-alignés plantent sans elle), les fautes deviennent THROW. Pas essayé sur
-un vrai Pi; Pi 4 écrit à l'aveugle (QEMU 8.2 n'a pas raspi4b). Voir
+alignés plantent sans elle), les fautes deviennent THROW. Tourne sur un
+vrai 3 B et un 4 B (2026-11-30) ; QEMU 8.2 n'a pas raspi4b. Voir
 ports/rpi/README.md. Graphismes: mots courts `sdl2` sur le framebuffer
 de la boîte aux lettres (ports/baremetal/sdl2.fs, screen.h), touches
 venant de l'UART; `make -C ports/rpi breakout` joue
@@ -65,9 +65,16 @@ examples/games/gfx_breakout.fs dans une fenêtre QEMU raspi3b
 USB HID DWC2 sur pi3; testé par input-send-event de QMP ; les « split
 transactions » pour le hub rapide d'un vrai Pi 3 B/B+ écrites à l'aveugle
 et marchant sur un 3 B le 2026-11-30, le hub de QEMU étant « full speed » : le compte rendu de
-démarrage de usb.h sert à les déboguer d'après une photo), son (mixer de
+démarrage de usb.h sert à les déboguer d'après une photo ; pcie.h et
+xhci.h pour les ports USB-A d'un Pi 4, testés sur virt avec qemu-xhci,
+la mise en route PCIe du BCM2711 écrite à l'aveugle ; leurs tampons
+sont dans 2 Mo non mis en cache à __ram_end), son (mixer de
 sound.h, virtio-sound sur virt vérifié depuis un fichier
-`-audiodev wav`; PWM+DMA du Pi 3, qui marche sur un 3 B), `paste` (un fichier
+`-audiodev wav`; PWM+DMA du Pi 3, qui marche sur un 3 B ; PWM1 du Pi 4,
+qui marche ; les voix V: des airs ABC y sonnent ensemble, mixer.h
+gardant
+les notes dans l'ordre du temps), `sd-report` dit comment la carte SD a
+démarré, `paste` (un fichier
 entier sur la ligne série, puis Ctrl-D: les chaînes multilignes
 marchent). `make roguelike` lance examples/games/gfx_roguelike.fs. QEMU
 lance d'un coup toute une chaîne DMA bcm2835: une chaîne qui boucle le

@@ -10,30 +10,32 @@ picolibc, used for `malloc`, `math.h` and `setjmp`.
 | QEMU `virt` (Cortex-A53) | `out/rpi/virt/lugforth.elf` | yes, `make test` |
 | QEMU `raspi3b` | `out/rpi/pi3/kernel8.img` | yes, `make test` |
 | Raspberry Pi 3 | same `pi3/kernel8.img` | 3 B: screen, USB keyboard and mouse, sound (2026-11-30) |
-| Raspberry Pi 4 | `out/rpi/pi4/kernel8.img` | written blind: QEMU 8.2 has no `raspi4b` |
+| Raspberry Pi 4 | `out/rpi/pi4/kernel8.img` | screen, USB keyboard and mouse, sound, SD card (2026-11-30); QEMU 8.2 has no `raspi4b` |
 
 ## Status
 
 | | QEMU `virt` | QEMU `raspi3b` | real Pi 3 | Pi 4 |
 |---|---|---|---|---|
-| Boot, prompt, floats, timer | tested | tested | to try | written blind |
-| Faults become `THROW` | tested | tested | to try | written blind |
-| Idle CPU (sleeps in `wfi`) | ~10% of a host core | ~12% | to try | written blind |
-| Screen, drawing, lines, flip | `-device ramfb`, tested | mailbox, tested | to try | written blind |
-| Text (8x8 font) | tested | tested | to try | written blind |
-| Images (built-in PNGs) | tested | tested | to try | written blind |
-| Keyboard and mouse | virtio-input, tested | USB (DWC2), tested | works on a 3 B (behind its hub: split transactions); 3 B+ and A+ to try | not done (xHCI) |
-| Keys from the serial line | tested | tested | to try | written blind |
-| Sound, ABC tunes | virtio-sound, tested | silent (QEMU has no PWM sound) | 3 B: works (2026-11-30) | not done |
-| GPIO words | none on virt | tested | to try | written blind |
-| Files: SD card or disk, FAT12/16/32 | virtio-blk, FAT16 and FAT12, tested | SD card, MBR + FAT32, tested | to try | written blind (EMMC2) |
-| `include`, `ls`, `cat`, `autoexec.fs` at boot | tested | tested | to try | written blind |
-| `paste` (a whole file over serial) | tested | same code, not run by the test | to try | written blind |
+| Boot, prompt, floats, timer | tested | tested | works on a 3 B | works (2026-11-30) |
+| Faults become `THROW` | tested | tested | to try | to try |
+| Idle CPU (sleeps in `wfi`) | ~10% of a host core | ~12% | to try | to try |
+| Screen, drawing, lines, flip | `-device ramfb`, tested | mailbox, tested | works on a 3 B | works (2026-11-30) |
+| Text (8x8 font) | tested | tested | works on a 3 B | works (2026-11-30) |
+| Images (built-in PNGs) | tested | tested | to try | to try |
+| Keyboard and mouse | virtio-input and xHCI, tested | USB (DWC2), tested | works on a 3 B (behind its hub: split transactions); 3 B+ and A+ to try | USB-A keyboard and mouse work (2026-11-30, behind the VL805 hub) |
+| Keys from the serial line | tested | tested | to try | to try |
+| Sound, ABC tunes | virtio-sound, tested | silent (QEMU has no PWM sound) | 3 B: works (2026-11-30) | works (2026-11-30) |
+| GPIO words | none on virt | tested | to try | to try |
+| Files: SD card or disk, FAT12/16/32 | virtio-blk, FAT16 and FAT12, tested | SD card, MBR + FAT32, tested | works on a 3 B | works (2026-11-30) |
+| `include`, `ls`, `cat`, `autoexec.fs` at boot | tested | tested | works on a 3 B | works (2026-11-30) |
+| `paste` (a whole file over serial) | tested | same code, not run by the test | to try | to try |
 
 Here "tested" means that `make test` (`tools/baremetal_qemu_test.py`) checks it
-on every run, 174 checks in all:
+on every run, 183 checks in all:
 
 * Answers are read on the serial line.
+* A last `virt` run has an xHCI controller behind a PCIe root port, with a
+  keyboard, a tablet and a mouse behind a hub.
 * The screen is read through QEMU's `screendump`. Lines, text and images
   are compared pixel by pixel with a reference computed in Python.
 * Keys and the pointer are driven through QMP `input-send-event`: held,
@@ -249,9 +251,9 @@ Sound (`sound.h`) is mixed in C at 44100 Hz:
   prompt waits.
 * QEMU virt: virtio-sound (`-device virtio-sound-device,audiodev=...`),
   16-bit, 8 periods of 10 ms in flight.
-* Pi 3: the PWM of the headphone jack (GPIO 40 and 41), fed by DMA from
-  two half buffers, the CPU linking the next one while the DMA plays the
-  other. It is **written without a board**. QEMU has the PWM's registers but
+* Pi 3 and 4: the PWM of the headphone jack (GPIO 40 and 41), fed by DMA
+  from a ring of two half buffers. It works on a 3 B (2026-11-30); the Pi 4
+  settings are **written without a board**. QEMU has the PWM's registers but
   plays nothing, and it runs a DMA chain at once, without the PWM's pacing,
   so `snd_init` notices that and stays silent there.
 * `make test` records virt's sound through `-audiodev wav` and checks it:
@@ -319,6 +321,15 @@ on a real Pi through a USB serial adapter (`-p /dev/ttyUSB0`).
 
 ## On a real Raspberry Pi 3 or 4
 
+`make -C ports/rpi stage` gathers in `/tmp/lugforth-rpi` all that the card
+needs: copy its contents to the FAT32 partition of the SD card. One card
+serves both boards (`config.txt` picks `kernel8-pi3.img` or
+`kernel8-pi4.img`, so the `kernel8.img` of a Linux card is not overwritten;
+its `config.txt` is). The firmware is downloaded once, from
+`github.com/raspberrypi/firmware`, into `out/rpi/firmware`.
+
+By hand:
+
 On the SD card's FAT partition, keep the firmware files (`bootcode.bin`
 (Pi 3 only), `start*.elf`, `fixup*.dat`), then add the right `kernel8.img`
 and a `config.txt`:
@@ -335,11 +346,12 @@ TX to GPIO15 (pin 10). Settings: 115200 8N1 (`picocom -b 115200 /dev/ttyUSB0`).
 setup does not matter. It assumes the PL011 clock is the firmware's default
 48 MHz.
 
-## Sound on a Pi 3
+## Sound on a Pi 3 or 4
 
-The headphone jack: PWM clocked from PLLD, DMA channel 5 over a ring of two
+The headphone jack: PWM (PWM1 on a Pi 4) clocked from PLLD, DMA channel 5 over a ring of two
 halves of 46 ms. A program that computes longer than that without `pause`, a
-wait for a key or `ms` hears the last 93 ms again.
+wait for a key or `ms` hears the last 93 ms again. `gfx audio-open? .` says -1
+when the output started.
 
 ## USB
 
@@ -362,6 +374,26 @@ Errors, or a device that failed, come with the value of the controller's
 `HCINT` register. Devices are looked for at boot only: plug them before the
 power. On a real board, a photo of these lines is what is needed to fix them.
 
+## USB on a Pi 4
+
+The USB-A ports hang from a VL805 xHCI controller behind PCIe: `pcie.h`
+starts the link and asks the VideoCore for the controller's firmware,
+`xhci.h` drives it. The same `xhci.h` and the PCI walk of `pcie.h` are tested
+under QEMU `virt` (`-device pcie-root-port,id=rp -device qemu-xhci,bus=rp`,
+keyboard, tablet and mouse behind a hub). A real Pi 4 B listed and used a low speed keyboard
+behind the hub of its VL805 (2026-11-30). The boot prints each step
+(`pcie:`, `xhci:`, then the devices): a photo of the screen tells where it
+stopped. The USB-C port is not handled.
+
+## Word layers
+
+As on Linux (`common/layers.fs`), the prompt starts with `forth`, `shell` and
+`apps`: `layers` lists them, `layers-all` gives every word.
+
+## The keyboard
+
+A held key repeats after 0.4 s, 25 times a second (USB, `usbhid.h`).
+
 ## Words
 
 The vocabulary `rpi` holds:
@@ -369,6 +401,7 @@ The vocabulary `rpi` holds:
 | Word | Meaning |
 |------|---------|
 | `board` | the board name, e.g. `rpi board type` |
+| `sd-report` | how the SD card started and what volume was found |
 | `usb-devices` | what was found on USB, and how the polls went (Pi 3) |
 | `us-ticks` | microseconds from the generic timer |
 | `cntfrq` | the timer frequency |

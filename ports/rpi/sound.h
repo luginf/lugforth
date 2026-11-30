@@ -23,6 +23,8 @@
 // - Pi 3: the PWM of the headphone jack (GPIO 40 and 41), fed by DMA from a
 //   ring of samples. Works on a Pi 3 B; QEMU does not emulate the PWM
 //   (snd_init sees it and stays silent there).
+// - Pi 4: the same with the second PWM block (PWM1), which drives its jack.
+//   Works on a real Pi 4 B (2026-11-30).
 // Without either, the words are silent.
 
 // The mixer is in ports/baremetal/mixer.h.
@@ -114,15 +116,27 @@ static void snd_pump(void) {
   if (any) virtq_notify(&snd_txq);
 }
 
-// ---- Pi 3: PWM on the headphone jack, DMA channel 5 ----
+// ---- Pi 3 and 4: PWM on the headphone jack, DMA channel 5 ----
 // Two control blocks, each half of a ring of samples, linked in a loop:
 // snd_pump fills the half that is not being played. The links are set before
 // the start, since the DMA copies a block's NEXTCONBK when it loads it. QEMU
 // runs a whole DMA chain at once, without the PWM's pacing, and would never
 // come back from a loop: snd_init first tries a single block, and loops only
 // when that one is still playing.
-#elif defined(RPI_BOARD_PI3)
-# define PWM_BASE (PERIPHERAL_BASE + 0x20C000UL)
+#elif defined(PERIPHERAL_BASE)
+# ifdef RPI_BOARD_PI3
+#  define PWM_BASE (PERIPHERAL_BASE + 0x20C000UL)   // PWM0
+#  define SND_PWM_BUS 0x7E20C000u                   // as the DMA sees it
+#  define SND_DREQ 5u
+#  define SND_DIVIDER 2u                            // PLLD, 500 MHz here
+#  define SND_CLOCK 250000000u
+# else
+#  define PWM_BASE (PERIPHERAL_BASE + 0x20C800UL)   // PWM1
+#  define SND_PWM_BUS 0x7E20C800u
+#  define SND_DREQ 1u
+#  define SND_DIVIDER 6u                            // PLLD, 750 MHz here
+#  define SND_CLOCK 125000000u
+# endif
 # define CM_BASE (PERIPHERAL_BASE + 0x101000UL)
 # define DMA5_BASE (PERIPHERAL_BASE + 0x7000UL + 5 * 0x100UL)
 # define SND_HALF 2048                  // frames in each half
@@ -160,12 +174,12 @@ static void snd_init(void) {
   uint32_t sel = REG(GPIO_BASE + 0x10);
   sel &= ~(7u | (7u << 3)); sel |= 4u | (4u << 3);
   REG(GPIO_BASE + 0x10) = sel;
-  // PWM clock: PLLD (500 MHz) / 2.
+  // PWM clock: PLLD, divided.
   REG(CM_BASE + 0xA0) = 0x5A000000 | (1u << 5);              // CM_PWMCTL: kill
   for (int t = 0; t < 100000 && (REG(CM_BASE + 0xA0) & (1u << 7)); t++) {}   // busy
-  REG(CM_BASE + 0xA4) = 0x5A000000 | (2u << 12);             // CM_PWMDIV: 2
+  REG(CM_BASE + 0xA4) = 0x5A000000 | (SND_DIVIDER << 12);   // CM_PWMDIV
   REG(CM_BASE + 0xA0) = 0x5A000000 | 6u | (1u << 4);         // PLLD, enable
-  snd_range = 250000000u / SND_RATE;
+  snd_range = SND_CLOCK / SND_RATE;
   REG(PWM_BASE + 0x00) = 0;
   REG(PWM_BASE + 0x10) = snd_range;                          // RNG1
   REG(PWM_BASE + 0x20) = snd_range;                          // RNG2
@@ -173,9 +187,9 @@ static void snd_init(void) {
   REG(PWM_BASE + 0x08) = (1u << 31) | (7u << 8) | 7u;        // DMAC: enable, thresholds
   REG(PWM_BASE + 0x00) = 1u | (1u << 5) | (1u << 8) | (1u << 13);   // both channels, FIFO
   for (int h = 0; h < 2; h++) {
-    snd_cb[h].ti = (5u << 16) | (1u << 8) | (1u << 6) | (1u << 3);   // PWM DREQ, src inc, dest DREQ, wait
+    snd_cb[h].ti = (SND_DREQ << 16) | (1u << 8) | (1u << 6) | (1u << 3);   // PWM DREQ, src inc, dest DREQ, wait
     snd_cb[h].src = snd_bus(snd_ring + h * SND_HALF * 2);
-    snd_cb[h].dst = 0x7E20C018;                               // PWM FIF1, bus address
+    snd_cb[h].dst = SND_PWM_BUS + 0x18;                       // PWM FIF1, bus address
     snd_cb[h].len = SND_HALF * 8;
     snd_cb[h].stride = 0;
     snd_cb[h].next = 0;

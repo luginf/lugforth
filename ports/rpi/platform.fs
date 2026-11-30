@@ -83,7 +83,7 @@ create lz-buf 300 allot
 : lz-run ( na nn wa wn -- )   \ evaluates "word name"
   { na nn wa wn }
   wa lz-buf wn cmove  32 lz-buf wn + c!  na lz-buf wn + 1+ nn cmove
-  lz-buf wn 1+ nn + evaluate ;
+  lz-buf wn 1+ nn + ['] evaluate with-layers ;
 : ed ( "file" -- )   \ edit a file
   bl parse 200 min { na nn }
   s" /lib/editor.fs" included
@@ -104,11 +104,12 @@ create lz-buf 300 allot
   begin key dup 4 <> while
     n paste-max < if buf n + c! n 1+ to n else drop then
   repeat drop
-  buf n ['] evaluate catch  buf free drop  throw ;
+  buf n ['] evaluate ['] with-layers catch  buf free drop  throw ;
 
 ( USB: the devices found at boot, and how their polls went; see usb.h )
 also rpi
 : usb-devices ( -- ) usb-report type ;
+: sd-report ( -- ) sd-report-text type ;   ( the SD card and its volume; see storage.h )
 previous
 
 ( Setup entry )

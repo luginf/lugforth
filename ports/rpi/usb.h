@@ -29,62 +29,12 @@
 // Tested under QEMU raspi3b (-device usb-kbd, usb-mouse, usb-tablet, with
 // its full-speed hub). The split transactions were written blind (QEMU has
 // no high speed hub) and work on a real Pi 3 B. The Pi 4's USB-A ports are on an xHCI controller
-// (VL805), not handled. At boot, usb_report() says what was found.
+// (VL805): xhci.h. At boot, usb_report() says what was found.
 
-#include <stdarg.h>
-
-#ifdef RPI_BOARD_VIRT
-static const char *usb_report(void) { return ""; }
-#else
-
-#ifdef RPI_BOARD_PI3
-# define USB_BASE (PERIPHERAL_BASE + 0x980000UL)
-#endif
-
-#ifndef USB_BASE
-static const char *usb_report(void) { return ""; }
-static void usb_init(void) {}
-static void usb_poll(void) {}
-#else
+#define USB_BASE (PERIPHERAL_BASE + 0x980000UL)
 
 #define UREG(off) (*(volatile uint32_t *) (USB_BASE + (off)))
 #define HPRT_W1C ((1u << 1) | (1u << 2) | (1u << 3) | (1u << 5))
-
-static void delay_ms(uint64_t ms) {
-  uint64_t end = us_ticks() + ms * 1000;
-  while (us_ticks() < end) {}
-}
-
-// ---- the report: what was found, for the screen of a real board ----
-static char usb_text[1600];
-static int usb_text_len;
-// To the screen and the serial line at once: if the boot stops, it shows where.
-static void usb_show(const char *s) {
-  cell_t n = (cell_t) strlen(s);
-  uart_write((const unsigned char *) s, n);
-  con_write((const unsigned char *) s, n);
-  con_sync();
-}
-
-static void usb_say(const char *format, ...) {
-  va_list args;
-  va_start(args, format);
-  int room = (int) sizeof usb_text - usb_text_len;
-  int n = vsnprintf(usb_text + usb_text_len, (size_t) room, format, args);
-  va_end(args);
-  if (n <= 0) return;
-  char *added = usb_text + usb_text_len;
-  usb_text_len += n < room ? n : room - 1;
-  usb_show(added);
-}
-
-static uint64_t usb_deadline;            // the boot does not wait for USB for ever
-static int usb_late(void) {
-  static int said;
-  if (us_ticks() < usb_deadline) return 0;
-  if (!said) { said = 1; usb_say("usb: too long, given up\r\n"); }
-  return 1;
-}
 
 static uint32_t usb_bus(const void *p) { return (uint32_t) (uint64_t) p | 0xC0000000u; }
 
@@ -248,91 +198,16 @@ static int usb_control(struct usb_dev *d, int rtype, int req, int value, int ind
 }
 
 // ---- the HID devices kept, each with its own channel ----
-enum { HID_KEYBOARD, HID_MOUSE, HID_TABLET };
 #define USB_MAX_HID 6
 static struct usb_hid {
   struct usb_dev d;
-  int kind, ep, mps, interval, toggle, busy;
+  struct hid_state state;
+  int ep, mps, interval, toggle, busy;
   uint64_t next_us;
   uint8_t report[64] __attribute__((aligned(64)));
-  uint8_t last[8];
   uint32_t reports, naks, errors;
 } usb_hids[USB_MAX_HID];
 static int usb_hid_count, usb_next_addr = 1;
-
-// HID usage (keyboard page) to Linux key code; 0: none.
-static int hid_to_linux(int u) {
-  static const uint8_t letters[26] = {30, 48, 46, 32, 18, 33, 34, 35, 23, 36, 37, 38, 50,
-                                      49, 24, 25, 16, 19, 31, 20, 22, 47, 17, 45, 21, 44};
-  static const uint8_t from_0x28[17] = {28, 1, 14, 15, 57, 12, 13, 26, 27, 43, 0, 39, 40, 41, 51, 52, 53};
-  if (u >= 0x04 && u <= 0x1D) return letters[u - 0x04];
-  if (u >= 0x1E && u <= 0x27) return 2 + (u - 0x1E);       // 1..9 0
-  if (u >= 0x28 && u <= 0x38) return from_0x28[u - 0x28];
-  switch (u) {
-    case 0x3A: return 59;          // F1
-    case 0x3B: return 60;          // F2
-    case 0x3C: return 61;          // F3
-    case 0x3D: return 62;          // F4
-    case 0x45: return 88;          // F12
-    case 0x49: return KEY_INS;
-    case 0x4A: return KEY_HOME;
-    case 0x4B: return KEY_PGUP;
-    case 0x4C: return KEY_DEL;
-    case 0x4D: return KEY_END;
-    case 0x4E: return KEY_PGDN;
-    case 0x64: return KEY_102ND;   // the key beside the left Shift of an ISO keyboard
-    case 0x4F: return KEY_RIGHT;
-    case 0x50: return KEY_LEFT;
-    case 0x51: return KEY_DOWN;
-    case 0x52: return KEY_UP;
-  }
-  return 0;
-}
-
-static void hid_keyboard_report(struct usb_hid *h, const uint8_t *r) {
-  static const int mods[8] = {KEY_LEFTCTRL, KEY_LEFTSHIFT, 56, 125, KEY_RIGHTCTRL, KEY_RIGHTSHIFT, 100, 126};
-  uint8_t changed = r[0] ^ h->last[0];
-  for (int b = 0; b < 8; b++) {
-    if (changed & (1 << b)) input_key(mods[b], (r[0] >> b) & 1);
-  }
-  for (int i = 2; i < 8; i++) {          // released: in the old report, not the new
-    int u = h->last[i], still = 0;
-    for (int j = 2; j < 8; j++) still |= r[j] == u;
-    if (u > 3 && !still && hid_to_linux(u)) input_key(hid_to_linux(u), 0);
-  }
-  for (int i = 2; i < 8; i++) {          // pressed: in the new, not the old
-    int u = r[i], before = 0;
-    for (int j = 2; j < 8; j++) before |= h->last[j] == u;
-    if (u > 3 && !before && hid_to_linux(u)) input_key(hid_to_linux(u), 1);
-  }
-  memcpy(h->last, r, 8);
-}
-
-static void hid_buttons(struct usb_hid *h, int b) {
-  static const int btn[3] = {BTN_LEFT, BTN_RIGHT, BTN_MIDDLE};
-  for (int i = 0; i < 3; i++) {
-    if ((b ^ h->last[0]) & (1 << i)) input_key(btn[i], (b >> i) & 1);
-  }
-  h->last[0] = (uint8_t) b;
-}
-
-static void hid_report(struct usb_hid *h, const uint8_t *r, int n) {
-  if (h->kind == HID_KEYBOARD) {
-    if (n >= 8) hid_keyboard_report(h, r);
-  } else if (h->kind == HID_MOUSE) {             // boot mouse: buttons, dx, dy, wheel
-    if (n < 3) return;
-    hid_buttons(h, r[0]);
-    input_rel(0, (int8_t) r[1]);
-    input_rel(1, (int8_t) r[2]);
-    if (n >= 4 && r[3]) input_wheel((int8_t) r[3]);
-  } else {                                       // QEMU tablet: buttons, x, y (0..32767), wheel
-    if (n < 5) return;
-    hid_buttons(h, r[0]);
-    input_abs(0, r[1] | (r[2] << 8));
-    input_abs(1, r[3] | (r[4] << 8));
-    if (n >= 6 && r[5]) input_wheel((int8_t) r[5]);
-  }
-}
 
 // ---- enumeration ----
 static int usb_enumerate(struct usb_dev d, int depth);
@@ -410,7 +285,7 @@ static int usb_enumerate(struct usb_dev d, int depth) {
                ((isub == 1 && (iproto == 1 || iproto == 2)) || (isub == 0 && vendor == 0x0627)) &&
                (cfg[i + 3] & 3) == 3 && usb_hid_count < USB_MAX_HID) {   // interrupt IN endpoint
       struct usb_hid *h = &usb_hids[usb_hid_count];
-      h->kind = isub == 1 && iproto == 1 ? HID_KEYBOARD : isub == 1 && iproto == 2 ? HID_MOUSE : HID_TABLET;
+      h->state.kind = isub == 1 && iproto == 1 ? HID_KEYBOARD : isub == 1 && iproto == 2 ? HID_MOUSE : HID_TABLET;
       if (isub == 1) usb_control(&d, 0x21, 0x0B, 0, iface, 0, 0);    // SET_PROTOCOL boot
       usb_control(&d, 0x21, 0x0A, 0, iface, 0, 0);                    // SET_IDLE: only changes
       h->d = d;
@@ -420,7 +295,7 @@ static int usb_enumerate(struct usb_dev d, int depth) {
       h->interval = cfg[i + 6] ? cfg[i + 6] : 10;
       usb_hid_count++;
       usb_say("      %s on endpoint %d\r\n",
-              h->kind == HID_KEYBOARD ? "keyboard" : h->kind == HID_MOUSE ? "mouse" : "tablet", h->ep);
+              h->state.kind == HID_KEYBOARD ? "keyboard" : h->state.kind == HID_MOUSE ? "mouse" : "tablet", h->ep);
       iclass = 0;                                                     // one endpoint per interface
     }
   }
@@ -511,7 +386,7 @@ static void usb_polled(struct usb_hid *h, int ch, int r) {
     dcache_clean(h->report, h->mps);
     h->toggle ^= 1;
     h->reports++;
-    if (got > 0) hid_report(h, h->report, got);
+    if (got > 0) hid_report(&h->state, h->report, got);
   } else if (r == USB_NAK) {
     h->naks++;                            // nothing new
   } else {
@@ -549,7 +424,5 @@ static void usb_poll(void) {
       }
     }
   }
+  hid_repeat();
 }
-
-#endif  // USB_BASE
-#endif  // RPI_BOARD_VIRT

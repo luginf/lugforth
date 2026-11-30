@@ -198,7 +198,7 @@ forget-keys
 
 ( ---- Sound: beeps and hits, as on Linux ---- )
 \ Mixed in C (ports/rpi/sound.h) and played by virtio-sound on QEMU virt, the
-\ headphone jack on a Pi 3. Silent without one (audio-open? is false).
+\ headphone jack on a Pi 3 or 4. Silent without one (audio-open? is false).
 : setting ( n "name" -- )   ( a setting: `3000 beep-volume` sets it, `to beep-volume` too; name@ reads it )
   create , does> ! ;
 0 setting wave   3000 setting beep-volume   0 setting pitch-drop
@@ -347,7 +347,7 @@ variable abc-loaded
 : sdl2-abc ( -- )
   sdl2  abc-loaded @ if exit then  -1 abc-loaded !
   current @  also sdl2 definitions
-  abc-parser evaluate
+  abc-parser ['] evaluate with-layers
   r~
 also abc-int also rpi
 : ticks>ms ( ticks -- ms ) 125 * tune-bpm / ;
@@ -360,7 +360,7 @@ also abc-int also rpi
 : abc-play ( a n -- ) abc tune-play ;
 : abc-loop ( a n -- ) abc tune-loop ;
 previous previous
-~ evaluate
+~ ['] evaluate with-layers
   previous current ! ;
 previous
 : gfx-abc ( -- ) sdl2-abc ;   \ the same, under the name of gfx

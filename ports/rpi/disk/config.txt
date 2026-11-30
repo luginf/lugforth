@@ -1,0 +1,12 @@
+# Lugforth on a real Raspberry Pi 3 or 4 (make stage): one card for both.
+arm_64bit=1
+kernel_address=0x80000
+enable_uart=1
+
+[pi3]
+kernel=kernel8-pi3.img
+
+[pi4]
+kernel=kernel8-pi4.img
+
+[all]

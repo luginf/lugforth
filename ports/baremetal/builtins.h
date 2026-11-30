@@ -101,8 +101,8 @@
   X("RESIZE-FILE", RESIZE_FILE, cell_t fh = n0; DROP; n0 = fat_resize(fh, n0)) \
   X("DELETE-FILE", DELETE_FILE, cell_t len = n0; DROP; n0 = fat_delete(c0, len)) \
   X("RENAME-FILE", RENAME_FILE, n3 = fat_rename(c3, n2, c1, n0); DROPn(3)) \
-  X("OPEN-DIR", OPEN_DIR, cell_t ior; n1 = fat_opendir(c1, n0, &ior); n0 = ior) \
-  X("CLOSE-DIR", CLOSE_DIR, n0 = fat_closedir(n0)) \
+  XL("OPEN-DIR", OPEN_DIR, cell_t ior; n1 = fat_opendir(c1, n0, &ior); n0 = ior) \
+  XL("CLOSE-DIR", CLOSE_DIR, n0 = fat_closedir(n0)) \
   YV(internals, READDIR, SET fat_readdir(n0)) \
   XV(BM_VOC, "MKDIR", MKDIR, n1 = fat_mkdir(c1, n0); DROP) \
   XV(BM_VOC, "RMDIR", RMDIR, n1 = fat_rmdir(c1, n0); DROP) \

@@ -54,6 +54,12 @@ Au départ le clavier est US (QWERTY) tant qu'aucun réglage n'est fait ; avec
 - QEMU envoie les positions des touches : c'est la carte qui décide de la
   disposition, quelle que soit celle de la machine hôte.
 
+### Préparer la carte SD d'un vrai Pi
+
+`make stage` rassemble dans `/tmp/lugforth-rpi` tout ce qu'il faut : copier
+son contenu sur la partition FAT32 de la carte SD. La même carte sert au Pi 3
+et au Pi 4. Le firmware de Raspberry Pi est téléchargé une fois.
+
 ### USB sur une vraie carte
 
 Pi 3 : brancher clavier et souris avant d'allumer (pas de branchement à
@@ -62,7 +68,10 @@ bannière ; `usb-devices` la redonne. Derrière le hub d'un Pi 3 B ou B+, le
 clavier passe par des « split transactions » (QEMU ne les émule pas) : écran,
 clavier et souris marchent sur un 3 B (2026-11-30), le B+ reste à essayer. En
 cas d'échec, une photo de ces lignes permet de corriger. Le clavier USB du
-Pi 4 n'est pas géré.
+Pi 4 (ports USB-A) passe par un autre pilote (`pcie.h`, `xhci.h`), testé sous
+QEMU `virt` ; le clavier marche sur un Pi 4 B (2026-11-30). Le démarrage
+affiche chaque étape, une photo dit où il s'arrête. Une touche maintenue se
+répète. Les couches de mots sont celles de Linux (`layers`, `layers-all`).
 
 ### Quand un programme prend l'écran
 
@@ -225,7 +234,8 @@ La souris est celle de la fenêtre QEMU (cliquer d'abord dans la fenêtre).
 - Fichiers : la racine de la carte est le répertoire de travail ; un nom contenant
   `..` est refusé ; les noms longs sont acceptés.
 - Son : QEMU `virt` (virtio-sound) joue le son. Sur un Pi 3 il passe par la prise
-  jack (PWM) et marche sur un 3 B (2026-11-30). QEMU raspi3b est muet.
+  jack (PWM) et marche sur un 3 B (2026-11-30) ; celui du Pi 4 aussi
+  (2026-11-30). QEMU raspi3b est muet.
 
 ### Lenteur
 

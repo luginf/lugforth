@@ -1,0 +1,35 @@
+\ Copyright 2026 Luginfo10
+\
+\ Licensed under the Apache License, Version 2.0 (the "License");
+\ you may not use this file except in compliance with the License.
+\ You may obtain a copy of the License at
+\
+\     http://www.apache.org/licenses/LICENSE-2.0
+\
+\ Unless required by applicable law or agreed to in writing, software
+\ distributed under the License is distributed on an "AS IS" BASIS,
+\ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+\ See the License for the specific language governing permissions and
+\ limitations under the License.
+
+\ The Pi's own words go in the layers (common/layers.fs), and the prompt after the
+\ boot is a bare one: forth, shell and apps.
+internals definitions also internals   \ twice: a layer name takes the top of the order
+
+lugforth definitions
+layer{
+  paste-max lz-buf lz-run form abc-loaded default-key?
+}layer
+shell definitions
+layer{
+  md rd
+}layer
+apps definitions
+layer{
+  graphic azerty qwerty console-zoom usb-devices sd-report paste
+  term terminals terminal rpi   \ rpi: `also rpi` stays typable at the prompt
+}layer
+
+internals definitions
+-1 to lay-bare
+only forth definitions

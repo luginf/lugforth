@@ -31,6 +31,9 @@
 #   make disk         out/rpi/disk.img: an SD card image (MBR, FAT32) with the
 #                     examples, varvara/ and disk/autoexec.fs (azerty) as autoexec.fs, for DISK=out/rpi/disk.img (needs dosfstools, mtools)
 #   make test         boots both under QEMU and checks the answers
+#   make stage        /tmp/lugforth-rpi: all a real Pi 3 or 4 needs on its SD card (both
+#                     kernels, config.txt, the examples, and the Raspberry Pi firmware,
+#                     downloaded once into out/rpi/firmware). STAGE=dir changes the place.
 
 ROOT := ../..
 OUT ?= $(ROOT)/out/rpi
@@ -48,19 +51,21 @@ CFLAGS := -DCON_ZOOM=$(ZOOM) --specs=picolibc.specs -mcpu=cortex-a53 -O2 -Wall -
   -I $(ROOT) -I $(OUT)
 LDFLAGS := -nostartfiles -T rpi.ld -Wl,--no-warn-rwx-segments
 
-SOURCES := start.S main.c builtins.h $(addprefix $(ROOT)/ports/baremetal/,builtins.h screen.h console.h font8x8.h input.h mixer.h term.h term_run.h) virtio.h usb.h sound.h storage.h fat.h rpi.ld
+SOURCES := start.S main.c builtins.h $(addprefix $(ROOT)/ports/baremetal/,builtins.h screen.h console.h font8x8.h input.h mixer.h term.h term_run.h) virtio.h usbhid.h usb.h pcie.h xhci.h sound.h storage.h fat.h rpi.ld
 # Images built into the kernel for load-image (no filesystem): PNG files.
 # The examples keep their folders on the disk (games/, graphics/, music/, utils/, system/varvara/)
 EXAMPLE_FILES := $(foreach c,games graphics music utils,$(foreach f,$(wildcard $(ROOT)/examples/$(c)/*.fs),$(f)=$(c)/$(notdir $(f))))
+# and the programs in folders of their own (games/chess, music/fm...), all their files
+EXAMPLE_FILES += $(foreach f,$(shell cd $(ROOT)/examples && find games graphics music utils -mindepth 2 -type f | sort),$(ROOT)/examples/$(f)=$(f))
 
 ASSETS ?= $(ROOT)/examples/games/gfx_tiles.png $(ROOT)/examples/games/gfx_tiles_alt.png
-FORTH := rpi_boot.fs platform.fs $(wildcard $(ROOT)/ports/baremetal/*.fs) $(wildcard $(ROOT)/common/*.fs)
+FORTH := rpi_boot.fs platform.fs layers_start.fs $(wildcard $(ROOT)/ports/baremetal/*.fs) $(wildcard $(ROOT)/common/*.fs)
 
 # virt: RAM at 1G (QEMU's default -m 128M). Pi: loaded at 0x80000 by the
 # firmware, the C heap stops at 512M (every Pi 3 and 4 has that much).
-VIRT_DEFS := -DRPI_BOARD_VIRT -Wl,--defsym=__load_addr=0x40080000 -Wl,--defsym=__ram_end=0x48000000
+VIRT_DEFS := -DRPI_BOARD_VIRT -Wl,--defsym=__load_addr=0x40080000 -Wl,--defsym=__ram_end=0x47E00000
 PI3_DEFS := -DRPI_BOARD_PI3 -Wl,--defsym=__load_addr=0x80000 -Wl,--defsym=__ram_end=0x20000000
-PI4_DEFS := -DRPI_BOARD_PI4 -Wl,--defsym=__load_addr=0x80000 -Wl,--defsym=__ram_end=0x20000000
+PI4_DEFS := -DRPI_BOARD_PI4 -Wl,--defsym=__load_addr=0x80000 -Wl,--defsym=__ram_end=0x1FE00000
 
 all: $(OUT)/virt/lugforth.elf $(OUT)/pi3/kernel8.img $(OUT)/pi4/kernel8.img
 
@@ -120,13 +125,41 @@ breakout: all
 roguelike: all
 	$(RUN) $(ROOT)/examples/games/gfx_roguelike.fs
 
+# What goes beside the kernel on the card, as source=name pairs.
+DISK_FILES = $(EXAMPLE_FILES) disk/autoexec.fs=autoexec.fs \
+  $(ROOT)/editors/editor.fs=lib/editor.fs $(ROOT)/editors/writhdeck.fs=lib/writhdeck.fs \
+  $(ROOT)/ports/posix/eval_copy.fs=lib/eval_copy.fs \
+  $(foreach f,MANUAL.md WORDS.md GFX.md GFX-words.md GFX-web.md,$(ROOT)/docs/en/$(f)=docs/$(f)) $(foreach f,MANUAL_fr.md GFX_fr.md GFX-words_fr.md GFX-web_fr.md,$(ROOT)/docs/fr/$(f)=docs/$(f)) \
+  $(foreach f,$(wildcard $(ROOT)/examples/system/varvara/*.fs $(ROOT)/examples/system/varvara/*.rom),$(f)=system/varvara/$(notdir $(f)))
+
 disk:
 	mkdir -p $(OUT)
-	python3 $(ROOT)/tools/baremetal_mkdisk.py $(OUT)/disk.img $(EXAMPLE_FILES) disk/autoexec.fs=autoexec.fs \
-	  $(ROOT)/editors/editor.fs=lib/editor.fs $(ROOT)/editors/writhdeck.fs=lib/writhdeck.fs \
-	  $(ROOT)/ports/posix/eval_copy.fs=lib/eval_copy.fs \
-	  $(foreach f,MANUAL.md WORDS.md GFX.md GFX-words.md GFX-web.md,$(ROOT)/docs/en/$(f)=docs/$(f)) $(foreach f,MANUAL_fr.md GFX_fr.md GFX-words_fr.md GFX-web_fr.md,$(ROOT)/docs/fr/$(f)=docs/$(f)) \
-	  $(foreach f,$(wildcard $(ROOT)/examples/system/varvara/*.fs $(ROOT)/examples/system/varvara/*.rom),$(f)=system/varvara/$(notdir $(f)))
+	python3 $(ROOT)/tools/baremetal_mkdisk.py $(OUT)/disk.img $(DISK_FILES)
+
+# The card of a real board: one for the Pi 3 and the Pi 4, each with its kernel.
+# The firmware is Raspberry Pi's, under its own licence (LICENCE.broadcom).
+STAGE ?= /tmp/lugforth-rpi
+FW_REF ?= master
+FW_URL := https://raw.githubusercontent.com/raspberrypi/firmware/$(FW_REF)/boot
+FW_DIR := $(OUT)/firmware
+FW_FILES := bootcode.bin start.elf fixup.dat start4.elf fixup4.dat LICENCE.broadcom \
+  bcm2710-rpi-3-b.dtb bcm2710-rpi-3-b-plus.dtb bcm2711-rpi-4-b.dtb
+
+$(FW_DIR)/%:
+	mkdir -p $(FW_DIR)
+	curl -fL --retry 3 -o $@.part $(FW_URL)/$*
+	mv $@.part $@
+
+stage: $(OUT)/pi3/kernel8.img $(OUT)/pi4/kernel8.img $(addprefix $(FW_DIR)/,$(FW_FILES))
+	mkdir -p $(STAGE)
+	cp $(addprefix $(FW_DIR)/,$(FW_FILES)) $(STAGE)/
+	cp $(OUT)/pi3/kernel8.img $(STAGE)/kernel8-pi3.img
+	cp $(OUT)/pi4/kernel8.img $(STAGE)/kernel8-pi4.img
+	cp disk/config.txt $(STAGE)/config.txt
+	@for f in $(DISK_FILES); do \
+	  mkdir -p "$(STAGE)/$$(dirname "$${f#*=}")" && cp "$${f%%=*}" "$(STAGE)/$${f#*=}" || exit 1; \
+	done
+	@echo "Copy the contents of $(STAGE) to the FAT partition of the SD card."
 
 test: all
 	python3 $(ROOT)/tools/baremetal_qemu_test.py $(OUT)
@@ -135,5 +168,5 @@ clean:
 	rm -rf $(OUT)
 
 .SECONDARY: $(OUT)/pi3/lugforth.elf $(OUT)/pi4/lugforth.elf
-.PHONY: all run run-pi3 run-pty screen gui breakout roguelike disk test clean FORCE
+.PHONY: all run run-pi3 run-pty screen gui breakout roguelike disk stage test clean FORCE
 FORCE:

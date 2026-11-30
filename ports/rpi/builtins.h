@@ -25,7 +25,7 @@
   YV(internals, REALLOC, SET realloc(a1, n0); NIP)
 
 #define REQUIRED_SYSTEM_SUPPORT \
-  X("MS-TICKS", MS_TICKS, PUSH ms_ticks()) \
+  XL("MS-TICKS", MS_TICKS, PUSH ms_ticks()) \
   XV(internals, "RAW-YIELD", RAW_YIELD, snd_pump(); term_poll()) \
   XV(internals, "RAW-TERMINATE", RAW_TERMINATE, if (term_bye()) { DROP; PARK; return rp; } rpi_terminate(n0); DROP) \
   YV(internals, getchar_timeout_us, n0 = getchar_timeout_us(n0)) \
@@ -39,6 +39,7 @@
   XV(rpi, "UART-BASE", UART_BASE_OP, PUSH UART_BASE) \
   XV(rpi, "GPIO-BASE", GPIO_BASE_OP, PUSH GPIO_BASE) \
   XV(rpi, "BOARD", BOARD, PUSH BOARD_NAME; PUSH sizeof(BOARD_NAME) - 1) \
+  XV(rpi, "SD-REPORT-TEXT", SD_REPORT, { const char *t = sd_report(); PUSH t; PUSH strlen(t); }) \
   XV(rpi, "USB-REPORT", USB_REPORT, { const char *t = usb_report(); PUSH t; PUSH strlen(t); })
 
 #define BM_VOC rpi
@@ -55,4 +56,4 @@
   CALLING_OPCODE_LIST \
   FLOATING_POINT_LIST
 
-#define VOCABULARY_LIST V(forth) V(internals) V(rpi)
+#define VOCABULARY_LIST V(forth) V(internals) V(rpi) V(lugforth)

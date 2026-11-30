@@ -94,10 +94,12 @@ class Board:
     raise RuntimeError('timeout waiting for %r, got:\n%s%s' % (text, self.out[start:],
                        '\nQEMU: ' + err if err else ''))
 
-  def boot(self, timeout=60):
+  def boot(self, timeout=60, layers=True):
     i = self.wait_for(PROMPT, 0, timeout)
     banner = self.out[:i]
     self.pos = self.prompt_end
+    if layers:   # the tests type words of every layer (common/layers.fs; none on efi)
+      self.run('[defined] layers-all [if] layers-all [then]')
     return banner
 
   def run(self, line, timeout=20):
@@ -914,6 +916,63 @@ def test_board(name, args, has_gpio, tmp):
   check_disk(disk, spec, what, long_create=True, mkdir=True)
 
 
+def test_xhci(tmp, out):
+  """virt with an xHCI controller behind a PCIe root port, as on the Pi 4
+  (xhci.h, pcie.h): a keyboard, a tablet and a mouse behind a USB hub. Enough
+  keys to go several times round the rings."""
+  args = ['-M', 'virt', '-cpu', 'cortex-a53', '-m', '128M', '-device', 'ramfb',
+          '-device', 'pcie-root-port,id=rp', '-device', 'qemu-xhci,id=x,bus=rp',
+          '-device', 'usb-hub,bus=x.0,port=1', '-device', 'usb-kbd,bus=x.0,port=1.1',
+          '-device', 'usb-tablet,bus=x.0,port=1.2', '-device', 'usb-mouse,bus=x.0,port=2',
+          '-kernel', os.path.join(out, 'virt', 'lugforth.elf')]
+  print('qemu-virt + xHCI: qemu %s' % ' '.join(args))
+  b = Board(args, tmp)
+  try:
+    banner = b.boot(layers=False)
+    r = b.run('s" x" s" x" compare .  1 +to') + b.run('also rpi usb-devices previous') + b.run('gfx audio-open? . previous')
+    check('layers: a bare prompt has no lugforth words, rpi and gfx stay', r,
+          '+to NOT FOUND' in r and 'reports' not in r.split('NOT FOUND')[0] and r.count('NOT FOUND') == 1)
+    b.run('layers')
+    check('xhci: found on bus 1', banner, 'xHCI 1b36:000d on bus 1' in banner)
+    check('xhci: hub, keyboard, tablet and mouse', banner,
+          all(w in banner for w in (', hub', 'keyboard on', 'tablet on', 'mouse on')))
+    test_input(b, 'xhci')
+    b.run('variable n')
+    for i in range(30):
+      keys = []
+      for k in ['1', 'spc', 'n', 'spc', 'shift+equal', 'shift+1', 'ret']:   # 1 n +!
+        if k.startswith('shift+'):
+          keys += [qkey('shift', True), qkey(k[6:], True), qkey(k[6:], False), qkey('shift', False)]
+        else:
+          keys += [qkey(k, True), qkey(k, False)]
+      for j in range(0, len(keys), 8):        # the keyboard queues 16 events
+        b.qmp(keys[j:j + 8])
+        time.sleep(0.05)
+      b.wait_for(PROMPT, b.pos, 10)
+      b.pos = b.prompt_end
+    r = b.run('n @ .')
+    check('xhci: 30 lines typed, past the end of the rings', r, r.split()[0] == '30')
+    # A held key repeats (usbhid.h): after 0.4 s, 25 a second.
+    b.qmp([qkey('z', True)])
+    time.sleep(1.2)
+    b.qmp([qkey('z', False)])
+    time.sleep(0.3)
+    start = b.pos
+    b.qmp([qkey('ret', True), qkey('ret', False)])
+    b.wait_for(PROMPT, start, 10)
+    held = max([len(w) for w in re.findall('z+', b.out[start:])] or [0])
+    b.pos = b.prompt_end
+    check('xhci: a held key repeats (%d z)' % held, '', 8 <= held <= 40)
+    r = b.run('usb-devices')
+    check('xhci: reports counted, no error', r, r.count(' 0 errors, last code 0') == 3)
+    code = b.bye()
+    check('bye exits qemu', code, code is not None)
+  except Exception as e:
+    check('session', str(e), False)
+  finally:
+    b.kill()
+
+
 def main():
   out = sys.argv[1] if len(sys.argv) > 1 else 'out/rpi'
   tmp = os.path.join(out, 'test')
@@ -929,6 +988,7 @@ def main():
   test_board('pi3', ['-M', 'raspi3b', '-no-reboot', '-device', 'usb-kbd', '-device', 'usb-tablet',
                      '-device', 'usb-mouse',
                      '-kernel', os.path.join(out, 'pi3', 'kernel8.img')], True, tmp)
+  test_xhci(tmp, out)
   print('%s' % ('ALL OK' if failures == 0 else '%d FAILED' % failures))
   sys.exit(1 if failures else 0)
 

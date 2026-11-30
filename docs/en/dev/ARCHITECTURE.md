@@ -98,13 +98,14 @@ Boot sequence (platform e.g. posix):
    case
 4. `common/phase_filetools.fs`, `common/phase_desktop.fs` — file I/O,
    desktop integration
-5. `common/layers.fs` (posix only, before `autoboot.fs`) — moves the
+5. `common/layers.fs` (posix, before `autoboot.fs`; rpi, after it) -
+   moves the
    words that are not in the Forth 2012 standard out of `forth`, into
    the vocabularies `lugforth`, `shell` and `apps`; see "Layers" below
 6. `common/fini.fs` — transfers builtins into dictionary, sets up
    save/restore baseline, executes autoboot xt
 
-### Layers (posix)
+### Layers (posix and rpi)
 
 `common/layers.fs` runs at the end of the posix boots, once every word
 is defined. `layer{ names }layer` moves each named word, by name, from
@@ -148,6 +149,12 @@ in `lugforth-mini` or with `-DLUGFORTH_NO_SEE_SOURCE`.
 `common/layers_tests.fs` checks that `forth` holds the standard words
 and the few listed beside them, and that every standard word is found
 with the layers off.
+
+The Pi boot loads it after `ports/baremetal/autoboot.fs` (whose
+`boot-prompt` it hooks), then `ports/rpi/layers_start.fs` puts the Pi's
+own words in the layers and sets `lay-bare`: every start there is a bare
+one. `rpi` and `gfx` are in `apps`, so `also rpi` can be typed at the
+prompt. The EFI, DOS, Windows and web boots have no layers.
 
 ### The `importation.py` Tool
 

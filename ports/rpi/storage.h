@@ -17,13 +17,27 @@
 //   PERIPHERAL_BASE + 0x300000, polled, data moved by the CPU (no DMA).
 //   QEMU raspi3b: -drive if=sd,format=raw,file=card.img (a size that is a
 //   power of 2).
-// - Pi 4: the same driver on EMMC2 (0xFE340000). WRITTEN BLIND.
+// - Pi 4: the same driver on EMMC2 (0xFE340000), a standard SDHCI: the card
+//   must be powered through its registers. Reads on a Pi 4 B (2026-11-30).
 // - QEMU virt: virtio-blk (-drive if=none,id=d0,format=raw,file=disk.img
 //   -device virtio-blk-device,drive=d0), over virtio.h.
 
 static int blk_ready;
 
+// What happened to the card, for the word sd-report.
+static char sd_text[320];
+static int sd_text_len;
+__attribute__((unused)) static void sd_say(const char *format, ...) {
+  va_list args;
+  va_start(args, format);
+  int room = (int) sizeof sd_text - sd_text_len;
+  int n = vsnprintf(sd_text + sd_text_len, (size_t) room, format, args);
+  va_end(args);
+  if (n > 0) sd_text_len += n < room ? n : room - 1;
+}
+
 #if defined(RPI_BOARD_VIRT)
+# define SD_LAST_ERROR 0
 // ---- virtio-blk: a request is a header, the data, a status byte ----
 static struct virtq blk_q;
 static struct { uint32_t type, reserved; uint64_t sector; } *blk_hdr;
@@ -96,27 +110,41 @@ static int sd_high_capacity;                         // block addressing (SDHC/S
 static uint32_t sd_rca;
 static uint32_t sd_base_hz = 50000000;
 
+# ifdef RPI_BOARD_PI3
+#  define SD_CLOCK_ID 1                              // the firmware's number: EMMC
+# else
+#  define SD_CLOCK_ID 12                             // EMMC2
+# endif
+
 static void sd_delay_us(uint64_t us) { uint64_t e = us_ticks() + us; while (us_ticks() < e) {} }
 
 // Wait for any of `bits` in INTERRUPT; 0 if seen (and cleared), -1 on an
 // error or a timeout (and the error bits cleared).
+static uint32_t sd_error;                            // INTERRUPT of the last error
 static int sd_wait(uint32_t bits, uint64_t timeout_us) {
   uint64_t end = us_ticks() + timeout_us;
   for (;;) {
     uint32_t i = EREG(E_INTERRUPT);
-    if (i & 0xFFFF0000u) { EREG(E_INTERRUPT) = i; return -1; }
+    if (i & 0xFFFF0000u) { sd_error = i; EREG(E_INTERRUPT) = i; return -1; }
     if (i & bits) { EREG(E_INTERRUPT) = i & bits; return 0; }
     if (us_ticks() > end) return -1;
   }
 }
 
-static int sd_cmd(uint32_t index, uint32_t flags, uint32_t arg) {
+static uint32_t sd_failed_index, sd_failed_interrupt;   // the last command that failed
+static int sd_send(uint32_t index, uint32_t flags, uint32_t arg) {
   uint64_t end = us_ticks() + 100000;
   while (EREG(E_STATUS) & 1) { if (us_ticks() > end) return -1; }   // CMD_INHIBIT
   EREG(E_INTERRUPT) = 0xFFFFFFFFu;
   EREG(E_ARG1) = arg;
   EREG(E_CMDTM) = (index << 24) | flags;
   return sd_wait(1, 500000);                                         // CMD_DONE
+}
+
+static int sd_cmd(uint32_t index, uint32_t flags, uint32_t arg) {
+  int r = sd_send(index, flags, arg);
+  if (r) { sd_failed_index = index; sd_failed_interrupt = sd_error; }
+  return r;
 }
 
 static int sd_app_cmd(uint32_t index, uint32_t flags, uint32_t arg) {
@@ -140,7 +168,7 @@ static int sd_clock(uint32_t hz) {
   return 0;
 }
 
-static void blk_init(void) {
+static void sd_start(void) {
 # ifdef RPI_BOARD_PI3
   // GPIO 48..53 to ALT3: the card slot on this controller (not SDHOST).
   for (int pin = 48; pin <= 53; pin++) {
@@ -150,13 +178,19 @@ static void blk_init(void) {
   }
 # endif
   static volatile uint32_t m[8] __attribute__((aligned(16)));
-  m[0] = 8 * 4; m[1] = 0; m[2] = 0x30002; m[3] = 8; m[4] = 0; m[5] = 1; m[6] = 0; m[7] = 0;
+  m[0] = 8 * 4; m[1] = 0; m[2] = 0x30002; m[3] = 8; m[4] = 0; m[5] = SD_CLOCK_ID; m[6] = 0; m[7] = 0;
   if (mbox_call(m) && m[6]) sd_base_hz = m[6];                      // EMMC clock rate
   EREG(E_CONTROL0) = 0;
   EREG(E_CONTROL1) = 1u << 24;                                      // reset the host
   uint64_t end = us_ticks() + 100000;
-  while (EREG(E_CONTROL1) & (7u << 24)) { if (us_ticks() > end) return; }
-  if (sd_clock(400000)) return;
+  while (EREG(E_CONTROL1) & (7u << 24)) { if (us_ticks() > end) { sd_say("sd: reset not over\r\n"); return; } }
+# ifdef RPI_BOARD_PI4
+  EREG(E_CONTROL0) = 0x0F00;                                        // card power on, 3.3 V
+  sd_delay_us(10000);
+# endif
+  sd_say("sd: base clock %u Hz, control %x %x, status %x\r\n", (unsigned) sd_base_hz,
+         (unsigned) EREG(E_CONTROL0), (unsigned) EREG(E_CONTROL1), (unsigned) EREG(E_STATUS));
+  if (sd_clock(400000)) { sd_say("sd: the clock does not settle\r\n"); return; }
   EREG(E_IRPT_EN) = 0;                                              // polled
   EREG(E_IRPT_MASK) = 0xFFFFFFFFu;
   EREG(E_INTERRUPT) = 0xFFFFFFFFu;
@@ -170,7 +204,7 @@ static void blk_init(void) {
     if (ocr & (1u << 31)) break;                                    // powered up
     sd_delay_us(10000);
   }
-  if (!(ocr & (1u << 31))) return;
+  if (!(ocr & (1u << 31))) { sd_say("sd: the card does not power up, OCR %x\r\n", (unsigned) ocr); return; }
   sd_high_capacity = (ocr >> 30) & 1;
   if (sd_cmd(2, R_136, 0)) return;                                  // ALL_SEND_CID
   if (sd_cmd(3, R_48, 0)) return;                                   // SEND_RELATIVE_ADDR
@@ -179,6 +213,13 @@ static void blk_init(void) {
   if (sd_clock(25000000)) return;
   if (!sd_high_capacity && sd_cmd(16, R_48, 512)) return;           // SET_BLOCKLEN
   blk_ready = 1;
+}
+
+static void blk_init(void) {
+  sd_start();
+  if (blk_ready) sd_say("sd: card ready, %s\r\n", sd_high_capacity ? "high capacity" : "standard");
+  else sd_say("sd: no card: last failed command %u, INTERRUPT %x\r\n",
+              (unsigned) sd_failed_index, (unsigned) sd_failed_interrupt);
 }
 
 static int blk_io(uint32_t lba, void *buf, int write) {
@@ -196,6 +237,8 @@ static int blk_io(uint32_t lba, void *buf, int write) {
   }
   return sd_wait(2, 1000000);                                       // DATA_DONE
 }
+
+# define SD_LAST_ERROR sd_error
 
 #else
 static void blk_init(void) {}

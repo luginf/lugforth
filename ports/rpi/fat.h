@@ -904,3 +904,18 @@ static void fs_init(void) {
   blk_init();
   if (blk_ready) fat_mount();
 }
+
+// What sd-report shows: the card, then the volume found on it.
+static const char *sd_report(void) {
+  static char text[sizeof sd_text + 160];
+  int n = snprintf(text, sizeof text, "%s", sd_text);
+  if (fs.ok) snprintf(text + n, sizeof text - (size_t) n, "fat: FAT%d mounted\r\n", fs.type);
+  else if (blk_ready) {
+    uint8_t *b = cache_get(&c_data, 0);
+    if (!b) snprintf(text + n, sizeof text - (size_t) n, "fat: block 0 cannot be read, INTERRUPT %x\r\n",
+                     (unsigned) SD_LAST_ERROR);
+    else snprintf(text + n, sizeof text - (size_t) n, "fat: not mounted, block 0 ends %02x%02x, partition type %02x\r\n",
+                  b[510], b[511], b[446 + 4]);
+  }
+  return text;
+}

@@ -23,6 +23,8 @@
 #include <stdint.h>
 
 #include "ports/baremetal/term.h"
+// Layers (common/layers.fs): the non-standard primitives go in the vocabulary lugforth.
+#define LUGFORTH_VOC lugforth
 #include "common/tier0_opcodes.h"
 #include "common/tier1_opcodes.h"
 #include "common/tier2_opcodes.h"
@@ -59,9 +61,15 @@
 // ---- memory map: identity mapping of the first 4G in 2M blocks. The MMU
 // is not optional: with it off, every access is a Device access, and an
 // unaligned one faults (picolibc's memcpy does them, Forth's @ can). ----
-enum { MAP_NONE, MAP_NORMAL, MAP_DEVICE };
+// On virt and the Pi 4, the 2 MB above __ram_end are not cached: the memory
+// shared with the USB controller (xhci.h). Above the first 4 GB, the PCIe.
+enum { MAP_NONE, MAP_NORMAL, MAP_DEVICE, MAP_UNCACHED };
+extern char __ram_end[];
 
 static int map_kind(uint64_t a) {
+#if !defined(RPI_BOARD_PI3)
+  if (a >= (uint64_t) __ram_end && a < (uint64_t) __ram_end + 0x200000) return MAP_UNCACHED;
+#endif
 #if defined(RPI_BOARD_VIRT)
   if (a < 0x40000000UL) return MAP_DEVICE;    // flash, GIC, UART, virtio...
   if (a < 0x80000000UL) return MAP_NORMAL;    // RAM (-m up to 1G)
@@ -91,6 +99,8 @@ static void mmu_init(void) {
       switch (map_kind(a)) {
         case MAP_NORMAL:   // AttrIndx 1, inner shareable, AF
           d = a | (1 << 2) | (3 << 8) | (1 << 10) | 1; break;
+        case MAP_UNCACHED: // AttrIndx 2, outer shareable, AF, never executed
+          d = a | (2 << 2) | (2 << 8) | (1 << 10) | (3ULL << 53) | 1; break;
         case MAP_DEVICE:   // AttrIndx 0, AF, never executed
           d = a | (0 << 2) | (1 << 10) | (3ULL << 53) | 1; break;
         default:
@@ -100,13 +110,23 @@ static void mmu_init(void) {
     }
     page_l1[g] = (uint64_t) page_l2[g] | 3;
   }
-  uint64_t mair = 0x00 | (0xFFULL << 8);  // 0: Device-nGnRnE, 1: Normal WB
+  // A 1 GB block of device memory: the ECAM of virt, the PCIe window of the Pi 4.
+#if defined(RPI_BOARD_VIRT)
+  page_l1[0x4010000000UL >> 30] = (0x4010000000UL & ~0x3FFFFFFFUL) | (1 << 10) | (3ULL << 53) | 1;
+# define TCR_IPS (2ULL << 32)            // 40-bit physical: the ECAM is at 256 GB
+#else
+# if defined(RPI_BOARD_PI4)
+  page_l1[0x600000000UL >> 30] = 0x600000000UL | (1 << 10) | (3ULL << 53) | 1;
+# endif
+# define TCR_IPS (1ULL << 32)            // 36-bit physical
+#endif
+  uint64_t mair = 0x00 | (0xFFULL << 8) | (0x44ULL << 16);  // 0: Device-nGnRnE, 1: Normal WB, 2: uncached
   uint64_t tcr = 25                        // T0SZ: 39-bit VA, starts at level 1
                | (1 << 8) | (1 << 10)      // inner/outer write-back
                | (3 << 12)                 // inner shareable
                | (0 << 14)                 // 4K granule
                | (1 << 23)                 // no TTBR1 walks
-               | (1ULL << 32);             // IPS: 36-bit physical
+               | TCR_IPS;
   __asm__ volatile(
     "msr mair_el1, %0\n"
     "msr tcr_el1, %1\n"
@@ -393,7 +413,12 @@ extern void _set_tls(void *tls);
 #include "ports/baremetal/console.h"
 #include "ports/rpi/virtio.h"
 #include "ports/baremetal/input.h"
-#include "ports/rpi/usb.h"
+#include "ports/rpi/usbhid.h"
+#if defined(RPI_BOARD_PI3)
+# include "ports/rpi/usb.h"
+#else
+# include "ports/rpi/xhci.h"
+#endif
 #include "ports/rpi/sound.h"
 #include "ports/rpi/storage.h"
 #include "ports/rpi/fat.h"
