@@ -21,11 +21,13 @@ create path-buf 80 allot
    begin line-buf 256 r@ read-line throw while line-buf swap evaluate repeat drop
    r> close-file throw ;
 : chess-no-run ;   \ chess_console.fs loads without playing
+: chess-cursor-no-run ;   \ so does chess_cursor.fs
 [defined] layers-base [if] layers-base [then]   \ the standard words alone
 s" chess.fs" ' load-standard catch [   \ [: a line that failed may have left a definition open
 s" chess_console.fs" ' load-standard catch [
+s" chess_cursor.fs" ' load-standard catch [
 [defined] layers-all [if] layers-all [then]
-0 t=  0 t=   \ 1, 2: the engine and the console loaded with the standard words only
+0 t=  0 t=  0 t=   \ 1, 2, 3: the engine, the console and the cursor console loaded with the standard words only
 
 ( ---- The rules: positions counted by perft, compared with known numbers ---- )
 new-game  1 perft 20 t=   2 perft 400 t=   3 perft 8902 t=
@@ -82,6 +84,17 @@ s" level 2" cmd  level 2 t=   s" level 9" cmd  level 2 t=
 s" black" cmd  computer 1 t=  flipped -1 t=   s" white" cmd  computer -1 t=
 s" fen 4k3/8/8/8/8/8/8/4K2R w K - 0 1" cmd  s" e1g1" cmd  6 0 piece@ king t=
 s" quit" cmd  quitting -1 t=
+
+( ---- The cursor console: taking a piece, the squares it can go to ---- )
+s" two" cmd  s" new" cmd  home-cursor   cur-c cur-r scr>sq 4 1 >sq t=
+4 1 >sq enter-sq   sel 4 1 >sq t=   4 3 >sq target? -1 t=   4 5 >sq target? 0 t=
+0 4 >sq enter-sq   msg 1 t=   sel 4 1 >sq t=            \ a square it cannot reach
+4 3 >sq enter-sq   4 3 piece@ pawn t=   sel 0 t=   side -1 t=
+4 6 >sq enter-sq   sel 4 6 >sq t=   0 to sel
+4 3 >sq enter-sq   msg 4 t=   sel 0 t=                  \ not a piece of black
+1 to flipped   0 0 scr>sq 7 0 >sq t=   0 to flipped
+s" fen 4k3/P7/8/8/8/8/8/4K3 w - - 0 1" cmd   0 6 >sq to sel
+0 7 >sq move-to m-promo queen t=   0 6 >sq move-to 0 t=   0 to sel
 
 ( ---- The game played with the mouse, chess_play.fs, and the pictures ---- )
 \ loaded after the tests of the console: both have computer and flipped

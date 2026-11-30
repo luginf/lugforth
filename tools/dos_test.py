@@ -58,7 +58,7 @@ def host(d, name):   # DOS writes its names in capitals: the file on the Linux s
   return None
 
 
-SCRIPT = r'''1 2 + . cr
+SCRIPT = r'''layers-all 1 2 + . cr
 : sq dup * ;  7 sq .
 3.5e 2e f* f.
 -8 @ .
@@ -288,6 +288,7 @@ def interactive(disk):
       return [r.rstrip() for r in open(f, encoding='latin-1').read().split('\n')] if f else []
 
     typ('include dump.fs'); key('Return')
+    typ('layers-all'); key('Return'); time.sleep(0.5)
     typ('use e.fb  blocks-editor 1'); key('Return'); time.sleep(1)   # first: it clears the screen when it ends
     # (a second before Ctrl+S in the editors: the typing reaches them first)
     typ(': cube dup dup * * ;'); time.sleep(1); key('ctrl+s'); key('ctrl+q')

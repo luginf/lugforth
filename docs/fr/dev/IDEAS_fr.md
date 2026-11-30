@@ -186,3 +186,23 @@ programmes supposent une taille (Space Invaders 224x240, magnoquill
 web est choisi par la page. Le contrat devrait dire comment un programme
 demande la taille (`screen-w`, `screen-h`?) et s'il doit s'adapter
 (magnoquill a déjà un mode petit écran) ou si la couche met à l'échelle.
+
+Ouvert, pour plus tard (2026-11-30): un port rétro sur une machine « 16
+bits », l'Atari ST d'abord. Le noyau veut GCC (goto calculés, `&&
+OP_...`) et des cellules d'au moins 32 bits: le 8086/286 (segments,
+`gcc-ia16`) et les processeurs 8 bits (6502, Z80, 65816: pas de GCC
+utilisable) sont exclus; le 68000 a des registres de 32 bits et un
+espace plat. Candidats: Atari ST (`m68k-atari-mint-gcc`, TOS/GEMDOS,
+essai dans Hatari; un 1040ST, ou un 520ST pour le noyau seul) et Amiga
+(`m68k-amigaos-gcc` de bebbo, dos.library, son et graphisme; 1 Mo). But:
+les mots du Forth 2012 (les 406 d'ANS), pas ceux de posix. Un strict
+minimum pour l'ST: les trois niveaux d'opcodes, `phase1`, `phase2`,
+`interpret_control`, les fichiers, l'édition de ligne; pas de flottants
+(`floats.h` fait 2,8 Ko: les ~50 mots de FLOATING manqueraient), pas de
+layers, `see` sans son source C (`-DLUGFORTH_NO_SEE_SOURCE`), pas
+d'éditeurs, de graphisme ni de son. Mesure: `lugforth-mini` de posix
+fait 178 Ko (64 bits, avec symboles); le source du noyau C
+(`common/*.h`) fait 36 Ko, l'essentiel du poids est le Forth de
+démarrage compilé dans le binaire. Pas essayé: la première étape est
+d'installer le cross-compilateur et de voir si le noyau mini compile sans
+flottants (cellules de 32 bits comme sur le web: `*/` pour le 16.16).

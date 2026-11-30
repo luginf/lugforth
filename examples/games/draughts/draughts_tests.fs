@@ -22,11 +22,13 @@ create path-buf 80 allot
    begin line-buf 256 r@ read-line throw while line-buf swap evaluate repeat drop
    r> close-file throw ;
 : draughts-no-run ;   \ draughts_console.fs loads without playing
+: draughts-cursor-no-run ;   \ so does draughts_cursor.fs
 [defined] layers-base [if] layers-base [then]
 s" draughts.fs" ' load-standard catch [   \ [: a line that failed may have left a definition open
 s" draughts_console.fs" ' load-standard catch [
+s" draughts_cursor.fs" ' load-standard catch [
 [defined] layers-all [if] layers-all [then]
-0 t=  0 t=   \ 1, 2: the engine and the console loaded with the standard words only
+0 t=  0 t=  0 t=   \ 1, 2, 3: the engine, the console and the cursor console loaded with the standard words only
 
 ( ---- The rules: positions counted by perft, known numbers ---- )
 new-game  1 perft 9 t=   2 perft 81 t=   3 perft 658 t=   4 perft 4265 t=
@@ -82,6 +84,17 @@ s" level 3" cmd  level 3 t=   s" level 0" cmd  level 3 t=
 s" black" cmd  computer 1 t=  flipped -1 t=   s" white" cmd  computer -1 t=
 s" fen W:WK46:B23" cmd  s" 46x19" cmd  19 square@ 2 t=   23 square@ 0 t=
 s" quit" cmd  quitting -1 t=
+
+( ---- The cursor console: the piece taken, its squares, the compulsory capture ---- )
+s" two" cmd  s" new" cmd  home-cursor   cur-c cur-r scr>n 31 t=
+31 enter-n   sel 31 t=   27 target? -1 t=   26 target? -1 t=   28 target? 0 t=
+28 enter-n   msg 1 t=   sel 31 t=                   \ a square it cannot reach
+27 enter-n   27 square@ 1 t=   sel 0 t=   side -1 t=
+27 enter-n   msg 4 t=   sel 0 t=                    \ not a piece of black
+1 0 scr>n 1 t=   1 to flipped   1 0 scr>n 50 t=   0 0 scr>n 0 t=   0 to flipped
+s" fen W:W28,33:B23" cmd   33 enter-n   msg 6 t=   sel 0 t=
+28 enter-n   sel 28 t=   19 target? -1 t=   6 to cur-c  3 to cur-r
+23 taken? -1 t=   1 taken? 0 t=   19 move-to m-count 1 t=   0 to sel
 
 ( ---- The game played with the mouse, draughts_play.fs ---- )
 \ loaded after the tests of the console: both have computer and flipped

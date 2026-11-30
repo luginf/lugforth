@@ -25,4 +25,6 @@ needs ../../common/abc.fs
 needs ../../common/flood.fs
 needs ../baremetal/sdl2.fs
 needs autoboot.fs
+needs ../../common/layers.fs   \ after autoboot.fs: it hooks the boot prompt
+needs layers_start.fs
 needs ../../common/fini.fs

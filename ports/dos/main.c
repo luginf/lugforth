@@ -53,6 +53,8 @@
 static double dos_fmin(double a, double b) { return a != a ? b : b != b ? a : a < b ? a : b; }
 static double dos_fmax(double a, double b) { return a != a ? b : b != b ? a : a > b ? a : b; }
 
+// Layers (common/layers.fs): the non-standard primitives go in the vocabulary lugforth.
+#define LUGFORTH_VOC lugforth
 #include "common/tier0_opcodes.h"
 #include "common/tier1_opcodes.h"
 #include "common/tier2_opcodes.h"

@@ -7,6 +7,7 @@ written with the words of the Forth 2012 standard only.
 
 ```sh
 lugforth examples/games/draughts/draughts_console.fs   # the terminal
+lugforth examples/games/draughts/draughts_cursor.fs    # the terminal, played with the arrow keys
 lugforth examples/games/draughts/gfx_draughts.fs       # SDL2, with sounds
 lugforth examples/games/draughts/ui_draughts.fs        # a native window (make -C ports/iup first)
 lugforth examples/games/draughts/draughts_tests.fs     # the tests, PASS at the end
@@ -20,6 +21,7 @@ In the browser: `draughts.html` (the SDL2 version), and
 |---|---|---|
 | `draughts.fs` | the engine: rules, moves, search | standard |
 | `draughts_console.fs` | the game in a terminal, moves typed as `32-28` | standard |
+| `draughts_cursor.fs` | the terminal again, with a cursor: arrows, Enter takes a piece and shows its squares (and the pieces a capture takes), Enter plays, Tab chooses between two ways to the same square (ANSI escapes, `key?`) | standard + ANSI |
 | `draughts_play.fs` | the game played with the mouse: the piece taken, taking back, sides | standard |
 | `gfx_draughts.fs` | the SDL2 window, with sounds | `gfx` |
 | `ui_draughts.fs` | the native window: menus, buttons, a canvas | `ui` |

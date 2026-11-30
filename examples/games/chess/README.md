@@ -6,6 +6,7 @@ with the words of the Forth 2012 standard only.
 
 ```sh
 lugforth examples/games/chess/chess_console.fs   # the terminal
+lugforth examples/games/chess/chess_cursor.fs    # the terminal, played with the arrow keys
 lugforth examples/games/chess/gfx_chess.fs       # SDL2: pictures and sounds
 lugforth examples/games/chess/ui_chess.fs        # a native window (make -C ports/iup first)
 lugforth examples/games/chess/chess_tests.fs     # the tests, PASS at the end
@@ -19,6 +20,7 @@ In the browser: `chess.html` (the SDL2 version), and
 |---|---|---|
 | `chess.fs` | the engine: rules, moves, search | standard |
 | `chess_console.fs` | the game in a terminal, moves typed as `e2e4` | standard |
+| `chess_cursor.fs` | the terminal again, with a cursor: arrows, Enter takes a piece and shows its moves, Enter plays (ANSI escapes, `key?` for the arrows) | standard + ANSI |
 | `chess_art.fs` | pictures of the pieces (12x12) and a font of 3x5 | standard |
 | `chess_art_vec.fs` | the pieces as shapes, drawn at any size: the skin "vector" of `ui_chess.fs` | standard |
 | `chess_play.fs` | the game played with the mouse: the piece taken, taking back, sides | standard |

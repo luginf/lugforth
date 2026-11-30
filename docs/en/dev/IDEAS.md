@@ -179,3 +179,22 @@ size (Space Invaders 224x240, magnoquill 800x800), but the GBA is
 page. The contract should say how a program asks for the size
 (`screen-w`, `screen-h`?) and whether it must adapt (magnoquill already
 has a small-screen mode) or the layer scales.
+
+Open, for later (2026-11-30): a retro port to a "16 bit" machine, the
+Atari ST first. The kernel needs GCC (computed gotos, `&& OP_...`) and
+cells of at least 32 bits, so the 8086/286 (segments, `gcc-ia16`) and
+the 8-bit CPUs (6502, Z80, 65816: no usable GCC) are out; the 68000 has
+32-bit registers and a flat address space. Candidates: Atari ST
+(`m68k-atari-mint-gcc`, TOS/GEMDOS, tested in Hatari; a 1040ST, or a
+520ST for the kernel alone) and Amiga (`m68k-amigaos-gcc` of bebbo,
+dos.library, sound and graphics; 1 MB). Aim: the Forth 2012 standard
+words (the 406 of ANS), not the posix ones. A strict
+minimum for the ST: the three tiers of opcodes, `phase1`, `phase2`,
+`interpret_control`, files, line editor; no floats (`floats.h` is 2.8 KB:
+the ~50 words of FLOATING would be missing), no layers, `see` without its
+C source (`-DLUGFORTH_NO_SEE_SOURCE`), no editors, graphics or sound.
+Measure: `lugforth-mini` of posix is 178 KB (64 bit, with symbols); the
+source of the C kernel (`common/*.h`) is 36 KB, most of the weight is
+the boot Forth compiled into the binary. Not tried: first step is to
+install the cross compiler and see whether the mini kernel compiles
+without floats (cells of 32 bits as on the web: `*/` for 16.16).

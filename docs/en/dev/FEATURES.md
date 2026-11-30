@@ -990,6 +990,15 @@ taken, take back, sides) are shared by the two windows. Details in
   `?run=ui_chess.fs` (they include the engine, served beside the page).
   The three played in headless Chromium, a move and the answer of the
   computer each (level 3 answers in about half a second there).
+- Arrow-key console (2026-11-30): `chess_cursor.fs`, a fourth front
+  end on the same engine. Arrows (or hjkl) move a cursor, Enter on a
+  piece of the side to move marks it `[P]` and shows its squares (`*`
+  empty, `( )` capture), Enter on one plays it (a question for the
+  promotion), Esc lets go; u, n, w, b, t, + -, q as commands. ANSI
+  escapes and `key?` to read `ESC [ A`; loads `chess_console.fs` for the
+  engine side. Played in a pty (select, play, answer of the computer);
+  `chess_tests.fs` loads it with the standard words and checks the
+  squares. Not tried on the EFI/Pi console or the web terminal.
 - Two skins in `ui_chess.fs` (2026-11-29), chosen in the menu Pieces
   or with `s`: "Vector", the default, the pieces of `chess_art_vec.fs`
   (shapes on 360 units, filled row by row at any size, in standard
@@ -1034,6 +1043,15 @@ Details in `examples/games/draughts/README.md`.
 - Traps met: a `case` whose default leaves a value (`0 swap` before
   `endcase` where nothing should stay) shows only as a stack that grows
   in the tests; `p-num` and `p-next` are words of gfx too, renamed.
+- Arrow-key console (2026-11-30): `draughts_cursor.fs`, as
+  `chess_cursor.fs`. Enter on a piece marks it `[w]` and shows its
+  squares (`*`); with the cursor on one, the pieces that move takes are
+  shown `(b)`. Tab chooses between two captures that end on the same
+  square (the engine keeps both). The squares are those of the board,
+  the number of the one under the cursor is written below. Played in a
+  pty; `draughts_tests.fs` loads it with the standard words and checks
+  the squares, the compulsory capture and the pieces taken. Not tried on
+  the EFI/Pi console or the web terminal.
 
 ## 3D, the `opengl` words (ports/posix/gl.fs, ports/web/gl.fs) - 2026-11-30
 

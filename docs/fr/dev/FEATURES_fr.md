@@ -973,6 +973,16 @@ fenêtres. Détails dans `examples/games/chess/README.md`.
   `?run=ui_chess.fs` (elles incluent le moteur, servi à côté de la
   page). Les trois joués dans Chromium sans écran, un coup et la réponse
   de l'ordinateur chacun (le niveau 3 y répond en une demi-seconde).
+- Console à flèches (2026-11-30): `chess_cursor.fs`, une quatrième
+  interface sur le même moteur. Les flèches (ou hjkl) déplacent un
+  curseur, Entrée sur une pièce du camp qui joue la marque `[P]` et
+  montre ses cases (`*` vide, `( )` prise), Entrée sur l'une d'elles
+  joue le coup (question pour la promotion), Échap relâche; u, n, w, b,
+  t, + -, q en commandes. Séquences ANSI et `key?` pour lire `ESC [ A`;
+  charge `chess_console.fs` pour la partie moteur. Joué dans un pty
+  (sélection, coup, réponse de l'ordinateur); `chess_tests.fs` le charge
+  avec les mots standard et vérifie les cases. Pas essayé sur la console
+  EFI/Pi ni le terminal web.
 - Deux skins dans `ui_chess.fs` (2026-11-29), choisis dans le menu
   Pieces ou avec `s`: « Vector », par défaut, les pièces de
   `chess_art_vec.fs` (des formes sur 360 unités, remplies rangée par
@@ -1023,3 +1033,12 @@ sur le web (`draughts.html`, `terminal.html?run=draughts_console.fs`,
   (`0 swap` avant `endcase` là où rien ne doit rester) ne se voit que
   par une pile qui grandit dans les tests; `p-num` et `p-next` sont
   aussi des mots de gfx, renommés.
+- Console à flèches (2026-11-30): `draughts_cursor.fs`, comme
+  `chess_cursor.fs`. Entrée sur une pièce la marque `[w]` et montre ses
+  cases (`*`); le curseur sur l'une d'elles, les pièces prises par ce
+  coup sont montrées `(b)`. Tab choisit entre deux prises qui finissent
+  sur la même case (le moteur garde les deux). Le numéro de la case sous
+  le curseur est écrit en dessous. Joué dans un pty; `draughts_tests.fs`
+  le charge avec les mots standard et vérifie les cases, la prise
+  obligatoire et les pièces prises. Pas essayé sur la console EFI/Pi ni
+  le terminal web.

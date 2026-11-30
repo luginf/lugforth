@@ -70,4 +70,4 @@
   CALLING_OPCODE_LIST \
   FLOATING_POINT_LIST
 
-#define VOCABULARY_LIST V(forth) V(internals) V(dos)
+#define VOCABULARY_LIST V(forth) V(internals) V(dos) V(lugforth)

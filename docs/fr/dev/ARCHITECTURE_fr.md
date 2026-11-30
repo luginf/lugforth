@@ -107,13 +107,13 @@ Séquence de démarrage (plateforme, par exemple posix):
    code, locales, case
 4. `common/phase_filetools.fs`, `common/phase_desktop.fs` — E/S de
    fichiers, intégration au bureau
-5. `common/layers.fs` (posix, avant `autoboot.fs`; rpi, après) - sort de
+5. `common/layers.fs` (posix, avant `autoboot.fs`; rpi et dos, après) - sort de
    `forth` les mots qui ne sont pas dans la norme Forth 2012, vers les
    vocabulaires `lugforth`, `shell` et `apps`; voir « Couches » plus bas
 6. `common/fini.fs` — transfère les mots intégrés dans le dictionnaire,
    installe la base de sauvegarde/restauration, exécute le xt d'autoboot
 
-### Couches (posix et rpi)
+### Couches (posix, rpi et dos)
 
 `common/layers.fs` tourne à la fin des démarrages posix, une fois tous
 les mots définis. `layer{ noms }layer` déplace chaque mot nommé, par son
@@ -162,7 +162,12 @@ Le démarrage du Pi le charge après `ports/baremetal/autoboot.fs` (dont
 il accroche le `boot-prompt`), puis `ports/rpi/layers_start.fs` range
 les mots propres au Pi et pose `lay-bare` : chaque démarrage y est nu.
 `rpi` et `gfx` sont dans `apps`, `also rpi` se tape donc au prompt. Les
-démarrages EFI, DOS, Windows et web n'ont pas de couches.
+Le démarrage DOS fait de même avec `ports/dos/layers_start.fs` (`dos`,
+`azerty`, `turnkey`... dans `apps`, `md` et `rd` dans `shell`), mais
+seul un démarrage sans programme ni turnkey est nu: `dos-boot` pose
+`lay-bare` d'après `argc` avant le prompt de démarrage.
+`tools/dos_test.py` envoie `layers-all` d'abord. Les démarrages EFI,
+Windows et web n'ont pas de couches.
 
 ### L'outil `importation.py`
 
