@@ -67,6 +67,8 @@ Le détail de chacun est dans le [manuel](docs/fr/MANUAL_fr.md).
   graphique (`examples/graphics/gfx_turtle.fs`)
 * [r3forth](https://github.com/phreda4/r3) de Pablo Hugo Reda (phreda): tetris, snake et démineur sont
   réécrits d'après ses jeux.
+* [eForth](https://github.com/chochain/eforth) de chochain, d'après le Dr C. H. Ting: les messages entre
+  fils d'exécution (`threads`: `send recv`) et les leçons du Dr Ting (`examples/lessons/`).
 * [WrithDeck](https://github.com/luginf/writhdeck): le modèle de `writhdeck`.
 
 Crédits et licences du code ajouté: [NOTICE](NOTICE).

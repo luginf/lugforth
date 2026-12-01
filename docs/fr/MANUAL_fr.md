@@ -55,7 +55,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.11.30.15
+Lugforth v2026.12.01.1
 :; ===========>/>
 type 'info' for help
  ok
@@ -764,6 +764,45 @@ total: 1456 words in 17 vocabularies
   statiques) ont des couches pour l'instant. Sur le web, Windows, les
   cartes et le matériel nu, `forth` contient tous les mots, comme avant.
 
+## Fils d'exécution
+
+Sur POSIX (`lugforth`, pas `lugforth-mini`), le vocabulaire `threads`
+fait tourner des mots en même temps sur plusieurs cœurs, et leur permet
+de s'envoyer des messages (d'après le multitâche de [l'eForth de
+chochain](https://github.com/chochain/eforth)). Il est dans la couche
+`lugforth`: `layers-all` d'abord à une invite nue, puis `also threads`.
+
+| mot | pile | rôle |
+|---|---|---|
+| `thread` | `( xt -- t )` | un nouveau fil exécute `xt ( -- )`, avec ses propres piles |
+| `join` | `( t -- )` | attend la fin de `t`, puis le libère |
+| `me` | `( -- t )` | le fil qui tourne; `main-thread` pour le premier |
+| `send` | `( x t -- )` | met `x` dans la boîte aux lettres de `t` (64 messages; attend quand elle est pleine) |
+| `recv` | `( -- x )` | le plus ancien message pour moi (en attend un) |
+| `recv?` | `( -- x -1 \| 0 )` | pareil, sans attendre |
+| `lock` `unlock` | `( -- )` | un verrou pour tous les fils, autour d'un `.` ou d'un `type` |
+
+```forth
+layers-all also threads
+: part ( -- )   recv recv 0 -rot do i + loop main-thread send ;
+create ws 4 cells allot
+: sum ( -- n )   \ 0 + 1 + ... + 99999999 sur quatre cœurs
+   4 0 do ['] part thread ws i cells + ! loop
+   4 0 do i 25000000 * dup 25000000 + ws i cells + @ tuck send send loop
+   0 4 0 do recv + loop  4 0 do ws i cells + @ join loop ;
+sum .
+```
+
+Sur un PC à quatre cœurs, cette somme prend 110 ms contre 355 ms sur
+un seul fil. Les fils partagent le dictionnaire et la mémoire: un fil ne
+doit pas compiler, changer `base`, ni lever d'erreur. `catch` et `throw`
+gardent leur gestionnaire dans une seule variable, donc une erreur dans
+un fil (une division par zéro aussi) arrête Lugforth. Deux fils qui
+affichent des nombres en même temps mélangent leurs chiffres: mettre
+`lock` et `unlock` autour. `ms` peut servir dans un fil tant qu'aucune
+tâche coopérative (`task`, `start-task`) ne tourne. Tests:
+`ports/posix/pthreads_tests.fs`.
+
 ## Fenêtre console
 
 `lugforth -e mots...` (POSIX) exécute le reste de la ligne de commande
@@ -1186,6 +1225,7 @@ Raspberry Pi, Windows ni l'ESP32.
 | `zmachine.fs` | interpréteur de Z-machine en un seul fichier: joue les histoires Infocom et Inform (`.z3 .z4 .z5 .z8`), `zplay story.z5` (essayez `lugforth examples/games/zmachine.fs examples/games/zmachine/cave.z5`, ou `cave_fr.z5` en français); aussi sous gforth (`ports/gforth/zmachine-gforth.fs`) |
 | `fm/gfx_fm.fs` | synthétiseur FM, clavier MIDI sous Linux et dans le navigateur |
 | `inference/` | petit moteur d'inférence à règles, README en anglais et en français, Makefile avec des scénarios |
+| `lessons/` | les 18 leçons du Dr C. H. Ting (hello, le grand F, les boucles, un poème, la monnaie, les températures, un calendrier, les sinus, les racines carrées, les bases, la table ASCII, les nombres au hasard, les tableaux, `create does>`), en Forth standard |
 
 Licences: 2048, 3d et le moteur d'inférence sont des portages de projets
 de Marc Petremann ([eForth

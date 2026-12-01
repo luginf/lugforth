@@ -92,7 +92,7 @@ layer{
   vocabulary DEFINED? tib echo z>s s>zt s>z r~
   r| r" z" parse-name-more parse-more extend-line n. binary octal str extract
   hld script-bye prompt terminate K used remaining next for postpone, aft fp0
-  rp0 sp0 #! with-layers transfer{ }transfer
+  rp0 sp0 #! with-layers transfer{ }transfer threads
 }layer
 s" transfer" lay-move
 also lugforth   \ for the words below: { } cell/ >flags 'builtins...

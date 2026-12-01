@@ -13,9 +13,9 @@ variable tn   variable tfail
 create line-buf 256 allot
 create path-buf 80 allot
 : open-here ( a n -- fid )   \ a file of this folder, from the root of the repository or from here
-   s" examples/games/chess/" path-buf swap move
-   dup >r path-buf 21 + swap move  path-buf r> 21 + r/o open-file 0= if exit then drop
-   path-buf 21 + r/o open-file throw ;
+   >r  s" examples/games/chess/" path-buf swap move  path-buf 21 + r@ move
+   path-buf r@ 21 + r/o open-file 0= if r> drop exit then drop
+   path-buf 21 + r> r/o open-file throw ;
 : load-standard ( a n -- )   \ evaluates each line, as a Forth with the standard words only
    open-here >r
    begin line-buf 256 r@ read-line throw while line-buf swap evaluate repeat drop

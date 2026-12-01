@@ -1067,3 +1067,35 @@ under a real window manager. Matrices and shader shared in `gl_scene.fs`. Tested
 llvmpipe) and headless Chrome (SwiftShader); no real GPU run, no Windows,
 macOS or Haiku. `bye` on any web demo logs `objects[op] is not a function`
 in the browser console (seen in gfx_breakout too), not looked into.
+
+## Threads and messages (ports/posix/pthreads.fs) - 2026-12-01
+
+The vocabulary `threads` (layer `lugforth`, loaded by the POSIX boot,
+not by `lugforth-mini`): `thread join me send recv recv? lock unlock
+main-thread`, after the multitasking of the eForth of chochain (note
+`docs/fr/dev/inspirations/eforth_chochain_fr.md`). The file of uEforth
+with the same name was not loaded any more and crashed: its return
+stack for `forth_run` lacked the float stack pointer (`UNPARK` pops sp,
+fp and ip), it took the runner at `'sys 11 cells +` and looked for
+`libpthread.so`.
+
+- `thread` allocates with `malloc` (not `here`): a record, data and
+  return stacks of `thread-cells`, a float stack of `thread-floats`,
+  and two cells of code `[ thread-run ][ yield ]`. The return stack
+  holds ip, fp, sp for `UNPARK`; the data stack holds the record, so
+  `thread-run` finds the xt. `pthread_create` calls `'runner @`
+  (`forth_run`) with that return stack; `yield` returns from it and the
+  thread ends.
+- `me` walks the list of the threads and finds the one whose data stack
+  holds `sp@`. Each mailbox has a mutex and a condition (128 bytes each,
+  initialised by `pthread_mutex_init`, `pthread_cond_init`).
+- The C functions return an `int`: `sign-extend` before `throw`.
+- Limits: `handler` (common/boot.fs) is one variable, so `catch` and
+  `throw` are not per thread, and an error in a thread ends Lugforth.
+  `<# #>` and `base` are shared too (`lock` around output). `pause`
+  (common/tasks.fs) now does nothing when `main-task` is alone, so a
+  thread may call `ms`; with cooperative tasks started, it may not.
+- Tested: `ports/posix/pthreads_tests.fs` (9 tests, in `ninja posix`,
+  passed 30 times in a row), a sum over 4 cores 3.2 times faster than
+  on one. Not tried: macOS, Termux, `lugforth-static` (the names are
+  in its generated table of symbols).

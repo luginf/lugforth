@@ -47,7 +47,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.11.30.15
+Lugforth v2026.12.01.1
 :; ===========>/>
 type 'info' for help
  ok
@@ -729,6 +729,44 @@ total: 1456 words in 17 vocabularies
   have layers for now. On the web, Windows, the boards and bare metal,
   `forth` holds every word, as before.
 
+## Threads
+
+On POSIX (`lugforth`, not `lugforth-mini`), the vocabulary `threads`
+runs words at the same time on several cores, and lets them send
+messages to each other (after the multitasking of [the eForth of
+chochain](https://github.com/chochain/eforth)). It is in the layer
+`lugforth`: `layers-all` first at a bare prompt, then `also threads`.
+
+| word | stack | what |
+|---|---|---|
+| `thread` | `( xt -- t )` | a new thread runs `xt ( -- )`, with stacks of its own |
+| `join` | `( t -- )` | waits for the end of `t`, then frees it |
+| `me` | `( -- t )` | the thread running; `main-thread` for the first one |
+| `send` | `( x t -- )` | puts `x` in the mailbox of `t` (64 messages; waits when full) |
+| `recv` | `( -- x )` | the oldest message for me (waits for one) |
+| `recv?` | `( -- x -1 \| 0 )` | the same, without waiting |
+| `lock` `unlock` | `( -- )` | one lock for every thread, around a `.` or a `type` |
+
+```forth
+layers-all also threads
+: part ( -- )   recv recv 0 -rot do i + loop main-thread send ;
+create ws 4 cells allot
+: sum ( -- n )   \ 0 + 1 + ... + 99999999 on four cores
+   4 0 do ['] part thread ws i cells + ! loop
+   4 0 do i 25000000 * dup 25000000 + ws i cells + @ tuck send send loop
+   0 4 0 do recv + loop  4 0 do ws i cells + @ join loop ;
+sum .
+```
+
+On a PC with four cores this sum takes 110 ms against 355 ms on a single
+thread. The threads share the dictionary and the memory: a thread must
+not compile, change `base`, nor throw. `catch` and `throw` keep their
+handler in a single variable, so an error in a thread (a division by
+zero too) ends Lugforth. Two threads printing numbers at once mix their
+digits: put `lock` and `unlock` around. `ms` may be used in a thread as
+long as no cooperative task (`task`, `start-task`) is running. Tests:
+`ports/posix/pthreads_tests.fs`.
+
 ## Console window
 
 `lugforth -e words...` (POSIX) runs the rest of the command line as one
@@ -1134,6 +1172,7 @@ the Raspberry Pi, Windows or the ESP32.
 | `zmachine.fs` | Z-machine interpreter in one file: plays Infocom and Inform stories (`.z3 .z4 .z5 .z8`), `zplay story.z5` (try `lugforth examples/games/zmachine.fs examples/games/zmachine/cave.z5`, or `cave_fr.z5` in French); also under gforth (`ports/gforth/zmachine-gforth.fs`) |
 | `fm/gfx_fm.fs` | FM synthesizer, MIDI keyboard on Linux and in the browser |
 | `inference/` | small rule based inference engine, README in English and French, Makefile with scenarios |
+| `lessons/` | the 18 lessons of Dr. C. H. Ting (hello, the big F, loops, a poem, money, temperatures, a calendar, sines, square roots, bases, the ASCII table, random numbers, arrays, `create does>`), in standard Forth |
 
 Licenses: 2048, 3d and the inference engine are ports of projects of
 Marc Petremann ([eForth
