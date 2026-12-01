@@ -566,3 +566,13 @@ Pour imiter sur ce PC une bibliothèque absente, sous Xvfb :
     APPIMAGE_EXTRACT_AND_RUN=1 bwrap --dev-bind / / \
       --ro-bind /dev/null /usr/lib/x86_64-linux-gnu/libsndio.so.7.2 \
       ./nom.AppImage </dev/null >log 2>&1
+
+## Un mot lié au boot doit exister sur la plus vieille glibc (2026-12-01)
+
+`pthreads.fs`, chargé au démarrage, cherchait `pthread_create` avec
+`dlsym`. Avant glibc 2.34 il est dans `libpthread`, que la compilation
+de release (Debian 10, `-ldl` seul) ne lie pas : le démarrage échouait
+et les tests du workflow de release restaient bloqués jusqu'au délai.
+Sur un PC récent tout passait. Charger d'abord la bibliothèque (`dlopen`
+avec `RTLD_GLOBAL`), et lancer le workflow de release à la main (il ne
+publie rien sans tag) avant de poser un tag.

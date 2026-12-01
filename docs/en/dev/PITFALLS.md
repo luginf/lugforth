@@ -535,3 +535,13 @@ network. To imitate a missing library on this PC, under Xvfb:
     APPIMAGE_EXTRACT_AND_RUN=1 bwrap --dev-bind / / \
       --ro-bind /dev/null /usr/lib/x86_64-linux-gnu/libsndio.so.7.2 \
       ./name.AppImage </dev/null >log 2>&1
+
+## A word bound at boot must exist on the oldest glibc (2026-12-01)
+
+`pthreads.fs`, loaded at boot, looked up `pthread_create` with `dlsym`.
+Before glibc 2.34 it lives in `libpthread`, which the release build
+(Debian 10, `-ldl` only) does not link: the boot failed and the tests of
+the release workflow hung until their timeout. On a recent PC everything
+passed. Load the library first (`dlopen` with `RTLD_GLOBAL`), and run
+the release workflow by hand (it publishes nothing without a tag) before
+tagging.

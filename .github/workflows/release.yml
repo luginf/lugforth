@@ -76,6 +76,8 @@ jobs:
           cd /tmp
           "$GITHUB_WORKSPACE/dist/lugforth" "$GITHUB_WORKSPACE/common/all_tests.fs" < /dev/null | tail -5
           "$GITHUB_WORKSPACE/dist/lugforth-mini" "$GITHUB_WORKSPACE/common/all_tests.fs" < /dev/null | tail -5
+          # threads: with the old glibc of this container they come from libpthread
+          timeout 60 "$GITHUB_WORKSPACE/dist/lugforth" "$GITHUB_WORKSPACE/ports/posix/pthreads_tests.fs" < /dev/null
 
       - name: Test the editors in a pseudo terminal
         timeout-minutes: 3

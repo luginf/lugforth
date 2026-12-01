@@ -33,6 +33,11 @@ vocabulary thread-parts   \ the words of the inside
 only forth also posix also internals also threads also thread-parts
 thread-parts definitions
 
+\ Before glibc 2.34 these are in libpthread, which the program need not be linked
+\ with: load it for everyone (2 256 or: RTLD_NOW RTLD_GLOBAL). Elsewhere the
+\ library has no such name, and the C library has the words.
+z" libpthread.so.0" 2 256 or dlopen drop
+
 z" pthread_create" 4 sysfunc pthread_create
 z" pthread_join" 2 sysfunc pthread_join
 z" pthread_mutex_init" 2 sysfunc pthread_mutex_init
