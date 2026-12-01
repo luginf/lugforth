@@ -165,3 +165,27 @@ The 3D models examples/graphics/gl_house.obj and gl_tree.obj (with their .mtl) a
 tree-large of "City Kit Suburban" 2.0 by Kenney (www.kenney.nl), Creative Commons Zero (CC0 1.0), taken from
 https://opengameart.org/content/city-kit-suburban. Their texture of colors was turned into plain material
 colors by tools/obj_bake.py. CC0 asks for no credit; it is given with thanks.
+
+tools/appimage_excludelist is a copy of the excludelist of pkg2appimage
+(https://github.com/AppImageCommunity/pkg2appimage), under the MIT License:
+
+The MIT License (MIT)
+Copyright (c) 2004-16 Simon Peter
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

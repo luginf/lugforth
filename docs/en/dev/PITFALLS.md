@@ -521,3 +521,17 @@ A local named `i` or `j` hides the index of a `do` loop in the same word:
 BCM2835 DMA (the Pi's sound): a channel copies a control block's
 NEXTCONBK when it loads the block; linking the next one in memory while
 it plays does nothing, and the chain ends there. Link before the start.
+
+## AppImage: a bundled library needs its own dependencies (2026-12-01)
+
+The AppImage carried Debian 10's SDL2 libraries but not what they need:
+`libSDL2` asks for `libsndio.so.7.0`, absent from Ubuntu, so `dlopen`
+failed, `--gui` gave up and the catalog test of appimage.github.io saw
+no window. `tools/make_appimage.sh --bundle` now follows the `NEEDED`
+entries, leaving to the host what `tools/appimage_excludelist` lists.
+The catalog starts the file with no argument, no terminal and no
+network. To imitate a missing library on this PC, under Xvfb:
+
+    APPIMAGE_EXTRACT_AND_RUN=1 bwrap --dev-bind / / \
+      --ro-bind /dev/null /usr/lib/x86_64-linux-gnu/libsndio.so.7.2 \
+      ./name.AppImage </dev/null >log 2>&1

@@ -32,7 +32,7 @@ jobs:
           echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential python3 ninja-build git curl ca-certificates file binutils zip \
+            build-essential python3 ninja-build git curl ca-certificates file binutils zip zsync \
             libsdl2-2.0-0 libsdl2-image-2.0-0 libsdl2-ttf-2.0-0 libsdl2-mixer-2.0-0 fonts-dejavu-core
 
       - name: Checkout
@@ -88,7 +88,7 @@ jobs:
           cp dist/lugforth dist/lugforth-mini README.md "release/lugforth-$VERSION-linux-x86_64/"
           sh tools/release_examples.sh "release/lugforth-$VERSION-linux-x86_64/examples"
           tar -C release -czf "dist/lugforth-$VERSION-linux-x86_64.tar.gz" "lugforth-$VERSION-linux-x86_64"
-          # AppImage: also carries the SDL2 libraries Lugforth loads at run time, and the
+          # AppImage: also carries the SDL2 libraries Lugforth loads at run time (and what they need), and the
           # examples (AppRun copies them to ~/.local/share/lugforth/examples on first run)
           mkdir -p appimage-examples
           cp -R examples/. appimage-examples/
@@ -106,8 +106,9 @@ jobs:
             --version "$VERSION" \
             --bundle libSDL2-2.0.so.0 --bundle libSDL2_image-2.0.so.0 \
             --bundle libSDL2_ttf-2.0.so.0 --bundle libSDL2_mixer-2.0.so.0 \
+            --file "lugforth-$VERSION-x86_64.AppImage" \
+            --update-info "gh-releases-zsync|luginf|lugforth|latest|lugforth-*x86_64.AppImage.zsync" \
             --out dist
-          mv dist/lugforth-x86_64.AppImage "dist/lugforth-$VERSION-x86_64.AppImage"
           mv dist/lugforth-mini "dist/lugforth-mini-$VERSION-linux-x86_64"
           rm dist/lugforth
 

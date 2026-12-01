@@ -3,7 +3,7 @@
 # Packs a built Standalone binary into an AppImage.
 #
 #   tools/make_appimage.sh --name lugforth --binary path/to/lugforth --icon docs/images/lugforth_256.png \
-#       --comment "..." [--terminal] [--categories "Development;"] [--version 0.9.5] [--out dir] [--update-info "gh-releases-zsync|user|repo|latest|Name-*x86_64.AppImage.zsync"] [--bundle libjack.so.0 --bundle libdb-5.3.so]
+#       --comment "..." [--terminal] [--categories "Development;"] [--version 0.9.5] [--out dir] [--update-info "gh-releases-zsync|user|repo|latest|Name-*x86_64.AppImage.zsync"] [--bundle libjack.so.0 --bundle libdb-5.3.so] [--file name.AppImage]
 #
 # Run it on an OLD system (the CI job uses a debian:10 container, see
 # .github/workflows/release.yml): an AppImage uses the host's C library, so what it needs is
@@ -20,14 +20,20 @@
 # terminal emulator. The terminal stays the fallback when that window cannot open. It runs in the examples folder.
 # --font FILE (and --font-license FILE) ships a TrueType font for that window; the user can still pick another one.
 #
-# --bundle LIB copies LIB (found through the binary's own `ldd`) into the AppImage. Everything else (ALSA, X11,
-# freetype, fontconfig...) is expected from the host, as for any AppImage.
+# --bundle LIB copies LIB (found through the binary's own `ldd`) into the AppImage, with the libraries it needs,
+# and theirs: a bundled library whose own needs are missing on the user's system does not load at all (Debian 10's
+# libSDL2 needs libsndio, which Ubuntu does not install). Left to the host (ALSA, X11, freetype, fontconfig...):
+# tools/appimage_excludelist, and below, the libraries of the desktop's sound server and services.
+#
+# --file NAME is the name of the AppImage written (NAME-x86_64.AppImage by default). Give the published name here:
+# the .zsync of --update-info points at it, so the file cannot be renamed afterwards.
 set -euo pipefail
 
-NAME="" BINARY="" ICON="" COMMENT="" VERSION="" OUT="." UPDATE_INFO="" BUNDLE=() EXAMPLES="" GUI=false FONT="" FONT_LICENSE="" TERMINAL=false CATEGORIES="Utility;"
+NAME="" FILE="" BINARY="" ICON="" COMMENT="" VERSION="" OUT="." UPDATE_INFO="" BUNDLE=() EXAMPLES="" GUI=false FONT="" FONT_LICENSE="" TERMINAL=false CATEGORIES="Utility;"
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--name) NAME="$2"; shift 2 ;;
+	--file) FILE="$2"; shift 2 ;;
 	--binary) BINARY="$2"; shift 2 ;;
 	--icon) ICON="$2"; shift 2 ;;
 	--comment) COMMENT="$2"; shift 2 ;;
@@ -58,12 +64,44 @@ mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib" "$APPDIR/usr/share/applications" "$
 install -m755 "$BINARY" "$APPDIR/usr/bin/$NAME"
 strip "$APPDIR/usr/bin/$NAME" 2>/dev/null || true
 
-for lib in "${BUNDLE[@]}"; do
-	path=$(ldd "$BINARY" | awk -v l="$lib" '$1 == l { print $3; exit }')
+# The path of a library by its name, as the binary or the system finds it
+lib_path() {
+	local p
+	p=$(ldd "$BINARY" | awk -v l="$1" '$1 == l && $2 == "=>" && !n++ { print $3 }')
 	# a library the binary only needs through another one (libdb through libjack) is not in its own ldd
-	[ -n "$path" ] || path=$(ldconfig -p | awk -v l="$lib" '$1 == l { print $NF; exit }')
-	if [ -f "$path" ]; then cp -L "$path" "$APPDIR/usr/lib/$lib"; else echo "warning: cannot find $lib to bundle, skipped" >&2; fi
+	[ -n "$p" ] || p=$(ldconfig -p | awk -v l="$1" '$1 == l && /x86-64/ && !n++ { print $NF }')
+	echo "$p"
+}
+
+# Left to the host: the excludelist, and the sound server and desktop services, whose clients must match them
+HOST_LIBS=" $(sed 's/#.*//' "$(dirname "$0")/appimage_excludelist" | awk 'NF { print $1 }' | tr '\n' ' ')"
+host_lib() {
+	case "$1" in
+	libpulse*|libglib-2.0.*|libgobject-2.0.*|libgio-2.0.*|libgmodule-2.0.*|libgthread-2.0.*|libdbus-1.*|libsystemd.*|libudev.*) return 0 ;;
+	esac
+	case "$HOST_LIBS" in *" $1 "*) return 0 ;; esac
+	return 1
+}
+
+# The libraries asked for, then what each copied one needs (a host library's own needs are the host's)
+QUEUE=("${BUNDLE[@]}") i=0
+while [ $i -lt ${#QUEUE[@]} ]; do
+	lib=${QUEUE[$i]}; i=$((i + 1))
+	[ ! -e "$APPDIR/usr/lib/$lib" ] || continue
+	path=$(lib_path "$lib")
+	if [ ! -f "$path" ]; then
+		# a --bundle that is missing is skipped; a dependency that is missing would break the AppImage
+		case " ${BUNDLE[*]} " in
+		*" $lib "*) echo "warning: cannot find $lib to bundle, skipped" >&2; continue ;;
+		*) echo "cannot find $lib, needed by a bundled library" >&2; exit 1 ;;
+		esac
+	fi
+	cp -L "$path" "$APPDIR/usr/lib/$lib"
+	for dep in $(objdump -p "$path" | awk '$1 == "NEEDED" { print $2 }'); do
+		host_lib "$dep" || QUEUE+=("$dep")
+	done
 done
+[ ${#BUNDLE[@]} -eq 0 ] || echo "bundled: $(ls "$APPDIR/usr/lib" | tr '\n' ' ')"
 
 cp "$ICON" "$APPDIR/$ID.png"
 cp "$ICON" "$APPDIR/usr/share/icons/hicolor/256x256/apps/$ID.png"
@@ -170,7 +208,7 @@ if [ -z "$TOOL" ]; then
 	TOOL_ARGS=(--appimage-extract-and-run)
 fi
 
-TARGET="$OUT/$NAME-x86_64.AppImage"
+TARGET="$OUT/${FILE:-$NAME-x86_64.AppImage}"
 # Update information (gh-releases-zsync: AppImageUpdate looks at the latest non-prerelease GitHub release for a
 # *.AppImage.zsync asset). appimagetool embeds it and, when zsyncmake is installed, writes $TARGET.zsync into the
 # current directory: that file must be published next to the AppImage in the release.

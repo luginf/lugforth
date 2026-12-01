@@ -551,3 +551,18 @@ DMA du BCM2835 (le son du Pi) : un canal recopie le NEXTCONBK d'un bloc
 de contrôle quand il le charge ; chaîner le suivant en mémoire pendant
 qu'il joue ne fait rien, et la chaîne s'arrête là. Chaîner avant le
 départ.
+
+## AppImage : une bibliothèque embarquée a ses dépendances (2026-12-01)
+
+L'AppImage contenait les bibliothèques SDL2 de Debian 10 mais pas ce
+qu'elles demandent : `libSDL2` réclame `libsndio.so.7.0`, absente
+d'Ubuntu, donc `dlopen` échouait, `--gui` abandonnait et le test du
+catalogue appimage.github.io ne voyait aucune fenêtre.
+`tools/make_appimage.sh --bundle` suit maintenant les entrées `NEEDED`,
+en laissant à l'hôte ce que liste `tools/appimage_excludelist`. Le
+catalogue lance le fichier sans argument, sans terminal et sans réseau.
+Pour imiter sur ce PC une bibliothèque absente, sous Xvfb :
+
+    APPIMAGE_EXTRACT_AND_RUN=1 bwrap --dev-bind / / \
+      --ro-bind /dev/null /usr/lib/x86_64-linux-gnu/libsndio.so.7.2 \
+      ./nom.AppImage </dev/null >log 2>&1
