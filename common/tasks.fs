@@ -22,7 +22,9 @@ variable task-list
 
 forth definitions tasks also internals
 
+( With main-task alone nothing to switch: a thread of pthreads.fs may wait with ms )
 : pause
+  task-list @ dup if dup @ <> then 0= if exit then
   rp@ sp@ task-list @ cell+ !
   task-list @ @ task-list !
   task-list @ cell+ @ sp! rp!

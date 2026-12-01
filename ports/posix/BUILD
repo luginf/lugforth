@@ -54,6 +54,8 @@ Alias('posix', ' '.join([
             '$dst/posix/lugforth-mini', '$src/common/all_tests.fs'),
   ForthTest('$dst/tests/posix_lineedit_tests.out',
             '$dst/posix/lugforth', '$src/ports/posix/lineedit_tests.fs'),
+  ForthTest('$dst/tests/posix_pthreads_tests.out',
+            '$dst/posix/lugforth', '$src/ports/posix/pthreads_tests.fs'),
   ForthTest('$dst/tests/posix_editor_tests.out',
             '$dst/posix/lugforth', '$src/editors/editor_tests.fs'),
   ForthTest('$dst/tests/posix_writhdeck_tests.out',

@@ -62,6 +62,8 @@ Details of each are in the [manual](docs/en/MANUAL.md).
 * [Forth is Fun](https://gitlab.com/garvalf/forth-is-fun): forthtoise, the turtle graphics (`examples/graphics/gfx_turtle.fs`)
 * [r3forth](https://github.com/phreda4/r3) by Pablo Hugo Reda (phreda): tetris, snake and minesweeper
   are rewritten after his games.
+* [eForth](https://github.com/chochain/eforth) of chochain, after Dr. C. H. Ting: the messages between
+  threads (`threads`: `send recv`) and the lessons of Dr. Ting (`examples/lessons/`).
 * [WrithDeck](https://github.com/luginf/writhdeck): the model of `writhdeck`.
 
 Credits and licenses of the added code: [NOTICE](NOTICE).

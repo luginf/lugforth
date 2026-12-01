@@ -38,6 +38,7 @@ needs gl.fs
 needs ../../editors/editor.fs
 needs ../../editors/writhdeck.fs
 needs sockets.fs
+needs pthreads.fs
 needs telnetd.fs
 needs httpd.fs
 needs web_interface.fs

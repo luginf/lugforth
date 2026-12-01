@@ -9,6 +9,7 @@ The examples are in folders by kind (SDL2 words, see `docs/en/GFX.md`):
 | `music/` | `gfx_drums.fs`, `gfx_pianoroll.fs`, `fm/gfx_fm.fs` (FM synthesizer with MIDI input, also in the browser; see `music/fm/README.md`) |
 | `utils/` | `ui_convert.fs` (unit converter in a native window, `ui` words), `txt2tags.fs`, `logs.fs`, `into.fs`, `complex.fs`, `infix/`, `inference/` (rules engine), `gemini/` (arrays, JSON) |
 | `system/` | networking (`curl.fs`, `udp.fs`, `httpd_sample.fs`, `espnow.fs`), `cpu_load.fs` (on the bare-metal PC: the CPU load of a wait, of a key wait and of a loop that never waits), assemblers (`asm_xtensa.fs`, `code_x64.fs`, `code_xtensa.fs`), `varvara/` (Uxn virtual machine) |
+| `lessons/` | the 18 lessons of Dr. C. H. Ting in standard Forth: hello, loops, a poem, a calendar, sines, the ASCII table, random numbers, `create does>` (README in the folder) |
 | `bench/` | the benchmarks below, `speed.fs` |
 | `web/` | HTML pages that load the web build |
 

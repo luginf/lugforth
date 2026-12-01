@@ -1042,3 +1042,37 @@ sur le web (`draughts.html`, `terminal.html?run=draughts_console.fs`,
   le charge avec les mots standard et vérifie les cases, la prise
   obligatoire et les pièces prises. Pas essayé sur la console EFI/Pi ni
   le terminal web.
+
+## Fils d'exécution et messages (ports/posix/pthreads.fs) - 2026-12-01
+
+Le vocabulaire `threads` (couche `lugforth`, chargé au démarrage
+POSIX, pas par `lugforth-mini`): `thread join me send recv recv? lock
+unlock main-thread`, d'après le multitâche de l'eForth de chochain (note
+`docs/fr/dev/inspirations/eforth_chochain_fr.md`). Le fichier
+d'uEforth du même nom n'était plus chargé et plantait: sa pile de
+retour pour `forth_run` n'avait pas le pointeur de la pile flottante
+(`UNPARK` dépile sp, fp et ip), il prenait le lanceur à `'sys 11 cells
++` et cherchait `libpthread.so`.
+
+- `thread` alloue avec `malloc` (pas `here`): un enregistrement, des
+  piles de données et de retour de `thread-cells`, une pile flottante de
+  `thread-floats`, et deux cellules de code `[ thread-run ][ yield ]`.
+  La pile de retour contient ip, fp, sp pour `UNPARK`; la pile de
+  données contient l'enregistrement, où `thread-run` trouve le xt.
+  `pthread_create` appelle `'runner @` (`forth_run`) avec cette pile de
+  retour; `yield` en sort et le fil se termine.
+- `me` parcourt la liste des fils et trouve celui dont la pile de
+  données contient `sp@`. Chaque boîte aux lettres a un mutex et une
+  condition (128 octets chacun, `pthread_mutex_init`,
+  `pthread_cond_init`).
+- Les fonctions C rendent un `int`: `sign-extend` avant `throw`.
+- Limites: `handler` (common/boot.fs) est une seule variable, donc
+  `catch` et `throw` ne sont pas propres à chaque fil, et une erreur
+  dans un fil arrête Lugforth. `<# #>` et `base` sont partagés aussi
+  (`lock` autour des affichages). `pause` (common/tasks.fs) ne fait plus
+  rien quand `main-task` est seule, donc un fil peut appeler `ms`; avec
+  des tâches coopératives lancées, il ne le peut pas.
+- Testé: `ports/posix/pthreads_tests.fs` (9 tests, dans `ninja posix`,
+  passés 30 fois de suite), une somme sur 4 cœurs 3,2 fois plus rapide
+  que sur un. Pas essayé: macOS, Termux, `lugforth-static` (les noms
+  sont dans sa table de symboles générée).

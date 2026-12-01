@@ -35,7 +35,7 @@ from words_notes import NOTES
 
 POSIX_VOCABS = ['forth', 'internals', 'posix', 'structures', 'streams', 'tasks',
                 'ansi', 'editor', 'sockets', 'x11', 'graphics', 'httpd',
-                'telnetd', 'web-interface', 'termios', 'visual', 'recognizers']
+                'telnetd', 'web-interface', 'termios', 'visual', 'recognizers', 'threads']
 WEB_VOCABS = ['forth', 'internals', 'web', 'structures', 'streams', 'tasks',
               'ansi', 'editor', 'graphics', 'recognizers']
 
@@ -282,7 +282,7 @@ def main():
 
     def describe(key, vocab='forth'):
         """(stack, description, kind) for a lower case name."""
-        st0, d0, k0 = describe1(key)
+        st0, d0, k0 = describe1(key, vocab)
         if not d0:
             for prefix, text in PREFIX_NOTES:
                 if key.startswith(prefix) or (key in LINEEDIT_VARS and prefix == 'le-' and not key.startswith(('hist', 'pool'))):
@@ -290,6 +290,9 @@ def main():
         return st0, d0, k0
 
     def describe1(key, vocab='forth'):
+        nv = NOTES.get(vocab + ':' + key)   # a note for the word of that vocabulary only
+        if nv:
+            return nv[0], nv[1], 'note'
         s = site.get(key)
         n = NOTES.get(key)
         if s and s['desc'] and s['page'] != 'ESP32forth.html':
@@ -382,7 +385,7 @@ the manual). The web build has no layers: every word is in forth.
             T.append('| `%s` | %s | %s | %s | %s |' % (cell(name), ('`%s`' % cell(s)) if s else '', cell(d), where, layer))
 
     # ---- other vocabularies ----
-    def vocab_section(title, note, words, plat):
+    def vocab_section(title, note, words, plat, vocab='forth'):
         if not words:
             return
         T.append('\n## %s\n' % title)
@@ -392,15 +395,16 @@ the manual). The web build has no layers: every word is in forth.
         T.append('|------|-------|--------------|---|')
         for w in sorted(words, key=str.lower):
             key = w.lower()
-            s, d, kind = describe(key)
+            s, d, kind = describe(key, vocab)
             T.append('| `%s` | %s | %s | %s |' % (cell(w), ('`%s`' % cell(s)) if s else '', cell(d), plat))
     notes = {
       'internals': 'Words of the inner workings: the interpreter loop, the dictionary, system variables. Use `internals words`, or put `internals` in the search order with `also internals`.',
+      'threads': 'Words that run at the same time on several cores, and their messages (`ports/posix/pthreads.fs`; see the manual, Threads). A thread must not compile nor throw.',
       'posix': 'System calls and constants of Linux and macOS, reached with `sysfunc`. `also posix` puts them in the search order.',
     }
     for v in ['internals', 'posix', 'structures', 'streams', 'tasks', 'ansi', 'editor', 'sockets', 'x11', 'graphics',
-              'httpd', 'telnetd', 'web-interface', 'termios', 'visual', 'recognizers']:
-        vocab_section('The `%s` vocabulary (Linux)' % v, notes.get(v, ''), pown.get(v, []), 'P')
+              'httpd', 'telnetd', 'web-interface', 'termios', 'visual', 'recognizers', 'threads']:
+        vocab_section('The `%s` vocabulary (Linux)' % v, notes.get(v, ''), pown.get(v, []), 'P', v)
     for v in ['web', 'internals']:
         ws = [w for w in wown.get(v, []) if w.lower() not in set(x.lower() for x in pown.get(v, []))]
         vocab_section('The `%s` vocabulary (web only)' % v, '', ws, 'W')

@@ -35,7 +35,7 @@ the manual). The web build has no layers: every word is in forth.
 
 ## The `forth` vocabulary
 
-632 words. 61 are described by the reference pages, 179 by the notes, 208 are standard words the project leaves to the standard, 171 have only a stack comment or binding, 13 have no description yet.
+633 words. 61 are described by the reference pages, 180 by the notes, 208 are standard words the project leaves to the standard, 171 have only a stack comment or binding, 13 have no description yet.
 
 
 ### Arguments
@@ -352,6 +352,7 @@ the manual). The web build has no layers: every word is in forth.
 | `transfer{` | `( -- )` | Starts a list of names to copy into the current vocabulary, ended by `}transfer`: `transfer{ dup drop }transfer`. | P W | lugforth |
 | `vlist` | `( -- )` | List the words in the context vocabulary (not chains) | P W | lugforth |
 | `vocabulary` | `( "name" )` | Create a vocabulary with the current vocabulary as parent | P W | lugforth |
+| `with-layers` | `( i*x xt -- j*x )` | Runs xt with every layer on, then off again if they were off and xt did not say `layers-all` or `layers-base`: what `include` and the loaders do. `execute` where there are no layers. | P W | lugforth |
 | `words` | `( -- )` | ANS. List the words in the context vocabulary (including chains) | P W | forth |
 | `}transfer` | `( -- )` | Ends a `transfer{` list. | P W | lugforth |
 
@@ -773,6 +774,7 @@ the manual). The web build has no layers: every word is in forth.
 | `sockets` | `( -- )` | Lazy loaded BSD sockets. | P - | lugforth |
 | `telnetd` | `( -- )` | Lazy loaded telnet server. | P - | apps |
 | `termios` | `( -- )` | Vocabulary of terminal handling. | P - | lugforth |
+| `threads` | `( -- )` | Vocabulary of the threads (pthreads) and their messages: `thread join me send recv lock`. | P - | lugforth |
 | `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
 | `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W | lugforth |
 | `ui` | `( -- )` | Lazy loaded words for windows (the web version; Linux and Haiku after `make -C ports/iup`); then the vocabulary they are in. See `docs/en/UI.md`. | P W | apps |
@@ -783,7 +785,6 @@ the manual). The web build has no layers: every word is in forth.
 | `web-interface` | `( -- )` | Lazy loaded web UI server. | P - | apps |
 | `which` | `( "name" -- )` | The vocabularies that hold a word of this name, and how to reach those not searched. | P - | forth |
 | `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
-| `with-layers` | `( i*x xt -- j*x )` | Runs xt with every layer on, then off again if they were off and xt did not say `layers-all` or `layers-base`: what `include` and the loaders do. `execute` where there are no layers. | P W | lugforth |
 | `without` | `( "name" -- )` | Takes the layer name (lugforth, shell or apps) away from what `forth` finds; `layers-all` or `also name` brings it back. | P - | forth |
 | `words-all` | `( -- )` | Like `words`, for every vocabulary where `forth` looks (the search order, then the layers that are on), each under its name. | P - | forth |
 | `writhdeck` | `( "file" -- )` | The writing editor (port of WrithDeck) built on `ed`, with a file browser when called alone. See the manual. | P - | apps |
@@ -1574,7 +1575,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `recvfrom` | `( sock a n flags addr addrlen -- n/err )` | C function `recvfrom`, 6 arguments. | P |
 | `recvmsg` | `( sock msg flags -- n/err )` | C function `recvmsg`, 3 arguments. | P |
 | `s,` | `( n -- )` |  | P |
-| `send` | `( a n -- )` | C function `send`, 4 arguments. | P |
+| `send` | `( sock a n flags -- n/err )` | C function `send`, 4 arguments. | P |
 | `sendmsg` | `( sock msg flags -- n/err )` | C function `sendmsg`, 3 arguments. | P |
 | `sendto` | `( sock a n flags addr addrlen -- n/err )` | C function `sendto`, 6 arguments. | P |
 | `setsockopt` | `( sock level optname optval optlen -- 0/err )` | C function `setsockopt`, 5 arguments. | P |
@@ -1877,6 +1878,26 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `RECTYPE-WORD` |  |  | P |
 | `RECTYPE:` | `( xt-interpret xt-compile xt-postpone "name" -- )` |  | P |
 | `SET-RECOGNIZERS` | `( xtn..xt1 n -- )` |  | P |
+
+## The `threads` vocabulary (Linux)
+
+Words that run at the same time on several cores, and their messages (`ports/posix/pthreads.fs`; see the manual, Threads). A thread must not compile nor throw.
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `join` | `( t -- )` | Waits for the end of thread t, then frees it. | P |
+| `lock` | `( -- )` | Takes the one lock shared by every thread (around a `.` or a `type`); `unlock` gives it back. | P |
+| `mailbox-size` | `( -- n )` | The messages a mailbox of a thread holds (64). | P |
+| `main-thread` | `( -- t )` | The first thread, the one of the prompt. | P |
+| `me` | `( -- t )` | The thread running: `main-thread` for the first one. | P |
+| `recv` | `( -- x )` | The oldest message for the thread running; waits for one. | P |
+| `recv?` | `( -- x -1 \| 0 )` | The oldest message for the thread running, or 0 at once when there is none. | P |
+| `send` | `( x t -- )` | Puts x in the mailbox of thread t; waits while it is full (`mailbox-size` messages). | P |
+| `thread` | `( xt -- t )` | A new thread runs xt ( -- ) at the same time, with stacks of its own (`thread-cells`, `thread-floats`). | P |
+| `thread-cells` | `( -- n )` | A value: the cells of the data and return stacks of a new thread (1024). | P |
+| `thread-floats` | `( -- n )` | A value: the floats of the float stack of a new thread (256). | P |
+| `thread-parts` | `( -- )` | Vocabulary of the inside of `threads`. | P |
+| `unlock` | `( -- )` | Gives back the lock taken by `lock`. | P |
 
 ## The `web` vocabulary (web only)
 
