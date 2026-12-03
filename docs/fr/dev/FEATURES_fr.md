@@ -53,7 +53,10 @@ docs/fr/dev/PORTS_fr.md); ses tests sont dans
   d'exemple dans `out/web`.
 - Les tests ne sont PAS dans la compilation ninja. À lancer à la main:
   `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth ports/posix/sdl2_tests.fs`
-  (22 tests) `ports/posix/sdl2_media_tests.fs` (7 tests),
+  (22 tests) `ports/posix/sdl2_media_tests.fs` (8 tests; images: un
+  BMP qu'il écrit et, depuis 2026.12.03.3, le PNG du logo à palette
+  1 bit, `docs/images/lugforth_logo.png`: le lancer depuis le haut des
+  sources),
   `ports/posix/sdl2_abc_tests.fs` (18 tests) et
   `examples/music/fm/gfx_fm_tests.fs` (24 tests: lecteur MIDI et
   événements ALSA, voix, hauteur). `common/forth_namespace_tests.fs`
@@ -863,6 +866,60 @@ Le curseur de la console clignote depuis `blink-tick`, appelé par
 `con-key` et par `con-key?`: un programme qui interroge avec `key?`
 (writhdeck) avait une phase figée, souvent l'invisible, donc pas de
 curseur.
+
+## Le logo (docs/images/lugforth_logo.png) - 2026-12-03
+
+Le logo est un PNG de 96x96 en 1 bit. `tools/make_logos.fs`, en
+Lugforth (`SDL_VIDEODRIVER=dummy out/posix/lugforth
+tools/make_logos.fs` depuis le haut des sources: il lit le logo avec
+les mots d'image, il lui faut donc SDL2_image), en tire le reste,
+agrandi par des nombres entiers seulement pour rester net, le blanc
+autour du cercle rendu transparent (le bord extérieur du cercle est
+trouvé d'après ses pixels noirs: son trait a des trous d'un pixel, un
+remplissage depuis les coins fuyait dedans). Il écrit les PNG à la
+main, comme `examples/games/make_gfx_tiles.fs` (blocs zlib stockés,
+non compressés, d'où une palette de 3 couleurs sur 2 bits par pixel):
+`docs/images/lugforth_256.png` (AppImage, 2x dans 256x256),
+`docs/pages/logo.png` (favicon du site, et le logo sous le titre de la
+page d'accueil, de la page des mots et du manuel, montré en 96: les
+docs pointent sur `../images/lugforth_logo.png`, que `make_pages.py`
+change en `logo.png`), `docs/pages/logo_name.png` (l'en-tête du site:
+le nom et le signe au-dessus, découpés dans le logo sur blanc, sans le
+trait du cercle),
+`docs/images/eforth.ico` (Windows: entrées PNG de 16, 32, 48, moyennes
+de carrés de pixels, et 96), les
+`ic_launcher.png` d'Android dans `drawable-xhdpi` (96) et
+`drawable-xxxhdpi` (192, l'ancien `drawable-xxhdpi` est parti), et les
+bits de la console dans `ports/posix/sdl2_console.fs` (entre
+`( logo: tools/make_logos` et `( end of the logo )`). À relancer après
+un changement du logo. La première version, en Python avec Pillow, est
+gardée dans `attic/tools/make_logos.py`: celle en Lugforth donne les
+mêmes pixels, sauf les 16, 32 et 48 de l'icône (Lanczos là-bas). Pas
+fait: l'icône Haiku
+(`ports/haiku/icon.py`, un dessin vectoriel de l'ancien logo).
+
+`info` et `help` dans la fenêtre console (redéfinis dans `sdl2`, donc
+seulement quand `sdl2` est dans l'ordre de recherche, comme après
+`lugforth --gui`) laissent des lignes vides et y dessinent le logo
+(`pic-place`), un nombre entier de fois sa taille, environ 6 lignes de
+haut (`pic-scale`). C'est une texture accrochée à une ligne de la
+grille (`pic-row`, remontée par `con-scroll`, cachée par `page`),
+dessinée par `pic-draw` après le texte: elle défile avec lui. La
+texture vient du PNG par les mots d'image (`sdl2-image`, `try-image`)
+quand ils existent (pas sous Windows) et que le fichier est trouvé
+(`$LUGFORTH_LOGO`, que pose l'AppImage, `lugforth_logo.png` dans le
+dossier courant, `docs/images/lugforth_logo.png`), sinon des bits
+(`logo-bitmap`). Testé: `sdl2_console_tests.fs` (bits, texture, place,
+défilement), par capture sous Xvfb sous Linux (PNG et bits) et avec
+l'exe MinGW sous wine (bits, police TrueType). Pas testé: Android,
+Haiku, macOS.
+
+Le terminal web le montre aussi: `info` et `help` de
+`ports/web/platform.fs` appellent `web-logo`, qui marque une ligne du
+terminal; `context.Update` met dans cette ligne un `<img>` de 96 pixels
+(le PNG de 96 en base 64, écrit entre `// logo: tools/make_logos` et
+`// end of the logo` par `make_logos.fs`). Testé dans Chrome sans
+écran (`terminal.html?run=` un fichier avec `info`).
 
 ## Histoires Inform 6
 

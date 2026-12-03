@@ -30,7 +30,7 @@
 
 forth also posix also structures
 vocabulary gfx
-( With layers, the name gfx goes to apps: forth stays the standard. Not on Windows, which has none. )
+( With layers, the name gfx goes to apps: forth stays the standard. )
 [defined] apps [if]   also forth  also apps definitions previous  transfer gfx  previous   [then]
 also gfx definitions
 

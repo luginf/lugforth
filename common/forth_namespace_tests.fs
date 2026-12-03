@@ -729,7 +729,7 @@ DEFINED? windows [IF]
 
 e: test-windows-forth-voclist
   internals ' graphics voclist-from
-  DEFINED? graphics [IF] out: graphics [THEN]
+  out: graphics 
   out: ansi 
   out: editor 
   out: streams 
@@ -742,25 +742,8 @@ e: test-windows-forth-voclist
   out: FORTH 
 ;e
 
-e: test-windows-forth-namespace
-  ' forth list-from
-  out: FORTH 
-  check-desktop
-  check-filetools
-  check-phase2
-  check-allocation
-  out: default-key? 
-  out: default-key 
-  out: default-type 
-  check-files
-  out: ok 
-  out: ms-ticks 
-  out: ms 
-  out: windows 
-  check-phase1
-  check-opcodes
-  out: forth-builtins 
-;e
+\ As on posix, forth holds the standard words only: common/layers.fs and
+\ ports/windows/layers_start.fs move the others, common/layers_tests.fs checks forth.
 
 [ELSE] DEFINED? posix [IF]
 

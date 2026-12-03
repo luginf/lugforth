@@ -309,4 +309,5 @@ Ils demandent les bibliothèques, donc `ninja posix` ne les lance pas:
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth ports/posix/sdl2_tests.fs
 ```
 
-Pareil pour `sdl2_media_tests.fs` et `sdl2_abc_tests.fs`.
+Pareil pour `sdl2_media_tests.fs` (depuis le haut des sources: il
+charge `docs/images/lugforth_logo.png`) et `sdl2_abc_tests.fs`.

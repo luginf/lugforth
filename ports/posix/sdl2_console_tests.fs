@@ -95,5 +95,22 @@ z" SDL_SetWindowSize" 3 sdl SDL_SetWindowSize ( a n n -- n )
   gfx-take  renderer SDL_GetRenderTarget gfx-tex =assert
   gfx-off ;
 
+\ The logo of info: the bits, the texture drawn from them, the lines it takes in the text
+: logo-drawn ( tex -- )   \ at 0 0, its size
+  0 0 96 96 rect!  renderer swap 0 rect SDL_RenderCopy drop ;
+: test-logo-bitmap
+  39 5 logo-bit? assert   0 0 logo-bit? 0= assert   39 4 logo-bit? 0= assert
+  con-open  $203040 color cls
+  logo-bitmap  dup 0<> assert  dup logo-drawn
+  39 5 pixel@ 0 =assert   0 0 pixel@ $ffffff =assert
+  SDL_DestroyTexture drop ;
+: test-logo-place
+  con-open  con-clear  ['] con-type is type
+  pic-place  pic-on assert  pic-row 0 =assert  cy pic-rows =assert
+  pic-rows con-ch * pic-scale 96 * >= assert
+  con-scroll  pic-row -1 =assert
+  con-clear  pic-on 0= assert
+  ['] default-type is type ;
+
 run-tests
 bye

@@ -45,21 +45,34 @@ z" msvcrt.dll" dll msvcrt
 vocabulary termios
 previous forth definitions
 
-( ed and writhdeck: lib/editor.fs and lib/writhdeck.fs, loaded when first asked, then the command runs again )
+( The files of lib/ are loaded once, when a command first asks for them, then the command )
+( runs again and finds the word of the file, newer than the loader. They are compiled in )
+( forth (in apps with the layers, common/layers.fs, where the loaders are), whatever the )
+( vocabulary of the caller: in the console window it is sdl2, which the code of ed or of )
+( the window drops from the search order. The search order and current are kept. )
+: lib-place ( -- )
+   s" only forth definitions [defined] apps [if] also apps definitions previous [then]" evaluate ;
+: lib-included ( a n -- )   lib-place required ;
+\ Includes the file a n of lib/ if it is not yet; the search order and current of the caller stay.
+: lib-include ( a n -- )   ['] lib-included order-keep ;
+\ Runs the line a n, with every layer.
+: lib-run ( a n -- )   ['] evaluate with-layers ;
 create lazy-buf 320 allot
-: lazy-run { na nn la ln ca cn }
-   la ln included
+: lazy-run { na nn la ln ca cn }   \ includes the file la ln, then runs the command ca cn with the name na nn
+   la ln lib-include
    ca lazy-buf cn cmove   32 lazy-buf cn + c!   na lazy-buf cn 1+ + nn cmove
-   lazy-buf cn 1+ nn + evaluate ;
+   lazy-buf cn 1+ nn + lib-run ;
 : ed ( "file" -- ) bl parse 255 min s" lib/editor.fs" s" ed" lazy-run ;
 : writhdeck ( "file" -- ) bl parse 255 min s" lib/writhdeck.fs" s" writhdeck" lazy-run ;
 
-: sdl2 ( -- ) s" lib/sdl2.fs" included s" sdl2" evaluate ;
+: sdl2 ( -- ) s" lib/sdl2.fs" lib-include s" sdl2" lib-run ;
 : gfx ( -- ) sdl2 ;   \ the same: gfx is the name of the drawing words, sdl2 their first one
-: sdl2-ttf ( -- ) s" lib/sdl2_ttf.fs" included s" sdl2-ttf" evaluate ;
+: sdl2-ttf ( -- ) s" lib/sdl2_ttf.fs" lib-include s" sdl2-ttf" lib-run ;
 : gfx-font ( -- ) sdl2-ttf ;   \ the same, under the name of gfx
 : gui-tty? ( -- f ) 0 ;
-\ lugforth --gui, or gui at the prompt: the console window (lib/sdl2_console.fs)
+\ lugforth --gui, or gui at the prompt: the console window (lib/sdl2_console.fs). The body
+\ of its gui-load, not the name: layers.fs puts this gui-load in lugforth, found before apps.
 : gui-load ( -- )
-   s" lib/sdl2_console_ttf.fs" included  s" lib/sdl2_console.fs" included  s" gui-load" evaluate ;
+   s" lib/sdl2_console_ttf.fs" lib-include  s" lib/sdl2_console.fs" lib-include
+   s" sdl2 gui-src eval-copy" lib-run ;
 : gui ( -- ) s" gui-load sdl2 desktop console" eval-copy ;

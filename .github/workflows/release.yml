@@ -103,6 +103,7 @@ jobs:
             --name lugforth \
             --binary dist/lugforth \
             --icon docs/images/lugforth_256.png \
+            --logo docs/images/lugforth_logo.png \
             --comment "Forth interpreter" \
             --categories "Development;" --terminal \
             --version "$VERSION" \

@@ -47,7 +47,10 @@ the Pico and the ESP32 (see docs/en/dev/PORTS.md); its tests are in
   and files to `out/web`.
 - Tests are NOT in the ninja build. Run by hand:
   `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth ports/posix/sdl2_tests.fs`
-  (22 tests) `ports/posix/sdl2_media_tests.fs` (7 tests),
+  (22 tests) `ports/posix/sdl2_media_tests.fs` (8 tests; images: a
+  BMP it writes and, since 2026.12.03.3, the PNG of the logo with a
+  1-bit palette, `docs/images/lugforth_logo.png`: run it from the top
+  of the sources),
   `ports/posix/sdl2_abc_tests.fs` (18 tests) and
   `examples/music/fm/gfx_fm_tests.fs` (24 tests: MIDI parser and ALSA
   events, voices, pitch). `common/forth_namespace_tests.fs` lists the
@@ -889,6 +892,59 @@ also wrong on a real terminal. Tested in `lineedit_tests.fs`.
 The console cursor blinks from `blink-tick`, called by `con-key` and by
 `con-key?`: a program that polls with `key?` (writhdeck) had a frozen
 phase, often the invisible one, hence no cursor.
+
+## The logo (docs/images/lugforth_logo.png) - 2026-12-03
+
+The logo is a PNG of 96x96 with 1 bit. `tools/make_logos.fs`, in
+Lugforth (`SDL_VIDEODRIVER=dummy out/posix/lugforth
+tools/make_logos.fs` from the top of the sources: it reads the logo
+with the image words, so it needs SDL2_image), makes the rest from it,
+enlarged by whole numbers only so that it stays sharp, the white around
+the circle made transparent (the outer edge of the circle is found from
+its black pixels: its line has gaps of one pixel, a fill from the
+corners leaked inside). It writes the PNG files by hand, as
+`examples/games/make_gfx_tiles.fs` does (stored zlib blocks, not
+compressed, hence a palette of 3 colors in 2 bits a pixel):
+`docs/images/lugforth_256.png` (AppImage, 2x in 256x256),
+`docs/pages/logo.png` (site favicon, and the logo under the title of
+the home page, of the words page and of the manual, shown at 96: the
+docs point at `../images/lugforth_logo.png`, which `make_pages.py`
+turns into `logo.png`), `docs/pages/logo_name.png` (the site header:
+the name and the sign above it, cut from the logo on white, the line of
+the circle left out),
+`docs/images/eforth.ico` (Windows: PNG entries of 16, 32, 48, averages
+of squares of pixels, and 96), the
+Android `ic_launcher.png` in `drawable-xhdpi` (96) and
+`drawable-xxxhdpi` (192, the old `drawable-xxhdpi` is gone), and the
+bits of the console in `ports/posix/sdl2_console.fs` (between
+`( logo: tools/make_logos` and `( end of the logo )`). Run it again
+after changing the logo. The first version, in Python with Pillow, is
+kept in `attic/tools/make_logos.py`: the Lugforth one gives the same
+pixels, except the 16, 32 and 48 of the icon (Lanczos there). Not
+done: the Haiku icon
+(`ports/haiku/icon.py`, a vector drawing of the old logo).
+
+`info` and `help` in the console window (redefined in `sdl2`, so only
+while `sdl2` is in the search order, as after `lugforth --gui`) leave
+blank lines and draw the logo there (`pic-place`), a whole number of
+times its size, about 6 lines high (`pic-scale`). It is a texture
+anchored to a line of the grid (`pic-row`, moved up by `con-scroll`,
+hidden by `page`), drawn by `pic-draw` after the text, so it scrolls
+with it. The texture comes from the PNG through the image words
+(`sdl2-image`, `try-image`) when they exist (not on Windows) and the
+file is found (`$LUGFORTH_LOGO`, which the AppImage sets,
+`lugforth_logo.png` in the current folder,
+`docs/images/lugforth_logo.png`), else from the bits (`logo-bitmap`).
+Tested: `sdl2_console_tests.fs` (bits, texture, place, scroll), by
+screenshot under Xvfb on Linux (PNG and bits) and with the MinGW exe
+under wine (bits, TrueType font). Not tested: Android, Haiku, macOS.
+
+The web terminal shows it too: `info` and `help` of
+`ports/web/platform.fs` call `web-logo`, which marks a line of the
+terminal; `context.Update` puts an `<img>` of 96 pixels in that line
+(the PNG of 96 in base 64, written between `// logo: tools/make_logos`
+and `// end of the logo` by `make_logos.fs`). Tested in headless
+Chrome (`terminal.html?run=` a file with `info`).
 
 ## Inform 6 stories
 

@@ -24,10 +24,12 @@ shell definitions
 layer{
   md rd
 }layer
+\ rpi: `also rpi` stays typable at the prompt (no comment inside layer{ }layer:
+\ it would read \ as a name to move)
 apps definitions
 layer{
   azerty qwerty turnkey turnkey-file
-  dos rpi   \ rpi: `also rpi` stays typable at the prompt
+  dos rpi
 }layer
 
 internals definitions

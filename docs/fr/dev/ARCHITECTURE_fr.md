@@ -107,13 +107,14 @@ Séquence de démarrage (plateforme, par exemple posix):
    code, locales, case
 4. `common/phase_filetools.fs`, `common/phase_desktop.fs` — E/S de
    fichiers, intégration au bureau
-5. `common/layers.fs` (posix, avant `autoboot.fs`; rpi et dos, après) - sort de
+5. `common/layers.fs` (posix et windows, avant `autoboot.fs`; rpi et
+   dos, après) - sort de
    `forth` les mots qui ne sont pas dans la norme Forth 2012, vers les
    vocabulaires `lugforth`, `shell` et `apps`; voir « Couches » plus bas
 6. `common/fini.fs` — transfère les mots intégrés dans le dictionnaire,
    installe la base de sauvegarde/restauration, exécute le xt d'autoboot
 
-### Couches (posix, rpi et dos)
+### Couches (posix, windows, rpi et dos)
 
 `common/layers.fs` tourne à la fin des démarrages posix, une fois tous
 les mots définis. `layer{ noms }layer` déplace chaque mot nommé, par son
@@ -145,9 +146,9 @@ les chargeurs gardés en chaînes (`| ['] evaluate with-layers ;` dans
 `lay-bare`, posé par `autoexec`) ne garde que `shell` et `apps`
 (`lay-start-mask`) dès la première invite (le crochet `boot-prompt`).
 `lay-mask` est l'état qui n'est pas `layers-all` (bit 1 lugforth, 2
-shell, 4 apps): `without` retire un bit. `ports/posix/autoboot.fs` est
-partagé avec Windows, qui n'a pas de couches: `mark-bare` y jette le
-drapeau. Les chargeurs de `sdl2.fs` ne déplacent leurs noms dans `apps`
+shell, 4 apps): `without` retire un bit. `ports/posix/autoboot.fs` pose
+`lay-bare` par `mark-bare` (qui jette le drapeau dans un démarrage sans
+couches). Les chargeurs de `sdl2.fs` ne déplacent leurs noms dans `apps`
 que là où il existe. `see` (`common/utils.fs`) a deux crochets dans
 `internals`, `'see-does` et `'see-builtin`, posés par
 `ports/posix/see.fs`. Le code C des primitives vient de
@@ -161,13 +162,34 @@ chaque mot standard est trouvé couches éteintes.
 Le démarrage du Pi le charge après `ports/baremetal/autoboot.fs` (dont
 il accroche le `boot-prompt`), puis `ports/rpi/layers_start.fs` range
 les mots propres au Pi et pose `lay-bare` : chaque démarrage y est nu.
-`rpi` et `gfx` sont dans `apps`, `also rpi` se tape donc au prompt. Les
+`rpi` et `gfx` sont dans `apps`, `also rpi` se tape donc au prompt.
 Le démarrage DOS fait de même avec `ports/dos/layers_start.fs` (`dos`,
 `azerty`, `turnkey`... dans `apps`, `md` et `rd` dans `shell`), mais
 seul un démarrage sans programme ni turnkey est nu: `dos-boot` pose
 `lay-bare` d'après `argc` avant le prompt de démarrage.
-`tools/dos_test.py` envoie `layers-all` d'abord. Les démarrages EFI,
-Windows et web n'ont pas de couches.
+`tools/dos_test.py` envoie `layers-all` d'abord.
+
+Windows (depuis 2026.12.03.1) le charge à la fin de
+`windows_boot_extra.fs`, une fois tous les mots définis et avant
+`autoboot.fs`, comme posix; `ports/windows/layers_start.fs` range les
+mots du port (`windows` et `gui` dans `apps`, `dir` dans `shell`, les
+aides de la console et de `lib/` dans `lugforth`), et `main.c` pose
+`LUGFORTH_VOC`. Un démarrage nu est `lugforth` ou `lugforth --gui`,
+comme sur posix. Les chargeurs de `lib/` (`ed`, `writhdeck`, `sdl2`,
+`sdl2-ttf`, `gui-load` dans `ports/windows/windows_sdl2.fs`) passent par
+`lib-include`: le fichier est chargé une fois (`required`) dans `apps`,
+où sont les chargeurs, pour que ses mots les cachent; `order-keep`
+(`ports/posix/eval_copy.fs`) rend à l'appelant son ordre de recherche et
+son vocabulaire courant, même après un throw. Avant, le fichier était
+compilé dans le vocabulaire courant, `sdl2` dans la fenêtre console, que
+le code d'`ed` retire de l'ordre: `ed-go not found`. `gui-load` exécute
+le corps du nouveau `gui-load`, pas son nom: `layers.fs` range le
+chargeur dans `lugforth`, cherché avant `apps`. Les démarrages EFI et
+web n'ont pas de couches.
+
+Un commentaire dans `layer{ ... }layer` est lu comme des noms à
+déplacer: un `\` y sort `\` lui-même de `forth` (les listes du Pi et de
+DOS en avaient un jusqu'à 2026.12.03.1).
 
 ### L'outil `importation.py`
 

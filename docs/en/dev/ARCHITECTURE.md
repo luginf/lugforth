@@ -98,14 +98,15 @@ Boot sequence (platform e.g. posix):
    case
 4. `common/phase_filetools.fs`, `common/phase_desktop.fs` — file I/O,
    desktop integration
-5. `common/layers.fs` (posix, before `autoboot.fs`; rpi and dos, after it) -
+5. `common/layers.fs` (posix and windows, before `autoboot.fs`; rpi and
+   dos, after it) -
    moves the
    words that are not in the Forth 2012 standard out of `forth`, into
    the vocabularies `lugforth`, `shell` and `apps`; see "Layers" below
 6. `common/fini.fs` — transfers builtins into dictionary, sets up
    save/restore baseline, executes autoboot xt
 
-### Layers (posix, rpi and dos)
+### Layers (posix, windows, rpi and dos)
 
 `common/layers.fs` runs at the end of the posix boots, once every word
 is defined. `layer{ names }layer` moves each named word, by name, from
@@ -137,9 +138,9 @@ start (`lugforth`, `lugforth --gui`: `lay-bare`, set by `autoexec`)
 keeps `shell` and `apps` only (`lay-start-mask`) from the first prompt
 on (the `boot-prompt` hook). `lay-mask` is the state that is not
 `layers-all` (bit 1 lugforth, 2 shell, 4 apps): `without` takes a bit
-away. `ports/posix/autoboot.fs` is shared with Windows, which has no
-layers: `mark-bare` drops the flag there. The loaders of `sdl2.fs` move
-their names to `apps` only where it exists.
+away. `ports/posix/autoboot.fs` sets `lay-bare` through `mark-bare`
+(which drops the flag in a boot with no layers). The loaders of
+`sdl2.fs` move their names to `apps` only where it exists.
 
 `see` (`common/utils.fs`) has two hooks in `internals`, `'see-does` and
 `'see-builtin`, set by `ports/posix/see.fs`. The C code of the primitives
@@ -158,7 +159,28 @@ prompt. The DOS boot does the same with `ports/dos/layers_start.fs`
 (`dos`, `azerty`, `turnkey`... in `apps`, `md` and `rd` in `shell`), but
 only a start with no program and no turnkey is bare: `dos-boot` sets
 `lay-bare` from `argc` before the boot prompt. `tools/dos_test.py` sends
-`layers-all` first. The EFI, Windows and web boots have no layers.
+`layers-all` first.
+
+Windows (since 2026.12.03.1) loads it at the end of
+`windows_boot_extra.fs`, once every word is defined and before
+`autoboot.fs`, as on posix; `ports/windows/layers_start.fs` puts the
+words of the port in the layers (`windows` and `gui` in `apps`, `dir` in
+`shell`, the console and `lib/` helpers in `lugforth`), and `main.c`
+sets `LUGFORTH_VOC`. A bare start is `lugforth` or `lugforth --gui`, as
+on posix. The loaders of `lib/` (`ed`, `writhdeck`, `sdl2`, `sdl2-ttf`,
+`gui-load` in `ports/windows/windows_sdl2.fs`) go through `lib-include`:
+the file is `required` (once) into `apps`, where the loaders are, so
+that its words hide them; `order-keep` (`ports/posix/eval_copy.fs`)
+gives the caller its search order and current back, even after a throw.
+Before, the file was compiled in the current vocabulary, `sdl2` in the
+console window, which the code of `ed` drops from the order: `ed-go not
+found`. `gui-load` runs the body of the new `gui-load`, not its name:
+`layers.fs` puts the loader in `lugforth`, searched before `apps`.
+The EFI and web boots have no layers.
+
+A comment inside `layer{ ... }layer` is read as names to move: a `\`
+there takes `\` itself out of `forth` (the Pi and DOS lists had one
+until 2026.12.03.1).
 
 ### The `importation.py` Tool
 

@@ -24,10 +24,12 @@ shell definitions
 layer{
   md rd
 }layer
+\ rpi: `also rpi` stays typable at the prompt (no comment inside layer{ }layer:
+\ it would read \ as a name to move)
 apps definitions
 layer{
   graphic azerty qwerty console-zoom usb-devices sd-report paste
-  term terminals terminal rpi   \ rpi: `also rpi` stays typable at the prompt
+  term terminals terminal rpi
 }layer
 
 internals definitions

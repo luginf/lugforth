@@ -21,11 +21,18 @@ s" sdl2 desktop" eval-copy
 also sdl2
 fpath z>s type cr
 ex-list ent-count . cr
+\ The editors from the console window: the vocabulary is sdl2 there (gui-restore, autoboot.fs).
+\ The files go through lib-include, as for the command writhdeck, and the order stays.
+only forth also internals also sdl2 definitions
+: order-bytes ( buf -- a u ) dup @ 2 + cells ;
+: order-same? ( buf1 buf2 -- f ) >r order-bytes r> order-bytes compare 0= ;
+order-save
+s" lib/writhdeck.fs" lib-include
+ed-src ' eval-copy order-keep
+wd-src ' eval-copy order-keep
+order-save order-same? 0= throw
+' wd-go >body @ 0= throw   \ wd-go is set
 only forth definitions
-s" lib/editor.fs" included
-ed-src eval-copy
-s" lib/writhdeck.fs" included
-wd-src eval-copy
 ." editors ok" cr
 ." ALL PASSED" cr
 bye

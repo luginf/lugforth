@@ -181,14 +181,16 @@ defer pick-open ( n -- )   ( the color picker, further down )
 0 value margin      ( blank pixels between the text and the edge of the window )
 0 value back        ( lines scrolled back )
 0 value sel-on
+0 value pic-on   0 value pic-row   0 value pic-rows   ( a picture in the text, the logo of info )
 
 : grid ( x y -- a ) max-cols * + 4 * con-buf + ;
 : gfill ( a n -- )   0 ?do 32 over l! 4 + loop drop ;   ( n blank cells )
 : attr-addr ( x y -- a ) max-cols * + 4 * con-attr + ;
 : con-clear ( -- )
   con-buf max-cols con-lines * gfill  con-attr max-cols con-lines * 4 * erase
-  0 to cx 0 to cy  0 to back  0 to sel-on  -1 to dirty ;
+  0 to cx 0 to cy  0 to back  0 to sel-on  0 to pic-on  -1 to dirty ;
 : con-scroll ( -- )
+  -1 +to pic-row
   con-buf max-cols 4 * + con-buf max-cols 4 * con-lines 1- * cmove
   0 con-lines 1- grid max-cols gfill  0 to sel-on
   con-attr max-cols 4 * + con-attr max-cols 4 * con-lines 1- * cmove
@@ -1048,6 +1050,150 @@ create gp 4 cells allot
     renderer gfx-tex 0 rect SDL_RenderCopy drop
   then ;
 
+( ---- A picture in the text: the logo that info shows ---- )
+\ The logo of Lugforth, 96x96, 1 for black: from the PNG with the image words (sdl2-image)
+\ when SDL2_image and the file are there, else from these bits. It is drawn at a line of
+\ the grid, which scrolls with the text: pic-row is its line (con-scroll moves it up).
+: logo-nib ( c -- n ) dup [char] 9 > if 7 - then [char] 0 - ;
+: hex-row ( "hex" -- )   \ the next word, in hex, as bytes
+  parse-name 2/ 0 ?do dup i 2* + c@ logo-nib 4 lshift  over i 2* + 1+ c@ logo-nib or c, loop drop ;
+create logo-bits
+( logo: tools/make_logos.fs writes these rows from docs/images/lugforth_logo.png )
+hex-row 000000000000000000000000
+hex-row 000000000000000000000000
+hex-row 000000000000000000000000
+hex-row 000000000000000000000000
+hex-row 000000000000000000000000
+hex-row 0000000001FFFF0000000000
+hex-row 000000000F8000F000000000
+hex-row 000000007800000F00000000
+hex-row 00000003C000000080000000
+hex-row 0000001E0000000000000000
+hex-row 0000007E0000000010000000
+hex-row 000000F00000000000000000
+hex-row 000003C00000000003000000
+hex-row 00000F800000000000C00000
+hex-row 00001C000000000480E00000
+hex-row 00003C03D2FFFFF240700000
+hex-row 000070000000000120380000
+hex-row 0000F003D2FFFFF2401C0000
+hex-row 0001C00004000004800E0000
+hex-row 0003C0000000000000070000
+hex-row 000700000000000000038000
+hex-row 000E0000000000000003C000
+hex-row 000C0003F80000000000C000
+hex-row 001C0001F000000000006000
+hex-row 00380000E000000000003000
+hex-row 00700000E000001F80003000
+hex-row 00600000E01F3E33E0001800
+hex-row 00E00000E00E1C61C0001800
+hex-row 00C00000E0061C61C0000C00
+hex-row 01800000E0061C61C0000C00
+hex-row 01800000E0261C3380000600
+hex-row 01800000E0661C3F00000600
+hex-row 03000001F1C63C6000000300
+hex-row 03000003FFC3EE7F80000300
+hex-row 0200000000000060C0000300
+hex-row 06000000000000C040000180
+hex-row 06000000000000E0C0000180
+hex-row 04000000000000E1C0000180
+hex-row 040001FFC000007F000000C0
+hex-row 0C0000F0E0000000000000C0
+hex-row 0C00007060000010F00000C0
+hex-row 080000700000003070000040
+hex-row 0800007103C1ECFE70000060
+hex-row 080000730E70FE7077000060
+hex-row 0800007F1C38E2707B800060
+hex-row 08000071381CE07071C00060
+hex-row 18000070381CE07071C00060
+hex-row 18000070381CE07071C00020
+hex-row 180000701C38E07371C00020
+hex-row 180000F00E70E07E73C00020
+hex-row 180001F803C1F83CFBE00020
+hex-row 180000000000000000000020
+hex-row 180000000000000000000060
+hex-row 080000000000000000000060
+hex-row 0800000000000000C0000060
+hex-row 0C000000000000073C000060
+hex-row 0C00003F0000003C03E00060
+hex-row 040001E1E00001C0003800C0
+hex-row 060006001C000380007800C0
+hex-row 06003C000780027C07F800C0
+hex-row 02007000078002070FF00180
+hex-row 03004F001F800181FF980180
+hex-row 010041C0FF0003F03C380380
+hex-row 0180307FF100027E39F00300
+hex-row 00C07C07C7800207E3980700
+hex-row 00C047879F8001C0FF380600
+hex-row 006041F63F0003F83C780E00
+hex-row 0060701CF100023FA1F01C00
+hex-row 00703C07E3800201EF981C00
+hex-row 00304F878F8001E03C383800
+hex-row 003840F63E00027E39F83000
+hex-row 001C701CFC00021FE7E07000
+hex-row 000C1807F00003C1FF806000
+hex-row 00060F07E00000303E00C000
+hex-row 000700F70000000FB8018000
+hex-row 0003801E00000000F0038000
+hex-row 0001C0000000000000070000
+hex-row 0000E00000000000000E0000
+hex-row 0000700000000000001C0000
+hex-row 000038000000000000380000
+hex-row 00001C000000000000700000
+hex-row 00000E000000000001E00000
+hex-row 000003800000000003800000
+hex-row 000000C0000000001F000000
+hex-row 00000030000000007C000000
+hex-row 0000000800000000E0000000
+hex-row 0000000700000003C0000000
+hex-row 000000006000001E00000000
+hex-row 000000000F0003F000000000
+hex-row 0000000000FFFF0000000000
+hex-row 000000000000000000000000
+hex-row 000000000000000000000000
+hex-row 000000000000000000000000
+hex-row 000000000000000000000000
+hex-row 000000000000000000000000
+hex-row 000000000000000000000000
+( end of the logo )
+: logo-bit? ( x y -- f ) 12 * over 3 rshift + logo-bits + c@  128 rot 7 and rshift and 0<> ;
+: logo-pixels { buf -- }
+  96 0 do 96 0 do  i j logo-bit? if $ff000000 else $ffffffff then  buf j 96 * i + 4 * + l!  loop loop ;
+: logo-bitmap ( -- tex or 0 )
+  renderer SDL_PIXELFORMAT_ARGB8888 0 96 96 SDL_CreateTexture
+  dup if 96 96 * 4 * allocate throw  dup logo-pixels
+     over 0 2 pick 384 SDL_UpdateTexture drop  free drop then ;
+: logo-try ( a n -- tex or 0 ) s" also gfx try-image" evaluate ;
+: logo-try-all ( a n -- tex or 0 ) ['] logo-try with-layers ;
+: logo-file ( a n -- tex or 0 ) ['] logo-try-all order-keep ;
+: logo-image-words ( -- ) s" sdl2-image" ['] evaluate with-layers ;
+: logo-image-words? ( -- f ) s" DEFINED? sdl2-image" ['] evaluate with-layers ;   ( not on Windows )
+: logo-png0 ( -- tex or 0 )   \ $LUGFORTH_LOGO, the current folder, the top of the sources
+  logo-image-words? 0= if 0 exit then
+  ['] logo-image-words order-keep
+  z" LUGFORTH_LOGO" c-getenv ?dup if z>s logo-file ?dup if exit then then
+  s" lugforth_logo.png" logo-file ?dup if exit then
+  s" docs/images/lugforth_logo.png" logo-file ;
+: logo-png ( -- tex or 0 ) ['] logo-png0 catch if 0 then ;
+0 value pic-tex   -1 value pic-gen
+: logo-tex ( -- tex or 0 )   \ loaded once for each window
+  pic-gen con-gen <> if 0 to pic-tex then
+  pic-tex 0= if logo-png ?dup 0= if logo-bitmap then to pic-tex  con-gen to pic-gen then
+  pic-tex ;
+: pic-scale ( -- n ) con-ch 6 * 48 + 96 / 1 max ;   ( the logo about 6 lines high, a whole number of times )
+: pic-place ( -- )   \ the logo at the start of the next line, and blank lines for it
+  action-of type ['] con-type <> if exit then
+  logo-tex 0= if exit then
+  cx if con-nl then  cy to pic-row  -1 to pic-on
+  pic-scale 96 * con-ch 1- + con-ch / to pic-rows
+  pic-rows 0 ?do con-nl loop ;
+: pic-draw { top v -- }
+  pic-on pic-tex and 0= if exit then
+  pic-row top - dup v < over pic-rows + 0> and if
+    con-ch * top-px + margin +  margin swap  pic-scale 96 * dup  rect rect-at!
+    renderer pic-tex 0 rect SDL_RenderCopy drop
+  else drop then ;
+
 : con-draw0 ( -- )
   bg-col color cls  gfx-show
   fg-col rgb-split glyph-tint
@@ -1057,6 +1203,7 @@ create gp 4 cells allot
   v 0 ?do
     con-cols 0 ?do  i j draw-cell  loop
   loop
+  top v pic-draw
   blink back 0= and if
     fg-col rgb-split 150 rgba
     cx con-cw * margin +  cy top - con-ch * top-px + margin + con-ch 3 / 2* +  con-cw  con-ch 3 /  box
@@ -1255,6 +1402,9 @@ previous
   ['] ttf-code catch if sdl-error 2drop then ;
 : ini-apply ( -- )   hrel if ini-size to user-size then ;
 : desktop ( -- )   -1 to menu-on  0 to bar-open  ini-load  smooth-font  ini-apply ;
+\ info and help show the logo above their text, in the console window
+: info ( -- ) pic-place info ;
+: help ( -- ) pic-place help ;
 
 also forth definitions
 [defined] apps [if]   also apps definitions previous   [then]

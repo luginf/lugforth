@@ -1,5 +1,7 @@
 # Lugforth manual
 
+![](../images/lugforth_logo.png)
+
 ## Goal
 
 Lugforth is a playground to learn and experiment with Forth, and to
@@ -47,8 +49,8 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.01.3
-:; ===========>/>
+Lugforth v2026.12.03.5
+=:;============>>
 type 'info' for help
  ok
 >
@@ -98,7 +100,8 @@ A line can hold many words: `1 2 + 3 * .` prints 9, that is
 `(1 + 2) * 3`. There are no parentheses and no precedence rules: the
 order of the words is the order of the work.
 
-`info` (or `help`) shows the revision and the memory, and `bye` leaves.
+`info` (or `help`) shows the revision and the memory (and the logo, in
+the window of `lugforth --gui`), and `bye` leaves.
 
 This tutorial only needs the words of the Forth 2012 standard. The
 prompt also finds the editors, the graphics, `ls` and `cd`...; the other
@@ -725,9 +728,10 @@ total: 1456 words in 17 vocabularies
   each under its name: the search order first, then the layers that are
   on. `which NAME` says which vocabularies hold a word of that name, and
   how to reach those that are not searched.
-- Only the POSIX builds (`lugforth`, `lugforth-mini`, the static ones)
-  have layers for now. On the web, Windows, the boards and bare metal,
-  `forth` holds every word, as before.
+- The POSIX builds (`lugforth`, `lugforth-mini`, the static ones),
+  Windows, DOS and the Raspberry Pi have layers. On the web, the
+  microcontroller boards and the EFI PC, `forth` holds every word, as
+  before.
 
 ## Threads
 

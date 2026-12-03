@@ -1,5 +1,7 @@
 # Lugforth
 
+<p class="logo"><img src="logo.png" alt="" width="96" height="96"></p>
+
 Un petit interpréteur Forth : un noyau en C et du code de démarrage en
 Forth, dans l'esprit d'(u)eForth.
 

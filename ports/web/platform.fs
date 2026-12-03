@@ -378,6 +378,15 @@ if (!globalObj.write) {
           ntag.style.backgroundColor = span.style.backgroundColor;
         }
       }
+      if (context.lines[y].logo) {   // the line of the logo, see web-logo
+        var im = document.createElement('img');
+        im.src = context.logoSrc;
+        im.width = 96;
+        im.height = 96;
+        im.style.display = 'block';
+        im.style.imageRendering = 'pixelated';
+        ntag.insertBefore(im, ntag.firstChild);
+      }
       context.terminal.replaceChild(ntag, tag);
       context.lines[y][0] = ntag;
     }
@@ -1291,6 +1300,20 @@ JSWORD: serial-type { a n -- }
   context.serial_writer.write(u8.slice(a, a + n));
 ~
 
+( ---- The logo that info shows, on a line of its own ---- )
+JSWORD: web-logo { -- }
+  if (globalObj.write) { return; }
+  context.logoSrc = 'data:image/png;base64,' +
+// logo: tools/make_logos.fs writes the line below from docs/images/lugforth_logo.png
+'iVBORw0KGgoAAAANSUhEUgAAAGAAAABgAgMAAACf9p+rAAAACVBMVEUAAAAAAAD///+D3c/SAAAAAXRSTlMAQObYZgAACWtJREFUeAEBYAmf9gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFVVVVVAAAAAAAAAAAAAAAAAAAAAAAAAABVaqqqqlUAAAAAAAAAAAAAAAAAAAAAAAAVaqqqqqqqVQAAAAAAAAAAAAAAAAAAAAAFWqqqqqqqqqpAAAAAAAAAAAAAAAAAAAABVqqqqqqqqqqqoAAAAAAAAAAAAAAAAAAAFVaqqqqqqqqqqqkAAAAAAAAAAAAAAAAAAFWqqqqqqqqqqqqqoAAAAAAAAAAAAAAAAAVaqqqqqqqqqqqqqqUAAAAAAAAAAAAAAABVaqqqqqqqqqqqqqqqUAAAAAAAAAAAAAABWqqqqqqqqqqqqppqqlQAAAAAAAAAAAAABVqqpVmmVVVVVVWmmqqVAAAAAAAAAAAAABWqqqqqqqqqqqqqqaaqpUAAAAAAAAAAAABVqqqlWaZVVVVVVaaaqqlQAAAAAAAAAAABWqqqqqqaqqqqqqqaaqqqVAAAAAAAAAAABVqqqqqqqqqqqqqqqqqqqpUAAAAAAAAAABWqqqqqqqqqqqqqqqqqqqqlQAAAAAAAAABWqqqqqqqqqqqqqqqqqqqqpVAAAAAAAAAAWqqqqqVVaqqqqqqqqqqqqqpQAAAAAAAAAVqqqqqpVaqqqqqqqqqqqqqqlAAAAAAAAAVqqqqqqlaqqqqqqqqqqqqqqqUAAAAAAAAVqqqqqqpWqqqqqqqpVWqqqqqlAAAAAAAAFqqqqqqqVqqpVaVWpaVWqqqqqUAAAAAAAFaqqqqqqlaqqlapWpapWqqqqqlAAAAAAABaqqqqqqpWqqqWqVqWqVqqqqqqUAAAAAABaqqqqqqqVqqqlqlalqlaqqqqqlAAAAAAAWqqqqqqqlaqppapWqWlaqqqqqqUAAAAAAFqqqqqqqpWqpaWqVqlVaqqqqqqlAAAAAAFqqqqqqqpValalqValqqqqqqqqqUAAAAABaqqqqqqpVVVWqVWVpVVaqqqqqqlAAAAAAaqqqqqqqqqqqqqqqqWqlqqqqqqpQAAAAAWqqqqqqqqqqqqqqqqWqqaqqqqqqlAAAAAFqqqqqqqqqqqqqqqqlaqWqqqqqqpQAAAABqqqqqqqqqqqqqqqqpWqVqqqqqqqUAAAAAaqqqqqVVVWqqqqqqqlVWqqqqqqqpQAAAAWqqqqqpVqlaqqqqqqqqqqqqqqqqqUAAAAFqqqqqqlaqWqqqqqqqpqlWqqqqqqlAAAABqqqqqqpWqqqqqqqqqpaqVqqqqqqqQAAAAaqqqqqqVqaqlWqlWWlVWlaqqqqqqlAAAAGqqqqqqlaWqVpWqVVaVqpWVqqqqqpQAAABqqqqqqpVVqVqlalamlaqVZWqqqqqUAAAAaqqqqqqVqaVqqVpWqpWqlalaqqqqlAAAAWqqqqqqlaqlaqlaVqqVqpWpWqqqqpQAAAFqqqqqqpWqpWqpWlaqlaqVqVqqqqqkAAABaqqqqqqVqqlapWpWqpWllalaqqqqpAAAAWqqqqqqVaqqVpWqVqqVVpWlWqqqqqQAAAFqqqqqqVVqqqVaqVVqpVpVZVaqqqqkAAABaqqqqqqqqqqqqqqqqqqqqqqqqqqqpAAAAWqqqqqqqqqqqqqqqqqqqqqqqqqqqpQAAABqqqqqqqqqqqqqqqqqqqqqqqqqqqqUAAAAaqqqqqqqqqqqqqqqqqqqWqqqqqqqlAAAAFqqqqqqqqqqqqqqqqqqlaVaqqqqqpQAAABaqqqqqqVVqqqqqqqqpVqqpVaqqqqUAAAAGqqqqqlWqVaqqqqqqVqqqqqlaqqqUAAAABaqqqqWqqqpWqqqqqVqqqqqlWqqqlAAAAAWqqqlWqqqqpVqqqqmlVqqlVVqqqpQAAAABqqqlaqqqqqVaqqqpqqVqlVVqqqpQAAAAAWqqppVqqqpVWqqqqlqqVVVaWqqqUAAAAABqqqaqVqqVVWqqqqlVaqlWqVqqqVAAAAAAWqqpaqVVVWpqqqqppVWpWlVqqqlAAAAAABaqpVaqpValWqqqqaqlValaWqqlQAAAAAAWqqalWqVaVVqqqqpWqpVVaVqqpQAAAAAABaqmqlVlqVVqqqqpVVqpVqVaqpUAAAAAAAWqpWqqVpVqaqqqqalVWapVaqpUAAAAAAAFaqlWqqVVqVqqqqmqqlWVWlqqVAAAAAAAAWqmlVqlWpVaqqqqVaqpVqlaqVAAAAAAAAFapqqVZalVqqqqqaVVqVpVWqlAAAAAAAAAVqVqqlaVVqqqqqmqVVWlVaqlQAAAAAAAABaqWqqlVWqqqqqpVqpVVVqqpQAAAAAAAAAFqpVqpVWqqqqqqqlqqVWqqpQAAAAAAAAABWqqlWVqqqqqqqqqlVlaqqpQAAAAAAAAAAFaqqpVqqqqqqqqqqqVaqqpUAAAAAAAAAAAVqqqqqqqqqqqqqqqqqqqpUAAAAAAAAAAABWqqqqqqqqqqqqqqqqqqpUAAAAAAAAAAAAFaqqqqqqqqqqqqqqqqqpUAAAAAAAAAAAAAVqqqqqqqqqqqqqqqqqpUAAAAAAAAAAAAABWqqqqqqqqqqqqqqqqpUAAAAAAAAAAAAAAFaqqqqqqqqqqqqqqqlUAAAAAAAAAAAAAAAFaqqqqqqqqqqqqqqlQAAAAAAAAAAAAAAAAFqqqqqqqqqqqqqpVQAAAAAAAAAAAAAAAAAFqqqqqqqqqqqqlVAAAAAAAAAAAAAAAAAAAGqqqqqqqqqqqlQAAAAAAAAAAAAAAAAAAAAVqqqqqqqqqqVQAAAAAAAAAAAAAAAAAAAAABaqqqqqqqlUAAAAAAAAAAAAAAAAAAAAAAAAVaqqqqVVAAAAAAAAAAAAAAAAAAAAAAAAAABVVVVVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKugYlGz3WLXAAAAAElFTkSuQmCC';
+// end of the logo
+  if (context.cx > 0) { context.LineFeed(); }
+  context.lines[context.cy].logo = 1;
+  context.dirty[context.cy] = 1;
+  context.LineFeed();
+  context.Update();
+~
+
 0 0 importScripts constant scripts#
 create scripts   scripts# allot
 scripts scripts# importScripts drop
@@ -1298,5 +1321,7 @@ scripts scripts# importScripts drop
 forth definitions web
 
 : ms-ticks   ms-ticks ;
+: info ( -- ) web-logo info ;   \ the logo above the text
+: help ( -- ) info ;
 
 forth definitions

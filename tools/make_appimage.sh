@@ -19,6 +19,7 @@
 # --gui makes the click run `NAME --gui` (a window with a menu and a console, made with SDL2) instead of opening a
 # terminal emulator. The terminal stays the fallback when that window cannot open. It runs in the examples folder.
 # --font FILE (and --font-license FILE) ships a TrueType font for that window; the user can still pick another one.
+# --logo FILE ships a picture that the program finds through NAME_LOGO (Lugforth shows it with `info` in that window).
 #
 # --bundle LIB copies LIB (found through the binary's own `ldd`) into the AppImage, with the libraries it needs,
 # and theirs: a bundled library whose own needs are missing on the user's system does not load at all (Debian 10's
@@ -29,7 +30,7 @@
 # the .zsync of --update-info points at it, so the file cannot be renamed afterwards.
 set -euo pipefail
 
-NAME="" FILE="" BINARY="" ICON="" COMMENT="" VERSION="" OUT="." UPDATE_INFO="" BUNDLE=() EXAMPLES="" GUI=false FONT="" FONT_LICENSE="" TERMINAL=false CATEGORIES="Utility;"
+NAME="" FILE="" BINARY="" ICON="" COMMENT="" VERSION="" OUT="." UPDATE_INFO="" BUNDLE=() EXAMPLES="" GUI=false FONT="" FONT_LICENSE="" LOGO="" TERMINAL=false CATEGORIES="Utility;"
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--name) NAME="$2"; shift 2 ;;
@@ -46,6 +47,7 @@ while [ $# -gt 0 ]; do
 	--gui) GUI=true; shift ;;
 	--font) FONT="$2"; shift 2 ;;
 	--font-license) FONT_LICENSE="$2"; shift 2 ;;
+	--logo) LOGO="$2"; shift 2 ;;
 	--categories) CATEGORIES="$2"; shift 2 ;;
 	*) echo "unknown argument: $1" >&2; exit 2 ;;
 	esac
@@ -127,6 +129,12 @@ if [ -n "$EXAMPLES" ]; then
 	cp -R "$EXAMPLES/." "$APPDIR/usr/share/$ID/examples/"
 fi
 
+if [ -n "$LOGO" ]; then
+	[ -f "$LOGO" ] || { echo "--logo: $LOGO is not a file" >&2; exit 2; }
+	mkdir -p "$APPDIR/usr/share/$ID/desktop"
+	cp "$LOGO" "$APPDIR/usr/share/$ID/desktop/logo.png"
+fi
+
 if [ -n "$FONT" ]; then
 	[ -f "$FONT" ] || { echo "--font: $FONT is not a file" >&2; exit 2; }
 	mkdir -p "$APPDIR/usr/share/$ID/desktop"
@@ -149,6 +157,7 @@ if [ -d "$HERE/usr/share/@ID@/examples" ]; then
 		cp -R -n --no-preserve=mode "$HERE/usr/share/@ID@/examples/." "$DATA/examples/" 2>/dev/null
 	export @VAR@_EXAMPLES="$DATA/examples"
 fi
+[ -f "$HERE/usr/share/@ID@/desktop/logo.png" ] && export @VAR@_LOGO="$HERE/usr/share/@ID@/desktop/logo.png"
 EOS
 	if $TERMINAL || $GUI; then
 		cat <<'EOS'

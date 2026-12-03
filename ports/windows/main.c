@@ -33,6 +33,8 @@
   if (*sp < 0) { *sp += tos; tos = b - 1; } else { tos = b; }
 #endif
 
+// Layers (common/layers.fs): the non-standard primitives go in the vocabulary lugforth.
+#define LUGFORTH_VOC lugforth
 #include "common/tier0_opcodes.h"
 #include "common/tier1_opcodes.h"
 #include "common/tier2_opcodes.h"
@@ -56,7 +58,7 @@ static cell_t GetBootExtra(cell_t *start);
   CALLING_OPCODE_LIST \
   FLOATING_POINT_LIST
 
-#define VOCABULARY_LIST V(forth) V(internals) V(windows)
+#define VOCABULARY_LIST V(forth) V(internals) V(windows) V(lugforth)
 
 #include "common/bits.h"
 #include "common/core.h"

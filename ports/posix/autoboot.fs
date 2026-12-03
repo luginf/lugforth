@@ -62,7 +62,7 @@ previous
 DEFINED? lay-bare [IF]
 : mark-bare ( f -- )   to lay-bare ;
 [ELSE]
-: mark-bare ( f -- )   drop ;   \ no layers (Windows)
+: mark-bare ( f -- )   drop ;   \ a boot with no layers
 [THEN]
 : autoexec
    ( lugforth or lugforth --gui, with no program: the prompt starts with forth, shell and apps, common/layers.fs )

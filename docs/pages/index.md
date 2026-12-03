@@ -1,5 +1,7 @@
 # Lugforth
 
+<p class="logo"><img src="logo.png" alt="" width="96" height="96"></p>
+
 A small Forth interpreter: a C kernel plus Forth boot code, in the
 spirit of (u)eForth.
 

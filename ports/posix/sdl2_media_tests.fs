@@ -88,6 +88,20 @@ create region 64 24 * 4 * allot
   close-screen
 ;
 
+: test-image-png   ( a PNG with a 1-bit palette: the logo, run from the top of the sources )
+  64 48 screen
+  $203040 color cls
+  s" docs/images/lugforth_logo.png" load-image { img }
+  img image-size 96 =assert 96 =assert
+  img 0 0 draw
+  0 0 pixel@ $ffffff =assert     ( white around the circle )
+  39 5 pixel@ $000000 =assert    ( the black circle )
+  img 0 0 1 1 40 40 2 2 draw-part
+  41 41 pixel@ $ffffff =assert
+  img free-image
+  close-screen
+;
+
 : test-image-missing
   64 48 screen
   s" /nonexistent/nothing.png" ['] load-image catch

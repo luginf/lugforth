@@ -74,6 +74,11 @@ def pandoc(md):
                         capture_output=True, check=True).stdout
 
 
+def site_logo(body):
+  """The logo under the title of a doc (../images/lugforth_logo.png) is the logo.png of the site."""
+  return body.replace('src="../images/lugforth_logo.png"', 'src="logo.png"')
+
+
 def fix_links(page, source, body):
   """Relative links go to the site when the target has a page, else to GitHub."""
   base = os.path.dirname(source)
@@ -99,7 +104,7 @@ def french_links(source, body):
     tail = '#' + frag if frag else ''
     if re.match(r'^(https?:|mailto:|#)', url):
       return m.group(0)
-    if url.startswith(('demo/', 'shots/')) or path == 'examples.html':
+    if url.startswith(('demo/', 'shots/')) or path in ('examples.html', 'logo.png', 'logo_name.png'):
       return '%s="../%s"' % (attr, url)
     if url == '../ports.html' or path in PAGES_FR:
       return m.group(0)
@@ -114,6 +119,8 @@ def french_words(text):
   (the descriptions of the words come from English sources)."""
   start = text.index('## The `forth` vocabulary')
   head = '''# Les mots de Lugforth
+
+![](../images/lugforth_logo.png)
 
 Les mots de la version Linux (`out/posix/lugforth`) et de la version web
 (`out/web/lugforth.js`), tels que les interpréteurs les énumèrent
@@ -157,7 +164,7 @@ def layout_fr(page, title, body):
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s - Lugforth</title><link rel="icon" type="image/png" href="../logo.png"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"></head>
-<body><header><a class="brand" href="index.html"><img src="../logo.png" alt="" width="30" height="30">Lugforth</a><nav>%s</nav><a class="lang" href="../%s" hreflang="en" lang="en">English</a><button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Thème clair ou sombre" title="Thème clair ou sombre"></button></header>
+<body><header><a class="brand" href="index.html"><img src="../logo_name.png" alt="Lugforth" width="55" height="40"></a><nav>%s</nav><a class="lang" href="../%s" hreflang="en" lang="en">English</a><button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Thème clair ou sombre" title="Thème clair ou sombre"></button></header>
 <main>%s</main>
 <footer>Source : <a href="https://github.com/luginf/lugforth">github.com/luginf/lugforth</a>.
 Licence Apache 2.0.<br>
@@ -173,7 +180,7 @@ def layout(page, title, body):
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s - Lugforth</title><link rel="icon" type="image/png" href="logo.png"><script src="theme.js"></script><link rel="stylesheet" href="style.css"></head>
-<body><header><a class="brand" href="index.html"><img src="logo.png" alt="" width="30" height="30">Lugforth</a><nav>%s</nav>%s<button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Toggle light/dark theme" title="Toggle light/dark theme"></button></header>
+<body><header><a class="brand" href="index.html"><img src="logo_name.png" alt="Lugforth" width="55" height="40"></a><nav>%s</nav>%s<button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Toggle light/dark theme" title="Toggle light/dark theme"></button></header>
 <main>%s</main>
 <footer>Source: <a href="https://github.com/luginf/lugforth">github.com/luginf/lugforth</a>.
 Apache License 2.0.<br>
@@ -187,7 +194,8 @@ def main():
   os.makedirs(OUT)
   shutil.copy(ROOT + 'docs/pages/style.css', OUT + 'style.css')
   shutil.copy(ROOT + 'docs/pages/theme.js', OUT + 'theme.js')
-  shutil.copy(ROOT + 'docs/pages/logo.png', OUT + 'logo.png')   # docs/images/lugforth_256.png, smaller
+  shutil.copy(ROOT + 'docs/pages/logo.png', OUT + 'logo.png')   # made by tools/make_logos.fs
+  shutil.copy(ROOT + 'docs/pages/logo_name.png', OUT + 'logo_name.png')   # the header: the name and its sign
   shutil.copytree(ROOT + 'docs/pages/shots', OUT + 'shots')   # the screenshots of the home page
   shutil.copy(ROOT + 'docs/images/lugforth_haiku01.png', OUT + 'shots/')
   jobs = dict(PAGES)
@@ -197,7 +205,7 @@ def main():
       path = ROOT + src
       if not os.path.exists(path):
         continue
-      parts.append(fix_links(page, src, pandoc(open(path, encoding='utf-8').read())))
+      parts.append(fix_links(page, src, site_logo(pandoc(open(path, encoding='utf-8').read()))))
     open(OUT + page, 'w', encoding='utf-8').write(layout(page, title, '\n<hr>\n'.join(parts)))
   os.makedirs(OUT + 'fr')
   for page, (title, sources) in PAGES_FR.items():
@@ -206,7 +214,7 @@ def main():
       text = open(ROOT + src, encoding='utf-8').read()
       if src == 'docs/en/WORDS.md':   # its links are those of a file of docs/fr
         text, src = french_words(text), 'docs/fr/WORDS.md'
-      parts.append(french_links(src, pandoc(text)))
+      parts.append(french_links(src, site_logo(pandoc(text))))
     open(OUT + 'fr/' + page, 'w', encoding='utf-8').write(layout_fr(page, title, '\n<hr>\n'.join(parts)))
   # the web version, with its games
   demo = ROOT + 'out/web/'

@@ -1105,6 +1105,6 @@ create dbuf 12 allot
 
 : writhdeck ( "file" -- )   \ edit a text for writing
   bl parse 255 min dup to ed-arg-n  ed-arg swap cmove
-  ed-loaded 0= if  ed-src eval-copy  -1 to ed-loaded  then
-  wd-loaded 0= if  wd-src eval-copy  -1 to wd-loaded  then
+  ed-loaded 0= if  ed-src ['] eval-copy order-keep  -1 to ed-loaded  then
+  wd-loaded 0= if  wd-src ['] eval-copy order-keep  -1 to wd-loaded  then
   ed-arg ed-arg-n wd-go ;

@@ -29,3 +29,17 @@ also internals
   t3 >in !  t2 #tib !  t1 'tib !
   buf free drop  err throw ;
 previous
+
+( The search order and the current vocabulary, kept while code that changes them runs: )
+( the string of ed, of writhdeck, a file of lib/ loaded when a command asks for it. )
+\ Copies the search order and the current vocabulary to the heap.
+: order-save ( -- buf )
+  get-order dup 2 + cells allocate throw
+  2dup !  get-current over cell+ !
+  swap 0 ?do  tuck i 2 + cells + !  loop ;
+\ Gives back the search order and the current vocabulary of order-save, and frees its copy.
+: order-restore ( buf -- )
+  dup @ 0 ?do  dup dup @ i - 1+ cells + @ swap  loop
+  dup @ swap  dup cell+ @ set-current  >r set-order  r> free drop ;
+\ Runs xt; after it, even after a throw, the search order and current are as before.
+: order-keep ( i*x xt -- j*x )   order-save >r  catch  r> order-restore  throw ;

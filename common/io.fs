@@ -194,7 +194,7 @@ variable boot-prompt
              ." bye: quit   docs: luginf.github.io/lugforth" cr ;
 : help info ;
 : raw-ok   ."  v{{VERSION}}" cr
-           ." =:;============>>>" cr
+           ." =:;============>>" cr
            ." type 'info' for help" cr
            boot-prompt @ if boot-prompt @ execute then
            quit ;

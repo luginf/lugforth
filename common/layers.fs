@@ -93,6 +93,7 @@ layer{
   r| r" z" parse-name-more parse-more extend-line n. binary octal str extract
   hld script-bye prompt terminate K used remaining next for postpone, aft fp0
   rp0 sp0 #! with-layers transfer{ }transfer threads
+  order-save order-restore order-keep
 }layer
 s" transfer" lay-move
 also lugforth   \ for the words below: { } cell/ >flags 'builtins...

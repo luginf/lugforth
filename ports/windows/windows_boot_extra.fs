@@ -22,3 +22,5 @@ needs windows_user.fs
 needs windows_gdi.fs
 needs windows_messages.fs
 needs graphics.fs
+needs ../../common/layers.fs   \ every word is defined; before autoboot.fs, as on posix
+needs layers_start.fs

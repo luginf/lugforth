@@ -1,5 +1,7 @@
 # Manuel de Lugforth
 
+![](../images/lugforth_logo.png)
+
 *Traduction française de [docs/en/MANUAL.md](../en/MANUAL.md) (la
 version anglaise fait foi). La liste des mots,
 [WORDS.md](../en/WORDS.md), reste en anglais: elle est générée à partir
@@ -55,8 +57,8 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.01.1
-:; ===========>/>
+Lugforth v2026.12.03.5
+=:;============>>
 type 'info' for help
  ok
 >
@@ -106,7 +108,8 @@ Une ligne peut contenir beaucoup de mots: `1 2 + 3 * .` affiche 9,
 c'est-à-dire `(1 + 2) * 3`. Il n'y a ni parenthèses ni priorités:
 l'ordre des mots est l'ordre du travail.
 
-`info` (ou `help`) montre la révision et la mémoire, et `bye` quitte.
+`info` (ou `help`) montre la révision et la mémoire (et le logo, dans la
+fenêtre de `lugforth --gui`), et `bye` quitte.
 
 Ce tutoriel n'a besoin que des mots de la norme Forth 2012. L'invite
 trouve aussi les éditeurs, le graphisme, `ls` et `cd`...; les autres
@@ -760,9 +763,10 @@ total: 1456 words in 17 vocabularies
   chacun sous son nom: l'ordre de recherche d'abord, puis les couches
   allumées. `which NOM` dit quels vocabulaires ont un mot de ce nom, et
   comment atteindre ceux où l'on ne cherche pas.
-- Seules les versions POSIX (`lugforth`, `lugforth-mini`, les
-  statiques) ont des couches pour l'instant. Sur le web, Windows, les
-  cartes et le matériel nu, `forth` contient tous les mots, comme avant.
+- Les versions POSIX (`lugforth`, `lugforth-mini`, les statiques),
+  Windows, DOS et le Raspberry Pi ont des couches. Sur le web, les
+  cartes à microcontrôleur et le PC EFI, `forth` contient tous les mots,
+  comme avant.
 
 ## Fils d'exécution
 

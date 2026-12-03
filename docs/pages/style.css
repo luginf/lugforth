@@ -41,7 +41,9 @@ main { overflow-wrap:break-word; }
 .shots figure { margin:0; }
 .shots img { display:block; width:100%; aspect-ratio:16/10; object-fit:contain; background:#000; border-radius:6px; }
 .shots figcaption { font-size:.9em; margin-top:4px; }
-header .brand img { vertical-align:middle; margin:-4px .45rem 0 0; }
+header .brand img { vertical-align:middle; margin:-4px .45rem 0 0; image-rendering:pixelated; }
+/* the logo under the title of a page: the 192 pixels of logo.png shown at 96 */
+main img[src$="logo.png"] { width:96px; height:96px; image-rendering:pixelated; }
 header .lang { margin-left:auto; margin-right:.75rem; color:var(--fg); text-decoration:none; font-size:.9rem; }
 header .lang:hover { color:var(--accent); }
 header .lang + .theme-toggle { margin-left:0; }

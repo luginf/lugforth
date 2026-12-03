@@ -30,7 +30,7 @@ defer ed-go ( a n -- )
 
 \ The source of the editor ed, a string compiled the first time ed is used.
 : ed-src r|
-only forth also internals also ansi
+only forth definitions also internals also ansi
 [defined] posix [if] also posix also termios [then]
 vocabulary editor   also editor definitions
 
@@ -757,5 +757,5 @@ ed-plain
 
 : ed ( "file" -- )   \ edit a file; no name opens an empty text
   bl parse 255 min dup to ed-arg-n  ed-arg swap cmove
-  ed-loaded 0= if  ed-src eval-copy  -1 to ed-loaded  then
+  ed-loaded 0= if  ed-src ['] eval-copy order-keep  -1 to ed-loaded  then
   ed-arg ed-arg-n ed-go ;

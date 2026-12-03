@@ -36,7 +36,7 @@ def main():
          '-V', 'fontsize=10pt', '-V', 'mainfont=DejaVu Sans', '-V', 'monofont=DejaVu Sans Mono',
          '-V', 'colorlinks=true', '-M', 'title=' + ('Manuel de Lugforth' if FR else 'Lugforth manual'), '-M', 'subtitle=' + 'version ' + version,
          '-M', 'date=' + time.strftime('%Y-%m-%d'),
-         '--resource-path=' + DOCS, '--lua-filter=' + os.path.join(ROOT, 'tools', 'pdf_tables.lua'),
+         '--resource-path=' + os.pathsep.join([DOCS, EN, os.path.join(DOCS, 'fr')]), '--lua-filter=' + os.path.join(ROOT, 'tools', 'pdf_tables.lua'),
          '-H', os.path.join(ROOT, 'tools', 'pdf_header.tex'), '-o', out] + files()
   subprocess.run(cmd, check=True, cwd=DOCS)
   print('wrote', out)
