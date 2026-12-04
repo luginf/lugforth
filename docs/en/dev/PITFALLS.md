@@ -545,3 +545,18 @@ the release workflow hung until their timeout. On a recent PC everything
 passed. Load the library first (`dlopen` with `RTLD_GLOBAL`), and run
 the release workflow by hand (it publishes nothing without a tag) before
 tagging.
+
+## Touch on the web: the pointer stays, a key table goes stale (2026-12-04)
+
+A finger that leaves the glass keeps the last place of the pointer
+(`mouse-x`, `mouse-y`): a game that turns by the distance of the mouse
+from the middle (the Raycaster) goes on turning. The touch pages switch
+that off at the start (`LugTouch.tap`). Other limits met on the way:
+a touch has no right button (Minesweeper: a FLAG toggle that turns the
+tap into `down[253]` before the game sees it), and a stick must send the
+keys that always work (arrows, `,` `.`), not the ones the player may
+have remapped. A table of "was down at the last look" for `just` goes
+stale if it is only updated where the keys are read: a key released in
+another state is then missed at the next press. Take the snapshot of
+all the keys at the end of every frame (`lr-snap`), and use a flag read
+once a step (`cr-tap`) for a click that may have begun in another state.

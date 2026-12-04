@@ -50,12 +50,13 @@ Write the code carefully and say so in the commit. The web build is tested here 
 need packages that may be missing (see `docs/en/dev/PORTS.md`).
 
 Do not `pkill -f` a pattern that appears in your own command line (it kills your shell): use `ps` and kill by PID.
+Editing the version with `replace('.12', ...)` or `sed` on a fragment also hits the month (2026.12.04.12 became 2026.13.04.13): write the whole string.
 
 ## Version
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.13.04.13 (2026-12-04). The release tag is
+under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.04.13 (2026-12-04). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)
@@ -80,6 +81,10 @@ tags v0.5.x.)
   words page from `docs/en/WORDS.md` (`french_words` in make_pages.py): a change to `docs/pages/*.md` goes in its French twin too.
 - `python3 tools/make_pdf.py` builds `docs/lugforth_manual.pdf` (pandoc + xelatex) from every `.md` of `docs/en/` (`--fr`: `docs/fr/`); run it again after editing the docs.
 - The bare-metal disk and the USB stick keep the folders of `examples/` and carry `MANUAL.md` and `WORDS.md`.
+- The game pages `ports/web/gfx_<game>.html` (Lode Runner, Corridor, Pac-Man, Digger, Space Invaders, Snake, Tetris, Dungeon, Minesweeper,
+  Raycaster, and the pinball with its own code) draw touch controls through `ports/web/gfx_touch.js` (buttons, a floating stick, "Play again");
+  the game stays the very same `.fs` as on Linux. A new page goes in `ports/web/BUILD`, `tools/make_pages.py`, `pages.yml` (`gfx_touch.js` too).
+  The site says it in one line, `(touch controls on phones)`: details of a game go in `docs/en/dev/FEATURES.md`, never a tutorial on the site.
 
 ## Forth pitfalls hit again and again (more in `docs/en/dev/PITFALLS.md`)
 
