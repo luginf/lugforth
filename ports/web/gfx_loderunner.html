@@ -22,10 +22,12 @@ limitations under the License.
   Lode Runner, the very same file as on Linux (examples/games/gfx_loderunner.fs)
   with its sprites. Keys: arrows or wasd move, z and x dig left and right,
   p pause, m the menu (skill EASY / MEDIUM / HARD, and the keys), Esc quits.
-  On a touch screen (or with ?touch in the address) a layer of buttons is
-  drawn over the page: a cross for the moves, DIG left and right, PAUSE, MENU
-  and OK (Enter: choose in the menu, play again). Each button follows its own
-  finger, so one can run and dig at once. The buttons send the keys that always
+  On a touch screen (or with ?touch in the address) a layer of controls is
+  drawn over the page: a floating stick (put a finger on the left part: that
+  is the middle of the stick, move it from there while the finger stays on
+  the glass), DIG left and right, PAUSE, MENU and OK (Enter). Tapping the
+  menu lines works too. Each control follows its own finger, so one can run
+  and dig at once. The buttons send the keys that always
   work in the game (arrows, comma and dot for the digs, p, m, Enter), so they
   keep working when the keys are changed in the menu.
   The Forth files are fetched with XMLHttpRequest, so serve them over http
@@ -47,21 +49,20 @@ limitations under the License.
              touch-action: none; user-select: none; -webkit-user-select: none; }
   #pad div.on { background: rgba(240, 192, 32, 0.4); }
   /* portrait: the game on top, the buttons in the lower part */
-  #up    { left: 17%; bottom: 25%; width: 16%; height: 11%; }
-  #down  { left: 17%; bottom: 3%;  width: 16%; height: 11%; }
-  #left  { left: 1%;  bottom: 14%; width: 16%; height: 11%; }
-  #right { left: 33%; bottom: 14%; width: 16%; height: 11%; }
+  #zone  { left: 0; bottom: 0; width: 55%; height: 34%; border: 0 !important; background: none !important;
+           border-radius: 0 !important; color: rgba(255, 255, 255, 0.25) !important; }
+  #ring  { display: none; width: 112px; height: 112px; border-radius: 50% !important; pointer-events: none;
+           margin: -56px 0 0 -56px; }
+  #knob  { display: none; width: 48px; height: 48px; border-radius: 50% !important; pointer-events: none;
+           margin: -24px 0 0 -24px; background: rgba(240, 192, 32, 0.45) !important; }
   #digl  { right: 18%; bottom: 8%; width: 17%; height: 14%; }
   #digr  { right: 1%;  bottom: 8%; width: 17%; height: 14%; }
   #pause { right: 1%;  bottom: 28%; width: 16%; height: 8%; }
   #menu  { right: 18%; bottom: 28%; width: 16%; height: 8%; }
   #ok    { right: 35%; bottom: 28%; width: 14%; height: 8%; }
-  /* landscape: the cross on the left and the digs on the right, over the sides */
+  /* landscape: the stick zone on the left and the digs on the right, over the sides */
   @media (orientation: landscape) {
-    #up    { left: 8%;  bottom: 46%; width: 8%; height: 22%; }
-    #down  { left: 8%;  bottom: 3%;  width: 8%; height: 22%; }
-    #left  { left: 1%;  bottom: 25%; width: 8%; height: 22%; }
-    #right { left: 15%; bottom: 25%; width: 8%; height: 22%; }
+    #zone  { width: 20%; height: 100%; }
     #digl  { right: 9%; bottom: 8%;  width: 8%; height: 30%; }
     #digr  { right: 1%; bottom: 8%;  width: 8%; height: 30%; }
     #pause { right: 1%; top: 2%; width: 9%; height: 12%; }
@@ -74,10 +75,9 @@ limitations under the License.
   <button onclick="location.reload()">Play again</button>
 </div>
 <div id="pad">
-  <div id="up">&#9650;</div>
-  <div id="down">&#9660;</div>
-  <div id="left">&#9664;</div>
-  <div id="right">&#9654;</div>
+  <div id="zone">MOVE</div>
+  <div id="ring"></div>
+  <div id="knob"></div>
   <div id="digl">DIG &#9664;</div>
   <div id="digr">DIG &#9654;</div>
   <div id="pause">PAUSE</div>
@@ -112,9 +112,51 @@ limitations under the License.
       el.addEventListener('lostpointercapture', up);
       el.addEventListener('contextmenu', function(e) { e.preventDefault(); });
     }
-    bind('left', 208); bind('right', 207); bind('up', 210); bind('down', 209);
     bind('digl', 44); bind('digr', 46);
     bind('pause', 112); bind('menu', 109); bind('ok', 13);
+
+    // The floating stick: where a finger lands on the zone is the middle of the
+    // stick, and while it stays on the glass the move from there is read as an
+    // analog stick: the stronger axis gives the arrow (208 207 210 209), a small
+    // move gives none. The ring and the knob show it.
+    var zone = document.getElementById('zone'), ring = document.getElementById('ring'),
+        knob = document.getElementById('knob'), RAD = 56, cx = 0, cy = 0, active = null;
+    function arrows(l, r, u, d) {
+      var S = sdl(); if (!S) { return; }
+      [[208, l], [207, r], [210, u], [209, d]].forEach(function(a) {
+        if (a[1] && !S.down[a[0]]) { S.hit[a[0]] = 1; }
+        S.down[a[0]] = a[1] ? 1 : 0;
+      });
+    }
+    function put(el, x, y) { el.style.left = x + 'px'; el.style.top = y + 'px'; }
+    function aim(e) {
+      var dx = e.clientX - cx, dy = e.clientY - cy, m = Math.hypot(dx, dy);
+      var k = m > RAD ? RAD / m : 1;
+      put(knob, cx + dx * k, cy + dy * k);
+      if (m < RAD * 0.3) { arrows(0, 0, 0, 0); return; }
+      if (Math.abs(dx) >= Math.abs(dy)) { arrows(dx < 0, dx > 0, 0, 0); }
+      else { arrows(0, 0, dy < 0, dy > 0); }
+    }
+    function rest() {
+      active = null; arrows(0, 0, 0, 0);
+      ring.style.display = knob.style.display = 'none';
+    }
+    zone.addEventListener('pointerdown', function(e) {
+      e.preventDefault(); e.stopPropagation();
+      var S = sdl(); if (!S || !S.open || active !== null) { return; }
+      if (S.ensureAudio) { S.ensureAudio(); }
+      active = e.pointerId; zone.setPointerCapture(e.pointerId);
+      cx = e.clientX; cy = e.clientY;
+      put(ring, cx, cy); ring.style.display = knob.style.display = 'block';
+      ring.style.border = '2px solid rgba(240, 192, 32, 0.55)';
+      aim(e);
+    });
+    zone.addEventListener('pointermove', function(e) { if (e.pointerId === active) { aim(e); } });
+    function end(e) { if (e.pointerId === active) { rest(); } }
+    zone.addEventListener('pointerup', end);
+    zone.addEventListener('pointercancel', end);
+    zone.addEventListener('lostpointercapture', end);
+    zone.addEventListener('contextmenu', function(e) { e.preventDefault(); });
 
     var touch = /[?&]touch\b/.test(location.search) ||
                 'ontouchstart' in window || navigator.maxTouchPoints > 0;
