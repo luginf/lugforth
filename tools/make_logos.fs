@@ -27,6 +27,9 @@
 \   docs/images/eforth.ico          the Windows icon: 16, 32, 48 (reduced), 96
 \   ports/android/app/res/drawable-xhdpi/ic_launcher.png     96x96
 \   ports/android/app/res/drawable-xxxhdpi/ic_launcher.png   192x192
+\   ports/android/app/res/drawable-xxxhdpi/ic_launcher_foreground.png and
+\     ic_launcher_monochrome.png: the adaptive icon (drawable-anydpi-v26), the logo
+\     3 times in 432x432, on white; the monochrome one has the black pixels only
 \   ports/posix/sdl2_console.fs     the bits of `info` in the console window, between
 \                                   the lines `( logo: ...` and `( end of the logo )`
 \   ports/web/platform.fs           the logo of `info` in the web terminal (the PNG of
@@ -179,7 +182,10 @@ create raw side-max 4 * 1+ side-max * allot   0 value raw-n
 0 value k   0 value side   0 value off   0 value row-y
 0 value pw   0 value ph   0 value crop-x   0 value crop-y
 defer color@ ( x -- c )   \ the pixel x of the row row-y of the picture
-: square-color ( x -- c ) off - k floor/  row-y off - k floor/  logo-color ;
+0 value mono   \ -1: the black pixels only, the white made transparent too
+: square-color ( x -- c )
+  off - k floor/  row-y off - k floor/  logo-color
+  mono if dup 2 = if drop 0 then then ;
 : crop-color ( x -- c )   \ the line of the circle left out
   k / crop-x +  row-y k / crop-y +  2dup ring? if 2drop 2 exit then  black? if 1 else 2 then ;
 : rows-2bit ( -- )   \ 4 pixels a byte, the first one in the high bits
@@ -222,6 +228,7 @@ defer color@ ( x -- c )   \ the pixel x of the row row-y of the picture
   side to pw  side to ph  ['] square-color is color@
   0 to out-n  png-2bit,
   outb out-n 2r@ dump-file  2r> wrote ;
+: mono-file ( k side a n -- ) -1 to mono  png-file  0 to mono ;
 : crop-file ( k x y width height a n -- )   \ a rectangle of the logo, k times its size
   2>r  to ph to pw to crop-y to crop-x to k
   pw k * to pw  ph k * to ph  ['] crop-color is color@
@@ -252,14 +259,18 @@ create ico-sizes 16 , 32 , 48 , 96 ,
   2dup r@ read-file throw drop
   r> close-file throw ;
 : hex, ( n -- ) dup 10 < if [char] 0 + else 55 + then b, ;
-: bits-rows, ( -- )   \ one line a row: hex-row and the row in hex, 1 for black
+: rows-of, ( xt -- )   \ one line a row: hex-row and the row in hex, 1 where xt ( x y -- f ) is true
   h 0 do
     i to row-y  s" hex-row " bytes,
     w 4 / 0 do
-      0  4 0 do  2*  j 4 * i +  row-y black? 1 and or  loop  hex,
+      0  4 0 do  2*  j 4 * i +  row-y  3 pick execute 1 and or  loop  hex,
     loop
     10 b,
-  loop ;
+  loop drop ;
+: bits-rows, ( -- )   \ the black pixels, then the transparent ones, around the circle
+  ['] black? rows-of,
+  s" create logo-outs" bytes, 10 b,
+  ['] out? rows-of, ;
 \ A file is written again with new lines between the line of a first mark and a
 \ second mark; xt adds these lines to outb.
 create mark1 64 allot   create mark2 64 allot
@@ -393,6 +404,10 @@ create polys 256 cells allot   0 value polys-n
   2 22 13 55 40 s" docs/pages/logo_name.png" crop-file   ( the name and the sign: the site header )
   1 0 s" ports/android/app/res/drawable-xhdpi/ic_launcher.png" png-file
   2 0 s" ports/android/app/res/drawable-xxxhdpi/ic_launcher.png" png-file
+  ( the adaptive icon of Android 8 and later: 108 dp, 432 pixels at xxxhdpi, the )
+  ( launcher shows the middle 72 dp in its own shape: the logo 3 times, 288 pixels )
+  3 432 s" ports/android/app/res/drawable-xxxhdpi/ic_launcher_foreground.png" png-file
+  3 432 s" ports/android/app/res/drawable-xxxhdpi/ic_launcher_monochrome.png" mono-file
   s" docs/images/eforth.ico" ico-file
   console-bits
   web-logo-file

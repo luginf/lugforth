@@ -100,9 +100,11 @@ z" SDL_SetWindowSize" 3 sdl SDL_SetWindowSize ( a n n -- n )
   0 0 96 96 rect!  renderer swap 0 rect SDL_RenderCopy drop ;
 : test-logo-bitmap
   39 5 logo-bit? assert   0 0 logo-bit? 0= assert   39 4 logo-bit? 0= assert
+  0 0 logo-out? assert   39 4 logo-out? assert   48 10 logo-out? 0= assert
   con-open  $203040 color cls
   logo-bitmap  dup 0<> assert  dup logo-drawn
-  39 5 pixel@ 0 =assert   0 0 pixel@ $ffffff =assert
+  39 5 pixel@ 0 =assert   48 10 pixel@ $ffffff =assert
+  0 0 pixel@ $203040 =assert   ( transparent around the circle )
   SDL_DestroyTexture drop ;
 : test-logo-place
   con-open  con-clear  ['] con-type is type

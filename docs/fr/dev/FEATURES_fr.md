@@ -910,7 +910,15 @@ trait du cercle),
 `docs/images/eforth.ico` (Windows: entrées PNG de 16, 32, 48, moyennes
 de carrés de pixels, et 96), les
 `ic_launcher.png` d'Android dans `drawable-xhdpi` (96) et
-`drawable-xxxhdpi` (192, l'ancien `drawable-xxhdpi` est parti), et les
+`drawable-xxxhdpi` (192, l'ancien `drawable-xxhdpi` est parti; Android 7
+seulement, car le lanceur d'un Android plus récent réduit une telle
+icône dans sa propre forme), l'icône adaptative d'Android 8 et après
+(`drawable-anydpi-v26/ic_launcher.xml`: un fond blanc,
+`ic_launcher_foreground.png` avec le logo 3 fois, 288 pixels sur 432,
+les 72 dp du milieu que le lanceur découpe dans sa forme, pour que le
+cercle en touche presque le bord, et `ic_launcher_monochrome.png`, les
+pixels noirs seulement, pour les icônes à thème d'Android 13; fait
+comme dans Zettelium; installé sur le téléphone, pas encore regardé), et les
 bits de la console dans `ports/posix/sdl2_console.fs` (entre
 `( logo: tools/make_logos` et `( end of the logo )`). À relancer après
 un changement du logo. La première version, en Python avec Pillow, est
@@ -940,7 +948,11 @@ texture vient du PNG par les mots d'image (`sdl2-image`, `try-image`)
 quand ils existent (pas sous Windows) et que le fichier est trouvé
 (`$LUGFORTH_LOGO`, que pose l'AppImage, `lugforth_logo.png` dans le
 dossier courant, `docs/images/lugforth_logo.png`), sinon des bits
-(`logo-bitmap`). Testé: `sdl2_console_tests.fs` (bits, texture, place,
+(`logo-bitmap`): deux tables écrites par `make_logos.fs`, les pixels
+noirs (`logo-bits`) et les transparents autour du cercle
+(`logo-outs`), pour que le cercle soit détouré sur le fond de la
+console là aussi (Android, qui n'a pas SDL2_image, montrait un carré
+blanc autour avant 2026.12.04.6). Testé: `sdl2_console_tests.fs` (bits, texture, place,
 défilement), par capture sous Xvfb sous Linux (PNG et bits) et avec
 l'exe MinGW sous wine (bits, police TrueType). Pas testé: Android,
 Haiku, macOS.

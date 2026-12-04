@@ -936,7 +936,15 @@ the circle left out),
 `docs/images/eforth.ico` (Windows: PNG entries of 16, 32, 48, averages
 of squares of pixels, and 96), the
 Android `ic_launcher.png` in `drawable-xhdpi` (96) and
-`drawable-xxxhdpi` (192, the old `drawable-xxhdpi` is gone), and the
+`drawable-xxxhdpi` (192, the old `drawable-xxhdpi` is gone; Android 7
+only, as the launcher of a later Android shrinks such an icon inside
+its own shape), the adaptive icon of Android 8 and later
+(`drawable-anydpi-v26/ic_launcher.xml`: a white background,
+`ic_launcher_foreground.png` with the logo 3 times, 288 of 432 pixels,
+the middle 72 dp that the launcher cuts in its shape, so that the
+circle almost touches its edge, and `ic_launcher_monochrome.png`, the
+black pixels only, for the themed icons of Android 13; done as in
+Zettelium; installed on the phone, not yet looked at), and the
 bits of the console in `ports/posix/sdl2_console.fs` (between
 `( logo: tools/make_logos` and `( end of the logo )`). Run it again
 after changing the logo. The first version, in Python with Pillow, is
@@ -964,7 +972,11 @@ with it. The texture comes from the PNG through the image words
 (`sdl2-image`, `try-image`) when they exist (not on Windows) and the
 file is found (`$LUGFORTH_LOGO`, which the AppImage sets,
 `lugforth_logo.png` in the current folder,
-`docs/images/lugforth_logo.png`), else from the bits (`logo-bitmap`).
+`docs/images/lugforth_logo.png`), else from the bits (`logo-bitmap`):
+two tables written by `make_logos.fs`, the black pixels (`logo-bits`)
+and the transparent ones around the circle (`logo-outs`), so that the
+circle is cut out on the console background there too (Android, which
+has no SDL2_image, showed a white square around it before 2026.12.04.6).
 Tested: `sdl2_console_tests.fs` (bits, texture, place, scroll), by
 screenshot under Xvfb on Linux (PNG and bits) and with the MinGW exe
 under wine (bits, TrueType font). Not tested: Android, Haiku, macOS.
