@@ -578,15 +578,19 @@ rouges).
   `.`) marche toujours, ce dont les boutons tactiles ont besoin. Les
   choix ne durent que la session.
 - Tactile: `ports/web/gfx_loderunner.html` charge les trois fichiers
-  comme `pinball` les siens et dessine une couche de boutons sur la
-  page sur un écran tactile (ou avec `?touch`): une croix, CREUSER à
-  gauche et à droite, PAUSE, MENU, OK (Entrée). Un toucher sur une ligne du menu (SKILL, KEYS, PLAY, ou
+  comme `pinball` les siens et dessine une couche de commandes sur la
+  page sur un écran tactile (ou avec `?touch`): un levier flottant (le
+  doigt se pose là où le levier est centré, et le mouvement depuis ce
+  point est lu comme un stick analogique: l'axe le plus fort donne la
+  flèche, un petit mouvement n'en donne aucune; un anneau et un bouton
+  le montrent), CREUSER à gauche et à droite, PAUSE, MENU, OK
+  (Entrée). Un toucher sur une ligne du menu (SKILL, KEYS, PLAY, ou
   l'écran des touches) la choisit, un toucher après la fin rejoue
-  (`lr-tap-row`). Chaque bouton tient une
-  touche dans `context.sdl.down`, donc on peut courir et creuser en
-  même temps; portrait et paysage ont chacun leur disposition. Regardé
-  dans Chromium sans écran avec un téléphone émulé (menu, jeu, retour
-  au menu au toucher), pas sur un vrai téléphone.
+  (`lr-tap-row`). Chaque commande tient des touches dans
+  `context.sdl.down`, donc on peut courir et creuser en même temps;
+  portrait et paysage ont chacun leur disposition. Regardé dans
+  Chromium sans écran avec un téléphone émulé (menu, jeu, le levier en
+  haut, bas, gauche, droite et relâché), pas sur un vrai téléphone.
 - Tests: la partie « Lode Runner » de `examples/games/games_tests.fs`:
   un remplissage avec `lr-moves` vérifie que chaque niveau peut être
   fini sans creuser (tout l'or et la sortie atteignables), la marche, les

@@ -81,12 +81,13 @@ les deux palettes peuvent être tenues à la fois, ce que le pointeur
 unique du canevas ne peut pas faire.
 
 Dans Lode Runner (`gfx_loderunner.html`) le menu, montré en premier et
-par `m`, règle la difficulté (facile: les gardes tombent dans les
-trous comme dans le jeu d'origine; moyen: ils contournent un trou creusé
-loin d'eux; difficile: ils voient toujours les trous) et les six
-touches. Sur un écran tactile (ou avec `?touch`) la page montre une
-couche de boutons: une croix, CREUSER à gauche et à droite, PAUSE, MENU
-et OK; ils continuent de marcher quand les touches sont changées.
+par `m`, règle la difficulté (facile: les gardes tombent dans les trous
+comme dans le jeu d'origine; moyen: ils contournent un trou creusé loin
+d'eux; difficile: ils voient toujours les trous) et les six touches. Sur
+un écran tactile (ou avec `?touch`) la page montre une couche de
+commandes: un levier flottant (poser le doigt en fixe le centre; le
+bouger depuis là), CREUSER à gauche et à droite, PAUSE, MENU et OK; ils
+continuent de marcher quand les touches sont changées.
 
 Corridor (`gfx_corridor.html`) a aussi des commandes tactiles: glisser un
 doigt sur le jeu pour voler (le vaisseau suit le mouvement, comme la

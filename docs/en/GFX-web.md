@@ -75,8 +75,9 @@ In Lode Runner (`gfx_loderunner.html`) the menu, shown first and by `m`,
 sets the skill (easy: the guards walk into the holes as in the original
 game; medium: they go round a hole dug far from them; hard: they always
 see the holes) and the six keys. On a touch screen (or with `?touch`)
-the page shows a layer of buttons: a cross, DIG left and right, PAUSE,
-MENU and OK; they keep working when the keys are changed.
+the page shows a layer of controls: a floating stick (put a finger down:
+that is its center; move it from there), DIG left and right, PAUSE, MENU
+and OK; they keep working when the keys are changed.
 
 Corridor (`gfx_corridor.html`) has touch controls too: drag a finger
 anywhere on the game to fly (the ship follows the move, as the paddle

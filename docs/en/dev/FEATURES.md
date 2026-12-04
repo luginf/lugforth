@@ -619,14 +619,18 @@ sets before each body (white runner, red guards).
   not offered). `lr-kfix` (arrows, `,` `.`) always works too, which the
   touch buttons rely on. The choices live in the session only.
 - Touch: `ports/web/gfx_loderunner.html` loads the three files like
-  `pinball` does its own and draws a layer of buttons over the page on a
-  touch screen (or `?touch`): a cross, DIG left and right, PAUSE, MENU,
-  OK (Enter). A tap on a line of the menu (SKILL, KEYS, PLAY, or the keys
-  screen) chooses it, a tap after the end plays again (`lr-tap-row`).
-  Each button holds a key in `context.sdl.down`, so run and
-  dig can be held together; portrait and landscape have their own
-  layout. Looked at in headless Chromium with an emulated phone (menu,
-  play, back to the menu by touch), not on a real phone.
+  `pinball` does its own and draws a layer of controls over the page
+  on a touch screen (or `?touch`): a floating stick (the finger lands
+  where the stick is centered, and the move from there is read as an
+  analog stick: the stronger axis gives the arrow, a small move gives
+  none; a ring and a knob show it), DIG left and right, PAUSE, MENU,
+  OK (Enter). A tap on a line of the menu (SKILL, KEYS, PLAY, or the
+  keys screen) chooses it, a tap after the end plays again
+  (`lr-tap-row`). Each control holds keys in `context.sdl.down`, so
+  run and dig can be held together; portrait and landscape have their
+  own layout. Looked at in headless Chromium with an emulated phone
+  (menu, play, the stick up, down, left, right and released), not on a
+  real phone.
 - Tests: the "Lode Runner" part of `examples/games/games_tests.fs`: a
   flood fill with `lr-moves` checks that every level can be finished
   without digging (all the gold and the way out reachable), walking,
