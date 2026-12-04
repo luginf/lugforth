@@ -232,3 +232,11 @@ ceci, dans l'ordre où cela compterait pour une cartouche:
 * Sur le web, un `MAP` plein avec une couleur transparente coûte ~25 ms
   par image (une boucle Forth par pixel): un mot JS le ramènerait près
   de 3 ms.
+* Sur le Raspberry Pi et le PC EFI: leur démarrage ne charge pas
+  common/tic80.fs. Il faut, dans ports/baremetal/sdl2.fs,
+  `draw-indexed` et `draw-indexed-key` (une copie par la palette vers
+  le framebuffer), `audio-queue` et `audio-queued` (sur mixer.h /
+  sound.h), `pad-button?` (toujours 0 sans pilote de manette USB), puis
+  `needs ../../common/tic80.fs` au démarrage. L'image est calculée en
+  Forth: peut-être assez rapide sur un vrai Pi 3, lent sous QEMU
+  raspi3b.

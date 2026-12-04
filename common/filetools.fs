@@ -60,6 +60,7 @@ forth definitions internals
 
 DEFINED? read-dir [IF]
 internals definitions
+variable 'ls-why   0 'ls-why !   \ a port may say why a folder cannot be read (no disk)
 : ls-loop ( dh -- )
   { dh }
   begin
@@ -69,7 +70,10 @@ internals definitions
 forth definitions internals
 : ls ( "path" -- )
   bl parse dup 0= if 2drop s" ." then
-  open-dir throw { dh }
+  2dup open-dir if
+    drop ." ls: cannot read " type cr  'ls-why @ ?dup if execute then exit
+  then
+  nip nip { dh }
   dh ['] ls-loop catch   dh close-dir close-throw
 ;
 [THEN]

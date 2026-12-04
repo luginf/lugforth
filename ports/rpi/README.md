@@ -277,9 +277,16 @@ of a virtio-blk disk (`-drive if=none,id=d0,format=raw,file=disk.img
 `include`, `needs`, `ls` and `cat` work, and `rpi disk?` tells whether a
 disk was found.
 
+The QEMU targets (`run`, `run-pi3`, `run-pty`, `screen`, `gui`,
+`breakout`, `roguelike`) attach `out/rpi/disk.img`, the files that
+`make stage` puts on a real card, made by `make disk` and made again
+when one of those files changes (what was written on it is then lost).
+`DISK=` runs with no disk, `DISK=other.img` with another one. With no
+disk, `ls` says so.
+
 ```sh
-make -C ports/rpi disk                          # out/rpi/disk.img: the examples
-make -C ports/rpi screen DISK=out/rpi/disk.img  # then: ls  include gfx_roguelike.fs
+make -C ports/rpi screen                        # then: ls  include games/gfx_roguelike.fs
+make -C ports/rpi run-pi3 DISK=                 # no card
 tools/baremetal_mkdisk.py card.img prog.fs lib/util.fs=util.fs autoexec.fs
 ```
 

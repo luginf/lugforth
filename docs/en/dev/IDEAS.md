@@ -220,3 +220,10 @@ but these, in the order they would matter to a cartridge:
 * `FFT` and `FFTS` (always 0: no sound input).
 * On the web, a full `MAP` with a colorkey costs ~25 ms a frame (a
   Forth loop per pixel): a JS word for it would bring it near 3 ms.
+* On the Raspberry Pi and the EFI PC: their boot does not load
+  common/tic80.fs. It needs, in ports/baremetal/sdl2.fs, `draw-indexed`
+  and `draw-indexed-key` (a copy through the palette to the
+  framebuffer), `audio-queue` and `audio-queued` (on mixer.h /
+  sound.h), `pad-button?` (always 0 without a USB gamepad driver), then
+  `needs ../../common/tic80.fs` in the boot. The frame is computed in
+  Forth: fine on a real Pi 3 maybe, slow under QEMU raspi3b.

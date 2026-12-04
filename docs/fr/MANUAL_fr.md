@@ -57,7 +57,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.04.14
+Lugforth v2026.12.04.15
 =:;============>>
 type 'info' for help
  ok
@@ -709,19 +709,26 @@ démarre avec `forth`, `shell` et `apps`, sans `lugforth`.
 
 | couche | contient |
 |---|---|
-| `forth` | la norme Forth 2012 (tous les jeux de mots), et `info help needs layers layers-all layers-base without words-all which` |
+| `forth` | la norme Forth 2012 (tous les jeux de mots), et `info help needs layers layers-all layers-base without words-all words-of which` |
 | `lugforth` | les extensions de Lugforth et d'uEforth: `r\|` `z"` `s>z` `str=` `{ locales }` `+to` `for next`, `vocabulary`, `DEFINED?`, `argc argv`, les tâches, les images (`save restore remember`), des primitives comme `sp@ -rot >link`, et les autres vocabulaires (`posix internals structures sockets ansi`...) |
 | `shell` | `ls cat cd pwd mkdir rmdir cp mv rm touch dump-file` |
-| `apps` | les programmes et les grosses bibliothèques, chargés à l'appel: `ed writhdeck gfx sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
+| `apps` | les programmes et les grosses bibliothèques, chargés à l'appel: `ed writhdeck gfx gfx-tic80 ui opengl sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
 
 ```
-> layers
+> gfx-tic80 layers
 layers
   + forth           404  the Forth 2012 standard
-  - lugforth        165  extensions: r| z-strings str= { locals } posix...
+  - lugforth        169  extensions: r| z-strings str= { locals } posix
+                         all of them: words-of lugforth
   + shell            11  ls cd pwd cat cp mv rm mkdir rmdir touch
-  + apps             20  ed writhdeck gfx x11 visual asm httpd telnetd
-other vocabularies (a program such as gfx adds its own when it is loaded)
+  + apps             23  ed writhdeck gfx gfx-tic80 ui opengl x11 visual asm
+                         httpd telnetd graphics blocks-editor
+other vocabularies (a program such as gfx adds its own when it is loaded;
+  |-- a vocabulary that goes on into the one above it)
+  + gfx             318
+  + `-- tic80       441
+  - threads          13
+  - `-- thread-parts 43
   - sockets          33
   ...
 total: 1456 words in 17 vocabularies
@@ -733,7 +740,11 @@ total: 1456 words in 17 vocabularies
 - `layers` liste tous les vocabulaires avec leur nombre de mots (les
   chiffres dépendent de la version et de ce qui est chargé). `+` marque
   une couche allumée, ou un vocabulaire de l'ordre de recherche. Deux
-  vocabulaires s'appellent `internals`.
+  vocabulaires s'appellent `internals`. Les autres vocabulaires sont
+  dessinés en arbre, comme la commande `tree` de Linux dessine les
+  dossiers: sous `gfx`, `tic80` (chargé par `gfx-tic80`) est un
+  vocabulaire dont la liste se prolonge dans `gfx`, il trouve donc aussi
+  les mots de `gfx`.
 - `without NOM` retire une couche (`lugforth`, `shell` ou `apps`);
   `layers-all` ou `also NOM` la fait revenir.
 - `also NOM` met un vocabulaire dans l'ordre de recherche, `previous` le
@@ -758,15 +769,59 @@ total: 1456 words in 17 vocabularies
 - `words` liste le premier vocabulaire de l'ordre de recherche
   seulement, comme le veut la norme (une couche allumée est trouvée, pas
   listée), sans les mots qu'un mot plus récent du même nom cache:
-  `also lugforth words previous` liste la couche lugforth.
+  `words-of lugforth` liste la couche lugforth.
 - `words-all` liste les mots de chaque vocabulaire où `forth` cherche,
   chacun sous son nom: l'ordre de recherche d'abord, puis les couches
   allumées. `which NOM` dit quels vocabulaires ont un mot de ce nom, et
-  comment atteindre ceux où l'on ne cherche pas.
+  comment atteindre ceux où l'on ne cherche pas. `words-of NOM` liste
+  les mots d'une couche ou d'un vocabulaire, qu'on y cherche ou non
+  (`words-of apps`, `words-of tic80`; les deux `internals`).
 - Les versions POSIX (`lugforth`, `lugforth-mini`, les statiques),
-  Windows, DOS et le Raspberry Pi ont des couches. Sur le web, les
+  Windows, DOS, le Raspberry Pi et la page web ont des couches. Sur les
   cartes à microcontrôleur et le PC EFI, `forth` contient tous les mots,
   comme avant.
+
+### À quoi sert chaque vocabulaire
+
+Les quatre couches rangent les mots selon qui en a besoin: `forth` ce
+que tout Forth a, `lugforth` ce que Lugforth et uEforth ajoutent pour
+un programme, `shell` les commandes tapées à l'invite, `apps` les
+programmes. Les autres vocabulaires contiennent chacun un outil, à
+part pour que leurs noms n'encombrent pas `forth`; `also NOM` en
+ajoute un, `words-of NOM` le liste.
+
+| vocabulaire | ce qu'il contient | présent |
+|---|---|---|
+| `forth` | la norme Forth 2012, et les mots des couches | toujours |
+| `lugforth` | les extensions pour les programmes: `r\|` `{ locals }` `str=` tâches, images... | toujours |
+| `shell` | `ls cd cat cp mv rm`...: les fichiers, tapés à l'invite | avec des fichiers |
+| `apps` | les programmes et bibliothèques, chargés à l'appel: `ed gfx gfx-tic80`... | toujours |
+| `internals` | la machinerie: les outils avec lesquels le système est construit | toujours |
+| `internalized` | les versions internes de `if do begin`... que les mots de la norme ont remplacées | toujours |
+| `recognizers` | comment l'interpréteur lit un mot ou un nombre | toujours |
+| `structures` | `struct` et les champs, pour les structures du C | toujours |
+| `tasks` | la liste des tâches (`.tasks main-task`); `task start-task pause` sont dans `lugforth` | toujours |
+| `streams` | des files d'octets entre tâches | toujours |
+| `ansi` | les codes d'échappement du terminal: couleurs, curseur | toujours |
+| `editor` | l'éditeur de blocs (`l n p`) | toujours |
+| `graphics` | les mots graphiques génériques d'uEforth; son propre `internals` sous lui | toujours |
+| `posix` | les appels du système: `open read getenv`... (Windows a le sien) | POSIX, Windows |
+| `termios` | le mode brut du terminal (les touches une à une) | POSIX |
+| `sockets` | le réseau | POSIX |
+| `threads` | les threads sur plusieurs cœurs; `thread-parts` sous lui, leur intérieur | POSIX |
+| `web` | le JavaScript de la page | web |
+| `gfx` | les mots graphiques courts (`gfx`, `sdl2`) | une fois chargé |
+| `tic80` | les mots de TIC-80, sous `gfx` (`gfx-tic80`) | une fois chargé |
+| `tic80-loader` | ce qui reconnaît et charge les mots et les cartouches de TIC-80 (`lugforth jeu.fth`) | avec SDL2 ou le web |
+| `asm`, `visual`, `ui`... | l'assembleur, l'éditeur visuel, les fenêtres natives: leurs propres mots | une fois chargé |
+
+`internals` est la place de ce qu'un programme n'appelle pas: un seul
+vocabulaire pour toute la machinerie, pas une famille de mots. Il a
+deux parties. Celle d'uEforth (le démarrage, `see`, l'entrée). Et les
+outils de Lugforth: `lay-` pour les couches, `wa-` pour `words-all`,
+`abc-parser` et le texte des chargeurs compilés à la demande. Un outil
+propre à un programme a plutôt son vocabulaire à lui (`tic80-loader`).
+Un mot à utiliser n'est jamais seulement dans `internals`.
 
 ## Fils d'exécution
 

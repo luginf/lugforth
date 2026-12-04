@@ -747,6 +747,26 @@ e: test-windows-forth-voclist
 
 [ELSE] DEFINED? posix [IF]
 
+DEFINED? tic80-loader [IF]   \ not in lugforth-mini, which has no SDL2
+e: test-posix-forth-voclist
+  internals ' sockets voclist-from
+  out: sockets 
+  out: tic80-loader 
+  out: termios 
+  out: internals 
+  out: graphics 
+  out: ansi 
+  out: editor 
+  out: streams 
+  out: tasks 
+  out: posix 
+  out: structures 
+  out: recognizers 
+  out: internalized 
+  out: internals 
+  out: FORTH 
+;e
+[ELSE]
 e: test-posix-forth-voclist
   internals ' sockets voclist-from
   out: sockets 
@@ -764,6 +784,7 @@ e: test-posix-forth-voclist
   out: internals 
   out: FORTH 
 ;e
+[THEN]
 
 \ On posix, forth holds the standard words only: common/layers.fs moves the others to
 \ lugforth, shell and apps, and common/layers_tests.fs checks forth against the standard. 

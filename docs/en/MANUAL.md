@@ -49,7 +49,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.04.14
+Lugforth v2026.12.04.15
 =:;============>>
 type 'info' for help
  ok
@@ -676,19 +676,26 @@ away. A bare `lugforth` (or `lugforth --gui` with no file) starts with
 
 | layer | holds |
 |---|---|
-| `forth` | the Forth 2012 standard (every word set), and `info help needs layers layers-all layers-base without words-all which` |
+| `forth` | the Forth 2012 standard (every word set), and `info help needs layers layers-all layers-base without words-all words-of which` |
 | `lugforth` | the extensions of Lugforth and uEforth: `r\|` `z"` `s>z` `str=` `{ locals }` `+to` `for next`, `vocabulary`, `DEFINED?`, `argc argv`, tasks, images (`save restore remember`), primitives such as `sp@ -rot >link`, and the other vocabularies (`posix internals structures sockets ansi`...) |
 | `shell` | `ls cat cd pwd mkdir rmdir cp mv rm touch dump-file` |
-| `apps` | the programs and big libraries, loaded when called: `ed writhdeck gfx sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
+| `apps` | the programs and big libraries, loaded when called: `ed writhdeck gfx gfx-tic80 ui opengl sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
 
 ```
-> layers
+> gfx-tic80 layers
 layers
   + forth           404  the Forth 2012 standard
-  - lugforth        165  extensions: r| z-strings str= { locals } posix...
+  - lugforth        169  extensions: r| z-strings str= { locals } posix
+                         all of them: words-of lugforth
   + shell            11  ls cd pwd cat cp mv rm mkdir rmdir touch
-  + apps             20  ed writhdeck gfx x11 visual asm httpd telnetd
-other vocabularies (a program such as gfx adds its own when it is loaded)
+  + apps             23  ed writhdeck gfx gfx-tic80 ui opengl x11 visual asm
+                         httpd telnetd graphics blocks-editor
+other vocabularies (a program such as gfx adds its own when it is loaded;
+  |-- a vocabulary that goes on into the one above it)
+  + gfx             318
+  + `-- tic80       441
+  - threads          13
+  - `-- thread-parts 43
   - sockets          33
   ...
 total: 1456 words in 17 vocabularies
@@ -700,7 +707,10 @@ total: 1456 words in 17 vocabularies
 - `layers` lists every vocabulary with its number of words (the figures
   depend on the version and on what is loaded). `+` marks a layer that is
   on, or a vocabulary in the search order. Two vocabularies are named
-  `internals`.
+  `internals`. The other vocabularies are drawn as a tree, as the
+  command `tree` of Linux draws folders: under `gfx`, `tic80` (loaded by
+  `gfx-tic80`) is a vocabulary whose list goes on into `gfx`, so it
+  finds the words of `gfx` too.
 - `without NAME` takes a layer away (`lugforth`, `shell` or `apps`);
   `layers-all` or `also NAME` brings it back.
 - `also NAME` puts one vocabulary on the search order, `previous` takes
@@ -723,15 +733,59 @@ total: 1456 words in 17 vocabularies
 - `words` lists the first vocabulary of the search order only, as the
   standard says (a layer that is on is found, not listed), without the
   words that a newer word of the same name hides:
-  `also lugforth words previous` lists the layer lugforth.
+  `words-of lugforth` lists the layer lugforth.
 - `words-all` lists the words of every vocabulary where `forth` looks,
   each under its name: the search order first, then the layers that are
   on. `which NAME` says which vocabularies hold a word of that name, and
-  how to reach those that are not searched.
+  how to reach those that are not searched. `words-of NAME` lists the
+  words of one layer or vocabulary, searched or not (`words-of apps`,
+  `words-of tic80`; both `internals`).
 - The POSIX builds (`lugforth`, `lugforth-mini`, the static ones),
-  Windows, DOS and the Raspberry Pi have layers. On the web, the
+  Windows, DOS, the Raspberry Pi and the web page have layers. On the
   microcontroller boards and the EFI PC, `forth` holds every word, as
   before.
+
+### What each vocabulary is for
+
+The four layers sort the words by who needs them: `forth` what every
+Forth has, `lugforth` what Lugforth and uEforth add for a program,
+`shell` the commands typed at the prompt, `apps` the programs. The
+other vocabularies each hold one tool, apart so that their names do
+not crowd `forth`; `also NAME` brings one in, `words-of NAME` lists
+it.
+
+| vocabulary | what it holds | there |
+|---|---|---|
+| `forth` | the Forth 2012 standard, and the words of the layers | always |
+| `lugforth` | extensions for programs: `r\|` `{ locals }` `str=` tasks, images... | always |
+| `shell` | `ls cd cat cp mv rm`...: files, typed at the prompt | with files |
+| `apps` | the programs and libraries, loaded when called: `ed gfx gfx-tic80`... | always |
+| `internals` | the machinery: the helpers the system is built with | always |
+| `internalized` | the inner versions of `if do begin`... that the words of the standard replaced | always |
+| `recognizers` | how the interpreter reads a word or a number | always |
+| `structures` | `struct` and fields, for C structures | always |
+| `tasks` | the list of tasks (`.tasks main-task`); `task start-task pause` are in `lugforth` | always |
+| `streams` | byte queues between tasks | always |
+| `ansi` | escape codes of the terminal: colors, cursor | always |
+| `editor` | the block editor (`l n p`) | always |
+| `graphics` | the generic graphics words of uEforth; its own `internals` under it | always |
+| `posix` | calls of the system: `open read getenv`... (Windows has its own) | POSIX, Windows |
+| `termios` | raw mode of the terminal (keys one by one) | POSIX |
+| `sockets` | the network | POSIX |
+| `threads` | threads on several cores; `thread-parts` under it, their inside | POSIX |
+| `web` | the JavaScript of the page | web |
+| `gfx` | the short graphics words (`gfx`, `sdl2`) | once loaded |
+| `tic80` | the words of TIC-80, under `gfx` (`gfx-tic80`) | once loaded |
+| `tic80-loader` | what finds and loads the words and the carts of TIC-80 (`lugforth game.fth`) | with SDL2 or the web |
+| `asm`, `visual`, `ui`... | the assembler, the visual editor, native windows: their own words | once loaded |
+
+`internals` is the place for what a program does not call: one
+vocabulary for all of the machinery, not a family of words. It has
+two parts. uEforth's own (the boot, `see`, the input). And the
+helpers of Lugforth: `lay-` for the layers, `wa-` for `words-all`,
+`abc-parser` and the text of the loaders compiled on demand. A tool
+for one program gets a vocabulary of its own instead (`tic80-loader`).
+A word to use is never only in `internals`.
 
 ## Threads
 

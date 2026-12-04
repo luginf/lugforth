@@ -20,7 +20,7 @@ sudo apt install dosfstools mtools        # pour fabriquer l'image de la carte S
 |---|---|
 | `make gui` | fenêtre QEMU (raspi3b) : la console Forth est **dans la fenêtre**, le clavier est celui de la fenêtre |
 | `make gui BOARD=virt` | pareil sur la carte QEMU `virt` (écran `ramfb`) |
-| `make gui DISK=../../out/rpi/disk.img` | avec une carte SD (voir §4) |
+| `make gui DISK=` | sans carte SD (par défaut, toutes ces commandes en donnent une, voir §4) |
 | `make run` | QEMU `virt`, console dans le terminal (Ctrl-A puis X pour quitter) |
 | `make run-pi3` | QEMU raspi3b, console dans le terminal |
 | `make screen` | fenêtre pour les graphiques, console dans le terminal |
@@ -81,11 +81,17 @@ effacée.
 
 ## 4. La carte SD (fichiers)
 
-Sans carte, les mots fichiers (`ls`, `include`, `open-file`...) répondent `ERROR`.
+Les commandes QEMU (`make run`, `run-pi3`, `screen`, `gui`, `breakout`,
+`roguelike`) branchent d'office la carte `out/rpi/disk.img`, avec les
+fichiers que `make stage` met sur une vraie carte. Elle est refaite
+quand un de ces fichiers change (ce qu'on y avait écrit est alors
+perdu). `DISK=` démarre sans carte, `DISK=autre.img` avec une autre.
+Sans carte, les mots fichiers répondent `ERROR`, et `ls` dit qu'il n'y
+a pas de carte.
 
 ```sh
-make disk                                   # crée out/rpi/disk.img
-make gui DISK=../../out/rpi/disk.img
+make gui                                    # fait out/rpi/disk.img si besoin
+make disk                                   # la refait seule
 ```
 
 `make disk` fabrique une image (partition MBR, FAT32, 64 Mo) avec :

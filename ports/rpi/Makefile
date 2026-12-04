@@ -101,28 +101,35 @@ $(OUT)/%/lugforth.elf: $(SOURCES) $(OUT)/gen/ZOOM $(OUT)/gen/rpi_boot.h $(OUT)/g
 $(OUT)/%/kernel8.img: $(OUT)/%/lugforth.elf
 	$(OBJCOPY) -O binary $< $@
 
-run: $(OUT)/virt/lugforth.elf
-	$(QEMU) -M virt -cpu cortex-a53 -m 128M -nographic -global virtio-mmio.force-legacy=false -kernel $<
+# The QEMU runs get a virtual disk with the files of the card (as make stage copies them):
+# out/rpi/disk.img, made again when one of those files changes (what was written on it
+# is then lost). DISK= runs with no disk, DISK=other.img with another one.
+DISK ?= $(OUT)/disk.img
+comma := ,
+VIRT_DISK := $(if $(DISK),-drive if=none$(comma)id=disk0$(comma)format=raw$(comma)file=$(DISK) -device virtio-blk-device$(comma)drive=disk0)
+PI3_DISK := $(if $(DISK),-drive if=sd$(comma)format=raw$(comma)file=$(DISK))
 
-run-pi3: $(OUT)/pi3/kernel8.img
-	$(QEMU) -M raspi3b -nographic -no-reboot -kernel $<
+run: $(OUT)/virt/lugforth.elf $(DISK)
+	$(QEMU) -M virt -cpu cortex-a53 -m 128M -nographic -global virtio-mmio.force-legacy=false $(VIRT_DISK) -kernel $<
 
-run-pty: $(OUT)/virt/lugforth.elf
-	$(QEMU) -M virt -cpu cortex-a53 -m 128M -display none -monitor none -serial pty -kernel $<
+run-pi3: $(OUT)/pi3/kernel8.img $(DISK)
+	$(QEMU) -M raspi3b -nographic -no-reboot $(PI3_DISK) -kernel $<
+
+run-pty: $(OUT)/virt/lugforth.elf $(DISK)
+	$(QEMU) -M virt -cpu cortex-a53 -m 128M -display none -monitor none -serial pty $(VIRT_DISK) -kernel $<
 
 BOARD ?= pi3
-DISK ?=
 RUN := python3 $(ROOT)/tools/baremetal_qemu_run.py --board $(BOARD) --out $(OUT) $(if $(DISK),--disk $(DISK))
-screen: all
+screen: all $(DISK)
 	$(RUN)
 
-gui: all
+gui: all $(DISK)
 	$(RUN) --gui
 
-breakout: all
+breakout: all $(DISK)
 	$(RUN) $(ROOT)/examples/games/gfx_breakout.fs
 
-roguelike: all
+roguelike: all $(DISK)
 	$(RUN) $(ROOT)/examples/games/gfx_roguelike.fs
 
 # What goes beside the kernel on the card, as source=name pairs.
@@ -132,9 +139,11 @@ DISK_FILES = $(EXAMPLE_FILES) disk/autoexec.fs=autoexec.fs \
   $(foreach f,MANUAL.md WORDS.md GFX.md GFX-words.md GFX-web.md,$(ROOT)/docs/en/$(f)=docs/$(f)) $(foreach f,MANUAL_fr.md GFX_fr.md GFX-words_fr.md GFX-web_fr.md,$(ROOT)/docs/fr/$(f)=docs/$(f)) \
   $(foreach f,$(wildcard $(ROOT)/examples/system/varvara/*.fs $(ROOT)/examples/system/varvara/*.rom),$(f)=system/varvara/$(notdir $(f)))
 
-disk:
+$(OUT)/disk.img: $(foreach f,$(DISK_FILES),$(firstword $(subst =, ,$(f)))) $(ROOT)/tools/baremetal_mkdisk.py
 	mkdir -p $(OUT)
-	python3 $(ROOT)/tools/baremetal_mkdisk.py $(OUT)/disk.img $(DISK_FILES)
+	python3 $(ROOT)/tools/baremetal_mkdisk.py $@ $(DISK_FILES)
+
+disk: $(OUT)/disk.img
 
 # The card of a real board: one for the Pi 3 and the Pi 4, each with its kernel.
 # The firmware is Raspberry Pi's, under its own licence (LICENCE.broadcom).

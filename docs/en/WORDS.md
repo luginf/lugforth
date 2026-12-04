@@ -37,7 +37,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 
 ## The `forth` vocabulary
 
-630 words. 61 are described by the reference pages, 182 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 9 have no description yet.
+632 words. 61 are described by the reference pages, 184 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 9 have no description yet.
 
 
 ### Arguments
@@ -774,6 +774,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `telnetd` | `( -- )` | Lazy loaded telnet server. | P - | apps |
 | `termios` | `( -- )` | Vocabulary of terminal handling. | P - | lugforth |
 | `threads` | `( -- )` | Vocabulary of the threads (pthreads) and their messages: `thread join me send recv lock`. | P - | lugforth |
+| `tic80-loader` | `( -- )` | The vocabulary of what finds and loads the words and the cartridges of TIC-80 (`tic80-cart?`, `tic80-included`, `tic80-source`...): `also tic80-loader`. | P W | lugforth |
 | `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
 | `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W | lugforth |
 | `ui` | `( -- )` | Lazy loaded words for windows (the web version; Linux and Haiku after `make -C ports/iup`); then the vocabulary they are in. See `docs/en/UI.md`. | P W | apps |
@@ -786,6 +787,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
 | `without` | `( "name" -- )` | Takes the layer name (lugforth, shell or apps) away from what `forth` finds; `layers-all` or `also name` brings it back. | P W | forth |
 | `words-all` | `( -- )` | Like `words`, for every vocabulary where `forth` looks (the search order, then the layers that are on), each under its name. | P W | forth |
+| `words-of` | `( "name" -- )` | Like `words`, for the layer or vocabulary of this name (`words-of lugforth`), whether it is searched or not; every vocabulary of that name. | P W | forth |
 | `writhdeck` | `( "file" -- )` | The writing editor (port of WrithDeck) built on `ed`, with a file browser when called alone. See the manual. | P - | apps |
 | `x11` | `( -- )` | Lazy loaded X11 bindings. | P - | apps |
 | `yellow` | `( -- $rrggbb )` | The color yellow, $ffff00: `yellow color`. | - W |  |
@@ -811,6 +813,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `'heap-size` |  |  | P |
 | `'heap-start` |  |  | P |
 | `'latestxt` |  |  | P |
+| `'ls-why` |  | a port may say why a folder cannot be read (no disk) | P |
 | `'notfound` |  |  | P |
 | `'runner` |  |  | P |
 | `'see-builtin` |  | a port: ( xt -- ) says what a primitive is | P |
@@ -1060,28 +1063,36 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lay-boot` | `( -- )` |  | P |
 | `lay-boot-head` |  |  | P |
 | `lay-boot0` |  |  | P |
+| `lay-child?` | `( xt wid -- f )` | wid 0: a root | P |
 | `lay-column` |  | width used on a line of 'layers' | P |
+| `lay-count` |  |  | P |
 | `lay-find` | `( a n -- xt \| 0 )` | the newest word named a n in the list of forth itself | P |
 | `lay-forth` | `( -- wid )` |  | P |
 | `lay-in-order?` | `( wid -- f )` |  | P |
 | `lay-info0` |  |  | P |
+| `lay-kid` | `( xt wid -- xt \| 0 )` | from xt on, the first vocabulary that is a child of wid | P |
 | `lay-layer?` | `( xt -- f )` |  | P |
 | `lay-length` |  | length of the word being named | P |
 | `lay-link` | `( mask -- )` | forth goes on into the layers of the mask, in this order | P |
 | `lay-lugforth` | `( -- wid )` |  | P |
 | `lay-mask` |  | the layers of a state that is not layers-all: 1 lugforth, 2 shell, 4 apps | P |
+| `lay-more` |  | for each depth: does another child follow | P |
 | `lay-move` | `( a n -- )` | every word a n of forth goes to the current vocabulary, | P |
 | `lay-name=` | `( a n b m -- f )` |  | P |
 | `lay-names` | `( a n wid -- )` |  | P |
 | `lay-now` | `( -- mask )` |  | P |
-| `lay-others` | `( -- count total )` |  | P |
-| `lay-others-of` |  | the vocabularies that are not layers | P |
-| `lay-say` | `( a m wid -- )` | names the word if this build has it and the line still holds it | P |
+| `lay-others` | `( -- count total )` | the vocabularies that are not layers, as a tree | P |
+| `lay-parent` | `( xt -- wid \| 0 )` | the vocabulary its list goes on into, 0 if sealed | P |
+| `lay-root?` | `( wid -- f )` | no parent of its own: sealed, or going on into forth or a layer | P |
+| `lay-row` | `( xt d -- )` | one line of the tree: + \|   \|-- name   count | P |
+| `lay-say` | `( a m wid -- )` | names the word if this build has it; a full line goes on below, under the first name | P |
 | `lay-set` | `( mask -- )` |  | P |
 | `lay-shell` | `( -- wid )` |  | P |
 | `lay-start-mask` |  | a bare lugforth: forth, shell and apps | P |
 | `lay-tail` | `( wid -- a )` | the link that ends the list of this vocabulary | P |
 | `lay-token` |  |  | P |
+| `lay-total` |  |  | P |
+| `lay-tree` | `( wid d -- )` | the children of wid, each followed by its own | P |
 | `lay-unlink` | `( xt -- )` | takes xt out of the list of forth | P |
 | `lay-upper` | `( c -- c )` |  | P |
 | `lay-with` | `( i*x xt -- j*x )` |  | P |
@@ -1326,19 +1337,6 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `text-lines` |  | Constant, 12. | P |
 | `thrown` | `( -- a )` | Variable: the last value passed to `throw`, kept for the prompt. | P |
 | `tib-setup` |  |  | P |
-| `tic80-at?` | `( i -- f )` | Used by `tic80-has?`: true when the text matches at offset i. | P |
-| `tic80-cart?` | `( a n -- f )` | True when the file a n is a cartridge of TIC-80: `script: forth` in its first 1024 bytes. | P |
-| `tic80-eval` | `( a n -- )` | Evaluates a string with every layer on (`with-layers`): how `gfx-tic80` compiles its source. | P |
-| `tic80-file` | `( a n -- a2 n2 )` | The whole file a n in allocated memory (`free` it), 0 0 when it cannot be read. | P |
-| `tic80-find` | `( a n b m -- i )` | Where the text a n holds the text b m, or -1. | P |
-| `tic80-forth?` | `( a n -- f )` | True when the text a n holds `script:`, then spaces, then `forth`: the header of a Forth cartridge of TIC-80. | P |
-| `tic80-has?` | `( a n b m -- f )` | True when the text a n holds b m. | P |
-| `tic80-included` | `( a n -- )` | Runs a cartridge of TIC-80 given to lugforth: `gfx-tic80`, the file, then `tic80-run` unless the file calls it itself. | P |
-| `tic80-loaded` | `( -- f )` | True once `gfx-tic80` has compiled its words. | P |
-| `tic80-source` | `( -- a n )` | The source of the TIC-80 words (common/tic80.fs), a string compiled when `gfx-tic80` is first used. | P |
-| `ts-a` |  |  | P |
-| `ts-b` |  |  | P |
-| `ts-m` |  |  | P |
 | `u>f` | `( u -- r )` |  | P |
 | `ud/base` | `( lo hi -- rem lo hi )` | divide by the current base | P |
 | `ud>s` | `( lo hi -- a n )` | Converts an unsigned double to a string in the current base, in a buffer of 80 characters. | P |

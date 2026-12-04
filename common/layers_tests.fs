@@ -61,7 +61,7 @@ also forth only order previous
 }names
 lt-std# @ constant lt-std-end
 \ The words of forth that are not standard: the help, and the way to the layers.
-lt-names{ info help needs layers layers-all layers-base without words-all which lugforth shell apps }names
+lt-names{ info help needs layers layers-all layers-base without words-all words-of which lugforth shell apps }names
 
 : lt-upper ( c -- c ) dup [char] a [char] z 1+ within if 32 - then ;
 : lt-same? { a n b m -- f }

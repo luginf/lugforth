@@ -53,6 +53,12 @@ xHCI (gain 100 and 50, the ini written, the desktop drawn, Esc), not on
 a real Pi. Under QEMU virt the disk needs `-global
 virtio-mmio.force-legacy=false`, or every file word fails (error 5).
 
+The QEMU targets of ports/rpi (`run`, `run-pi3`, `screen`, `gui`,
+`breakout`, `roguelike`) attach `out/rpi/disk.img`, the files that
+`make stage` puts on a card, made again when one of them changes;
+`DISK=` runs with none. With no disk, `ls` says so instead of a bare
+`ERROR` (`'ls-why` in common/filetools.fs).
+
 `make -C ports/rpi test` builds
 out/rpi/{virt/lugforth.elf,pi3/kernel8.img,pi4/kernel8.img} and boots
 the first two under QEMU (`virt`, `raspi3b`), checking answers over the

@@ -93,7 +93,7 @@ layer{
   r| r" z" parse-name-more parse-more extend-line n. binary octal str extract
   hld script-bye prompt terminate K used remaining next for postpone, aft fp0
   rp0 sp0 #! with-layers transfer{ }transfer threads
-  order-save order-restore order-keep
+  order-save order-restore order-keep tic80-loader
 }layer
 s" transfer" lay-move
 also lugforth   \ for the words below: { } cell/ >flags 'builtins...
@@ -138,16 +138,33 @@ internals definitions
    a n type  14 n - spaces  wid 2 cells - voc-size  dup 5 .r  2 spaces ;
 : lay-layer? ( xt -- f )
    >body  dup lay-forth =  over lay-lugforth = or  over lay-shell = or  swap lay-apps = or ;
-: lay-others-of { total count }   \ the vocabularies that are not layers
-   last-vocabulary @ begin dup while
-     dup lay-layer? 0= if
-       2 spaces  dup >body lay-in-order? if ." + " else ." - " then
-       dup >name dup >r type  14 r> - spaces
-       dup voc-size dup 5 .r cr  +to total  1 +to count
-     then
-     >body 2 cells + @
-   repeat drop  count total ;
-: lay-others ( -- count total )   0 0 lay-others-of ;
+: lay-parent ( xt -- wid | 0 )   \ the vocabulary its list goes on into, 0 if sealed
+   >body lay-tail @ dup if 2 cells - then ;
+: lay-root? ( wid -- f )   \ no parent of its own: sealed, or going on into forth or a layer
+   dup 0= over lay-forth = or over lay-lugforth = or over lay-shell = or swap lay-apps = or ;
+: lay-child? ( xt wid -- f )   \ wid 0: a root
+   over lay-layer? if 2drop 0 exit then
+   swap lay-parent swap ?dup if = else lay-root? then ;
+: lay-kid ( xt wid -- xt | 0 )   \ from xt on, the first vocabulary that is a child of wid
+   swap begin dup while 2dup swap lay-child? if nip exit then >body 2 cells + @ repeat nip ;
+create lay-more 8 cells allot   \ for each depth: does another child follow
+0 value lay-count   0 value lay-total
+: lay-row { xt d -- }   \ one line of the tree: + |   |-- name   count
+   2 spaces  xt >body lay-in-order? if ." + " else ." - " then
+   d 1 max 1 ?do  lay-more i cells + @ if ." |   " else ."     " then  loop
+   d if  lay-more d cells + @ if ." |-- " else 96 emit ." -- " then  then
+   xt >name tuck type  19 d 4 * - swap - 2 max   ( the numbers end in one column )
+   xt voc-size dup rot .r cr  +to lay-total  1 +to lay-count ;
+: lay-tree { wid d -- }   \ the children of wid, each followed by its own
+   last-vocabulary @ wid lay-kid
+   begin dup while
+     dup >body 2 cells + @ wid lay-kid          ( xt next )
+     dup 0<> d cells lay-more + !
+     over d lay-row
+     swap d 6 < if >body d 1+ recurse else drop then
+   repeat drop ;
+: lay-others ( -- count total )   \ the vocabularies that are not layers, as a tree
+   0 to lay-count  0 to lay-total  0 0 lay-tree  lay-count lay-total ;
 \ true when lugforth starts with no program (no file, no -e): set by the autoboot of the port
 0 value lay-bare
 boot-prompt @ value lay-boot0
@@ -186,11 +203,10 @@ internals definitions
    repeat drop ;
 variable lay-column   \ width used on a line of 'layers'
 : lay-token { a n } ( -- len )   n 0 ?do a i + c@ bl = if i unloop exit then loop n ;
-\ names the word if this build has it and the line still holds it
+\ names the word if this build has it; a full line goes on below, under the first name
 : lay-say { a m wid -- }
    a m wid wh-in? 0= if exit then
-   lay-column @ 52 > if exit then
-   lay-column @ m + 52 > if ." ..." 100 lay-column ! exit then
+   lay-column @ m + 52 > if cr 25 spaces 0 lay-column ! then
    a m type space  m 1+ lay-column +! ;
 0 value lay-length   \ length of the word being named
 : lay-names { a n wid -- }
@@ -203,13 +219,16 @@ variable lay-column   \ width used on a line of 'layers'
 : layers-of { n others }
    cr ." layers" cr
    [ ' forth >body ] literal s" forth" 0 lay.  ." the Forth 2012 standard" cr  to n
-   lay-lugforth s" lugforth" 1 lay.  ." extensions: r| z-strings str= { locals } posix..." cr  +to n
+   lay-lugforth s" lugforth" 1 lay.  ." extensions: r| z-strings str= { locals } posix" cr
+   25 spaces ." all of them: words-of lugforth" cr  +to n
    lay-shell s" shell" 2 lay.  s" ls cd pwd cat cp mv rm mkdir rmdir touch" lay-shell lay-names cr  +to n
-   lay-apps s" apps" 4 lay.  s" ed writhdeck gfx ui opengl x11 visual asm httpd telnetd graphics blocks-editor" lay-apps lay-names cr  +to n
-   ." other vocabularies (a program such as gfx adds its own when it is loaded)" cr
+   lay-apps s" apps" 4 lay.  s" ed writhdeck gfx gfx-tic80 ui opengl x11 visual asm httpd telnetd graphics blocks-editor" lay-apps lay-names cr  +to n
+   ." other vocabularies (a program such as gfx adds its own when it is loaded;" cr
+   ."   |-- a vocabulary that goes on into the one above it)" cr
    lay-others  to others
    ." total: " n others + . ." words in " 4 + . ." vocabularies" cr
    ." words-all: the words of every + vocabulary   which NAME: where a word is" cr
+   ." words-of NAME: the words of one layer or vocabulary" cr
    ." +: found.   also NAME: add one   previous: take the last also away" cr
    ." layers-all: every one   without NAME: all but it   layers-base: forth alone" cr ;
 forth definitions also internals
@@ -250,6 +269,14 @@ create wa-vocs 24 cells allot   variable wa-n
 forth definitions also internals
 : words-all ( -- )   \ as words, for every vocabulary where forth looks, each under its name
    wa-collect  wa-n @ 0 ?do wa-vocs i cells + @ wa-list loop ;
+: words-of ( "name" -- )   \ as words, for the layer or vocabulary of this name (each one so named)
+   parse-name dup 0= if 2drop exit then  0 >r
+   last-vocabulary @ begin dup while
+     dup >name 4 pick 4 pick lay-name= if dup >body wa-list  r> 1+ >r then
+     >body 2 cells + @
+   repeat drop
+   r> if 2drop exit then
+   ." no vocabulary named " type ." : see layers" cr ;
 : which ( "name" -- )   \ the vocabularies that hold a word of this name
    parse-name dup 0= if 2drop exit then
    2dup type ." :" cr  0 which-of

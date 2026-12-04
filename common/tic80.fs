@@ -34,7 +34,10 @@
 \ Grigoruk, see NOTICE); the ellipses follow its drawEllipse. NOTE: the block below is a
 \ string, so it must not contain a vertical bar, not even in a comment.
 
-internals definitions
+forth definitions
+\ tic80-loader: what finds and loads the words and the carts of TIC-80 (gfx-tic80, lugforth
+\ cart.fth), apart from internals; the words of TIC-80 themselves go into tic80
+vocabulary tic80-loader   also tic80-loader definitions
 : tic80-source r|
 sdl2 definitions  vocabulary tic80  also tic80 definitions
 
@@ -1014,15 +1017,14 @@ tic-init
 [then]
 0 value tic80-loaded
 
-forth definitions also internals
+previous forth definitions also tic80-loader
 : gfx-tic80 ( -- )   ( the words of TIC-80 in the vocabulary tic80: include game.fth tic80-run )
   s" sdl2" tic80-eval
   tic80-loaded if s" also tic80 definitions tic-init" tic80-eval exit then
   -1 to tic80-loaded  tic80-source tic80-eval ;
-previous
 
 ( lugforth game.fth: a cartridge of TIC-80, which carries script: forth in its header, runs as one )
-internals definitions
+tic80-loader definitions
 0 value ts-a   0 value ts-b   0 value ts-m
 : tic80-at? ( i -- f ) 0 ts-m 0 ?do over i + ts-a + c@ ts-b i + c@ <> if drop -1 then loop nip 0= ;
 : tic80-find ( a n b m -- i )   ( where the text a n holds b m, or -1 )
@@ -1047,4 +1049,4 @@ internals definitions
   s" gfx-tic80" tic80-eval  included
   r> 0= if s" tic80-run" tic80-eval then ;
 [then]
-forth definitions
+forth definitions previous

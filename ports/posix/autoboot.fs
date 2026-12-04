@@ -64,7 +64,7 @@ DEFINED? lay-bare [IF]
 [ELSE]
 : mark-bare ( f -- )   drop ;   \ a boot with no layers
 [THEN]
-also internals
+DEFINED? tic80-loader [IF] also tic80-loader [ELSE] also forth [THEN]
 : script-included ( a n -- )   ( the file given to lugforth; a TIC-80 cart runs as one, common/tic80.fs )
 [ DEFINED? tic80-cart? ] [IF] 2dup tic80-cart? if tic80-included exit then [THEN]
    included ;

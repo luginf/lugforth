@@ -111,6 +111,15 @@ create lz-buf 300 allot
   repeat drop
   buf n ['] evaluate ['] with-layers catch  buf free drop  throw ;
 
+( ls with no card: say so, rather than a bare ERROR; common/filetools.fs )
+internals definitions also rpi
+: ls-no-disk ( -- )
+  disk? if exit then
+  ." no SD card (under QEMU, make -C ports/rpi run, screen or gui give one:" cr
+  ." out/rpi/disk.img, the files of make stage; unless DISK= is empty)" cr ;
+' ls-no-disk 'ls-why !
+previous forth definitions
+
 ( USB: the devices found at boot, and how their polls went; see usb.h )
 also rpi
 : usb-devices ( -- ) usb-report type ;

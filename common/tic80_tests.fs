@@ -209,7 +209,7 @@ c" 0 0 15 -1 1 0 PRINT 12 =assert
 
 ( lugforth game.fth: a cart is known by script: forth in its header )
 : test-cart-detect
-  [ also internals ]
+  [ also tic80-loader ]
   s" \ title: x\n\ script: forth\n" s" script: forth" tic80-has? -1 =assert
   s" : t 1 ;" s" script: forth" tic80-has? 0 =assert
   s" ab" s" abc" tic80-has? 0 =assert

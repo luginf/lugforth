@@ -59,6 +59,12 @@ pas sur un vrai Pi. Sous QEMU virt le disque demande `-global
 virtio-mmio.force-legacy=false`, sinon tous les mots de fichier échouent
 (erreur 5).
 
+Les cibles QEMU de ports/rpi (`run`, `run-pi3`, `screen`, `gui`,
+`breakout`, `roguelike`) branchent `out/rpi/disk.img`, les fichiers que
+`make stage` met sur une carte, refaite quand l'un d'eux change;
+`DISK=` démarre sans disque. Sans disque, `ls` le dit au lieu d'un
+simple `ERROR` (`'ls-why` dans common/filetools.fs).
+
 `make -C ports/rpi test` construit
 out/rpi/{virt/lugforth.elf,pi3/kernel8.img,pi4/kernel8.img} et démarre
 les deux premiers sous QEMU (`virt`, `raspi3b`), en vérifiant les
