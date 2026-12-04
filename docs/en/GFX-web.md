@@ -27,6 +27,20 @@ also on a phone: `graphic`, then `10 10 150 140 line`,
 words at the prompt (`s" t200 o4 c d e" play`, `440 300 beep`): the
 first key press or tap lets the page play sounds.
 
+`n graphic-paper` sets the color the next `cls` fills the drawing area
+with (a number from 0 to 15 is a color of `ink`; -1, the default, keeps
+the pen color, as before). `fg bg console-colors` sets the colors of the
+text and of the page, as `SCREEN 7,4` on a Thomson TO7 (`7 4
+console-colors`: white on blue; 0 to 15 are the colors of `ink`, another
+number is `$rrggbb`, -1 keeps one as it is); the browser keeps them for
+the next visit (localStorage `lugcon-colors`). `gfx-tic80` gives the
+words of TIC-80 here too (see [GFX.md](GFX.md)), with `TSTAMP` missing.
+
+The web build has the layers of Linux (`layers`, `layers-all`,
+`layers-base`, `without`, `which`): `terminal.html` starts as a bare
+`lugforth`, with forth, shell (empty here) and apps, and a page that
+runs a Forth script (a game, `?run=`) keeps every layer.
+
 ```forth
 gfx                          \ loads on first use, like on Linux
 3 to zoom  320 240 screen     \ opens a canvas over the page
@@ -85,9 +99,10 @@ These words have the same names and stack effects as on Linux, see
 
 * Screen:
   `screen close-screen screen-open? zoom width height title fullscreen cursor`
-* Colors: `color rgb rgba alpha` and the named colors
+* Colors: `color rgb rgba alpha ink` and the named colors
   `black white red green blue yellow cyan magenta orange purple pink brown gray`
-* Drawing: `cls dot line box frame hline disc circle flip pixel@`
+* Drawing: `cls dot line box frame hline disc circle flip pixel@`,
+  `draw-pixels draw-indexed`
 * Timing: `ticks delay dt`
 * Input:
   `events quit? quit! pressed? scan? last-key mouse-x mouse-y wheel`,

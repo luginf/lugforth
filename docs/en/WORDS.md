@@ -15,7 +15,7 @@ The columns: **Word**, **Stack** effect, **What it does**, where the word
 exists: **P** Linux (POSIX) build, **W** web build, and its **Layer** on Linux:
 `forth` (the Forth 2012 standard, found at a bare prompt), `lugforth`, `shell`
 or `apps` (found after `layers-all`, or `also lugforth`...; see the Layers section of
-the manual). The web build has no layers: every word is in forth.
+the manual). The web build has the same layers; the column gives the layer on Linux.
 
 ## Other places to read about the words
 
@@ -37,7 +37,7 @@ the manual). The web build has no layers: every word is in forth.
 
 ## The `forth` vocabulary
 
-636 words. 61 are described by the reference pages, 180 by the notes, 208 are standard words the project leaves to the standard, 174 have only a stack comment or binding, 13 have no description yet.
+630 words. 61 are described by the reference pages, 182 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 9 have no description yet.
 
 
 ### Arguments
@@ -79,36 +79,29 @@ the manual). The web build has no layers: every word is in forth.
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
 | `#!` | `( -- )` | Skips the rest of the line, so a script can start with `#! /usr/bin/env lugforth`. Immediate. | P W | lugforth |
-| `(evaluate)` | `( a n -- )` | evaluate, the block being loaded stays: see load | - W |  |
 | `aft` | `( -- )` | eForth loop word: in `n for A aft B then C next`, A runs only the first time round, B every other time, C every time. | P W | lugforth |
 | `binary` | `( -- )` | Sets the number base to 2. | P W | lugforth |
 | `echo` | `( -- a )` | Variable. Typed characters are echoed while it is true. | P W | lugforth |
 | `extend-line` | `( -- f )` | the input goes on to the end of the next line: false at the end of the file | P W | lugforth |
 | `extract` | `( n base -- n2 c )` | Pictured numeric output: splits off the last digit of n. | P W | lugforth |
-| `file-end` |  |  | - W |  |
 | `for` | `( n -- )` | eForth counted loop: `n for ... next` runs the body n+1 times, `r@` gives the count from n down to 0. | P W | lugforth |
 | `fp0` | `( -- a )` | The float stack pointer at the start. | P W | lugforth |
 | `help` | `( -- )` | Same as `info`. | P W | forth |
 | `hld` | `( -- a )` | Variable. The position in the pictured numeric output buffer. | P W | lugforth |
 | `info` | `( -- )` | Prints the version, the revision and the date of the build, the free dictionary, the stacks and a few hints. | P W | forth |
 | `K` | `( -- n )` | The index of the third enclosing `do` loop, after `i` and `j`. | P W | lugforth |
-| `line-end` | `( -- n )` | after the last character that is not blank | - W |  |
 | `n.` | `( n -- )` | Prints a number without a trailing space. | P W | lugforth |
 | `next` | `( -- )` | Ends a `for` loop. | P W | lugforth |
 | `octal` | `( -- )` | Sets the number base to 8. | P W | lugforth |
 | `parse-more` | `( ch -- a n )` | as parse, but over as many lines of a file as it takes to find ch | P W | lugforth |
 | `parse-name-more` | `( -- a n )` | the next name, over as many lines of a file as it takes: empty at the end | P W | lugforth |
-| `pm-start` |  |  | - W |  |
 | `postpone,` | `( xt -- )` | Compiles a word the way `postpone` would. | P W | lugforth |
 | `prompt` | `( -- )` | Deferred word that prints the input prompt. | P W | lugforth |
-| `refill-file` | `( -- f )` | the next line of the file is the input: false at the end of the file | - W |  |
-| `refill-keys` |  |  | - W |  |
 | `rp0` | `( -- a )` | The return stack pointer at the start. | P W | lugforth |
 | `r~` | `( "string~" -- a n )` | Raw string ending with `~`, on several lines if needed: `r~ text with \| bars ~`. Like `r"` and `r\|`, it needs no escapes. | P W | lugforth |
 | `s>zt` | `( a n -- z )` | a transient s>z: here stays where it was, so a file word does not move pad | P W | lugforth |
 | `script-bye` | `( -- )` | Ends a script: leaves the program when it ran from a file, and does nothing at the prompt. | P W | lugforth |
 | `sp0` | `( -- a )` | The data stack pointer at the start. | P W | lugforth |
-| `src-fid` |  |  | - W |  |
 | `str` | `( n -- a u )` | Converts a signed number to a string in the current base. | P W | lugforth |
 | `structures` | `( -- )` | Vocabulary for building C-style structures. | P W | lugforth |
 | `tib` | `( -- a )` | The address of the terminal input buffer. | P W | lugforth |
@@ -217,7 +210,6 @@ the manual). The web build has no layers: every word is in forth.
 
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
-| `(defined?)` | `( "name" -- xt\|0 )` | the xt of the next word, in any state | - W |  |
 | `[ELSE]` | `( -- )` | ANS. Interpret time ELSE. | P W | forth |
 | `[IF]` | `( f -- )` | ANS. Conditionally interpret the text the follows. | P W | forth |
 | `[THEN]` | `( -- )` | ANS. Interpret time THEN. | P W | forth |
@@ -437,7 +429,7 @@ the manual). The web build has no layers: every word is in forth.
 | `[']` |  | ANS. | P W | forth |
 | `[char]` |  | ANS. | P W | forth |
 | `[compile]` | `( "name" -- )` | ANS. | P W | forth |
-| `\` |  | ANS. | P W | forth |
+| `\` | `( -- )` | ANS. | P W | forth |
 | `]` |  | ANS. | P W | forth |
 | `abort` |  | ANS. | P W | forth |
 | `abort"` | `( x -- )` | ANS. | P W | forth |
@@ -679,7 +671,7 @@ the manual). The web build has no layers: every word is in forth.
 | `[undefined]` | `( "name" -- f )` | True when the next word is not found in the dictionary: the reverse of [defined]. | P W | forth |
 | `alpha` | `( a -- )` | Sets the opacity of the drawing color, 0 to 255 (after `color`, which resets it). | - W |  |
 | `anew` | `( "name" -- )` | Like marker, but first forgets the word of that name and everything after it if it exists, so a file can be loaded again without piling up its words. | P W | lugforth |
-| `apps` | `( -- )` | The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm httpd telnetd`... (vocabulary): `also apps` adds it. | P - | forth |
+| `apps` | `( -- )` | The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm httpd telnetd`... (vocabulary): `also apps` adds it. | P W | forth |
 | `begin-structure` | `( "name" -- addr 0 )` |  | P W | forth |
 | `black` | `( -- $rrggbb )` | The color black, $000000: `black color`. | - W |  |
 | `blue` | `( -- $rrggbb )` | The color blue, $0000ff: `blue color`. | - W |  |
@@ -692,6 +684,7 @@ the manual). The web build has no layers: every word is in forth.
 | `cls` | `( -- )` | Clears the drawing area to black. | - W |  |
 | `color` | `( $rrggbb -- )` | Sets the drawing color: `red color`, `$ff8000 color`. | - W |  |
 | `colors` | `( -- )` | Web build: prints all 256 terminal colors, to see what `fg` and `bg` give. | - W |  |
+| `console-colors` | `( fg bg -- )` | Sets the colors of the text and of the background of the console window or web page, as `SCREEN 7,4` on a Thomson TO7: 0 to 15 are colors of `ink`, another number is `$rrggbb`, -1 keeps a color. | - W |  |
 | `cs-pick` | `( n -- )` |  | P W | forth |
 | `cs-roll` | `( n -- )` |  | P W | forth |
 | `cyan` | `( -- $rrggbb )` | The color cyan, $00ffff: `cyan color`. | - W |  |
@@ -725,6 +718,7 @@ the manual). The web build has no layers: every word is in forth.
 | `gfx-font` | `( -- )` | Loads the font words: SDL2_ttf (TrueType) on Linux, Windows and macOS; on the boards and DOS the built-in 8x8 font of `gfx`. Old name `sdl2-ttf`. See `docs/en/GFX.md`. | P - | apps |
 | `gfx-image` | `( -- )` | Loads the image words: SDL2_image (files) on Linux, Windows and macOS; on the boards, DOS and the web those of `gfx`. Old name `sdl2-image`. See `docs/en/GFX.md`. | P W | apps |
 | `gfx-sound` | `( -- )` | Loads the sound and music file words: SDL2_mixer on Linux, Windows and macOS; on the boards, DOS and the web those of `gfx`. Old name `sdl2-mixer`. See `docs/en/GFX.md`. | P W | apps |
+| `gfx-tic80` | `( -- )` | Lazy loaded words of the fantasy console TIC-80 (`CLS`, `PIX`, `RECT`, `CIRC`, `PRINT`, `BTN`...) in the vocabulary `tic80`, with the names and stack effects of `ports/tic80/api.h`; `tic80-run` calls `BOOT` and `TIC` at 60 frames a second. See `docs/en/GFX.md`. | P W | apps |
 | `graphic` | `( -- )` | Loads `sdl2` and makes the drawing words (`line`, `box`, `color`, `cls`...) work at the prompt: in the console window under the text, on the web page in a drawing area above it. | - W |  |
 | `gray` | `( -- $rrggbb )` | The color gray, $808080: `gray color`. | - W |  |
 | `green` | `( -- $rrggbb )` | The color green, $00c000: `green color`. | - W |  |
@@ -735,13 +729,13 @@ the manual). The web build has no layers: every word is in forth.
 | `hline` | `( x y w -- )` | Draws a horizontal line of w pixels. | - W |  |
 | `httpd` | `( -- )` | Lazy loaded HTTP server. See `attic/oldsite/posix_common.html`. | P - | apps |
 | `ink` | `( n -- )` | Sets the drawing color by number, 0 to 15 (0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white...). | - W |  |
-| `layers` | `( -- )` | Every vocabulary with its number of words; + : in the search order, or a layer that is on. | P - | forth |
-| `layers-all` | `( -- )` | Every layer: forth finds every word. | P - | forth |
-| `layers-base` | `( -- )` | No layer: forth holds the standard words only; also NAME adds one vocabulary. | P - | forth |
+| `layers` | `( -- )` | Every vocabulary with its number of words; + : in the search order, or a layer that is on. | P W | forth |
+| `layers-all` | `( -- )` | Every layer: forth finds every word. | P W | forth |
+| `layers-base` | `( -- )` | No layer: forth holds the standard words only; also NAME adds one vocabulary. | P W | forth |
 | `line` | `( x1 y1 x2 y2 -- )` | Draws a line in the current color. Typed at the web prompt before `graphic`, it opens the drawing area first. | - W |  |
 | `lineto` | `( x y -- )` | A line from the end of the last `line`, `lineto` or `plot` to x y (gfx short words). See docs/en/GFX-words.md. | - W |  |
-| `lugforth` | `( -- )` | The layer of the extensions of Lugforth and uEforth (vocabulary): `also lugforth` adds it to the search order, `layers-all` turns every layer on. See the Layers section of the manual. | P - | forth |
-| `lugforth-builtins` |  | The fork that holds the primitives of C that are not standard (`sp@ -rot >link`...), in the layer lugforth. | P - | lugforth |
+| `lugforth` | `( -- )` | The layer of the extensions of Lugforth and uEforth (vocabulary): `also lugforth` adds it to the search order, `layers-all` turns every layer on. See the Layers section of the manual. | P W | forth |
+| `lugforth-builtins` |  | The fork that holds the primitives of C that are not standard (`sp@ -rot >link`...), in the layer lugforth. | P W | lugforth |
 | `magenta` | `( -- $rrggbb )` | The color magenta, $ff00ff: `magenta color`. | - W |  |
 | `n>r` | `( i*x n -- )` |  | P W | forth |
 | `name>compile` | `( nt -- x xt )` |  | P W | forth |
@@ -774,7 +768,7 @@ the manual). The web build has no layers: every word is in forth.
 | `sdl2-image` | `( -- )` | Lazy loaded SDL2_image sprites. See `docs/en/GFX.md`. | P W | apps |
 | `sdl2-mixer` | `( -- )` | Lazy loaded SDL2_mixer sound, music and soundfont. See `docs/en/GFX.md`. | P W | apps |
 | `sdl2-ttf` | `( -- )` | Lazy loaded SDL2_ttf text. See `docs/en/GFX.md`. | P - | apps |
-| `shell` | `( -- )` | The layer of the shell commands, `ls cd pwd cat cp mv rm mkdir rmdir touch dump-file` (vocabulary): `also shell` adds it. | P - | forth |
+| `shell` | `( -- )` | The layer of the shell commands, `ls cd pwd cat cp mv rm mkdir rmdir touch dump-file` (vocabulary): `also shell` adds it. | P W | forth |
 | `skip` | `( a n ch -- a n )` | Skips the leading characters ch of the string a n. Leaves the rest, starting at the first character that is not ch. | P W | lugforth |
 | `sockets` | `( -- )` | Lazy loaded BSD sockets. | P - | lugforth |
 | `telnetd` | `( -- )` | Lazy loaded telnet server. | P - | apps |
@@ -788,10 +782,10 @@ the manual). The web build has no layers: every word is in forth.
 | `wd-src` |  |  | P - | lugforth |
 | `web` | `( -- )` | Web build: the vocabulary of the words specific to the browser (the JS interpreter, `JSWORD:`...). | - W |  |
 | `web-interface` | `( -- )` | Lazy loaded web UI server. | P - | apps |
-| `which` | `( "name" -- )` | The vocabularies that hold a word of this name, and how to reach those not searched. | P - | forth |
+| `which` | `( "name" -- )` | The vocabularies that hold a word of this name, and how to reach those not searched. | P W | forth |
 | `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
-| `without` | `( "name" -- )` | Takes the layer name (lugforth, shell or apps) away from what `forth` finds; `layers-all` or `also name` brings it back. | P - | forth |
-| `words-all` | `( -- )` | Like `words`, for every vocabulary where `forth` looks (the search order, then the layers that are on), each under its name. | P - | forth |
+| `without` | `( "name" -- )` | Takes the layer name (lugforth, shell or apps) away from what `forth` finds; `layers-all` or `also name` brings it back. | P W | forth |
+| `words-all` | `( -- )` | Like `words`, for every vocabulary where `forth` looks (the search order, then the layers that are on), each under its name. | P W | forth |
 | `writhdeck` | `( "file" -- )` | The writing editor (port of WrithDeck) built on `ed`, with a file browser when called alone. See the manual. | P - | apps |
 | `x11` | `( -- )` | Lazy loaded X11 bindings. | P - | apps |
 | `yellow` | `( -- $rrggbb )` | The color yellow, $ffff00: `yellow color`. | - W |  |
@@ -1066,7 +1060,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lay-boot` | `( -- )` |  | P |
 | `lay-boot-head` |  |  | P |
 | `lay-boot0` |  |  | P |
-| `lay-column` |  | width used on a line of `layers` | P |
+| `lay-column` |  | width used on a line of 'layers' | P |
 | `lay-find` | `( a n -- xt \| 0 )` | the newest word named a n in the list of forth itself | P |
 | `lay-forth` | `( -- wid )` |  | P |
 | `lay-in-order?` | `( wid -- f )` |  | P |
@@ -1285,6 +1279,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `scope-create` | `( a n -- )` |  | P |
 | `scope-depth` |  |  | P |
 | `scope-exit` |  |  | P |
+| `script-included` | `( a n -- )` | Runs the file given on the command line: `included`, or `tic80-included` for a cartridge of TIC-80. | P |
 | `see-all` |  |  | P |
 | `see-cfunction` | `( xt -- f )` | The data of such a word: the address of the function, then call0 to call15. | P |
 | `see-code` | `( a end -- )` |  | P |
@@ -1331,6 +1326,19 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `text-lines` |  | Constant, 12. | P |
 | `thrown` | `( -- a )` | Variable: the last value passed to `throw`, kept for the prompt. | P |
 | `tib-setup` |  |  | P |
+| `tic80-at?` | `( i -- f )` | Used by `tic80-has?`: true when the text matches at offset i. | P |
+| `tic80-cart?` | `( a n -- f )` | True when the file a n is a cartridge of TIC-80: `script: forth` in its first 1024 bytes. | P |
+| `tic80-eval` | `( a n -- )` | Evaluates a string with every layer on (`with-layers`): how `gfx-tic80` compiles its source. | P |
+| `tic80-file` | `( a n -- a2 n2 )` | The whole file a n in allocated memory (`free` it), 0 0 when it cannot be read. | P |
+| `tic80-find` | `( a n b m -- i )` | Where the text a n holds the text b m, or -1. | P |
+| `tic80-forth?` | `( a n -- f )` | True when the text a n holds `script:`, then spaces, then `forth`: the header of a Forth cartridge of TIC-80. | P |
+| `tic80-has?` | `( a n b m -- f )` | True when the text a n holds b m. | P |
+| `tic80-included` | `( a n -- )` | Runs a cartridge of TIC-80 given to lugforth: `gfx-tic80`, the file, then `tic80-run` unless the file calls it itself. | P |
+| `tic80-loaded` | `( -- f )` | True once `gfx-tic80` has compiled its words. | P |
+| `tic80-source` | `( -- a n )` | The source of the TIC-80 words (common/tic80.fs), a string compiled when `gfx-tic80` is first used. | P |
+| `ts-a` |  |  | P |
+| `ts-b` |  |  | P |
+| `ts-m` |  |  | P |
 | `u>f` | `( u -- r )` |  | P |
 | `ud/base` | `( lo hi -- rem lo hi )` | divide by the current base | P |
 | `ud>s` | `( lo hi -- a n )` | Converts an unsigned double to a string in the current base, in a buffer of 80 characters. | P |
@@ -1548,7 +1556,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `hide` |  |  | P |
 | `scroll-down` |  |  | P |
 | `scroll-up` |  |  | P |
-| `show` |  |  | P |
+| `show` | `( fb key vars -- )` | the screen offset of $3ff9 scrolls it round | P |
 | `terminal-restore` |  |  | P |
 | `terminal-save` |  |  | P |
 
@@ -1665,7 +1673,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `StructureNotifyMask` |  |  | P |
 | `SubstructureNotifyMask` |  |  | P |
 | `SubstructureRedirectMask` |  |  | P |
-| `time` |  |  | P |
+| `time` | `( -- ms )` |  | P |
 | `UnmapNotify` |  |  | P |
 | `VisibilityChangeMask` |  |  | P |
 | `VisibilityNotify` |  |  | P |
@@ -1923,7 +1931,7 @@ Words that run at the same time on several cores, and their messages (`ports/pos
 | `color!` | `( c )` | JavaScript function of the web page. | W |
 | `download` | `( "filename" )` |  | W |
 | `fillText` | `( a n x y -- )` | JavaScript function of the web page. | W |
-| `font` | `( a n -- )` | JavaScript function of the web page. | W |
+| `font` | `( a n x y chromakey cw ch fixed scale alt -- width )` | JavaScript function of the web page. | W |
 | `getItem` | `( dst dst_limit key key_len session -- n )` | JavaScript function of the web page. | W |
 | `getKey` | `( key key_limit index session -- n )` | JavaScript function of the web page. | W |
 | `gpop` | `(  )` | JavaScript function of the web page. | W |
@@ -1934,6 +1942,7 @@ Words that run at the same time on several cores, and their messages (`ports/pos
 | `import` |  |  | W |
 | `importScripts` | `( dst dst_limit -- n )` | JavaScript function of the web page. | W |
 | `include-file` | `( fh -- )` | Standard word, see the ANS Forth standard. | W |
+| `js-console-colors` | `( fg bg -- )` | The JavaScript of `console-colors` on the web page. | W |
 | `jseval` | `( a n )` | JavaScript function of the web page. | W |
 | `jseval!` | `( a n index -- )` |  | W |
 | `jsslot` |  |  | W |
@@ -1944,7 +1953,7 @@ Words that run at the same time on several cores, and their messages (`ports/pos
 | `log` | `( a n -- )` | JavaScript function of the web page. | W |
 | `ls` | `( "path" -- )` | List files or directories in "path". | W |
 | `mobile` | `( -- f )` | JavaScript function of the web page. | W |
-| `mouse` | `( -- x y )` | JavaScript function of the web page. | W |
+| `mouse` | `( -- x y left middle right scrollx scrolly )` | JavaScript function of the web page. | W |
 | `moveTo` | `( x y )` | JavaScript function of the web page. | W |
 | `pairserial` | `( -- )` | JavaScript function of the web page. | W |
 | `raw-download` | `( data data_n mime mime_n filename filename_n -- )` | JavaScript function of the web page. | W |
@@ -1993,3 +2002,9 @@ Words that run at the same time on several cores, and their messages (`ports/pos
 | `window` | `( w h )` | JavaScript function of the web page. | W |
 | `yielding` |  |  | W |
 | `yielding-task` |  |  | W |
+
+## The `internals` vocabulary (web only)
+
+| Word | Stack | What it does | W |
+|------|-------|--------------|---|
+| `web-boot` | `( -- )` | The boot prompt hook of the web build: a page with no Forth script starts with the layers of a bare lugforth (forth, shell, apps). See `ports/web/layers_start.fs`. | W |

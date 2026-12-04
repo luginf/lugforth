@@ -114,5 +114,19 @@ z" SDL_SetWindowSize" 3 sdl SDL_SetWindowSize ( a n n -- n )
   con-clear  pic-on 0= assert
   ['] default-type is type ;
 
+: test-console-colors
+  fg-col bg-col { f b }
+  7 4 console-colors   fg-col $ffffff =assert   bg-col $0000ff =assert
+  -1 $112233 console-colors   fg-col $ffffff =assert   bg-col $112233 =assert
+  2 -1 console-colors   fg-col $00c000 =assert   bg-col $112233 =assert
+  con-open  con-clear  con-draw0  0 0 pixel@ $112233 =assert
+  f b console-colors ;
+: test-graphic-paper
+  con-open  graphic-on
+  2 graphic-paper  cls  5 5 pixel@ $00c000 =assert
+  $123456 graphic-paper  cls  5 5 pixel@ $123456 =assert
+  -1 graphic-paper  gpaper -1 =assert
+  gfx-off ;
+
 run-tests
 bye

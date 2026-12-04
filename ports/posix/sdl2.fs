@@ -85,11 +85,18 @@ z" SDL_PauseAudioDevice" 2 sdl SDL_PauseAudioDevice ( n n -- void )
 z" SDL_QueueAudio" 3 sdl SDL_QueueAudio ( n a n -- n )
 z" SDL_GetQueuedAudioSize" 1 sdl SDL_GetQueuedAudioSize ( n -- n )
 z" SDL_ClearQueuedAudio" 1 sdl SDL_ClearQueuedAudio ( n -- void )
+z" SDL_NumJoysticks" 0 sdl SDL_NumJoysticks ( -- n )
+z" SDL_IsGameController" 1 sdl SDL_IsGameController ( n -- n )
+z" SDL_GameControllerOpen" 1 sdl SDL_GameControllerOpen ( n -- a )
+z" SDL_GameControllerClose" 1 sdl SDL_GameControllerClose ( a -- void )
+z" SDL_GameControllerGetButton" 2 sdl SDL_GameControllerGetButton ( a n -- n )
+z" SDL_GameControllerGetAxis" 2 sdl SDL_GameControllerGetAxis ( a n -- n )
 
 ( Constants )
 $00000010 constant SDL_INIT_AUDIO
 $00000020 constant SDL_INIT_VIDEO
 $00004000 constant SDL_INIT_EVENTS
+$00002000 constant SDL_INIT_GAMECONTROLLER
 $00000004 constant SDL_WINDOW_SHOWN
 $00000020 constant SDL_WINDOW_RESIZABLE
 $00001001 constant SDL_WINDOW_FULLSCREEN_DESKTOP
@@ -250,6 +257,34 @@ create rect 4 cells allot   ( SDL_Rect: int x, y, w, h )
   loop
 ;
 
+\ draw-pixels: w*h pixels of 32 bits ($rrggbb, as l! writes them) from memory, stretched to
+\ dw dh at x y. The texture lives for one call: none is left behind by close-screen.
+: draw-pixels { a w h x y dw dh -- }
+  renderer SDL_PIXELFORMAT_ARGB8888 1 w h SDL_CreateTexture { tex }
+  tex 0= if exit then
+  tex 0 a w 4 * SDL_UpdateTexture drop
+  x y dw dh rect!  renderer tex 0 rect SDL_RenderCopy drop
+  tex SDL_DestroyTexture drop ;
+\ draw-indexed: w*h bytes, each the number of a color in pal (cells of $rrggbb), as draw-pixels.
+: draw-indexed { a w h pal x y dw dh -- }
+  w h * 4 * allocate throw { buf }
+  w h * 0 ?do  a i + c@ cells pal + @  buf i 4 * + l!  loop
+  buf w h x y dw dh draw-pixels  buf free throw ;
+\ draw-pixels-blend: as draw-pixels, the alpha byte of each pixel ($aarrggbb) kept.
+: draw-pixels-blend { a w h x y dw dh -- }
+  renderer SDL_PIXELFORMAT_ARGB8888 1 w h SDL_CreateTexture { tex }
+  tex 0= if exit then
+  tex SDL_BLENDMODE_BLEND SDL_SetTextureBlendMode drop
+  tex 0 a w 4 * SDL_UpdateTexture drop
+  x y dw dh rect!  renderer tex 0 rect SDL_RenderCopy drop
+  tex SDL_DestroyTexture drop ;
+\ draw-indexed-key: as draw-indexed, the color number key left transparent (drawn over what is there).
+0 value ik-buf  0 value ik-w  0 value ik-h
+: ik-fill { a w h pal key -- }   \ ik-buf: the pixels with alpha, transparent where key
+  w to ik-w  h to ik-h  w h * 4 * allocate throw to ik-buf
+  w h * 0 ?do  a i + c@ dup key = if drop 0 else cells pal + @ $ff000000 or then  ik-buf i 4 * + l!  loop ;
+: draw-indexed-key ( a w h pal key x y dw dh -- )
+  >r >r >r >r  ik-fill  ik-buf ik-w ik-h r> r> r> r> draw-pixels-blend  ik-buf free throw ;
 create px 4 allot
 : pixel@ ( x y -- $rrggbb ) ( read back one pixel of the screen )
   1 1 rect!  renderer rect SDL_PIXELFORMAT_ARGB8888 px 4 SDL_RenderReadPixels ?sdl
@@ -369,6 +404,30 @@ $303 constant SDL_TEXTINPUT
 : unpress ( k -- )   ( forget a key that is down, so pressed? says no until it is pressed again )
   fold-case $ff and keys + 0 swap c! ;
 : scan? ( scancode -- f ) $1ff and scans + c@ 0<> ;   ( by place on the keyboard: 4 is the key A of a QWERTY )
+
+( ---- Gamepads: 4 at most, their buttons numbered as TIC-80 does: up down left right A B X Y ---- )
+create pads 4 cells allot   pads 4 cells erase
+0 value pads-ok   -1 value pads-n   ( pads-ok: 0 not tried yet, 1 no gamepads here, -1 ready )
+: pads-scan ( -- )   \ opens the game controllers plugged in, again when their number changes
+  pads-ok 0= if SDL_INIT_GAMECONTROLLER SDL_InitSubSystem sign-extend 0< if 1 else -1 then to pads-ok then
+  pads-ok 0< 0= if exit then
+  SDL_NumJoysticks sign-extend dup pads-n = if drop exit then to pads-n
+  4 0 do pads i cells + @ ?dup if SDL_GameControllerClose then 0 pads i cells + ! loop
+  0 pads-n 0 max 0 ?do
+    i SDL_IsGameController $ffffffff and if
+      dup 4 < if i SDL_GameControllerOpen over cells pads + ! 1+ then
+    then
+  loop drop ;
+create pad-sdl 11 , 12 , 13 , 14 , 0 , 1 , 2 , 3 ,   ( the SDL buttons of up down left right A B X Y )
+: axis@ ( gc n -- v ) SDL_GameControllerGetAxis $ffff and dup $8000 and if $10000 - then ;
+: pad-button? ( player button -- f )   ( button 0 to 7 of gamepad 0 to 3; the left stick counts as the arrows )
+  pads-scan
+  swap dup 0 4 within 0= if 2drop 0 exit then cells pads + @ ?dup 0= if drop 0 exit then
+  swap 7 and >r
+  dup r@ cells pad-sdl + @ SDL_GameControllerGetButton $ff and if drop r> drop -1 exit then
+  r> dup 4 < if
+    dup 2 < if 1 else 0 then >r swap r> axis@ swap 1 and if 16384 > else -16384 < then
+  else 2drop 0 then ;
 
 ( ---- Beeps: square, triangle, saw and noise waves through a queue ---- )
 44100 constant sample-rate
@@ -645,6 +704,9 @@ create mixed 4096 2* allot
 
 : silence ( -- )
   audio-open? if audio-dev SDL_ClearQueuedAudio drop clear-voices then ;
+\ audio-queue: n samples of 16 bits, mono at 44100 Hz, played after those queued before.
+: audio-queue ( a n -- ) audio-open audio-open? if audio-dev -rot 2* SDL_QueueAudio drop else 2drop then ;
+: audio-queued ( -- n ) audio-open? if audio-dev SDL_GetQueuedAudioSize $ffffffff and 2/ else 0 then ;
 : beeping? ( -- f )
   audio-open? if
     audio-dev SDL_GetQueuedAudioSize 0<>  voices-active 0<>  or

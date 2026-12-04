@@ -844,6 +844,83 @@ not rpi (no aarch64 toolchain), not the Android app. Web console
 of terminal.html (fixed canvas + spacer, S.layer in sdl2.fs), checked in
 headless Chromium by CDP on desktop and an emulated phone.
 
+## Console colors, drawing paper, TIC-80 words - 2026-12-04
+
+Asked by Alan as the BASIC of the Thomson TO7 had it (`SCREEN 7,4`). `fg
+bg console-colors` (sdl2_console.fs, in apps beside `graphic`; web:
+platform.fs, `context.SetColors`) sets `fg-col`/`bg-col` (0 to 15
+through `ink-table`, -1 keeps), redraws, and `save-ini` keeps them when
+the menu is on. On the web the cells keep absolute colors: those equal
+to the old default take the new one, `[0m` uses the new default,
+localStorage `lugcon-colors` keeps them. `graphic-paper` (sdl2
+vocabulary, after `graphic`): `gpaper`, used by `gfx-clear` (SDL) and
+the layer `cls` (web); -1, the default, keeps the old behaviour
+(transparent in SDL, the pen on the web). The web gfx had no `ink` (the
+forth stub called itself for ever): `ink-table`, `ink`, `ink-color`
+added. Tested: `sdl2_console_tests.fs` (13), Xvfb screenshot of the
+console (white on blue, yellow paper, red line, `lugforth.ini` written),
+headless Chrome (colors, reload keeps them, `graphic-paper`). Not tried
+on the Android phone, and Android keeps no settings file.
+
+`gfx-tic80` (common/tic80.fs, a string like abc-parser; posix boot and
+web boot): every pixel goes into `tic-fb` (one byte a pixel, clipped by
+`tic-span`), and `flip` of `tic80` sends the whole frame through
+`draw-indexed` (new in sdl2, with `draw-pixels`: a texture made and
+destroyed at each call on posix, a canvas and putImageData on the web).
+The first version drew each run with `box`: a map of noisy tiles took 35
+ms a frame. Now (Xvfb, 30x17 tiles): MAP 0.6 ms (1.7 with a colorkey),
+the frame sent 1.5 ms; on the web MAP 3 ms but 25 ms with a colorkey (a
+Forth loop per pixel: the limit left), the frame 0.5 ms. Circles and
+ellipses fill rows of sides as TIC-80's drawEllipse; `TRI` the same with
+Bresenham edges; `PRINT` trims the glyph columns as drawChar (space 4,
+fixed 6). SPR and MAP follow drawSprite and drawTile (orientation bits:
+1 flips x, 2 flips y, 4 swaps), with a fast path (scale 1, straight,
+inside the clip: rows moved into `tic-fb`). The sections of the cart are
+read by a `\` defined in `tic80`, immediate: `10 parse` gives the rest
+of the line, whether the file comes line by line (posix) or whole (web).
+`BTNP`/`KEYP` follow io.c. `tic80-run` finds TIC and BOOT with
+`defined?` through `with-layers` (`defined?` is in lugforth: the bare
+console prompt did not see it), and in the console window it sets
+`scr-typed` back to 0. Tested: common/tic80_tests.fs (14),
+`demos/forthdemo.fth` of TIC-80 unchanged and
+`examples/graphics/tic80_hello.fth` under Xvfb (also from `--gui`), in
+headless Chrome, and the hello cart in `ports/tic80/test_host.js`. Traps
+met: a `|` in a comment inside the string (`( a n -- xt|0 )`) ended it;
+on the web a broken boot string shows only `objects[op] is not a
+function`; `common/testing.fs` defines its own `>in`, which the `\` of
+tic80 took when compiled after it (hence `parse`). `lugforth cart.fth`
+runs a cart unchanged (`script-included` in ports/posix/autoboot.fs:
+`script: forth` in the first 1024 bytes; no second `tic80-run` when the
+file holds one).
+
+The rest of the API (same day): the memory of TIC-80 is `tic-ram`
+(96K) at its addresses. The screen stays one byte a pixel in `fb-0` /
+`fb-1` and the tiles in `tic-tiles`: `PEEK`/`POKE` with 4 bits (and 2
+and 1) see them as the nibbles of RAM, other addresses are plain bytes;
+map, flags, palette, palette map, font, sound registers, waves, sfx,
+patterns, tracks and PMEM live in `tic-ram` itself. Sound: a port of
+TIC-80's sound.c (sfx ticks and loops, music rows and commands), the
+four channels synthesized each frame (735 samples, mono) and sent by
+`audio-queue`. `VBANK` swaps the fb pointers and the 64 bytes of
+palette, map, border and offset; bank 1 is shown over bank 0 with
+`draw-indexed-key`. `TTRI` follows ttri in draw.c (16.16, perspective
+with a z buffer), `RRECT` its super-ellipse (floats), `FONT` drawChar
+with the sprites. `tic80-run` takes a snapshot (RAM, tiles, screen) for
+`RESET` and `SYNC`. Gamepads: `pad-button?` in sdl2 (posix
+SDL_GameController, web Gamepad API), mapped to buttons 0-31; no real
+pad tried. Tested: common/tic80_tests.fs (24) on posix and in headless
+Chrome, forthdemo, landscape and Bunnymark (forthmark.fth, 60 FPS on
+both), the hello cart with a beep, and an older cart written for
+TIC-80 by Garvalf (dungeon23.fth, 432 lines, not in the repo), run
+unchanged by `lugforth dungeon23.fth`. Costs: sound 0.17 ms a frame on
+posix, 2.4 ms on the web (3 channels); a half-screen TTRI 8.8 ms on
+posix. Left out: stereo, the blit segment, the alternate font, the
+border, FFT (0), PMEM kept in memory only, SYNC of bank 0 only (the
+list, with what each would take: IDEAS.md). Traps:
+`||` in the JS of web sdl2.fs ended its `r|` string (the page said
+`| NOT FOUND`); `allocate`, `r/o` and the files do not exist on the web,
+so `tic80-file` is behind `[defined] r/o` and the snapshot is static.
+
 ## `play` and waves by name - done 2026-10-20
 
 `play ( a n -- )` (MML, MSX octave numbering, with p n & v w; parser
@@ -924,12 +1001,14 @@ Snake). Next steps: rename, copy, new folder in the file manager (needs
 a text field), mouse selection in terminal windows.
 
 `examples/utils/desktop_bm.fs`: the same idea for the bare-metal PC and
-Pi (no libSDL2 there): icons, draggable windows (file manager, settings
-with the mouse speed saved in lugforth.ini) with the short sdl2 words,
-runs `.fs`, Z-machine stories, `writhdeck` and `ed` (they take the
-screen, a key brings the desktop back). Tested under QEMU with the
-keyboard (2026-10-27); the mouse is the one of the sdl2 words (software
-arrow), never felt under OVMF.
+Pi (no libSDL2 there; `desktop.fs` included there, with no `posix`,
+loads `desktop_bm.fs` in its place, checked under QEMU on 2026-12-04):
+icons, draggable windows (file manager, settings with the mouse speed
+saved in lugforth.ini) with the short sdl2 words, runs `.fs`, Z-machine
+stories, `writhdeck` and `ed` (they take the screen, a key brings the
+desktop back). Tested under QEMU with the keyboard (2026-10-27); the
+mouse is the one of the sdl2 words (software arrow), never felt under
+OVMF.
 
 ## Unicode in the console window (`lugforth --gui`)
 

@@ -174,9 +174,38 @@ if (!globalObj.write) {
   context.terminal.style.width = '100%';
   context.terminal.style.whiteSpace = 'pre-wrap';
   context.screen.appendChild(context.terminal);
-  const DEFAULT_FG = 0x000000;
-  const DEFAULT_BG = 0xFFFFFF;
+  // The colors of the text and of the page: console-colors changes them, localStorage
+  // (lugcon-colors) keeps them for the next visit.
+  var DEFAULT_FG = 0x000000;
+  var DEFAULT_BG = 0xFFFFFF;
+  try {
+    var savedColors = (localStorage.getItem('lugcon-colors') || '').split(',');
+    if (savedColors.length === 2) {
+      var sf = parseInt(savedColors[0]), sb = parseInt(savedColors[1]);
+      if (sf >= 0 && sb >= 0) { DEFAULT_FG = sf & 0xffffff; DEFAULT_BG = sb & 0xffffff; }
+    }
+  } catch (e) {}
   context.attrib = [DEFAULT_FG, DEFAULT_BG];
+  context.SetColors = function(fg, bg) {   // -1 keeps a color
+    var oldF = DEFAULT_FG, oldB = DEFAULT_BG;
+    if (fg >= 0) { DEFAULT_FG = fg & 0xffffff; }
+    if (bg >= 0) { DEFAULT_BG = bg & 0xffffff; }
+    // the text written in the old default colors takes the new ones
+    for (var y = 0; y < context.lines.length; ++y) {
+      var cells = context.lines[y][1];
+      for (var x = 0; x < cells.length; ++x) {
+        if ((cells[x][0] & 0xffffff) === oldF) { cells[x][0] = DEFAULT_FG; }
+        if ((cells[x][1] & 0xffffff) === oldB) { cells[x][1] = DEFAULT_BG; }
+      }
+      context.dirty[y] = 1;
+    }
+    if (context.attrib[0] === oldF) { context.attrib[0] = DEFAULT_FG; }
+    if (context.attrib[1] === oldB) { context.attrib[1] = DEFAULT_BG; }
+    document.body.style.color = context.toRGB(DEFAULT_FG);
+    document.body.style.backgroundColor = context.toRGB(DEFAULT_BG);
+    try { localStorage.setItem('lugcon-colors', DEFAULT_FG + ',' + DEFAULT_BG); } catch (e) {}
+    context.Update();
+  };
   context.lines = [];
   context.escaping = [];
 
@@ -1318,9 +1347,20 @@ JSWORD: web-logo { -- }
 create scripts   scripts# allot
 scripts scripts# importScripts drop
 
+JSWORD: js-console-colors { fg bg }
+  // 0 to 15: the colors of ink (ink-table of sdl2.fs, those of the Thomson TO7 first)
+  var inks = [0x000000, 0xff0000, 0x00c000, 0xffff00, 0x0000ff, 0xff00ff, 0x00ffff, 0xffffff,
+              0x808080, 0xff8000, 0xff80c0, 0x804000, 0x800080, 0x80ff80, 0x8080ff, 0xc0c0c0];
+  if (fg >= 0) { if (fg < 16) { fg = inks[fg]; } }
+  if (bg >= 0) { if (bg < 16) { bg = inks[bg]; } }
+  context.SetColors(fg, bg);
+~
+
 forth definitions web
 
 : ms-ticks   ms-ticks ;
+: console-colors ( fg bg -- )   ( text and page colors: 7 4 console-colors, white on blue )
+  js-console-colors ;
 : info ( -- ) web-logo info ;   \ the logo above the text
 : help ( -- ) info ;
 

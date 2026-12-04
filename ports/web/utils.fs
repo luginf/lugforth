@@ -54,7 +54,7 @@ also forth definitions previous   ( include is a word of forth )
   web-fetched-length { len }
   len 0< if ." include: no file " a n type cr -38 throw then
   here { buf } len allot   buf web-fetched-copy
-  buf len evaluate ;
+  buf len ['] evaluate with-layers ;   \ a file runs with every layer, as on posix
 : include ( "name" -- )   bl parse included ;
 web definitions
 

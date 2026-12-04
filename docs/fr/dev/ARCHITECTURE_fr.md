@@ -114,7 +114,7 @@ Séquence de démarrage (plateforme, par exemple posix):
 6. `common/fini.fs` — transfère les mots intégrés dans le dictionnaire,
    installe la base de sauvegarde/restauration, exécute le xt d'autoboot
 
-### Couches (posix, windows, rpi et dos)
+### Couches (posix, windows, rpi, dos et web)
 
 `common/layers.fs` tourne à la fin des démarrages posix, une fois tous
 les mots définis. `layer{ noms }layer` déplace chaque mot nommé, par son
@@ -184,8 +184,27 @@ son vocabulaire courant, même après un throw. Avant, le fichier était
 compilé dans le vocabulaire courant, `sdl2` dans la fenêtre console, que
 le code d'`ed` retire de l'ordre: `ed-go not found`. `gui-load` exécute
 le corps du nouveau `gui-load`, pas son nom: `layers.fs` range le
-chargeur dans `lugforth`, cherché avant `apps`. Les démarrages EFI et
-web n'ont pas de couches.
+chargeur dans `lugforth`, cherché avant `apps`.
+
+Le démarrage web (depuis 2026.12.04.14) les charge depuis
+`ports/web/fini.fs`, après `transfer forth` (`layers.fs` déplace
+`transfer` dans `lugforth`, et le web y transfère ses primitives) et
+avant les scripts de la page; `ports/web/layers_start.fs` range les mots
+du web dans les couches (`web`, `colors` et les primitives JS non
+standard dans `lugforth`; `graphic`, `console-colors` et les raccourcis
+de dessin dans `apps`) et met `lay-bare` quand la page n'a pas de script
+Forth (`scripts#` vaut 0): `terminal.html` démarre nu, une page de jeu
+garde toutes les couches. `ports/web/dump_web_opcodes.c` fixe
+`LUGFORTH_VOC` et `V(lugforth)` comme `main.c`: les primitives `XL`/`YL`
+(et `CALL`) vont dans `lugforth-builtins`. Tout le texte de démarrage
+est dans une chaîne modèle JavaScript: pas d'accent grave inverse
+(backtick) dans un fichier que le web charge, même en commentaire
+(`layers.fs` en avait). Un chargeur écrit pour posix qui teste
+`[defined] apps` prend maintenant cette branche sur le web aussi
+(`ports/web/gl.fs` comptait ses `previous` sans elle). Les chargeurs du
+web (`gfx`, `ui`, `sdl2-abc`, `opengl`) et `included` évaluent par
+`with-layers`, comme sous posix: à l'invite nue `web` et `vocabulary`
+sont cachés. Le démarrage EFI n'a pas de couches.
 
 Un commentaire dans `layer{ ... }layer` est lu comme des noms à
 déplacer: un `\` y sort `\` lui-même de `forth` (les listes du Pi et de

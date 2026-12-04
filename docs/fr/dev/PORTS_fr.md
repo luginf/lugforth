@@ -45,6 +45,20 @@ sdl2.fs, files.fs, allocation.fs, autoboot.fs; tools/baremetal_*.py
 fichiers propres au matériel restent dans ports/rpi (start.S, usb.h,
 virtio.h, sound.h, storage.h, fat.h) et ports/efi.
 
+Vitesse de la souris et bureau (2026-12-04): `input_rel` d'input.h
+multiplie le mouvement relatif par `in_rel_gain` (pour cent, 100 par
+défaut, le reste gardé), fixé par `MOUSE-SPEED!` sur le Pi; le PC y
+garde 100 et applique son propre `ptr_gain` avant. Le Pi charge
+maintenant aussi `ports/efi/sound_ini.fs` (`mouse-save`, `mouse = n` lu
+au démarrage; `snd-enable` manque sur le Pi, la ligne du son ne change
+donc rien). `desktop_bm.fs` demandait `mouse-speed!`, absent du Pi
+jusque-là. `examples/utils/desktop.fs` inclus sans `posix` charge
+`desktop_bm.fs` à sa place. Vérifié sous QEMU virt avec une souris USB
+derrière xHCI (gain 100 et 50, l'ini écrit, le bureau dessiné, Échap),
+pas sur un vrai Pi. Sous QEMU virt le disque demande `-global
+virtio-mmio.force-legacy=false`, sinon tous les mots de fichier échouent
+(erreur 5).
+
 `make -C ports/rpi test` construit
 out/rpi/{virt/lugforth.elf,pi3/kernel8.img,pi4/kernel8.img} et démarre
 les deux premiers sous QEMU (`virt`, `raspi3b`), en vérifiant les
@@ -260,6 +274,20 @@ Pas de mots CALL, DLSYM, fichiers ni tâches.
   aucune sonde n'a levé d'exception; dans TIC-80, aucune divergence avec
   Lua).
 - Les cellules font 32 bits, comme sur le web.
+- Les mêmes cartouches hors de TIC-80 (2026.12.04.14): `gfx-tic80`
+  (`common/tic80.fs`, une chaîne évaluée à la demande, POSIX et web)
+  donne les mots de dessin, de sprites, de carte, de texte, d'entrée et
+  de temps d'`api.h`, mêmes noms et effets de pile, par-dessus sdl2, lit
+  les sections TILES, SPRITES, MAP, FLAGS et PALETTE de la cartouche
+  pendant son inclusion, et `tic80-run` appelle BOOT et TIC 60 fois par
+  seconde dans une fenêtre de 240x136, 3 fois sa taille. Ni son, ni
+  mémoire de TIC-80 là. `demos/forthdemo.fth` de TIC-80 tourne sans
+  changement, aussi par `lugforth forthdemo.fth` (une cartouche est
+  reconnue à `script: forth`); `examples/graphics/tic80_hello.fth`
+  tourne dans les deux (vérifié avec `test_host.js` et sous Xvfb); les
+  formes suivent `src/core/draw.c` (ellipses de Zingl, rangées de bords,
+  drawTile et drawSprite pour miroirs et quarts de tour), sans
+  comparaison pixel à pixel avec TIC-80. Voir `docs/fr/GFX_fr.md`.
 
 ## Game Boy Advance (ports/gba)
 

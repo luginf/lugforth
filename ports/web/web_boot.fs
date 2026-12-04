@@ -25,4 +25,5 @@ needs ui.fs
 needs gl.fs
 needs ../../common/abc.fs
 needs sdl2_abc.fs
+needs ../../common/tic80.fs
 needs fini.fs

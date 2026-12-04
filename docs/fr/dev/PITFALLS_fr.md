@@ -509,9 +509,28 @@ court est ajouté dans l'un des trois `sdl2.fs`.
   qui avance (`lr-row` dans `gfx_loderunner.fs`).
 ## Mots web dans les fichiers Forth (2026-11-28)
 
-* Un accent grave ou un `~` dans un *commentaire* d'un fichier à blocs
-  `r~` casse aussi toutes les pages: tout le démarrage est une chaîne à
-  gabarit JS. Vérifier avec `node --check out/web/lugforth.js`.
+* Un accent grave dans un *commentaire* de tout fichier Forth que charge
+  le démarrage web (un `~` dans un fichier à blocs `r~`) casse aussi
+  toutes les pages: tout le démarrage est une chaîne à gabarit JS.
+  `common/layers.fs` en avait jusqu'à son arrivée sur le web
+  (2026.12.04.14). Vérifier avec `node --check out/web/lugforth.js`.
+* Une chaîne de chargeur compilée à la demande (`gfx-tic80`,
+  `abc-parser`) l'est après ce que l'utilisateur a chargé: un mot qu'il
+  a redéfini dans forth est celui qu'elle prend. `common/testing.fs`
+  définit son propre `>in`, et le `\` de tic80 lisait le mauvais dans
+  les tests (-9). Préférer des mots que personne ne redéfinit (`10
+  parse` plutôt que `source >in`).
+* Un `|` dans un *commentaire Forth* à l'intérieur d'une chaîne de
+  chargeur `r|` la termine aussi (`( a n -- xt|0 )` dans
+  common/tic80.fs): sous POSIX la suite est lue comme du code, sur le
+  web la page reste blanche avec `objects[op] is not a function`. Vérifier
+  que la chaîne ne contient pas de `|`.
+* Un commentaire `( ... )` finit à la première `)`: un `(0)` imbriqué
+  laisse la suite comme du code (common/tic80.fs s'arrêtait sur STACK
+  UNDERFLOW au chargement). Sur le web, une chaîne `r|` coupée trop tôt
+  affiche `ERROR: | NOT FOUND!` à l'invite (sdl2.fs: `||` dans son JS).
+  Les mots du web diffèrent: pas d'`allocate`, pas de fichiers (`r/o`),
+  et `0>=` n'existe nulle part.
 * Le corps d'un `JSWORD:` commence à la ligne qui suit ses arguments:
   sur la même ligne il est lu comme un argument et le mot ne fait rien.
 * Dans un chargeur paresseux (`: nom r| ... | evaluate ;`) le JavaScript

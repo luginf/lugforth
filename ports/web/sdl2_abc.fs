@@ -23,8 +23,8 @@ also internals
 \ sdl2 is looked up when this runs, by evaluate: written directly it would be the
 \ loader that existed when this was compiled, which would load everything again.
 : sdl2-abc
-  s" sdl2" evaluate
-  abc-parser evaluate
+  s" sdl2" ['] evaluate with-layers
+  abc-parser ['] evaluate with-layers
   r|
 sdl2 definitions also web also abc-int
 -1 to voices?   ( V:1 V:2 ... are voices that sound together )
@@ -111,6 +111,6 @@ JSWORD: tune-playing? { -- f }
 : abc-loop ( a n -- ) abc tune-loop ;
 
 previous previous
-  | evaluate ;
+  | ['] evaluate with-layers ;
 previous
 : gfx-abc ( -- ) sdl2-abc ;   \ the same, under the name of gfx

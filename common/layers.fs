@@ -21,9 +21,9 @@
 \ layers on (layers-all), the list of forth goes on into lugforth, then shell, then apps: the
 \ search order stays FORTH (ONLY, ORDER and GET-ORDER are those of the standard), and
 \ forth finds every word. Off (layers-base), the lists are cut: forth is the standard alone,
-\ and `also shell` adds one layer. A file (include, needs, the command line) and a loader
-\ (gfx, ed...) run with the layers on: with-layers. A bare `lugforth` starts with forth,
-\ shell and apps (lay-start-mask); `without NAME` takes one away.
+\ and 'also shell' adds one layer. A file (include, needs, the command line) and a loader
+\ (gfx, ed...) run with the layers on: with-layers. A bare 'lugforth' starts with forth,
+\ shell and apps (lay-start-mask); 'without NAME' takes one away.
 \ The non-standard primitives are in lugforth-builtins: LUGFORTH_VOC in the C.
 \ Moving a word changes no compiled code: only the names found by the interpreter.
 
@@ -74,7 +74,7 @@ layer{
 apps definitions
 layer{
   writhdeck ed gfx sdl2 sdl2-image gfx-image sdl2-ttf gfx-font sdl2-mixer
-  gfx-sound sdl2-abc gfx-abc x11 httpd telnetd web-interface blocks-editor
+  gfx-sound sdl2-abc gfx-abc gfx-tic80 x11 httpd telnetd web-interface blocks-editor
   visual asm graphics ui opengl
 }layer
 
@@ -184,7 +184,7 @@ internals definitions
      then
      >link
    repeat drop ;
-variable lay-column   \ width used on a line of `layers`
+variable lay-column   \ width used on a line of 'layers'
 : lay-token { a n } ( -- len )   n 0 ?do a i + c@ bl = if i unloop exit then loop n ;
 \ names the word if this build has it and the line still holds it
 : lay-say { a m wid -- }

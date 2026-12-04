@@ -101,10 +101,12 @@ def version():
 
 def run_web(vocab, shim):
     out = subprocess.run(['node', shim, ROOT + 'out/web/lugforth.js'],
-                         input='." @@" %s words ." @@" cr bye\n' % vocab,
+                         input='layers-all ." @@" also %s words previous ." @@" cr bye\n' % vocab,
                          capture_output=True, text=True, timeout=60).stdout.replace('\r', '')
     parts = out.split('@@')
-    return parts[-2].split() if len(parts) >= 3 else None
+    if len(parts) < 3 or 'NOT FOUND' in parts[-2]:   # a vocabulary this build lacks
+        return None
+    return parts[-2].split()
 
 LAYERS = ['lugforth', 'shell', 'apps']   # common/layers.fs: what forth finds once `full`
 LAYER_OF = {}
@@ -128,6 +130,8 @@ globalThis.quit = c => process.exit(c);
 globalThis.load = f => { (0, eval)(fs.readFileSync(f, 'utf8')); };
 require(process.argv[2]);""")
         web = {v: run_web(v, shim) for v in WEB_VOCABS}
+        for layer in LAYERS:   # the web build has the layers too (ports/web/layers_start.fs)
+            web['forth'] = (web['forth'] or []) + (run_web(layer, shim) or [])
         os.unlink(shim)
     return posix, web
 
@@ -331,7 +335,7 @@ The columns: **Word**, **Stack** effect, **What it does**, where the word
 exists: **P** Linux (POSIX) build, **W** web build, and its **Layer** on Linux:
 `forth` (the Forth 2012 standard, found at a bare prompt), `lugforth`, `shell`
 or `apps` (found after `layers-all`, or `also lugforth`...; see the Layers section of
-the manual). The web build has no layers: every word is in forth.
+the manual). The web build has the same layers; the column gives the layer on Linux.
 ''')
     T.append('## Other places to read about the words\n')
     T.append('''* The [Lugforth site](https://luginf.github.io/lugforth/), and the original

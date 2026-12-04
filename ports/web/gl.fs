@@ -174,7 +174,8 @@ JSWORD: gl-pixel@ { x y -- rgb }
   return (d[0] << 16) + (d[1] << 8) + d[2];
 ~
 
-previous previous previous previous
+previous previous previous
+[defined] apps 0= [if] previous [then]   \ with the layers, the line of apps above took gfx out
 forth definitions
 [defined] apps [if]   also apps definitions previous   [then]
 : opengl ( -- ) gfx also opengl ;   \ loads the 3D words (OpenGL ES 3.0, WebGL 2) and gfx

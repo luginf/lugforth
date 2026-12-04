@@ -32,6 +32,12 @@
 \ One text terminal at a time: it is the editor, running in a loop that draws the desktop
 \ whenever it waits for a key. Needs libSDL2, libSDL2_ttf, DejaVu fonts (see term-font-file).
 
+\ A bare-metal boot (the PC from UEFI, the Raspberry Pi) has no posix and no libSDL2: its own
+\ desktop is desktop_bm.fs, loaded in place of this one.
+[defined] posix 0= [if]
+include desktop_bm.fs
+[else]
+
 : filer-no-run ;
 include filer.fs
 also gfx also fm definitions
@@ -846,3 +852,5 @@ also fm ' desk-main ' open-console previous constant console-xt constant desk-xt
 also fm desk-xt execute previous
 [if] console-xt execute [else] script-bye [then]
 [then]
+
+[then]   \ posix

@@ -40,6 +40,19 @@ tools/baremetal_*.py (disk images, assets, QEMU runner/test) serve both.
 Hardware specific files stay in ports/rpi (start.S, usb.h, virtio.h,
 sound.h, storage.h, fat.h) and ports/efi.
 
+Mouse speed and desktop (2026-12-04): `input_rel` of input.h scales
+relative motion by `in_rel_gain` (percent, 100 by default, the rest
+kept), set by `MOUSE-SPEED!` on the Pi; the PC keeps 100 there and
+applies its own `ptr_gain` before. The Pi now loads
+`ports/efi/sound_ini.fs` too (`mouse-save`, `mouse = n` read at boot;
+`snd-enable` is missing on the Pi, so the sound line changes nothing).
+`desktop_bm.fs` needed `mouse-speed!`, missing on the Pi until then.
+`examples/utils/desktop.fs` included with no `posix` loads
+`desktop_bm.fs` instead. Checked under QEMU virt with a USB mouse behind
+xHCI (gain 100 and 50, the ini written, the desktop drawn, Esc), not on
+a real Pi. Under QEMU virt the disk needs `-global
+virtio-mmio.force-legacy=false`, or every file word fails (error 5).
+
 `make -C ports/rpi test` builds
 out/rpi/{virt/lugforth.elf,pi3/kernel8.img,pi4/kernel8.img} and boots
 the first two under QEMU (`virt`, `raspi3b`), checking answers over the
@@ -235,6 +248,20 @@ or task words.
   `tests/conformance/probes/forth.fth` (334 API calls, no probe threw;
   in TIC-80, no divergence from Lua).
 - Cells are 32 bits, as on the web.
+- The same cartridges outside TIC-80 (2026.12.04.14): `gfx-tic80`
+  (`common/tic80.fs`, a string evaluated on demand, POSIX and web) gives
+  the drawing, sprite, map, text, input and time words of `api.h` with
+  the same names and stack effects over sdl2, reads the sections TILES,
+  SPRITES, MAP, FLAGS and PALETTE of the cart as it is included, and
+  `tic80-run` calls BOOT and TIC at 60 frames a second in a 240x136
+  window, 3 times its size. No sound or memory of TIC-80 there.
+  `demos/forthdemo.fth` of TIC-80 runs unchanged, also as `lugforth
+  forthdemo.fth` (a cart is known by `script: forth`);
+  `examples/graphics/tic80_hello.fth` runs in both (checked with
+  `test_host.js` and under Xvfb); the shapes follow `src/core/draw.c`
+  (ellipses of Zingl, rows of sides, drawTile and drawSprite for flips
+  and turns), not compared pixel by pixel with TIC-80. See
+  `docs/en/GFX.md`.
 
 ## Game Boy Advance (ports/gba)
 

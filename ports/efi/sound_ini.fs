@@ -16,7 +16,7 @@
 \ Lines "sound = off" (or on) and "mouse = 55" (the mouse speed, see mouse-speed). Read at boot, before autoexec.fs.
 forth definitions
 also rpi
-: snd-enable! ( f -- )   snd-enable ;
+: snd-enable! ( f -- )   [defined] snd-enable [if] snd-enable [else] drop [then] ;   ( the Pi has no switch )
 : ini-mouse! ( n -- )   mouse-speed! ;
 : ini-mouse@ ( -- n )   mouse-speed@ ;
 previous

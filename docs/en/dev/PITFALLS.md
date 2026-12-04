@@ -483,9 +483,24 @@ is added in one of the three `sdl2.fs`.
   (`lr-row` in `gfx_loderunner.fs`).
 ## Web words in Forth files (2026-11-28)
 
-* A backtick or a `~` in a *comment* of a file with `r~` blocks also
-  breaks every page: the whole boot is a JS template string. Check with
-  `node --check out/web/lugforth.js`.
+* A backtick in a *comment* of any Forth file the web boot loads (a `~`
+  in one with `r~` blocks) also breaks every page: the whole boot is a
+  JS template string. `common/layers.fs` had some until it went to the
+  web (2026.12.04.14). Check with `node --check out/web/lugforth.js`.
+* A loader string compiled on demand (`gfx-tic80`, `abc-parser`) is
+  compiled after whatever the user loaded: a word the user redefined in
+  forth is the one it takes. `common/testing.fs` defines its own `>in`,
+  so the `\` of tic80 read the wrong one in the tests (-9). Prefer
+  words nobody redefines (`10 parse` rather than `source >in`).
+* A `|` in a *Forth comment* inside an `r|` loader string ends it too
+  (`( a n -- xt|0 )` in common/tic80.fs): on POSIX the rest is read as
+  code, on the web the page stays blank with `objects[op] is not a
+  function`. Test that the string holds no `|`.
+* A `( ... )` comment ends at the first `)`: a nested `(0)` inside it
+  leaves the rest as code (common/tic80.fs stopped with STACK UNDERFLOW
+  at load). On the web, an `r|` string cut short shows `ERROR: | NOT
+  FOUND!` at the prompt (sdl2.fs: `||` in its JS). The words of the
+  web differ: no `allocate`, no files (`r/o`), no `0>=` anywhere.
 * The body of a `JSWORD:` starts on the line after its arguments: on the
   same line it is read as an argument and the word does nothing.
 * In a lazy loader (`: name r| ... | evaluate ;`) the JavaScript cannot

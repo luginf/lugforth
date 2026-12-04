@@ -198,3 +198,25 @@ source of the C kernel (`common/*.h`) is 36 KB, most of the weight is
 the boot Forth compiled into the binary. Not tried: first step is to
 install the cross compiler and see whether the mini kernel compiles
 without floats (cells of 32 bits as on the web: `*/` for 16.16).
+
+## TIC-80 words: what is left to port (2026-12-04)
+
+`gfx-tic80` (common/tic80.fs) has the whole API of the Forth of TIC-80
+but these, in the order they would matter to a cartridge:
+
+* Stereo: the sound is mixed in mono; the stereo byte (`$14000`) and the
+  left and right volumes of `SFX` and of the registers are read as one.
+* The blit segment (`$3FFC`): `SPR`, `MAP` and `FONT` always read the
+  tiles at 4 bits a pixel, never 2 or 1, and never the other pages.
+* The remap callback of `MAP` and the callbacks `SCN`, `BDR`, `OVR`
+  (the scanline effects need them).
+* The border around the screen (TIC-80 draws 8 pixels of the border
+  color around 240x136) and its color per line.
+* The alternate font of `PRINT` (`alt` true: TIC-80's altfont.inl,
+  smaller characters).
+* `PMEM` kept in a file between runs (TIC-80 keeps it per cartridge).
+* `SYNC` of the banks 1 to 7 (and the sections `<TILES1>`... that a
+  cartridge carries for them, skipped at load now).
+* `FFT` and `FFTS` (always 0: no sound input).
+* On the web, a full `MAP` with a colorkey costs ~25 ms a frame (a
+  Forth loop per pixel): a JS word for it would bring it near 3 ms.

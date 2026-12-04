@@ -33,6 +33,21 @@ donne aussi les mots de son à l'invite (`s" t200 o4 c d e" play`,
 `440 300 beep`): la première touche pressée ou le premier toucher permet
 à la page de jouer des sons.
 
+`n graphic-paper` fixe la couleur dont le `cls` suivant remplit la zone
+de dessin (un nombre de 0 à 15 est une couleur de `ink`; -1, le défaut,
+garde la couleur du crayon, comme avant). `fg bg console-colors` fixe
+les couleurs du texte et de la page, comme `SCREEN 7,4` sur un Thomson
+TO7 (`7 4 console-colors`: blanc sur bleu; 0 à 15 sont les couleurs de
+`ink`, un autre nombre est `$rrggbb`, -1 en garde une telle quelle); le
+navigateur les garde pour la visite suivante (localStorage
+`lugcon-colors`). `gfx-tic80` donne ici aussi les mots de TIC-80 (voir
+[GFX_fr.md](GFX_fr.md)), sans `TSTAMP`.
+
+La version web a les couches de Linux (`layers`, `layers-all`,
+`layers-base`, `without`, `which`): `terminal.html` démarre comme un
+`lugforth` nu, avec forth, shell (vide ici) et apps, et une page qui
+lance un script Forth (un jeu, `?run=`) garde toutes les couches.
+
 ```forth
 gfx                          \ se charge au premier usage, comme sous Linux
 3 to zoom  320 240 screen     \ ouvre un canevas sur la page
@@ -94,9 +109,10 @@ voir [GFX-words.md](GFX-words_fr.md) pour ce que fait chacun:
 
 * Écran:
   `screen close-screen screen-open? zoom width height title fullscreen cursor`
-* Couleurs: `color rgb rgba alpha` et les couleurs nommées
+* Couleurs: `color rgb rgba alpha ink` et les couleurs nommées
   `black white red green blue yellow cyan magenta orange purple pink brown gray`
-* Dessin: `cls dot line box frame hline disc circle flip pixel@`
+* Dessin: `cls dot line box frame hline disc circle flip pixel@`,
+  `draw-pixels draw-indexed`
 * Temps: `ticks delay dt`
 * Entrées:
   `events quit? quit! pressed? scan? last-key mouse-x mouse-y wheel`,

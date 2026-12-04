@@ -40,6 +40,8 @@
   XV(rpi, "GPIO-BASE", GPIO_BASE_OP, PUSH GPIO_BASE) \
   XV(rpi, "BOARD", BOARD, PUSH BOARD_NAME; PUSH sizeof(BOARD_NAME) - 1) \
   XV(rpi, "SD-REPORT-TEXT", SD_REPORT, { const char *t = sd_report(); PUSH t; PUSH strlen(t); }) \
+  XV(rpi, "MOUSE-SPEED!", MOUSE_SPEED_SET, in_rel_gain = n0 < 1 ? 1 : n0 > 1000 ? 1000 : (int) n0; DROP) \
+  XV(rpi, "MOUSE-SPEED@", MOUSE_SPEED_GET, PUSH in_rel_gain) \
   XV(rpi, "USB-REPORT", USB_REPORT, { const char *t = usb_report(); PUSH t; PUSH strlen(t); })
 
 #define BM_VOC rpi

@@ -245,9 +245,15 @@ __attribute__((unused)) static void input_abs(int x_or_y, int64_t v) {
   else { in_mouse_ry = fb_h ? v * fb_h * z / 32768 : 0; in_mouse_y = in_mouse_ry / z; }
 }
 
-// Relative motion (a mouse), in screen pixels, kept on the screen.
+// Relative motion (a mouse), in screen pixels, kept on the screen. in_rel_gain (percent,
+// MOUSE-SPEED! on the Pi) scales it; the EFI applies its own gain before and keeps 100.
+static int in_rel_gain = 100;
+static int64_t in_rel_acc[2];
 __attribute__((unused)) static void input_rel(int x_or_y, int64_t d) {
   in_mouse_seen = 1;
+  in_rel_acc[x_or_y & 1] += d * in_rel_gain;    // in 1/100 pixel, the rest kept for the next move
+  d = in_rel_acc[x_or_y & 1] / 100;
+  in_rel_acc[x_or_y & 1] -= d * 100;
   int z = fb_zoom ? fb_zoom : 1;
   int64_t *r = x_or_y == 0 ? &in_mouse_rx : &in_mouse_ry;
   int64_t *p = x_or_y == 0 ? &in_mouse_x : &in_mouse_y;

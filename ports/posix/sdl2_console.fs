@@ -1037,8 +1037,10 @@ create gp 4 cells allot
 : pen-save ( -- ) pen-r gp !  pen-g gp 8 + !  pen-b gp 16 + !  pen-a gp 24 + ! ;
 : pen-back ( -- ) gp @ gp 8 + @ gp 16 + @ gp 24 + @ rgba ;
 : gfx-bind ( -- ) renderer gfx-tex SDL_SetRenderTarget drop ;
+-1 value gpaper   \ the color cls gives the drawing (graphic-paper), -1 for transparent
 : gfx-clear ( -- )
-  pen-save  0 0 0 0 rgba  renderer SDL_RenderClear drop  pen-back ;
+  pen-save  gpaper 0< if 0 0 0 0 rgba else gpaper color then
+  renderer SDL_RenderClear drop  pen-back ;
 : gfx-off ( -- )
   gfx-tex if
     renderer 0 SDL_SetRenderTarget drop
@@ -1349,6 +1351,16 @@ hex-row FFFFFFFFFFFFFFFFFFFFFFFF
   gfx-off  graphic-on ;
 : graphic-zoom ( n -- )   ( shows the drawing n times its size, 0 for as many times as fits )
   0 max 16 min to gzoom  -1 to dirty ;
+\ Colors as in the BASIC of the Thomson TO7 (SCREEN 7,4: white on blue): a number from 0
+\ to 15 is a color of ink (0 black 1 red 2 green 3 yellow 4 blue 5 magenta 6 cyan 7 white),
+\ any other is $rrggbb, and -1 keeps the color as it is.
+: ink-color ( n -- $rrggbb ) dup 0 16 within if cells ink-table + @ then ;
+: graphic-paper ( color -- )   ( the color cls gives the drawing, -1 for transparent: the default )
+  dup 0< if drop -1 else ink-color then to gpaper ;
+: console-colors ( fg bg -- )   ( text and background of the console window: 7 4 console-colors )
+  dup 0< if drop else ink-color to bg-col then
+  dup 0< if drop else ink-color to fg-col then
+  -1 to dirty  save-ini ;
 : cls ( -- ) gfx-tex if gfx-clear else cls then ;
 : flip ( -- ) gfx-tex if con-draw else flip then ;
 
@@ -1535,6 +1547,8 @@ also forth definitions
 [defined] apps [if]   also apps definitions previous   [then]
 : graphic ( -- )   \ the drawing words at the prompt, in the console window (sdl2 is loaded too)
   sdl2  s" graphic-on" ['] evaluate with-layers ;
+: console-colors ( fg bg -- )   \ text and background of the console window: 7 4 console-colors
+  console-colors ;
 : sound ( -- )   \ the sound words at the prompt: 440 300 beep, s" c d e" play (sdl2 is loaded too)
   sdl2  s" audio-open" ['] evaluate with-layers ;
 previous sdl2 definitions

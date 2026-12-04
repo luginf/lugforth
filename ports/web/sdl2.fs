@@ -38,12 +38,16 @@ r~
     mx: 0, my: 0, wheel: 0, pwheel: 0, lastKey: 0, quit: 0, frame: false, typed: [],
     ac: null, beepEnd: 0, hitEnd: 0, nodes: [], noise: null, cursorHidden: false,
     gzoom: 0,   // what graphic-zoom asked for, 0 is automatic
-    layer: false, spacer: null   // layer: the drawing above the text of the terminal (graphic)
+    layer: false, spacer: null,   // layer: the drawing above the text of the terminal (graphic)
+    paper: -1   // the color cls gives the layer (graphic-paper), -1: the pen, as before
   };
   S.setColor = function(r, g, b, a) {
     S.r = r & 255; S.g = g & 255; S.b = b & 255; S.a = a & 255;
     S.style = 'rgba(' + S.r + ',' + S.g + ',' + S.b + ',' + (S.a / 255) + ')';
     if (S.ctx) { S.ctx.fillStyle = S.style; }
+  };
+  S.hex = function(c) {   // $rrggbb as a CSS color
+    return 'rgb(' + ((c >> 16) & 255) + ',' + ((c >> 8) & 255) + ',' + (c & 255) + ')';
   };
   S.layout = function() {
     if (!S.open) { return; }
@@ -86,6 +90,7 @@ r~
     S.spacer = pad; S.overlay = c; S.canvas = c; S.ctx = c.getContext('2d');
     S.open = true; S.quit = 0; S.mx = 0; S.my = 0; S.frame = false;
     S.setColor(0, 0, 0, 255);
+    if (S.paper >= 0) { S.ctx.fillStyle = S.hex(S.paper); }
     S.ctx.fillRect(0, 0, w, h);
     S.setColor(255, 255, 255, 255);
     S.layout();
@@ -114,7 +119,7 @@ r~
       try { S.nodes[i].stop(); } catch (e) {}
     }
     S.nodes = [];
-    S.beepEnd = 0; S.hitEnd = 0;
+    S.beepEnd = 0; S.hitEnd = 0; S.pcmEnd = 0;
   };
   S.makeSource = function(w, freq, t) {
     var ac = S.ac;
@@ -286,6 +291,9 @@ JSWORD: js-graphic-zoom { n }
 ~
 : graphic-zoom ( n -- )   ( shows the drawing n times its size, 0 for as many times as fits )
   js-graphic-zoom ;
+JSWORD: js-graphic-paper { c }
+  context.sdl.paper = c;
+~
 
 JSWORD: js-screen { w h z }
   var S = context.sdl;
@@ -375,12 +383,22 @@ $ff8000 constant orange   $800080 constant purple
 $ff80c0 constant pink     $804000 constant brown
 $808080 constant gray
 
+create ink-table
+  $000000 , $ff0000 , $00c000 , $ffff00 , $0000ff , $ff00ff , $00ffff , $ffffff ,
+  $808080 , $ff8000 , $ff80c0 , $804000 , $800080 , $80ff80 , $8080ff , $c0c0c0 ,
+: ink ( n -- )   ( a color by number: 0 black 1 red 2 green 3 yellow 4 blue 5 magenta 6 cyan 7 white )
+  15 and cells ink-table + @ color ;
+: ink-color ( n -- $rrggbb ) dup 0 16 within if cells ink-table + @ then ;
+: graphic-paper ( color -- )   ( the color cls gives the drawing area, -1 for the pen: the default )
+  dup 0< if drop -1 else ink-color then js-graphic-paper ;
+
 ( ---- Drawing ---- )
 JSWORD: cls { }
   var S = context.sdl;
   if (!S.need()) { return; }
   S.ctx.save();
   S.ctx.globalCompositeOperation = 'copy';
+  if (S.layer && S.paper >= 0) { S.ctx.fillStyle = S.hex(S.paper); }
   S.ctx.fillRect(0, 0, S.w, S.h);
   S.ctx.restore();
 ~
@@ -451,6 +469,71 @@ JSWORD: circle { cx cy r }
     while (x * x + i * i > r * r) { --x; }
     dots(x, i); dots(i, x);
   }
+~
+( draw-pixels: w*h pixels of 32 bits, $rrggbb, from memory, stretched to dw dh at x y )
+JSWORD: draw-pixels { a w h x y dw dh }
+  var S = context.sdl;
+  if (!S.need()) { return; }
+  if (!S.pixCanvas) { S.pixCanvas = document.createElement('canvas'); }
+  var c = S.pixCanvas;
+  if (c.width !== w) { c.width = w; }
+  if (c.height !== h) { c.height = h; }
+  var g = c.getContext('2d');
+  var img = g.createImageData(w, h);
+  var d = img.data;
+  for (var i = 0; i < w * h; i++) {
+    d[i * 4] = u8[a + i * 4 + 2];
+    d[i * 4 + 1] = u8[a + i * 4 + 1];
+    d[i * 4 + 2] = u8[a + i * 4];
+    d[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  S.ctx.imageSmoothingEnabled = false;
+  S.ctx.drawImage(c, x, y, dw, dh);
+~
+( draw-indexed: w*h bytes, each the number of a color in pal, cells of $rrggbb )
+JSWORD: draw-indexed { a w h pal x y dw dh }
+  var S = context.sdl;
+  if (!S.need()) { return; }
+  if (!S.pixCanvas) { S.pixCanvas = document.createElement('canvas'); }
+  var c = S.pixCanvas;
+  if (c.width !== w) { c.width = w; }
+  if (c.height !== h) { c.height = h; }
+  var g = c.getContext('2d');
+  var img = g.createImageData(w, h);
+  var d = img.data;
+  for (var i = 0; i < w * h; i++) {
+    var p = pal + u8[a + i] * 4;
+    d[i * 4] = u8[p + 2];
+    d[i * 4 + 1] = u8[p + 1];
+    d[i * 4 + 2] = u8[p];
+    d[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  S.ctx.imageSmoothingEnabled = false;
+  S.ctx.drawImage(c, x, y, dw, dh);
+~
+JSWORD: draw-indexed-key { a w h pal key x y dw dh }
+  var S = context.sdl;
+  if (!S.need()) { return; }
+  if (!S.pixCanvas) { S.pixCanvas = document.createElement('canvas'); }
+  var c = S.pixCanvas;
+  if (c.width !== w) { c.width = w; }
+  if (c.height !== h) { c.height = h; }
+  var g = c.getContext('2d');
+  var img = g.createImageData(w, h);
+  var d = img.data;
+  for (var i = 0; i < w * h; i++) {
+    var k = u8[a + i];
+    var p = pal + k * 4;
+    d[i * 4] = u8[p + 2];
+    d[i * 4 + 1] = u8[p + 1];
+    d[i * 4 + 2] = u8[p];
+    d[i * 4 + 3] = k === key ? 0 : 255;
+  }
+  g.putImageData(img, 0, 0);
+  S.ctx.imageSmoothingEnabled = false;
+  S.ctx.drawImage(c, x, y, dw, dh);
 ~
 JSWORD: pixel@ { x y -- rgb }
   var S = context.sdl;
@@ -544,6 +627,25 @@ JSWORD: unpress { k -- }
 ~
 JSWORD: scan? { k -- f }
   return context.sdl.ssnap[k & 511] ? -1 : 0;
+~
+JSWORD: pad-button? { p b -- f }
+  if (!navigator.getGamepads) { return 0; }
+  var pads = navigator.getGamepads();
+  var n = -1;
+  var g = null;
+  for (var i = 0; i < pads.length; i++) {
+    if (pads[i]) { n++; if (n === p) { g = pads[i]; break; } }
+  }
+  if (!g) { return 0; }
+  var map = [12, 13, 14, 15, 0, 1, 2, 3];
+  b &= 7;
+  var k = g.buttons[map[b]];
+  if (k && k.pressed) { return -1; }
+  if (b < 4 && g.axes.length >= 2) {
+    var v = g.axes[b < 2 ? 1 : 0];
+    if ((b & 1) ? v > 0.5 : v < -0.5) { return -1; }
+  }
+  return 0;
 ~
 JSWORD: quit? { -- f }
   return context.sdl.quit ? -1 : 0;
@@ -777,6 +879,34 @@ JSWORD: silence { }
 : music-volume ( 0..128 -- ) 2500 * 128 / to tune-level ;
 : soundfont? ( a n -- f ) 2drop 0 ;   ( a browser has no soundfont: tunes use oscillators )
 : soundfont ( a n -- ) 2drop ;
+JSWORD: audio-queue { a n }
+  var S = context.sdl;
+  S.ensureAudio();
+  var ac = S.ac;
+  if (!ac) { return; }
+  if (ac.state !== 'running') { return; }
+  if (n <= 0) { return; }
+  var b = ac.createBuffer(1, n, 44100);
+  var d = b.getChannelData(0);
+  for (var i = 0; i < n; i++) {
+    var v = u8[a + 2 * i] + u8[a + 2 * i + 1] * 256;
+    if (v > 32767) { v -= 65536; }
+    d[i] = v / 32768;
+  }
+  var t = Math.max(ac.currentTime + 0.03, S.pcmEnd ? S.pcmEnd : 0);
+  var src = ac.createBufferSource();
+  src.buffer = b;
+  src.connect(ac.destination);
+  S.track(src);
+  src.start(t);
+  S.pcmEnd = t + n / 44100;
+~
+JSWORD: audio-queued { -- n }
+  var S = context.sdl;
+  if (!S.ac) { return 0; }
+  if (!S.pcmEnd) { return 0; }
+  return Math.max(0, Math.floor((S.pcmEnd - S.ac.currentTime) * 44100));
+~
 JSWORD: beeping? { -- f }
   var S = context.sdl;
   return (S.ac && Math.max(S.beepEnd, S.hitEnd) > S.ac.currentTime) ? -1 : 0;
@@ -843,7 +973,7 @@ previous previous previous
 forth definitions
 : sdl2 ( -- ) gfx ;   \ the first name of gfx: sdl2 definitions, also sdl2 still work
 gfx definitions
-| evaluate ;
+| ['] evaluate with-layers ;
 : gfx ( -- ) sdl2 ;   \ loads the drawing, keys and sound words (the vocabulary gfx)
 : graphic ( -- )   ( the drawing words at the prompt: 10 10 150 140 line )
   sdl2  s" graphic-on" evaluate ;

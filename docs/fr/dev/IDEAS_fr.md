@@ -206,3 +206,29 @@ fait 178 Ko (64 bits, avec symboles); le source du noyau C
 démarrage compilé dans le binaire. Pas essayé: la première étape est
 d'installer le cross-compilateur et de voir si le noyau mini compile sans
 flottants (cellules de 32 bits comme sur le web: `*/` pour le 16.16).
+
+## Mots de TIC-80: ce qui reste à porter (2026-12-04)
+
+`gfx-tic80` (common/tic80.fs) a toute l'API du Forth de TIC-80 sauf
+ceci, dans l'ordre où cela compterait pour une cartouche:
+
+* La stéréo: le son est mixé en mono; l'octet de stéréo (`$14000`) et
+  les volumes gauche et droit de `SFX` et des registres sont lus comme
+  un seul.
+* Le segment de blit (`$3FFC`): `SPR`, `MAP` et `FONT` lisent toujours
+  les tuiles à 4 bits par pixel, jamais 2 ou 1, et jamais les autres
+  pages.
+* Le rappel de remap de `MAP` et les rappels `SCN`, `BDR`, `OVR` (les
+  effets par ligne en ont besoin).
+* La bordure autour de l'écran (TIC-80 dessine 8 pixels de la couleur
+  de bordure autour des 240x136) et sa couleur par ligne.
+* La police alternative de `PRINT` (`alt` vrai: altfont.inl de TIC-80,
+  des caractères plus petits).
+* `PMEM` gardée dans un fichier d'une partie à l'autre (TIC-80 la garde
+  par cartouche).
+* `SYNC` des banques 1 à 7 (et les sections `<TILES1>`... qu'une
+  cartouche porte pour elles, sautées au chargement aujourd'hui).
+* `FFT` et `FFTS` (toujours 0: pas d'entrée sonore).
+* Sur le web, un `MAP` plein avec une couleur transparente coûte ~25 ms
+  par image (une boucle Forth par pixel): un mot JS le ramènerait près
+  de 3 ms.

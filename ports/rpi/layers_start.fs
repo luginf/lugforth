@@ -29,7 +29,7 @@ layer{
 apps definitions
 layer{
   graphic azerty qwerty console-zoom usb-devices sd-report paste
-  term terminals terminal rpi
+  term terminals terminal rpi mouse-speed mouse-save sound-off sound-on sound
 }layer
 
 internals definitions

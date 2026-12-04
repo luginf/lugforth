@@ -31,6 +31,7 @@ needs sdl2_ttf.fs
 needs sdl2_mixer.fs
 needs ../../common/abc.fs
 needs sdl2_abc.fs
+needs ../../common/tic80.fs
 needs sdl2_console_ttf.fs
 needs sdl2_console.fs
 needs ui.fs

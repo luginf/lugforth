@@ -64,6 +64,11 @@ DEFINED? lay-bare [IF]
 [ELSE]
 : mark-bare ( f -- )   drop ;   \ a boot with no layers
 [THEN]
+also internals
+: script-included ( a n -- )   ( the file given to lugforth; a TIC-80 cart runs as one, common/tic80.fs )
+[ DEFINED? tic80-cart? ] [IF] 2dup tic80-cart? if tic80-included exit then [THEN]
+   included ;
+previous
 : autoexec
    ( lugforth or lugforth --gui, with no program: the prompt starts with forth, shell and apps, common/layers.fs )
    argc 1 =  argc 2 = if 1 argv s" --gui" compare 0= else 0 then  or mark-bare
@@ -74,7 +79,7 @@ DEFINED? lay-bare [IF]
          e-run exit
       then
       1 argv s" --gui" compare 0= if gui-start exit then
-      1 argv ['] included catch if 1 terminate then exit
+      1 argv ['] script-included catch if 1 terminate then exit
    then
    ( Open remembered file if any. )
    ['] revive catch drop

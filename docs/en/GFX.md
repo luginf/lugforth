@@ -86,6 +86,16 @@ Drawing: `cls`, `dot ( x y -- )`, `line ( x1 y1 x2 y2 -- )`,
 `disc ( cx cy r -- )`, `circle ( cx cy r -- )`, `flip`,
 `pixel@ ( x y -- $rrggbb )`.
 
+Pixels from memory: `draw-pixels ( a w h x y dw dh -- )` draws w x h
+pixels of 32 bits (`$rrggbb`, as `l!` writes them) from the address a,
+stretched to dw x dh at x y; `draw-indexed ( a w h pal x y dw dh -- )`
+takes one byte a pixel, the number of a color in the cells at pal (a
+palette of `$rrggbb`). A whole frame drawn in memory is shown at once
+(the TIC-80 words below do so). `draw-indexed-key ( a w h pal key x y
+dw dh -- )` leaves the color number key transparent, so a second layer
+goes over the first; `draw-pixels-blend` (POSIX) keeps the alpha byte
+of `$aarrggbb`.
+
 Frame loop: `events` (call once per frame), `quit?`, `quit!`, `wait`,
 `ticks ( -- ms )`, `delay ( ms -- )`, `dt` (ms taken by the last frame).
 
@@ -97,7 +107,11 @@ the window), `unpress`. Same names and meaning as the generic graphics
 interface. `scan? ( scancode -- f )` tells whether a key is held by its
 place on the keyboard (SDL scancode: 4 is the key A of a QWERTY, 20 is
 Q...), whatever the layout: use it for a piano or WASD style row of keys
-that must not move on an AZERTY keyboard.
+that must not move on an AZERTY keyboard. `pad-button? ( player button
+-- f )`: button 0 to 7 (up, down, left, right, A, B, X, Y) of gamepad 0
+to 3, the left stick counting as the arrows (SDL game controllers, the
+Gamepad API of the browser; not in the static build, which has no
+joystick support).
 
 Beeps (no library beyond libSDL2): `beep ( freq ms -- )` queues a tone,
 so several `beep` in a row play as a melody. `wave` sets the shape (0
@@ -105,7 +119,10 @@ square, 1 triangle, 2 saw, 3 noise, 4 sine), as `color` sets the color:
 `1 wave`, or the words `square triangle saw noise sine`.
 `beep-volume ( n -- )` and `pitch-drop ( n -- )` work the same way; read
 a setting back with `wave@`, `beep-volume@`, `pitch-drop@`. `to wave`
-still works. Also `silence`, `beeping?`.
+still works. Also `silence`, `beeping?`. Samples computed by the
+program: `audio-queue ( a n -- )` plays n samples of 16 bits (mono,
+44100 Hz) after those queued before, `audio-queued ( -- n )` tells how
+many wait (the sound of TIC-80 below uses them).
 
 `play ( a n -- )` queues notes written in MML (Music Macro Language, the
 `PLAY` of the BASICs of MSX, GW-BASIC and QBasic):
@@ -258,6 +275,24 @@ next draw under the text, as in the example of the images above. `cls`
 clears the layer to transparent there: the text stays readable, and the
 color of `cls` is not seen.
 
+`n graphic-paper` gives the drawing a background: the next `cls` fills
+it with that color instead of clearing it to transparent (`4
+graphic-paper cls`: blue paper; `-1 graphic-paper` goes back to
+transparent, the default). It changes nothing until the next `cls`.
+
+`fg bg console-colors` sets the colors of the text and of the background
+of the console window, as `SCREEN 7,4` in the BASIC of the Thomson TO7:
+`7 4 console-colors` writes white on blue. A number from 0 to 15 is a
+color of `ink` (0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6
+cyan, 7 white, then 8 gray to 15 light gray), any other is `$rrggbb`
+(`$ffb000 0 console-colors`), and -1 keeps a color as it is (`-1 1
+console-colors`: red background). It is found at the bare prompt, with
+no `graphic` first; the text already written takes the new colors, and
+so does what the drawing layer leaves transparent. With the menu
+(`desktop`), the colors are kept in `lugforth.ini` like those of the
+Colors menu. On Android the same word works (same code, not tried on the
+phone), but nothing keeps the colors for the next start.
+
 `lugforth --gui [file.fs]` opens a console window (`type` and `key` go
 to an SDL window). The code is part of the binary: `gui-load` loads it,
 then `desktop console` starts it (Android uses
@@ -298,6 +333,105 @@ fullscreen=Alt+Enter
 common fonts of the system. `ports/posix/sdl2_console_tests.fs` tests
 the settings (dummy drivers, like the other SDL tests).
 
+## TIC-80 words (`gfx-tic80`)
+
+`gfx-tic80` loads the words of the fantasy console TIC-80 into the
+vocabulary `tic80`, over `sdl2`, so that a cartridge written for the
+Forth of Lugforth inside TIC-80 (`ports/tic80`) also runs in a window
+here. On the web page the words are the same: type a cartridge at
+the prompt of `terminal.html`, or `include` a file the page serves
+(`ports/web/BUILD` copies the files to `out/web`).
+
+```forth
+gfx-tic80
+include game.fth  \ a cartridge written for TIC-80
+tic80-run          \ BOOT once, then TIC 60 times a second; Esc ends it
+```
+
+`lugforth game.fth` does it all for a cartridge of TIC-80, known by the
+`script: forth` that TIC-80 writes in its header: `gfx-tic80`, the file,
+then `tic80-run`. A cartridge can also do it itself, as
+`tic80_hello.fth` does, so that `include` alone runs it: `[DEFINED]
+gfx-tic80 [IF] gfx-tic80 [THEN]` at the top, `[DEFINED] tic80-run [IF]
+tic80-run [THEN]` at the end (TIC-80 has neither word and skips both);
+then `lugforth` does not run it a second time.
+
+The names and stack effects are those of `ports/tic80/api.h` (the pForth
+binding TIC-80 had), the last argument on top: `CLS ( color -- )`, `PIX
+( x y -- color )`, `PIX! ( x y color -- )`, `LINE ( x0 y0 x1 y1 color --
+)`, `RECT` and `RECTB ( x y w h color -- )`, `CIRC` and `CIRCB ( x y r
+color -- )`, `ELLI` and `ELLIB ( x y a b color -- )`, `TRI` and `TRIB (
+x1 y1 x2 y2 x3 y3 color -- )`, `PAINT ( x y color border -- )` (border
+-1: the area of the same color), `CLIP ( x y w h -- )`, `CLIP0`, `PRINT
+( a n x y color fixed scale alt -- width )` with the font of TIC-80,
+`TRACE ( a n color -- )`, `SPR ( id x y colorkey scale flip rotate w h
+-- )` (colorkey -1: none; flip 1 across, 2 upside down; rotate 1 to 3
+quarter turns), `MAP ( cellx celly cellw cellh sx sy colorkey scale --
+)`, `MGET ( x y -- tile )`, `MSET ( x y tile -- )`, `FGET ( id flag -- f
+)`, `FSET ( id flag f -- )`, `BTN ( id -- f )`, `BTNP ( id hold period
+-- f )`, `BTNR ( id -- f )`, `KEYPRESSED`, `KEYP` and `KEYR` (key codes
+1 to 94 of TIC-80), `MOUSE ( -- x y left middle right scrollx scrolly
+)`, `TIME ( -- ms )`, `TSTAMP ( -- s )` (not on the web), `EXITGAME`,
+`PMEM ( index -- n )` and `PMEM! ( n index -- )` (in memory only, not
+kept in a file).
+
+The other words of the API are here too: `PEEK ( addr bits -- n )`,
+`POKE ( addr n bits -- )` (bits 8, 4, 2 or 1), `PEEK1` `PEEK2` `PEEK4 (
+addr -- n )`, `POKE1` `POKE2` `POKE4 ( addr n -- )`, `MEMCPY ( dst src
+size -- )`, `MEMSET ( dst value size -- )`, `VBANK ( bank -- previous
+)`, `SYNC ( mask bank tocart -- )`, `RESET`, `FONT ( a n x y chromakey
+cw ch fixed scale alt -- width )` (the characters are the sprites 256
+to 511), `TTRI ( x1 y1 x2 y2 x3 y3 u1 v1 u2 v2 u3 v3 texsrc colorkey z1
+z2 z3 depth -- )` (texsrc 0 the tiles, 1 the map, 2 the other bank),
+`RRECT` and `RRECTB ( x y w h color radius exponent -- )`, `SFX ( id
+note octave duration channel volume speed -- )` (note -1: the note of
+the effect; duration -1: until stopped; id -1 stops the channel),
+`MUSIC ( track frame row loop sustain tempo speed -- )` (track -1
+stops), `FFT` and `FFTS ( start end -- n )` (always 0 here: no sound
+input).
+
+The memory of TIC-80 is there at its addresses, so the usual pokes
+work: the screen from 0 (two pixels a byte, the left one in the low
+four bits), the palette at `$3FC0`, the palette map at `$3FF0` (a color
+drawn becomes another one), the transparent color of bank 1 at
+`$3FF8`, the screen offset at `$3FF9`, the tiles and sprites at
+`$4000`, the map at `$8000`, the gamepads, mouse and keys at `$FF80`
+(written each frame), the sound registers at `$FF9C`, the waves, sound
+effects, patterns and tracks from `$FFE4`, `PMEM` at `$14004`, the
+flags at `$14404`, the font at `$14604` (`PRINT` reads it). `VBANK 1`
+draws on a second screen shown over the first, its transparent color
+left out.
+
+The screen is 240x136, shown 3 times its size, in the 16 colors of
+SWEETIE-16; colors are numbers from 0 to 15. The buttons of player 1
+are the arrows and Z X A S, by their place on a QWERTY keyboard as in
+TIC-80; gamepads 1 to 4 are the players 1 to 4 (buttons 0 to 31).
+While `tic80` is in the search order its `CLS` and `LINE` hide those of
+`sdl2` (Forth ignores case), and the words of the cartridge go into
+`tic80`.
+
+The sections a cartridge carries in its comments (`\ <TILES>` ... `\
+</TILES>`) are read as the file is included: `TILES` (tiles 0 to 255),
+`SPRITES` (256 to 511), `MAP`, `FLAGS`, `PALETTE` (line 000 for both
+banks, 001 for bank 1), `WAVES`, `SFX`, `PATTERNS`, `TRACKS` and
+`SCREEN`; the banks 1 to 7 (`<TILES1>`...) are skipped. The `\ ` of
+`tic80` reads them, so the cartridge must be included with `tic80` in
+the search order (after `gfx-tic80`); a cartridge that runs itself
+calls `tic80-run` after its sections.
+
+`tic80-run` keeps a copy of the memory as loaded: `RESET` goes back to
+it (`PMEM` kept) and runs `BOOT` again, `SYNC` copies parts of it (bank
+0 only). Each frame the sound registers are filled (music, then
+effects), `TIC` runs, the four channels are played for a sixtieth of a
+second, and the screen drawn in memory is shown whole by `flip`
+(`draw-indexed`, and `draw-indexed-key` for bank 1).
+
+Not here: the blit segment of `$3FFC` (`SPR` and `FONT` always use 4
+bits a pixel), the alternate font of `PRINT`, the remap of `MAP`, the
+border around the screen, stereo (the sound is mono), the callbacks
+`SCN`, `BDR`, `OVR`. The demos of TIC-80 in Forth
+(`demos/forthdemo.fth`, `demos/bunny/forthmark.fth`) run as they are.
+
 ## Limits
 
 * Calls pass integers and pointers only: no floats or structs by value
@@ -316,6 +450,7 @@ They need the libraries, so `ninja posix` does not run them:
 
 ```sh
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth ports/posix/sdl2_tests.fs
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth common/tic80_tests.fs
 ```
 
 Same for `sdl2_media_tests.fs` (from the top of the sources: it loads

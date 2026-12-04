@@ -976,4 +976,4 @@ create ui-xts ui-max cells allot
 
 previous previous previous forth definitions
 ui
-| evaluate ;
+| ['] evaluate with-layers ;

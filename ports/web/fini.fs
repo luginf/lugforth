@@ -25,6 +25,10 @@ forth definitions internals
 transfer forth
 forth
 
+( The layers, once every word is defined and moved, before the scripts of the page )
+needs ../../common/layers.fs
+needs layers_start.fs
+
 ( Try to run script tags if any. )
 web scripts scripts# forth evaluate
 

@@ -818,6 +818,91 @@ au-dessus du texte de terminal.html (canevas fixe + cale, S.layer dans
 sdl2.fs), vérifié dans Chromium sans écran par CDP sur ordinateur et
 téléphone émulé.
 
+## Couleurs de la console, papier du dessin, mots de TIC-80 - 2026-12-04
+
+Demandé par Alan comme dans le BASIC du Thomson TO7 (`SCREEN 7,4`). `fg
+bg console-colors` (sdl2_console.fs, dans apps à côté de `graphic`; web:
+platform.fs, `context.SetColors`) fixe `fg-col`/`bg-col` (0 à 15 par
+`ink-table`, -1 garde), redessine, et `save-ini` les garde quand le menu
+est là. Sur le web les cellules gardent des couleurs absolues: celles
+égales à l'ancien défaut prennent le nouveau, `[0m` prend le nouveau
+défaut, le localStorage `lugcon-colors` les garde. `graphic-paper`
+(vocabulaire sdl2, après `graphic`): `gpaper`, utilisé par `gfx-clear`
+(SDL) et le `cls` de la couche (web); -1, le défaut, garde l'ancien
+comportement (transparent en SDL, le crayon sur le web). Le gfx du web
+n'avait pas `ink` (le relais de forth s'appelait lui-même sans fin):
+`ink-table`, `ink`, `ink-color` ajoutés. Testé: `sdl2_console_tests.fs`
+(13), capture Xvfb de la console (blanc sur bleu, papier jaune, ligne
+rouge, `lugforth.ini` écrit), Chrome headless (couleurs, gardées au
+rechargement, `graphic-paper`). Pas essayé sur le téléphone Android, et
+Android ne garde pas de fichier de réglages.
+
+`gfx-tic80` (common/tic80.fs, une chaîne comme abc-parser; démarrages
+posix et web): chaque pixel va dans `tic-fb` (un octet par pixel, coupé
+par `tic-span`), et le `flip` de `tic80` envoie l'image entière par
+`draw-indexed` (nouveau dans sdl2, avec `draw-pixels`: une texture créée
+et détruite à chaque appel sous posix, un canvas et putImageData sur le
+web). La première version dessinait chaque suite par `box`: une carte de
+tuiles bruitées prenait 35 ms par image. Maintenant (Xvfb, 30x17
+tuiles): MAP 0,6 ms (1,7 avec une couleur transparente), l'image envoyée
+1,5 ms; sur le web MAP 3 ms mais 25 ms avec une couleur transparente
+(une boucle Forth par pixel: la limite qui reste), l'image 0,5 ms.
+Cercles et ellipses remplissent des rangées de bords comme drawEllipse
+de TIC-80; `TRI` de même avec des bords de Bresenham; `PRINT` rogne les
+colonnes du glyphe comme drawChar (espace 4, fixe 6). SPR et MAP suivent
+drawSprite et drawTile (bits d'orientation: 1 miroir en x, 2 en y, 4
+échange), avec un chemin rapide (taille 1, droit, dans la découpe:
+rangées copiées dans `tic-fb`). Les sections de la cartouche sont lues
+par un `\` défini dans `tic80`, immédiat: `10 parse` donne le reste de
+la ligne, que le fichier vienne ligne à ligne (posix) ou entier (web).
+`BTNP`/`KEYP` suivent io.c. `tic80-run` trouve TIC et BOOT par
+`defined?` via `with-layers` (`defined?` est dans lugforth: l'invite nue
+de la console ne le voyait pas), et dans la fenêtre console il remet
+`scr-typed` à 0. Testé: common/tic80_tests.fs (14),
+`demos/forthdemo.fth` de TIC-80 sans changement et
+`examples/graphics/tic80_hello.fth` sous Xvfb (aussi depuis `--gui`),
+dans Chrome headless, et la cartouche hello dans
+`ports/tic80/test_host.js`. Pièges rencontrés: un `|` dans un
+commentaire à l'intérieur de la chaîne (`( a n -- xt|0 )`) la terminait;
+sur le web une chaîne de démarrage cassée ne montre que `objects[op] is
+not a function`; `common/testing.fs` définit son propre `>in`, que le
+`\` de tic80 prenait quand il était compilé après lui (d'où `parse`).
+`lugforth cartouche.fth` lance une cartouche sans changement
+(`script-included` dans ports/posix/autoboot.fs: `script: forth` dans
+les 1024 premiers octets; pas de second `tic80-run` quand le fichier en
+contient un).
+
+Le reste de l'API (même jour): la mémoire de TIC-80 est `tic-ram` (96K)
+à ses adresses. L'écran reste à un octet par pixel dans `fb-0` / `fb-1`
+et les tuiles dans `tic-tiles`: `PEEK`/`POKE` sur 4 bits (et 2 et 1) les
+voient comme les quartets de la RAM, les autres adresses sont de simples
+octets; carte, drapeaux, palette, table de couleurs, police, registres
+du son, ondes, sfx, motifs, pistes et PMEM vivent dans `tic-ram` même.
+Son: un portage de sound.c de TIC-80 (ticks et boucles des sfx, lignes
+et commandes de la musique), les quatre voies synthétisées à chaque
+image (735 échantillons, mono) et envoyées par `audio-queue`. `VBANK`
+échange les pointeurs d'écran et les 64 octets de palette, table,
+bordure et décalage; la banque 1 est montrée sur la banque 0 par
+`draw-indexed-key`. `TTRI` suit ttri de draw.c (16.16, perspective avec
+un tampon z), `RRECT` sa super-ellipse (flottants), `FONT` drawChar avec
+les sprites. `tic80-run` prend une copie (RAM, tuiles, écran) pour
+`RESET` et `SYNC`. Manettes: `pad-button?` dans sdl2 (SDL_GameController
+sous posix, Gamepad API sur le web), sur les boutons 0-31; aucune vraie
+manette essayée. Testé: common/tic80_tests.fs (24) sous posix et dans
+Chrome sans tête, forthdemo, landscape et Bunnymark (forthmark.fth, 60
+images par seconde sur les deux), la cartouche hello avec un bip, et
+une cartouche plus ancienne écrite pour TIC-80 par Garvalf (dungeon23.fth,
+432 lignes, pas dans le dépôt), lancée telle quelle par `lugforth
+dungeon23.fth`. Coûts:
+le son 0,17 ms par image sous posix, 2,4 ms sur le web (3 voies); un
+TTRI d'un demi-écran 8,8 ms sous posix. Laissés de côté: la stéréo, le
+segment de blit, la police alternative, la bordure, FFT (0), PMEM gardée
+en mémoire seulement, SYNC de la banque 0 seulement (la liste, avec ce
+que chacun demanderait: IDEAS_fr.md). Pièges: `||` dans
+le JS de sdl2.fs web terminait sa chaîne `r|` (la page disait `| NOT
+FOUND`); `allocate`, `r/o` et les fichiers n'existent pas sur le web,
+d'où `tic80-file` derrière `[defined] r/o` et la copie statique.
+
 ## `play` et les ondes par leur nom - fait le 2026-10-20
 
 `play ( a n -- )` (MML, numérotation d'octaves du MSX, avec p n & v w;

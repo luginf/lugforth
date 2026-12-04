@@ -106,7 +106,7 @@ Boot sequence (platform e.g. posix):
 6. `common/fini.fs` — transfers builtins into dictionary, sets up
    save/restore baseline, executes autoboot xt
 
-### Layers (posix, windows, rpi and dos)
+### Layers (posix, windows, rpi, dos and web)
 
 `common/layers.fs` runs at the end of the posix boots, once every word
 is defined. `layer{ names }layer` moves each named word, by name, from
@@ -176,7 +176,24 @@ Before, the file was compiled in the current vocabulary, `sdl2` in the
 console window, which the code of `ed` drops from the order: `ed-go not
 found`. `gui-load` runs the body of the new `gui-load`, not its name:
 `layers.fs` puts the loader in `lugforth`, searched before `apps`.
-The EFI and web boots have no layers.
+The web boot (since 2026.12.04.14) loads them from `ports/web/fini.fs`,
+after `transfer forth` (`layers.fs` moves `transfer` to `lugforth`, and
+the web transfers its builtins there) and before the scripts of the
+page; `ports/web/layers_start.fs` puts the web words in the layers
+(`web`, `colors` and the non-standard JS primitives in `lugforth`;
+`graphic`, `console-colors` and the drawing shortcuts in `apps`) and
+sets `lay-bare` when the page has no Forth script (`scripts#` is 0), so
+that `terminal.html` starts bare and a game page keeps every layer.
+`ports/web/dump_web_opcodes.c` sets `LUGFORTH_VOC` and `V(lugforth)` as
+`main.c` does: the `XL`/`YL` primitives (and `CALL`) go to
+`lugforth-builtins`. The whole boot text sits in a JavaScript template
+string: no backtick in a file the web loads, even in a comment
+(`layers.fs` had some). A loader written for posix that tests `[defined]
+apps` now takes that branch on the web too (`ports/web/gl.fs` counted
+its `previous` without it). The web loaders (`gfx`, `ui`, `sdl2-abc`,
+`opengl`) and `included` evaluate through `with-layers`, as on posix:
+at the bare prompt `web` and `vocabulary` are hidden. The EFI boot has
+no layers.
 
 A comment inside `layer{ ... }layer` is read as names to move: a `\`
 there takes `\` itself out of `forth` (the Pi and DOS lists had one

@@ -227,6 +227,12 @@ Keys and mouse (`input.h`, `usb.h`, `virtio.h`):
     speed hub needs them, and the USB ports of a real Pi 3 B are behind one
     (LAN9514). A Pi 3 A+ has its port on the controller itself. The Pi 4's
     USB-A ports are on an xHCI controller, not handled.
+* `n mouse-speed` scales a relative mouse: percent of a screen pixel per
+  count, 100 by default (QEMU absolute tablets are not scaled).
+  `mouse-save` keeps it in `lugforth.ini` (`mouse = 50`), read at boot, as
+  on the UEFI PC (`ports/efi/sound_ini.fs`, shared; the Pi has no
+  `sound-off` switch: the line is written but changes nothing). The
+  desktop `utils/desktop_bm.fs` sets it in its settings window.
 * The serial terminal still works: it sends a byte when a key goes down (and
   again for each auto-repeat) but nothing when it goes up. So a key typed
   there counts as held for `key-hold` ms (120) after its last byte.
