@@ -16,7 +16,8 @@
 ( On POSIX it is used only when stdin and stdout are terminals and echo is on, )
 ( or when a console sets le-force, otherwise the plain accept of io.fs reads )
 ( the line. File names are completed on POSIX and on the boards with read-dir. Lines longer than the )
-( terminal width are not redrawn correctly. )
+( terminal width are redrawn correctly only where the console says its width and the column of )
+( the prompt, in le-place: the console window of SDL. )
 
 only forth also internals definitions
 DEFINED? posix [IF] also posix [THEN]
@@ -39,6 +40,24 @@ defer le-type   ' type is le-type   ( the tests send the output elsewhere )
 : le-left ( n -- )    dup 0= if drop exit then le-esc[ le-n. [char] D le-emit ;
 : le-right ( n -- )   dup 0= if drop exit then le-esc[ le-n. [char] C le-emit ;
 : le-clear-eol   le-esc[ [char] K le-emit ;
+
+\ Lines longer than a row: a console that knows its width and where the line starts puts
+\ the xt of ( -- cols col ) in le-place; the cursor then goes up and down the rows.
+variable le-place   variable le-wid   variable le-c0
+: le-start ( -- )   \ at the prompt: the width of the rows, the column of the line
+  le-place @ if le-place @ execute le-c0 ! le-wid ! else 0 le-wid ! then ;
+: le-rows ( n c -- )   over 0= if 2drop exit then le-esc[ swap le-n. le-emit ;
+: le-move ( from to -- )   \ the cursor, from a column of the line to another
+  le-wid @ 0= if 2dup < if swap - le-right else - le-left then exit then
+  le-c0 @ + swap le-c0 @ + swap
+  over le-wid @ / over le-wid @ / -   ( from to rows-up )
+  dup 0< if negate [char] B else [char] A then le-rows
+  nip  13 le-emit  le-wid @ mod le-right ;
+: le-fix ( cols -- )   \ text ending at the end of a row: the cursor goes to the next one
+  le-wid @ 0= if drop exit then
+  dup 0= if drop exit then
+  le-c0 @ + le-wid @ mod if exit then   32 le-emit 13 le-emit ;
+: le-clear-end   le-wid @ if le-esc[ [char] J le-emit else le-clear-eol then ;
 : le-line ( -- a n )   ea @ el @ ;
 : le-cont? ( p -- f )   ea @ + c@ $c0 and $80 = ;   \ the byte at p goes on a letter of several bytes (UTF-8)
 : le-cols ( from to -- n )   \ the letters, so the columns, between two positions of the line
@@ -51,12 +70,13 @@ variable lq
 
 ( Redraw the line when the cursor was at column oldcols and is now at ep )
 : le-redraw ( oldcols -- )
-  le-left   le-line le-type   le-clear-eol   ep @ el @ le-cols le-left ;
+  0 le-move   le-line le-type   0 el @ le-cols le-fix   le-clear-end
+  0 el @ le-cols  0 ep @ le-cols  le-move ;
 
 : le-insert ( c -- )
   el @ en @ >= if drop exit then
   ep @ el @ = if
-    dup ea @ ep @ + c!   1 ep +!   1 el +!   le-emit exit
+    dup ea @ ep @ + c!   1 ep +!   1 el +!   le-emit  0 el @ le-cols le-fix exit
   then
   ea @ ep @ + dup 1+ el @ ep @ - cmove>
   ea @ ep @ + c!   1 el +!
@@ -91,19 +111,20 @@ variable lowc   variable upc   variable lup
   ep @ lq @ - el +!   le-redraw ;
 
 : le-goto ( p -- )
-  dup ep @ < if dup ep @ le-cols le-left else ep @ over le-cols le-right then ep ! ;
+  0 ep @ le-cols  0 2 pick le-cols  le-move  ep ! ;
 : le-back     ep @ 0= if exit then le-prev le-goto ;
 : le-forward  ep @ el @ < if le-next le-goto then ;
 : le-home   0 le-goto ;
 : le-end    el @ le-goto ;
-: le-kill-eol   ep @ el !   le-clear-eol ;
+: le-kill-eol   ep @ el !   le-clear-end ;
 : le-kill-bol
   0 ep @ le-cols
   ea @ ep @ + ea @ el @ ep @ - cmove
   ep @ negate el +!   0 ep !   le-redraw ;
 : le-clear-screen
   le-esc[ s" 2J" le-type   le-esc[ s" H" le-type
-  ?arrow. le-line le-type   ep @ el @ le-cols le-left ;
+  ?arrow. le-start le-line le-type   0 el @ le-cols le-fix
+  0 el @ le-cols  0 ep @ le-cols  le-move ;
 
 : le-set ( a n -- )   \ replace the whole line
   0 ep @ le-cols lq !
@@ -377,10 +398,11 @@ variable lp   variable lf
 : le-accept ( a n -- n )
   echo @ 0= le-tty? 0= or if accept exit then
   en !  ea !   0 el !  0 ep !  0 hist-i !  0 fmode !
-  ?arrow.
+  ?arrow. le-start
   begin
     *key dup 13 = if
-      drop le-cr le-line hist-add el @ exit
+      drop le-wid @ if le-end then   ( on rows, the end first: the next line goes below it )
+      le-cr le-line hist-add el @ exit
     then
     le-key
   again ;

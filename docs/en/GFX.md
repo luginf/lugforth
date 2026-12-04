@@ -159,6 +159,28 @@ game loop does. Use `beep` or `drum-hit` in a program, not both.
 directories that is not found is tried again without them, so
 `s" examples/tiles.png" load-image` also works from inside `examples/`.
 
+`load-image` takes the name of a file (PNG, JPG, BMP...) and leaves
+a number, the image: keep it in a `constant` or a `value`, and give it
+to the words that draw. From the top of the sources:
+
+```forth
+gfx-image
+400 300 screen
+s" docs/images/lugforth_logo.png" load-image constant logo
+logo image-size . .                        \ 96 96
+$202040 color cls
+logo 10 10 draw                            \ its own size, corner at 10 10
+logo 150 10 192 192 draw-size              \ twice as big
+logo 23 14 49 38  10 150 98 76 draw-part   \ a piece of it: the name, x2
+flip
+```
+
+Nothing shows before `flip`, like the other drawing words. In a
+game, draw the images again at each frame, after `cls`. `free-image`
+gives the memory back when the image is no longer needed. A name that
+cannot be read stops with the error of SDL; `try-image` leaves 0
+instead.
+
 ## Text (`gfx-font`)
 
 `load-font ( a n pt -- font )`, `font ( font -- )`, `free-font`,
@@ -227,6 +249,14 @@ cut). A window smaller than the drawing shrinks it. `w h graphic-size`
 sets the size of the texture (16 to 4096).
 A program that calls `screen`
 ends it. The pen is saved and restored around each redraw.
+
+`w h screen` typed at the prompt of the console window (not run by a
+program loaded with `include` or from the menu) does the same as `w h
+graphic-size`: its own window would be covered by the text at the next
+key, so the console takes the window back and the drawing words typed
+next draw under the text, as in the example of the images above. `cls`
+clears the layer to transparent there: the text stays readable, and the
+color of `cls` is not seen.
 
 `lugforth --gui [file.fs]` opens a console window (`type` and `key` go
 to an SDL window). The code is part of the binary: `gui-load` loads it,

@@ -172,6 +172,28 @@ ou `drum-hit` dans un programme, pas les deux.
 avec des dossiers qui n'est pas trouvé est réessayé sans eux, donc
 `s" examples/tiles.png" load-image` marche aussi depuis `examples/`.
 
+`load-image` prend le nom d'un fichier (PNG, JPG, BMP...) et laisse un
+nombre, l'image: gardez-le dans une `constant` ou une `value`, et
+donnez-le aux mots qui dessinent. Depuis le haut des sources:
+
+```forth
+gfx-image
+400 300 screen
+s" docs/images/lugforth_logo.png" load-image constant logo
+logo image-size . .                        \ 96 96
+$202040 color cls
+logo 10 10 draw                            \ à sa taille, coin en 10 10
+logo 150 10 192 192 draw-size              \ deux fois plus grand
+logo 23 14 49 38  10 150 98 76 draw-part   \ un morceau: le nom, x2
+flip
+```
+
+Rien ne s'affiche avant `flip`, comme pour les autres mots de dessin.
+Dans un jeu, redessinez les images à chaque image du jeu, après `cls`.
+`free-image` rend la mémoire quand l'image ne sert plus. Un nom
+illisible s'arrête sur l'erreur de SDL; `try-image` laisse 0 à la
+place.
+
 ## Texte (`gfx-font`)
 
 `load-font ( a n pt -- font )`, `font ( font -- )`, `free-font`,
@@ -244,6 +266,14 @@ dessin le réduit. `w h graphic-size` fixe la taille de la texture (16 à
 Un programme qui
 appelle `screen` y met fin. Le crayon est sauvegardé et restauré autour
 de chaque redessin.
+
+`w h screen` tapé à l'invite de la fenêtre console (pas lancé par un
+programme chargé avec `include` ou depuis le menu) fait comme `w h
+graphic-size`: sa propre fenêtre serait couverte par le texte à la
+touche suivante, alors la console reprend la fenêtre, et les mots de
+dessin tapés ensuite dessinent sous le texte, comme dans l'exemple des
+images plus haut. `cls` y efface la couche en transparent: le texte
+reste lisible, et la couleur de `cls` ne se voit pas.
 
 `lugforth --gui [fichier.fs]` ouvre une fenêtre console (`type` et `key`
 vont vers une fenêtre SDL). Le code fait partie du binaire: `gui-load`

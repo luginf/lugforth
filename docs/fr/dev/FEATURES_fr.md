@@ -862,6 +862,24 @@ retour arrière et suppression agissent sur une lettre, pas un octet
 colonnes, c'est-à-dire des lettres (`le-cols`); c'était aussi faux sur
 un vrai terminal. Testé dans `lineedit_tests.fs`.
 
+Une ligne plus longue qu'une rangée de la fenêtre console passe à la
+rangée suivante, et le curseur la suit d'une rangée à l'autre (gauche
+depuis le début d'une rangée, Début, une ligne rappelée par la flèche
+haut, insertion avant la fin). La console donne sa largeur et la
+colonne après l'invite (`con-place`, mis dans `le-place` par `le-on`);
+`le-move` monte ou descend alors les rangées (`ESC[nA`, `ESC[nB`,
+ajoutés à la console avec `ESC[J` du curseur à la fin), revient au début
+de la rangée et va à droite. Une ligne qui finit juste au bout d'une
+rangée laisse le curseur après la dernière colonne, comme dans xterm:
+`le-fix` écrit un espace et CR pour qu'il se place sur la rangée
+suivante. Entrée au milieu d'une telle ligne va d'abord à sa fin, pour
+que la sortie commence dessous. Les autres consoles laissent
+`le-place` à 0 et gardent les anciens déplacements dans une rangée: les
+vrais terminaux de Linux et Windows, le terminal web (une ligne y est
+un bloc que le navigateur coupe), DOS, EFI et le Pi (qui connaissent
+aussi `ESC[A` et `ESC[J`, un `le-place` y suffirait). Testé dans
+`lineedit_tests.fs` (`test-edit-rows`) et dans la fenêtre sous Xvfb.
+
 Le curseur de la console clignote depuis `blink-tick`, appelé par
 `con-key` et par `con-key?`: un programme qui interroge avec `key?`
 (writhdeck) avait une phase figée, souvent l'invisible, donc pas de
@@ -869,14 +887,17 @@ curseur.
 
 ## Le logo (docs/images/lugforth_logo.png) - 2026-12-03
 
-Le logo est un PNG de 96x96 en 1 bit. `tools/make_logos.fs`, en
-Lugforth (`SDL_VIDEODRIVER=dummy out/posix/lugforth
-tools/make_logos.fs` depuis le haut des sources: il lit le logo avec
-les mots d'image, il lui faut donc SDL2_image), en tire le reste,
-agrandi par des nombres entiers seulement pour rester net, le blanc
-autour du cercle rendu transparent (le bord extérieur du cercle est
-trouvé d'après ses pixels noirs: son trait a des trous d'un pixel, un
-remplissage depuis les coins fuyait dedans). Il écrit les PNG à la
+Le logo est un PNG de 96x96, noir et blanc, transparent autour du
+cercle (depuis le 2026-12-04). `tools/make_logos.fs`, en Lugforth
+(`SDL_VIDEODRIVER=dummy out/posix/lugforth tools/make_logos.fs` depuis
+le haut des sources: il lit le logo avec les mots d'image, il lui faut
+donc SDL2_image), en tire le reste, agrandi par des nombres entiers
+seulement pour rester net. Il dessine le logo sur noir, puis sur blanc:
+un pixel qui suit le fond est transparent, et le reste dans tout ce
+qu'il écrit. Un logo sans transparence (le premier) a le blanc autour
+du cercle trouvé d'après les pixels noirs à la place (le bord extérieur
+du cercle: son trait a des trous d'un pixel, un remplissage depuis les
+coins fuyait dedans); cette estimation différait du dessin d'un pixel. Il écrit les PNG à la
 main, comme `examples/games/make_gfx_tiles.fs` (blocs zlib stockés,
 non compressés, d'où une palette de 3 couleurs sur 2 bits par pixel):
 `docs/images/lugforth_256.png` (AppImage, 2x dans 256x256),
@@ -894,9 +915,19 @@ bits de la console dans `ports/posix/sdl2_console.fs` (entre
 `( logo: tools/make_logos` et `( end of the logo )`). À relancer après
 un changement du logo. La première version, en Python avec Pillow, est
 gardée dans `attic/tools/make_logos.py`: celle en Lugforth donne les
-mêmes pixels, sauf les 16, 32 et 48 de l'icône (Lanczos là-bas). Pas
-fait: l'icône Haiku
-(`ports/haiku/icon.py`, un dessin vectoriel de l'ancien logo).
+mêmes pixels, sauf les 16, 32 et 48 de l'icône (Lanczos là-bas).
+
+Il écrit aussi l'icône de Haiku, `ports/haiku/lugforth.hvif`
+(vectorielle): les pixels noirs deviennent leurs contours (`trace`: les
+bords entre un pixel et ses voisins, le noir à leur droite, pour que les
+trous tournent dans l'autre sens et que les deux règles de remplissage
+s'accordent; à un coin où deux pixels ne se touchent que par un point,
+le virage à droite les garde séparés), sur un contour blanc, l'intérieur
+du cercle. 61 chemins, le plus long de 176 coins (HVIF compte chemins et
+coins sur un octet); un pixel vaut 2/3 d'unité des 64 d'une icône.
+Vérifié en décodant le fichier en Python et en le dessinant, pas encore
+vu dans Haiku. Le dessin de l'ancien logo, en Python avec fontTools,
+est `attic/tools/haiku_icon.py`.
 
 `info` et `help` dans la fenêtre console (redéfinis dans `sdl2`, donc
 seulement quand `sdl2` est dans l'ordre de recherche, comme après

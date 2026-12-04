@@ -58,7 +58,7 @@ LAUNCH
 chmod 755 $root/apps/Lugforth
 ln -s ../../../../apps/Lugforth $root/data/deskbar/menu/Applications/Lugforth
 
-# the icon (ports/haiku/icon.py): of the menu entry, and of the program while it runs
+# the icon (tools/make_logos.fs): of the menu entry, and of the program while it runs
 for f in $root/apps/Lugforth $root/bin/lugforth; do
   addattr -f ports/haiku/lugforth.hvif -t "'VICN'" BEOS:ICON $f
 done

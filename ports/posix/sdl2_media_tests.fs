@@ -88,15 +88,16 @@ create region 64 24 * 4 * allot
   close-screen
 ;
 
-: test-image-png   ( a PNG with a 1-bit palette: the logo, run from the top of the sources )
+: test-image-png   ( a PNG with transparency: the logo, run from the top of the sources )
   64 48 screen
   $203040 color cls
   s" docs/images/lugforth_logo.png" load-image { img }
   img image-size 96 =assert 96 =assert
   img 0 0 draw
-  0 0 pixel@ $ffffff =assert     ( white around the circle )
+  0 0 pixel@ $203040 =assert     ( transparent around the circle: the background shows )
   39 5 pixel@ $000000 =assert    ( the black circle )
-  img 0 0 1 1 40 40 2 2 draw-part
+  48 10 pixel@ $ffffff =assert   ( white inside it )
+  img 48 10 1 1 40 40 2 2 draw-part
   41 41 pixel@ $ffffff =assert
   img free-image
   close-screen

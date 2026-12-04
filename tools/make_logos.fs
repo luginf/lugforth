@@ -18,8 +18,9 @@
 \     SDL_VIDEODRIVER=dummy out/posix/lugforth tools/make_logos.fs
 \ The logo is read with the image words (load-image, draw, then the pixels read
 \ back). It is enlarged by whole numbers only (each pixel becomes 2x2), so that it
-\ stays sharp; the white around the circle becomes transparent, the white inside
-\ stays (the logo reads on a dark page too). Writes:
+\ stays sharp; the transparent pixels of the file stay so (in a file without
+\ any, the white around the circle is found and made transparent), the white
+\ inside stays (the logo reads on a dark page too). Writes:
 \   docs/images/lugforth_256.png    the AppImage icon: 192x192 in the middle of 256x256
 \   docs/pages/logo.png             the website (favicon, pages): 192x192
 \   docs/pages/logo_name.png        the website header: the name and the sign, on white
@@ -31,6 +32,9 @@
 \   ports/web/platform.fs           the logo of `info` in the web terminal (the PNG of
 \                                   96 in base 64), between `// logo: ...` and
 \                                   `// end of the logo`
+\   ports/haiku/lugforth.hvif       the Haiku icon, in vectors: the outlines of the
+\                                   pixels (the drawing of the old logo, in Python with
+\                                   fontTools, is attic/tools/haiku_icon.py)
 \ The PNG files are written by hand (CRC-32, Adler-32, "stored" zlib blocks, as in
 \ examples/games/make_gfx_tiles.fs): not compressed, so the 3 colors are kept in a
 \ palette of 2 bits a pixel. The older Python version is attic/tools/make_logos.py.
@@ -48,14 +52,27 @@ create outs side-max dup * allot          ( 1 for the white around the circle )
 : out? ( x y -- f ) w * + outs + c@ 0<> ;
 
 : logo-name ( -- a n ) s" docs/images/lugforth_logo.png" ;
+\ The logo is drawn on black then on white: a pixel that follows the background is
+\ transparent in the file (the white around the circle, when the file says so).
+create trans side-max dup * allot         ( 1 for a transparent pixel of the file )
+0 value any-trans
+: green@ ( i -- g ) pix swap 4 * + ul@ 8 rshift $ff and ;
+: read-on ( img color -- )   \ the logo drawn on that color, read back into pix
+  color cls  0 0 draw
+  0 0 w h rect!  renderer rect SDL_PIXELFORMAT_ARGB8888 pix w 4 * SDL_RenderReadPixels ?sdl ;
 : read-logo ( -- )
-  side-max dup screen   $808080 color cls
+  side-max dup screen
   logo-name load-image
   dup image-size to h to w
   w side-max > h side-max > or abort" the logo is bigger than 256 pixels"
-  dup 0 0 draw   free-image
-  0 0 w h rect!  renderer rect SDL_PIXELFORMAT_ARGB8888 pix w 4 * SDL_RenderReadPixels ?sdl
-  w h * 0 do  pix i 4 * + ul@ 8 rshift $ff and 128 < 1 and  blacks i + c!  loop ;
+  dup $000000 read-on
+  w h * 0 do  i green@ 128 < 1 and  trans i + c!  loop
+  dup $ffffff read-on   free-image
+  0 to any-trans
+  w h * 0 do
+    i green@ 128 < 1 and  blacks i + c!
+    trans i + c@  i green@ 128 >= and 1 and  dup trans i + c!  if -1 to any-trans then
+  loop ;
 
 ( ---- The circle, and the white outside it ---- )
 \ Coordinates are doubled, so that the center of the circle is a whole number.
@@ -94,6 +111,7 @@ create outs side-max dup * allot          ( 1 for the white around the circle )
   cy2 swap 2* - dup *  swap cx2 swap 2* - dup * +   lim 8 - dup * > ;
 : mark-outside ( -- )
   bbox
+  any-trans if  trans outs w h * cmove  exit then   ( the file says it )
   h 0 do w 0 do
     i j black? 0=  i j far? and  if i j ring-out? 0= else 0 then
     1 and  outs j w * + i + c!
@@ -285,6 +303,89 @@ create png96 20000 allot   0 value png96-n
   s" ports/web/platform.fs" ['] b64, section-file ;
 
 ( ---- Everything ---- )
+( ---- The Haiku icon: the logo in vectors, HVIF ---- )
+\ Haiku draws its icons from paths: each black part of the logo becomes the
+\ outline of its pixels (holes included), over a white one, the inside of the
+\ circle. The edges between a pixel of the mask and one outside it go one way
+\ round (the mask on their right); each corner keeps the edges leaving it in 4
+\ bits: 1 right, 2 down, 4 left, 8 up.
+defer in-mask? ( x y -- f )
+: black-mask? ( x y -- f ) black? ;
+: disc-mask? ( x y -- f ) out? 0= ;
+: mask? ( x y -- f ) over 0 w within over 0 h within and if in-mask? else 2drop 0 then ;
+side-max 1+ constant gw
+create edges gw dup * allot
+: edge@ ( x y -- bits ) gw * + edges + c@ ;
+: edge+ ( bit x y -- ) gw * + edges + dup c@ rot or swap c! ;
+: edge- ( d x y -- ) gw * + edges + dup c@ rot 1 swap lshift invert and swap c! ;
+: make-edges ( -- )
+  edges gw dup * erase
+  h 0 do w 0 do  i j mask? if
+    i j 1- mask? 0= if 1 i j edge+ then
+    i 1+ j mask? 0= if 2 i 1+ j edge+ then
+    i j 1+ mask? 0= if 4 i 1+ j 1+ edge+ then
+    i 1- j mask? 0= if 8 i j 1+ edge+ then
+  then loop loop ;
+: dx ( d -- n ) dup 0 = if drop 1 exit then 2 = if -1 else 0 then ;
+: dy ( d -- n ) dup 1 = if drop 1 exit then 3 = if -1 else 0 then ;
+
+\ The outlines: their corners in pts, the number of corners of each in polys.
+16000 constant pts-max
+create pts pts-max 2* cells allot   0 value pts-n
+create polys 256 cells allot   0 value polys-n
+: pt, ( x y -- )
+  pts-n pts-max >= abort" too many points for the Haiku icon"
+  pts pts-n 2* cells + tuck cell+ ! !  1 +to pts-n ;
+: pt@ ( i -- x y ) pts swap 2* cells + dup @ swap cell+ @ ;
+0 value tx   0 value ty   0 value td   0 value sx   0 value sy   0 value d0   0 value t0
+: try-dir ( bits d -- bits d f ) 2dup 1 swap lshift and 0<> ;
+: first-dir ( bits -- d ) 0 begin try-dir 0= while 1+ repeat nip ;
+: next-dir ( -- d )   \ the way on from tx ty: right first (two pixels touching by a corner stay apart)
+  tx ty edge@
+  td 1+ 3 and try-dir if nip exit then drop
+  td try-dir if nip exit then drop
+  td 3 + 3 and try-dir if nip exit then drop
+  true abort" an outline of the Haiku icon does not close" ;
+: trace ( x y -- )   \ one outline from the corner x y, its corners into pts
+  2dup to sy to sx  to ty to tx
+  tx ty edge@ first-dir dup to td to d0
+  pts-n to t0
+  begin
+    td tx ty edge-
+    td dx +to tx  td dy +to ty
+    tx sx = ty sy = and 0=
+  while
+    next-dir dup td <> if tx ty pt, then to td
+  repeat
+  td d0 <> if sx sy pt, then   ( the start, when it is a corner )
+  pts-n t0 -  dup 255 > abort" an outline of the Haiku icon has too many corners"
+  polys-n 255 >= abort" too many outlines for the Haiku icon"
+  polys polys-n cells + !  1 +to polys-n ;
+: trace-layer ( xt -- ) is in-mask?  make-edges
+  h 1+ 0 do w 1+ 0 do  begin i j edge@ while i j trace repeat  loop loop ;
+
+\ Haiku's icons are 64 units wide: a pixel of the logo is 2/3 of a unit, written in
+\ 2 bytes as (v + 128) * 102 with the high bit set, so 68 x + 13056.
+: coord, ( x -- ) 68 * 13056 + dup 8 rshift $80 or b, $ff and b, ;
+0 value white-n
+: hvif-name ( -- a n ) s" ports/haiku/lugforth.hvif" ;
+: hvif-file ( -- )
+  0 to pts-n  0 to polys-n
+  ['] disc-mask? trace-layer  polys-n to white-n
+  ['] black-mask? trace-layer
+  0 to out-n
+  [char] n b, [char] c b, [char] i b, [char] f b,
+  2 b,  3 b, $ff b, $ff b, $ff b,  3 b, 0 b, 0 b, 0 b,   ( styles: white, black )
+  polys-n b,                                          ( paths: closed, no curves )
+  0 polys-n 0 ?do
+    $0a b,  polys i cells + @ dup b,
+    0 ?do  dup pt@ swap coord, coord,  1+  loop
+  loop drop
+  2 b,                                                ( shapes: a style and its paths )
+  10 b, 0 b, white-n b,  white-n 0 ?do i b, loop  0 b,
+  10 b, 1 b, polys-n white-n - b,  polys-n white-n ?do i b, loop  0 b,
+  outb out-n hvif-name dump-file  hvif-name wrote ;
+
 : make-logos ( -- )
   read-logo  mark-outside
   2 256 s" docs/images/lugforth_256.png" png-file
@@ -295,6 +396,7 @@ create png96 20000 allot   0 value png96-n
   s" docs/images/eforth.ico" ico-file
   console-bits
   web-logo-file
+  hvif-file
   close-screen ;
 make-logos
 bye

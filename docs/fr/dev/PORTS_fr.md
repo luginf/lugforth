@@ -1087,5 +1087,5 @@ sans la Deskbar, appeler `BRoster::Launch` sur un lien symbolique vers le
 script sans résoudre le lien d'abord: résolu, le problème n'apparaît pas.
 
 Le paquet porte l'icône `ports/haiku/lugforth.hvif` (le format vectoriel
-de Haiku, écrit par `ports/haiku/icon.py`) dans l'attribut `BEOS:ICON` de
+de Haiku, écrit par `tools/make_logos.fs`) dans l'attribut `BEOS:ICON` de
 `apps/Lugforth` et `bin/lugforth`.

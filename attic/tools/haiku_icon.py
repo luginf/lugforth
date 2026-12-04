@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The Lugforth icon of Haiku, in its vector format (HVIF): writes lugforth.hvif.
 
+Replaced by tools/make_logos.fs (the new logo, 2026.12.04.1); was ports/haiku/icon.py.
 The drawing of the old logo (docs/images/lugforth_256.png before 2026.12.03.3): "Lug" over "4th" in DejaVu Sans Mono Bold on a dark
 rounded square. Run it again only to change the icon: the result is in the repository, so that
 building the package needs neither fontTools nor the font. Usage: icon.py [font.ttf]
@@ -10,7 +11,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.basePen import BasePen
 
 FONT = sys.argv[1] if len(sys.argv) > 1 else '/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf'
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lugforth.hvif')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ports', 'haiku', 'lugforth.hvif')
 S = 64 / 256   # the icon is 64 units wide, the drawing it copies 256 pixels
 
 class Flat(BasePen):

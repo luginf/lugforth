@@ -1006,5 +1006,5 @@ ready, with no window. To try it without the Deskbar, call
 link first: resolved, the problem does not show.
 
 The package carries the icon `ports/haiku/lugforth.hvif` (the vector
-format of Haiku, written by `ports/haiku/icon.py`) as the `BEOS:ICON`
+format of Haiku, written by `tools/make_logos.fs`) as the `BEOS:ICON`
 attribute of `apps/Lugforth` and `bin/lugforth`.

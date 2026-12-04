@@ -24,7 +24,7 @@ only forth also posix also internals also lineedit-tests definitions
 
 create tbuf 200 allot
 : quiet ( a n -- )   2drop ;
-: fresh   ['] quiet is le-type  0 arrow !  0 hist-n !  0 hist-i !  tbuf ea !  200 en !  0 el !  0 ep ! ;
+: fresh   ['] quiet is le-type  0 arrow !  0 hist-n !  0 hist-i !  tbuf ea !  200 en !  0 el !  0 ep !  0 le-wid ! ;
 : put ( a n -- )   0 ?do dup c@ le-insert 1+ loop drop ;   ( typed text, case untouched )
 : line= ( a n -- )   le-line compare 0 =assert ;
 
@@ -48,6 +48,24 @@ create tbuf 200 allot
   le-end   s" xyz" put   le-home   le-forward   le-forward
   le-kill-eol   s" ax" line=
   le-kill-bol   s" " line=   ep @ 0 =assert ;
+
+\ A line longer than a row (a console in le-place): the cursor goes up and down the rows.
+create obuf 200 allot   variable on
+: keep ( a n -- )   tuck obuf on @ + swap cmove  on +! ;
+: out-from ( -- )   ['] keep is le-type  0 on ! ;
+: out= ( a n -- )   obuf on @ compare 0 =assert ;
+: test-edit-rows
+  fresh  10 le-wid !  2 le-c0 !   ( rows of 10, the line starts at column 2 )
+  out-from  s" abcdefg" put   s" abcdefg" out=
+  out-from  s" h" put   ( the end of the row: a space and CR take the cursor to the next one )
+  on @ 3 =assert  obuf c@ [char] h =assert  obuf 1+ c@ 32 =assert  obuf 2 + c@ 13 =assert
+  s" ijklmno" put
+  out-from  le-home   ( from column 17 to 2: a row up, the start of the row, 2 right )
+  obuf c@ 27 =assert   obuf 1+ 3 s" [1A" compare 0 =assert
+  obuf 4 + c@ 13 =assert   obuf 6 + 3 s" [2C" compare 0 =assert
+  out-from  le-end   obuf 1+ 3 s" [1B" compare 0 =assert
+  out-from  le-home  s" X" put   s" Xabcdefghijklmno" line=   ep @ 1 =assert
+  0 le-wid ! ;
 
 : test-edit-utf8
   fresh

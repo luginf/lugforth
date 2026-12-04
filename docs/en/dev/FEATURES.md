@@ -889,20 +889,41 @@ delete work on a letter, not a byte (`le-prev`, `le-next`), and the
 cursor sequences count columns, that is letters (`le-cols`); this was
 also wrong on a real terminal. Tested in `lineedit_tests.fs`.
 
+A line longer than a row of the console window wraps, and the cursor
+follows it from row to row (left from the start of a row, Home, a line
+recalled with the up arrow, insertion before the end). The console
+gives its width and the column after the prompt (`con-place`, put in
+`le-place` by `le-on`); `le-move` then goes up or down the rows
+(`ESC[nA`, `ESC[nB`, added to the console with `ESC[J` from the cursor
+to the end), back to the start of the row and right. A line ending
+exactly at the end of a row leaves the cursor past the last column, as
+in xterm: `le-fix` writes a space and CR so that it stands on the next
+row. Enter in the middle of such a line goes to its end first, so that
+the output starts under it. The other consoles leave `le-place` at 0
+and keep the old moves within a row: the real terminals of Linux and
+Windows, the web terminal (a line there is one block that the browser
+wraps), DOS, EFI and the Pi (which know `ESC[A` and `ESC[J` too, a
+`le-place` would be enough there). Tested in `lineedit_tests.fs`
+(`test-edit-rows`) and in the window under Xvfb.
+
 The console cursor blinks from `blink-tick`, called by `con-key` and by
 `con-key?`: a program that polls with `key?` (writhdeck) had a frozen
 phase, often the invisible one, hence no cursor.
 
 ## The logo (docs/images/lugforth_logo.png) - 2026-12-03
 
-The logo is a PNG of 96x96 with 1 bit. `tools/make_logos.fs`, in
-Lugforth (`SDL_VIDEODRIVER=dummy out/posix/lugforth
-tools/make_logos.fs` from the top of the sources: it reads the logo
-with the image words, so it needs SDL2_image), makes the rest from it,
-enlarged by whole numbers only so that it stays sharp, the white around
-the circle made transparent (the outer edge of the circle is found from
-its black pixels: its line has gaps of one pixel, a fill from the
-corners leaked inside). It writes the PNG files by hand, as
+The logo is a PNG of 96x96, black and white, transparent around the
+circle (since 2026-12-04). `tools/make_logos.fs`, in Lugforth
+(`SDL_VIDEODRIVER=dummy out/posix/lugforth tools/make_logos.fs` from
+the top of the sources: it reads the logo with the image words, so it
+needs SDL2_image), makes the rest from it, enlarged by whole numbers
+only so that it stays sharp. It draws the logo on black, then on white:
+a pixel that follows the background is transparent, and stays so in
+everything it writes. A logo without transparency (the first one) has
+the white around the circle found from the black pixels instead (the
+outer edge of the circle: its line has gaps of one pixel, a fill from
+the corners leaked inside); that guess differed from the drawn one by
+a pixel. It writes the PNG files by hand, as
 `examples/games/make_gfx_tiles.fs` does (stored zlib blocks, not
 compressed, hence a palette of 3 colors in 2 bits a pixel):
 `docs/images/lugforth_256.png` (AppImage, 2x in 256x256),
@@ -920,9 +941,18 @@ bits of the console in `ports/posix/sdl2_console.fs` (between
 `( logo: tools/make_logos` and `( end of the logo )`). Run it again
 after changing the logo. The first version, in Python with Pillow, is
 kept in `attic/tools/make_logos.py`: the Lugforth one gives the same
-pixels, except the 16, 32 and 48 of the icon (Lanczos there). Not
-done: the Haiku icon
-(`ports/haiku/icon.py`, a vector drawing of the old logo).
+pixels, except the 16, 32 and 48 of the icon (Lanczos there).
+
+It writes the Haiku icon too, `ports/haiku/lugforth.hvif` (vectors):
+the black pixels become their outlines (`trace`: the edges between a
+pixel and its neighbours, the black on their right, so that the holes
+turn the other way and both fill rules agree; at a corner where two
+pixels touch only by a point, the right turn keeps them apart), over
+one white outline, the inside of the circle. 61 paths, the longest of
+176 corners (HVIF counts paths and corners in a byte); a pixel is 2/3
+of a unit of the 64 of an icon. Checked by decoding the file in Python
+and drawing it, not yet seen in Haiku. The drawing of the old logo,
+in Python with fontTools, is `attic/tools/haiku_icon.py`.
 
 `info` and `help` in the console window (redefined in `sdl2`, so only
 while `sdl2` is in the search order, as after `lugforth --gui`) leave

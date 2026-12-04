@@ -276,7 +276,19 @@ create prm 8 cells allot
     drop  p2 1- 0 max con-cols 1- min to cx
     win-top p1 1- 0 max + con-lines 1- min to cy  -1 to dirty exit then
   dup [char] J = if
-    drop p1 2 = if con-clear then exit then
+    drop p1 2 = if con-clear exit then
+    p1 0= if   ( from the cursor to the end: the rest of the line, the lines below )
+      cx cy grid con-cols cx - 0 max gfill
+      cx cy attr-addr con-cols cx - 0 max 4 * erase
+      cy 1+ con-lines < if
+        0 cy 1+ grid  con-lines cy 1+ - max-cols * gfill
+        0 cy 1+ attr-addr  con-lines cy 1+ - max-cols * 4 * erase
+      then  -1 to dirty
+    then exit then
+  dup [char] A = if
+    drop cy p1 1 max - 0 max to cy  -1 to dirty exit then
+  dup [char] B = if
+    drop cy p1 1 max + con-lines 1- min to cy  -1 to dirty exit then
   dup [char] C = if
     drop p1 1 max cx + con-cols 1- min to cx  -1 to dirty exit then
   dup [char] D = if
@@ -1360,9 +1372,16 @@ previous
   set-form-hook
   SDL_StartTextInput drop
   -1 to dirty ;
+\ A screen typed at the prompt (not by a program loaded with include or from the
+\ menu) is still open when the console wants the keyboard back: its window would be
+\ covered by the text at once, so it becomes the drawing layer of the console, at
+\ its size (graphic-size), and the drawing words typed next show under the text.
+0 value scr-typed   \ -1 after a screen typed at the prompt
 : con-ensure ( -- )
   renderer con-renderer = renderer 0<> and if exit then
-  con-open ;
+  renderer 0<> scr-typed and  width height  0 to scr-typed
+  con-open
+  rot if graphic-size else 2drop then ;
 
 0 value last-blink
 : blink-tick ( -- )   ticks 500 / 1 and blink <> if blink 1 xor to blink -1 to dirty then ;
@@ -1382,7 +1401,9 @@ previous
     gfx-release  con-pump blink-tick dirty if con-draw then  gfx-take  q-any? else 0 then ;
 
 also internals
-: le-on ( -- )   -1 le-force ! ;   ( line editing even though stdin is no terminal )
+: con-place ( -- cols col ) con-cols cx con-cols min ;
+: le-on ( -- )   ( line editing even though stdin is no terminal; it knows where the rows wrap )
+  -1 le-force !  ['] con-place le-place ! ;
 previous
 
 : console ( -- )
@@ -1392,7 +1413,8 @@ previous
 ( A program opening its own screen does not want the keyboard )
 : keys-clear ( -- )   \ a game that quits on a key leaves it down: its key up went to the console window
   keys 256 erase   scans 512 erase   0 to tq-r   0 to tq-w   0 to last-key ;
-: screen ( w h -- ) gfx-off SDL_StopTextInput drop keys-clear screen ;
+: screen ( w h -- )
+  gfx-off SDL_StopTextInput drop keys-clear  source-id 0= to scr-typed  screen ;
 
 ( ---- The desktop: menu bar, and a TrueType font when there is one ---- )
 ( The font code is loaded when asked: it needs SDL_ttf, which a machine may lack. )
