@@ -576,3 +576,19 @@ et les tests du workflow de release restaient bloqués jusqu'au délai.
 Sur un PC récent tout passait. Charger d'abord la bibliothèque (`dlopen`
 avec `RTLD_GLOBAL`), et lancer le workflow de release à la main (il ne
 publie rien sans tag) avant de poser un tag.
+
+## Tactile sur le web: le pointeur reste, une table de touches se périme (2026-12-04)
+
+Un doigt qui quitte la vitre laisse le pointeur à sa dernière place
+(`mouse-x`, `mouse-y`): un jeu qui tourne selon la distance de la souris
+au milieu (le Raycaster) continue de tourner. Les pages tactiles
+coupent cela au départ (`LugTouch.tap`). Autres limites rencontrées: un
+toucher n'a pas de bouton droit (Démineur: une bascule FLAG qui change
+le toucher en `down[253]` avant que le jeu le voie), et un levier doit
+envoyer les touches qui marchent toujours (flèches, `,` `.`), pas
+celles que le joueur a pu changer. Une table « était appuyée au dernier
+regard » pour `just` se périme si elle n'est mise à jour que là où les
+touches sont lues: une touche relâchée dans un autre état est manquée
+à l'appui suivant. Prendre l'instantané de toutes les touches à la fin
+de chaque image (`lr-snap`), et lire une fois par pas un drapeau
+(`cr-tap`) pour un clic commencé dans un autre état.
