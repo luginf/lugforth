@@ -88,9 +88,10 @@ touches. Sur un écran tactile (ou avec `?touch`) la page montre une
 couche de boutons: une croix, CREUSER à gauche et à droite, PAUSE, MENU
 et OK; ils continuent de marcher quand les touches sont changées.
 
-Corridor (`gfx_corridor.html`) a aussi des commandes tactiles: un levier
-rond (glisser un doigt vers un côté ou un coin: les diagonales
-marchent), TIR, PAUSE et OK.
+Corridor (`gfx_corridor.html`) a aussi des commandes tactiles: glisser un
+doigt sur le jeu pour voler (le vaisseau suit le mouvement, comme la
+raquette de Breakout), TIR, PAUSE et OK; un toucher après la fin
+rejoue.
 
 ## Ce qui existe
 

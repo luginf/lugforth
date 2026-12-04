@@ -78,8 +78,9 @@ see the holes) and the six keys. On a touch screen (or with `?touch`)
 the page shows a layer of buttons: a cross, DIG left and right, PAUSE,
 MENU and OK; they keep working when the keys are changed.
 
-Corridor (`gfx_corridor.html`) has touch controls too: a round stick (slide
-a finger toward a side or a corner: diagonals work), FIRE, PAUSE and OK.
+Corridor (`gfx_corridor.html`) has touch controls too: drag a finger
+anywhere on the game to fly (the ship follows the move, as the paddle
+does in Breakout), FIRE, PAUSE and OK; a tap after the end plays again.
 
 ## What exists
 

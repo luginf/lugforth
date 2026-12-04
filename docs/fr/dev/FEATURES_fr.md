@@ -463,9 +463,11 @@ des jeux en chargeaient un qui changeait `cell` au milieu de
 Un jeu de tir dans l'esprit de Star Fox sur un écran vectoriel, d'après
 une maquette de l'utilisateur (lignes cyan, soleil rouge, tours des deux
 côtés, grille au sol, un petit vaisseau blanc). POSIX et web
-(`gfx_corridor.html`, avec des commandes tactiles sur téléphone: un
-levier qui lit la place du doigt, donc les diagonales marchent, TIR,
-PAUSE, OK; ou `terminal.html?run=gfx_corridor.fs`); il tourne aussi sur le port DOS
+(`gfx_corridor.html`, avec des commandes tactiles sur téléphone: glisser
+un doigt n'importe où pour voler, comme la raquette de Breakout
+(`cr-touch`: le vaisseau suit le mouvement du pointeur, en relatif,
+donc le doigt ne le cache pas), boutons TIR, PAUSE, OK, un toucher
+après la fin rejoue; ou `terminal.html?run=gfx_corridor.fs`); il tourne aussi sur le port DOS
 (signalé par le mainteneur, le 2026-11-04). Que des
 lignes, pas d'élimination des parties cachées.
 
@@ -578,7 +580,9 @@ rouges).
 - Tactile: `ports/web/gfx_loderunner.html` charge les trois fichiers
   comme `pinball` les siens et dessine une couche de boutons sur la
   page sur un écran tactile (ou avec `?touch`): une croix, CREUSER à
-  gauche et à droite, PAUSE, MENU, OK (Entrée). Chaque bouton tient une
+  gauche et à droite, PAUSE, MENU, OK (Entrée). Un toucher sur une ligne du menu (SKILL, KEYS, PLAY, ou
+  l'écran des touches) la choisit, un toucher après la fin rejoue
+  (`lr-tap-row`). Chaque bouton tient une
   touche dans `context.sdl.down`, donc on peut courir et creuser en
   même temps; portrait et paysage ont chacun leur disposition. Regardé
   dans Chromium sans écran avec un téléphone émulé (menu, jeu, retour

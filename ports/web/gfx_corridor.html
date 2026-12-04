@@ -21,12 +21,13 @@ limitations under the License.
 <!--
   Corridor, a wireframe 3D rail shooter, the very same file as on Linux
   (examples/games/gfx_corridor.fs). Keys: arrows or wasd fly, space or f
-  fire, p pause, Esc quits. On a touch screen (or with ?touch in the
-  address) a layer of controls is drawn over the page: a round stick at
-  the bottom left (slide a finger toward a side or a corner to fly there:
-  diagonals work), FIRE (hold it for a burst), PAUSE and OK (Enter: play
-  again). Each control follows its own finger, so one can fly and fire at
-  once. They set the keys in context.sdl.down, the same codes as the keyboard.
+  fire, p pause, Esc quits. Mouse or finger: drag anywhere on the game to
+  fly (the ship follows the move, as a paddle does in Breakout); a tap
+  after the end plays again. On a touch screen (or with ?touch in the
+  address) a layer of buttons is drawn over the page: FIRE (hold it for a
+  burst), PAUSE and OK (Enter). Each button follows its own finger, so one
+  can drag with one finger and fire with another. They set the keys in
+  context.sdl.down, the same codes as the keyboard.
   The Forth file is fetched with XMLHttpRequest, so serve it over http
   from out/web, where ninja web copies this page, its .fs file and lugforth.js:
   ninja web && cd out/web && python3 -m http.server
@@ -45,14 +46,10 @@ limitations under the License.
              background: rgba(85, 255, 255, 0.08);
              touch-action: none; user-select: none; -webkit-user-select: none; }
   #pad div.on { background: rgba(85, 255, 255, 0.35); }
-  #stick { left: 3%; bottom: 4%; width: 44vmin; height: 44vmin; border-radius: 50%; }
-  #knob { position: absolute !important; width: 30%; height: 30%; border-radius: 50%;
-          pointer-events: none; background: rgba(85, 255, 255, 0.3); border: 0 !important; }
   #fire  { right: 3%; bottom: 4%; width: 36vmin; height: 36vmin; border-radius: 50%; }
   #pause { right: 3%; top: 2%; width: 20%; height: 7%; }
   #ok    { right: 25%; top: 2%; width: 14%; height: 7%; }
   @media (orientation: landscape) {
-    #stick { width: 40vmin; height: 40vmin; }
     #fire  { width: 32vmin; height: 32vmin; }
     #pause { width: 10%; height: 11%; }
     #ok    { right: 14%; width: 8%; height: 11%; }
@@ -63,7 +60,6 @@ limitations under the License.
   <button onclick="location.reload()">Play again</button>
 </div>
 <div id="pad">
-  <div id="stick"><div id="knob"></div></div>
   <div id="fire">FIRE</div>
   <div id="pause">PAUSE</div>
   <div id="ok">OK</div>
@@ -97,39 +93,6 @@ limitations under the License.
       el.addEventListener('contextmenu', function(e) { e.preventDefault(); });
     }
     bind('fire', 32); bind('pause', 112); bind('ok', 13);
-
-    // The stick: the place of the finger from the middle sets left, right, up
-    // and down (arrows 208 207 210 209), two at once for a diagonal.
-    var stick = document.getElementById('stick'), knob = document.getElementById('knob');
-    function aim(e) {
-      var S = sdl();
-      if (!S || !S.open) { return; }
-      var r = stick.getBoundingClientRect();
-      var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-      var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-      var m = Math.max(1, Math.hypot(dx, dy));
-      knob.style.left = (50 + 35 * dx / m - 15) + '%';
-      knob.style.top = (50 + 35 * dy / m - 15) + '%';
-      setkey(208, dx < -0.3); setkey(207, dx > 0.3);
-      setkey(210, dy < -0.3); setkey(209, dy > 0.3);
-    }
-    function rest() {
-      [208, 207, 210, 209].forEach(function(c) { setkey(c, false); });
-      knob.style.left = '35%'; knob.style.top = '35%';
-      stick.classList.remove('on');
-    }
-    rest();
-    stick.addEventListener('pointerdown', function(e) {
-      e.preventDefault(); e.stopPropagation();
-      var S = sdl();
-      if (S && S.ensureAudio) { S.ensureAudio(); }
-      stick.classList.add('on'); stick.setPointerCapture(e.pointerId); aim(e);
-    });
-    stick.addEventListener('pointermove', function(e) { if (stick.classList.contains('on')) { aim(e); } });
-    stick.addEventListener('pointerup', rest);
-    stick.addEventListener('pointercancel', rest);
-    stick.addEventListener('lostpointercapture', rest);
-    stick.addEventListener('contextmenu', function(e) { e.preventDefault(); });
 
     var touch = /[?&]touch\b/.test(location.search) ||
                 'ontouchstart' in window || navigator.maxTouchPoints > 0;
