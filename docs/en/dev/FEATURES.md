@@ -519,7 +519,7 @@ the middle of `spr-build`.
 
 A shooter in the spirit of Star Fox on a vector screen, from a mockup of
 the user (cyan lines, red sun, towers on both sides, floor grid, a small
-white ship). POSIX and web (`terminal.html?run=gfx_corridor.fs`); it
+white ship). POSIX and web (`gfx_corridor.html`, with touch controls on a phone: a stick that reads the place of the finger, so diagonals work, FIRE, PAUSE, OK; or `terminal.html?run=gfx_corridor.fs`); it
 also runs on the DOS port (reported by the maintainer, 2026-11-04). All
 lines, no hidden-line removal.
 
@@ -590,7 +590,16 @@ sets before each body (white runner, red guards).
   search finds the ladders and the ropes. A guard picks up gold it walks
   on and puts it down later (`le.c` is the time left), or at once when
   it falls in a hole. The guards start 100 steps after the level.
-- Digging (`z` or `q` left, `x` or `e` right): the brick under the
+- Skill (menu, `lr-diff`): the search sees a hole as a dead end, so a
+  guard with another way to the runner takes it and turns back as the
+  hole is dug. EASY (as in the original game) hides every hole from the
+  search (`lr-hide-holes` turns the hole cells into brick for the length
+  of one `lr-bfs`, `lr-show-holes` opens them again): the guard walks on
+  and falls in. MEDIUM hides a hole nearer than `lr-near` (4 tiles,
+  Manhattan, from the guard) and shows a farther one: dig when the guard
+  is close. HARD hides nothing (the behavior before the skills).
+  MEDIUM is the default.
+- Digging (`z` left, `x` right, by default; `,` and `.` always): the brick under the
   neighbor cell goes, the runner is busy for 12 steps, the hole lasts
   300 steps and its bricks blink for the last 40. A guard that falls in
   is stuck 140 steps (75 points), then climbs out and steps aside toward
@@ -601,14 +610,28 @@ sets before each body (white runner, red guards).
 - Score: 250 a gold, 75 a trapped guard, 1500 a level. Five lives;
   touching a free guard costs one (`k` gives one up when stuck). The
   levels repeat after the fifth.
-- Keys: arrows or wasd, `z` `x` dig, `p` pause, `k` give up a life, Esc
-  quit, `r`, space or enter after the end. Words are prefixed `lr-`.
+- Keys: arrows or wasd, `z` `x` dig, `p` pause, `m` the menu, `k` give up
+  a life, Esc quit, `r`, space or enter after the end. Words are prefixed
+  `lr-`. The menu (states 3 to 5 of `lr-state`, shown first) sets the
+  skill and the six keys of `lr-kmap` (left, right, up, down, dig left,
+  dig right; wasd and z x by default, `lr-kdef`; a line of KEYS, enter,
+  then the next key pressed, Esc cancels; p k m r and the capitals are
+  not offered). `lr-kfix` (arrows, `,` `.`) always works too, which the
+  touch buttons rely on. The choices live in the session only.
+- Touch: `ports/web/gfx_loderunner.html` loads the three files like
+  `pinball` does its own and draws a layer of buttons over the page on a
+  touch screen (or `?touch`): a cross, DIG left and right, PAUSE, MENU,
+  OK (Enter). Each button holds a key in `context.sdl.down`, so run and
+  dig can be held together; portrait and landscape have their own
+  layout. Looked at in headless Chromium with an emulated phone (menu,
+  play, back to the menu by touch), not on a real phone.
 - Tests: the "Lode Runner" part of `examples/games/games_tests.fs`: a
   flood fill with `lr-moves` checks that every level can be finished
   without digging (all the gold and the way out reachable), walking,
   walls, gravity, ladders, gold, the hole (dug, refilled), a guard that
   falls in, is stuck and is crushed, touching a guard, a run of 3000
-  steps that leaves the stack clean. Looked at in a real X window
+  steps that leaves the stack clean, the three skills against a hole
+  (which way a guard goes), the keys table. Looked at in a real X window
   (Xvfb) and in headless Chromium (the web page runs and plays).
 
 ## Dungeon (examples/games/gfx_dungeon.fs) - done 2026-11-05

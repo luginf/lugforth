@@ -22,9 +22,15 @@
 \ gfx_sprited.fs), the letters a tiny 3x5 pixel font, the sounds beeps. On the
 \ web (terminal.html?run=gfx_spr.fs,gfx_loderunner_sprites.fs,gfx_loderunner.fs).
 \   arrows or wasd   run, climb, hang on the ropes
-\   z or q           dig the brick on the left (down)    x or e   on the right
-\   p                pause    k  give up a life (stuck)   esc      quit
+\   z                dig the brick on the left (down)    x        on the right
+\   , and .          the same, always (the arrows too): used by the touch buttons
+\   p  pause   k  give up a life (stuck)   m  the menu   esc  quit
 \   space or enter   after the end: again
+\ The menu (first screen, and m) sets the skill and the keys: wasd and z x are the
+\ defaults of the six remappable keys (KEYS: choose one, enter, press the new key).
+\ Skill: EASY the guards walk into the holes as in the original game, MEDIUM they
+\ go round a hole dug far from them (more than 4 tiles) but not a close one, HARD
+\ they always see the holes and take another way, so they turn back.
 \ Take all the gold, the ladders to the top show, climb out. A hole in the
 \ bricks closes again: a guard in it is stuck for a while, then killed.
 
@@ -45,6 +51,16 @@ create lr-map lr-cols lr-rows * allot
 lr-ne lr-arr le.on   lr-ne lr-arr le.x   lr-ne lr-arr le.y   lr-ne lr-arr le.f   lr-ne lr-arr le.d
 lr-ne lr-arr le.s   lr-ne lr-arr le.t   lr-ne lr-arr le.c   lr-ne lr-arr le.v   lr-ne lr-arr le.a   lr-ne lr-arr le.m
 lr-maxh lr-arr lh.on   lr-maxh lr-arr lh.x   lr-maxh lr-arr lh.y   lr-maxh lr-arr lh.t
+
+\ ---- Settings: the skill and the keys ----
+1 value lr-diff   4 constant lr-near       \ 0 easy, 1 medium, 2 hard; medium: a hole nearer than this is not seen
+6 constant lr-nact   0 value lr-sel   0 value lr-ksel
+create lr-kmap   97 , 100 , 119 , 115 , 122 , 120 ,   \ left right up down dig-left dig-right
+create lr-kdef   97 , 100 , 119 , 115 , 122 , 120 ,
+create lr-kfix   key-left , key-right , key-up , key-down , 44 , 46 ,                 \ always work (the touch buttons send them)
+: lr-act? ( n -- f )   ( is the key of action n down: the one chosen, or the fixed one )
+  dup cells lr-kmap + @ pressed?   swap cells lr-kfix + @ pressed?  or ;
+: lr-keys-reset ( -- )   lr-nact 0 do  i cells lr-kdef + @  i cells lr-kmap + !  loop ;
 
 \ ---- Levels: 16 rows of 28 characters each ----
 \ space nothing, # brick (can be dug), @ solid, H ladder, - rope, $ gold,
@@ -265,8 +281,9 @@ s" @@@@@@@@@@@@@@@@@@@@@@@@@@@@" lr-row
 
 ( ---- Keys ---- )
 create lr-was 256 allot   lr-was 256 erase
-: lr-just ( k -- f )   ( pressed now, not at the last look )
-  dup pressed? swap 255 and lr-was + 2dup c@ 0= and >r c! r> ;
+: lr-just ( k -- f )   ( pressed now, not at the last look: lr-snap takes the look at the end of a frame )
+  dup pressed? swap 255 and lr-was + c@ 0= and ;
+: lr-snap ( -- )   256 0 do  i pressed? 1 and  i lr-was + c!  loop ;
 
 ( ---- Gold, holes, guards ---- )
 0 value lr-pi
@@ -366,6 +383,15 @@ create lr-was 256 allot   lr-was 256 erase
 
 : lr-sign ( n -- -1|0|1 )   dup 0> swap 0< + ;
 0 value lr-gi
+( ---- What the guard sees of the holes: the search sees a hidden hole as brick, so the guard walks over it and falls in ---- )
+: lr-blind? ( h -- f )   ( does the guard at lr-gi not see hole h )
+  lr-diff 0= if drop -1 exit then
+  lr-diff 2 >= if drop 0 exit then
+  dup lh.x @ lr-gi lr-cx - abs   swap lh.y @ lr-gi lr-cy - abs +  lr-near > 0= ;
+: lr-hide-holes ( -- )
+  lr-maxh 0 do  i lh.on @ if i lr-blind? if [char] # i lh.x @ i lh.y @ lr-t! then then  loop ;
+: lr-show-holes ( -- )
+  lr-maxh 0 do  i lh.on @ if 32 i lh.x @ i lh.y @ lr-t! then  loop ;
 : lr-climb-out ( -- )   ( at the top of the hole, a step aside toward the runner )
   0 le.x @ lr-gi le.x @ - lr-sign dup 0= if drop 1 then   ( dx )
   dup lr-gi lr-cx +  lr-gi lr-cy lr-t@ lr-wall? if negate then
@@ -375,7 +401,7 @@ create lr-was 256 allot   lr-was 256 erase
 : lr-dirx ( d -- dx )   dup 2 and if drop 1 exit then  1 and negate ;
 : lr-diry ( d -- dy )   dup 8 and if drop 1 exit then  4 and 0<> ;
 : lr-decide ( -- )
-  lr-gi lr-cx lr-gi lr-cy 0 lr-cx 0 lr-cy lr-bfs
+  lr-gi lr-cx lr-gi lr-cy 0 lr-cx 0 lr-cy  lr-hide-holes lr-bfs lr-show-holes
   dup 16 = over 0= or if
     drop  0 le.x @ lr-gi le.x @ - lr-sign
     dup 0< if drop 1 else dup 0> if drop 2 then then   ( 1 left, 2 right, 0 stay )
@@ -408,13 +434,11 @@ create lr-was 256 allot   lr-was 256 erase
   0 le.s @ 3 = if
     -1 0 le.t +!   0 le.t @ 0= if 0 0 le.s ! then exit
   then
-  [char] z pressed? [char] q pressed? or if -1 lr-dig then
-  [char] x pressed? [char] e pressed? or if 1 lr-dig then
+  4 lr-act? if -1 lr-dig then
+  5 lr-act? if 1 lr-dig then
   0 le.s @ 3 = if exit then
-  0 key-left pressed? [char] a pressed? or if -1 + then
-        key-right pressed? [char] d pressed? or if 1 + then to lr-dx
-  0 key-up pressed? [char] w pressed? or if -1 + then
-        key-down pressed? [char] s pressed? or if 1 + then to lr-dy
+  0  0 lr-act? if -1 + then   1 lr-act? if 1 + then   to lr-dx
+  0  2 lr-act? if -1 + then   3 lr-act? if 1 + then   to lr-dy
   lr-dy 0<> if
     0 le.y @ lr-t mod 0<>
     0 lr-cx 0 lr-cy lr-moves  lr-dy 0< if 4 else 8 then and  0<>  or
@@ -517,8 +541,47 @@ create lr-frames
   $f0c020 color  s" GOLD" 240 8 2 lr-text   lr-need 2 276 8 2 lr-number
   $606060 color  lr-best 6 lr-w 60 - 22 1 lr-number ;
 
+( ---- Drawing: the menu ---- )
+create lr-tmp 2 allot
+: lr-key-name ( k -- a n )
+  dup 32 = if drop s" SPACE" exit then
+  dup 13 = if drop s" ENTER" exit then
+  dup 44 = if drop s" COMMA" exit then
+  dup 46 = if drop s" DOT" exit then
+  dup key-left = if drop s" LEFT" exit then
+  dup key-right = if drop s" RIGHT" exit then
+  dup key-up = if drop s" UP" exit then
+  dup key-down = if drop s" DOWN" exit then
+  dup 32 or 97 123 within if 32 or lr-tmp c!  lr-tmp 1 exit then
+  dup 48 58 within if lr-tmp c!  lr-tmp 1 exit then
+  drop s" KEY" ;
+: lr-diff-name ( -- a n )   lr-diff 0= if s" EASY" exit then  lr-diff 1 = if s" MEDIUM" exit then  s" HARD" ;
+: lr-act-name ( i -- a n )
+  dup 0 = if drop s" LEFT" exit then   dup 1 = if drop s" RIGHT" exit then
+  dup 2 = if drop s" UP" exit then     dup 3 = if drop s" DOWN" exit then
+  4 = if s" DIG LEFT" else s" DIG RIGHT" then ;
+: lr-line-color ( on -- )   if yellow else $a0a0a0 then color ;
+: lr-menu-draw ( -- )
+  $f0c020 color  s" LODE RUNNER" 70 22 3 lr-text
+  lr-sel 0= lr-line-color   s" SKILL" 90 80 2 lr-text   lr-diff-name 150 80 2 lr-text
+  lr-sel 1 = lr-line-color  s" KEYS" 90 100 2 lr-text
+  lr-sel 2 = lr-line-color  s" PLAY" 90 120 2 lr-text
+  yellow color  74 lr-sel 20 * 80 + 2 +  8 8 box
+  $606060 color  s" ENTER CHOOSES  ARROWS MOVE" 60 170 1 lr-text ;
+: lr-keys-draw ( -- )
+  $f0c020 color  s" KEYS" 130 12 3 lr-text
+  lr-nact 0 do
+    i lr-ksel = lr-line-color   i lr-act-name 40 i 16 * 40 + 2 lr-text
+    i cells lr-kmap + @ lr-key-name 190 i 16 * 40 + 2 lr-text
+  loop
+  lr-ksel lr-nact = lr-line-color   s" DEFAULTS" 40 lr-nact 16 * 40 + 2 lr-text
+  lr-ksel lr-nact 1+ = lr-line-color   s" BACK" 40 lr-nact 1+ 16 * 40 + 2 lr-text
+  yellow color  24 lr-ksel 16 * 40 + 2 +  8 8 box
+  $606060 color  s" ARROWS COMMA AND DOT ALWAYS WORK" 40 176 1 lr-text ;
 : lr-draw-all ( -- )
   black color cls
+  lr-state 3 = if lr-menu-draw flip exit then
+  lr-state 3 > if lr-keys-draw  lr-state 5 = if s" PRESS A KEY" yellow lr-banner then  flip exit then
   lr-draw-map
   lr-ne 0 do i le.on @ if i lr-draw-ent then loop
   lr-hud-draw
@@ -527,6 +590,38 @@ create lr-frames
   lr-state 2 = if s" GAME OVER" $ff5555 lr-banner then
   flip ;
 
+( ---- The menu: states 3 menu, 4 keys, 5 waiting for a key ---- )
+\ (lr-sel and lr-ksel: the lines chosen in the menu and in the keys, set above)
+: lr-reserved? ( k -- f )   dup [char] p = over [char] k = or over [char] m = or  swap [char] r = or ;
+: lr-bindable? ( k -- f )   ( a key the player may choose )
+  dup 65 91 within if drop 0 exit then
+  dup lr-reserved? if drop 0 exit then
+  drop -1 ;
+: lr-capture ( -- )   ( the next key pressed goes to the action being set )
+  253 32 do
+    i lr-bindable? if i lr-just if
+      i lr-ksel cells lr-kmap + !   4 to lr-state   leave
+    then then
+  loop ;
+: lr-menu-keys ( -- )
+  key-up lr-just if lr-sel 0> if -1 +to lr-sel then then
+  key-down lr-just if lr-sel 2 < if 1 +to lr-sel then then
+  key-left lr-just if lr-sel 0= lr-diff 0> and if -1 +to lr-diff then then
+  key-right lr-just if lr-sel 0= lr-diff 2 < and if 1 +to lr-diff then then
+  key-enter lr-just key-space lr-just or if
+    lr-sel 0 = if lr-diff 1+ 3 mod to lr-diff then
+    lr-sel 1 = if 4 to lr-state   0 to lr-ksel then
+    lr-sel 2 = if lr-new-game then
+  then ;
+: lr-keys-keys ( -- )
+  key-up lr-just if lr-ksel 0> if -1 +to lr-ksel then then
+  key-down lr-just if lr-ksel lr-nact 1+ < if 1 +to lr-ksel then then
+  key-enter lr-just key-space lr-just or if
+    lr-ksel lr-nact < if 5 to lr-state then
+    lr-ksel lr-nact = if lr-keys-reset then
+    lr-ksel lr-nact 1+ = if 3 to lr-state then
+  then ;
+
 ( ---- The loop ---- )
 0 value lr-last
 : lr-run-steps ( -- )
@@ -534,6 +629,10 @@ create lr-frames
   ticks lr-last - 160 > if ticks 16 - to lr-last then
   begin ticks lr-last - 16 >= while  16 +to lr-last  lr-step  repeat ;
 : lr-keys ( -- )
+  lr-state 3 = if lr-menu-keys exit then
+  lr-state 4 = if lr-keys-keys exit then
+  lr-state 5 = if lr-capture exit then
+  [char] m lr-just if 3 to lr-state exit then
   [char] p lr-just if lr-state 0= if 1 to lr-state else lr-state 1 = if 0 to lr-state then then then
   lr-state 0= if [char] k lr-just if lr-die then then
   lr-state 2 = if
@@ -541,8 +640,10 @@ create lr-frames
   then ;
 : lr-one-frame ( -- )
   events
-  key-esc pressed? if quit! then
-  lr-keys lr-run-steps lr-draw-all
+  key-esc lr-just if
+    lr-state 4 = if 3 to lr-state else lr-state 5 = if 4 to lr-state else quit! then then
+  then
+  lr-keys lr-snap lr-run-steps lr-draw-all
   dt 16 < if 16 dt - delay then ;
 : lr-run ( -- )   begin lr-one-frame quit? until close-screen ;
 
@@ -550,7 +651,7 @@ create lr-frames
 3 to zoom
 lr-w lr-h screen
 s" Lode Runner" title
-lr-new-game
+lr-new-game   3 to lr-state
 ticks to lr-last
 lr-run
 script-bye

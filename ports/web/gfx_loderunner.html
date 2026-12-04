@@ -1,0 +1,137 @@
+<!--
+Copyright 2026 Luginfo10
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Lugforth Lode Runner</title>
+<!--
+  Lode Runner, the very same file as on Linux (examples/games/gfx_loderunner.fs)
+  with its sprites. Keys: arrows or wasd move, z and x dig left and right,
+  p pause, m the menu (skill EASY / MEDIUM / HARD, and the keys), Esc quits.
+  On a touch screen (or with ?touch in the address) a layer of buttons is
+  drawn over the page: a cross for the moves, DIG left and right, PAUSE, MENU
+  and OK (Enter: choose in the menu, play again). Each button follows its own
+  finger, so one can run and dig at once. The buttons send the keys that always
+  work in the game (arrows, comma and dot for the digs, p, m, Enter), so they
+  keep working when the keys are changed in the menu.
+  The Forth files are fetched with XMLHttpRequest, so serve them over http
+  from out/web, where ninja web copies this page, its .fs files and lugforth.js:
+  ninja web && cd out/web && python3 -m http.server
+-->
+<style>
+  body { background: #000; color: #fff; font-family: sans-serif; }
+  #again { position: fixed; inset: 0; display: none; align-items: center;
+           justify-content: center; flex-direction: column; gap: 1em;
+           z-index: 200000; background: #000; color: #fff; }
+  #again button { font-size: 1.5em; padding: 0.5em 1.5em; cursor: pointer; }
+  #pad { display: none; }
+  #pad div { position: fixed; z-index: 100001; box-sizing: border-box;
+             display: flex; align-items: center; justify-content: center;
+             color: rgba(255, 255, 255, 0.7); font: bold 15px sans-serif;
+             border: 2px solid rgba(240, 192, 32, 0.55); border-radius: 12px;
+             background: rgba(240, 192, 32, 0.08);
+             touch-action: none; user-select: none; -webkit-user-select: none; }
+  #pad div.on { background: rgba(240, 192, 32, 0.4); }
+  /* portrait: the game on top, the buttons in the lower part */
+  #up    { left: 17%; bottom: 25%; width: 16%; height: 11%; }
+  #down  { left: 17%; bottom: 3%;  width: 16%; height: 11%; }
+  #left  { left: 1%;  bottom: 14%; width: 16%; height: 11%; }
+  #right { left: 33%; bottom: 14%; width: 16%; height: 11%; }
+  #digl  { right: 18%; bottom: 8%; width: 17%; height: 14%; }
+  #digr  { right: 1%;  bottom: 8%; width: 17%; height: 14%; }
+  #pause { right: 1%;  bottom: 28%; width: 16%; height: 8%; }
+  #menu  { right: 18%; bottom: 28%; width: 16%; height: 8%; }
+  #ok    { right: 35%; bottom: 28%; width: 14%; height: 8%; }
+  /* landscape: the cross on the left and the digs on the right, over the sides */
+  @media (orientation: landscape) {
+    #up    { left: 8%;  bottom: 46%; width: 8%; height: 22%; }
+    #down  { left: 8%;  bottom: 3%;  width: 8%; height: 22%; }
+    #left  { left: 1%;  bottom: 25%; width: 8%; height: 22%; }
+    #right { left: 15%; bottom: 25%; width: 8%; height: 22%; }
+    #digl  { right: 9%; bottom: 8%;  width: 8%; height: 30%; }
+    #digr  { right: 1%; bottom: 8%;  width: 8%; height: 30%; }
+    #pause { right: 1%; top: 2%; width: 9%; height: 12%; }
+    #menu  { right: 11%; top: 2%; width: 9%; height: 12%; }
+    #ok    { right: 21%; top: 2%; width: 7%; height: 12%; }
+  }
+</style>
+<div id="again">
+  <div>Game closed.</div>
+  <button onclick="location.reload()">Play again</button>
+</div>
+<div id="pad">
+  <div id="up">&#9650;</div>
+  <div id="down">&#9660;</div>
+  <div id="left">&#9664;</div>
+  <div id="right">&#9654;</div>
+  <div id="digl">DIG &#9664;</div>
+  <div id="digr">DIG &#9654;</div>
+  <div id="pause">PAUSE</div>
+  <div id="menu">MENU</div>
+  <div id="ok">OK</div>
+</div>
+<script>
+  (function() {
+    function sdl() { return window.lugforth && window.lugforth.sdl; }
+    // A button holds a key of the game while a finger (or the mouse) is on it:
+    // the same codes as the keyboard (arrows 208 207 210 209, comma, dot, p, m, Enter).
+    function bind(id, code) {
+      var el = document.getElementById(id);
+      function down(e) {
+        var S = sdl();
+        e.preventDefault(); e.stopPropagation();
+        if (!S || !S.open) { return; }
+        if (S.ensureAudio) { S.ensureAudio(); }
+        if (!S.down[code]) { S.hit[code] = 1; }
+        S.down[code] = 1;
+        el.classList.add('on');
+        el.setPointerCapture(e.pointerId);
+      }
+      function up(e) {
+        var S = sdl();
+        if (S) { S.down[code] = 0; }
+        el.classList.remove('on');
+      }
+      el.addEventListener('pointerdown', down);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      el.addEventListener('lostpointercapture', up);
+      el.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+    }
+    bind('left', 208); bind('right', 207); bind('up', 210); bind('down', 209);
+    bind('digl', 44); bind('digr', 46);
+    bind('pause', 112); bind('menu', 109); bind('ok', 13);
+
+    var touch = /[?&]touch\b/.test(location.search) ||
+                'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    // Show the buttons while the game screen is open, and "Play again" when
+    // the game closes it (Esc): the Forth interpreter stops there because the
+    // game file ends with bye.
+    var was = false;
+    setInterval(function() {
+      var S = sdl();
+      var open = !!(S && S.open);
+      document.getElementById('pad').style.display = open && touch ? 'block' : 'none';
+      if (was && !open) { document.getElementById('again').style.display = 'flex'; }
+      was = open;
+    }, 300);
+  })();
+</script>
+<script type="text/forth" src="gfx_spr.fs"></script>
+<script type="text/forth" src="gfx_loderunner_sprites.fs"></script>
+<script type="text/forth" src="gfx_loderunner.fs"></script>
+<script src="lugforth.js"></script>

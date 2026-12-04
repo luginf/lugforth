@@ -463,7 +463,9 @@ des jeux en chargeaient un qui changeait `cell` au milieu de
 Un jeu de tir dans l'esprit de Star Fox sur un écran vectoriel, d'après
 une maquette de l'utilisateur (lignes cyan, soleil rouge, tours des deux
 côtés, grille au sol, un petit vaisseau blanc). POSIX et web
-(`terminal.html?run=gfx_corridor.fs`); il tourne aussi sur le port DOS
+(`gfx_corridor.html`, avec des commandes tactiles sur téléphone: un
+levier qui lit la place du doigt, donc les diagonales marchent, TIR,
+PAUSE, OK; ou `terminal.html?run=gfx_corridor.fs`); il tourne aussi sur le port DOS
 (signalé par le mainteneur, le 2026-11-04). Que des
 lignes, pas d'élimination des parties cachées.
 
@@ -541,7 +543,17 @@ rouges).
   lequel il passe et le repose plus tard (`le.c` est le temps restant),
   ou tout de suite s'il tombe dans un trou. Les gardes partent 100 pas
   après le début du niveau.
-- Creuser (`z` ou `q` à gauche, `x` ou `e` à droite): la brique sous la
+- Difficulté (menu, `lr-diff`): la recherche voit un trou comme une
+  impasse, donc un garde qui a un autre chemin vers le coureur le prend
+  et fait demi-tour dès que le trou est creusé. FACILE (comme le jeu
+  d'origine) cache tous les trous à la recherche (`lr-hide-holes`
+  change les cases des trous en brique le temps d'un `lr-bfs`,
+  `lr-show-holes` les rouvre): le garde continue et tombe dedans.
+  MOYEN cache un trou plus proche que `lr-near` (4 cases, distance de
+  Manhattan au garde) et montre un trou plus loin: il faut creuser quand
+  le garde est près. DIFFICILE ne cache rien (le comportement d'avant
+  les niveaux). MOYEN est le défaut.
+- Creuser (`z` à gauche, `x` à droite par défaut; `,` et `.` toujours): la brique sous la
   case voisine disparaît, le coureur est occupé 12 pas, le trou dure 300
   pas et ses briques clignotent pendant les 40 derniers. Un garde qui y
   tombe est coincé 140 pas (75 points), puis il sort et fait un pas de
@@ -553,15 +565,32 @@ rouges).
 - Score: 250 par or, 75 par garde piégé, 1500 par niveau. Cinq vies;
   toucher un garde libre en coûte une (`k` en abandonne une quand on est
   coincé). Les niveaux recommencent après le cinquième.
-- Touches: flèches ou wasd, `z` `x` creusent, `p` pause, `k` abandonne
-  une vie, Échap quitte, `r`, espace ou entrée après la fin. Les mots
-  sont préfixés `lr-`.
+- Touches: flèches ou wasd, `z` `x` creusent, `p` pause, `m` le menu,
+  `k` abandonne une vie, Échap quitte, `r`, espace ou entrée après la
+  fin. Les mots sont préfixés `lr-`. Le menu (états 3 à 5 de
+  `lr-state`, montré en premier) règle la difficulté et les six touches
+  de `lr-kmap` (gauche, droite, haut, bas, creuser à gauche, creuser à
+  droite; wasd et z x par défaut, `lr-kdef`; on choisit une ligne de
+  KEYS, entrée, puis la touche suivante appuyée, Échap annule; p k m r
+  et les majuscules ne sont pas proposées). `lr-kfix` (flèches, `,`
+  `.`) marche toujours, ce dont les boutons tactiles ont besoin. Les
+  choix ne durent que la session.
+- Tactile: `ports/web/gfx_loderunner.html` charge les trois fichiers
+  comme `pinball` les siens et dessine une couche de boutons sur la
+  page sur un écran tactile (ou avec `?touch`): une croix, CREUSER à
+  gauche et à droite, PAUSE, MENU, OK (Entrée). Chaque bouton tient une
+  touche dans `context.sdl.down`, donc on peut courir et creuser en
+  même temps; portrait et paysage ont chacun leur disposition. Regardé
+  dans Chromium sans écran avec un téléphone émulé (menu, jeu, retour
+  au menu au toucher), pas sur un vrai téléphone.
 - Tests: la partie « Lode Runner » de `examples/games/games_tests.fs`:
   un remplissage avec `lr-moves` vérifie que chaque niveau peut être
   fini sans creuser (tout l'or et la sortie atteignables), la marche, les
   murs, la gravité, les échelles, l'or, le trou (creusé, rebouché), un
   garde qui y tombe, est coincé et écrasé, le contact d'un garde, une
-  partie de 3000 pas qui laisse la pile propre. Regardé dans une vraie
+  partie de 3000 pas qui laisse la pile propre, les trois niveaux de
+  difficulté devant un trou (de quel côté va un garde), la table des
+  touches. Regardé dans une vraie
   fenêtre X (Xvfb) et dans Chromium sans écran (la page web tourne et se
   joue).
 

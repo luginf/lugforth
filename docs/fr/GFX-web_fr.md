@@ -80,6 +80,18 @@ touche dans `context.sdl.down` (les mêmes codes que le clavier), donc
 les deux palettes peuvent être tenues à la fois, ce que le pointeur
 unique du canevas ne peut pas faire.
 
+Dans Lode Runner (`gfx_loderunner.html`) le menu, montré en premier et
+par `m`, règle la difficulté (facile: les gardes tombent dans les
+trous comme dans le jeu d'origine; moyen: ils contournent un trou creusé
+loin d'eux; difficile: ils voient toujours les trous) et les six
+touches. Sur un écran tactile (ou avec `?touch`) la page montre une
+couche de boutons: une croix, CREUSER à gauche et à droite, PAUSE, MENU
+et OK; ils continuent de marcher quand les touches sont changées.
+
+Corridor (`gfx_corridor.html`) a aussi des commandes tactiles: un levier
+rond (glisser un doigt vers un côté ou un coin: les diagonales
+marchent), TIR, PAUSE et OK.
+
 ## Ce qui existe
 
 Ces mots ont les mêmes noms et les mêmes effets de pile que sous Linux,

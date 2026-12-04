@@ -60,6 +60,8 @@ WEB_ITEMS = [
   Copy('$dst/web/gfx_roguelike.html', '$src/ports/web/gfx_roguelike.html'),
   Copy('$dst/web/gfx_roguelike.fs', '$src/examples/games/gfx_roguelike.fs'),
   Copy('$dst/web/gfx_tiles.png', '$src/examples/games/gfx_tiles.png'),
+  Copy('$dst/web/gfx_loderunner.html', '$src/ports/web/gfx_loderunner.html'),
+  Copy('$dst/web/gfx_corridor.html', '$src/ports/web/gfx_corridor.html'),
   Copy('$dst/web/gfx_pinball.html', '$src/ports/web/gfx_pinball.html'),
   Copy('$dst/web/pinball_common.fs', '$src/examples/games/pinball/common.fs'),
   Copy('$dst/web/pinball_raid.fs', '$src/examples/games/pinball/raid.fs'),
