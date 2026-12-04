@@ -646,8 +646,10 @@ sets before each body (white runner, red guards).
 
 ## The touch layer of the game pages (ports/web/gfx_touch.js)
 
-`gfx_loderunner.html`, `gfx_corridor.html`, `gfx_pacman.html` (and the
-pinball page, with its own code) draw controls over the game on a touch
+`gfx_loderunner.html`, `gfx_corridor.html`, `gfx_pacman.html`,
+`gfx_digger.html`, `gfx_invaders.html`, `gfx_snake.html`,
+`gfx_tetris.html`, `gfx_dungeon.html`, `gfx_minesweeper.html`,
+`gfx_raycaster.html` (and the pinball page, with its own code) draw controls over the game on a touch
 screen or with `?touch`. `gfx_touch.js` holds what they share:
 `LugTouch.bind` (a button that holds a key in `context.sdl.down`, the
 same codes as the keyboard, so several fingers work at once),
@@ -661,6 +663,18 @@ Linux; the controls send the keys that always work (arrows, `,` `.`).
 Tried in headless Chromium with an emulated phone and touch events over
 the DevTools protocol (the arrows and the analog drift read back from
 `context.sdl`), not on a real phone.
+
+Per game: Space Invaders has a left/right stick (`axes: 'h'`, since up
+fires), Tetris left, right and down (`'hd'`) and TURN, DROP buttons, the
+Dungeon the four arrows (step, turn) and buttons for the side steps,
+strike, potion, map, view (the default QWERTY keys, so they do not
+follow the AZERTY preset), the Raycaster both axes at once (`diag`: walk
+and turn together) and SLIDE buttons, with its mouse look switched off
+at the start (`LugTouch.tap`: a finger that left the glass would keep the
+last place of the pointer and the view would turn on). Minesweeper has
+no stick: FLAG is a toggle; while on, a listener in the capture phase
+turns a tap into a right click (`context.sdl.down[253]`) before the game
+sees it; 1 2 3 start a new game.
 
 ## Dungeon (examples/games/gfx_dungeon.fs) - done 2026-11-05
 

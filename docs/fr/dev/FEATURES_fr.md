@@ -603,8 +603,10 @@ rouges).
 
 ## La couche tactile des pages de jeux (ports/web/gfx_touch.js)
 
-`gfx_loderunner.html`, `gfx_corridor.html`, `gfx_pacman.html` (et la
-page du flipper, avec son propre code) dessinent des commandes sur le
+`gfx_loderunner.html`, `gfx_corridor.html`, `gfx_pacman.html`,
+`gfx_digger.html`, `gfx_invaders.html`, `gfx_snake.html`,
+`gfx_tetris.html`, `gfx_dungeon.html`, `gfx_minesweeper.html`,
+`gfx_raycaster.html` (et la page du flipper, avec son propre code) dessinent des commandes sur le
 jeu sur un écran tactile ou avec `?touch`. `gfx_touch.js` garde ce
 qu'elles partagent: `LugTouch.bind` (un bouton qui tient une touche
 dans `context.sdl.down`, les mêmes codes que le clavier, donc plusieurs
@@ -620,6 +622,19 @@ Essayé dans Chromium sans écran avec un téléphone émulé et des
 évènements tactiles par le protocole DevTools (les flèches et la
 dérive analogique relues dans `context.sdl`), pas sur un vrai
 téléphone.
+
+Par jeu: Space Invaders a un levier gauche/droite (`axes: 'h'`, car
+haut tire), Tetris gauche, droite et bas (`'hd'`) et des boutons TOURNER
+et CHUTE, le Donjon les quatre flèches (avancer, tourner) et des boutons
+pour les pas de côté, frapper, potion, carte, vue (les touches QWERTY
+par défaut, donc elles ne suivent pas le préréglage AZERTY), le
+Raycaster les deux axes à la fois (`diag`: marcher et tourner
+ensemble) et des boutons SLIDE, avec sa souris coupée au départ
+(`LugTouch.tap`: un doigt parti de la vitre garderait la dernière place
+du pointeur et la vue continuerait de tourner). Le Démineur n'a pas de
+levier: FLAG est une bascule; allumée, un écouteur en phase de capture
+change un toucher en clic droit (`context.sdl.down[253]`) avant que le
+jeu le voie; 1 2 3 lancent une nouvelle partie.
 
 ## Dungeon (examples/games/gfx_dungeon.fs) - fait le 2026-11-05
 
