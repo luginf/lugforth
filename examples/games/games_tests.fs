@@ -567,6 +567,9 @@ loop
 0 lr-load  0 to lr-wait  70 0 le.x !  70 0 le.y !
 1 lr-dig   8 8 lr-t@ 32 t=   0 le.s @ 3 t=   0 lh.on @ 1 t=
 300 0 do lr-holes-step loop   8 8 lr-t@ 35 t=   0 lh.on @ 0 t=
+\ digging works while walking: the runner is put on its tile, a climb in progress does not dig
+0 lr-load  0 to lr-wait  73 0 le.x !  70 0 le.y !   1 lr-dig   0 le.s @ 3 t=   0 le.x @ 70 t=   8 8 lr-t@ 32 t=
+0 lr-load  0 to lr-wait  50 0 le.x !  73 0 le.y !   1 lr-dig   0 le.s @ 0 t=
 \ the solid bricks and the ones with something over them cannot be dug
 0 lr-load  0 to lr-wait  50 0 le.x !  140 0 le.y !   1 lr-dig   6 15 lr-t@ 64 t=   0 le.s @ 0 t=
 \ a guard falls in a hole, is stuck, climbs out, or is crushed when the hole closes

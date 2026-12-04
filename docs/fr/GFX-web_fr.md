@@ -80,19 +80,11 @@ touche dans `context.sdl.down` (les mêmes codes que le clavier), donc
 les deux palettes peuvent être tenues à la fois, ce que le pointeur
 unique du canevas ne peut pas faire.
 
-Dans Lode Runner (`gfx_loderunner.html`) le menu, montré en premier et
-par `m`, règle la difficulté (facile: les gardes tombent dans les trous
-comme dans le jeu d'origine; moyen: ils contournent un trou creusé loin
-d'eux; difficile: ils voient toujours les trous) et les six touches. Sur
-un écran tactile (ou avec `?touch`) la page montre une couche de
-commandes: un levier flottant (poser le doigt en fixe le centre; le
-bouger depuis là), CREUSER à gauche et à droite, PAUSE, MENU et OK; ils
-continuent de marcher quand les touches sont changées.
-
-Corridor (`gfx_corridor.html`) a aussi des commandes tactiles: glisser un
-doigt sur le jeu pour voler (le vaisseau suit le mouvement, comme la
-raquette de Breakout), TIR, PAUSE et OK; un toucher après la fin
-rejoue.
+Lode Runner, Corridor et Pac-Man (`gfx_loderunner.html`,
+`gfx_corridor.html`, `gfx_pacman.html`) montrent sur écran tactile un
+levier flottant en bas à gauche: son centre est là où le doigt se pose.
+Dans Corridor le levier est analogique et un glissement n'importe où
+sur le jeu pilote aussi le vaisseau.
 
 ## Ce qui existe
 

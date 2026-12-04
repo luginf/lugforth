@@ -329,7 +329,7 @@ create lr-was 256 allot   lr-was 256 erase
 : lr-dig ( d -- )   ( the brick down left or down right of the runner )
   to lr-dd
   0 le.f @ if exit then
-  0 le.x @ lr-t mod  0 le.y @ lr-t mod or if exit then
+  0 le.y @ lr-t mod if exit then   \ not in the middle of a climb: a step sideways is fine, the runner is put on its tile
   0 lr-cx 0 lr-cy lr-t@ [char] - = if exit then
   0 lr-cx lr-dd + 0 lr-cy 1+ lr-t@ [char] # <> if exit then
   0 lr-cx lr-dd + 0 lr-cy lr-t@ 32 <> if exit then
@@ -339,6 +339,7 @@ create lr-was 256 allot   lr-was 256 erase
       1 i lh.on !   300 i lh.t !
       0 lr-cx lr-dd + i lh.x !   0 lr-cy 1+ i lh.y !
       32 0 lr-cx lr-dd + 0 lr-cy 1+ lr-t!
+      0 lr-cx lr-t * 0 le.x !
       3 0 le.s !   12 0 le.t !   lr-dd 0> 1 and 0 le.v !
       220 40 beep
       leave

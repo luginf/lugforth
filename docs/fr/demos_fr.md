@@ -25,14 +25,13 @@ Tout tourne dans le navigateur, sans rien installer. Voir aussi la
 * [Démineur](demo/terminal.html?run=gfx_minesweeper.fs)
 * [Mastermind](demo/terminal.html?run=gfx_mastermind.fs)
 * [Space Invaders](demo/terminal.html?run=gfx_invaders.fs)
-* [Pac-Man](demo/terminal.html?run=gfx_pacman.fs)
+* [Pac-Man](demo/gfx_pacman.html) (commandes tactiles sur téléphone)
 * [Digger](demo/terminal.html?run=gfx_spr.fs,gfx_digger_sprites.fs,gfx_digger.fs)
-* [Corridor](demo/gfx_corridor.html) (glisser un doigt pour voler sur
+* [Corridor](demo/gfx_corridor.html) (commandes tactiles sur
   téléphone) : un jeu de tir en fil de fer 3D
-* [Lode Runner](demo/gfx_loderunner.html) (boutons tactiles sur
+* [Lode Runner](demo/gfx_loderunner.html) (commandes tactiles sur
   téléphone) : de l'or, des échelles, des cordes et des gardiens, avec
-  des trous creusés dans les briques ; trois niveaux de difficulté
-  (facile, moyen, difficile) et des touches modifiables dans le menu
+  des trous creusés dans les briques
 * [Donjon](demo/terminal.html?run=dungeon_levels.fs,gfx_dungeon.fs) : un
   jeu de donjon à la première personne dans le style de Dungeon Master,
   case par case, sur trois niveaux

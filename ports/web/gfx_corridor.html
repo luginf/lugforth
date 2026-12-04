@@ -24,13 +24,14 @@ limitations under the License.
   fire, p pause, Esc quits. Mouse or finger: drag anywhere on the game to
   fly (the ship follows the move, as a paddle does in Breakout); a tap
   after the end plays again. On a touch screen (or with ?touch in the
-  address) a layer of buttons is drawn over the page: FIRE (hold it for a
-  burst), PAUSE and OK (Enter). Each button follows its own finger, so one
-  can drag with one finger and fire with another. They set the keys in
-  context.sdl.down, the same codes as the keyboard.
-  The Forth file is fetched with XMLHttpRequest, so serve it over http
-  from out/web, where ninja web copies this page, its .fs file and lugforth.js:
-  ninja web && cd out/web && python3 -m http.server
+  address) a layer of controls is drawn over the page: an analog stick at
+  the bottom left (the finger lands where the stick is centered, the ship
+  flies faster the harder it is pushed: the stick moves the pointer of the
+  game with the mouse button held, as a drag would), FIRE (hold it for a
+  burst), PAUSE and OK (Enter).
+  The Forth files are fetched with XMLHttpRequest, so serve them over http
+  from out/web, where ninja web copies this page, its .fs files, gfx_touch.js
+  and lugforth.js: ninja web && cd out/web && python3 -m http.server
 -->
 <style>
   body { background: #000; color: #fff; font-family: sans-serif; }
@@ -42,14 +43,18 @@ limitations under the License.
   #pad div { position: fixed; z-index: 100001; box-sizing: border-box;
              display: flex; align-items: center; justify-content: center;
              color: rgba(255, 255, 255, 0.7); font: bold 15px sans-serif;
-             border: 2px solid rgba(85, 255, 255, 0.55); border-radius: 12px;
-             background: rgba(85, 255, 255, 0.08);
+             border: 2px solid rgba(85,255,255, 0.55); border-radius: 12px;
+             background: rgba(85,255,255, 0.08);
              touch-action: none; user-select: none; -webkit-user-select: none; }
-  #pad div.on { background: rgba(85, 255, 255, 0.35); }
+  #pad div.on { background: rgba(85,255,255, 0.4); }
+  /* the stick: a zone at the bottom left, under the game in portrait */
+  #pad #zone { left: 0; bottom: 0; width: 55%; height: 34%; border: 0; border-radius: 0;
+               background: none; }
   #fire  { right: 3%; bottom: 4%; width: 36vmin; height: 36vmin; border-radius: 50%; }
   #pause { right: 3%; top: 2%; width: 20%; height: 7%; }
   #ok    { right: 25%; top: 2%; width: 14%; height: 7%; }
   @media (orientation: landscape) {
+    #pad #zone { width: 28%; height: 62%; }
     #fire  { width: 32vmin; height: 32vmin; }
     #pause { width: 10%; height: 11%; }
     #ok    { right: 14%; width: 8%; height: 11%; }
@@ -60,53 +65,16 @@ limitations under the License.
   <button onclick="location.reload()">Play again</button>
 </div>
 <div id="pad">
+  <div id="zone"></div>
   <div id="fire">FIRE</div>
   <div id="pause">PAUSE</div>
   <div id="ok">OK</div>
 </div>
+<script src="gfx_touch.js"></script>
 <script>
-  (function() {
-    function sdl() { return window.lugforth && window.lugforth.sdl; }
-    function setkey(code, on) {
-      var S = sdl();
-      if (!S) { return; }
-      if (on && !S.down[code]) { S.hit[code] = 1; }
-      S.down[code] = on ? 1 : 0;
-    }
-    // A button holds a key of the game while a finger (or the mouse) is on it.
-    function bind(id, code) {
-      var el = document.getElementById(id);
-      function down(e) {
-        var S = sdl();
-        e.preventDefault(); e.stopPropagation();
-        if (!S || !S.open) { return; }
-        if (S.ensureAudio) { S.ensureAudio(); }
-        setkey(code, true);
-        el.classList.add('on');
-        el.setPointerCapture(e.pointerId);
-      }
-      function up(e) { setkey(code, false); el.classList.remove('on'); }
-      el.addEventListener('pointerdown', down);
-      el.addEventListener('pointerup', up);
-      el.addEventListener('pointercancel', up);
-      el.addEventListener('lostpointercapture', up);
-      el.addEventListener('contextmenu', function(e) { e.preventDefault(); });
-    }
-    bind('fire', 32); bind('pause', 112); bind('ok', 13);
-
-    var touch = /[?&]touch\b/.test(location.search) ||
-                'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    // Show the controls while the game screen is open, and "Play again" when
-    // the game closes it (Esc): the Forth interpreter stops there (bye).
-    var was = false;
-    setInterval(function() {
-      var S = sdl();
-      var open = !!(S && S.open);
-      document.getElementById('pad').style.display = open && touch ? 'block' : 'none';
-      if (was && !open) { document.getElementById('again').style.display = 'flex'; }
-      was = open;
-    }, 300);
-  })();
+  var st = LugTouch.stick({ zone: 'zone', mode: 'analog', rad: 52, color: '85,255,255', gainx: 5, gainy: 4 });
+  LugTouch.bind('fire', 32); LugTouch.bind('pause', 112); LugTouch.bind('ok', 13);
+  LugTouch.run({ pad: 'pad', again: 'again', sticks: [st] });
 </script>
 <script type="text/forth" src="gfx_corridor.fs"></script>
 <script src="lugforth.js"></script>
