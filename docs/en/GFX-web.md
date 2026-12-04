@@ -71,6 +71,16 @@ key in `context.sdl.down` (the same codes as the keyboard), so both
 flippers can be held at once, which the single pointer of the canvas
 cannot do.
 
+In Lode Runner (`gfx_loderunner.html`) the menu, shown first and by `m`,
+sets the skill (easy: the guards walk into the holes as in the original
+game; medium: they go round a hole dug far from them; hard: they always
+see the holes) and the six keys. On a touch screen (or with `?touch`)
+the page shows a layer of buttons: a cross, DIG left and right, PAUSE,
+MENU and OK; they keep working when the keys are changed.
+
+Corridor (`gfx_corridor.html`) has touch controls too: a round stick (slide
+a finger toward a side or a corner: diagonals work), FIRE, PAUSE and OK.
+
 ## What exists
 
 These words have the same names and stack effects as on Linux, see

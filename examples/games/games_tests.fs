@@ -573,6 +573,26 @@ loop
 60 0 do 1 lr-guard-step  1 +to lr-tick loop    1 le.s @ 1 t=   1 lr-cx 8 t=   1 lr-cy 8 t=
 299 0 do lr-holes-step loop   1 le.s @ 1 t=   8 8 lr-t@ 32 t=
 lr-holes-step   8 8 lr-t@ 35 t=   1 le.s @ 0 t=   1 le.y @ 0 t=
+\ the guards and a hole dug between them and the runner: HARD goes round (turns back), EASY walks in,
+\ MEDIUM goes round a hole dug far from it and walks in when it is close
+: lr-hole-case ( gx skill -- dir )
+  to lr-diff  0 lr-load  0 to lr-wait
+  100 0 le.x !  30 0 le.y !  1 lr-dig
+  10 * 1 le.x !  30 1 le.y !  1 1 le.on !  0 1 le.s !  0 1 le.f !
+  1 to lr-gi  lr-decide  1 le.d @ ;
+14 2 lr-hole-case 2 t=
+14 0 lr-hole-case 1 t=
+14 1 lr-hole-case 1 t=
+20 1 lr-hole-case 2 t=
+20 0 lr-hole-case 1 t=
+20 2 lr-hole-case 2 t=
+1 to lr-diff
+\ the map is whole again after the search: the hole is still open
+lr-show-holes   11 4 lr-t@ 32 t=
+\ the keys: the table of the choices, back to the defaults
+112 lr-kmap !  lr-keys-reset  lr-kmap @ 97 t=   5 cells lr-kmap + @ 120 t=
+97 lr-bindable? -1 t=   107 lr-bindable? 0 t=   77 lr-bindable? 0 t=
+55 lr-bindable? -1 t=   44 lr-bindable? -1 t=
 \ the runner dies if a free guard touches it, not if the guard is stuck
 0 lr-load  0 to lr-wait  124 1 le.x !  140 1 le.y !  0 0 le.s !   lr-collide   lr-dying 0<> -1 t=
 0 lr-load  0 to lr-wait  124 1 le.x !  140 1 le.y !  1 1 le.s !   0 to lr-dying   lr-collide   lr-dying 0 t=

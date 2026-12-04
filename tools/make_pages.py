@@ -225,7 +225,7 @@ def main():
                  'fm_midi_parser.fs', 'fm_engine_web.fs', 'gfx_roguelike.html',
                  'gfx_roguelike.fs', 'gfx_tiles.png', 'gfx_raycaster.html', 'gfx_raycaster.fs', 'gl_demo.html', 'gl_demo.fs', 'gl_scene.fs', 'gl_obj.fs',
                  'gl_house.obj', 'gl_house.mtl', 'gl_tree.obj', 'gl_tree.mtl',
-                 'gfx_pinball.html',
+                 'gfx_pinball.html', 'gfx_loderunner.html', 'gfx_corridor.html',
                  'pinball_common.fs', 'pinball_raid.fs', 'pinball_night.fs',
                  'pinball_menu.fs',
                  # games without a page of their own: terminal.html?run=<file>.fs
