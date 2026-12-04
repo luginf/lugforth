@@ -11,8 +11,8 @@ Tout tourne dans le navigateur, sans rien installer. Voir aussi la
 * [3D](demo/gl_demo.html) : les lettres `: LugForth ;` et deux petites
   maisons (dont un modèle OBJ de Kenney, CC0), avec la carte graphique
   (WebGL 2)
-* [Raycaster](demo/gfx_raycaster.html) : un labyrinthe 3D, dirigé à la
-  souris
+* [Raycaster](demo/gfx_raycaster.html) (commandes tactiles sur
+  téléphone) : un labyrinthe 3D, dirigé à la souris
 * [Échecs](demo/chess.html) contre l'ordinateur, aussi
   [dans le terminal](demo/terminal.html?run=chess_console.fs) (coups tapés
   comme e2e4, Forth standard seul)
@@ -20,19 +20,19 @@ Tout tourne dans le navigateur, sans rien installer. Voir aussi la
   [dans le terminal](demo/terminal.html?run=draughts_console.fs) (coups
   tapés comme 32-28)
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
-* [Snake](demo/terminal.html?run=gfx_snake.fs)
-* [Tetris](demo/terminal.html?run=gfx_tetris.fs)
-* [Démineur](demo/terminal.html?run=gfx_minesweeper.fs)
+* [Snake](demo/gfx_snake.html) (commandes tactiles sur téléphone)
+* [Tetris](demo/gfx_tetris.html) (commandes tactiles sur téléphone)
+* [Démineur](demo/gfx_minesweeper.html) (commandes tactiles sur téléphone)
 * [Mastermind](demo/terminal.html?run=gfx_mastermind.fs)
-* [Space Invaders](demo/terminal.html?run=gfx_invaders.fs)
+* [Space Invaders](demo/gfx_invaders.html) (commandes tactiles sur téléphone)
 * [Pac-Man](demo/gfx_pacman.html) (commandes tactiles sur téléphone)
-* [Digger](demo/terminal.html?run=gfx_spr.fs,gfx_digger_sprites.fs,gfx_digger.fs)
+* [Digger](demo/gfx_digger.html) (commandes tactiles sur téléphone)
 * [Corridor](demo/gfx_corridor.html) (commandes tactiles sur
   téléphone) : un jeu de tir en fil de fer 3D
 * [Lode Runner](demo/gfx_loderunner.html) (commandes tactiles sur
   téléphone) : de l'or, des échelles, des cordes et des gardiens, avec
   des trous creusés dans les briques
-* [Donjon](demo/terminal.html?run=dungeon_levels.fs,gfx_dungeon.fs) : un
+* [Donjon](demo/gfx_dungeon.html) (commandes tactiles sur téléphone) : un
   jeu de donjon à la première personne dans le style de Dungeon Master,
   case par case, sur trois niveaux
 

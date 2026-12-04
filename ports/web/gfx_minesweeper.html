@@ -1,0 +1,93 @@
+<!--
+Copyright 2026 Luginfo10
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Lugforth Minesweeper</title>
+<!--
+  Minesweeper, the very same file as on Linux (examples/games/gfx_minesweeper.fs).
+  Click or tap a cell to open it (on a number: open around it), right click or
+  f puts a flag, 1 2 3 start a new game (9x9, 16x16, 30x16), Esc quits. On a
+  touch screen (or with ?touch in the address) there is no right button, so
+  the button FLAG at the bottom switches the taps to flags (it stays lit
+  while it is on); 1, 2 and 3 start a new game of that size.
+  The Forth files are fetched with XMLHttpRequest, so serve them over http
+  from out/web, where ninja web copies this page, its .fs files, gfx_touch.js
+  and lugforth.js: ninja web && cd out/web && python3 -m http.server
+-->
+<style>
+  body { background: #000; color: #fff; font-family: sans-serif; }
+  #again { position: fixed; inset: 0; display: none; align-items: center;
+           justify-content: center; flex-direction: column; gap: 1em;
+           z-index: 200000; background: #000; color: #fff; }
+  #again button { font-size: 1.5em; padding: 0.5em 1.5em; cursor: pointer; }
+  #pad { display: none; }
+  #pad div { position: fixed; z-index: 100001; box-sizing: border-box;
+             display: flex; align-items: center; justify-content: center;
+             color: rgba(255, 255, 255, 0.7); font: bold 15px sans-serif;
+             border: 2px solid rgba(200,200,200, 0.55); border-radius: 12px;
+             background: rgba(200,200,200, 0.08);
+             touch-action: none; user-select: none; -webkit-user-select: none; }
+  #pad div.on { background: rgba(200,200,200, 0.4); }
+  #flag { left: 3%; bottom: 3%; width: 28%; height: 9%; }
+  #n1   { left: 36%; bottom: 3%; width: 16%; height: 9%; }
+  #n2   { left: 55%; bottom: 3%; width: 16%; height: 9%; }
+  #n3   { left: 74%; bottom: 3%; width: 16%; height: 9%; }
+  #pad #flag.flagging { background: rgba(255, 80, 80, 0.5); border-color: rgba(255, 80, 80, 0.9); }
+  @media (orientation: landscape) {
+    #flag { width: 12%; height: 16%; bottom: 3%; }
+    #n1   { left: 3%; bottom: 22%; width: 7%; height: 14%; }
+    #n2   { left: 3%; bottom: 40%; width: 7%; height: 14%; }
+    #n3   { left: 3%; bottom: 58%; width: 7%; height: 14%; }
+  }
+</style>
+<div id="again">
+  <div>Game closed.</div>
+  <button onclick="location.reload()">Play again</button>
+</div>
+<div id="pad">
+  <div id="flag">FLAG</div>
+  <div id="n1">1</div>
+  <div id="n2">2</div>
+  <div id="n3">3</div>
+</div>
+<script src="gfx_touch.js"></script>
+<script>
+  // FLAG: a toggle. While it is on, a tap on the game is a right click (a flag)
+  // instead of a left click: the listener sees the tap first and the game never gets it.
+  var flag = document.getElementById('flag'), flagging = false, tapped = false;
+  flag.addEventListener('pointerdown', function(e) {
+    e.preventDefault(); e.stopPropagation();
+    flagging = !flagging; flag.classList.toggle('flagging', flagging);
+  });
+  function S() { return window.lugforth && window.lugforth.sdl; }
+  document.addEventListener('pointerdown', function(e) {
+    var s = S();
+    if (!flagging || !s || !s.open || e.target.closest('#pad')) { return; }
+    e.preventDefault(); e.stopPropagation();
+    s.pos(e); tapped = true;
+    if (!s.down[253]) { s.hit[253] = 1; }
+    s.down[253] = 1;
+  }, true);
+  function release() { var s = S(); if (tapped && s) { s.down[253] = 0; tapped = false; } }
+  document.addEventListener('pointerup', release, true);
+  document.addEventListener('pointercancel', release, true);
+  LugTouch.bind('n1', 49); LugTouch.bind('n2', 50); LugTouch.bind('n3', 51);
+  LugTouch.run({ pad: 'pad', again: 'again', sticks: [] });
+</script>
+<script type="text/forth" src="gfx_minesweeper.fs"></script>
+<script src="lugforth.js"></script>

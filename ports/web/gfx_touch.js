@@ -49,7 +49,9 @@ window.LugTouch = (function() {
   // (a ring and a knob show it, a faint ring shows where to put the finger), and
   // while the finger stays on the glass the move from there is read.
   //   mode 'dir'    four arrows (208 207 210 209), nothing for a small move: the
-  //                 stronger axis wins, `vbias` below 1 favors up and down (ladders)
+  //                 stronger axis wins, `vbias` below 1 favors up and down (ladders),
+  //                 axes 'h' keeps left and right only (Space Invaders), 'hd' left,
+  //                 right and down (Tetris), diag: true reads both axes at once
   //   mode 'analog' the pointer of the game moves at a speed that follows the
   //                 push, with the mouse button held: a game that follows a mouse
   //                 drag (Corridor) gets an analog stick; gainx and gainy are the
@@ -79,7 +81,13 @@ window.LugTouch = (function() {
         vy = Math.abs(dy) < RAD * 0.1 ? 0 : Math.max(-1, Math.min(1, dy / RAD));
         return;
       }
+      if (o.axes === 'hd') { dy = Math.max(dy, 0); m = Math.hypot(dx, dy); }   // left, right and down only (Tetris)
       if (m < RAD * (o.dead || 0.2)) { arrows(0, 0, 0, 0); return; }
+      if (o.diag) {   // both axes at once (walking and turning): each one when it is far enough
+        var t = RAD * (o.dead || 0.2);
+        arrows(dx < -t, dx > t, dy < -t, dy > t); return;
+      }
+      if (o.axes === 'h') { arrows(dx < 0, dx > 0, 0, 0); return; }
       if (Math.abs(dy) >= (o.vbias || 1) * Math.abs(dx)) { arrows(0, 0, dy < 0, dy > 0); }
       else { arrows(dx < 0, dx > 0, 0, 0); }
     }
@@ -118,7 +126,6 @@ window.LugTouch = (function() {
   // Show the controls while the game screen is open (on a touch screen, or with
   // ?touch), and "Play again" when the game closes it (Esc): the Forth file ends with bye.
   function run(o) {
-    var touch = /[?&]touch\b/.test(location.search) || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     var was = false;
     setInterval(function() {
       var S = sdl(), open = !!(S && S.open);
@@ -129,5 +136,15 @@ window.LugTouch = (function() {
     }, 300);
   }
 
-  return { bind: bind, stick: stick, run: run };
+  var touch = /[?&]touch\b/.test(location.search) || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  // Press a key for a moment, once the game screen is open (a setting to change at the start)
+  function tap(code, after) {
+    var t = setInterval(function() {
+      var S = sdl();
+      if (!S || !S.open) { return; }
+      clearInterval(t);
+      setTimeout(function() { setkey(code, true); setTimeout(function() { setkey(code, false); }, 120); }, after || 500);
+    }, 100);
+  }
+  return { bind: bind, stick: stick, run: run, touch: touch, tap: tap, setkey: setkey };
 })();

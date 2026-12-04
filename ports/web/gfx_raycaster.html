@@ -16,17 +16,22 @@ limitations under the License.
 
 <!DOCTYPE html>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Lugforth Raycaster</title>
 <!--
   A Doom-like maze drawn by raycasting, written once with the sdl2 short
   words: the very same file, examples/games/gfx_raycaster.fs, also runs on
   Linux with SDL2. The mouse turns (the further from the middle of the
   picture, the faster) and looks up and down; w a s d or the arrows walk and
-  turn, m switches the mouse off, Esc quits.
-  The Forth file is fetched with XMLHttpRequest, so serve it over http
-  from out/web, where ninja web copies this page, its .fs files and lugforth.js:
-  ninja web && cd out/web && python3 -m http.server
+  turn, m switches the mouse off, Esc quits. On a touch screen (or with
+  ?touch in the address) a layer of controls is drawn over the page: a
+  floating stick at the bottom left (up and down walk, left and right turn,
+  both at once for a curve) and SLIDE left and right (a, d). The mouse look
+  is switched off at the start there, since a finger that has left the glass
+  would keep the last place of the pointer and the view would go on turning.
+  The Forth files are fetched with XMLHttpRequest, so serve them over http
+  from out/web, where ninja web copies this page, its .fs files, gfx_touch.js
+  and lugforth.js: ninja web && cd out/web && python3 -m http.server
 -->
 <style>
   body { background: #101830; color: #fff; font-family: sans-serif; }
@@ -34,23 +39,39 @@ limitations under the License.
            justify-content: center; flex-direction: column; gap: 1em;
            z-index: 200000; background: #101830; color: #fff; }
   #again button { font-size: 1.5em; padding: 0.5em 1.5em; cursor: pointer; }
+  #pad { display: none; }
+  #pad div { position: fixed; z-index: 100001; box-sizing: border-box;
+             display: flex; align-items: center; justify-content: center;
+             color: rgba(255, 255, 255, 0.7); font: bold 15px sans-serif;
+             border: 2px solid rgba(120,200,255, 0.55); border-radius: 12px;
+             background: rgba(120,200,255, 0.08);
+             touch-action: none; user-select: none; -webkit-user-select: none; }
+  #pad div.on { background: rgba(120,200,255, 0.4); }
+  /* the stick: a zone at the bottom left, under the game in portrait */
+  #pad #zone { left: 0; bottom: 0; width: 55%; height: 34%; border: 0; border-radius: 0; background: none; }
+  @media (orientation: landscape) { #pad #zone { width: 28%; height: 62%; } }
+  #sl { right: 21%; bottom: 4%; width: 20%; height: 14%; }
+  #sr { right: 3%; bottom: 4%; width: 20%; height: 14%; }
+  @media (orientation: landscape) {
+    #sl { right: 12%; bottom: 8%; width: 9%; height: 26%; }
+    #sr { right: 2%; bottom: 8%; width: 9%; height: 26%; }
+  }
 </style>
 <div id="again">
   <div>Game closed.</div>
   <button onclick="location.reload()">Play again</button>
 </div>
+<div id="pad">
+  <div id="zone"></div>
+  <div id="sl">SLIDE &#9664;</div>
+  <div id="sr">SLIDE &#9654;</div>
+</div>
+<script src="gfx_touch.js"></script>
 <script>
-  // Show "Play again" when the game closes its screen (Esc). The Forth
-  // interpreter stops there because the game file ends with bye.
-  (function() {
-    var was = false;
-    setInterval(function() {
-      var s = window.lugforth && window.lugforth.sdl;
-      var open = !!(s && s.open);
-      if (was && !open) { document.getElementById('again').style.display = 'flex'; }
-      was = open;
-    }, 300);
-  })();
+  var st = LugTouch.stick({ zone: 'zone', mode: 'dir', diag: true, rad: 40, dead: 0.25, color: '120,200,255' });
+  LugTouch.bind('sl', 97); LugTouch.bind('sr', 100);
+  if (LugTouch.touch) { LugTouch.tap(109, 700); }   // m: the mouse look off
+  LugTouch.run({ pad: 'pad', again: 'again', sticks: [st] });
 </script>
 <script type="text/forth" src="gfx_raycaster.fs"></script>
 <script src="lugforth.js"></script>

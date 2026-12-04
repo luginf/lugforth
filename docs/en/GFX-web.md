@@ -71,11 +71,12 @@ key in `context.sdl.down` (the same codes as the keyboard), so both
 flippers can be held at once, which the single pointer of the canvas
 cannot do.
 
-Lode Runner, Corridor and Pac-Man (`gfx_loderunner.html`,
-`gfx_corridor.html`, `gfx_pacman.html`) show a floating stick at the
-bottom left on a touch screen: it is centered where the finger lands.
-In Corridor the stick is analog and a drag anywhere on the game flies
-the ship as well.
+The other games (Lode Runner, Corridor, Pac-Man, Digger, Space
+Invaders, Snake, Tetris, Dungeon, Raycaster) show a floating stick at
+the bottom left on a touch screen, centered where the finger lands, and
+the buttons they need. In Corridor the stick is analog and a drag
+anywhere flies the ship too; Minesweeper has a FLAG button that turns
+the taps into flags.
 
 ## What exists
 

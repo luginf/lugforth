@@ -11,8 +11,8 @@ Everything runs in your browser, no install. See also the
 * [3D](demo/gl_demo.html): the letters `: LugForth ;` and two small
   houses (one from an OBJ model by Kenney, CC0), with the graphics card
   (WebGL 2)
-* [Raycaster](demo/gfx_raycaster.html): a 3D maze, steered with the
-  mouse
+* [Raycaster](demo/gfx_raycaster.html) (touch controls on phones): a
+  3D maze, steered with the mouse
 * [Chess](demo/chess.html) against the computer, also
   [in the terminal](demo/terminal.html?run=chess_console.fs) (moves typed
   as e2e4, standard Forth only)
@@ -20,18 +20,18 @@ Everything runs in your browser, no install. See also the
   [in the terminal](demo/terminal.html?run=draughts_console.fs) (moves
   typed as 32-28)
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
-* [Snake](demo/terminal.html?run=gfx_snake.fs)
-* [Tetris](demo/terminal.html?run=gfx_tetris.fs)
-* [Minesweeper](demo/terminal.html?run=gfx_minesweeper.fs)
+* [Snake](demo/gfx_snake.html) (touch controls on phones)
+* [Tetris](demo/gfx_tetris.html) (touch controls on phones)
+* [Minesweeper](demo/gfx_minesweeper.html) (touch controls on phones)
 * [Mastermind](demo/terminal.html?run=gfx_mastermind.fs)
-* [Space Invaders](demo/terminal.html?run=gfx_invaders.fs)
+* [Space Invaders](demo/gfx_invaders.html) (touch controls on phones)
 * [Pac-Man](demo/gfx_pacman.html) (touch controls on phones)
-* [Digger](demo/terminal.html?run=gfx_spr.fs,gfx_digger_sprites.fs,gfx_digger.fs)
+* [Digger](demo/gfx_digger.html) (touch controls on phones)
 * [Corridor](demo/gfx_corridor.html) (touch controls on phones): a
   wireframe 3D rail shooter
 * [Lode Runner](demo/gfx_loderunner.html) (touch controls on phones):
   gold, ladders, ropes and guards, with holes dug in the bricks
-* [Dungeon](demo/terminal.html?run=dungeon_levels.fs,gfx_dungeon.fs): a
+* [Dungeon](demo/gfx_dungeon.html) (touch controls on phones): a
   first-person dungeon crawler in the style of Dungeon Master, square by
   square, on three levels
 
