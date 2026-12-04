@@ -71,17 +71,11 @@ key in `context.sdl.down` (the same codes as the keyboard), so both
 flippers can be held at once, which the single pointer of the canvas
 cannot do.
 
-In Lode Runner (`gfx_loderunner.html`) the menu, shown first and by `m`,
-sets the skill (easy: the guards walk into the holes as in the original
-game; medium: they go round a hole dug far from them; hard: they always
-see the holes) and the six keys. On a touch screen (or with `?touch`)
-the page shows a layer of controls: a floating stick (put a finger down:
-that is its center; move it from there), DIG left and right, PAUSE, MENU
-and OK; they keep working when the keys are changed.
-
-Corridor (`gfx_corridor.html`) has touch controls too: drag a finger
-anywhere on the game to fly (the ship follows the move, as the paddle
-does in Breakout), FIRE, PAUSE and OK; a tap after the end plays again.
+Lode Runner, Corridor and Pac-Man (`gfx_loderunner.html`,
+`gfx_corridor.html`, `gfx_pacman.html`) show a floating stick at the
+bottom left on a touch screen: it is centered where the finger lands.
+In Corridor the stick is analog and a drag anywhere on the game flies
+the ship as well.
 
 ## What exists
 

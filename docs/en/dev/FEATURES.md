@@ -519,9 +519,18 @@ the middle of `spr-build`.
 
 A shooter in the spirit of Star Fox on a vector screen, from a mockup of
 the user (cyan lines, red sun, towers on both sides, floor grid, a small
-white ship). POSIX and web (`gfx_corridor.html`, with touch controls on a phone: drag a finger anywhere to fly, as a paddle in Breakout (`cr-touch`: the ship follows the move of the pointer, relative, so the finger does not hide it), buttons FIRE, PAUSE, OK, a tap after the end plays again; or `terminal.html?run=gfx_corridor.fs`); it
-also runs on the DOS port (reported by the maintainer, 2026-11-04). All
-lines, no hidden-line removal.
+white ship). POSIX and web (`gfx_corridor.html`, or
+`terminal.html?run=gfx_corridor.fs`); it also runs on the DOS port
+(reported by the maintainer, 2026-11-04). All lines, no hidden-line
+removal.
+
+On a phone `gfx_corridor.html` adds the touch layer (below): a drag
+anywhere on the game flies the ship as a paddle moves in Breakout
+(`cr-touch`: the ship follows the move of the pointer, relative, so the
+finger does not hide it), an analog stick at the bottom left does the
+same at a speed that follows the push (the page moves the pointer of
+the game with the button held, so the Forth file knows nothing of it),
+and FIRE, PAUSE and OK buttons. A tap after the end plays again.
 
 - The 3D is one perspective division: a point (x y z) with z the
   distance from the camera goes to column `cx + (x - camx) * f / z` and
@@ -618,19 +627,14 @@ sets before each body (white runner, red guards).
   then the next key pressed, Esc cancels; p k m r and the capitals are
   not offered). `lr-kfix` (arrows, `,` `.`) always works too, which the
   touch buttons rely on. The choices live in the session only.
-- Touch: `ports/web/gfx_loderunner.html` loads the three files like
-  `pinball` does its own and draws a layer of controls over the page
-  on a touch screen (or `?touch`): a floating stick (the finger lands
-  where the stick is centered, and the move from there is read as an
-  analog stick: the stronger axis gives the arrow, a small move gives
-  none; a ring and a knob show it), DIG left and right, PAUSE, MENU,
-  OK (Enter). A tap on a line of the menu (SKILL, KEYS, PLAY, or the
-  keys screen) chooses it, a tap after the end plays again
-  (`lr-tap-row`). Each control holds keys in `context.sdl.down`, so
-  run and dig can be held together; portrait and landscape have their
-  own layout. Looked at in headless Chromium with an emulated phone
-  (menu, play, the stick up, down, left, right and released), not on a
-  real phone.
+- Touch: `ports/web/gfx_loderunner.html` (the touch layer, below): a
+  stick with four arrows (a small dead zone, a bias toward up and down
+  so that a ladder is climbed even if the finger drifts sideways), DIG
+  left and right, PAUSE, MENU, OK. A tap on a line of the menu (SKILL,
+  KEYS, PLAY, or the keys screen) chooses it, a tap after the end plays
+  again (`lr-tap-row`). DIG digs at once, whatever the stick does:
+  `lr-dig` puts the runner on its tile if it is between two (a climb in
+  progress does not dig).
 - Tests: the "Lode Runner" part of `examples/games/games_tests.fs`: a
   flood fill with `lr-moves` checks that every level can be finished
   without digging (all the gold and the way out reachable), walking,
@@ -639,6 +643,24 @@ sets before each body (white runner, red guards).
   steps that leaves the stack clean, the three skills against a hole
   (which way a guard goes), the keys table. Looked at in a real X window
   (Xvfb) and in headless Chromium (the web page runs and plays).
+
+## The touch layer of the game pages (ports/web/gfx_touch.js)
+
+`gfx_loderunner.html`, `gfx_corridor.html`, `gfx_pacman.html` (and the
+pinball page, with its own code) draw controls over the game on a touch
+screen or with `?touch`. `gfx_touch.js` holds what they share:
+`LugTouch.bind` (a button that holds a key in `context.sdl.down`, the
+same codes as the keyboard, so several fingers work at once),
+`LugTouch.stick` (a floating stick in a zone at the bottom left: the
+finger lands where the stick is centered, a ring and a knob show it, a
+faint ring shows the zone; mode `dir` gives the four arrows, mode
+`analog` moves the pointer of the game with the mouse button held) and
+`LugTouch.run` (the controls only while the game screen is open, and
+"Play again" when it closes). The games are the very same files as on
+Linux; the controls send the keys that always work (arrows, `,` `.`).
+Tried in headless Chromium with an emulated phone and touch events over
+the DevTools protocol (the arrows and the analog drift read back from
+`context.sdl`), not on a real phone.
 
 ## Dungeon (examples/games/gfx_dungeon.fs) - done 2026-11-05
 

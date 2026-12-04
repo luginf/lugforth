@@ -463,13 +463,18 @@ des jeux en chargeaient un qui changeait `cell` au milieu de
 Un jeu de tir dans l'esprit de Star Fox sur un écran vectoriel, d'après
 une maquette de l'utilisateur (lignes cyan, soleil rouge, tours des deux
 côtés, grille au sol, un petit vaisseau blanc). POSIX et web
-(`gfx_corridor.html`, avec des commandes tactiles sur téléphone: glisser
-un doigt n'importe où pour voler, comme la raquette de Breakout
-(`cr-touch`: le vaisseau suit le mouvement du pointeur, en relatif,
-donc le doigt ne le cache pas), boutons TIR, PAUSE, OK, un toucher
-après la fin rejoue; ou `terminal.html?run=gfx_corridor.fs`); il tourne aussi sur le port DOS
-(signalé par le mainteneur, le 2026-11-04). Que des
-lignes, pas d'élimination des parties cachées.
+(`gfx_corridor.html`, ou `terminal.html?run=gfx_corridor.fs`); il tourne
+aussi sur le port DOS (signalé par le mainteneur, le 2026-11-04). Que
+des lignes, pas d'élimination des parties cachées.
+
+Sur téléphone `gfx_corridor.html` ajoute la couche tactile (plus bas):
+un glissement n'importe où sur le jeu pilote le vaisseau comme une
+raquette dans Breakout (`cr-touch`: le vaisseau suit le mouvement du
+pointeur, en relatif, donc le doigt ne le cache pas), un levier
+analogique en bas à gauche fait pareil à une vitesse qui suit la
+poussée (la page déplace le pointeur du jeu bouton tenu, le fichier
+Forth n'en sait rien), et des boutons TIR, PAUSE, OK. Un toucher après
+la fin rejoue.
 
 - La 3D tient en une division de perspective: un point (x y z), z étant
   la distance à la caméra, va à la colonne `cx + (x - camx) * f / z` et
@@ -577,20 +582,14 @@ rouges).
   et les majuscules ne sont pas proposées). `lr-kfix` (flèches, `,`
   `.`) marche toujours, ce dont les boutons tactiles ont besoin. Les
   choix ne durent que la session.
-- Tactile: `ports/web/gfx_loderunner.html` charge les trois fichiers
-  comme `pinball` les siens et dessine une couche de commandes sur la
-  page sur un écran tactile (ou avec `?touch`): un levier flottant (le
-  doigt se pose là où le levier est centré, et le mouvement depuis ce
-  point est lu comme un stick analogique: l'axe le plus fort donne la
-  flèche, un petit mouvement n'en donne aucune; un anneau et un bouton
-  le montrent), CREUSER à gauche et à droite, PAUSE, MENU, OK
-  (Entrée). Un toucher sur une ligne du menu (SKILL, KEYS, PLAY, ou
-  l'écran des touches) la choisit, un toucher après la fin rejoue
-  (`lr-tap-row`). Chaque commande tient des touches dans
-  `context.sdl.down`, donc on peut courir et creuser en même temps;
-  portrait et paysage ont chacun leur disposition. Regardé dans
-  Chromium sans écran avec un téléphone émulé (menu, jeu, le levier en
-  haut, bas, gauche, droite et relâché), pas sur un vrai téléphone.
+- Tactile: `ports/web/gfx_loderunner.html` (la couche tactile, plus
+  bas): un levier à quatre flèches (une petite zone morte, un biais vers
+  le haut et le bas pour qu'une échelle se monte même si le doigt dérive
+  de côté), CREUSER à gauche et à droite, PAUSE, MENU, OK. Un toucher
+  sur une ligne du menu (SKILL, KEYS, PLAY, ou l'écran des touches) la
+  choisit, un toucher après la fin rejoue (`lr-tap-row`). CREUSER creuse
+  tout de suite, quoi que fasse le levier: `lr-dig` remet le coureur sur
+  sa case s'il est entre deux (une montée en cours ne creuse pas).
 - Tests: la partie « Lode Runner » de `examples/games/games_tests.fs`:
   un remplissage avec `lr-moves` vérifie que chaque niveau peut être
   fini sans creuser (tout l'or et la sortie atteignables), la marche, les
@@ -601,6 +600,26 @@ rouges).
   touches. Regardé dans une vraie
   fenêtre X (Xvfb) et dans Chromium sans écran (la page web tourne et se
   joue).
+
+## La couche tactile des pages de jeux (ports/web/gfx_touch.js)
+
+`gfx_loderunner.html`, `gfx_corridor.html`, `gfx_pacman.html` (et la
+page du flipper, avec son propre code) dessinent des commandes sur le
+jeu sur un écran tactile ou avec `?touch`. `gfx_touch.js` garde ce
+qu'elles partagent: `LugTouch.bind` (un bouton qui tient une touche
+dans `context.sdl.down`, les mêmes codes que le clavier, donc plusieurs
+doigts marchent à la fois), `LugTouch.stick` (un levier flottant dans
+une zone en bas à gauche: le doigt se pose là où le levier est centré,
+un anneau et un bouton le montrent, un anneau pâle montre la zone; le
+mode `dir` donne les quatre flèches, le mode `analog` déplace le
+pointeur du jeu bouton tenu) et `LugTouch.run` (les commandes
+seulement tant que l'écran du jeu est ouvert, et « Play again » quand
+il se ferme). Les jeux sont les mêmes fichiers que sous Linux; les
+commandes envoient les touches qui marchent toujours (flèches, `,` `.`).
+Essayé dans Chromium sans écran avec un téléphone émulé et des
+évènements tactiles par le protocole DevTools (les flèches et la
+dérive analogique relues dans `context.sdl`), pas sur un vrai
+téléphone.
 
 ## Dungeon (examples/games/gfx_dungeon.fs) - fait le 2026-11-05
 

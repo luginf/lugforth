@@ -25,13 +25,12 @@ Everything runs in your browser, no install. See also the
 * [Minesweeper](demo/terminal.html?run=gfx_minesweeper.fs)
 * [Mastermind](demo/terminal.html?run=gfx_mastermind.fs)
 * [Space Invaders](demo/terminal.html?run=gfx_invaders.fs)
-* [Pac-Man](demo/terminal.html?run=gfx_pacman.fs)
+* [Pac-Man](demo/gfx_pacman.html) (touch controls on phones)
 * [Digger](demo/terminal.html?run=gfx_spr.fs,gfx_digger_sprites.fs,gfx_digger.fs)
-* [Corridor](demo/gfx_corridor.html) (drag a finger to fly on phones): a
+* [Corridor](demo/gfx_corridor.html) (touch controls on phones): a
   wireframe 3D rail shooter
-* [Lode Runner](demo/gfx_loderunner.html) (touch buttons on phones):
-  gold, ladders, ropes and guards, with holes dug in the bricks; three
-  skills (easy, medium, hard) and keys you can change in the menu
+* [Lode Runner](demo/gfx_loderunner.html) (touch controls on phones):
+  gold, ladders, ropes and guards, with holes dug in the bricks
 * [Dungeon](demo/terminal.html?run=dungeon_levels.fs,gfx_dungeon.fs): a
   first-person dungeon crawler in the style of Dungeon Master, square by
   square, on three levels

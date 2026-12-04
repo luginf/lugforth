@@ -1,0 +1,74 @@
+<!--
+Copyright 2026 Luginfo10
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Lugforth Pac-Man</title>
+<!--
+  Pac-Man, the very same file as on Linux (examples/games/gfx_pacman.fs).
+  Keys: arrows or wasd turn (the turn is kept until the maze allows it),
+  p pause, Esc quits, space or Enter plays again after the end. On a touch
+  screen (or with ?touch in the address) a layer of controls is drawn over
+  the page: a floating stick at the bottom left (the finger lands where the
+  stick is centered, and the move from there gives one of the four arrows),
+  PAUSE and OK (Enter).
+  The Forth files are fetched with XMLHttpRequest, so serve them over http
+  from out/web, where ninja web copies this page, its .fs files, gfx_touch.js
+  and lugforth.js: ninja web && cd out/web && python3 -m http.server
+-->
+<style>
+  body { background: #000; color: #fff; font-family: sans-serif; }
+  #again { position: fixed; inset: 0; display: none; align-items: center;
+           justify-content: center; flex-direction: column; gap: 1em;
+           z-index: 200000; background: #000; color: #fff; }
+  #again button { font-size: 1.5em; padding: 0.5em 1.5em; cursor: pointer; }
+  #pad { display: none; }
+  #pad div { position: fixed; z-index: 100001; box-sizing: border-box;
+             display: flex; align-items: center; justify-content: center;
+             color: rgba(255, 255, 255, 0.7); font: bold 15px sans-serif;
+             border: 2px solid rgba(255,230,40, 0.55); border-radius: 12px;
+             background: rgba(255,230,40, 0.08);
+             touch-action: none; user-select: none; -webkit-user-select: none; }
+  #pad div.on { background: rgba(255,230,40, 0.4); }
+  /* the stick: a zone at the bottom left, under the game in portrait */
+  #pad #zone { left: 0; bottom: 0; width: 55%; height: 34%; border: 0; border-radius: 0;
+               background: none; }
+  #pause { right: 3%; top: 2%; width: 20%; height: 7%; }
+  #ok    { right: 25%; top: 2%; width: 14%; height: 7%; }
+  @media (orientation: landscape) {
+    #pad #zone { width: 28%; height: 62%; }
+    #pause { width: 10%; height: 11%; }
+    #ok    { right: 14%; width: 8%; height: 11%; }
+  }
+</style>
+<div id="again">
+  <div>Game closed.</div>
+  <button onclick="location.reload()">Play again</button>
+</div>
+<div id="pad">
+  <div id="zone"></div>
+  <div id="pause">PAUSE</div>
+  <div id="ok">OK</div>
+</div>
+<script src="gfx_touch.js"></script>
+<script>
+  var st = LugTouch.stick({ zone: 'zone', mode: 'dir', rad: 40, dead: 0.15, color: '255,230,40' });
+  LugTouch.bind('pause', 112); LugTouch.bind('ok', 13);
+  LugTouch.run({ pad: 'pad', again: 'again', sticks: [st] });
+</script>
+<script type="text/forth" src="gfx_pacman.fs"></script>
+<script src="lugforth.js"></script>
