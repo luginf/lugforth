@@ -27,7 +27,7 @@ Everything runs in your browser, no install. See also the
 * [Space Invaders](demo/terminal.html?run=gfx_invaders.fs)
 * [Pac-Man](demo/terminal.html?run=gfx_pacman.fs)
 * [Digger](demo/terminal.html?run=gfx_spr.fs,gfx_digger_sprites.fs,gfx_digger.fs)
-* [Corridor](demo/gfx_corridor.html) (touch controls on phones): a
+* [Corridor](demo/gfx_corridor.html) (drag a finger to fly on phones): a
   wireframe 3D rail shooter
 * [Lode Runner](demo/gfx_loderunner.html) (touch buttons on phones):
   gold, ladders, ropes and guards, with holes dug in the bricks; three

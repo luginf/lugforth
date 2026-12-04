@@ -519,7 +519,7 @@ the middle of `spr-build`.
 
 A shooter in the spirit of Star Fox on a vector screen, from a mockup of
 the user (cyan lines, red sun, towers on both sides, floor grid, a small
-white ship). POSIX and web (`gfx_corridor.html`, with touch controls on a phone: a stick that reads the place of the finger, so diagonals work, FIRE, PAUSE, OK; or `terminal.html?run=gfx_corridor.fs`); it
+white ship). POSIX and web (`gfx_corridor.html`, with touch controls on a phone: drag a finger anywhere to fly, as a paddle in Breakout (`cr-touch`: the ship follows the move of the pointer, relative, so the finger does not hide it), buttons FIRE, PAUSE, OK, a tap after the end plays again; or `terminal.html?run=gfx_corridor.fs`); it
 also runs on the DOS port (reported by the maintainer, 2026-11-04). All
 lines, no hidden-line removal.
 
@@ -621,7 +621,9 @@ sets before each body (white runner, red guards).
 - Touch: `ports/web/gfx_loderunner.html` loads the three files like
   `pinball` does its own and draws a layer of buttons over the page on a
   touch screen (or `?touch`): a cross, DIG left and right, PAUSE, MENU,
-  OK (Enter). Each button holds a key in `context.sdl.down`, so run and
+  OK (Enter). A tap on a line of the menu (SKILL, KEYS, PLAY, or the keys
+  screen) chooses it, a tap after the end plays again (`lr-tap-row`).
+  Each button holds a key in `context.sdl.down`, so run and
   dig can be held together; portrait and landscape have their own
   layout. Looked at in headless Chromium with an emulated phone (menu,
   play, back to the menu by touch), not on a real phone.

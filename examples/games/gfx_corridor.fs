@@ -22,8 +22,9 @@
 \ One file, so that it runs the same on POSIX and the web
 \ (terminal.html?run=gfx_corridor.fs).
 \   arrows or wasd   fly               space or f   fire (hold it for a burst)
+\   mouse or finger  drag to fly (like a paddle, relative: the ship follows the move)
 \   p                pause             esc          quit
-\   space or enter   after the end: again
+\   space or enter   after the end: again (a tap too)
 
 gfx
 
@@ -174,7 +175,16 @@ create cr-was 256 allot   cr-was 256 erase
 : cr-just ( k -- f )   ( pressed now, not at the last look )
   dup pressed? swap 255 and cr-was + 2dup c@ 0= and >r c! r> ;
 
+0 value cr-drag   0 value cr-lx   0 value cr-ly
+: cr-touch ( -- )   ( a finger or the mouse button held: the ship follows the move of the pointer )
+  LEFT-BUTTON pressed? 0= if 0 to cr-drag exit then
+  cr-drag if
+    mouse-x cr-lx - 3 * 2/ +to cr-sx
+    cr-ly mouse-y - 6 * 5 / +to cr-sy
+  then
+  mouse-x to cr-lx   mouse-y to cr-ly   -1 to cr-drag ;
 : cr-input ( -- )
+  cr-touch
   key-left pressed? [char] a pressed? or if -7 +to cr-sx then
   key-right pressed? [char] d pressed? or if 7 +to cr-sx then
   key-up pressed? [char] w pressed? or if 5 +to cr-sy then
@@ -317,15 +327,17 @@ create cr-sintab  0 , 38 , 71 , 92 , 100 , 92 , 71 , 38 , 0 , -38 , -71 , -92 , 
 
 : cr-playing ( -- )   cr-input cr-camera cr-move cr-lasers cr-ship-hits cr-timers ;
 
+0 value cr-tap
 : cr-step ( -- )
   1 +to cr-frame
+  LEFT-BUTTON cr-just to cr-tap   \ looked at every step, so a tap that began in the game does not restart it
   [char] p cr-just if
     cr-state 0 = if 1 to cr-state else cr-state 1 = if 0 to cr-state then then
   then
   cr-state case
     0 of cr-playing endof
     2 of cr-camera cr-move
-         [char] r cr-just key-space cr-just or key-enter cr-just or if cr-new-game then endof
+         [char] r cr-just key-space cr-just or key-enter cr-just or cr-tap or if cr-new-game then endof
   endcase ;
 
 ( ---- Drawing: a tiny 3x5 pixel font ---- )

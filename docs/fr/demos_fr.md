@@ -27,7 +27,7 @@ Tout tourne dans le navigateur, sans rien installer. Voir aussi la
 * [Space Invaders](demo/terminal.html?run=gfx_invaders.fs)
 * [Pac-Man](demo/terminal.html?run=gfx_pacman.fs)
 * [Digger](demo/terminal.html?run=gfx_spr.fs,gfx_digger_sprites.fs,gfx_digger.fs)
-* [Corridor](demo/gfx_corridor.html) (commandes tactiles sur
+* [Corridor](demo/gfx_corridor.html) (glisser un doigt pour voler sur
   téléphone) : un jeu de tir en fil de fer 3D
 * [Lode Runner](demo/gfx_loderunner.html) (boutons tactiles sur
   téléphone) : de l'or, des échelles, des cordes et des gardiens, avec

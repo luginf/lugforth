@@ -26,6 +26,7 @@
 \   , and .          the same, always (the arrows too): used by the touch buttons
 \   p  pause   k  give up a life (stuck)   m  the menu   esc  quit
 \   space or enter   after the end: again
+\ Mouse or touch: tap a line of the menu (SKILL, KEYS, PLAY) to choose it; tap after the end: again.
 \ The menu (first screen, and m) sets the skill and the keys: wasd and z x are the
 \ defaults of the six remappable keys (KEYS: choose one, enter, press the new key).
 \ Skill: EASY the guards walk into the holes as in the original game, MEDIUM they
@@ -603,24 +604,28 @@ create lr-tmp 2 allot
       i lr-ksel cells lr-kmap + !   4 to lr-state   leave
     then then
   loop ;
+: lr-menu-go ( -- )
+  lr-sel 0 = if lr-diff 1+ 3 mod to lr-diff then
+  lr-sel 1 = if 4 to lr-state   0 to lr-ksel then
+  lr-sel 2 = if lr-new-game then ;
+: lr-keys-go ( -- )
+  lr-ksel lr-nact < if 5 to lr-state then
+  lr-ksel lr-nact = if lr-keys-reset then
+  lr-ksel lr-nact 1+ = if 3 to lr-state then ;
+: lr-tap-row ( top h n -- row | -1 )   ( the line of the menu touched or clicked, -1 if none )
+  >r  mouse-y rot - swap /   dup 0< over r> < 0= or if drop -1 then ;
 : lr-menu-keys ( -- )
+  LEFT-BUTTON lr-just if  70 20 3 lr-tap-row  dup 0< 0= if to lr-sel lr-menu-go else drop then then
   key-up lr-just if lr-sel 0> if -1 +to lr-sel then then
   key-down lr-just if lr-sel 2 < if 1 +to lr-sel then then
   key-left lr-just if lr-sel 0= lr-diff 0> and if -1 +to lr-diff then then
   key-right lr-just if lr-sel 0= lr-diff 2 < and if 1 +to lr-diff then then
-  key-enter lr-just key-space lr-just or if
-    lr-sel 0 = if lr-diff 1+ 3 mod to lr-diff then
-    lr-sel 1 = if 4 to lr-state   0 to lr-ksel then
-    lr-sel 2 = if lr-new-game then
-  then ;
+  key-enter lr-just key-space lr-just or if lr-menu-go then ;
 : lr-keys-keys ( -- )
+  LEFT-BUTTON lr-just if  36 16 lr-nact 2 + lr-tap-row  dup 0< 0= if to lr-ksel lr-keys-go else drop then then
   key-up lr-just if lr-ksel 0> if -1 +to lr-ksel then then
   key-down lr-just if lr-ksel lr-nact 1+ < if 1 +to lr-ksel then then
-  key-enter lr-just key-space lr-just or if
-    lr-ksel lr-nact < if 5 to lr-state then
-    lr-ksel lr-nact = if lr-keys-reset then
-    lr-ksel lr-nact 1+ = if 3 to lr-state then
-  then ;
+  key-enter lr-just key-space lr-just or if lr-keys-go then ;
 
 ( ---- The loop ---- )
 0 value lr-last
@@ -636,7 +641,7 @@ create lr-tmp 2 allot
   [char] p lr-just if lr-state 0= if 1 to lr-state else lr-state 1 = if 0 to lr-state then then then
   lr-state 0= if [char] k lr-just if lr-die then then
   lr-state 2 = if
-    [char] r lr-just key-space lr-just or key-enter lr-just or if lr-new-game then
+    [char] r lr-just key-space lr-just or key-enter lr-just or LEFT-BUTTON lr-just or if lr-new-game then
   then ;
 : lr-one-frame ( -- )
   events

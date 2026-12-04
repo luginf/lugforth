@@ -511,6 +511,8 @@ cr-new-game   depth
 3000 0 do  cr-step  loop
 depth swap - 1 t=
 cr-state 0 = cr-state 2 = or -1 t=   cr-score 0> -1 t=
+\ no finger: the drag is over
+-1 to cr-drag   cr-touch   cr-drag 0 t=
 \ the shots of the fighters aim at the ship
 cr-clean   1 0 en.on !  100 0 en.x !  0 0 en.y !  900 0 en.z !   0 cr-enemy-shoots
 0 bo.on @ 1 t=   0 bo.vx @ 0< -1 t=
@@ -589,6 +591,9 @@ lr-holes-step   8 8 lr-t@ 35 t=   1 le.s @ 0 t=   1 le.y @ 0 t=
 1 to lr-diff
 \ the map is whole again after the search: the hole is still open
 lr-show-holes   11 4 lr-t@ 32 t=
+\ a tap on the menu: the line touched (3 lines of 20 pixels from y 70)
+80 to mouse-y   70 20 3 lr-tap-row 0 t=   125 to mouse-y   70 20 3 lr-tap-row 2 t=
+30 to mouse-y   70 20 3 lr-tap-row -1 t=   130 to mouse-y   70 20 3 lr-tap-row -1 t=
 \ the keys: the table of the choices, back to the defaults
 112 lr-kmap !  lr-keys-reset  lr-kmap @ 97 t=   5 cells lr-kmap + @ 120 t=
 97 lr-bindable? -1 t=   107 lr-bindable? 0 t=   77 lr-bindable? 0 t=

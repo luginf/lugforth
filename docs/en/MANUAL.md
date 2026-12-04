@@ -49,7 +49,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.04.8
+Lugforth v2026.12.04.9
 =:;============>>
 type 'info' for help
  ok
@@ -1162,7 +1162,7 @@ the Raspberry Pi, Windows or the ESP32.
 | `gfx_roguelike.fs` | roguelike |
 | `gfx_pacman.fs` | pac-man: four ghosts with their own targets, scatter and chase, power pellets, tunnel, 3 lives; arrows or wasd, `p` pauses; also on the web and in DOS |
 | `gfx_digger.fs` | digger: tunnel through the earth for emeralds and gold, bags that fall, nobbins and hobbins, fire ball, cherry; arrows or wasd, space or `f` fires, `p` pauses; also on the web |
-| `gfx_corridor.fs` | wireframe rail shooter in 3D: a canyon of towers toward a red sun, pillars and bars to dodge, fighters to shoot; arrows or wasd, space or `f` fires, `p` pauses; also on the web, with touch controls on a phone (`gfx_corridor.html`) |
+| `gfx_corridor.fs` | wireframe rail shooter in 3D: a canyon of towers toward a red sun, pillars and bars to dodge, fighters to shoot; arrows or wasd, space or `f` fires, `p` pauses; also on the web, with touch controls on a phone: drag to fly (`gfx_corridor.html`) |
 | `gfx_loderunner.fs` | a Lode Runner: gold, ladders, ropes, guards that hunt you, holes dug in the bricks (five levels of our own, sprites in `gfx_loderunner_sprites.fs`); arrows or wasd, `z`/`x` dig left/right, `p` pauses, `m` the menu (skill easy, medium or hard; the six keys can be changed), `k` gives up a life; also on the web, with touch buttons on a phone (`gfx_loderunner.html`, or `terminal.html?run=gfx_spr.fs,gfx_loderunner_sprites.fs,gfx_loderunner.fs`) |
 | `gfx_dungeon.fs` | a first-person dungeon crawler (Dungeon Master, Captive, Bard's Tale): perspective view square by square, three levels of 20x20 (data in `dungeon_levels.fs`, made by `dungeon_gen.py`), keys and doors, stairs, rats to liches hunting you in real time, hunger, potions, the Amulet; wasd move, qe turn, space strikes, `h` potion, `m` map, `v` switches to a roguelike view from above, `k` changes the keys (QWERTY or AZERTY presets); also on the web (`?run=dungeon_levels.fs,gfx_dungeon.fs`); `gfx_dungeon_edit.fs` is its level editor (mouse and keys, check, test, save; POSIX only) |
 | `gfx_tetris.fs`, `gfx_snake.fs`, `gfx_minesweeper.fs` | rewritten after the games of r3forth |
