@@ -1411,8 +1411,8 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   words, the control words, the numbers. The names after `:` (not
   `:noname`) make the list "Words" beside it; a click selects the
   name and scrolls its line to the top. `setText` calls `uiRefresh`.
-  Posix: `ui-code` is `ui-textarea`; `ui-screen-fullscreen` and
-  `ui-screen-stop` do nothing, the button "Run fullscreen" is web only.
+  Posix: `ui-screen-fullscreen` and `ui-screen-stop` do nothing, the
+  button "Run fullscreen" is web only (`ui-code`: see below).
 - Tested in headless Chrome (1200x800): colours and the list, a click
   on a word, a cart run in a window, "abc" typed in the editor while it
   runs (none reached the cart), the frame dragged past the right edge,
@@ -1421,3 +1421,33 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   `ui_chess.fs` maximized (the board 448 to 813 by 626, then back).
   `ui_live_tests.fs` 14 under Xvfb with IUP. Not tried: a phone, a real
   `requestFullscreen` (headless refuses it).
+- Later the same day: `ui-code` everywhere. The rules moved to C in
+  `ports/iup/forthcode.h` (`forth_pieces`, byte offsets, the colours),
+  shared by `lugiup.c` and `ports/haiku/lughaiku.cpp`; the web keeps
+  its JavaScript copy (`U.forthPieces`), same rules.
+  - IUP (`lug_code`): an `IupList` beside an `IupText` with
+    `FORMATTING=YES`, monospace. A change starts a timer (250 ms) that
+    applies one `BULK` + `CLEANOUT` format tag holding a child tag per
+    piece (`SELECTIONPOS` in characters: the byte offsets are counted
+    over UTF-8), and rebuilds the list only when the names changed. A
+    click on a name selects it; the list takes the focus after its
+    callback, so a second timer (30 ms) gives it back to the text.
+    `ui-onchange` on it keeps the timer (`code_change_id`). One per
+    window: a second `ui-code` is a plain `ui-textarea`.
+  - Haiku: `LugText` gets `words` (a `LugWords`, a `BListView` whose
+    `SelectionChanged` selects the name) and colours itself in
+    `InsertText` / `DeleteText` with `SetFontAndColor` (stylable,
+    `be_fixed_font`). Written without a Haiku machine (the VM was
+    down): not compiled yet.
+  - Web: the list is out of the flow (absolute, under its label), so
+    that many words scroll instead of making the window taller.
+  - `ui_live.fs`: "Clear window" asks (`ui-ask`) then empties both
+    boxes; the sample does not come back.
+  - Tested: GTK under Xvfb (60 definitions with accents: colours in
+    place, the list scrolls, a click selects and scrolls, typing goes
+    to the text and is coloured, Clear window and its question), the
+    Windows DLL under wine (colours in place to the last line; wine has
+    no Courier New), the web in headless Chrome (80 words: the list 242
+    px tall scrolls 1280; maximized 468; Clear window). `make -C
+    ports/iup test` passes (once `test-key-timer` got a key too many,
+    then three runs in a row passed, as the run without the change).

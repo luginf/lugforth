@@ -89,7 +89,7 @@ côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
 | `ui-picture-button` | `( a w h xt -- )` | un bouton montrant une image, qui exécute xt |
 | `ui-entry` | `( -- w )` | une ligne de saisie |
 | `ui-textarea` | `( -- w )` | plusieurs lignes, avec ascenseurs |
-| `ui-code` | `( -- w )` | une boîte de texte pour Forth : dans le navigateur en couleurs, avec la liste de ses mots ; ailleurs `ui-textarea` |
+| `ui-code` | `( -- w )` | une boîte de texte pour Forth, en couleurs, à côté de la liste des mots qu'il définit (`: nom`, un clic y mène) ; une par fenêtre |
 | `ui-check` | `( a n -- w )` | une case à cocher |
 | `ui-list` | `( -- w )` | une liste, avec ascenseur |
 | `ui-choice` | `( -- w )` | une liste déroulante |
@@ -200,9 +200,10 @@ redessine en général le tout.
 * `examples/utils/ui_live.fs`: Forth en direct: coller du code, "Run
   in a new window" montre ce qu'il a affiché et laissé sur la pile,
   Load et Save un fichier texte; une cartouche TIC-80 tourne comme
-  telle. Dans le navigateur le code est en couleurs, avec à côté la
-  liste des mots qu'il définit (`: nom`), un clic y mène; "Run
-  fullscreen" donne toute la page à l'écran.
+  telle. Le code est en couleurs, avec à côté la liste des mots qu'il
+  définit (`: nom`), un clic y mène; "Clear window" vide le code et la
+  sortie après une question. Dans le navigateur, "Run fullscreen"
+  donne toute la page à l'écran.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs

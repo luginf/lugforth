@@ -12,7 +12,7 @@ LUGFORTH = $(TOP)/out/posix/lugforth
 
 all: $(LIB)
 
-$(LIB): lughaiku.cpp ../iup/canvas.h ../iup/pixels.h Makefile
+$(LIB): lughaiku.cpp ../iup/canvas.h ../iup/pixels.h ../iup/forthcode.h Makefile
 	@mkdir -p $(OUT)
 	g++ -Os -fPIC -shared -Wall -Wextra lughaiku.cpp -o $@ -lbe -ltracker -ltranslation
 	strip $@

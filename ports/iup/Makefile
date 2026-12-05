@@ -45,7 +45,7 @@ FETCHED = $(OUT)/src/.fetched
 endif
 
 # The sources are known once fetched: a second make compiles them.
-$(LIB): lugiup.c canvas.h pixels.h Makefile $(FETCHED)
+$(LIB): lugiup.c canvas.h pixels.h forthcode.h Makefile $(FETCHED)
 	$(MAKE) --no-print-directory objects IUP_SRC=$(IUP_SRC)
 
 SOURCES = $(wildcard $(E)/src/iup_*.c) $(E)/src/iup.c $(wildcard $(DRIVER)) \
@@ -66,7 +66,7 @@ $(OUT)/obj/%.cpp.o: $(E)/src/%.cpp
 	@mkdir -p $(dir $@)
 	g++ $(CFLAGS_IUP) -w -c $< -o $@
 
-$(OUT)/obj/lugiup.c.o: lugiup.c canvas.h pixels.h
+$(OUT)/obj/lugiup.c.o: lugiup.c canvas.h pixels.h forthcode.h
 	@mkdir -p $(dir $@)
 	gcc $(CFLAGS_IUP) -Wall -Wextra -c $< -o $@
 
@@ -92,7 +92,7 @@ WIN_LIBS = -lgdi32 -lcomdlg32 -lcomctl32 -luuid -loleaut32 -lole32
 
 windows: $(DLL)
 
-$(DLL): lugiup.c canvas.h pixels.h windows.rc windows.manifest Makefile $(FETCHED)
+$(DLL): lugiup.c canvas.h pixels.h forthcode.h windows.rc windows.manifest Makefile $(FETCHED)
 	$(MAKE) --no-print-directory windows-objects IUP_SRC=$(IUP_SRC)
 
 # Windows has its own date picker
@@ -112,7 +112,7 @@ $(WIN)/%.cpp.o: $(E)/src/%.cpp
 	@mkdir -p $(dir $@)
 	$(MINGW)g++ $(WIN_FLAGS) -c $< -o $@
 
-$(WIN)/lugiup.c.o: lugiup.c canvas.h pixels.h
+$(WIN)/lugiup.c.o: lugiup.c canvas.h pixels.h forthcode.h
 	@mkdir -p $(dir $@)
 	$(MINGW)gcc $(WIN_FLAGS) -Wall -Wextra -c $< -o $@
 

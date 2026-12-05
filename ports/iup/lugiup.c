@@ -47,6 +47,7 @@ static int head, tail;
 
 // the canvas of the window (one): its pixels, a kept copy, and the image IUP shows
 #include "pixels.h"
+#include "forthcode.h"
 static Ihandle *canvas, *image;
 static int held;
 static intptr_t canvas_id;
@@ -95,6 +96,7 @@ static Ihandle *empty(Ihandle *(*make)(Ihandle **)) {
   return make(none);
 }
 
+static void code_forget(void);
 void lug_done(void) {   // forgets the window, shown or not
   if (dialog) { IupDestroy(dialog); }
   else {
@@ -105,6 +107,7 @@ void lug_done(void) {   // forgets the window, shown or not
     if (timers[i]) { IupDestroy(timers[i]); timers[i] = 0; }
   }
   key_id = 0;
+  code_forget();
   if (image) { IupDestroy(image); }
   while (picture_count) { IupDestroy(pictures[--picture_count]); }
   free(pixels);
@@ -215,6 +218,161 @@ Ihandle *lug_textarea(void) {
   return ih;
 }
 
+// ---- ui-code: a text box for Forth, in colours, beside the list of the words it defines ----
+// One per window. A change waits a little (a timer) before the colours are made again.
+static Ihandle *code_text, *code_list, *code_timer, *code_focus;
+static int *code_names;   // start and end of each name defined by :, in characters
+static int code_count, code_size;
+static char *code_listed;   // the names shown in the list, one per line, to see a change
+static intptr_t code_change_id;   // the action of ui-onchange on it, 0 for none
+
+static void code_forget(void) {
+  if (code_timer) { IupDestroy(code_timer); }
+  if (code_focus) { IupDestroy(code_focus); }
+  code_text = code_list = code_timer = code_focus = 0;
+  free(code_names);
+  free(code_listed);
+  code_names = 0;
+  code_listed = 0;
+  code_count = code_size = 0;
+  code_change_id = 0;
+}
+
+typedef struct { const char *t; int byte, chars; Ihandle *bulk; char *names; int names_len; } Colouring;
+
+static int code_chars(Colouring *c, int to) {   // the character at the byte to (UTF-8)
+  for (; c->byte < to; ++c->byte) {
+    if (((unsigned char) c->t[c->byte] & 0xc0) != 0x80) { ++c->chars; }
+  }
+  return c->chars;
+}
+
+static void code_piece(void *ctx, int start, int end, int kind) {
+  Colouring *c = (Colouring *) ctx;
+  int a = code_chars(c, start), b = code_chars(c, end);
+  Ihandle *tag = IupUser();
+  IupSetStrf(tag, "SELECTIONPOS", "%d:%d", a, b);
+  IupSetStrf(tag, "FGCOLOR", "%d %d %d", FC_COLOURS[kind][0], FC_COLOURS[kind][1], FC_COLOURS[kind][2]);
+  if (fc_bold(kind)) { IupSetAttribute(tag, "WEIGHT", "BOLD"); }
+  if (fc_italic(kind)) { IupSetAttribute(tag, "ITALIC", "YES"); }
+  if (fc_underline(kind)) { IupSetAttribute(tag, "UNDERLINE", "SINGLE"); }
+  IupAppend(c->bulk, tag);
+  if (kind != FC_DEFINED) { return; }
+  if (code_count == code_size) {
+    code_size = code_size ? 2 * code_size : 64;
+    code_names = (int *) realloc(code_names, 2 * sizeof(int) * code_size);
+  }
+  code_names[2 * code_count] = a;
+  code_names[2 * code_count + 1] = b;
+  ++code_count;
+  c->names = (char *) realloc(c->names, c->names_len + (end - start) + 2);
+  memcpy(c->names + c->names_len, c->t + start, end - start);
+  c->names_len += end - start;
+  c->names[c->names_len++] = '\n';
+  c->names[c->names_len] = 0;
+}
+
+static void code_colour(void) {   // the colours and the list again, once the window is shown
+  if (!code_text || !IupGetAttribute(code_text, "WID")) { return; }
+  char *t = strdup(IupGetAttribute(code_text, "VALUE") ? IupGetAttribute(code_text, "VALUE") : "");
+  Colouring c = {t, 0, 0, IupUser(), 0, 0};
+  IupSetAttribute(c.bulk, "BULK", "YES");
+  IupSetAttribute(c.bulk, "CLEANOUT", "YES");
+  code_count = 0;
+  forth_pieces(t, (int) strlen(t), code_piece, &c);
+  IupSetAttribute(code_text, "ADDFORMATTAG_HANDLE", (char *) c.bulk);
+  const char *names = c.names ? c.names : "";
+  if (!code_listed || strcmp(code_listed, names)) {   // the list, when the names changed
+    IupSetAttribute(code_list, "REMOVEITEM", "ALL");
+    const char *at = names;
+    while (*at) {
+      const char *line = strchr(at, '\n');
+      char *z = text_of(at, line - at);
+      IupSetStrAttribute(code_list, "APPENDITEM", z);
+      free(z);
+      at = line + 1;
+    }
+    free(code_listed);
+    code_listed = strdup(names);
+  }
+  free(c.names);
+  free(t);
+}
+
+static int on_code_timer(Ihandle *ih) {
+  IupSetAttribute(ih, "RUN", "NO");
+  code_colour();
+  return IUP_DEFAULT;
+}
+
+static int on_code_change(Ihandle *ih) {
+  (void) ih;
+  IupSetAttribute(code_timer, "RUN", "NO");
+  IupSetAttribute(code_timer, "RUN", "YES");
+  if (code_change_id) { push(code_change_id); }
+  return IUP_DEFAULT;
+}
+
+// a click on a name: it is selected in the text, and shown. The list takes the focus
+// after its callback: the text gets it back a moment later, so that typing goes there.
+static int code_a, code_b;
+static int on_code_focus(Ihandle *ih) {
+  IupSetAttribute(ih, "RUN", "NO");
+  if (!code_text) { return IUP_DEFAULT; }
+  IupSetFocus(code_text);
+  IupSetInt(code_text, "SCROLLTOPOS", code_a);
+  IupSetStrf(code_text, "SELECTIONPOS", "%d:%d", code_a, code_b);
+  return IUP_DEFAULT;
+}
+static int on_code_word(Ihandle *ih, char *text, int item, int state) {
+  (void) ih;
+  (void) text;
+  if (state != 1 || item < 1 || item > code_count) { return IUP_DEFAULT; }
+  code_a = code_names[2 * (item - 1)];
+  code_b = code_names[2 * (item - 1) + 1];
+  IupSetInt(code_text, "SCROLLTOPOS", code_a);
+  IupSetStrf(code_text, "SELECTIONPOS", "%d:%d", code_a, code_b);
+  IupSetAttribute(code_focus, "RUN", "YES");
+  return IUP_DEFAULT;
+}
+
+Ihandle *lug_code(void) {
+  if (code_text) { return lug_textarea(); }   // one per window
+  Ihandle *label = IupLabel("Words");
+  code_list = IupList();
+  IupSetAttribute(code_list, "EXPAND", "VERTICAL");
+  IupSetAttribute(code_list, "VISIBLECOLUMNS", "9");
+  IupSetAttribute(code_list, "VISIBLELINES", "4");
+  IupSetCallback(code_list, "ACTION", (Icallback) (void *) on_code_word);
+  code_text = IupText();
+  IupSetAttribute(code_text, "MULTILINE", "YES");
+  IupSetAttribute(code_text, "FORMATTING", "YES");
+  IupSetAttribute(code_text, "EXPAND", "YES");
+  IupSetAttribute(code_text, "VISIBLELINES", "16");
+  IupSetAttribute(code_text, "VISIBLECOLUMNS", "60");
+  IupSetAttribute(code_text, "WORDWRAP", "NO");
+#ifdef _WIN32
+  IupSetAttribute(code_text, "FONT", "Courier New, 10");
+#else
+  IupSetAttribute(code_text, "FONT", "Monospace, 10");
+#endif
+  IupSetCallback(code_text, "VALUECHANGED_CB", (Icallback) on_code_change);
+  code_timer = IupTimer();
+  IupSetAttribute(code_timer, "TIME", "250");
+  IupSetCallback(code_timer, "ACTION_CB", (Icallback) on_code_timer);
+  code_focus = IupTimer();
+  IupSetAttribute(code_focus, "TIME", "30");
+  IupSetCallback(code_focus, "ACTION_CB", (Icallback) on_code_focus);
+  Ihandle *side[3] = {label, code_list, 0};
+  Ihandle *left = IupVboxv(side);
+  IupSetAttribute(left, "GAP", "2");
+  Ihandle *both[3] = {left, code_text, 0};
+  Ihandle *row = IupHboxv(both);
+  IupSetAttribute(row, "GAP", "6");
+  add(row);
+  return code_text;
+}
+
 Ihandle *lug_check(const char *a, intptr_t n) { return titled(add(IupToggle(0)), a, n); }
 
 Ihandle *lug_list(void) {
@@ -266,6 +424,7 @@ void lug_clear(Ihandle *ih) {
 }
 
 void lug_on_change(Ihandle *ih, intptr_t id) {
+  if (ih && ih == code_text) { code_change_id = id; return; }
   if (ih) { watch(ih, "VALUECHANGED_CB", id); }
 }
 
@@ -308,6 +467,7 @@ void lug_set_text(Ihandle *ih, const char *a, intptr_t n) {
   if (!ih) { return; }
   set_str(ih, text_name(ih), a, n);
   if (dialog) { IupRefresh(ih); }
+  if (ih == code_text) { code_colour(); }
 }
 
 const char *lug_text(Ihandle *ih) {
@@ -434,6 +594,7 @@ intptr_t lug_show(void) {   // 0 when there is nothing to show
   IupSetCallback(dialog, "CLOSE_CB", (Icallback) on_close);
   if (key_id) { IupSetCallback(dialog, "K_ANY", (Icallback) (void *) on_key); }
   IupShowXY(dialog, IUP_CENTER, IUP_CENTER);
+  code_colour();
   // the first size was asked for: from now on the window may be made smaller
   if (canvas && resize_id) { IupSetAttribute(canvas, "RASTERSIZE", 0); }
   return -1;

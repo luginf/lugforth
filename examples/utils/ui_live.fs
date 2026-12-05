@@ -15,9 +15,9 @@
 
 \ A live environment in a window: paste or type Forth in the upper box, Run
 \ evaluates it and shows in the box below what it printed, then ok and what
-\ it left on the stack, or the error. In the browser the code is in colours, with
-\ the list of the words it defines beside it (a click goes to one); Run fullscreen
-\ gives the screen the whole page. Load reads a text file into the box,
+\ it left on the stack, or the error. The code is in colours, with the list of the
+\ words it defines beside it (a click goes to one). Clear window empties both boxes,
+\ after a question. In the browser, Run fullscreen gives the screen the whole page. Load reads a text file into the box,
 \ Save writes it (in the browser: downloads it). A TIC-80 cartridge (script: forth in its header) runs as one:
 \ the words of gfx-tic80, the text, then tic80-run unless the text calls it.
 \ A screen the code opens (gfx, TIC-80) is a window of the size asked, also
@@ -86,6 +86,12 @@ previous [else]
 : load ( -- )   ui-text-open dup if w-code ui-text! else 2drop then ;
 : save ( -- )   w-code ui-text@ ui-text-save drop ;
 
+\ empties the code and the output, once the user said yes (the sample does not come back)
+: clear-window ( -- )
+   s" Clear the code and the output?" ui-ask if
+     0 0 w-code ui-text!  0 0 w-out ui-text!
+   then ;
+
 ( ---- The window ---- )
 [defined] web [if]   \ elsewhere SDL gives the screen a window of its own, with its buttons
 : full-button ( -- )   s" Run fullscreen" ['] run-full ui-button  ui-screen-stop ;
@@ -107,6 +113,7 @@ s" 10 0 do i square . loop" line
      ui-row[
        s" Load" ['] load ui-button
        s" Save" ['] save ui-button
+       s" Clear window" ['] clear-window ui-button
        \ a click on Run while a program runs ends it, and the queued Run starts it again,
        \ with the code as it is now
        s" Run in a new window" ['] run ui-button  ui-screen-stop

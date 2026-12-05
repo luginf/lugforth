@@ -57,8 +57,10 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <vector>
 
 #include "../iup/pixels.h"
+#include "../iup/forthcode.h"
 
 #define CLOSE_ID (-1)   // the close box of the window
 #define QUEUE 256
@@ -166,22 +168,82 @@ static filter_result key_filter(BMessage *message, BHandler **, BMessageFilter *
   return B_DISPATCH_MESSAGE;
 }
 
-// A text area that says when the user changes it
+// A text area that says when the user changes it. For ui-code it is also in colours
+// (ports/iup/forthcode.h), beside the list of the words defined with `:`.
+class LugWords;
 class LugText : public BTextView {
 public:
   BView *owner;   // the handle
   bool quiet;
-  LugText() : BTextView("textarea"), owner(0), quiet(false) {}
+  LugWords *words;   // ui-code: the list of the names, 0 for a plain text area
+  std::vector<int32> names;   // start and end of each name, in bytes
+  std::string listed;   // the names in the list, one per line
+  LugText() : BTextView("textarea"), owner(0), quiet(false), words(0) {}
+  void Colour();
 protected:
   void InsertText(const char *text, int32 length, int32 offset, const text_run_array *runs) {
     BTextView::InsertText(text, length, offset, runs);
+    Colour();
     if (!quiet) { changed(owner); }
   }
   void DeleteText(int32 from, int32 to) {
     BTextView::DeleteText(from, to);
+    Colour();
     if (!quiet) { changed(owner); }
   }
 };
+
+// a click on a name selects it in the text and shows it
+class LugWords : public BListView {
+public:
+  LugText *text;
+  LugWords(LugText *t) : BListView("codewords"), text(t) {}
+  void SelectionChanged() {
+    int32 i = CurrentSelection();
+    if (i < 0 || 2 * i + 1 >= (int32) text->names.size()) { return; }
+    text->Select(text->names[2 * i], text->names[2 * i + 1]);
+    text->ScrollToSelection();
+    text->MakeFocus(true);
+  }
+};
+
+struct Colouring { LugText *text; std::string names; };
+
+static void colour_piece(void *ctx, int start, int end, int kind) {
+  Colouring *c = (Colouring *) ctx;
+  BFont font(be_fixed_font);
+  uint16 face = 0;
+  if (fc_bold(kind)) { face |= B_BOLD_FACE; }
+  if (fc_italic(kind)) { face |= B_ITALIC_FACE; }
+  if (fc_underline(kind)) { face |= B_UNDERSCORE_FACE; }
+  font.SetFace(face ? face : B_REGULAR_FACE);
+  rgb_color colour = {FC_COLOURS[kind][0], FC_COLOURS[kind][1], FC_COLOURS[kind][2], 255};
+  c->text->SetFontAndColor(start, end, &font, B_FONT_ALL, &colour);
+  if (kind != FC_DEFINED) { return; }
+  c->text->names.push_back(start);
+  c->text->names.push_back(end);
+  c->names.append(c->text->Text() + start, end - start);
+  c->names += '\n';
+}
+
+void LugText::Colour() {
+  if (!words) { return; }
+  BFont plain(be_fixed_font);
+  rgb_color black = {0, 0, 0, 255};
+  SetFontAndColor(0, TextLength(), &plain, B_FONT_ALL, &black);
+  Colouring c = {this, ""};
+  names.clear();
+  forth_pieces(Text(), TextLength(), colour_piece, &c);
+  if (c.names == listed) { return; }   // the list, when the names changed
+  listed = c.names;
+  while (words->CountItems()) { delete words->RemoveItem((int32) 0); }
+  size_t at = 0;
+  while (at < listed.size()) {
+    size_t line = listed.find('\n', at);
+    words->AddItem(new BStringItem(listed.substr(at, line - at).c_str()));
+    at = line + 1;
+  }
+}
 
 class LugCanvas;
 
@@ -430,6 +492,33 @@ long lug_textarea(void) {
   text->owner = scroll;
   areas[scroll] = text;
   return add(scroll);
+}
+
+// ui-code: the list of the words, then the text in colours; the handle is the text's
+long lug_code(void) {
+  LugText *text = new LugText();
+  text->SetStylable(true);
+  text->SetWordWrap(false);
+  BFont plain(be_fixed_font);
+  text->SetFontAndColor(&plain);
+  text->SetExplicitMinSize(BSize(460, 260));
+  BScrollView *scroll = new BScrollView("codescroll", text, 0, true, true);
+  text->owner = scroll;
+  areas[scroll] = text;
+  LugWords *words = new LugWords(text);
+  words->SetExplicitMinSize(BSize(110, 80));
+  BScrollView *listed = new BScrollView("wordsscroll", words, 0, false, true);
+  listed->SetExplicitMaxSize(BSize(150, B_SIZE_UNLIMITED));
+  text->words = words;
+  BGroupView *side = new BGroupView(B_VERTICAL, 2);
+  side->GetLayout()->AddView(new BStringView("wordslabel", "Words"));
+  side->GetLayout()->AddView(listed);
+  BGroupView *row = new BGroupView(B_HORIZONTAL, B_USE_SMALL_SPACING);
+  row->GetLayout()->AddView(side);
+  row->GetLayout()->AddView(scroll);
+  add(row);
+  last = scroll;
+  return (long) scroll;
 }
 
 long lug_check(const char *a, long n) {

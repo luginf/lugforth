@@ -81,6 +81,7 @@ shared-library lugiup
 z" lug_window" 2 lugiup lug-window         z" lug_done" 0 lugiup lug-done
 z" lug_label" 2 lugiup lug-label           z" lug_button" 3 lugiup lug-button
 z" lug_entry" 0 lugiup ui-entry            z" lug_textarea" 0 lugiup ui-textarea
+z" lug_code" 0 lugiup ui-code
 z" lug_check" 2 lugiup ui-check            z" lug_list" 0 lugiup ui-list
 z" lug_choice" 0 lugiup ui-choice          z" lug_slider" 0 lugiup ui-slider
 z" lug_last" 0 lugiup ui-last              z" lug_add" 3 lugiup lug-add
@@ -204,8 +205,6 @@ create ui-xts ui-max cells allot
 : ui-screen-fullscreen ( f -- )   drop ;
 \ the browser only: a click on the last button also ends the screen that runs (quit? is true)
 : ui-screen-stop ( -- )   ;
-\ a box of text for Forth: in the browser in colours, with the list of its words; here a text box
-: ui-code ( -- w )   ui-textarea ;
 : ui-colour-ask ( rgb -- rgb' )   lug-colour sign-extend ;   \ $RRGGBB, -1 when cancelled
 
 ( ---- Running ---- )

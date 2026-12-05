@@ -85,7 +85,7 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 | `ui-picture-button` | `( a w h xt -- )` | a button showing a picture, that runs xt |
 | `ui-entry` | `( -- w )` | one line to type in |
 | `ui-textarea` | `( -- w )` | several lines, with scroll bars |
-| `ui-code` | `( -- w )` | a text box for Forth: in the browser in colours, with the list of its words; elsewhere `ui-textarea` |
+| `ui-code` | `( -- w )` | a text box for Forth, in colours, beside the list of the words it defines (`: name`, a click goes to one); one per window |
 | `ui-check` | `( a n -- w )` | a box to tick |
 | `ui-list` | `( -- w )` | a list, with a scroll bar |
 | `ui-choice` | `( -- w )` | a drop down list |
@@ -194,10 +194,11 @@ usually draws everything again.
   rules, against the computer (see its README).
 * `examples/utils/ui_live.fs`: Forth live: paste code, "Run in a new
   window" shows what it printed and left on the stack, Load and Save a
-  text file; a TIC-80 cartridge runs as one. In the browser the code is
-  in colours, with the list of the words it defines (`: name`) beside
-  it, a click goes to one; "Run fullscreen" gives the screen the whole
-  page.
+  text file; a TIC-80 cartridge runs as one. The code is in colours,
+  with the list of the words it defines (`: name`) beside
+  it, a click goes to one; "Clear window" empties the code and the
+  output after a question. In the browser, "Run fullscreen" gives the
+  screen the whole page.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs

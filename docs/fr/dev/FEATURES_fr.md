@@ -1412,9 +1412,9 @@ retour pour `forth_run` n'avait pas le pointeur de la pile flottante
   et après les mots de définition, les mots de contrôle, les nombres.
   Les noms après `:` (pas `:noname`) font la liste "Words" à côté ; un
   clic sélectionne le nom et amène sa ligne en haut. `setText` appelle
-  `uiRefresh`. Posix : `ui-code` est `ui-textarea` ;
-  `ui-screen-fullscreen` et `ui-screen-stop` ne font rien, le bouton
-  "Run fullscreen" n'existe que sur le web.
+  `uiRefresh`. Posix : `ui-screen-fullscreen` et `ui-screen-stop` ne
+  font rien, le bouton "Run fullscreen" n'existe que sur le web
+  (`ui-code` : voir plus bas).
 - Testé dans Chrome sans écran (1200x800) : couleurs et liste, un clic
   sur un mot, une cartouche lancée dans une fenêtre, "abc" tapé dans
   l'éditeur pendant qu'elle tourne (rien n'est arrivé à la cartouche),
@@ -1424,3 +1424,35 @@ retour pour `forth_run` n'avait pas le pointeur de la pile flottante
   (le plateau de 448 à 813 sur 626, puis retour). `ui_live_tests.fs`
   14 sous Xvfb avec IUP. Pas essayé : un téléphone, un vrai
   `requestFullscreen` (refusé sans écran).
+- Plus tard le même jour : `ui-code` partout. Les règles passent en C
+  dans `ports/iup/forthcode.h` (`forth_pieces`, positions en octets,
+  les couleurs), partagé par `lugiup.c` et `ports/haiku/lughaiku.cpp` ;
+  le web garde sa copie JavaScript (`U.forthPieces`), mêmes règles.
+  - IUP (`lug_code`) : une `IupList` à côté d'un `IupText` avec
+    `FORMATTING=YES`, à chasse fixe. Un changement lance une minuterie
+    (250 ms) qui applique une étiquette de format `BULK` + `CLEANOUT`
+    avec une étiquette enfant par morceau (`SELECTIONPOS` en
+    caractères : les positions en octets sont comptées en UTF-8), et ne
+    refait la liste que si les noms ont changé. Un clic sur un nom le
+    sélectionne ; la liste prend le focus après son callback, donc une
+    seconde minuterie (30 ms) le rend au texte. `ui-onchange` dessus
+    garde la minuterie (`code_change_id`). Une par fenêtre : un second
+    `ui-code` est un simple `ui-textarea`.
+  - Haiku : `LugText` reçoit `words` (un `LugWords`, une `BListView`
+    dont `SelectionChanged` sélectionne le nom) et se colore dans
+    `InsertText` / `DeleteText` par `SetFontAndColor` (stylable,
+    `be_fixed_font`). Écrit sans machine Haiku (la VM était arrêtée) :
+    pas encore compilé.
+  - Web : la liste est hors du flux (absolue, sous son titre), pour
+    que beaucoup de mots défilent au lieu d'agrandir la fenêtre.
+  - `ui_live.fs` : "Clear window" demande (`ui-ask`) puis vide les deux
+    boîtes ; l'exemple ne revient pas.
+  - Testé : GTK sous Xvfb (60 définitions avec accents : couleurs à
+    leur place, la liste défile, un clic sélectionne et fait défiler,
+    la frappe va dans le texte et se colore, Clear window et sa
+    question), la DLL Windows sous wine (couleurs à leur place jusqu'à
+    la dernière ligne ; wine n'a pas Courier New), le web dans Chrome
+    sans écran (80 mots : la liste de 242 px défile sur 1280 ; agrandie
+    468 ; Clear window). `make -C ports/iup test` passe (une fois
+    `test-key-timer` a reçu une touche de trop, puis trois passages de
+    suite ont réussi, comme sans le changement).

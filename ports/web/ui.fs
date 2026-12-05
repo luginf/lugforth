@@ -398,9 +398,11 @@ r~
     var MONO = 'font:13px/1.4 monospace;padding:4px 6px;margin:0;border:1px solid transparent;' +
                'white-space:pre;tab-size:3;box-sizing:border-box;letter-spacing:0;';
     var all = el('div', 'display:flex;gap:6px;align-items:stretch;min-height:0;');
-    var side = el('div', 'display:flex;flex-direction:column;width:9em;min-height:0;');
+    // the list scrolls: out of the flow, it never makes the box taller than the text
+    var side = el('div', 'position:relative;width:9em;flex:none;');
     side.appendChild(el('div', 'font-size:12px;color:#444;', 'Words'));
-    var list = el('div', 'flex:1;overflow:auto;background:#fff;border:1px solid #999;font:12px monospace;min-height:0;');
+    var list = el('div', 'position:absolute;left:0;right:0;top:18px;bottom:0;overflow:auto;' +
+                         'background:#fff;border:1px solid #999;font:12px monospace;');
     list.setAttribute('data-ui', 'code-words');
     side.appendChild(list);
     var area = el('div', 'position:relative;flex:1;min-width:0;background:#fff;border:1px solid #999;');
