@@ -570,13 +570,15 @@ RISC-V Hazard3 n'en ont pas). Il a fallu :
   le RP2040.
 
 Vérifié : les deux `.uf2` et pico-ice se construisent ; le fichier du
-Pico 2 a 664 blocs de la famille `rp2350-arm-s` et le bloc absolu que
-le SDK met en tête (erratum E10) ; `readelf` donne `8-M.MAIN` avec
-`FPv5`. Le simulateur démarre et ses fichiers marchent. Pas essayé sur
-une carte : la console USB, les fichiers en flash (flash de 4 Mo, le
-dernier mégaoctet), l'alarme du mélangeur, l'ADC et le PWM. L'erratum
-E9 (une résistance de tirage interne vers la masse peut bloquer une
-entrée à l'état haut) est signalé dans `ports/pico/README.txt`.
+Pico 2 a 664 blocs de la famille `rp2350-arm-s` et le bloc absolu que le
+SDK met en tête (erratum E10) ; `readelf` donne `8-M.MAIN` avec `FPv5`.
+Le simulateur démarre et ses fichiers marchent. Le Pico (RP2040)
+recompilé avec le SDK 2.3.1 fonctionne sur sa carte (2026-12-05). Pico 2
+pas essayé sur une carte : la console USB, les fichiers en flash (flash
+de 4 Mo, le dernier mégaoctet), l'alarme du mélangeur, l'ADC et le PWM.
+L'erratum E9 (une résistance de tirage interne vers la masse peut
+bloquer une entrée à l'état haut) est signalé dans
+`ports/pico/README.txt`.
 
 ## DOS (ports/dos) - commencé le 2026-10-31
 

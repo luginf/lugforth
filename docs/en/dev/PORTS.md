@@ -522,10 +522,11 @@ needed:
 Checked: both `.uf2` and pico-ice build; the Pico 2 file has 664 blocks
 of the family `rp2350-arm-s` and the one absolute block the SDK puts
 first (erratum E10); `readelf` gives `8-M.MAIN` with `FPv5`. The
-simulator boots and its files work. Not tried on a board: the USB
-console, the flash file system (4 MB flash, the last megabyte), the
-mixer's alarm, ADC and PWM. Erratum E9 (an internal pull-down can latch
-an input high) is said in `ports/pico/README.txt`.
+simulator boots and its files work. The Pico (RP2040) rebuilt with the
+SDK 2.3.1 works on its board (2026-12-05). Pico 2 not tried on a board:
+the USB console, the flash file system (4 MB flash, the last megabyte),
+the mixer's alarm, ADC and PWM. Erratum E9 (an internal pull-down can
+latch an input high) is said in `ports/pico/README.txt`.
 
 ## DOS (ports/dos) - started 2026-10-31
 
