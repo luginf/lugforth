@@ -133,6 +133,12 @@ côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
 | `ui-screen-stop` | `( -- )` | dans le navigateur, un clic sur le dernier bouton arrête aussi l'écran qui tourne |
 | `ui-colour-ask` | `( rgb -- rgb' )` | un choix de couleur, partant de rgb ; -1 si annulé |
 
+`ui-message`, `ui-ask`, `ui-file-open`, `ui-file-save` et
+`ui-colour-ask` sont différés: un bureau les montre dans des fenêtres à
+lui (`ui_desktop.fs` le fait, pour ses programmes aussi).
+`ui-native-message` et les autres mots `ui-native-...` restent ceux du
+système ou du navigateur.
+
 L'image de `ui-picture-button` a w sur h pixels à partir de l'adresse a,
 4 octets chacun : rouge, vert, bleu, opacité (0 à 255, jusqu'à 256 sur
 256). Elle est copiée : le même tampon sert pour le bouton suivant.
@@ -147,9 +153,77 @@ L'image de `ui-picture-button` a w sur h pixels à partir de l'adresse a,
 | `ui-onkey` | `( xt -- )` | xt s'exécute sur une touche |
 | `ui-key` | `( -- c )` | son code |
 | `ui-after` | `( ms xt -- )` | xt s'exécute une fois, ms millisecondes plus tard |
+| `ui-step` | `( -- )` | attend un événement et exécute son action |
+| `ui-poll` | `( -- )` | exécute les actions en attente, sans attendre |
+| `ui-onkeys` | `( xt -- )` | xt s'exécute quand une touche s'enfonce (`ui-mouse-kind` vaut `ui-key-down`) et se relâche (`ui-key-up`) sur la toile |
 
 Redemander `ui-after` pour le même mot avant son exécution la repousse. Un
 mot qui se redemande lui-même a besoin d'un `defer`.
+
+`ui-step` sert à une boucle à soi dans une action, un terminal qui
+attend une touche par exemple: les autres fenêtres restent vivantes
+pendant ce temps. `ui-poll` sert à une boucle qui dessine sans attendre
+(un jeu): il exécute ce qui attend et rend la main aussitôt.
+
+À côté des caractères, `ui-key` donne les mêmes codes sur tous les
+systèmes (ceux d'IUP): `ui-k-left`, `ui-k-right`, `ui-k-up`,
+`ui-k-down`, `ui-k-home`, `ui-k-end`, `ui-k-pgup`, `ui-k-pgdn`,
+`ui-k-del`; Ctrl avec une lettre vaut `ui-k-ctrl` combiné (`or`) avec
+la lettre en capitale (`ui-k-ctrl [char] Q or`), Maj avec l'une de ces
+touches ajoute `ui-k-shift`. Entrée vaut 13, Échap 27, Tab 9, retour
+arrière 8.
+
+## Plusieurs fenêtres
+
+`ui-window` appelé pendant que `ui-run` tourne (dans une action) crée
+une autre fenêtre; `ui-run` l'affiche alors et rend la main aussitôt,
+et le premier `ui-run` obéit aux deux. Chaque fenêtre a ses éléments,
+sa toile, ses touches et sa case de fermeture; une action s'exécute
+avec sa fenêtre courante, donc les mots de dessin et `ui-quit` vont à
+elle.
+
+| mot | pile | quoi |
+|---|---|---|
+| `ui-this` | `( -- win )` | la fenêtre en construction, ou dont l'action s'exécute |
+| `ui-close` | `( win -- )` | cette fenêtre s'en va (la première termine `ui-run`) |
+| `ui-onclosed` | `( xt -- )` | xt `( win -- )` s'exécute après la fermeture de toute fenêtre |
+| `ui-front` | `( win -- )` | au-dessus des autres, plus réduite |
+| `ui-use` | `( win -- )` | le dessin va à cette fenêtre, jusqu'au prochain événement |
+| `ui-maximize` | `( -- )` | la fenêtre en construction prend tout l'écran |
+| `ui-visible!` | `( f w -- )` | montre ou cache un élément; caché, il ne prend pas de place |
+
+`ui-quit` dans une seconde fenêtre ne ferme qu'elle. Jusqu'à 16
+fenêtres.
+
+## Un bureau: des fenêtres dans une fenêtre
+
+`ui-area[` ... `]ui-area` place une zone dans la fenêtre en
+construction. Les éléments déclarés entre les deux y vont, à l'endroit
+que leur donne `ui-move` (les icônes d'un bureau), et chaque fenêtre
+créée après est une fenêtre dans cette zone, encadrée par les éléments
+de la boîte à outils: une barre de titre qui la déplace (un double clic
+remplit la zone), des boutons qui la cachent (`ui-front` la ramène), lui
+font remplir la zone ou la ferment, un coin qui la redimensionne. Elle
+reste sur la zone, se ferme avec la fenêtre de la zone, et ses touches
+et ses actions sont les siennes, comme pour les autres fenêtres.
+
+| mot | pile | quoi |
+|---|---|---|
+| `ui-area[` | `( -- )` | une zone: les fenêtres créées après sont dedans |
+| `]ui-area` | `( -- )` | la fin de ce qui y va |
+| `ui-move` | `( x y w -- )` | un élément de la zone en x, y |
+| `ui-icon` | `( a w h ta tn xt -- )` | un bouton plat, l'image au-dessus du texte ta tn, qui exécute xt; glissé, il se déplace et xt s'exécute avec `ui-mouse-kind` = `ui-icon-moved`, `ui-mouse` sa nouvelle place |
+| `ui-area-colour!` | `( rgb -- )` | la couleur de la zone |
+| `ui-area-size!` | `( w h -- )` | une taille fixe de la zone, en pixels; `0 0`: elle remplit sa fenêtre (au départ) |
+| `ui-title-colour!` | `( rgb -- )` | la couleur des barres de titre des fenêtres intérieures; -1: l'habituelle |
+| `ui-picture-menu[` | `( a w h -- )` | un bouton avec une image qui ouvre un menu: ses `ui-item` suivent |
+| `]ui-picture-menu` | `( -- )` | sa fin |
+
+Avec IUP les fenêtres intérieures sont faites d'éléments IUP dans la
+zone (Linux; Windows pas essayé); dans le navigateur ce sont des boîtes
+de la page à l'intérieur; sous Haiku ce sont des fenêtres sans la
+bordure du système, flottant au-dessus de la seule fenêtre de la zone,
+gardées sur sa zone et déplacées avec elle.
 
 ## La toile
 
@@ -166,19 +240,28 @@ l'origine est en haut à gauche.
 | `ui-dot` | `( x y -- )` | un point |
 | `ui-line` | `( x0 y0 x1 y1 -- )` | une ligne |
 | `ui-rect` | `( x0 y0 x1 y1 -- )` | un rectangle, par deux coins |
+| `ui-fill` | `( x0 y0 x1 y1 -- )` | un rectangle plein |
 | `ui-circle` | `( x y r -- )` | un cercle |
 | `ui-polygon` | `( a n -- )` | une forme pleine aux bords lissés |
+| `ui-print` | `( a n x y -- )` | du texte dans l'encre, 8 sur 8 pixels par caractère |
+| `ui-print-scale` | `( n -- )` | la taille de `ui-print`, 1 à 8 fois |
 | `ui-erase` | `( -- )` | tout en blanc |
 | `ui-keep` | `( -- )` | garde l'image, |
 | `ui-restore` | `( -- )` | et la ramène: pour une forme en cours de tracé |
 | `ui-pixel@` | `( x y -- rgb )` | un pixel, -1 en dehors |
 | `ui-picture-save` | `( a n -- f )` | écrit un fichier PNG |
 | `ui-picture-load` | `( a n -- f )` | lit une image en haut à gauche |
+| `ui-pixels` | `( -- a )` | l'adresse des pixels, pour y écrire (pas dans le navigateur) |
 
 `ui-polygon` prend n points à l'adresse a, une cellule x puis une
 cellule y pour chacun, en seizièmes de pixel (`16 *` pour des pixels
 entiers), 256 au plus. La forme est remplie avec la couleur, selon la
 règle pair-impair.
+
+`ui-pixels` donne les pixels de la toile, 4 octets chacun (rouge, vert,
+bleu, opacité) depuis le haut à gauche, ligne après ligne: un programme
+qui les écrit lui-même les voit à la prochaine attente (`ui-step`,
+`ui-poll`). Le bureau y copie les images de `gfx`.
 
 ## Une toile qui suit la fenêtre
 
@@ -211,13 +294,37 @@ redessine en général le tout.
   question. Dans le navigateur, la case "Run windowed" (cochée au
   départ) ouvre l'écran dans une fenêtre à côté de l'éditeur;
   décochée, l'écran prend toute la page.
+* `examples/utils/ui_desktop.fs`: un bureau fait de ces fenêtres, à
+  l'aspect de la boîte à outils. Le logo en haut à gauche est un bouton
+  avec son menu (les programmes des icônes, Lugforth live, un terminal
+  Forth, les fichiers, les réglages, Quit); la barre à côté a un bouton
+  par fenêtre qu'il a ouverte, un clic remet cette fenêtre au-dessus des
+  autres. Ses icônes sont celles du bureau SDL (lignes `desk` de
+  `lugforth.ini`), des boutons plats avec un emoji devant leur nom
+  (gardé sans lui dans l'ini, que lit aussi le bureau SDL): un clic en
+  lance une, un glisser la déplace (sa place est gardée). Ce qu'elles
+  lancent s'ouvre dans une fenêtre à l'intérieur du bureau: Lugforth
+  live et les autres programmes des mots `ui`, les fichiers, les
+  réglages, ed, writhdeck et le terminal Forth dans une fenêtre de
+  terminal, et l'écran d'un programme `gfx` (SDL dessine dans une
+  fenêtre cachée, chaque `flip` copie l'image, les touches et la souris
+  de cette fenêtre vont à `gfx`; un à la fois). Les réglages choisissent
+  la couleur du bureau, celle des barres de titre et une taille fixe du
+  bureau (ou qui remplit la fenêtre), gardées dans `lugforth.ini`
+  (`desk-bg`, `desk-title`, `desk-area`; pas gardées dans le
+  navigateur). Messages, questions, le choix d'une couleur et, hors du
+  navigateur, le choix d'un fichier s'ouvrent aussi dans des fenêtres du
+  bureau, ceux de ses programmes aussi. Dans le navigateur il n'y a ni
+  fichiers ni éditeurs: leurs icônes sont écartées, et l'écran de `gfx`
+  s'ouvre dans une fenêtre de la page à l'intérieur du bureau.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
 ```
 
 Sur le web ce sont `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
-`ui_pig.fs`, `ui_chess.fs`, `ui_draughts.fs` et `ui_live.fs`.
+`ui_pig.fs`, `ui_chess.fs`, `ui_draughts.fs`, `ui_live.fs` et
+`ui_desktop.fs`.
 
 ## Dans le navigateur
 
@@ -268,8 +375,10 @@ navigateur. Les mêmes mots, avec ces différences:
 
 ## Limites
 
-* Une fenêtre à la fois, avec une toile. Tous les éléments se déclarent
-  avant `ui-run`.
+* Une toile par fenêtre. Les éléments d'une fenêtre se déclarent tous
+  avant son `ui-run`.
+* Pendant qu'un programme `gfx` lancé du bureau tourne, les autres
+  fenêtres ne répondent que quand il appelle `flip` ou `events`.
 * Pendant qu'une action s'exécute, la fenêtre attend: un long calcul la
   fige.
 * Avec la fenêtre console (`--gui`), la console n'est pas redessinée

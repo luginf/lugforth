@@ -1475,3 +1475,214 @@ retour pour `forth_run` n'avait pas le pointeur de la pile flottante
   `ui-code` retombe sur `ui-textarea`. Essayé dans la VM avec la
   bibliothèque du système : ui_live et ui_convert s'ouvrent ; sous wine
   la DLL se charge toujours.
+
+## Un bureau de fenêtres ui (examples/utils/ui_desktop.fs) - 2026-12-05
+
+Demandé : « un nouveau mode desktop avec ui, qui reprendrait le
+desktop existant et pourrait lancer lugforth live, avec une barre de
+menu et tâche en haut de l'écran, desktop et web ; le menu démarrer à
+gauche aurait le logo » (le nom et le signe de l'en-tête du site,
+`docs/pages/logo_name.png`, pas celui dans le rond).
+
+- Plusieurs fenêtres dans `ui`, sur IUP (`ports/iup/lugiup.c`), Haiku
+  (`ports/haiku/lughaiku.cpp`) et le web (`ports/web/ui.fs`) : l'état
+  d'une fenêtre est dans des globales, échangées avec une copie
+  (`use_window`, `U.use`) ; chaque événement porte sa fenêtre et
+  `lug_wait` la rend courante. `ui-window` dans une action crée une
+  seconde fenêtre, dont le `ui-run` l'affiche et rend la main. Les
+  numéros d'action appartiennent à une fenêtre et resservent à sa
+  fermeture. Sur IUP les autres dialogues ont la première pour
+  PARENTDIALOG ; sur le web ils sont dans sa racine, qui laisse passer
+  les clics. Sur Haiku chaque BWindow a son fil : ce qu'il lui faut
+  (action des touches, du redimensionnement, taille voulue) est un
+  membre de `LugWindow`, et un élément se verrouille par sa propre
+  fenêtre.
+- Mots nouveaux : `ui-this`, `ui-close`, `ui-onclosed`, `ui-front`,
+  `ui-use`, `ui-maximize`, `ui-visible!`, `ui-step`, `ui-fill`,
+  `ui-print` / `ui-print-scale` (la police 8x8 de
+  `ports/baremetal/font8x8.h`, UTF-8 jusqu'à U+00FF), les codes de
+  touches `ui-k-...` (les valeurs d'IUP, traduites sur le web et
+  Haiku).
+- Un menu surgissant (`IupPopup`) demandé depuis une action Forth ne
+  s'est jamais montré avec GTK sous Xvfb ("no trigger event for menu
+  popup" : l'action s'exécute après le clic). Appelé dans le callback C
+  du clic du bouton, il se montre : `ui-picture-menu[` fait cela
+  (`on_menu_button` dans lugiup.c) ; le logo est un tel bouton.
+- Partagé avec `desktop.fs` : `examples/utils/desk_icons.fs` (les
+  icônes et les lignes `desk-` de `lugforth.ini`, un type 5 pour les
+  programmes ui, icône par défaut « Live ») et
+  `examples/utils/term_grid.fs` (la grille de caractères, l'analyse
+  CSI/SGR et la file des touches du terminal). `desktop.fs` se charge
+  toujours avec eux (SDL dummy).
+- La fenêtre de terminal : `type`, `key`, `key?` et `form-hook`
+  échangés pendant qu'ed, writhdeck ou l'invite Forth tournent ; `key`
+  attend avec `ui-step`. Le `bye` d'un programme lancé lève une
+  exception par le `terminate` différé, et un drapeau le distingue
+  d'une erreur. `included` changerait cette exception en -38 et
+  afficherait « Error including » : les deux bureaux incluent par
+  `quiet-included` (desk_icons.fs), qui garde le code et ne dit rien.
+  Dans `desktop.fs` aussi, le `bye` d'un programme revient maintenant
+  au bureau au lieu de quitter Lugforth (ui_live.fs finit par un ; essayé
+  avec un petit programme ui sous Xvfb).
+- Le logo : `tools/make_logos.fs` écrit ses lignes (56x40, la découpe
+  de `logo_name.png` en 1x) entre `( logo: ...` et `( end of the logo )`
+  dans ui_desktop.fs ; ses autres sorties sont restées identiques.
+- Dans le navigateur : pas d'icône Files ni d'icône dont la commande
+  n'est pas un mot (ed, writhdeck) ; les icônes sont replacées.
+- Demandé ensuite : "ce qui est lancé depuis ui_desktop reste dans la
+  même fenêtre que le desktop, comme un bureau virtuel, comme dans
+  ui_live", partout, les programmes gfx aussi, et "tout le bureau à
+  l'aspect du toolkit ui". Mots `ui-area[` `]ui-area` `ui-move`
+  `ui-icon` `ui-area-colour!` `ui-picture-menu[` `]ui-picture-menu`, et
+  pour l'écran de gfx `ui-poll`, `ui-onkeys` (touche enfoncée et
+  relâchée) et `ui-pixels` (pas sur le web).
+- IUP : la zone est un `IupCbox` dans un `IupBackgroundBox` (sa
+  couleur). Une fenêtre créée après est un cadre (`IupBackgroundBox`)
+  dans le cbox : une barre de titre et une poignée dessinées dans des
+  toiles (un `IupLabel` ne reçoit pas de mouvement bouton enfoncé), des
+  boutons plats cacher, remplir, fermer, la colonne, une rangée de
+  boutons plats pour ses menus. GTK dessine les enfants d'un conteneur
+  dans l'ordre de sa liste et donne les clics selon l'empilement de
+  leurs GdkWindow : `frame_raise` retire le cadre du GtkFixed et le
+  remet au même endroit, puis monte sa GdkWindow (`ZORDER` seul montait
+  les clics, pas le dessin) ; `LUG_GTK` dans le Makefile, ailleurs
+  `ZORDER` seul (Windows pas essayé). Les touches arrivent au dialogue
+  du bureau (`K_ANY`) et vont au cadre de l'élément qui a le focus,
+  sinon à celui du dessus. Une fois montré, le dialogue du bureau garde
+  sa taille (RASTERSIZE, SHRINK) : sans cela chaque mise en page le
+  réduisait à sa taille naturelle sans gestionnaire de fenêtres. Une
+  fenêtre courante fermée rend le bureau courant : un minuteur créé
+  ensuite appartenait à la fenêtre fermée et ne partait jamais.
+- Web : la zone est une boîte de la page ; les fenêtres créées après s'y
+  placent (position absolue), la remplissent agrandies, sont cachées par
+  leur bouton réduire ; l'écran de `ui-screen-window` s'y ouvre aussi.
+  Les touches relâchées vont à `ui-onkeys` (elles étaient avalées).
+- Haiku : des vues qui se chevauchent dans une fenêtre se dessinent
+  l'une dans l'autre (essayé dans la VM), donc une fenêtre du bureau est
+  une BWindow `B_NO_BORDER_WINDOW_LOOK` et
+  `B_FLOATING_SUBSET_WINDOW_FEEL`, `AddToSubset` du bureau : une vue
+  titre (glisser gardé sur la zone, ses marques cacher, remplir,
+  fermer), une poignée, une vue cadre. Le `FrameMoved` du bureau leur
+  envoie `MSG_MOVE_BY` ; leurs threads lisent la place de la zone à
+  l'écran sous un `BLocker`. Les icônes sont des vues à elles (image,
+  nom blanc, éclairées sous la souris) ; le logo est un `BButton` dont
+  `MouseDown` ouvre un `BPopUpMenu` en asynchrone. SDL démarre avec le
+  `be_app` de la bibliothèque déjà là (sonde dans la VM : init, fenêtre
+  cachée, `SDL_RenderReadPixels` juste).
+- gfx dans le bureau : `ports/posix/sdl2.fs` a quatre crochets,
+  `host-open` `host-flip` `host-events` `host-close`. Avec eux `screen`
+  crée une fenêtre cachée à la taille avec le zoom, un renderer sans
+  vsync, et `flip` donne l'image à `host-flip` au lieu de
+  `SDL_RenderPresent` ; `events` et `wait` appellent `host-events`. Le
+  bureau charge `gfx` d'abord, depuis l'ordre de forth, et garde son
+  vocabulaire (chargé depuis le vocabulaire du bureau, un `gfx`
+  ultérieur perdait forth). La toile de sa fenêtre reçoit l'image par
+  `SDL_RenderReadPixels` (ABGR8888, octets R V B A) dans `ui-pixels` ;
+  touches et souris vont à `keys`, `typed`, `mouse-x` / `mouse-y`
+  (divisés par le zoom) ; la case de fermeture met `quit!` et Échap, ou
+  ferme un écran resté ouvert ; après `bye` ou une erreur l'écran est
+  fermé. Un à la fois.
+- Trouvé en route : un second `gfx` (un autre programme) ne faisait que
+  remettre le vocabulaire en tête, sans `definitions`, donc les mots du
+  programme allaient dans forth derrière ceux de gfx (le `px` de Tetris
+  caché derrière celui de gfx : partie perdue d'emblée). `gfx` est
+  maintenant un mot qui fixe aussi les définitions, sur posix et le web
+  (baremetal a son propre `gfx`, inchangé). C'était déjà le cas pour le
+  second jeu de desktop.fs.
+- Testé : `ui_desktop_tests.fs` (10 : aussi un écran de gfx avec son
+  bouton, son image dans la fenêtre, partis après close-screen) avec IUP
+  sous Xvfb et sur Haiku dans la VM ; `make -C ports/iup test` 14 (un
+  bureau : icône, fenêtre intérieure, son menu, agrandir, un minuteur
+  après sa fermeture) sur les deux ; `ui_live_tests.fs` 15 ; `make -C
+  examples test-ports`. À la main sous Xvfb, avec et sans openbox :
+  icônes, menu du logo, Files, Settings, le terminal Forth tapé, Live,
+  glisser par le titre, poignée, cacher et le bouton de tâche, fermer,
+  Snake aux flèches et la case de fermeture, Tetris (zoom 3) ; le bureau
+  reste agrandi sous openbox. Chrome sans tête : le bureau, le menu du
+  logo, Live dans le bureau, cacher, le bouton de tâche, agrandir,
+  Settings, le terminal Forth, Snake dans le bureau. Haiku (captures) :
+  les icônes, Live et Snake dans des fenêtres du bureau. Pas essayé :
+  clics et glisser sous Haiku (la VM n'a pas de pointeur à piloter),
+  Windows (IUP sans la remontée GTK), un téléphone. Un écran plus grand
+  que le bureau (Tetris au zoom 3 sur un petit) est coupé.
+- Ensuite : "certains programmes changent la taille du bureau et on perd
+  le desktop" (la zone rétrécie à ses icônes), "une taille de bureau
+  fixe dans les settings", et "la couleur de la barre de titre,
+  sauvegardée, depuis les settings". La cause : un conteneur IUP ne
+  grandit que si l'un de ses enfants le peut ; la zone (`IupCbox`) ne
+  contenait que des icônes, donc elle ne remplissait sa fenêtre que tant
+  qu'une fenêtre intérieure (des toiles qui grandissent) était ouverte,
+  et retombait à ses icônes à la fermeture de la dernière. Un `IupLabel`
+  vide `EXPAND=YES` dans la zone la garde extensible. Aussi : la mise en
+  page d'un dialogue sans taille à lui se fait à sa taille naturelle,
+  pas à celle que le gestionnaire de fenêtres lui a donnée (agrandi,
+  seulement après l'affichage) : le dialogue du bureau prend sa taille
+  courante comme la sienne à chaque `RESIZE_CB`. Mots nouveaux
+  `ui-area-size!` (une taille fixe, la fenêtre s'y ajuste ; `0 0`
+  remplit) et `ui-title-colour!` (IUP : la barre de titre est dans une
+  boîte de fond, la toile dessine dans sa couleur, le texte noir ou
+  blanc selon la luminosité ; web : l'en-tête des fenêtres intérieures
+  et de l'écran gfx ; Haiku : `TitleView` la dessine, plus pâle quand
+  elle n'est pas active). Réglages : des boutons pour la couleur des
+  titres et l'habituelle, une liste de tailles (remplir, 800x600 à
+  1920x1080) ; clés de l'ini `desk-area=LxH` (0x0 remplit) et
+  `desk-title=RRVVBB` (absente : l'habituelle). Testé : sous Xvfb avec
+  et sans openbox (remplit au départ, gardé après la fermeture d'une
+  fenêtre, 800x600, titres violets), Chrome sans tête (800x600 depuis la
+  liste, titres violets par le choix de couleur), Haiku dans la VM
+  (tests 14 et 10, capture en 800x600 aux titres violets). Pas essayé
+  avec le gestionnaire de fenêtres de l'utilisateur.
+- Ensuite : "le color picker est celui natif de mon pc et s'ouvre en
+  dehors du bureau : tout devrait s'ouvrir à l'intérieur du bureau
+  virtuel", "pouvoir déplacer les icônes", et "peut-être des emoji ou de
+  l'Unicode pour les décorer". `ui-message`, `ui-ask`, `ui-file-open`,
+  `ui-file-save`, `ui-colour-ask` sont devenus des `defer` sur posix et
+  le web (`ui-native-...` gardent les anciens ; `ui-text-open` /
+  `ui-text-save` de posix passent par les mots de fichier).
+  ui_desktop.fs les remplace (`desk-dialogs`) par des fenêtres faites
+  des mots ui, les mêmes sur tous les ports : un message, une question,
+  un choix de couleur (12 teintes du pâle au sombre et une rangée de
+  gris dans une toile, la couleur dessous, son hexadécimal dans une
+  entrée), et hors du navigateur un choix de fichier (dossier, liste,
+  nom, OK, Up, Cancel). Ils attendent avec `ui-step`, comme le terminal
+  ; un appel imbriqué garde l'extérieur ; la fermeture du bureau les
+  annule (`window-gone`) ; avant `ui-run` les natifs servent. Icônes :
+  un glisser de plus de 4 pixels en déplace une au lieu de la lancer ;
+  son action s'exécute alors avec `ui-mouse-kind` = `ui-icon-moved` (6)
+  et `ui-mouse` sa place, que le bureau écrit dans `lugforth.ini` telle
+  quelle (pas bornée par le `dk-w` du bureau SDL). IUP : un bouton ne
+  reçoit pas de mouvement, donc `BUTTON_CB` lance un `IupTimer` de 20 ms
+  qui suit `CURSORPOS`, et le clic après un glisser est ignoré
+  (`LUGMOVED`) ; web : événements pointer avec capture ; Haiku :
+  `IconView` avec `SetMouseEventMask`. Aussi : la toile du titre d'une
+  fenêtre du bureau est aussi large que son titre (une fenêtre
+  "Question" le coupait). Emoji : Noto Color Emoji est installé ici et
+  dans la VM Haiku, et IUP/GTK montre les emoji en couleur dans les
+  libellés et boutons (essayé) ; rien n'est encore décoré, le choix
+  revient à l'utilisateur. Testé : `ui_desktop_tests.fs` 12 (une
+  question répondue par un minuteur, les couleurs en hexadécimal) avec
+  IUP sous Xvfb et sur Haiku ; sous Xvfb avec openbox et xdotool : choix
+  de couleur (une case, OK : $00FF00), question, choix de fichier (un
+  fichier, OK : son chemin), message fermé par sa case, Tetris glissé
+  (gardé dans l'ini d'un LUGFORTH_HOME de test, pas lancé) ; Chrome sans
+  tête : le choix dans le bureau, Snake glissé par des événements souris
+  et pas lancé ; capture Haiku : le choix dans le bureau. Pas essayé :
+  un glisser à la main sous Haiku, le choix de fichier sous Haiku.
+- Puis l'utilisateur a choisi la première option des emoji : un emoji
+  devant les noms que montre le bureau (icônes, menu du logo, barre des
+  tâches, titres de ses fenêtres et dialogues). Seulement à l'affichage
+  : `lugforth.ini` garde les noms tels quels, le bureau SDL dessine ses
+  libellés avec une police bitmap. `icon-emoji` le choisit selon la
+  sorte et la commande (📁 fichiers, 💻 le terminal Forth, 🖥️ la console,
+  ✏️ ed, 📝 writhdeck, ⚙️ réglages, ⚡ Lugforth live, 🪟 un autre programme
+  ui, et pour gfx selon le nom du fichier : 🐍 snake, 🧱 tetris, 🔢 2048, 💣
+  mines, ✨ demo, 🎯 pinball, 👾 invaders, 👻 pacman, ♟️ chess, 🎵 music,
+  sinon 🎮) ; `with-emoji` le met devant un nom dans l'un de quatre
+  tampons tour à tour. Piège rencontré de nouveau : `>r` dans un mot à
+  locales (elles sont sur la pile de retour) donnait une longueur fausse
+  et une erreur -9 au démarrage, muette sous la forme "Error including".
+  Les tests cherchent une tâche par `search` maintenant. Testé : tests
+  12 sur IUP et Haiku ; captures sous Xvfb (menu, barre des tâches,
+  icônes, titres), Chrome sans tête (menu, icônes) et Haiku (icônes,
+  tâches, titres). Vu sous Haiku, pas corrigé : le terminal Forth s'y
+  ouvre plus petit que ses 80x30 caractères.

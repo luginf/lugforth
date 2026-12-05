@@ -62,156 +62,9 @@ create dk-home 300 allot
 0 value last-phase
 0 value dk-nested        ( a terminal program is running, it asks for keys in a loop of ours )
 
-( ---- The terminal: a grid of characters with colors, and the ANSI codes the editors use ---- )
-120 constant t-max-c   50 constant t-max-r
-create t-chars t-max-c t-max-r * 4 * allot     ( code points )
-create t-attrs t-max-c t-max-r * 4 * allot     ( as in the console: 9 bits of foreground, 9 of background, flags )
-0 value t-cols   0 value t-rows   0 value t-cw   0 value t-ch
-0 value t-x   0 value t-y   0 value t-sx   0 value t-sy
-0 value t-sgr   0 value t-curvis
-0 value t-esc   0 value t-p1   0 value t-p2   0 value t-acc   0 value t-np   0 value t-priv
-0 value t-ucp   0 value t-uneed
-create t-prm 8 cells allot
-$d2d2d2 value t-fg   $101018 value t-bg
-: t-i ( x y -- i ) t-max-c * + ;
-: t-set ( c x y -- )   t-i dup >r 4 * t-chars + l!  t-sgr r> 4 * t-attrs + l! ;
-: t-blank ( x y n -- )   \ n cells from x y emptied
-  0 { x y n i }
-  begin i n < while
-    32 x i + y t-i 4 * t-chars + l!   0 x i + y t-i 4 * t-attrs + l!
-    1 +to i
-  repeat ;
-: t-clear ( -- ) 0 0 t-max-c t-max-r * t-blank  0 to t-x 0 to t-y ;
-: t-scroll ( -- )
-  t-chars t-max-c 4 * + t-chars t-max-c t-max-r 1- * 4 * cmove
-  t-attrs t-max-c 4 * + t-attrs t-max-c t-max-r 1- * 4 * cmove
-  0 t-max-r 1- t-max-c t-blank ;
-: t-nl ( -- )
-  0 to t-x  1 +to t-y
-  t-y t-rows >= if
-    t-scroll t-rows 1- to t-y
-    0 t-rows t-max-r t-rows - t-max-c * t-blank then ;
-: t-put ( cp -- )
-  t-x t-cols >= if t-nl then
-  t-x t-y t-set  1 +to t-x ;
-
-( colors as in xterm: 0 to 15 the ANSI ones, 16 to 231 a cube, 232 to 255 grays )
-: ansi16 ( i -- $rrggbb )
-  { i }
-  i 7 = if $e5e5e5 exit then   i 8 = if $7f7f7f exit then
-  i 12 = if $5c5cff exit then   i 4 = if $0000ee exit then
-  i 8 < if 205 else 255 then { v }
-  i 1 and if v 16 lshift else 0 then
-  i 2 and if v 8 lshift or then
-  i 4 and if v or then ;
-: cube-comp ( c -- v ) dup 0= if exit then 40 * 55 + ;
-: xterm>rgb ( i -- $rrggbb )
-  dup 16 < if ansi16 exit then
-  dup 232 >= if 232 - 10 * 8 + dup 16 lshift over 8 lshift or or exit then
-  16 - { n }
-  n 36 / cube-comp 16 lshift  n 6 / 6 mod cube-comp 8 lshift or  n 6 mod cube-comp or ;
-
-: t-fg! ( n -- )   t-sgr $1ff invert and  swap 1+ or to t-sgr ;       ( n is 0 to 255, or -1 for the default )
-: t-bg! ( n -- )   t-sgr $3fe00 invert and  swap 1+ 9 lshift or to t-sgr ;
-: t-flag ( mask f -- )   if t-sgr or else invert t-sgr and then to t-sgr ;
-: t-sgr1 ( v -- )
-  dup 0 = if drop 0 to t-sgr exit then
-  dup 1 = if drop $80000 -1 t-flag exit then
-  dup 4 = if drop $200000 -1 t-flag exit then
-  dup 7 = if drop $40000 -1 t-flag exit then
-  dup 22 = if drop $80000 0 t-flag exit then
-  dup 24 = if drop $200000 0 t-flag exit then
-  dup 27 = if drop $40000 0 t-flag exit then
-  dup 39 = if drop -1 t-fg! exit then
-  dup 49 = if drop -1 t-bg! exit then
-  dup 30 >= over 37 <= and if 30 - t-fg! exit then
-  dup 40 >= over 47 <= and if 40 - t-bg! exit then
-  dup 90 >= over 97 <= and if 82 - t-fg! exit then
-  dup 100 >= over 107 <= and if 92 - t-bg! exit then
-  drop ;
-: t-sgr-apply ( -- )
-  0 0 { si sv }
-  t-np 0= if 0 to t-sgr exit then
-  begin si t-np < while
-    t-prm si cells + @ to sv
-    sv 38 = sv 48 = or if
-      t-prm si 1+ cells + @ 5 = if
-        t-prm si 2 + cells + @ 255 and  sv 38 = if t-fg! else t-bg! then
-        2 +to si
-      else t-prm si 1+ cells + @ 2 = if 4 +to si then then
-    else sv t-sgr1 then
-    1 +to si
-  repeat ;
-
-: t-csi ( c -- )
-  dup [char] H = over [char] f = or if
-    drop  t-p2 1- 0 max t-cols 1- min to t-x   t-p1 1- 0 max t-rows 1- min to t-y exit then
-  dup [char] J = if
-    drop t-p1 2 = if t-clear exit then
-    t-p1 0 = if t-x t-y t-cols t-x - t-blank  0 t-y 1+ t-max-c t-max-r t-y 1+ - * t-blank then exit then
-  dup [char] K = if
-    drop t-p1 0 = if t-x t-y t-cols t-x - 0 max t-blank exit then
-    t-p1 1 = if 0 t-y t-x 1+ t-blank exit then
-    0 t-y t-cols t-blank exit then
-  dup [char] A = if drop t-y t-p1 1 max - 0 max to t-y exit then
-  dup [char] B = if drop t-p1 1 max t-y + t-rows 1- min to t-y exit then
-  dup [char] C = if drop t-p1 1 max t-x + t-cols 1- min to t-x exit then
-  dup [char] D = if drop t-x t-p1 1 max - 0 max to t-x exit then
-  dup [char] G = if drop t-p1 1- 0 max t-cols 1- min to t-x exit then
-  dup [char] s = if drop t-x to t-sx t-y to t-sy exit then
-  dup [char] u = if drop t-sx to t-x t-sy to t-y exit then
-  dup [char] m = if drop t-sgr-apply exit then
-  dup [char] l = if drop t-priv t-p1 25 = and if 0 to t-curvis then exit then
-  dup [char] h = if drop t-priv t-p1 25 = and if -1 to t-curvis then exit then
-  drop ;
-: t-csi-char ( c -- )
-  dup [char] 0 >= over [char] 9 <= and if
-    [char] 0 - t-acc 10 * + to t-acc exit then
-  dup [char] ; = if drop t-np 8 < if t-acc t-prm t-np cells + ! 1 +to t-np then 0 to t-acc exit then
-  dup [char] ? = if drop -1 to t-priv exit then
-  dup 64 >= over 126 <= and if
-    0 to t-esc
-    t-np 8 < if t-acc t-prm t-np cells + ! 1 +to t-np then
-    t-prm @ to t-p1   t-prm cell+ @ to t-p2
-    t-csi exit then
-  drop ;
-: t-putc ( c -- )
-  t-esc 2 = if t-csi-char exit then
-  t-esc 3 = if 7 = if 0 to t-esc then exit then
-  t-esc 1 = if
-    dup [char] [ = if drop 2 to t-esc  0 to t-acc  0 to t-np  0 to t-priv  t-prm 8 cells erase exit then
-    [char] ] = if 3 to t-esc else 0 to t-esc then exit then
-  t-uneed 0> if   \ the rest of a UTF-8 character
-    $3f and  t-ucp 6 lshift or to t-ucp  -1 +to t-uneed
-    t-uneed 0= if t-ucp t-put then exit then
-  dup 27 = if drop 1 to t-esc exit then
-  dup 10 = if drop t-nl exit then
-  dup 13 = if drop 0 to t-x exit then
-  dup 8 = if drop t-x 1- 0 max to t-x exit then
-  dup 9 = if drop begin 32 t-put t-x 7 and 0= until exit then
-  dup 32 < if drop exit then
-  dup $c0 >= if
-    dup $e0 >= if
-      dup $f0 >= if $07 and 3 else $0f and 2 then
-    else $1f and 1 then
-    to t-uneed to t-ucp exit then
-  dup $80 >= if drop exit then
-  t-put ;
+include term_grid.fs
 : t-type ( a n -- ) -1 to dk-dirty  0 ?do dup i + c@ t-putc loop drop ;
 
-( keys for the program: a ring of bytes )
-256 constant tq-size
-create tq tq-size allot
-0 value tq-h   0 value tq-t
-: tq-push ( c -- ) tq-t tq-h - tq-size < if tq tq-t tq-size 1- and + c! 1 +to tq-t else drop then ;
-: tq-pop ( -- c ) tq tq-h tq-size 1- and + c@ 1 +to tq-h ;
-: tq-any? ( -- f ) tq-h tq-t <> ;
-0 value repl-active   ( the terminal runs the Forth line editor: closing it types bye )
-: bye-keys ( -- ) 21 tq-push [char] b tq-push [char] y tq-push [char] e tq-push 13 tq-push ;
-: tq-csi ( c -- ) 27 tq-push [char] [ tq-push tq-push ;
-: tq-tilde ( n -- ) 27 tq-push [char] [ tq-push [char] 0 + tq-push [char] ~ tq-push ;
-
-: t-form ( -- rows cols ) t-rows t-cols ;
 
 \ drawing: runs of cells with the same colors are one text
 create run-buf 600 allot
@@ -332,45 +185,8 @@ defer set-draw ( w h -- )   ( the settings window, further down )
   no-viewport
   ui-font font ;
 
-( ---- Icons: kind 0 the file manager, 1 a command in a terminal window, 2 a Forth program, 3 the settings, 4 the SDL console ---- )
-12 constant max-icon
-104 constant icon-size    ( byte 0 kind, 1 to 20 label, 21 to 94 command, 96 and 98 the place )
-create icons max-icon icon-size * allot   0 value nicon
-: icon ( kind la ln ca cn -- )   \ label and command, the command of a program is a path from the folder where desk was started
-  { kind la ln ca cn }
-  icons nicon icon-size * + { p }
-  nicon max-icon >= if exit then
-  p icon-size erase  kind p c!
-  la p 1+ ln 19 min cmove
-  ca p 21 + cn 72 min cmove
-  nicon 6 / 90 * 20 + p 96 + w!   nicon 6 mod 88 * 16 + p 98 + w!
-  1 +to nicon ;
-: icon-at ( i -- a ) icon-size * icons + ;
-: icon-label ( i -- a n ) icon-at 1+ z>s ;
-: icon-cmd ( i -- a n ) icon-at 21 + z>s ;
-: icon-kind ( i -- n ) icon-at c@ ;
-: icon-x ( i -- n ) icon-at 96 + uw@ ;
-: icon-y ( i -- n ) icon-at 98 + uw@ ;
-: icon-xy! ( x y i -- )   \ kept inside the desktop
-  { x y i }
-  x 0 max dk-w 74 - min  i icon-at 96 + w!
-  y 0 max dk-h bar-h - 80 - min  i icon-at 98 + w! ;
-: icon@ ( kind la ln ca cn x y -- )   \ one icon of the settings file, with its place
-  { kind la ln ca cn x y }
-  nicon max-icon >= if exit then
-  kind la ln ca cn icon  x y nicon 1- icon-xy! ;
-: icon-place ( la ln x y -- )   \ from the settings file: the icon with this label goes there
-  { la ln x y }
-  nicon 0 ?do i icon-label la ln compare 0= if x y i icon-xy! then loop ;
-: icon-hit ( x y -- i )
-  { px py }
-  -1 { r }
-  nicon 0 ?do
-    px i icon-x >=  px i icon-x 70 + < and
-    py i icon-y >=  py i icon-y 76 + < and and if i to r then
-  loop r ;
--1 value icon-sel   0 value icon-time
-create kind-colors $e0c050 , $60c0a0 , $d07060 , $a090d0 , $50b0e0 ,   ( by kind )
+include desk_icons.fs
+create kind-colors $e0c050 , $60c0a0 , $d07060 , $a090d0 , $50b0e0 , $70b070 ,   ( by kind )
 
 : draw-icon ( i -- )
   { i }
@@ -411,96 +227,6 @@ create dk-msg 80 allot   0 value dk-msg-n   0 value dk-msg-t
   nz 0 ?do zord i + c@ draw-win loop
   draw-bar ;
 
-( ---- Settings: the desk- lines of lugforth.ini, the file of the console window ---- )
-\ desk-bg=0B3D4D   desk-size=1024x768   desk-icon=kind|x|y|label|command
-also posix z" getenv" 1 sysfunc dk-getenv
-z" mkdir" 2 sysfunc dk-mkdir previous
-create ini-path 400 allot   0 value ip-n
-: ip+ ( a n -- ) { a n } a ini-path ip-n + n cmove  n +to ip-n  0 ini-path ip-n + c! ;
-: env+ ( z -- f )   \ appends the variable, false when it is not set or empty
-  dk-getenv ?dup if dup c@ if z>s 200 min ip+ -1 exit then drop then 0 ;
-: ini-dir ( -- )   \ the same folder as the console window and the editors
-  0 to ip-n
-  z" LUGFORTH_HOME" env+ if exit then
-  z" XDG_CONFIG_HOME" env+ if s" /lugforth" ip+ exit then
-  z" HOME" env+ if s" /.config/lugforth" ip+ exit then
-  z" APPDATA" env+ if s" /lugforth" ip+ exit then
-  s" ." ip+ ;
-: ini-mkdirs ( -- )   \ the folder of ini-path, and its parents
-  ip-n 1 ?do
-    ini-path i + c@ 47 = if 0 ini-path i + c!  ini-path 493 dk-mkdir drop  47 ini-path i + c! then
-  loop
-  ini-path 493 dk-mkdir drop ;
-: ini-name ( -- a n )   ini-dir s" /lugforth.ini" ip+ ini-path ip-n ;
-: ini-in-home ( a n -- a' n' )   \ $HOME and then a n, or an empty name with LUGFORTH_HOME or no HOME
-  { a n }  0 to ip-n
-  z" LUGFORTH_HOME" dk-getenv if s" " exit then
-  z" HOME" env+ 0= if s" " exit then
-  a n ip+  ini-path ip-n ;
-create ini-buf 4000 allot   0 value ini-n
-create old-buf 4000 allot   0 value old-n
-create nl-str 10 c,
-: ib+ ( a n -- ) { a n }  ini-n n + 4000 > if exit then  a ini-buf ini-n + n cmove  n +to ini-n ;
-: ib-nl ( -- )   nl-str 1 ib+ ;
-: ib-num ( n -- ) base @ >r decimal  0 <# #s #> ib+  r> base ! ;
-: ib-hex ( n -- ) base @ >r 16 base !  0 <# # # # # # # #> ib+  r> base ! ;
-: dk-bg! ( n -- ) to dk-bg ;
-: dk-size! ( w h -- ) 480 max to dk-h  640 max to dk-w ;
-: file>old ( a n -- f )
-  0 to old-n  dup 0= if 2drop 0 exit then
-  r/o open-file if drop 0 exit then { fid }
-  old-buf 3990 fid read-file if drop 0 then to old-n
-  fid close-file drop -1 ;
-: ini-fetch ( -- )   \ lugforth.ini, or the one of ~/.local/share as long as there is no new one
-  ini-name file>old if exit then
-  s" /.local/share/lugforth/lugforth.ini" ini-in-home file>old drop ;
-defer ini-each   ( a n -- )
-0 value ls
-: ini-lines ( -- )
-  0 to ls
-  old-n 0 ?do
-    old-buf i + c@ 10 = if old-buf ls + i ls - ini-each  i 1+ to ls then
-  loop
-  old-n ls > if old-buf ls + old-n ls - ini-each then ;
-: desk-line? ( a n -- f )   5 min s" desk-" compare 0= ;
-: keep-other ( a n -- )   2dup desk-line? if 2drop else ib+ ib-nl then ;
-: ini-save ( -- )
-  0 to ini-n
-  ini-fetch  ['] keep-other is ini-each  ini-lines
-  s" desk-bg=" ib+ dk-bg ib-hex ib-nl
-  s" desk-size=" ib+ dk-w ib-num s" x" ib+ dk-h ib-num ib-nl
-  nicon 0 ?do
-    s" desk-icon=" ib+  i icon-kind ib-num  s" |" ib+  i icon-x ib-num  s" |" ib+  i icon-y ib-num
-    s" |" ib+  i icon-label ib+  s" |" ib+  i icon-cmd ib+ ib-nl
-  loop
-  ini-dir ini-mkdirs
-  ini-name w/o create-file if drop exit then
-  { fid }
-  ini-buf ini-n fid write-file drop
-  fid close-file drop ;
-: number-of ( a n base -- u )   base @ >r base !  0 0 2swap >number 2drop drop  r> base ! ;
-: cut { a n c } ( -- rest restn head headn )   \ at the first c
-  n 0 ?do a i + c@ c = if a i + 1+  n i - 1-  a i  unloop exit then loop
-  a n + 0  a n ;
-: key-is { a n k kn -- rest restn f }   \ does the line start with this key
-  n kn >= if a kn k kn compare 0= else 0 then
-  if a kn +  n kn -  -1 else a n 0 then ;
-0 value ik   0 value ix   0 value iy   0 value la   0 value ln
-: icon-line ( a n -- )
-  124 cut 10 number-of to ik
-  124 cut 10 number-of to ix
-  124 cut 10 number-of to iy
-  124 cut to ln to la   ( what is left is the command )
-  { ca cn }  ik la ln ca cn ix iy icon@ ;
-: size-line ( a n -- )   \ WIDTHxHEIGHT
-  120 cut 10 number-of >r  10 number-of  r> swap dk-size! ;
-: desk-line ( a n -- )
-  s" desk-bg=" key-is if 16 number-of dk-bg! exit then
-  s" desk-size=" key-is if size-line exit then
-  s" desk-icon=" key-is if icon-line exit then
-  2drop ;
-: ini-load ( -- )
-  ini-fetch  ['] desk-line is ini-each  ini-lines ;
 
 ( the folder of the project, found from where desk was started: here, one level up, two or three )
 create start-dir 300 allot   create try-path 300 allot   0 value tp-n
@@ -795,28 +521,22 @@ create line-buf 400 allot
   term-font ?dup if free-font then
   ui-font-file 13 load-font to ui-font
   term-font-file 15 load-font to term-font ;
-: default-icons ( -- )
-  nicon if exit then
-  0 s" Files" s" " icon
-  1 s" Forth" s" repl" icon
-  4 s" Console" s" " icon
-  1 s" Writhdeck" s" writhdeck" icon
-  1 s" Ed" s" ed" icon
-  3 s" Settings" s" " icon
-  2 s" Snake" s" examples/games/gfx_snake.fs" icon
-  2 s" 2048" s" examples/games/gfx_2048.fs" icon
-  2 s" Tetris" s" examples/games/gfx_tetris.fs" icon
-  2 s" Minesweeper" s" examples/games/gfx_minesweeper.fs" icon
-  2 s" Demo" s" examples/graphics/gfx_demo.fs" icon ;
 
 0 value saved-argc
 : argc@ ( -- n ) [ also internals ] 'argc @ [ previous ] ;
 : argc! ( n -- ) [ also internals ] 'argc ! [ previous ] ;
+\ bye in the program comes back to the desktop (ui_live.fs ends with it); included turns
+\ the throw into -38, so a flag says it was bye
+0 value prog-bye
+: prog-terminate ( n -- )   drop -1 to prog-bye  -2011 throw ;
 : run-program ( -- )   \ the program, with the arguments of a script put aside: it may end with script-bye
   argc@ to saved-argc
   1 argc!
   previous
-  prog-cmd z>s ['] included catch ?dup if ." program error " . cr then
+  0 to prog-bye  ['] terminate defer@ >r  ['] prog-terminate ['] terminate defer!
+  prog-cmd z>s ['] quiet-included catch
+  r> ['] terminate defer!  prog-bye if drop 0 then
+  ?dup if ." program error " . cr then
   also fm
   saved-argc argc! ;
 

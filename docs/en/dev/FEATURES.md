@@ -1469,3 +1469,196 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   when it runs (`ui-missing`), and `ui-code` falls back on
   `ui-textarea`. Tried in the VM with the system library: ui_live and
   ui_convert open; under wine the DLL still loads.
+
+## A desktop of ui windows (examples/utils/ui_desktop.fs) - 2026-12-05
+
+Asked: "a new desktop mode with ui, taking the existing desktop, able
+to start Lugforth live, a menu and task bar at the top, desktop and
+web; the start menu at the left has the logo" (the name and sign of
+the site header, `docs/pages/logo_name.png`, not the round one).
+
+- Several windows in `ui`, on IUP (`ports/iup/lugiup.c`), Haiku
+  (`ports/haiku/lughaiku.cpp`) and the web (`ports/web/ui.fs`): the
+  state of a window lives in globals, swapped with a saved copy
+  (`use_window`, `U.use`); every event carries its window, and
+  `lug_wait` makes it current. `ui-window` in an action makes a second
+  window, whose `ui-run` shows it and returns. Action ids belong to a
+  window and are reused when it closes. On IUP the other dialogs have
+  the first as PARENTDIALOG; on the web they sit in its root, which
+  lets the clicks through. On Haiku each BWindow has its own thread:
+  what it needs (key action, resize action, wanted size) is a member
+  of `LugWindow`, and a widget is locked through its own window.
+- New words: `ui-this`, `ui-close`, `ui-onclosed`, `ui-front`,
+  `ui-use`, `ui-maximize`, `ui-visible!`, `ui-step`, `ui-fill`,
+  `ui-print` / `ui-print-scale` (the 8x8 font of
+  `ports/baremetal/font8x8.h`, UTF-8 up to U+00FF), the key codes
+  `ui-k-...` (the IUP values, mapped on the web and Haiku).
+- A popup menu (`IupPopup`) asked from a Forth action never showed with
+  GTK under Xvfb ("no trigger event for menu popup": the action runs
+  after the click). Called inside the C callback of the button's click
+  it shows: `ui-picture-menu[` does that (`on_menu_button` in lugiup.c);
+  the logo is such a button.
+- Shared with `desktop.fs`: `examples/utils/desk_icons.fs` (the icons
+  and the `desk-` lines of `lugforth.ini`, a kind 5 for ui programs,
+  default icon "Live") and `examples/utils/term_grid.fs` (the
+  character grid, CSI/SGR parser and key queue of the terminal).
+  `desktop.fs` still loads with them (SDL dummy).
+- The terminal window: `type`, `key`, `key?` and `form-hook` swapped
+  while ed, writhdeck or the Forth prompt run; `key` waits with
+  `ui-step`. A launched program's `bye` throws through the deferred
+  `terminate`, and a flag tells it from an error. `included` would
+  turn that throw into -38 and print "Error including": both desktops
+  include through `quiet-included` (desk_icons.fs), which keeps the
+  code and says nothing. In `desktop.fs` too, a program's `bye` now
+  comes back to the desktop instead of leaving Lugforth (ui_live.fs
+  ends with one; tried with a small ui program under Xvfb).
+- The logo: `tools/make_logos.fs` writes its rows (56x40, the crop of
+  `logo_name.png` at 1x) between `( logo: ...` and `( end of the logo )`
+  in ui_desktop.fs; its other outputs came out unchanged.
+- In the browser: no Files icon and no icon whose command is not a
+  word (ed, writhdeck); the icons are laid out again.
+- Then asked: "what is started from ui_desktop stays in the window of
+  the desktop, as a virtual desktop, as in ui_live", everywhere, gfx
+  programs too, and "the whole desktop in the look of the ui toolkit".
+  Words `ui-area[` `]ui-area` `ui-move` `ui-icon` `ui-area-colour!`
+  `ui-picture-menu[` `]ui-picture-menu`, and for the screen of gfx
+  `ui-poll`, `ui-onkeys` (key down and up) and `ui-pixels` (not on the
+  web).
+- IUP: the area is an `IupCbox` in an `IupBackgroundBox` (its colour). A
+  window made after it is a frame (`IupBackgroundBox`) in the cbox: a
+  title bar and a grip drawn in canvases (an `IupLabel` gets no motion
+  while the button is held), flat buttons for hide, fill, close, the
+  column, a row of flat buttons for its menus. GTK draws the children of
+  a container in the order of its list and gives the clicks by the
+  stacking of their GdkWindows: `frame_raise` takes the frame out of the
+  GtkFixed and puts it back at the same place, then raises its GdkWindow
+  (`ZORDER` alone raised the clicks, not the drawing); `LUG_GTK` in the
+  Makefile, elsewhere `ZORDER` only (Windows not tried). Keys come to
+  the dialog of the desktop (`K_ANY`) and go to the frame of the widget
+  that has the focus, else to the one above the others. Once shown, the
+  dialog of the desktop keeps its size (RASTERSIZE set to it, SHRINK):
+  without it each layout shrank it to its natural size without a window
+  manager. A closed current window makes the desktop current: a timer
+  made next belonged to the closed window and never ran.
+- Web: the area is a box of the page; windows made after it sit in it
+  (position absolute), fill it when maximized, are hidden by their
+  minimize button; the screen of `ui-screen-window` opens in it too.
+  Keys up are sent to `ui-onkeys` (they were swallowed).
+- Haiku: views that overlap inside one window draw into each other
+  (tried in the VM), so a window of the desktop is a BWindow with
+  `B_NO_BORDER_WINDOW_LOOK` and `B_FLOATING_SUBSET_WINDOW_FEEL`,
+  `AddToSubset` of the desktop: a title view (drag kept on the area, its
+  marks hide, fill, close), a grip, a frame view. The desktop's
+  `FrameMoved` sends `MSG_MOVE_BY` to them; their threads read the place
+  of the area on the screen under a `BLocker`. Icons are views of their
+  own (picture, white name, lit under the mouse); the logo is a
+  `BButton` whose `MouseDown` opens a `BPopUpMenu` asynchronously. SDL
+  starts with the `be_app` of the library already there (probe in the
+  VM: init, hidden window, `SDL_RenderReadPixels` right).
+- gfx in the desktop: `ports/posix/sdl2.fs` has four hooks, `host-open`
+  `host-flip` `host-events` `host-close`. With them `screen` makes a
+  hidden window of the size with the zoom, a renderer without vsync, and
+  `flip` gives the frame to `host-flip` instead of `SDL_RenderPresent`;
+  `events` and `wait` call `host-events`. The desktop loads `gfx` first,
+  from the order of forth, and keeps its vocabulary (loaded from inside
+  the vocabulary of the desktop, a later `gfx` lost forth). Its window's
+  canvas gets the frame by `SDL_RenderReadPixels` (ABGR8888, bytes R G B
+  A) into `ui-pixels`; keys and mouse go to `keys`, `typed`, `mouse-x` /
+  `mouse-y` (divided by the zoom); the close box sets `quit!` and
+  Escape, or closes a screen left open; after `bye` or an error the
+  screen is closed. One at a time.
+- Found on the way: a second `gfx` (another program) only put the
+  vocabulary on top, without `definitions`, so the words of the program
+  went to forth behind those of gfx (Tetris's `px` hid behind gfx's:
+  game over at once). `gfx` is now a word that also sets the
+  definitions, on posix and the web (baremetal has its own `gfx`,
+  unchanged). It was there before for the second game of desktop.fs too.
+- Tested: `ui_desktop_tests.fs` (10: also a screen of gfx with its
+  button, its frame in the window, gone after close-screen) with IUP
+  under Xvfb and on Haiku in the VM; `make -C ports/iup test` 14 (a
+  desktop: icon, inner window, its menu, maximize, a timer after it
+  closed) on both; `ui_live_tests.fs` 15; `make -C examples test-ports`.
+  By hand under Xvfb, with and without openbox: icons, logo menu, Files,
+  Settings, the Forth terminal typed in, Live, drag by the title, grip,
+  hide and the task button, close, Snake with the arrows and the close
+  box, Tetris (zoom 3); the desktop stays maximized under openbox.
+  Headless Chrome: the desktop, the logo menu, Live in the desktop,
+  hide, the task button, maximize, Settings, the Forth terminal, Snake
+  in the desktop. Haiku (screenshots): the icons, Live and Snake in
+  windows of the desktop. Not tried: clicks and drags on Haiku (the VM
+  has no pointer to drive), Windows (IUP without the GTK raise), a
+  phone. A screen bigger than the desktop (Tetris at zoom 3 on a small
+  one) is cut.
+- Then: "some programs change the size of the desktop and the desktop is
+  lost" (the area shrank to its icons), "a fixed size of the desktop in
+  the settings", and "the colour of the title bar, saved, from the
+  settings". The cause: an IUP container grows only when one of its
+  children may; the area (`IupCbox`) held only icons, so it filled its
+  window only while a window inside it (canvases that grow) was open,
+  and fell back to its icons when the last one closed. An empty
+  `IupLabel` with `EXPAND=YES` in the area keeps it growing. Also: a
+  layout of a dialog without a size of its own is made at its natural
+  size, not at the one the window manager gave it (maximized, only after
+  the show): the dialog of the desktop takes its current size as its own
+  at each `RESIZE_CB`. New words `ui-area-size!` (a fixed size, the
+  window fits it; `0 0` fills) and `ui-title-colour!` (IUP: the title
+  bar is in a background box, the canvas draws in its colour, the text
+  black or white by the brightness; web: the head of the windows inside
+  and of the gfx screen; Haiku: `TitleView` draws it, paler when not
+  active). Settings: buttons for the title colour and the usual one, a
+  list of sizes (fill, 800x600 to 1920x1080); ini keys `desk-area=WxH`
+  (0x0 fills) and `desk-title=RRGGBB` (left out: the usual one). Tested:
+  under Xvfb with and without openbox (fill at start, kept after a
+  window closed, 800x600, violet titles), headless Chrome (800x600 from
+  the list, violet titles from the colour chooser), Haiku in the VM
+  (tests 14 and 10, screenshot at 800x600 with violet titles). Not tried
+  with the user's own window manager.
+- Then: "the colour picker is the native one of my PC and opens outside
+  the desktop: everything should open inside the virtual desktop", "the
+  icons should be movable", and "maybe emoji or Unicode to decorate
+  them". `ui-message`, `ui-ask`, `ui-file-open`, `ui-file-save`,
+  `ui-colour-ask` became `defer`s on posix and the web (`ui-native-...`
+  keep the old ones; `ui-text-open` / `ui-text-save` of posix go through
+  the file words). ui_desktop.fs sets them (`desk-dialogs`) to windows
+  built with the ui words, the same on every port: a message, a
+  question, a colour chooser (12 hues from pale to dark and a row of
+  greys in a canvas, the colour below, its hex in an entry), and outside
+  the browser a file chooser (folder, list, name, OK, Up, Cancel). They
+  wait with `ui-step`, as the terminal does; nested calls keep the outer
+  one; the desktop closing cancels them (`window-gone`); before `ui-run`
+  the native ones serve. Icons: a drag of more than 4 pixels moves one
+  instead of starting it; its action then runs with `ui-mouse-kind` =
+  `ui-icon-moved` (6) and `ui-mouse` its place, which the desktop writes
+  to `lugforth.ini` as it is (not bounded by the SDL desktop's `dk-w`).
+  IUP: a button gets no motion, so `BUTTON_CB` starts a 20 ms `IupTimer`
+  that follows `CURSORPOS`, and the click after a drag is dropped
+  (`LUGMOVED`); web: pointer events with capture; Haiku: `IconView` with
+  `SetMouseEventMask`. Also: the title canvas of a window of the desktop
+  is as wide as its title (a "Question" window cut it). Emoji: Noto
+  Color Emoji is installed here and in the Haiku VM, and IUP/GTK shows
+  colour emoji in labels and buttons (tried); nothing was decorated yet,
+  the choice is left to the user. Tested: `ui_desktop_tests.fs` 12 (a
+  question answered by a timer, hex colours) on IUP under Xvfb and on
+  Haiku; under Xvfb with openbox and xdotool: colour chooser (a swatch,
+  OK: $00FF00), question, file chooser (a file, OK: its path), message
+  closed by its box, Tetris dragged (kept in an ini of a test
+  LUGFORTH_HOME, not started); headless Chrome: the chooser in the
+  desktop, Snake dragged with mouse events and not started; Haiku
+  screenshot: the chooser in the desktop. Not tried: a drag by hand on
+  Haiku, the file chooser on Haiku.
+- Then the user chose the first emoji option: an emoji before the names
+  the desktop shows (icons, the menu of the logo, the task bar, the
+  titles of its windows and dialogs). Only shown: `lugforth.ini` keeps
+  the names as they are, the SDL desktop draws its labels with a bitmap
+  font. `icon-emoji` picks it by kind and command (📁 files, 💻 the Forth
+  terminal, 🖥️ the console, ✏️ ed, 📝 writhdeck, ⚙️ settings, ⚡ Lugforth
+  live, 🪟 another ui program, and for gfx by the file name: 🐍 snake, 🧱
+  tetris, 🔢 2048, 💣 mines, ✨ demo, 🎯 pinball, 👾 invaders, 👻 pacman, ♟️
+  chess, 🎵 music, else 🎮); `with-emoji` puts it before a name in one of
+  four buffers in turn. Trap met again: `>r` in a word with locals (they
+  are on the return stack) gave a wrong length and an error -9 at the
+  start, silent as "Error including". The tests find a task by `search`
+  now. Tested: tests 12 on IUP and Haiku; screenshots under Xvfb (menu,
+  task bar, icons, titles), headless Chrome (menu, icons) and Haiku
+  (icons, tasks, titles). Seen on Haiku, not fixed: the Forth terminal
+  opens smaller than its 80x30 characters there.

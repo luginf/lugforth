@@ -76,6 +76,7 @@ z" SDL_DestroyTexture" 1 sdl SDL_DestroyTexture ( a -- void )
 z" SDL_FreeSurface" 1 sdl SDL_FreeSurface ( a -- void )
 z" SDL_PollEvent" 1 sdl SDL_PollEvent ( a -- n )
 z" SDL_WaitEvent" 1 sdl SDL_WaitEvent ( a -- n )
+z" SDL_WaitEventTimeout" 2 sdl SDL_WaitEventTimeout ( a ms -- n )
 z" SDL_PushEvent" 1 sdl SDL_PushEvent ( a -- n )
 z" SDL_GetMouseState" 2 sdl SDL_GetMouseState ( a a -- n )
 z" SDL_GetKeyboardState" 1 sdl SDL_GetKeyboardState ( a -- a )
@@ -99,6 +100,7 @@ $00004000 constant SDL_INIT_EVENTS
 $00002000 constant SDL_INIT_GAMECONTROLLER
 $00000004 constant SDL_WINDOW_SHOWN
 $00000020 constant SDL_WINDOW_RESIZABLE
+$00000008 constant SDL_WINDOW_HIDDEN
 $00001001 constant SDL_WINDOW_FULLSCREEN_DESKTOP
 $2FFF0000 constant SDL_WINDOWPOS_CENTERED
 $00000001 constant SDL_RENDERER_SOFTWARE
@@ -137,18 +139,25 @@ create ev 64 allot
 0 value audio-dev
 0 value close-hook   ( optional xt run by close-screen, used by the mixer )
 
+\ A host shows the screen in a window of its own, such as the desktop of ui_desktop.fs:
+\ SDL then draws in a hidden window, host-flip copies each frame, host-events gives the keys.
+0 value host-open     ( xt: w h -- , or 0; the size with the zoom )
+0 value host-flip     ( xt: -- , the frame is drawn, before it is presented )
+0 value host-events   ( xt: -- , the keys and the mouse of the host to keys, typed... )
+0 value host-close    ( xt: -- )
 : screen-open? ( -- f ) renderer 0<> ;
 
 : close-screen ( -- )
   renderer if renderer SDL_DestroyRenderer drop 0 to renderer then
   window-handle if window-handle SDL_DestroyWindow drop 0 to window-handle then
+  host-close if host-close execute then
   close-hook if close-hook execute then
   audio-dev if audio-dev SDL_CloseAudioDevice drop 0 to audio-dev then
   sdl-shutdown drop
 ;
 
-: make-renderer ( -- a )
-  window-handle -1 SDL_RENDERER_ACCELERATED SDL_RENDERER_PRESENTVSYNC or
+: make-renderer ( -- a )   ( hosted: no vsync, the hidden window is never presented )
+  window-handle -1 SDL_RENDERER_ACCELERATED host-open 0= if SDL_RENDERER_PRESENTVSYNC or then
     SDL_CreateRenderer dup if exit then drop
   window-handle -1 SDL_RENDERER_SOFTWARE SDL_CreateRenderer
 ;
@@ -163,7 +172,7 @@ create ev 64 allot
   to height to width
   SDL_INIT_VIDEO SDL_INIT_EVENTS or SDL_Init ?sdl
   z" Lugforth" SDL_WINDOWPOS_CENTERED SDL_WINDOWPOS_CENTERED
-    width zoom * height zoom * SDL_WINDOW_SHOWN SDL_WINDOW_RESIZABLE or
+  width zoom * height zoom *  host-open if SDL_WINDOW_HIDDEN else SDL_WINDOW_SHOWN SDL_WINDOW_RESIZABLE or then
     SDL_CreateWindow dup 0= if sdl-error type cr -1 throw then
   to window-handle
   make-renderer dup 0= if sdl-error type cr -1 throw then to renderer
@@ -173,6 +182,7 @@ create ev 64 allot
   SDL_GetTicks $ffffffff and to last-flip
   SDL_StartTextInput drop
   0 to quitting
+  host-open if width zoom * height zoom * host-open execute then
 ;
 
 : title ( a n -- ) s>z window-handle swap SDL_SetWindowTitle drop ;
@@ -335,7 +345,8 @@ previous
 
 : flip ( -- )
   soft-cursor cursor-shown and if draw-cursor then
-  renderer SDL_RenderPresent drop
+  host-flip if  host-flip execute  host-events if host-events execute then
+  else  renderer SDL_RenderPresent drop  then
   run-audio-hook
   ticks { now }
   now last-flip - to dt   now to last-flip
@@ -395,8 +406,11 @@ $303 constant SDL_TEXTINPUT
 : events ( -- )
   0 to wheel
   begin ev SDL_PollEvent sign-extend while handle-event repeat
+  host-events if host-events execute then
 ;
-: wait ( -- ) ev SDL_WaitEvent sign-extend if handle-event then ;
+: wait ( -- )
+  host-events if  host-events execute  ev 10 SDL_WaitEventTimeout sign-extend if handle-event then  exit then
+  ev SDL_WaitEvent sign-extend if handle-event then ;
 : quit? ( -- f ) quitting 0<> ;
 : quit! ( -- ) -1 to quitting ;
 : fold-case ( k -- k ) dup 65 >= over 90 <= and if 32 + then ;
@@ -716,7 +730,10 @@ create mixed 4096 2* allot
 previous previous
 forth definitions
 [defined] apps [if]   also apps definitions previous   [then]
-: sdl2 ( -- ) gfx ;   \ the first name of gfx: sdl2 definitions, also sdl2 still work
+: sdl2 ( -- ) gfx definitions ;   \ the first name of gfx: sdl2 definitions, also sdl2 still work
+\ called again (a second program), gfx is where the words go, as the first time: not
+\ only on top, or the words of a program went to forth behind those of gfx (px...)
+: gfx ( -- ) sdl2 ;
 gfx definitions
 | ['] evaluate with-layers ;
 : gfx ( -- ) sdl2 ;   \ loads the drawing, keys and sound words (the vocabulary gfx)

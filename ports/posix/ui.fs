@@ -118,26 +118,67 @@ z" lug_polygon" 2 ui-fn  lug-polygon       z" lug_on_resize" 1 ui-fn  lug-on-res
 z" lug_canvas_width" 0 ui-fn  lug-canvas-width
 z" lug_canvas_height" 0 ui-fn  lug-canvas-height
 z" lug_test_resize" 2 ui-fn  lug-test-resize
+z" lug_this" 0 ui-fn  lug-this               z" lug_close" 1 ui-fn  lug-close
+z" lug_front" 1 ui-fn  lug-front             z" lug_maximize" 0 ui-fn  lug-maximize
+z" lug_visible" 2 ui-fn  lug-visible         z" lug_use" 1 ui-fn  lug-use
+z" lug_print" 4 ui-fn  lug-print             z" lug_print_scale" 1 ui-fn  lug-print-scale
+z" lug_fill" 4 ui-fn  lug-fill
+z" lug_area" 0 ui-fn  lug-area               z" lug_move" 3 ui-fn  lug-move
+z" lug_area_colour" 1 ui-fn  lug-area-colour
+z" lug_area_size" 2 ui-fn  lug-area-size   z" lug_title_colour" 1 ui-fn  lug-title-colour
+z" lug_poll" 0 ui-fn  lug-poll               z" lug_pixels" 0 ui-fn  ui-pixels
+z" lug_on_keys" 1 ui-fn  lug-on-keys
+z" lug_icon" 6 ui-fn  lug-icon               z" lug_picture_menu" 3 ui-fn  lug-picture-menu
 \ without lug_code: a plain box of text, the code not in colours
 ' lugiup >body @ z" lug_code" ui-has? 0= [IF] : ui-code ( -- w )   ui-textarea ; [THEN]
+\ without lug_this: one window, the number 0
+' lugiup >body @ z" lug_this" ui-has? 0= [IF]
+: lug-this ( -- n )   0 ;   : lug-close ( n -- x )   drop 0 ;
+[THEN]
 
-( ---- The actions: the library knows them by their number ---- )
-256 constant ui-max
+( ---- The actions: the library knows them by their number; each belongs to a window ---- )
+1024 constant ui-max
 create ui-xts ui-max cells allot
+create ui-owners ui-max cells allot   \ the window of each action
 0 value ui-n
 0 value ui-running
 0 value ui-quitting
-0 value ui-close-xt   \ what the close box does, 0: it quits
-: ui-id ( xt -- n )
+0 value ui-main   \ the window shown by ui-run: closing it ends ui-run
+16 constant ui-windows
+create ui-close-xts ui-windows cells allot   \ what the close box of each window does, 0: it closes
+0 value ui-closed-xt   \ ( win -- ) after any window closed, 0 for none
+-1 value ui-newest   \ the window made last
+: ui-this ( -- win )   lug-this ;   \ the window being built, or whose action runs
+: ui-close-xt ( -- a )   ui-this ui-windows 1- and cells ui-close-xts + ;
+: ui-id ( xt -- n )   \ a number left free by a closed window, or a new one
+   ui-n 0 ?do  i cells ui-xts + @ 0= if  i cells ui-xts + !  ui-this i cells ui-owners + !  i 1+ unloop exit then  loop
    ui-n ui-max >= if ." ui: too many actions" cr -1 throw then
-   ui-n cells ui-xts + !   ui-n 1+ dup to ui-n ;
+   ui-n cells ui-xts + !   ui-this ui-n cells ui-owners + !   ui-n 1+ dup to ui-n ;
 : ui-do ( n -- )
-   1- cells ui-xts + @ catch ?dup if ." ui: error " . ." in an action" cr then ;
+   1- cells ui-xts + @ ?dup if catch ?dup if ." ui: error " . ." in an action" cr then then ;
+: ui-forget ( -- )   \ no window, no action
+   0 to ui-n  ui-close-xts ui-windows cells erase ;
+
+( ---- Several windows: a window made while ui-run runs is shown by ui-run beside the others ---- )
+: ui-close ( win -- )   \ that window goes; the one of ui-run ends ui-run
+   ui-running 0= if drop exit then
+   dup ui-main = if drop -1 to ui-quitting exit then
+   ui-n 0 ?do  dup i cells ui-owners + @ = if 0 i cells ui-xts + ! then  loop
+   0 over ui-windows 1- and cells ui-close-xts + !
+   dup lug-close drop
+   ui-closed-xt if ui-closed-xt catch ?dup if ." ui: error " . ." after closing" cr then else drop then ;
+: ui-onclosed ( xt -- )   to ui-closed-xt ;   \ xt ( win -- ) runs after any window closed
+: ui-front ( win -- )   lug-front drop ;   \ above the others, no longer minimized
+\ the drawing words and the widgets made next go to that window, until the next event
+: ui-use ( win -- )   lug-use drop ;
+: ui-maximize ( -- )   lug-maximize drop ;   \ the window being built takes the whole screen
+: ui-visible! ( f w -- )   swap lug-visible drop ;   \ hidden, a widget takes no room
 
 ( ---- The window and what it holds, from top to bottom ---- )
 : ui-window ( a n -- )   \ a new window, with this title
-   ui-running if ." ui: one window at a time" cr -1 throw then
-   0 to ui-n  0 to ui-close-xt  lug-window 0= if ." ui: no display" cr -1 throw then ;
+   ui-running 0= if lug-done drop  ui-forget then
+   lug-window 0= if ." ui: no display, or too many windows" cr -1 throw then
+   0 ui-close-xt !  ui-this to ui-newest ;
 : ui-label ( a n -- )   lug-label drop ;
 : ui-button ( a n xt -- )   ui-id lug-button drop ;
 \ a button that shows a picture of w by h pixels, 4 bytes each: red, green, blue, opacity
@@ -148,6 +189,20 @@ create ui-xts ui-max cells allot
 : ]ui-col ( -- )   lug-end drop ;
 : ui-menu[ ( a n -- )   lug-menu drop ;
 : ]ui-menu ( -- )   lug-menu-end drop ;
+\ a picture button that opens a menu: its ui-item and ui-menu[ follow, up to ]ui-picture-menu
+: ui-picture-menu[ ( a w h -- )   lug-picture-menu drop ;
+: ]ui-picture-menu ( -- )   lug-menu-end drop ;
+\ a desktop: the windows made after ui-area[ are inside it, framed by the widgets of
+\ ui (title, buttons, a grip), not windows of the system; what is declared up to
+\ ]ui-area goes in it too, at the place ui-move gives
+: ui-area[ ( -- )   lug-area drop ;
+: ]ui-area ( -- )   lug-end drop ;
+: ui-area-size! ( w h -- )   lug-area-size drop ;   \ a fixed size of the area; 0 0: it fills its window
+: ui-area-colour! ( rgb -- )   lug-area-colour drop ;
+: ui-title-colour! ( rgb -- )   lug-title-colour drop ;   \ the title bars of the windows of the area; -1: the system's   \ the background of the area, $RRGGBB
+: ui-move ( x y w -- )   -rot lug-move drop ;
+\ a flat button with a picture above its text, an icon: a w h as ui-picture-button
+: ui-icon ( a w h ta tn xt -- )   ui-id lug-icon drop ;
 : ui-item ( a n xt -- )   ui-id lug-item drop ;
 : ui-onchange ( xt -- )   ui-id ui-last swap lug-on-change drop ;
 
@@ -158,10 +213,19 @@ create ui-xts ui-max cells allot
    ui-n 0 ?do  dup ui-xts i cells + @ = if drop i 1+ lug-after drop unloop exit then  loop
    ui-id lug-after drop ;
 
+( ---- The codes of ui-key beside the characters: those of IUP, the same everywhere ---- )
+$ff51 constant ui-k-left   $ff52 constant ui-k-up     $ff53 constant ui-k-right
+$ff54 constant ui-k-down   $ff50 constant ui-k-home   $ff57 constant ui-k-end
+$ff55 constant ui-k-pgup   $ff56 constant ui-k-pgdn   $ffff constant ui-k-del
+$20000000 constant ui-k-ctrl   \ or-ed with the letter, in capitals: Ctrl+Q is ui-k-ctrl [char] Q or
+$10000000 constant ui-k-shift   \ with a key that is not a character
+
 ( ---- A canvas to draw on, one per window, white; colours are $RRGGBB ---- )
 : ui-canvas ( w h xt -- )   \ xt runs on each mouse event: see ui-mouse
    ui-id lug-canvas drop ;
 1 constant ui-down   2 constant ui-drag   3 constant ui-up   \ ui-mouse-kind
+4 constant ui-key-down   5 constant ui-key-up   6 constant ui-icon-moved   \ ui-mouse-kind: keys of ui-onkeys; an icon dragged (ui-mouse: its place)
+: ui-onkeys ( xt -- )   ui-id lug-on-keys drop ;   \ xt runs when a key goes down and up on the canvas: ui-key
 : ui-mouse ( -- x y )   lug-mouse-x sign-extend lug-mouse-y sign-extend ;
 : ui-ink ( rgb -- )   lug-ink drop ;
 : ui-pen ( n -- )   lug-pen drop ;   \ thickness in pixels
@@ -169,6 +233,10 @@ create ui-xts ui-max cells allot
 : ui-line ( x0 y0 x1 y1 -- )   lug-line drop ;
 : ui-rect ( x0 y0 x1 y1 -- )   lug-rect drop ;   \ two opposite corners
 : ui-circle ( x y r -- )   lug-circle drop ;
+: ui-fill ( x0 y0 x1 y1 -- )   lug-fill drop ;   \ a filled rectangle, two opposite corners
+\ text in the ink, its top left at x y: 8 by 8 pixels a letter, times ui-print-scale
+: ui-print ( a n x y -- )   lug-print drop ;
+: ui-print-scale ( n -- )   lug-print-scale drop ;   \ 1 to 8
 \ filled, smooth edges: n points at a, x y in cells, in sixteenths of a pixel
 : ui-polygon ( a n -- )   lug-polygon drop ;
 \ the canvas follows the size of the window, and xt runs when its size changed
@@ -189,11 +257,16 @@ create ui-xts ui-max cells allot
 : ui-value! ( n w -- )   swap lug-set-value drop ;
 
 ( ---- Dialogs ---- )
-: ui-message ( a n -- )   lug-message drop ;
-: ui-ask ( a n -- f )   lug-ask ;   \ a question, true for yes
+\ deferred: a desktop (ui_desktop.fs) shows them in windows of its own; ui-native-... stay
+: ui-native-message ( a n -- )   lug-message drop ;
+: ui-native-ask ( a n -- f )   lug-ask ;
+defer ui-message   ' ui-native-message is ui-message
+defer ui-ask   ' ui-native-ask is ui-ask   \ a question, true for yes
 : ui-title! ( a n -- )   lug-set-title drop ;
-: ui-file-open ( -- a n )   0 lug-file z>s ;   \ n is 0 when cancelled
-: ui-file-save ( -- a n )   1 lug-file z>s ;
+: ui-native-file-open ( -- a n )   0 lug-file z>s ;
+: ui-native-file-save ( -- a n )   1 lug-file z>s ;
+defer ui-file-open   ' ui-native-file-open is ui-file-open   \ n is 0 when cancelled
+defer ui-file-save   ' ui-native-file-save is ui-file-save
 0 value ui-tf-buf   0 value ui-tf-fid
 : ui-tf-read ( a n -- a' n' )   \ the whole file into ui-tf-buf, 0 0 when it cannot be read
    r/o open-file if drop 0 0 exit then to ui-tf-fid
@@ -215,24 +288,28 @@ create ui-xts ui-max cells allot
 : ui-screen-fullscreen ( f -- )   drop ;
 \ the browser only: a click on the last button also ends the screen that runs (quit? is true)
 : ui-screen-stop ( -- )   ;
-: ui-colour-ask ( rgb -- rgb' )   lug-colour sign-extend ;   \ $RRGGBB, -1 when cancelled
+: ui-native-colour-ask ( rgb -- rgb' )   lug-colour sign-extend ;
+defer ui-colour-ask   ' ui-native-colour-ask is ui-colour-ask   \ $RRGGBB, -1 when cancelled
 
 ( ---- Running ---- )
-: ui-quit ( -- )   -1 to ui-quitting ;
-: ui-onclose ( xt -- )   to ui-close-xt ;   \ xt then calls ui-quit, or not
+\ ends ui-run; in an action of another window, closes that window only
+: ui-quit ( -- )   ui-running if ui-this ui-close else -1 to ui-quitting then ;
+: ui-onclose ( xt -- )   ui-close-xt ! ;   \ xt then calls ui-quit, or not
+: ui-closing ( -- )   \ the close box of the window of the event
+   ui-close-xt @ ?dup if
+     catch ?dup if ." ui: error " . ." on closing" cr ui-quit then
+   else ui-quit then ;
+\ one event, its action run: for a loop of its own inside an action (a terminal waiting
+\ for a key), that keeps the other windows alive
+: ui-step ( -- )   lug-wait  dup -1 = if drop ui-closing else ?dup if ui-do then then ;
+: ui-poll ( -- )   \ what is waiting, without waiting: for a loop that draws
+   begin lug-poll ?dup while  dup -1 = if drop ui-closing else ui-do then  repeat ;
 : ui-run ( -- )   \ shows the window and obeys it until ui-quit or its close box
-   ui-running if exit then
+   ui-running if lug-show drop exit then   \ another window: shown, ui-run goes on
    lug-show 0= if exit then
-   -1 to ui-running  0 to ui-quitting
-   begin
-     lug-wait
-     dup -1 = if
-       drop ui-close-xt if
-         ui-close-xt catch ?dup if ." ui: error " . ." on closing" cr ui-quit then
-       else ui-quit then
-     else ?dup if ui-do then then
-   ui-quitting until
-   0 to ui-running   lug-done drop  0 to ui-n ;
+   ui-this to ui-main  -1 to ui-running  0 to ui-quitting
+   begin ui-step ui-quitting until
+   0 to ui-running   lug-done drop  ui-forget ;
 
 : ui-test-press ( w -- )   lug-press drop ;                  \ as a click on that button
 : ui-test-key ( c -- )   lug-test-key drop ;

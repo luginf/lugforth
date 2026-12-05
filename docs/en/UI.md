@@ -128,6 +128,11 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 | `ui-screen-stop` | `( -- )` | in the browser, a click on the last button also ends the screen that runs |
 | `ui-colour-ask` | `( rgb -- rgb' )` | a colour chooser, starting at rgb; -1 when cancelled |
 
+`ui-message`, `ui-ask`, `ui-file-open`, `ui-file-save` and
+`ui-colour-ask` are deferred: a desktop shows them in windows of its own
+(`ui_desktop.fs` does, for its programs too). `ui-native-message` and
+the other `ui-native-...` words stay those of the system or the browser.
+
 The picture of `ui-picture-button` is w by h pixels from the address a,
 4 bytes each: red, green, blue, opacity (0 to 255, up to 256 by 256). It
 is copied: the same buffer serves for the next button.
@@ -142,9 +147,72 @@ is copied: the same buffer serves for the next button.
 | `ui-onkey` | `( xt -- )` | xt runs on a key |
 | `ui-key` | `( -- c )` | its code |
 | `ui-after` | `( ms xt -- )` | xt runs once, ms milliseconds later |
+| `ui-step` | `( -- )` | waits for one event and runs its action |
+| `ui-poll` | `( -- )` | runs the actions waiting, without waiting |
+| `ui-onkeys` | `( xt -- )` | xt runs when a key goes down (`ui-mouse-kind` is `ui-key-down`) and up (`ui-key-up`) on the canvas |
 
 `ui-after` asked again for the same word before it ran puts it off. A
 word that asks for itself again needs a `defer`.
+
+`ui-step` is for a loop of its own inside an action, a terminal waiting
+for a key for instance: the other windows stay alive meanwhile.
+`ui-poll` is for a loop that draws without waiting (a game): it runs
+what is waiting and returns at once.
+
+Beside the characters, `ui-key` gives the same codes on every system
+(those of IUP): `ui-k-left`, `ui-k-right`, `ui-k-up`, `ui-k-down`,
+`ui-k-home`, `ui-k-end`, `ui-k-pgup`, `ui-k-pgdn`, `ui-k-del`; Ctrl with
+a letter is `ui-k-ctrl` or-ed with the capital letter (`ui-k-ctrl
+[char] Q or`), Shift with one of these keys adds `ui-k-shift`. Enter is
+13, Escape 27, Tab 9, Backspace 8.
+
+## Several windows
+
+`ui-window` called while `ui-run` runs (in an action) makes another
+window; `ui-run` then shows it and returns at once, and the first
+`ui-run` obeys both. Each window has its own widgets, canvas, keys and
+close box; an action runs with its window current, so the drawing words
+and `ui-quit` go to it.
+
+| word | stack | what |
+|---|---|---|
+| `ui-this` | `( -- win )` | the window being built, or whose action runs |
+| `ui-close` | `( win -- )` | that window goes (the first one ends `ui-run`) |
+| `ui-onclosed` | `( xt -- )` | xt `( win -- )` runs after any window closed |
+| `ui-front` | `( win -- )` | above the others, no longer minimized |
+| `ui-use` | `( win -- )` | drawing goes to that window, until the next event |
+| `ui-maximize` | `( -- )` | the window being built takes the whole screen |
+| `ui-visible!` | `( f w -- )` | shows or hides a widget; hidden, it takes no room |
+
+`ui-quit` in a second window closes only that one. Up to 16 windows.
+
+## A desktop: windows inside a window
+
+`ui-area[` ... `]ui-area` puts an area in the window being built. The
+widgets declared in between go in it at the place `ui-move` gives them
+(the icons of a desktop), and every window made after it is a window
+inside that area, framed by the widgets of the toolkit: a title bar that
+moves it (a double click fills the area), buttons that hide it
+(`ui-front` brings it back), fill the area or close it, a corner that
+sizes it. It stays on the area, closes with the window of the area, and
+its keys and actions are its own, as for the other windows.
+
+| word | stack | what |
+|---|---|---|
+| `ui-area[` | `( -- )` | an area: the windows made after it are inside |
+| `]ui-area` | `( -- )` | the end of what goes in it |
+| `ui-move` | `( x y w -- )` | a widget of the area at x, y |
+| `ui-icon` | `( a w h ta tn xt -- )` | a flat button, the picture above the text ta tn, that runs xt; dragged, it moves and xt runs with `ui-mouse-kind` = `ui-icon-moved`, `ui-mouse` its new place |
+| `ui-area-colour!` | `( rgb -- )` | the colour of the area |
+| `ui-area-size!` | `( w h -- )` | a fixed size of the area, in pixels; `0 0`: it fills its window (at first) |
+| `ui-title-colour!` | `( rgb -- )` | the colour of the title bars of the windows inside; -1: the usual one |
+| `ui-picture-menu[` | `( a w h -- )` | a button with a picture that opens a menu: its `ui-item` follow |
+| `]ui-picture-menu` | `( -- )` | its end |
+
+With IUP the windows inside are made of IUP widgets in the area (Linux;
+Windows not tried); in the browser they are boxes of the page inside it;
+on Haiku they are windows without the border of the system, floating
+above the window of the area only, kept on its area and moved with it.
 
 ## The canvas
 
@@ -161,18 +229,27 @@ the top left.
 | `ui-dot` | `( x y -- )` | a dot |
 | `ui-line` | `( x0 y0 x1 y1 -- )` | a line |
 | `ui-rect` | `( x0 y0 x1 y1 -- )` | a rectangle, from two corners |
+| `ui-fill` | `( x0 y0 x1 y1 -- )` | a filled rectangle |
 | `ui-circle` | `( x y r -- )` | a circle |
 | `ui-polygon` | `( a n -- )` | a filled shape with smooth edges |
+| `ui-print` | `( a n x y -- )` | text in the ink, 8 by 8 pixels a character |
+| `ui-print-scale` | `( n -- )` | the size of `ui-print`, 1 to 8 times |
 | `ui-erase` | `( -- )` | all white |
 | `ui-keep` | `( -- )` | keeps the picture, |
 | `ui-restore` | `( -- )` | and brings it back: for a shape being drawn |
 | `ui-pixel@` | `( x y -- rgb )` | a pixel, -1 outside |
 | `ui-picture-save` | `( a n -- f )` | writes a PNG file |
 | `ui-picture-load` | `( a n -- f )` | reads a picture at the top left |
+| `ui-pixels` | `( -- a )` | the address of the pixels, to write in (not in the browser) |
 
 `ui-polygon` takes n points at the address a, an x cell then a y cell
 for each, in sixteenths of a pixel (`16 *` for whole pixels), up to 256
 of them. It is filled with the ink, by the even-odd rule.
+
+`ui-pixels` gives the pixels of the canvas, 4 bytes each (red, green,
+blue, opacity) from the top left, row after row: a program that writes
+them itself sees them at the next wait (`ui-step`, `ui-poll`). The
+desktop copies the frames of `gfx` there.
 
 ## A canvas that follows the window
 
@@ -205,13 +282,36 @@ usually draws everything again.
   the browser, the box "Run windowed" (ticked at first) opens the
   screen in a window beside the editor; unticked, the screen takes the
   whole page.
+* `examples/utils/ui_desktop.fs`: a desktop made of these windows, in
+  the look of the toolkit. The logo at the top left is a button with its
+  menu (the programs of the icons, Lugforth live, a Forth terminal, the
+  files, the settings, Quit); the bar beside it has a button for each
+  window it opened, a click brings that window back above the others.
+  Its icons are those of the SDL desktop (`desk` lines of
+  `lugforth.ini`), flat buttons with an emoji before their name (kept
+  without it in the ini, that the SDL desktop also reads): a click
+  starts one, a drag moves it (its place is kept). What they start opens
+  in a window inside the desktop: Lugforth live and the other programs
+  of the `ui` words, the files, the settings, ed, writhdeck and the
+  Forth terminal in a terminal window, and the screen of a `gfx` program
+  (SDL draws in a hidden window, each `flip` copies the frame, the keys
+  and the mouse of that window go to `gfx`; one at a time). The settings
+  choose the colour of the desktop, that of the title bars and a fixed
+  size of the desktop (or filling the window), kept in `lugforth.ini`
+  (`desk-bg`, `desk-title`, `desk-area`; not kept in the browser).
+  Messages, questions, the colour chooser and, outside the browser, the
+  choice of a file open in windows of the desktop too, those of its
+  programs as well. In the browser there are no files and no editors:
+  their icons are left out, and the screen of `gfx` opens in a window of
+  the page inside the desktop.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
 ```
 
 On the web they are `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
-`ui_pig.fs`, `ui_chess.fs`, `ui_draughts.fs` and `ui_live.fs`.
+`ui_pig.fs`, `ui_chess.fs`, `ui_draughts.fs`, `ui_live.fs` and
+`ui_desktop.fs`.
 
 ## In the browser
 
@@ -259,8 +359,10 @@ words, with these differences:
 
 ## Limits
 
-* One window at a time, one canvas in it. The widgets are all declared
-  before `ui-run`.
+* One canvas in a window. The widgets of a window are all declared
+  before its `ui-run`.
+* While a `gfx` program runs from the desktop, the other windows answer
+  only when it calls `flip` or `events`.
 * While an action runs, the window waits: a long computation freezes it.
 * With the console window (`--gui`), the console is not redrawn while
   `ui-run` runs.

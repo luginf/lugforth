@@ -45,22 +45,85 @@ r~
   var COLUMN = 'display:flex;flex-direction:column;gap:6px;';
   var ROW = 'display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:wrap;';
 
-  U.push = function(id, mouse, x, y) {
-    if (U.queue.length < 256) { U.queue.push({id: id, mouse: mouse, x: x, y: y}); }
+  // win: the window the event comes from; its own when not said
+  U.push = function(id, mouse, x, y, win) {
+    if (win === undefined) { win = U.cur; }
+    if (U.queue.length < 256) { U.queue.push({id: id, mouse: mouse, x: x, y: y, win: win}); }
   };
 
-  U.done = function() {   // forgets the window, shown or not
+  // ---- Several windows. The state of the window being built, or whose action runs, is in
+  // the fields of U (the code that builds and draws knows one window); the others keep
+  // theirs in U.wins. A window is a number from 0; U.use swaps them, as lugiup.c. ----
+  var FIELDS = ['root', 'frame', 'stack', 'body', 'bar', 'box', 'menus', 'name', 'title', 'canvas', 'ctx',
+                'width', 'height', 'pixels', 'kept', 'dirty', 'keyId', 'canvasId', 'resizeId', 'held',
+                'shown', 'big', 'keysId'];
+  U.wins = []; U.used = []; U.cur = 0; U.mainWin = -1; U.active = 0;
+  U.use = function(i) {
+    if (i === U.cur) { return; }
+    if (!(i >= 0)) { return; }
+    var from = U.wins[U.cur] = U.wins[U.cur] ? U.wins[U.cur] : {};
+    FIELDS.forEach(function(f) { from[f] = U[f]; });
+    var to = U.wins[i] ? U.wins[i] : {};
+    FIELDS.forEach(function(f) { U[f] = to[f] !== undefined ? to[f] : null; });
+    U.cur = i;
+  };
+  U.field = function(i, f) { return i === U.cur ? U[f] : (U.wins[i] ? U.wins[i][f] : null); };
+  function blank() {   // the fields of a window that is not there
+    U.root = U.body = U.bar = U.canvas = U.ctx = U.pixels = U.kept = U.frame = U.stack = U.name = null;
+    U.keyId = U.keysId = U.width = U.height = U.resizeId = U.canvasId = 0;
+    U.box = []; U.menus = [];
+    U.dirty = U.held = U.shown = U.big = false;
+  }
+  function forget() {   // the current window, shown or not
+    var win = U.cur;
     U.closeMenus();
     if (U.root) { U.root.remove(); }
-    for (var id in U.timers) { clearTimeout(U.timers[id]); }
+    for (var id in U.timers) {
+      if (U.timers[id].win === win) { clearTimeout(U.timers[id].t); delete U.timers[id]; }
+    }
+    U.queue = U.queue.filter(function(e) { return e.win !== win; });
+    if (U.frame) {
+      var m = U.minimized.indexOf(U.frame);
+      if (m >= 0) { U.minimized.splice(m, 1); }
+    }
+    blank();
+    U.used[win] = false;
+    if (U.hostWin === win) {   // the windows inside the desktop go with it
+      U.areaEl = null;
+      U.hostWin = -1;
+      for (var i = 0; i < U.used.length; ++i) { if (U.used[i] && U.field(i, 'frame') && U.field(i, 'frame').uiInner) { U.close(i); } }
+    }
+    if (U.mainWin === win) { U.mainWin = -1; }
+    if (U.active === win) { U.active = U.mainWin >= 0 ? U.mainWin : 0; }
+  }
+  U.close = function(win) {   // forgets that window
+    if (!U.used[win]) { return; }
+    var was = U.cur;
+    U.use(win);
+    forget();
+    U.use(was);
+  };
+  U.done = function() {   // forgets every window, shown or not
+    for (var i = 0; i < U.used.length; ++i) {
+      if (U.used[i]) { U.use(i); forget(); }
+    }
     window.removeEventListener('keydown', U.onKey, true);
     window.removeEventListener('keypress', U.swallow, true);
-    window.removeEventListener('keyup', U.swallow, true);
-    U.widgets = []; U.box = []; U.menus = []; U.timers = {}; U.queue = [];
-    U.root = U.body = U.bar = U.canvas = U.ctx = U.pixels = U.kept = null;
-    U.keyId = U.width = U.height = U.resizeId = 0;
-    U.frame = null;
-    U.running = U.dirty = U.held = false;
+    window.removeEventListener('keyup', U.onKeyUp, true);
+    for (var id in U.timers) { clearTimeout(U.timers[id].t); }
+    U.widgets = []; U.timers = {}; U.queue = [];
+    U.wins = []; U.used = []; U.cur = 0; U.mainWin = -1; U.active = 0;
+    U.areaEl = null; U.hostWin = -1;
+    blank();
+    U.running = false;
+  };
+  U.frontWin = function(win) {   // above the others, and no longer minimized
+    if (!U.used[win]) { return; }
+    var frame = U.field(win, 'frame'), stack = U.field(win, 'stack');
+    if (!frame) { return; }
+    if (frame.uiSmall) { frame.uiMinimize(); }
+    U.front(stack);
+    U.active = win;
   };
 
   // the title bar moves the window, past the edges of the page too: only the point
@@ -127,6 +190,11 @@ r~
       return all;
     }
     frame.uiMinimize = function() {
+      if (frame.uiInner) {   // inside the desktop: hidden, its button of the bar brings it back
+        frame.uiSmall = !frame.uiSmall;
+        frame.style.visibility = frame.uiSmall ? 'hidden' : '';
+        return;
+      }
       if (frame.uiSmall) {
         frame.uiSmall = false;
         for (var i = 0; i < hidden.length; ++i) { hidden[i].e.style.display = hidden[i].d; }
@@ -166,11 +234,11 @@ r~
       } else {
         frame.uiBig = true;
         styles = [{e: frame, css: frame.style.cssText}];
-        frame.style.position = 'fixed';
+        frame.style.position = frame.uiInner ? 'absolute' : 'fixed';   // inner: the whole desktop
         frame.style.left = '0';
         frame.style.top = '0';
-        frame.style.width = '100vw';
-        frame.style.height = '100vh';
+        frame.style.width = frame.uiInner ? '100%' : '100vw';
+        frame.style.height = frame.uiInner ? '100%' : '100vh';
         frame.style.maxWidth = 'none';
         frame.style.transform = 'none';
         frame.style.borderRadius = '0';
@@ -225,26 +293,60 @@ r~
       if (context.sdl && context.sdl.layout) { context.sdl.layout(); }
     });
     // beside the window of ui when there is one, so that a click puts either above
-    if (U.root && U.root.isConnected) { U.root.appendChild(back); } else { document.body.appendChild(back); back.style.zIndex = 2050; }
+    if (U.areaEl && U.areaEl.isConnected) {   // inside the desktop
+      back.style.position = 'absolute';
+      U.areaEl.appendChild(back);
+      U.screenHead = head;
+      U.titlePaint(head);
+    } else if (U.root && U.root.isConnected) { U.root.appendChild(back); } else { document.body.appendChild(back); back.style.zIndex = 2050; }
     U.front(back);
     return host;
   };
 
   U.window = function(title) {
     if (typeof document === 'undefined') { return 0; }
-    U.done();
+    var slot = 0;   // a free number; the other windows stay as they are
+    while (U.used[slot]) { ++slot; }
+    if (slot >= 16) { return 0; }
+    U.use(slot);
+    blank();
+    U.used[slot] = true;
     U.title = title;
+    // the first window shown darkens the page; the next ones sit above it, the page around
+    // them still taken by the first
+    var beside = U.mainWin >= 0;
+    var inner = !!(U.areaEl && U.used[U.hostWin]);   // a window of the desktop: inside its area
     U.root = el('div', BACK + 'overflow:hidden;z-index:2000;background:rgba(0,0,0,0.4);' + FONT);
+    if (beside) {
+      U.root.style.background = 'transparent';
+      U.root.style.pointerEvents = 'none';
+    }
     var frame = el('div', BOX);
+    if (inner) {
+      U.root.style.position = 'absolute';
+      U.root.style.zIndex = '';
+      var shown = 0;
+      for (var w = 0; w < U.used.length; ++w) { if (w !== slot && U.used[w] && U.field(w, 'frame') && U.field(w, 'frame').uiInner) { ++shown; } }
+      frame.style.margin = '0';
+      frame.style.position = 'absolute';
+      frame.style.left = (24 + 28 * (shown % 10)) + 'px';
+      frame.style.top = (16 + 28 * (shown % 10)) + 'px';
+      frame.style.maxWidth = 'calc(100% - 8px)';
+      frame.uiInner = true;
+    }
     var head = el('div', 'display:flex;gap:6px;align-items:center;padding:4px 8px;background:#cdd7e3;border-radius:6px 6px 0 0;');
     U.name = el('span', 'flex:1;font-weight:bold;overflow:hidden;white-space:nowrap;', title);
     var close = el('button', 'border:none;background:none;font-size:18px;cursor:pointer;color:#000;', '×');
     close.setAttribute('data-ui', 'close');
-    close.onclick = function() { U.push(-1, 0, 0, 0); };
+    close.onclick = function() { U.push(-1, 0, 0, 0, slot); };
     head.appendChild(U.name);
     head.appendChild(close);
-    movable(frame, head, frame);
-    U.front(frame);
+    frame.uiHead = head;
+    U.stack = beside ? U.root : frame;
+    if (beside) { frame.style.pointerEvents = 'auto'; }
+    movable(frame, head, U.stack);
+    frame.addEventListener('pointerdown', function() { U.active = slot; }, true);
+    U.front(U.stack);
     U.frame = frame;
     U.bar = el('div', 'display:none;gap:2px;padding:2px 4px;border-bottom:1px solid #bbb;');
     U.body = el('div', COLUMN + 'padding:10px;align-items:stretch;');
@@ -296,7 +398,8 @@ r~
     return e ? e.uiHandle : 0;
   };
   U.watch = function(e, name, id) {
-    e.addEventListener(name, function() { U.push(id, 0, 0, 0); });
+    var win = U.cur;
+    e.addEventListener(name, function() { U.push(id, 0, 0, 0, win); });
   };
 
   U.make = function(kind) {
@@ -507,6 +610,132 @@ r~
     e.setAttribute('data-ui', 'picture');
     U.watch(e, 'click', id);
     U.add(e);
+  };
+
+  // ---- A desktop (ui_desktop.fs): an area for icons, and the windows made after it ----
+  U.areaEl = null; U.hostWin = -1;
+  U.area = function() {
+    if (!U.body) { U.window('Lugforth'); }
+    if (U.areaEl) { return 0; }
+    var e = el('div', 'position:relative;flex:1 1 auto;min-height:460px;min-width:640px;overflow:hidden;background:#2a5070;');
+    e.uiGrow = function() { e.style.flex = '1 1 0'; e.style.minHeight = '0'; };
+    U.add(e);
+    U.box.push(e);
+    U.areaEl = e;
+    U.hostWin = U.cur;
+    return -1;
+  };
+  U.areaSize = function(w, h) {   // 0 0: the area fills its window
+    var e = U.areaEl;
+    if (!e) { return; }
+    var fixed = w > 0 && h > 0;
+    e.style.flex = fixed ? '0 0 auto' : '1 1 0';
+    e.style.width = fixed ? w + 'px' : '';
+    e.style.height = fixed ? h + 'px' : '';
+    e.style.minWidth = fixed ? '' : '640px';
+    e.style.minHeight = fixed ? '' : '0';
+    e.style.alignSelf = fixed ? 'flex-start' : '';
+  };
+  U.titleRgb = -1;   // the title bars of the windows of the desktop, -1 for the usual one
+  U.titlePaint = function(head) {
+    var rgb = U.titleRgb, dark = false, back = '#cdd7e3';
+    if (rgb >= 0) {
+      back = '#' + (16777216 + rgb).toString(16).slice(1);
+      dark = ((rgb >> 16) & 255) * 299 + ((rgb >> 8) & 255) * 587 + (rgb & 255) * 114 < 140000;
+    }
+    head.style.background = back;
+    head.style.color = dark ? '#fff' : '#000';
+    var b = head.querySelectorAll('button');
+    for (var i = 0; i < b.length; ++i) { b[i].style.color = dark ? '#fff' : '#000'; }
+  };
+  U.titleColour = function(rgb) {
+    U.titleRgb = rgb < 0 ? -1 : rgb & 16777215;
+    for (var i = 0; i < U.used.length; ++i) {
+      var f = U.used[i] ? U.field(i, 'frame') : null;
+      if (f && f.uiInner && f.uiHead) { U.titlePaint(f.uiHead); }
+    }
+    if (U.screenHead && U.screenHead.isConnected) { U.titlePaint(U.screenHead); }
+  };
+  U.areaColour = function(rgb) {
+    if (U.areaEl) { U.areaEl.style.background = '#' + (16777216 + rgb).toString(16).slice(1); }
+  };
+  U.move = function(w, x, y) {
+    var e = U.get(w);
+    if (!e) { return; }
+    e.style.position = 'absolute';
+    e.style.left = x + 'px';
+    e.style.top = y + 'px';
+  };
+  function picture(bytes, w, h) {
+    var c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    var g = c.getContext('2d');
+    var p = g.createImageData(w, h);
+    p.data.set(bytes);
+    g.putImageData(p, 0, 0);
+    return c;
+  }
+  U.icon = function(bytes, w, h, text, id) {   // a flat button, the picture above its text
+    var e = el('button', 'display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 6px;' +
+                         'border:none;border-radius:6px;background:transparent;color:#fff;cursor:pointer;font:inherit;');
+    e.appendChild(picture(bytes, w, h));
+    e.appendChild(el('span', 'white-space:nowrap;', text));
+    e.onmouseenter = function() { e.style.background = 'rgba(255,255,255,0.25)'; };
+    e.onmouseleave = function() { e.style.background = 'transparent'; };
+    e.setAttribute('data-ui', 'icon');
+    // a drag of more than 4 pixels moves it instead (kind 6, its new place)
+    var win = U.cur, start = null, moved = false;
+    e.addEventListener('pointerdown', function(ev) {
+      if (ev.button !== 0) { return; }
+      start = {x: ev.clientX, y: ev.clientY, left: e.offsetLeft, top: e.offsetTop};
+      moved = false;
+      e.setPointerCapture(ev.pointerId);
+    });
+    e.addEventListener('pointermove', function(ev) {
+      if (!start) { return; }
+      var dx = ev.clientX - start.x, dy = ev.clientY - start.y;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 5) { return; }
+      moved = true;
+      var area = e.parentNode;
+      var x = Math.max(0, start.left + dx), y = Math.max(0, start.top + dy);
+      if (area && area.clientWidth) {
+        x = Math.min(x, area.clientWidth - e.offsetWidth);
+        y = Math.min(y, area.clientHeight - e.offsetHeight);
+      }
+      e.style.position = 'absolute';
+      e.style.left = Math.max(0, x) + 'px';
+      e.style.top = Math.max(0, y) + 'px';
+    });
+    e.addEventListener('pointerup', function() {
+      if (start && moved) { U.push(id, 6, e.offsetLeft, e.offsetTop, win); }
+      start = null;
+    });
+    e.addEventListener('click', function() {
+      if (moved) { moved = false; return; }
+      U.push(id, 0, 0, 0, win);
+    });
+    U.add(e);
+  };
+  U.pictureMenu = function(bytes, w, h) {   // a picture button that opens a menu below it
+    if (!U.body) { U.window('Lugforth'); }
+    var holder = el('div', 'position:relative;align-self:flex-start;');
+    var b = el('button', 'padding:3px;cursor:pointer;line-height:0;');
+    b.appendChild(picture(bytes, w, h));
+    b.setAttribute('data-ui', 'picture-menu');
+    var panel = el('div', 'display:none;position:absolute;left:0;top:100%;z-index:1000000;background:#fff;' +
+                          'border:1px solid #888;box-shadow:0 4px 12px rgba(0,0,0,0.3);white-space:nowrap;');
+    U.panels.push(panel);
+    b.onclick = function(ev) {
+      ev.stopPropagation();
+      var shown = panel.style.display === 'block';
+      U.closeMenus();
+      panel.style.display = shown ? 'none' : 'block';
+    };
+    holder.appendChild(b);
+    holder.appendChild(panel);
+    U.add(holder);
+    U.menus.push(panel);
   };
 
   U.open = function(row) {
@@ -770,22 +999,23 @@ r~
     U.pixels.data.fill(255);
     U.kept = new Uint8ClampedArray(U.pixels.data);
     U.dirty = true;
+    var win = U.cur, held = false;
     var at = function(ev, kind) {
       var r = c.getBoundingClientRect();
-      var x = Math.floor((ev.clientX - r.left) * U.width / r.width);   // its size of now
-      var y = Math.floor((ev.clientY - r.top) * U.height / r.height);
-      U.push(U.canvasId, kind, x, y);
+      var x = Math.floor((ev.clientX - r.left) * c.width / r.width);   // its size of now
+      var y = Math.floor((ev.clientY - r.top) * c.height / r.height);
+      U.push(id, kind, x, y, win);
     };
     c.onpointerdown = function(ev) {
       if (ev.button !== 0) { return; }
       try { c.setPointerCapture(ev.pointerId); } catch (e) {}
-      U.held = true;
+      held = true;
       at(ev, 1);
     };
-    c.onpointermove = function(ev) { if (U.held) { at(ev, 2); } };
+    c.onpointermove = function(ev) { if (held) { at(ev, 2); } };
     c.onpointerup = function(ev) {
-      if (!U.held) { return; }
-      U.held = false;
+      if (!held) { return; }
+      held = false;
       at(ev, 3);
     };
   };
@@ -848,10 +1078,14 @@ r~
       try { grip.setPointerCapture(ev.pointerId); } catch (e) {}
       ev.preventDefault();
     };
+    var win = U.cur;
     grip.onpointermove = function(ev) {
       if (!from) { return; }
+      var was = U.cur;
+      U.use(win);
       U.resize(Math.max(160, Math.min(from.most, from.w + ev.clientX - from.x)),
                Math.max(160, Math.min(from.tallest, from.h + ev.clientY - from.y)));
+      U.use(was);
     };
     grip.onpointerup = grip.onpointercancel = function() { from = null; };
     U.frame.appendChild(grip);
@@ -911,6 +1145,83 @@ r~
     if (!U.ctx) { return; }
     U.ctx.putImageData(U.pixels, 0, 0);
     U.dirty = false;
+  };
+  U.fill = function(x0, y0, x1, y1) {   // a filled rectangle, from two corners, both in it
+    if (!U.pixels) { return; }
+    var xa = Math.max(0, Math.min(x0, x1)), xb = Math.min(U.width - 1, Math.max(x0, x1));
+    var ya = Math.max(0, Math.min(y0, y1)), yb = Math.min(U.height - 1, Math.max(y0, y1));
+    for (var y = ya; y <= yb; ++y) {
+      for (var x = xa; x <= xb; ++x) { setPixel(x, y); }
+    }
+    U.dirty = true;
+  };
+  U.flushAll = function() {   // the canvases of every window
+    var was = U.cur;
+    for (var i = 0; i < U.used.length; ++i) {
+      if (U.used[i]) { U.use(i); U.flush(); }
+    }
+    U.use(was);
+  };
+
+  // the 8 by 8 font of ports/baremetal/font8x8.h (public domain): U+0000 to U+007F, then
+  // U+00A0 to U+00FF, 8 bytes a letter, one a row, bit 0 the left pixel
+  var FONT8 = '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000' +
+    '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000' +
+    '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000' +
+    '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000' +
+    '00000000000000000000000000000000000000000000000000000000000000000000000000000000183c3c18180018003636000000000000' +
+    '36367f367f3636000c3e031e301f0c00006333180c6663001c361c6e3b336e000606030000000000180c0606060c1800060c1818180c0600' +
+    '00663cff3c660000000c0c3f0c0c000000000000000c0c060000003f0000000000000000000c0c006030180c060301003e63737b6f673e00' +
+    '0c0e0c0c0c0c3f001e33301c06333f001e33301c30331e00383c36337f3078003f031f3030331e001c06031f33331e003f3330180c0c0c00' +
+    '1e33331e33331e001e33333e30180e00000c0c00000c0c00000c0c00000c0c06180c0603060c180000003f00003f0000060c1830180c0600' +
+    '1e3330180c000c003e637b7b7b031e000c1e33333f3333003f66663e66663f003c66030303663c001f36666666361f007f46161e16467f00' +
+    '7f46161e16060f003c66030373667c003333333f333333001e0c0c0c0c0c1e007830303033331e006766361e366667000f06060646667f00' +
+    '63777f7f6b63630063676f7b736363001c36636363361c003f66663e06060f001e3333333b1e38003f66663e366667001e33070e38331e00' +
+    '3f2d0c0c0c0c1e003333333333333f0033333333331e0c006363636b7f7763006363361c1c3663003333331e0c0c1e007f6331184c667f00' +
+    '1e06060606061e0003060c18306040001e18181818181e00081c36630000000000000000000000ff0c0c18000000000000001e303e336e00' +
+    '0706063e66663b0000001e3303331e003830303e33336e0000001e333f031e001c36060f06060f0000006e33333e301f0706366e66666700' +
+    '0c000e0c0c0c1e00300030303033331e070666361e3667000e0c0c0c0c0c1e000000337f7f6b630000001f333333330000001e3333331e00' +
+    '00003b66663e060f00006e33333e307800003b6e66060f0000003e031e301f00080c3e0c0c2c18000000333333336e0000003333331e0c00' +
+    '0000636b7f7f3600000063361c36630000003333333e301f00003f190c263f00380c0c070c0c38001818180018181800070c0c380c0c0700' +
+    '6e3b00000000000000000000000000000000000000000000181800181818180018187e03037e18181c36260f06673f000000633e363e6300' +
+    '33331e3f0c3f0c0c18181800181818007cc61c36361c331e33000000000000003c4299858599423c3c36367c0000000000cc663366cc0000' +
+    '0000003f3030000000000000000000003c429da59da5423c7e000000000000001c36361c0000000018187e1818007e001c30180c3c000000' +
+    '1c3018301c000000180c00000000000000006666663e0603fedbdbded8d8d8000000001818000000000000000018301e080c081c00000000' +
+    '1c36361c00000000003366cc66330000c36333bdecf6f303c363337bcc6633f003c463b4dbace6800c000c0603331e0007001c36637f6300' +
+    '70001c36637f63001c36003e637f63006e3b003e637f6300631c36637f6363000c0c001e333f33007c36337f333373001e3303331e18301e' +
+    '07003f061e063f0038003f061e063f000c123f061e063f0036003f061e063f0007001e0c0c0c1e0038001e0c0c0c1e000c12001e0c0c1e00' +
+    '33001e0c0c0c1e003f666f6f66663f003f0033373f3b33000e00183c663c18007000183c663c18003c66183c663c18006e3b003e63633e00' +
+    'c3183c66663c180000361c081c3600005c36737b6f361d000e00666666663c007000666666663c003c66006666663c003300333333331e00' +
+    '700066663c1818000f063e66663e060f001e331f331f030307001e303e337e0038001e303e337e007ec33c607c66fc006e3b1e303e337e00' +
+    '33001e303e337e000c0c1e303e337e000000fe30fe33fe0000001e03031e301c07001e333f031e0038001e333f031e007ec33c667e063c00' +
+    '33001e333f031e0007000e0c0c0c1e001c000e0c0c0c1e003e631c1818183c0033000e0c0c0c1e001b0e1b303e331e00001f001f33333300' +
+    '0007001e33331e000038001e33331e001e33001e33331e006e3b001e33331e000033001e33331e001818007e0018180000603c767e6e3c06' +
+    '0007003333337e000038003333337e001e33003333337e000033003333337e0000380033333e301f0000063e663e060000330033333e301f';
+  var glyphs = null;
+  U.printScale = 1;
+  // text in the ink, its top left at x y: 8 by 8 pixels a letter, times the scale
+  U.print = function(text, x, y) {
+    if (!U.pixels) { return; }
+    if (!glyphs) {
+      glyphs = new Uint8Array(FONT8.length / 2);
+      for (var k = 0; k < glyphs.length; ++k) { glyphs[k] = parseInt(FONT8.substr(2 * k, 2), 16); }
+    }
+    var s = U.printScale;
+    for (var ch of text) {
+      var c = ch.codePointAt(0);
+      var at = c < 128 ? 8 * c : (c >= 160 ? (c < 256 ? 8 * (c - 32) : 8 * 63) : 8 * 63);
+      for (var row = 0; row < 8; ++row) {
+        var bits = glyphs[at + row];
+        for (var col = 0; col < 8; ++col) {
+          if (!((bits >> col) & 1)) { continue; }
+          for (var v = 0; v < s; ++v) {
+            for (var u = 0; u < s; ++u) { setPixel(x + col * s + u, y + row * s + v); }
+          }
+        }
+      }
+      x += 8 * s;
+    }
+    U.dirty = true;
   };
   function setPixel(x, y) {
     if (x < 0) { return; }
@@ -1015,36 +1326,82 @@ r~
   };
 
   // ---- Keys and time. While the window runs, the keys stay away from the terminal ----
-  var CODES = {Enter: 13, Escape: 27, Tab: 9, Backspace: 8};
+  // the codes of IUP (ports/iup/lugiup.c) for the keys that are not characters
+  var CODES = {Enter: 13, Escape: 27, Tab: 9, Backspace: 8, ArrowLeft: 65361, ArrowUp: 65362,
+               ArrowRight: 65363, ArrowDown: 65364, Home: 65360, End: 65367, PageUp: 65365,
+               PageDown: 65366, Delete: 65535};
   U.swallow = function(ev) { ev.stopPropagation(); };
-  U.onKey = function(ev) {
+  U.onKeyUp = function(ev) {   // a key up: for ui-onkeys
+    ev.stopPropagation();
+    var keysId = U.field(U.active, 'keysId');
+    var code = ev.key.length === 1 ? ev.key.codePointAt(0) : CODES[ev.key];
+    if (keysId) { if (code) { U.push(keysId, 5, code, 0, U.active); } }
+  };
+  U.onKey = function(ev) {   // to the window clicked last
     ev.stopPropagation();
     if (!U.answered) { return; }
-    if (!U.keyId) { return; }
+    var keyId = U.field(U.active, 'keyId'), keysId = U.field(U.active, 'keysId');
     var code = ev.key.length === 1 ? ev.key.codePointAt(0) : CODES[ev.key];
-    if (code) { U.push(U.keyId, 0, code, 0); }
+    if (keysId) { if (code) { if (!ev.repeat) { U.push(keysId, 4, code, 0, U.active); } ev.preventDefault(); } }
+    if (!keyId) { return; }
+    if (!code) { return; }
+    if (ev.ctrlKey) { if (ev.key.length === 1) { code = 536870912 + ev.key.toUpperCase().codePointAt(0); } }
+    if (ev.shiftKey) { if (ev.key.length > 1) { code += 268435456; } }
+    // a window that takes the keys keeps them from the page (Tab, arrows), unless a box is typed in
+    var t = ev.target ? ev.target.tagName : '';
+    if (t !== 'INPUT') { if (t !== 'TEXTAREA') { if (t !== 'SELECT') { ev.preventDefault(); } } }
+    U.push(keyId, 0, code, 0, U.active);
   };
   U.after = function(ms, id) {
-    clearTimeout(U.timers[id]);
-    U.timers[id] = setTimeout(function() { U.push(id, 0, 0, 0); }, ms < 1 ? 1 : ms);
+    var win = U.cur;
+    if (U.timers[id]) { clearTimeout(U.timers[id].t); }
+    U.timers[id] = {win: win, t: setTimeout(function() { delete U.timers[id]; U.push(id, 0, 0, 0, win); }, ms < 1 ? 1 : ms)};
   };
 
-  U.show = function() {
+  U.show = function() {   // the window being built
     if (!U.body) { return 0; }
-    if (U.running) { return 0; }
-    document.body.appendChild(U.root);
-    window.addEventListener('keydown', U.onKey, true);
-    window.addEventListener('keypress', U.swallow, true);
-    window.addEventListener('keyup', U.swallow, true);
-    if (document.activeElement) { document.activeElement.blur(); }
-    U.running = true;
+    if (U.shown) { return 0; }
+    U.shown = true;
+    U.active = U.cur;
+    if (U.frame.uiInner && U.areaEl) {   // inside the desktop
+      U.titlePaint(U.frame.uiHead);
+      U.areaEl.appendChild(U.root);
+      U.front(U.stack);
+    } else if (U.mainWin >= 0) {   // beside the first one
+      U.field(U.mainWin, 'root').appendChild(U.root);
+      U.front(U.stack);
+    } else {
+      U.mainWin = U.cur;
+      document.body.appendChild(U.root);
+      window.addEventListener('keydown', U.onKey, true);
+      window.addEventListener('keypress', U.swallow, true);
+      window.addEventListener('keyup', U.onKeyUp, true);
+      if (document.activeElement) { document.activeElement.blur(); }
+      U.running = true;
+    }
+    if (U.big) { U.frame.uiMaximize(); }
     return -1;
   };
-  U.next = function() {
-    if (!U.queue.length) { U.flush(); return 0; }
-    U.now = U.queue.shift();
-    return U.now.id;
+  U.maximize = function() {
+    U.big = true;
+    if (U.shown) { if (!U.frame.uiBig) { U.frame.uiMaximize(); } }
   };
+  U.next = function() {
+    U.flushAll();
+    while (U.queue.length) {
+      U.now = U.queue.shift();
+      if (U.used[U.now.win]) { U.use(U.now.win); return U.now.id; }
+    }
+    return 0;
+  };
+  U.visible = function(w, f) {   // hidden, it takes no room
+    var e = U.get(w);
+    if (!e) { return; }
+    if (f) { e.style.display = e.uiDisplay !== undefined ? e.uiDisplay : ''; return; }
+    if (e.style.display !== 'none') { e.uiDisplay = e.style.display; }
+    e.style.display = 'none';
+  };
+
 })();
 ~ jseval
 
@@ -1261,6 +1618,57 @@ JSWORD: ui-test-mouse { x y kind }
   var U = context.ui;
   if (U.canvas) { U.push(U.canvasId, kind, x, y); }
 ~
+JSWORD: ui-this { -- win }
+  return context.ui.cur;
+~
+JSWORD: ui-js-close { win }
+  context.ui.close(win);
+~
+JSWORD: ui-front { win }
+  context.ui.frontWin(win);
+~
+JSWORD: ui-js-area { -- f }
+  return context.ui.area();
+~
+JSWORD: ui-js-area-size { w h }
+  context.ui.areaSize(w, h);
+~
+JSWORD: ui-js-title-colour { rgb }
+  context.ui.titleColour(rgb);
+~
+JSWORD: ui-js-area-colour { rgb }
+  context.ui.areaColour(rgb);
+~
+JSWORD: ui-js-move { x y w }
+  context.ui.move(w, x, y);
+~
+JSWORD: ui-js-icon { a w h ta tn id }
+  context.ui.icon(u8.subarray(a, a + 4 * w * h), w, h, GetString(ta, tn), id);
+~
+JSWORD: ui-js-picture-menu { a w h }
+  context.ui.pictureMenu(u8.subarray(a, a + 4 * w * h), w, h);
+~
+JSWORD: ui-js-on-keys { id }
+  context.ui.keysId = id;
+~
+JSWORD: ui-maximize { }
+  context.ui.maximize();
+~
+JSWORD: ui-js-visible { w f }
+  context.ui.visible(w, f);
+~
+JSWORD: ui-print { a n x y }
+  context.ui.print(GetString(a, n), x, y);
+~
+JSWORD: ui-print-scale { n }
+  context.ui.printScale = n < 1 ? 1 : n > 8 ? 8 : n;
+~
+JSWORD: ui-fill { x0 y0 x1 y1 }
+  context.ui.fill(x0, y0, x1, y1);
+~
+JSWORD: ui-use { win }
+  if (context.ui.used[win]) { context.ui.use(win); }
+~
 
 ( ---- Strings given to Forth ---- )
 ( a text of any length: the buffer grows in the dictionary, doubling, when one is longer )
@@ -1279,23 +1687,44 @@ ui-text-buf0 value ui-text-buf
    tuck > if ." ui: text cut to " dup . ." bytes, the dictionary is full" cr then
    ui-text-buf swap ;
 
-( ---- The actions: the page knows them by their number ---- )
-256 constant ui-max
+( ---- The actions: the page knows them by their number; each belongs to a window ---- )
+1024 constant ui-max
 create ui-xts ui-max cells allot
+create ui-owners ui-max cells allot   \ the window of each action
 0 value ui-n
 0 value ui-running
 0 value ui-quitting
-0 value ui-close-xt   \ what the close box does, 0: it quits
-: ui-id ( xt -- n )
+0 value ui-main   \ the window shown by ui-run: closing it ends ui-run
+16 constant ui-windows
+create ui-close-xts ui-windows cells allot   \ what the close box of each window does, 0: it closes
+0 value ui-closed-xt   \ ( win -- ) after any window closed, 0 for none
+-1 value ui-newest   \ the window made last
+: ui-close-xt ( -- a )   ui-this ui-windows 1- and cells ui-close-xts + ;
+: ui-id ( xt -- n )   \ a number left free by a closed window, or a new one
+   ui-n 0 ?do  i cells ui-xts + @ 0= if  i cells ui-xts + !  ui-this i cells ui-owners + !  i 1+ unloop exit then  loop
    ui-n ui-max >= if ." ui: too many actions" cr -1 throw then
-   ui-n cells ui-xts + !   ui-n 1+ dup to ui-n ;
+   ui-n cells ui-xts + !   ui-this ui-n cells ui-owners + !   ui-n 1+ dup to ui-n ;
 : ui-do ( n -- )
-   1- cells ui-xts + @ catch ?dup if ." ui: error " . ." in an action" cr then ;
+   1- cells ui-xts + @ ?dup if catch ?dup if ." ui: error " . ." in an action" cr then then ;
+: ui-forget ( -- )   \ no window, no action
+   0 to ui-n  ui-close-xts ui-windows cells erase ;
+
+( ---- Several windows: a window made while ui-run runs is shown by ui-run beside the others ---- )
+: ui-close ( win -- )   \ that window goes; the one of ui-run ends ui-run
+   ui-running 0= if drop exit then
+   dup ui-main = if drop -1 to ui-quitting exit then
+   ui-n 0 ?do  dup i cells ui-owners + @ = if 0 i cells ui-xts + ! then  loop
+   0 over ui-windows 1- and cells ui-close-xts + !
+   dup ui-js-close
+   ui-closed-xt if ui-closed-xt catch ?dup if ." ui: error " . ." after closing" cr then else drop then ;
+: ui-onclosed ( xt -- )   to ui-closed-xt ;   \ xt ( win -- ) runs after any window closed
+: ui-visible! ( f w -- )   swap ui-js-visible ;   \ hidden, a widget takes no room
 
 ( ---- The window and what it holds, from top to bottom ---- )
 : ui-window ( a n -- )   \ a new window, with this title
-   ui-running if ." ui: one window at a time" cr -1 throw then
-   0 to ui-n  0 to ui-close-xt  ui-js-window 0= if ." ui: no display" cr -1 throw then ;
+   ui-running 0= if ui-js-done  ui-forget then
+   ui-js-window 0= if ." ui: no display, or too many windows" cr -1 throw then
+   0 ui-close-xt !  ui-this to ui-newest ;
 : ui-label ( a n -- )   ui-js-label ;
 : ui-button ( a n xt -- )   ui-id ui-js-button ;
 : ui-picture-button ( a w h xt -- )   ui-id ui-js-picture-button ;
@@ -1305,15 +1734,37 @@ create ui-xts ui-max cells allot
 : ]ui-col ( -- )   ui-js-end ;
 : ui-menu[ ( a n -- )   ui-js-menu ;
 : ]ui-menu ( -- )   ui-js-menu-end ;
+\ a picture button that opens a menu: its ui-item and ui-menu[ follow, up to ]ui-picture-menu
+: ui-picture-menu[ ( a w h -- )   ui-js-picture-menu ;
+: ]ui-picture-menu ( -- )   ui-js-menu-end ;
+\ a desktop: the windows made after ui-area[ are inside it; what is declared up to
+\ ]ui-area goes in it too, at the place ui-move gives
+: ui-area[ ( -- )   ui-js-area drop ;
+: ]ui-area ( -- )   ui-js-end ;
+: ui-move ( x y w -- )   ui-js-move ;
+: ui-area-size! ( w h -- )   ui-js-area-size ;   \ a fixed size of the area; 0 0: it fills its window
+: ui-area-colour! ( rgb -- )   ui-js-area-colour ;
+: ui-title-colour! ( rgb -- )   ui-js-title-colour ;   \ the title bars of the windows of the area; -1: the usual one   \ the background of the area, $RRGGBB
+\ a flat button with a picture above its text, an icon: a w h as ui-picture-button
+: ui-icon ( a w h ta tn xt -- )   ui-id ui-js-icon ;
 : ui-item ( a n xt -- )   ui-id ui-js-item ;
 : ui-onchange ( xt -- )   ui-id ui-last swap ui-js-watch ;
 
 ( ---- Keys and time ---- )
 : ui-onkey ( xt -- )   ui-id ui-js-on-key ;   \ xt runs on a key, ui-key is its code
+4 constant ui-key-down   5 constant ui-key-up   6 constant ui-icon-moved   \ ui-mouse-kind: keys of ui-onkeys; an icon dragged (ui-mouse: its place)
+: ui-onkeys ( xt -- )   ui-id ui-js-on-keys ;   \ xt runs when a key goes down and up: ui-key
 \ xt runs once, ms milliseconds later; the same action keeps its number
 : ui-after ( ms xt -- )
    ui-n 0 ?do  dup ui-xts i cells + @ = if drop i 1+ ui-js-after unloop exit then  loop
    ui-id ui-js-after ;
+
+( ---- The codes of ui-key beside the characters: those of IUP, the same everywhere ---- )
+$ff51 constant ui-k-left   $ff52 constant ui-k-up     $ff53 constant ui-k-right
+$ff54 constant ui-k-down   $ff50 constant ui-k-home   $ff57 constant ui-k-end
+$ff55 constant ui-k-pgup   $ff56 constant ui-k-pgdn   $ffff constant ui-k-del
+$20000000 constant ui-k-ctrl   \ or-ed with the letter, in capitals: Ctrl+Q is ui-k-ctrl [char] Q or
+$10000000 constant ui-k-shift   \ with a key that is not a character
 
 ( ---- The canvas ---- )
 : ui-canvas ( w h xt -- )   ui-id ui-js-canvas ;   \ xt runs on each mouse event
@@ -1330,32 +1781,41 @@ create ui-xts ui-max cells allot
 
 ( ---- Dialogs: wait for the answer, the page stays alive ---- )
 : ui-wait ( -- )   begin yield ui-js-answered until ;
-: ui-message ( a n -- )   ui-js-message ui-wait ;
-: ui-ask ( a n -- f )   ui-js-ask ui-wait ui-js-answer ;
-: ui-file-open ( -- a n )   0 ui-js-file ui-wait ui-copy ;   \ n is 0 when cancelled
-: ui-file-save ( -- a n )   -1 ui-js-file ui-wait ui-copy ;
+\ deferred: a desktop (ui_desktop.fs) shows them in windows of its own; ui-native-... stay
+: ui-native-message ( a n -- )   ui-js-message ui-wait ;
+: ui-native-ask ( a n -- f )   ui-js-ask ui-wait ui-js-answer ;
+: ui-native-file-open ( -- a n )   0 ui-js-file ui-wait ui-copy ;
+: ui-native-file-save ( -- a n )   -1 ui-js-file ui-wait ui-copy ;
+defer ui-message   ' ui-native-message is ui-message
+defer ui-ask   ' ui-native-ask is ui-ask
+defer ui-file-open   ' ui-native-file-open is ui-file-open   \ n is 0 when cancelled
+defer ui-file-save   ' ui-native-file-save is ui-file-save
 \ the text of a file the user chooses (copy it to keep it), n 0 when cancelled
 : ui-text-open ( -- a n )   ui-js-text-open ui-wait ui-copy ;
 \ asks a name and writes the text a n under it (here: downloads it); false when cancelled
 : ui-text-save ( a n -- f )   ui-js-text-save ui-wait ui-js-answer ;
-: ui-colour-ask ( rgb -- rgb' )   ui-js-colour ui-wait ui-js-answer ;   \ -1 when cancelled
+: ui-native-colour-ask ( rgb -- rgb' )   ui-js-colour ui-wait ui-js-answer ;
+defer ui-colour-ask   ' ui-native-colour-ask is ui-colour-ask   \ -1 when cancelled
 
 ( ---- Running ---- )
-: ui-quit ( -- )   -1 to ui-quitting ;
-: ui-onclose ( xt -- )   to ui-close-xt ;   \ xt then calls ui-quit, or not
+\ ends ui-run; in an action of another window, closes that window only
+: ui-quit ( -- )   ui-running if ui-this ui-close else -1 to ui-quitting then ;
+: ui-onclose ( xt -- )   ui-close-xt ! ;   \ xt then calls ui-quit, or not
+: ui-closing ( -- )   \ the close box of the window of the event
+   ui-close-xt @ ?dup if
+     catch ?dup if ." ui: error " . ." on closing" cr ui-quit then
+   else ui-quit then ;
+\ one event, its action run: for a loop of its own inside an action (a terminal waiting
+\ for a key), that keeps the other windows alive
+: ui-step ( -- )   yield ui-js-next  dup -1 = if drop ui-closing else ?dup if ui-do then then ;
+: ui-poll ( -- )   \ what is waiting, without waiting: for a loop that draws
+   yield  begin ui-js-next ?dup while  dup -1 = if drop ui-closing else ui-do then  repeat ;
 : ui-run ( -- )   \ shows the window and obeys it until ui-quit or its close box
-   ui-running if exit then
+   ui-running if ui-js-show drop exit then   \ another window: shown, ui-run goes on
    ui-js-show 0= if exit then
-   -1 to ui-running  0 to ui-quitting
-   begin
-     yield ui-js-next
-     dup -1 = if
-       drop ui-close-xt if
-         ui-close-xt catch ?dup if ." ui: error " . ." on closing" cr ui-quit then
-       else ui-quit then
-     else ?dup if ui-do then then
-   ui-quitting until
-   0 to ui-running   ui-js-done  0 to ui-n ;
+   ui-this to ui-main  -1 to ui-running  0 to ui-quitting
+   begin ui-step ui-quitting until
+   0 to ui-running   ui-js-done  ui-forget ;
 
 : ui-test-press ( w -- )   ui-js-press ;   \ as a click on that button
 

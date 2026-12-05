@@ -109,7 +109,8 @@ for _name, _dir in [
 # The programs in a window (the ui words of ports/web/ui.fs) and the pictures
 # that Pig loads with include.
 for _name, _dir in [('ui_convert', 'utils'), ('ui_draw', 'graphics'), ('ui_pig', 'games/pig'),
-                    ('ui_live', 'utils')]:
+                    ('ui_live', 'utils'), ('ui_desktop', 'utils'), ('desk_icons', 'utils'),
+                    ('term_grid', 'utils')]:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/%s/%s.fs' % (_dir, _name))]
 for _name in ['pig08x08'] + ['dice0%d-10x08' % i for i in range(1, 7)]:
   WEB_ITEMS += [Copy('$dst/web/media/%s.f' % _name, '$src/examples/games/pig/media/%s.f' % _name)]

@@ -19,6 +19,9 @@
 #include <iup.h>
 #include <iupdraw.h>
 #include <iupkey.h>
+#ifdef LUG_GTK
+#include <gtk/gtk.h>
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,8 +43,8 @@ static Ihandle *dialog, *column, *bar;
 static Ihandle *boxes[DEPTH], *menus[DEPTH];
 static int box_top, menu_top;
 // an action to run; mouse: 0, or 1 pressed, 2 dragged, 3 released on the canvas at x, y;
-// a key has its code in x
-typedef struct { intptr_t id, mouse, x, y; } Event;
+// a key has its code in x; win: the window it comes from
+typedef struct { intptr_t id, mouse, x, y; int win; } Event;
 static Event queue[QUEUE], now;
 static int head, tail;
 
@@ -52,13 +55,90 @@ static Ihandle *canvas, *image;
 static int held;
 static intptr_t canvas_id;
 static intptr_t resize_id;   // not 0: the canvas follows the size of the window
-static Ihandle *timers[8];
+static Ihandle *timers[16];
 static intptr_t key_id;
 static char title[256];
-// the pictures of the buttons: IUP does not destroy them with the window
-#define PICTURES 128
+// the pictures of the buttons: IUP does not destroy them with the
+// window; each is kept with the number of its window
+#define PICTURES 256
 static Ihandle *pictures[PICTURES];
+static int picture_win[PICTURES];
 static int picture_count;
+static int maximized;   // the window is shown maximized
+// The desktop (ui_desktop.fs): a window holds an area, and the windows made after it are
+// frames inside that area instead of windows of the system, with a title bar, menus as
+// buttons and a grip, made of the widgets of the toolkit.
+static Ihandle *area, *area_box;   // the area (its windows and icons), 0 for none; its colour
+static int host_win = -1;      // the window that holds it
+static int area_w, area_h;      // a fixed size of the area, 0 when it fills its window
+static int top_win = -1;       // the inner window above the others
+static Ihandle *frame, *frame_title, *frame_menus;   // the frame of an inner window
+static int inner, frame_hidden, frame_big;   // inner: a frame, not a dialog
+static int frame_x, frame_y, frame_w, frame_h;   // its place, and its size before maximized
+
+// ---- Several windows. The state of the window being built, or whose action runs, is in
+// the globals above (the code that builds and draws knows one window); the others keep
+// theirs here. A window is a number from 0; the globals are swapped by use_window. ----
+#define WINDOWS 16
+typedef struct {
+  Ihandle *dialog, *column, *bar, *boxes[DEPTH], *menus[DEPTH], *canvas, *image;
+  Ihandle *frame, *frame_title, *frame_menus;
+  int inner, frame_hidden, frame_big, frame_x, frame_y, frame_w, frame_h;
+  int box_top, menu_top, held, width, height, dirty, maximized;
+  unsigned char *pixels, *kept;
+  intptr_t canvas_id, resize_id, key_id;
+  char title[256];
+} Window;
+static Window windows[WINDOWS];
+static int used[WINDOWS];
+static int current;   // the window whose state is in the globals
+static int main_win = -1;   // the first window shown: the others stay above it
+
+static void save_window(void) {
+  Window *w = &windows[current];
+  w->dialog = dialog; w->column = column; w->bar = bar; w->canvas = canvas; w->image = image;
+  w->frame = frame; w->frame_title = frame_title; w->frame_menus = frame_menus;
+  w->inner = inner; w->frame_hidden = frame_hidden; w->frame_big = frame_big;
+  w->frame_x = frame_x; w->frame_y = frame_y; w->frame_w = frame_w; w->frame_h = frame_h;
+  memcpy(w->boxes, boxes, sizeof(boxes));
+  memcpy(w->menus, menus, sizeof(menus));
+  w->box_top = box_top; w->menu_top = menu_top; w->held = held; w->maximized = maximized;
+  w->width = width; w->height = height; w->dirty = dirty; w->pixels = pixels; w->kept = kept;
+  w->canvas_id = canvas_id; w->resize_id = resize_id; w->key_id = key_id;
+  memcpy(w->title, title, sizeof(title));
+}
+
+static void load_window(int i) {
+  Window *w = &windows[i];
+  dialog = w->dialog; column = w->column; bar = w->bar; canvas = w->canvas; image = w->image;
+  frame = w->frame; frame_title = w->frame_title; frame_menus = w->frame_menus;
+  inner = w->inner; frame_hidden = w->frame_hidden; frame_big = w->frame_big;
+  frame_x = w->frame_x; frame_y = w->frame_y; frame_w = w->frame_w; frame_h = w->frame_h;
+  memcpy(boxes, w->boxes, sizeof(boxes));
+  memcpy(menus, w->menus, sizeof(menus));
+  box_top = w->box_top; menu_top = w->menu_top; held = w->held; maximized = w->maximized;
+  width = w->width; height = w->height; dirty = w->dirty; pixels = w->pixels; kept = w->kept;
+  canvas_id = w->canvas_id; resize_id = w->resize_id; key_id = w->key_id;
+  memcpy(title, w->title, sizeof(title));
+  current = i;
+}
+
+static void use_window(int i) {
+  if (i == current || i < 0 || i >= WINDOWS) { return; }
+  save_window();
+  load_window(i);
+}
+
+static void tag(Ihandle *ih) { IupSetInt(ih, "LUGWIN", current + 1); }   // 0: not ours
+
+static int win_of(Ihandle *ih) {   // the window of a widget, item, timer or dialog
+  int k = ih ? IupGetInt(ih, "LUGWIN") : 0;
+  if (!k && ih) {
+    Ihandle *d = IupGetDialog(ih);
+    k = d ? IupGetInt(d, "LUGWIN") : 0;
+  }
+  return k ? k - 1 : current;
+}
 
 static char *text_of(const char *a, intptr_t n) {   // a zero terminated copy, to free
   char *z = (char *) malloc(n + 1);
@@ -73,20 +153,21 @@ static void set_str(Ihandle *ih, const char *name, const char *a, intptr_t n) {
   free(z);
 }
 
-static void push_event(intptr_t id, intptr_t mouse, intptr_t x, intptr_t y) {
+static void push_event(int win, intptr_t id, intptr_t mouse, intptr_t x, intptr_t y) {
   int next = (tail + 1) % QUEUE;
   if (next != head) {
-    Event e = {id, mouse, x, y};
+    Event e = {id, mouse, x, y, win};
     queue[tail] = e;
     tail = next;
   }
 }
-static void push(intptr_t id) { push_event(id, 0, 0, 0); }
+static void push(int win, intptr_t id) { push_event(win, id, 0, 0, 0); }
 
-static int on_event(Ihandle *ih) { push(IupGetInt(ih, "LUGID")); return IUP_DEFAULT; }
-static int on_close(Ihandle *ih) { (void) ih; push(CLOSE_ID); return IUP_IGNORE; }
+static int on_event(Ihandle *ih) { push(win_of(ih), IupGetInt(ih, "LUGID")); return IUP_DEFAULT; }
+static int on_close(Ihandle *ih) { push(win_of(ih), CLOSE_ID); return IUP_IGNORE; }
 
 static void watch(Ihandle *ih, const char *callback, intptr_t id) {
+  tag(ih);
   IupSetInt(ih, "LUGID", (int) id);
   IupSetCallback(ih, callback, (Icallback) on_event);
 }
@@ -97,28 +178,76 @@ static Ihandle *empty(Ihandle *(*make)(Ihandle **)) {
 }
 
 static void code_forget(void);
-void lug_done(void) {   // forgets the window, shown or not
+static int code_win = -1;   // the window of the ui-code, -1 for none
+static void forget_window(void) {   // the current one, shown or not
+  if (current == host_win) {   // the inner windows go with the desktop
+    int was = current;
+    for (int i = 0; i < WINDOWS; ++i) {
+      if (i != was && used[i] && windows[i].inner) { use_window(i); forget_window(); }
+    }
+    use_window(was);
+    area = area_box = 0;
+    host_win = -1;
+  }
   if (dialog) { IupDestroy(dialog); }
-  else {
+  else if (frame) {
+    Ihandle *parent = IupGetParent(frame);
+    IupDestroy(frame);
+    if (bar) { IupDestroy(bar); }
+    if (parent) { IupRefreshChildren(parent); }
+  } else {
     if (column) { IupDestroy(column); }
     if (bar) { IupDestroy(bar); }
   }
-  for (int i = 0; i < 8; ++i) {
-    if (timers[i]) { IupDestroy(timers[i]); timers[i] = 0; }
+  frame = frame_title = frame_menus = 0;
+  inner = frame_hidden = frame_big = 0;
+  for (int i = 0; i < 16; ++i) {
+    if (timers[i] && win_of(timers[i]) == current) { IupDestroy(timers[i]); timers[i] = 0; }
   }
-  key_id = 0;
-  code_forget();
+  if (code_win == current) { code_forget(); }
   if (image) { IupDestroy(image); }
-  while (picture_count) { IupDestroy(pictures[--picture_count]); }
+  for (int i = picture_count - 1; i >= 0; --i) {   // the pictures of this window
+    if (picture_win[i] != current) { continue; }
+    IupDestroy(pictures[i]);
+    pictures[i] = pictures[--picture_count];
+    picture_win[i] = picture_win[picture_count];
+  }
   free(pixels);
   free(kept);
   dialog = column = bar = canvas = image = 0;
   pixels = kept = 0;
-  width = height = dirty = held = 0;
-  resize_id = 0;
+  width = height = dirty = held = maximized = 0;
+  resize_id = key_id = 0;
   box_top = menu_top = 0;
+  int kept_events = head;   // its events still queued are dropped
+  for (int i = head; i != tail; i = (i + 1) % QUEUE) {
+    if (queue[i].win != current) { queue[kept_events] = queue[i]; kept_events = (kept_events + 1) % QUEUE; }
+  }
+  tail = kept_events;
+  used[current] = 0;
+  if (main_win == current) { main_win = -1; }
+}
+
+void lug_close(intptr_t win) {   // forgets that window
+  int was = current;
+  if (win < 0 || win >= WINDOWS || !used[win]) { return; }
+  use_window((int) win);
+  forget_window();
+  if (was == win) {   // it was the current one: the desktop, or the first window, instead
+    was = host_win >= 0 && used[host_win] ? host_win : main_win;
+    if (was < 0 || !used[was]) { return; }
+  }
+  use_window(was);
+}
+
+void lug_done(void) {   // forgets every window, shown or not
+  for (int i = 0; i < WINDOWS; ++i) {
+    if (used[i]) { use_window(i); forget_window(); }
+  }
   head = tail = 0;
 }
+
+intptr_t lug_this(void) { return current; }   // the window being built, or whose action runs
 
 #ifdef _WIN32
 #include <windows.h>
@@ -151,7 +280,12 @@ intptr_t lug_window(const char *a, intptr_t n) {   // 0 when there is no display
     IupSetGlobal("UTF8MODE", "YES");
     opened = 1;
   }
-  lug_done();
+  int slot = 0;   // a free number; the other windows stay as they are
+  while (slot < WINDOWS && used[slot]) { ++slot; }
+  if (slot == WINDOWS) { return 0; }
+  use_window(slot);
+  used[slot] = 1;
+  inner = area && host_win >= 0 && used[host_win];   // inside the desktop
   if (n > (intptr_t) sizeof(title) - 1) { n = sizeof(title) - 1; }
   memcpy(title, a, n);
   title[n] = 0;
@@ -165,6 +299,7 @@ intptr_t lug_window(const char *a, intptr_t n) {   // 0 when there is no display
 static Ihandle *add(Ihandle *ih) {   // at the end of the row or column being filled
   if (!column) { lug_window("Lugforth", 8); }
   if (column) { IupAppend(boxes[box_top], ih); }
+  tag(ih);
   return ih;
 }
 
@@ -198,6 +333,7 @@ void lug_picture_button(const unsigned char *rgba, intptr_t w, intptr_t h, intpt
   Ihandle *ih = add(IupButton(0));
   if (!column) { return; }
   Ihandle *picture = IupImageRGBA((int) w, (int) h, rgba);
+  picture_win[picture_count] = current;
   pictures[picture_count++] = picture;
   IupSetAttributeHandle(ih, "IMAGE", picture);
   watch(ih, "ACTION", id);
@@ -236,6 +372,7 @@ static void code_forget(void) {
   code_listed = 0;
   code_count = code_size = 0;
   code_change_id = 0;
+  code_win = -1;
 }
 
 typedef struct { const char *t; int byte, chars; Ihandle *bulk; char *names; int names_len; } Colouring;
@@ -309,7 +446,7 @@ static int on_code_change(Ihandle *ih) {
   (void) ih;
   IupSetAttribute(code_timer, "RUN", "NO");
   IupSetAttribute(code_timer, "RUN", "YES");
-  if (code_change_id) { push(code_change_id); }
+  if (code_change_id) { push(code_win, code_change_id); }
   return IUP_DEFAULT;
 }
 
@@ -337,7 +474,8 @@ static int on_code_word(Ihandle *ih, char *text, int item, int state) {
 }
 
 Ihandle *lug_code(void) {
-  if (code_text) { return lug_textarea(); }   // one per window
+  if (code_text) { return lug_textarea(); }   // one at a time
+  code_win = current;
   Ihandle *label = IupLabel("Words");
   code_list = IupList();
   IupSetAttribute(code_list, "EXPAND", "VERTICAL");
@@ -438,10 +576,60 @@ void lug_row(void) { open_box(IupHboxv); }
 void lug_col(void) { open_box(IupVboxv); }
 void lug_end(void) { if (box_top > 0) { --box_top; } }
 
+// A button that opens its menu under itself: the popup runs inside the click, where GTK
+// has the event it needs (a popup asked later, from Forth, is not shown).
+static int on_menu_button(Ihandle *ih) {
+  Ihandle *menu = (Ihandle *) IupGetAttribute(ih, "LUGMENU");
+  if (menu) {
+    IupPopup(menu, IupGetInt(ih, "X"), IupGetInt(ih, "Y") + IupGetInt2(ih, "RASTERSIZE"));
+  }
+  return IUP_DEFAULT;
+}
+
+static Ihandle *menu_button(Ihandle *button, Ihandle *menu) {
+  IupSetAttribute(button, "LUGMENU", (char *) menu);
+  IupSetCallback(button, "ACTION", on_menu_button);
+  tag(button);
+  if (picture_count < PICTURES) {   // destroyed with the window
+    picture_win[picture_count] = current;
+    pictures[picture_count++] = menu;
+  }
+  return button;
+}
+
+// A picture button that opens a menu: its items follow, up to lug_menu_end.
+void lug_picture_menu(const unsigned char *rgba, intptr_t w, intptr_t h) {
+  if (!column) { lug_window("Lugforth", 8); }
+  if (!rgba || w < 1 || h < 1 || w > 256 || h > 256 || menu_top + 1 >= DEPTH
+      || picture_count + 2 >= PICTURES) { return; }
+  Ihandle *button = add(IupButton(0));
+  Ihandle *picture = IupImageRGBA((int) w, (int) h, rgba);
+  picture_win[picture_count] = current;
+  pictures[picture_count++] = picture;
+  IupSetAttributeHandle(button, "IMAGE", picture);
+  Ihandle *menu = empty(IupMenuv);
+  menu_button(button, menu);
+  menus[++menu_top] = menu;
+}
+
 void lug_menu(const char *a, intptr_t n) {   // a menu of the bar, or a submenu
   if (!column) { lug_window("Lugforth", 8); }
   if (!column || menu_top + 1 >= DEPTH) { return; }
-  if (!bar) { bar = empty(IupMenuv); }
+  if (inner && !menu_top) {   // inside the desktop: a button of the row of menus
+    if (!frame_menus) {
+      frame_menus = empty(IupHboxv);
+      IupSetAttribute(frame_menus, "GAP", "2");
+      IupSetAttribute(frame_menus, "MARGIN", "4x0");
+    }
+    Ihandle *menu = empty(IupMenuv);
+    Ihandle *button = IupButton(0);
+    titled(button, a, n);
+    IupSetAttribute(button, "FLAT", "YES");
+    IupAppend(frame_menus, menu_button(button, menu));
+    menus[++menu_top] = menu;
+    return;
+  }
+  if (!bar && !menu_top) { bar = empty(IupMenuv); }
   Ihandle *menu = empty(IupMenuv);
   Ihandle *sub = IupSubmenu(0, menu);
   titled(sub, a, n);
@@ -451,10 +639,56 @@ void lug_menu(const char *a, intptr_t n) {   // a menu of the bar, or a submenu
 
 void lug_menu_end(void) { if (menu_top > 0) { --menu_top; } }
 
+
+// The widget shown or hidden; hidden, it takes no room.
+void lug_visible(Ihandle *ih, intptr_t f) {
+  if (!ih) { return; }
+  IupSetAttribute(ih, "VISIBLE", f ? "YES" : "NO");
+  IupSetAttribute(ih, "FLOATING", f ? "NO" : "IGNORE");
+  if (IupGetAttribute(ih, "WID")) { IupRefresh(ih); }
+}
+
+static void frame_place(void);
+static void frame_raise(void);
+
+void lug_maximize(void) {   // the window being built is shown maximized
+  maximized = 1;
+  if (dialog) { IupSetAttribute(dialog, "PLACEMENT", "MAXIMIZED"); IupShow(dialog); }
+  if (frame && !frame_big) { frame_big = 1; frame_place(); }
+}
+
+void lug_front(intptr_t win) {   // that window above the others, and no longer minimized
+  if (win < 0 || win >= WINDOWS || !used[win]) { return; }
+  if (windows[win].inner || (win == current && inner)) {
+    int was = current;
+    use_window((int) win);
+    if (frame) {
+      if (frame_hidden) {
+        frame_hidden = 0;
+        IupSetAttribute(frame, "VISIBLE", "YES");
+        IupSetAttribute(frame, "FLOATING", "NO");
+        frame_place();
+      }
+      frame_raise();
+      IupSetFocus(canvas ? canvas : frame);
+    }
+    use_window(was);
+    return;
+  }
+  Ihandle *d = win == current ? dialog : windows[win].dialog;
+  if (!d) { return; }
+  if (IupGetAttribute(d, "MINIMIZED") && !strcmp(IupGetAttribute(d, "MINIMIZED"), "YES")) {
+    IupSetAttribute(d, "PLACEMENT", "NORMAL");
+  }
+  IupShow(d);
+  IupSetFocus(d);
+}
+
 void lug_item(const char *a, intptr_t n, intptr_t id) {
   if (!menu_top) { return; }
   Ihandle *ih = IupMenuItem(0);
   titled(ih, a, n);
+  tag(ih);
   watch(ih, "ACTION", id);
   IupAppend(menus[menu_top], ih);
 }
@@ -466,7 +700,7 @@ static const char *text_name(Ihandle *ih) {   // the attribute that holds the te
 void lug_set_text(Ihandle *ih, const char *a, intptr_t n) {
   if (!ih) { return; }
   set_str(ih, text_name(ih), a, n);
-  if (dialog) { IupRefresh(ih); }
+  if (IupGetAttribute(ih, "WID")) { IupRefresh(ih); }   // shown: in any window
   if (ih == code_text) { code_colour(); }
 }
 
@@ -512,6 +746,7 @@ void lug_set_title(const char *a, intptr_t n) {
   memcpy(title, a, n);
   title[n] = 0;
   if (dialog) { IupSetStrAttribute(dialog, "TITLE", title); }
+  if (frame_title) { IupUpdate(frame_title); }
 }
 
 const char *lug_file(intptr_t save) {   // the file chosen, empty when cancelled
@@ -551,33 +786,46 @@ intptr_t lug_colour(intptr_t rgb) {   // the colour chosen as $RRGGBB, -1 when c
 }
 
 static int on_key(Ihandle *ih, int code) {
-  (void) ih;
-  push_event(key_id, 0, code, 0);
+  Ihandle *focus = IupGetFocus();   // in the desktop: the inner window that has the focus
+  int was = current, win = win_of(focus && IupGetInt(focus, "LUGWIN") ? focus : ih);
+  if (win == host_win && top_win >= 0 && used[top_win]) {   // else the one above the others
+    use_window(top_win);
+    if (inner && !frame_hidden) { win = top_win; }
+    use_window(was);
+  }
+  use_window(win);
+  intptr_t id = key_id;
+  use_window(was);
+  if (id) { push_event(win, id, 0, code, 0); }
   return IUP_CONTINUE;
 }
 
 void lug_on_key(intptr_t id) {
   key_id = id;
   if (dialog) { IupSetCallback(dialog, "K_ANY", (Icallback) (void *) on_key); }
+  if (inner && windows[host_win].dialog) {   // the keys come to the dialog of the desktop
+    IupSetCallback(windows[host_win].dialog, "K_ANY", (Icallback) (void *) on_key);
+  }
 }
 
 static int on_timer(Ihandle *ih) {   // once
   IupSetAttribute(ih, "RUN", "NO");
-  push(IupGetInt(ih, "LUGID"));
+  push(win_of(ih), IupGetInt(ih, "LUGID"));
   return IUP_DEFAULT;
 }
 
-// The action id once, in ms milliseconds. Asking again before it ran puts it off; 8 at a time.
+// The action id once, in ms milliseconds. Asking again before it ran puts it off; 16 at a time.
 void lug_after(intptr_t ms, intptr_t id) {
-  for (int i = 0; i < 8; ++i) {
+  for (int i = 0; i < 16; ++i) {
     if (timers[i] && IupGetInt(timers[i], "RUN") && IupGetInt(timers[i], "LUGID") == id) {
       IupSetAttribute(timers[i], "RUN", "NO");
     }
   }
-  for (int i = 0; i < 8; ++i) {
+  for (int i = 0; i < 16; ++i) {
     if (!timers[i]) { timers[i] = IupTimer(); }
     if (!IupGetInt(timers[i], "RUN")) {
       IupSetInt(timers[i], "TIME", ms < 1 ? 1 : (int) ms);
+      tag(timers[i]);
       IupSetInt(timers[i], "LUGID", (int) id);
       IupSetCallback(timers[i], "ACTION_CB", on_timer);
       IupSetAttribute(timers[i], "RUN", "YES");
@@ -586,10 +834,28 @@ void lug_after(intptr_t ms, intptr_t id) {
   }
 }
 
+static intptr_t frame_show(void);
+
+static int on_host_resize(Ihandle *ih, int w, int h) {   // the size it has now, kept
+  (void) w;
+  (void) h;
+  int cw = 0, ch = 0;
+  IupGetIntInt(ih, "RASTERSIZE", &cw, &ch);   // once shown: the size it has, not the one asked
+  if (cw > 0 && ch > 0) { IupSetStrf(ih, "RASTERSIZE", "%dx%d", cw, ch); }
+  return IUP_DEFAULT;
+}
+
 intptr_t lug_show(void) {   // 0 when there is nothing to show
+  if (inner) { return frame_show(); }
   if (!column || dialog) { return 0; }
   dialog = IupDialog(column);
+  tag(dialog);
   IupSetStrAttribute(dialog, "TITLE", title);
+  if (main_win >= 0 && main_win != current && windows[main_win].dialog) {   // above the first
+    IupSetAttributeHandle(dialog, "PARENTDIALOG", windows[main_win].dialog);
+  }
+  if (main_win < 0) { main_win = current; }
+  if (maximized) { IupSetAttribute(dialog, "PLACEMENT", "MAXIMIZED"); }
   if (bar) { IupSetAttributeHandle(dialog, "MENU", bar); }
   IupSetCallback(dialog, "CLOSE_CB", (Icallback) on_close);
   if (key_id) { IupSetCallback(dialog, "K_ANY", (Icallback) (void *) on_key); }
@@ -597,39 +863,505 @@ intptr_t lug_show(void) {   // 0 when there is nothing to show
   code_colour();
   // the first size was asked for: from now on the window may be made smaller
   if (canvas && resize_id) { IupSetAttribute(canvas, "RASTERSIZE", 0); }
+  if (area_box && current == host_win) {
+    // A layout of a dialog without a size of its own is made at its natural size, not at
+    // the one the system gave it (maximized, only later): its size is kept at each resize.
+    IupSetAttribute(dialog, "SHRINK", "YES");
+    IupSetCallback(dialog, "RESIZE_CB", (Icallback) (void *) on_host_resize);
+    if (area_w <= 0) { IupSetAttribute(area_box, "RASTERSIZE", "640x400"); }
+    on_host_resize(dialog, 0, 0);
+    IupRefresh(dialog);
+  }
+  return -1;
+}
+
+// ---- The desktop: its area, and the windows inside it ----
+
+// The area of the window being built: the windows made after it go inside. The widgets
+// declared up to lug_end go there too, placed with lug_move (the icons of the desktop).
+Ihandle *lug_area(void) {
+  if (!column) { lug_window("Lugforth", 8); }
+  if (!column || area || box_top + 1 >= DEPTH) { return 0; }
+  area = empty(IupCboxv);
+  IupSetAttribute(area, "EXPAND", "YES");
+  // a container of IUP grows only when one of its children may: icons may not, so an empty
+  // label that may keeps the area filling its window with no window open in it
+  Ihandle *grow = IupLabel("");
+  IupSetAttribute(grow, "EXPAND", "YES");
+  IupAppend(area, grow);
+  area_box = add(IupBackgroundBox(area));   // its own colour, under the windows
+  IupSetAttribute(area_box, "EXPAND", "YES");
+  IupSetAttribute(area_box, "RASTERSIZE", "1000x640");   // without a window manager to maximize
+  IupSetAttribute(area_box, "BGCOLOR", "42 80 112");
+  area_w = area_h = 0;
+  host_win = current;
+  boxes[++box_top] = area;
+  return area;
+}
+
+static void area_fit(void) {   // the area at its fixed size, or filling its window
+  if (!area_box) { return; }
+  Ihandle *d = host_win >= 0 && used[host_win] ? (host_win == current ? dialog : windows[host_win].dialog) : 0;
+  if (area_w > 0) {
+    IupSetStrf(area_box, "RASTERSIZE", "%dx%d", area_w, area_h);
+    IupSetAttribute(area_box, "EXPAND", "NO");
+  } else {
+    IupSetAttribute(area_box, "EXPAND", "YES");
+    IupSetAttribute(area_box, "RASTERSIZE", d && IupGetAttribute(d, "WID") ? "640x400" : "1000x640");
+  }
+  if (d && IupGetAttribute(d, "WID")) {
+    if (area_w > 0) { IupSetAttribute(d, "RASTERSIZE", 0); }   // it fits the area again
+    IupRefresh(d);
+  }
+}
+
+void lug_area_size(intptr_t w, intptr_t h) {   // 0 0: the area fills its window
+  area_w = w > 0 && h > 0 ? (int) w : 0;
+  area_h = w > 0 && h > 0 ? (int) h : 0;
+  area_fit();
+}
+
+void lug_area_colour(intptr_t rgb) {   // $RRGGBB
+  if (!area_box) { return; }
+  IupSetStrf(area_box, "BGCOLOR", "%d %d %d", (int) (rgb >> 16) & 255, (int) (rgb >> 8) & 255,
+             (int) rgb & 255);
+  IupUpdate(area_box);
+}
+
+void lug_move(Ihandle *ih, intptr_t x, intptr_t y) {   // a widget of the area, at x, y
+  if (!ih) { return; }
+  IupSetInt(ih, "CX", (int) x);
+  IupSetInt(ih, "CY", (int) y);
+  if (IupGetAttribute(ih, "WID") && IupGetParent(ih)) { IupRefreshChildren(IupGetParent(ih)); }
+}
+
+// A flat button with a picture above its text: an icon of the desktop.
+// under the mouse the theme lights a flat button: its text is then dark
+static int on_icon_enter(Ihandle *ih) { IupSetAttribute(ih, "FGCOLOR", "0 0 0"); return IUP_DEFAULT; }
+static int on_icon_leave(Ihandle *ih) { IupSetAttribute(ih, "FGCOLOR", "255 255 255"); return IUP_DEFAULT; }
+
+// An icon dragged more than 4 pixels moves (a timer follows the pointer: a button gets no
+// motion) instead of running: its action, kind 6, with its new place.
+static void cursor_at(int *x, int *y);
+static Ihandle *drag_icon, *drag_timer;
+static int drag_x0, drag_y0, drag_cx, drag_cy, drag_moved;
+
+static int on_drag_tick(Ihandle *t) {
+  (void) t;
+  if (!drag_icon) { return IUP_DEFAULT; }
+  int x, y, w = 0, h = 0, aw = 0, ah = 0;
+  cursor_at(&x, &y);
+  if (!drag_moved && abs(x - drag_x0) + abs(y - drag_y0) < 5) { return IUP_DEFAULT; }
+  drag_moved = 1;
+  IupGetIntInt(drag_icon, "RASTERSIZE", &w, &h);
+  if (area_box) { IupGetIntInt(area_box, "RASTERSIZE", &aw, &ah); }
+  x = drag_cx + x - drag_x0;
+  y = drag_cy + y - drag_y0;
+  if (aw > 0 && x > aw - w) { x = aw - w; }
+  if (ah > 0 && y > ah - h) { y = ah - h; }
+  if (x < 0) { x = 0; }
+  if (y < 0) { y = 0; }
+  IupSetInt(drag_icon, "CX", x);
+  IupSetInt(drag_icon, "CY", y);
+  if (IupGetParent(drag_icon)) { IupRefreshChildren(IupGetParent(drag_icon)); }
+  return IUP_DEFAULT;
+}
+
+static int on_icon_button(Ihandle *ih, int button, int pressed, int x, int y, char *status) {
+  (void) x;
+  (void) y;
+  (void) status;
+  if (button != IUP_BUTTON1) { return IUP_DEFAULT; }
+  if (pressed) {
+    drag_icon = ih;
+    drag_moved = 0;
+    cursor_at(&drag_x0, &drag_y0);
+    drag_cx = IupGetInt(ih, "CX");
+    drag_cy = IupGetInt(ih, "CY");
+    if (!drag_timer) {
+      drag_timer = IupTimer();
+      IupSetAttribute(drag_timer, "TIME", "20");
+      IupSetCallback(drag_timer, "ACTION_CB", on_drag_tick);
+    }
+    IupSetAttribute(drag_timer, "RUN", "YES");
+  } else if (drag_icon == ih) {
+    IupSetAttribute(drag_timer, "RUN", "NO");
+    on_drag_tick(drag_timer);
+    if (drag_moved) {
+      IupSetAttribute(ih, "LUGMOVED", "1");   // the click that follows is not a click
+      push_event(win_of(ih), IupGetInt(ih, "LUGID"), 6, IupGetInt(ih, "CX"), IupGetInt(ih, "CY"));
+    }
+    drag_icon = 0;
+  }
+  return IUP_DEFAULT;
+}
+
+static int on_icon_action(Ihandle *ih) {
+  if (IupGetInt(ih, "LUGMOVED")) { IupSetAttribute(ih, "LUGMOVED", 0); return IUP_DEFAULT; }
+  return on_event(ih);
+}
+
+void lug_icon(const unsigned char *rgba, intptr_t w, intptr_t h, const char *a, intptr_t n,
+              intptr_t id) {
+  if (!rgba || w < 1 || h < 1 || w > 256 || h > 256 || picture_count >= PICTURES) { return; }
+  Ihandle *ih = add(IupButton(0));
+  if (!column) { return; }
+  Ihandle *picture = IupImageRGBA((int) w, (int) h, rgba);
+  picture_win[picture_count] = current;
+  pictures[picture_count++] = picture;
+  IupSetAttributeHandle(ih, "IMAGE", picture);
+  titled(ih, a, n);
+  IupSetAttribute(ih, "IMAGEPOSITION", "TOP");
+  IupSetAttribute(ih, "FLAT", "YES");
+  IupSetAttribute(ih, "CANFOCUS", "NO");
+  IupSetAttribute(ih, "FGCOLOR", "255 255 255");
+  IupSetCallback(ih, "ENTERWINDOW_CB", on_icon_enter);
+  IupSetCallback(ih, "LEAVEWINDOW_CB", on_icon_leave);
+  watch(ih, "ACTION", id);
+  IupSetCallback(ih, "ACTION", on_icon_action);
+  IupSetCallback(ih, "BUTTON_CB", (Icallback) (void *) on_icon_button);
+}
+
+
+static void area_size(int *w, int *h) {
+  *w = *h = 0;
+  if (area_box) { IupGetIntInt(area_box, "RASTERSIZE", w, h); }
+}
+
+static void frame_place(void) {   // the frame of the current window, where it should be
+  if (!frame) { return; }
+  int aw, ah;
+  area_size(&aw, &ah);
+  if (frame_big && aw > 0) {
+    IupSetInt(frame, "CX", 0);
+    IupSetInt(frame, "CY", 0);
+    IupSetStrf(frame, "RASTERSIZE", "%dx%d", aw, ah);
+  } else {
+    if (aw > 0) {   // its title stays in the area
+      if (frame_x > aw - 60) { frame_x = aw - 60; }
+      if (frame_y > ah - 24) { frame_y = ah - 24; }
+    }
+    if (frame_x < 0) { frame_x = 0; }
+    if (frame_y < 0) { frame_y = 0; }
+    if (aw > 0 && frame_w > 0) {   // as big as the area at most
+      if (frame_w > aw - frame_x) { frame_w = aw - frame_x < 120 ? 120 : aw - frame_x; }
+      if (frame_h > ah - frame_y) { frame_h = ah - frame_y < 80 ? 80 : ah - frame_y; }
+    }
+    IupSetInt(frame, "CX", frame_x);
+    IupSetInt(frame, "CY", frame_y);
+    if (frame_w > 0) { IupSetStrf(frame, "RASTERSIZE", "%dx%d", frame_w, frame_h); }
+  }
+  if (IupGetParent(frame)) { IupRefreshChildren(IupGetParent(frame)); }
+}
+
+// Above the others. GTK draws the children of a container in their order and gives the
+// clicks by the stacking of their windows: the frame goes last, and its window on top.
+static void frame_raise(void) {
+  if (!frame) { return; }
+  top_win = current;
+#ifdef LUG_GTK
+  GtkWidget *w = (GtkWidget *) IupGetAttribute(frame, "WID");
+  GtkWidget *outer = w ? gtk_widget_get_parent(w) : 0;
+  GtkWidget *fixed = outer ? gtk_widget_get_parent(outer) : 0;
+  if (fixed && GTK_IS_FIXED(fixed)) {
+    int x = 0, y = 0;
+    gtk_container_child_get(GTK_CONTAINER(fixed), outer, "x", &x, "y", &y, NULL);
+    g_object_ref(outer);
+    gtk_container_remove(GTK_CONTAINER(fixed), outer);
+    gtk_fixed_put(GTK_FIXED(fixed), outer, x, y);
+    g_object_unref(outer);
+    if (gtk_widget_get_window(w)) { gdk_window_raise(gtk_widget_get_window(w)); }
+    gtk_widget_queue_draw(fixed);
+  }
+#else
+  IupSetAttribute(frame, "ZORDER", "TOP");
+#endif
+}
+
+static void cursor_at(int *x, int *y) {   // the mouse on the screen
+  const char *at = IupGetGlobal("CURSORPOS");
+  *x = *y = 0;
+  if (at) { sscanf(at, "%d%*c%d", x, y); }
+}
+
+// dragging the title (moves) or the grip (sizes) of an inner window
+static int drag_win = -1, drag_grip, drag_cx, drag_cy, drag_a, drag_b;
+
+static int on_frame_press(Ihandle *ih, int button, int pressed, int x, int y, char *status) {
+  (void) x; (void) y;
+  if (button != '1') { return IUP_DEFAULT; }
+  int was = current, win = win_of(ih);
+  use_window(win);
+  if (pressed) {
+    frame_raise();
+    if (iup_isdouble(status) && !IupGetInt(ih, "LUGGRIP")) {   // a double click: maximized or back
+      frame_big = !frame_big;
+      frame_place();
+    } else if (!frame_big) {
+      drag_win = win;
+      drag_grip = IupGetInt(ih, "LUGGRIP");
+      cursor_at(&drag_cx, &drag_cy);
+      if (drag_grip) {
+        IupGetIntInt(frame, "RASTERSIZE", &drag_a, &drag_b);
+      } else {
+        drag_a = frame_x;
+        drag_b = frame_y;
+      }
+    }
+  } else {
+    drag_win = -1;
+  }
+  use_window(was);
+  return IUP_DEFAULT;
+}
+
+static int on_frame_motion(Ihandle *ih, int x, int y, char *status) {
+  (void) x; (void) y;
+  int win = win_of(ih);
+  if (drag_win != win || !iup_isbutton1(status)) { return IUP_DEFAULT; }
+  int was = current, cx, cy;
+  use_window(win);
+  cursor_at(&cx, &cy);
+  if (drag_grip) {
+    frame_w = drag_a + cx - drag_cx;
+    frame_h = drag_b + cy - drag_cy;
+    if (frame_w < 120) { frame_w = 120; }
+    if (frame_h < 80) { frame_h = 80; }
+  } else {
+    frame_x = drag_a + cx - drag_cx;
+    frame_y = drag_b + cy - drag_cy;
+  }
+  frame_place();
+  use_window(was);
+  return IUP_DEFAULT;
+}
+
+static int on_frame_button(Ihandle *ih) {   // minimize, maximize, close
+  int was = current, win = win_of(ih);
+  const char *what = IupGetAttribute(ih, "LUGFRAME");
+  use_window(win);
+  if (what && *what == 'n') {   // hidden: the task bar brings it back
+    frame_hidden = 1;
+    IupSetAttribute(frame, "VISIBLE", "NO");
+    IupSetAttribute(frame, "FLOATING", "IGNORE");
+    IupRefreshChildren(IupGetParent(frame));
+  } else if (what && *what == 'x') {
+    frame_big = !frame_big;
+    frame_place();
+    frame_raise();
+  } else {
+    push(win, CLOSE_ID);
+  }
+  use_window(was);
+  return IUP_DEFAULT;
+}
+
+static Ihandle *frame_button(const char *title, const char *what) {
+  Ihandle *ih = IupButton(title);
+  IupSetAttribute(ih, "LUGFRAME", what);
+  IupSetAttribute(ih, "FLAT", "YES");
+  IupSetAttribute(ih, "CANFOCUS", "NO");
+  IupSetAttribute(ih, "PADDING", "6x0");
+  IupSetCallback(ih, "ACTION", on_frame_button);
+  tag(ih);
+  return ih;
+}
+
+// The colour of the title bars of the windows of the desktop, -1 for that of the system.
+static intptr_t title_rgb = -1;
+
+static void title_colours(Ihandle *bar) {   // a title bar (its background box) in title_rgb
+  if (!bar) { return; }
+  char back[32], ink[32];
+  if (title_rgb < 0) {
+    snprintf(back, sizeof(back), "%s", IupGetGlobal("DLGBGCOLOR"));
+    snprintf(ink, sizeof(ink), "%s", IupGetGlobal("DLGFGCOLOR"));
+  } else {
+    int r = (int) (title_rgb >> 16) & 255, g = (int) (title_rgb >> 8) & 255, b = (int) title_rgb & 255;
+    snprintf(back, sizeof(back), "%d %d %d", r, g, b);
+    snprintf(ink, sizeof(ink), "%s", r * 299 + g * 587 + b * 114 < 140000 ? "255 255 255" : "0 0 0");
+  }
+  IupSetStrAttribute(bar, "BGCOLOR", back);
+  Ihandle *row = IupGetChild(bar, 0);
+  for (int i = 0; row && i < IupGetChildCount(row); ++i) {
+    Ihandle *c = IupGetChild(row, i);
+    IupSetStrAttribute(c, "BGCOLOR", back);
+    IupSetStrAttribute(c, "FGCOLOR", ink);
+    IupSetStrAttribute(c, "LUGINK", ink);
+    IupUpdate(c);
+  }
+  IupUpdate(bar);
+}
+
+static Ihandle *title_bar_of(Ihandle *f) {   // the background box of its title bar
+  Ihandle *box = f ? IupGetChild(f, 0) : 0;
+  return box ? IupGetChild(box, 0) : 0;
+}
+
+void lug_title_colour(intptr_t rgb) {   // $RRGGBB, or -1
+  title_rgb = rgb < 0 ? -1 : rgb & 0xffffff;
+  for (int i = 0; i < WINDOWS; ++i) {
+    Ihandle *f = i == current ? frame : (used[i] ? windows[i].frame : 0);
+    if (f) { title_colours(title_bar_of(f)); }
+  }
+}
+
+// the title bar and the grip are canvases: a label gets no motion while the button is held
+static int on_title_paint(Ihandle *ih) {
+  int was = current, w, h;
+  use_window(win_of(ih));
+  IupDrawBegin(ih);
+  IupDrawGetSize(ih, &w, &h);
+  int grip = IupGetInt(ih, "LUGGRIP");
+  const char *back = !grip && IupGetAttribute(ih, "LUGINK") ? IupGetAttribute(ih, "BGCOLOR") : 0;
+  const char *ink = !grip ? IupGetAttribute(ih, "LUGINK") : 0;
+  IupSetStrAttribute(ih, "DRAWCOLOR", back ? back : IupGetGlobal("DLGBGCOLOR"));
+  IupSetAttribute(ih, "DRAWSTYLE", "FILL");
+  IupDrawRectangle(ih, 0, 0, w - 1, h - 1);
+  IupSetStrAttribute(ih, "DRAWCOLOR", ink ? ink : IupGetGlobal("DLGFGCOLOR"));
+  if (IupGetInt(ih, "LUGGRIP")) {
+    for (int i = 0; i < 4; ++i) { IupDrawLine(ih, w - 3 - 3 * i, h - 2, w - 2, h - 3 - 3 * i); }
+  } else {
+    int tw, th;
+    IupSetAttribute(ih, "DRAWFONT", "Sans, Bold 10");
+    IupDrawGetTextSize(ih, title, -1, &tw, &th);
+    IupDrawText(ih, title, -1, 4, (h - th) / 2, -1, -1);
+  }
+  IupDrawEnd(ih);
+  use_window(was);
+  return IUP_DEFAULT;
+}
+
+static Ihandle *frame_canvas(int grip) {
+  Ihandle *ih = IupCanvas();
+  IupSetAttribute(ih, "BORDER", "NO");
+  IupSetAttribute(ih, "CANFOCUS", "NO");
+  IupSetAttribute(ih, "RASTERSIZE", grip ? "14x14" : "60x24");
+  if (grip) {
+    IupSetAttribute(ih, "LUGGRIP", "1");
+    IupSetAttribute(ih, "CURSOR", "RESIZE_SE");
+  } else {
+    IupSetAttribute(ih, "EXPAND", "HORIZONTAL");
+  }
+  IupSetCallback(ih, "ACTION", on_title_paint);
+  IupSetCallback(ih, "BUTTON_CB", (Icallback) (void *) on_frame_press);
+  IupSetCallback(ih, "MOTION_CB", (Icallback) (void *) on_frame_motion);
+  tag(ih);
+  return ih;
+}
+
+static intptr_t frame_show(void) {
+  if (!column || frame || !area) { return 0; }
+  frame_title = frame_canvas(0);
+  {   // wide enough for its title (about 8 pixels a character, in bold)
+    int chars = 0;
+    for (const char *c = title; *c; ++c) { if ((*c & 0xc0) != 0x80) { ++chars; } }
+    IupSetStrf(frame_title, "RASTERSIZE", "%dx24", chars * 9 + 16 < 60 ? 60 : chars * 9 + 16);
+  }
+  Ihandle *titlebar = IupHbox(frame_title, frame_button("\xe2\x80\x93", "n"),
+                              frame_button("\xe2\x96\xa1", "x"), frame_button("\xc3\x97", "c"), NULL);
+  IupSetAttribute(titlebar, "MARGIN", "8x2");
+  IupSetAttribute(titlebar, "EXPAND", "HORIZONTAL");
+  IupSetAttribute(titlebar, "ALIGNMENT", "ACENTER");
+  Ihandle *grip = frame_canvas(1);
+  Ihandle *gripbar = IupHbox(IupFill(), grip, NULL);
+  IupSetAttribute(gripbar, "MARGIN", "2x0");
+  IupSetAttribute(gripbar, "EXPAND", "HORIZONTAL");
+  Ihandle *rule = IupLabel(0);
+  IupSetAttribute(rule, "SEPARATOR", "HORIZONTAL");
+  Ihandle *titlebg = IupBackgroundBox(titlebar);
+  IupSetAttribute(titlebg, "EXPAND", "HORIZONTAL");
+  tag(titlebg);
+  Ihandle *box = IupVbox(titlebg, rule, NULL);
+  if (frame_menus) { IupAppend(box, frame_menus); }
+  IupAppend(box, column);
+  IupAppend(box, gripbar);
+  IupSetAttribute(box, "GAP", "0");
+  IupSetAttribute(box, "MARGIN", "0x0");
+  frame = IupBackgroundBox(box);
+  IupSetAttribute(frame, "BORDER", "YES");
+  IupSetCallback(frame, "BUTTON_CB", (Icallback) (void *) on_frame_press);   // a click on it: above
+  IupSetCallback(frame, "MOTION_CB", (Icallback) (void *) on_frame_motion);
+  IupSetStrAttribute(frame, "BGCOLOR", IupGetGlobal("DLGBGCOLOR"));
+  tag(frame);
+  tag(box);
+  tag(titlebar);
+  tag(gripbar);
+  int shown = 0;   // a little lower and to the right of the one before
+  for (int i = 0; i < WINDOWS; ++i) { if (i != current && used[i] && windows[i].frame) { ++shown; } }
+  frame_x = 24 + 28 * (shown % 10);
+  frame_y = 16 + 28 * (shown % 10);
+  frame_w = frame_h = 0;
+  IupSetInt(frame, "CX", frame_x);
+  IupSetInt(frame, "CY", frame_y);
+  IupAppend(area, frame);
+  IupMap(frame);
+  title_colours(titlebg);
+  IupRefresh(area);
+  IupGetIntInt(frame, "RASTERSIZE", &frame_w, &frame_h);   // kept: the canvas may then shrink
+  if (canvas && resize_id) { IupSetAttribute(canvas, "RASTERSIZE", 0); }
+  if (maximized) { frame_big = 1; }
+  frame_place();
+  frame_raise();
+  if (canvas) { IupSetFocus(canvas); }
+  if (key_id && windows[host_win].dialog) {
+    IupSetCallback(windows[host_win].dialog, "K_ANY", (Icallback) (void *) on_key);
+  }
+  code_colour();
   return -1;
 }
 
 // ---- The canvas: Forth draws into pixels, IUP shows them as an image ----
 
+static const char *image_name(void) {   // IUP draws a picture known by its name
+  static char name[32];
+  snprintf(name, sizeof(name), "lugcanvas%d", current);
+  return name;
+}
+
 static void show_pixels(void) {   // a new image: IUP keeps the picture of a name
   Ihandle *old = image;
   image = IupImageRGBA(width, height, pixels);
-  IupSetHandle("lugcanvas", image);
+  IupSetHandle(image_name(), image);
   if (old) { IupDestroy(old); }
   dirty = 0;
 }
 
+// the callbacks of a canvas: its window is put in the globals, then the one that was back
 static int on_paint(Ihandle *ih) {
-  if (!image || dirty) { show_pixels(); }
-  IupDrawBegin(ih);
-  IupDrawImage(ih, "lugcanvas", 0, 0, width, height);
-  IupDrawEnd(ih);
+  int was = current;
+  use_window(win_of(ih));
+  if (pixels) {
+    if (!image || dirty) { show_pixels(); }
+    IupDrawBegin(ih);
+    IupDrawImage(ih, image_name(), 0, 0, width, height);
+    IupDrawEnd(ih);
+  }
+  use_window(was);
   return IUP_DEFAULT;
 }
 
 static int on_button(Ihandle *ih, int button, int pressed, int x, int y, char *status) {
-  (void) ih; (void) status;
+  (void) status;
+  if (pressed && IupGetInt(ih, "LUGKEYS")) { IupSetFocus(ih); }   // its keys come here
   if (button == '1') {
+    int was = current, win = win_of(ih);
+    use_window(win);
     held = pressed;
-    push_event(canvas_id, pressed ? 1 : 3, x, y);
+    intptr_t id = canvas_id;
+    use_window(was);
+    push_event(win, id, pressed ? 1 : 3, x, y);
   }
   return IUP_DEFAULT;
 }
 
 static int on_motion(Ihandle *ih, int x, int y, char *status) {
-  (void) ih; (void) status;
-  if (held) { push_event(canvas_id, 2, x, y); }
+  (void) status;
+  int was = current, win = win_of(ih);
+  use_window(win);
+  intptr_t id = held ? canvas_id : 0;
+  use_window(was);
+  if (id) { push_event(win, id, 2, x, y); }
   return IUP_DEFAULT;
 }
 
@@ -662,14 +1394,16 @@ void lug_canvas(intptr_t w, intptr_t h, intptr_t id) {
 static void resized(intptr_t w, intptr_t h) {   // one event is enough for many sizes
   if (!resize_pixels(w, h)) { return; }
   for (int i = head; i != tail; i = (i + 1) % QUEUE) {
-    if (queue[i].id == resize_id && !queue[i].mouse) { return; }
+    if (queue[i].id == resize_id && !queue[i].mouse && queue[i].win == current) { return; }
   }
-  push(resize_id);
+  push(current, resize_id);
 }
 
 static int on_resize(Ihandle *ih, int w, int h) {
-  (void) ih;
+  int was = current;
+  use_window(win_of(ih));
   resized(w, h);
+  use_window(was);
   return IUP_DEFAULT;
 }
 
@@ -731,15 +1465,48 @@ intptr_t lug_load(const char *a, intptr_t n) {
 
 // ---- Events ----
 
-intptr_t lug_wait(void) {   // the next action, CLOSE_ID, or 0
+static intptr_t next_event(int block) {
   if (head == tail) {
-    if (dirty && canvas && dialog) { show_pixels(); IupUpdate(canvas); }
-    IupLoopStepWait();
+    int was = current;
+    for (int i = 0; i < WINDOWS; ++i) {   // the canvases drawn on are shown again
+      if (!used[i]) { continue; }
+      use_window(i);
+      if (dirty && canvas && (dialog || frame)) { show_pixels(); IupUpdate(canvas); }
+    }
+    use_window(was);
+    if (block) { IupLoopStepWait(); } else { IupLoopStep(); }
   }
+  while (head != tail && !used[queue[head].win]) { head = (head + 1) % QUEUE; }
   if (head == tail) { return 0; }
   now = queue[head];
   head = (head + 1) % QUEUE;
+  use_window(now.win);
+  // a click in an inner window, or one of its actions, brings it above the others
+  if (frame && current != top_win && now.mouse != 2 && now.mouse != 3 && now.id != CLOSE_ID
+      && !(resize_id && now.id == resize_id)) { frame_raise(); }
   return now.id;
+}
+
+intptr_t lug_wait(void) { return next_event(1); }   // the next action, CLOSE_ID, or 0; its window becomes current
+intptr_t lug_poll(void) { return next_event(0); }   // the same, without waiting: 0 when there is none
+
+// The pixels of the canvas (red, green, blue, opacity), to be written: shown at the next wait.
+unsigned char *lug_pixels(void) {
+  if (!pixels) { return 0; }
+  dirty = 1;
+  return pixels;
+}
+
+// Each key pressed and released on the canvas: the action id, with the kind 4 (down) or 5 (up)
+static int on_keypress(Ihandle *ih, int code, int press) {
+  push_event(win_of(ih), IupGetInt(ih, "LUGKEYS"), press ? 4 : 5, code, 0);
+  return IUP_DEFAULT;
+}
+
+void lug_on_keys(intptr_t id) {
+  if (!canvas) { return; }
+  IupSetInt(canvas, "LUGKEYS", (int) id);
+  IupSetCallback(canvas, "KEYPRESS_CB", (Icallback) (void *) on_keypress);
 }
 
 intptr_t lug_mouse_kind(void) { return now.mouse; }
@@ -754,8 +1521,9 @@ void lug_press(Ihandle *ih) {
   if (f) { f(ih); }
 }
 void lug_test_key(intptr_t code) {
-  if (key_id) { push_event(key_id, 0, code, 0); }
+  if (key_id) { push_event(current, key_id, 0, code, 0); }
 }
 void lug_test_mouse(intptr_t mouse, intptr_t x, intptr_t y) {
-  if (canvas) { push_event(canvas_id, mouse, x, y); }
+  if (canvas) { push_event(current, canvas_id, mouse, x, y); }
 }
+void lug_use(intptr_t win) { if (win >= 0 && win < WINDOWS && used[win]) { use_window((int) win); } }   // for the tests

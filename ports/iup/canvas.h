@@ -62,6 +62,21 @@ void lug_rect(intptr_t x0, intptr_t y0, intptr_t x1, intptr_t y1) {
   lug_line(x0, y1, x0, y0);
 }
 
+// a filled rectangle, from two corners, both in it
+void lug_fill(intptr_t x0, intptr_t y0, intptr_t x1, intptr_t y1) {
+  if (!pixels) { return; }
+  if (x0 > x1) { intptr_t t = x0; x0 = x1; x1 = t; }
+  if (y0 > y1) { intptr_t t = y0; y0 = y1; y1 = t; }
+  if (x0 < 0) { x0 = 0; }
+  if (y0 < 0) { y0 = 0; }
+  if (x1 >= width) { x1 = width - 1; }
+  if (y1 >= height) { y1 = height - 1; }
+  for (intptr_t y = y0; y <= y1; ++y) {
+    for (intptr_t x = x0; x <= x1; ++x) { set_pixel(x, y); }
+  }
+  dirty = 1;
+}
+
 void lug_circle(intptr_t cx, intptr_t cy, intptr_t r) {
   cx = bounded(cx); cy = bounded(cy); r = bounded(labs(r));
   intptr_t x = r, y = 0, error = 1 - r;
@@ -187,4 +202,39 @@ intptr_t lug_pixel(intptr_t x, intptr_t y) {   // $RRGGBB, -1 outside
   if (!pixels || x < 0 || y < 0 || x >= width || y >= height) { return -1; }
   unsigned char *p = pixels + 4 * (y * width + x);
   return ((intptr_t) p[0] << 16) | (p[1] << 8) | p[2];
+}
+
+// ---- Text: the 8 by 8 font of the bare-metal screen (public domain), in the ink ----
+#include "../baremetal/font8x8.h"
+static intptr_t print_scale = 1;
+void lug_print_scale(intptr_t n) { print_scale = n < 1 ? 1 : n > 8 ? 8 : n; }
+
+// a n at x y (the top left of the first letter): UTF-8, U+0000 to U+00FF, '?' for the rest;
+// each letter 8 pixels wide and high, times the scale; only the strokes are drawn
+void lug_print(const char *a, intptr_t n, intptr_t x, intptr_t y) {
+  if (!pixels || !a) { return; }
+  intptr_t s = print_scale;
+  for (intptr_t i = 0; i < n;) {
+    unsigned c = (unsigned char) a[i++];
+    if (c >= 0xc0) {
+      int more = c >= 0xf0 ? 3 : c >= 0xe0 ? 2 : 1;
+      unsigned code = c & (0x3f >> more);
+      for (; more && i < n && ((unsigned char) a[i] & 0xc0) == 0x80; --more) {
+        code = code << 6 | ((unsigned char) a[i++] & 0x3f);
+      }
+      c = code;
+    }
+    const unsigned char *g = c < 128 ? font8x8_basic[c]
+                           : c >= 0xa0 && c < 0x100 ? font8x8_latin[c - 0xa0] : font8x8_basic['?'];
+    for (int row = 0; row < 8; ++row) {
+      for (int col = 0; col < 8; ++col) {
+        if (!(g[row] >> col & 1)) { continue; }
+        for (intptr_t v = 0; v < s; ++v) {
+          for (intptr_t u = 0; u < s; ++u) { set_pixel(x + col * s + u, y + row * s + v); }
+        }
+      }
+    }
+    x += 8 * s;
+  }
+  dirty = 1;
 }

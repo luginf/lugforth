@@ -56,6 +56,8 @@ Haiku.
 
 * [Forth en direct](demo/terminal.html?run=ui_live.fs) : coller du code,
   Run, Load, Save
+* [Bureau](demo/terminal.html?run=ui_desktop.fs) : des fenêtres, un menu
+  sous le logo, Forth en direct, un terminal Forth, des jeux
 * [Convertisseur d'unités](demo/terminal.html?run=ui_convert.fs)
 * [Dessin](demo/terminal.html?run=ui_draw.fs) : les images s'enregistrent
   en PNG

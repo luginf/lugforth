@@ -999,7 +999,9 @@ JSWORD: image-tint { img c }
 
 previous previous previous
 forth definitions
-: sdl2 ( -- ) gfx ;   \ the first name of gfx: sdl2 definitions, also sdl2 still work
+: sdl2 ( -- ) gfx definitions ;   \ the first name of gfx: sdl2 definitions, also sdl2 still work
+\ called again (a second program), gfx is where the words go, as the first time
+: gfx ( -- ) sdl2 ;
 gfx definitions
 | ['] evaluate with-layers ;
 : gfx ( -- ) sdl2 ;   \ loads the drawing, keys and sound words (the vocabulary gfx)

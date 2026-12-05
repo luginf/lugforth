@@ -162,5 +162,75 @@ create t-pixels 8 8 * 4 * allot
   ui-run
   keys 97098 =assert ;
 
+( Two windows: one made by an action of the first, while ui-run runs. )
+0 value w2-hit   0 value w2-quit   0 value seen-win   0 value closed-win   0 value n-after
+: t-in-2   ui-this to seen-win ;
+: t-closed ( win -- )   to closed-win ;
+: t-second
+  s" Second" ui-window
+    s" deux" ['] t-in-2 ui-button   ui-last to w2-hit
+    s" fermer" ['] ui-quit ui-button   ui-last to w2-quit
+  ui-run ;   \ shown, and back at once
+: t-open
+  t-second
+  w2-hit ui-test-press   w2-quit ui-test-press   t-b1 ui-test-press ;
+: t-check-closed   t-second  ui-n to n-after  w2-quit ui-test-press  t-b2 ui-test-press ;
+: test-two-windows
+  -1 to seen-win  -1 to closed-win
+  ['] t-closed ui-onclosed
+  s" Premier" ui-window
+    s" ouvrir" ['] t-open ui-button   ui-last to t-b3
+    s" encore" ['] t-check-closed ui-button   ui-last to t-b1
+    s" fin" ['] ui-quit ui-button   ui-last to t-b2
+  t-b3 ui-test-press
+  ui-run
+  0 ui-onclosed
+  seen-win 1 =assert   closed-win 1 =assert   ui-n 0 =assert
+  n-after 5 =assert ;   \ the actions of the closed window were given again
+
+( Text on the canvas, and a widget hidden )
+: test-print
+  s" Texte" ui-window   64 16 0 ui-canvas   s" x" ui-label   ui-last to t-label
+  $ff0000 ui-ink   s" A" 0 0 ui-print
+  3 0 ui-pixel@ $ff0000 =assert   0 0 ui-pixel@ $ffffff =assert
+  2 ui-print-scale   s" é" 16 0 ui-print   1 ui-print-scale
+  0 0 ui-pixel@ $ffffff =assert
+  0 t-label ui-visible!   -1 t-label ui-visible!
+  ui-this 0 =assert ;
+
+( A desktop: the windows made after ui-area[ are frames inside it )
+create t-pic 16 16 * 4 * allot   t-pic 16 16 * 4 * $80 fill
+0 value t-icon   0 value inner-win   0 value after-close
+: t-inner
+  s" Inside" ui-window
+    s" deux" ['] t-in-2 ui-button   ui-last to w2-hit
+    s" fermer" ['] ui-quit ui-button   ui-last to w2-quit
+    s" Menu" ui-menu[ s" item" ['] t-hit ui-item ]ui-menu
+  ui-this to inner-win
+  ui-run
+  inner-win ui-front   ui-maximize   inner-win ui-front ;
+: t-late   ui-this to after-close  ui-quit ;
+: t-desk-steps   t-inner  w2-hit ui-test-press   w2-quit ui-test-press ;
+: t-desk-closed ( win -- )   \ the inner window closed: a timer made now belongs to the desktop
+  to closed-win  10 ['] t-late ui-after ;
+: test-desktop
+  -1 to seen-win  -1 to closed-win  -1 to after-close
+  ['] t-desk-closed ui-onclosed
+  s" Desk" ui-window
+    ui-row[
+      t-pic 16 16 ui-picture-menu[ s" un" ['] t-hit ui-item ]ui-picture-menu
+      s" task" ['] t-hit ui-button
+    ]ui-row
+    ui-area[
+      t-pic 16 16 s" icon" ['] t-desk-steps ui-icon  ui-last to t-icon
+      40 30 t-icon ui-move
+    ]ui-area
+    $305070 ui-area-colour!
+  t-icon ui-test-press
+  3000 ['] ui-quit ui-after
+  ui-run
+  0 ui-onclosed
+  seen-win inner-win =assert   closed-win inner-win =assert   after-close 0 =assert ;
+
 run-tests
 bye

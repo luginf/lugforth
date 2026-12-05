@@ -25,6 +25,10 @@
 #include <Button.h>
 #include <CheckBox.h>
 #include <ColorControl.h>
+#include <math.h>
+#include <ControlLook.h>
+#include <GroupLayout.h>
+#include <String.h>
 #include <Entry.h>
 #include <File.h>
 #include <FilePanel.h>
@@ -43,6 +47,7 @@
 #include <OS.h>
 #include <Path.h>
 #include <PopUpMenu.h>
+#include <Screen.h>
 #include <ScrollView.h>
 #include <Slider.h>
 #include <StringView.h>
@@ -57,7 +62,6 @@
 #include <map>
 #include <string>
 #include <vector>
-#include <vector>
 
 #include "../iup/pixels.h"
 #include "../iup/forthcode.h"
@@ -67,29 +71,30 @@
 #define DEPTH 8
 #define SIGNATURE "application/x-vnd.Lugforth"
 
-enum { MSG_ACTION = 'lugA', MSG_CHANGE = 'lugC', MSG_TIMER = 'lugT' };
+enum { MSG_ACTION = 'lugA', MSG_CHANGE = 'lugC', MSG_TIMER = 'lugT', MSG_MOVE_BY = 'lugM' };
 
 // ---- The queue of events ----
 
-typedef struct { long id, mouse, x, y; } Event;
+typedef struct { long id, mouse, x, y; int win; } Event;   // win: the window it comes from
 static Event queue[QUEUE], now;
 static int head, tail;
 static BLocker queue_lock("lug queue");
 static sem_id events = -1, ready = -1;
 static long key_id;
+static int main_win = -1;   // the first window shown
 
-static void push_event(long id, long mouse, long x, long y) {
+static void push_event(int win, long id, long mouse, long x, long y) {
   queue_lock.Lock();
   int next = (tail + 1) % QUEUE;
   if (next != head) {
-    Event e = {id, mouse, x, y};
+    Event e = {id, mouse, x, y, win};
     queue[tail] = e;
     tail = next;
     release_sem(events);
   }
   queue_lock.Unlock();
 }
-static void push(long id) { push_event(id, 0, 0, 0); }
+static void push(int win, long id) { push_event(win, id, 0, 0, 0); }
 
 // ---- The application ----
 
@@ -97,8 +102,8 @@ class LugApp : public BApplication {
 public:
   LugApp() : BApplication(SIGNATURE) {}
   void ReadyToRun() { release_sem(ready); }
-  bool QuitRequested() {   // Deskbar, hey, shutdown: as the close box
-    push(CLOSE_ID);
+  bool QuitRequested() {   // Deskbar, hey, shutdown: as the close box of the first window
+    push(main_win < 0 ? 0 : main_win, CLOSE_ID);
     return false;
   }
 };
@@ -122,48 +127,106 @@ static void start(void) {
 
 static std::map<BView *, long> changes;   // widget -> action of ui-onchange
 
-static void changed(BView *view) {
-  std::map<BView *, long>::iterator found = changes.find(view);
-  if (found != changes.end()) { push(found->second); }
-}
-
+// A window knows its number, and what its thread needs without the globals of Forth:
+// the actions of its keys and of the size of its canvas, the size asked for.
+// inner: a window of the desktop (ui-area[), without the border of the system: its title
+// bar, its grip and its frame are views of its own; it floats above the desktop only.
 class LugWindow : public BWindow {
 public:
-  LugWindow(const char *title)
-      : BWindow(BRect(100, 100, 300, 200), title, B_TITLED_WINDOW,
-                B_AUTO_UPDATE_SIZE_LIMITS | B_ASYNCHRONOUS_CONTROLS) {}
+  int win;
+  long key_id, resize_id, wanted_width, wanted_height, keys_id;
+  bool inner;
+  BView *title_view, *frame_view;
+  BPoint last_place;   // where it was: the desktop moves its windows by as much
+  LugWindow(const char *title, int win, bool inner = false)
+      : BWindow(BRect(100, 100, 300, 200), title,
+                inner ? B_NO_BORDER_WINDOW_LOOK : B_TITLED_WINDOW_LOOK,
+                inner ? B_FLOATING_SUBSET_WINDOW_FEEL : B_NORMAL_WINDOW_FEEL,
+                B_AUTO_UPDATE_SIZE_LIMITS | B_ASYNCHRONOUS_CONTROLS),
+        win(win), key_id(0), resize_id(0), wanted_width(0), wanted_height(0), keys_id(0),
+        inner(inner), title_view(0), frame_view(0), last_place(100, 100) {}
   bool QuitRequested() {
-    push(CLOSE_ID);
+    push(win, CLOSE_ID);
     return false;
   }
-  void MessageReceived(BMessage *message) {
+  void MessageReceived(BMessage *message);
+  void FrameMoved(BPoint where);
+  void FrameResized(float width, float height);
+};
+
+static int win_of(BView *view) {
+  LugWindow *w = view ? dynamic_cast<LugWindow *>(view->Window()) : 0;
+  return w ? w->win : 0;
+}
+
+static void changed(BView *view) {
+  std::map<BView *, long>::iterator found = changes.find(view);
+  if (found != changes.end()) { push(win_of(view), found->second); }
+}
+
+void LugWindow::MessageReceived(BMessage *message) {
     int32 id;
     void *view;
     switch (message->what) {
       case MSG_ACTION:
       case MSG_TIMER:
-        if (message->FindInt32("id", &id) == B_OK) { push(id); }
+        if (message->FindInt32("id", &id) == B_OK) { push(win, id); }
         break;
       case MSG_CHANGE:
         if (message->FindPointer("view", &view) == B_OK) { changed((BView *) view); }
         break;
+      case MSG_MOVE_BY: {   // the desktop moved: its windows with it
+        BPoint by;
+        if (message->FindPoint("by", &by) == B_OK) { MoveBy(by.x, by.y); }
+        break;
+      }
       default:
         BWindow::MessageReceived(message);
     }
-  }
-};
+}
 
-static filter_result key_filter(BMessage *message, BHandler **, BMessageFilter *) {
+// the keys as IUP gives them (ports/iup/lugiup.c): the arrows, Home, End, the pages and
+// Delete from $FF50, Ctrl with a letter or-ed with $20000000, Shift with the others $10000000
+static long iup_code(long code, int32 modifiers) {
+  long shift = modifiers & B_SHIFT_KEY ? 0x10000000 : 0;
+  if ((modifiers & B_CONTROL_KEY) && code >= 1 && code <= 26) { return 0x20000000 | ('@' + code); }
+  switch (code) {
+    case B_LEFT_ARROW: return 0xff51 | shift;
+    case B_UP_ARROW: return 0xff52 | shift;
+    case B_RIGHT_ARROW: return 0xff53 | shift;
+    case B_DOWN_ARROW: return 0xff54 | shift;
+    case B_HOME: return 0xff50 | shift;
+    case B_END: return 0xff57 | shift;
+    case B_PAGE_UP: return 0xff55 | shift;
+    case B_PAGE_DOWN: return 0xff56 | shift;
+    case B_DELETE: return 0xffff | shift;
+    case B_ENTER: return 13;
+  }
+  return code;
+}
+
+static filter_result key_filter(BMessage *message, BHandler **, BMessageFilter *filter) {
   const char *bytes;
-  if (key_id && message->FindString("bytes", &bytes) == B_OK && bytes[0]) {
-    const unsigned char *b = (const unsigned char *) bytes;
-    long code = b[0];
-    if (code >= 0xe0) { code = ((code & 15) << 12) | ((b[1] & 63) << 6) | (b[2] & 63); }
-    else if (code >= 0xc0) { code = ((code & 31) << 6) | (b[1] & 63); }
-    if (code == B_ENTER) { code = 13; }   // as IUP
-    if (code >= 32 || code == 13 || code == 27 || code == 9 || code == 8) {
-      push_event(key_id, 0, code, 0);
-    }
+  LugWindow *w = dynamic_cast<LugWindow *>(filter->Looper());
+  if (!w || (!w->key_id && !w->keys_id) || message->FindString("bytes", &bytes) != B_OK || !bytes[0]) {
+    return B_DISPATCH_MESSAGE;
+  }
+  const unsigned char *b = (const unsigned char *) bytes;
+  long code = b[0];
+  int32 modifiers = 0;
+  message->FindInt32("modifiers", &modifiers);
+  if (code >= 0xe0) { code = ((code & 15) << 12) | ((b[1] & 63) << 6) | (b[2] & 63); }
+  else if (code >= 0xc0) { code = ((code & 31) << 6) | (b[1] & 63); }
+  code = iup_code(code, modifiers);
+  if (w->keys_id) {   // ui-onkeys: down (not repeated) and up
+    int32 repeat = 0;
+    message->FindInt32("be:key_repeat", &repeat);
+    if (message->what == B_KEY_UP) { push_event(w->win, w->keys_id, 5, code, 0); }
+    else if (!repeat) { push_event(w->win, w->keys_id, 4, code, 0); }
+  }
+  if (message->what == B_KEY_DOWN && w->key_id
+      && (code >= 32 || code == 13 || code == 27 || code == 9 || code == 8)) {
+    push_event(w->win, w->key_id, 0, code, 0);
   }
   return B_DISPATCH_MESSAGE;
 }
@@ -252,36 +315,88 @@ static BMenuBar *bar;
 static BView *boxes[DEPTH], *last;
 static BMenu *menus[DEPTH];
 static int box_top, menu_top;
-static bool shown;
+static bool shown, maximized;
 static LugCanvas *canvas;
 static BBitmap *bitmap;
 static long canvas_id;
 // not 0: the canvas follows the size of the window. The size asked for is written by
 // the thread of the window; the pixels change in the thread of Forth, in lug_wait.
 static long resize_id;
-static long wanted_width, wanted_height;
-static void ask_size(long w, long h);
-static BMessageRunner *timers[8];
-static long timer_ids[8];
+static void ask_size(LugWindow *w, long width, long height);
+#define TIMERS 16
+static BMessageRunner *timers[TIMERS];
+static long timer_ids[TIMERS];
+static int timer_win[TIMERS];
 static std::map<BView *, BTextView *> areas;   // scroll view -> its text
 static std::map<BView *, BListView *> lists;
+
+// ---- Several windows. The state of the window being built, or whose action runs, is in
+// the globals above and those of pixels.h; the others keep theirs here, swapped by
+// use_window (as ports/iup/lugiup.c). A window is a number from 0. ----
+#define WINDOWS 16
+typedef struct {
+  LugWindow *window;
+  BMenuBar *bar;
+  BView *boxes[DEPTH], *last;
+  BMenu *menus[DEPTH];
+  int box_top, menu_top, width, height, dirty;
+  bool shown, maximized;
+  LugCanvas *canvas;
+  BBitmap *bitmap;
+  long canvas_id, resize_id, key_id;
+  unsigned char *pixels, *kept;
+} Window;
+static Window windows[WINDOWS];
+static int used[WINDOWS];
+static int current;
+
+static void save_window(void) {
+  Window *w = &windows[current];
+  w->window = window; w->bar = bar; w->last = last; w->canvas = canvas; w->bitmap = bitmap;
+  memcpy(w->boxes, boxes, sizeof(boxes));
+  memcpy(w->menus, menus, sizeof(menus));
+  w->box_top = box_top; w->menu_top = menu_top; w->shown = shown; w->maximized = maximized;
+  w->width = width; w->height = height; w->dirty = dirty; w->pixels = pixels; w->kept = kept;
+  w->canvas_id = canvas_id; w->resize_id = resize_id; w->key_id = key_id;
+}
+
+static void load_window(int i) {
+  Window *w = &windows[i];
+  window = w->window; bar = w->bar; last = w->last; canvas = w->canvas; bitmap = w->bitmap;
+  memcpy(boxes, w->boxes, sizeof(boxes));
+  memcpy(menus, w->menus, sizeof(menus));
+  box_top = w->box_top; menu_top = w->menu_top; shown = w->shown; maximized = w->maximized;
+  width = w->width; height = w->height; dirty = w->dirty; pixels = w->pixels; kept = w->kept;
+  canvas_id = w->canvas_id; resize_id = w->resize_id; key_id = w->key_id;
+  current = i;
+}
+
+static void use_window(int i) {
+  if (i == current || i < 0 || i >= WINDOWS) { return; }
+  save_window();
+  load_window(i);
+}
 
 class LugCanvas : public BView {
 public:
   bool held;
-  LugCanvas(float w, float h) : BView("canvas", B_WILL_DRAW), held(false) {
+  BBitmap *shown_bitmap;   // set by the thread of Forth, the window locked
+  long id;
+  LugCanvas(float w, float h, long id)
+      : BView("canvas", B_WILL_DRAW), held(false), shown_bitmap(0), id(id) {
     SetExplicitMinSize(BSize(w - 1, h - 1));
     SetExplicitMaxSize(BSize(w - 1, h - 1));
     SetViewColor(B_TRANSPARENT_COLOR);
   }
   void FrameResized(float w, float h) {
-    if (resize_id) { ask_size((long) w + 1, (long) h + 1); }
+    LugWindow *owner = dynamic_cast<LugWindow *>(Window());
+    if (owner && owner->resize_id) { ask_size(owner, (long) w + 1, (long) h + 1); }
   }
   void Draw(BRect) {
-    if (bitmap) { DrawBitmap(bitmap, BPoint(0, 0)); }
+    if (shown_bitmap) { DrawBitmap(shown_bitmap, BPoint(0, 0)); }
   }
   void at(BPoint where, long kind) {
-    push_event(canvas_id, kind, (long) where.x, (long) where.y);
+    push_event(win_of(this), id, kind, (long) where.x, (long) where.y);
   }
   void MouseDown(BPoint where) {
     int32 buttons = B_PRIMARY_MOUSE_BUTTON;
@@ -304,10 +419,12 @@ public:
 
 static std::string text_of(const char *a, long n) { return std::string(a, n < 0 ? 0 : n); }
 
-struct Locked {   // the window, while a view is touched from the thread of Forth
+struct Locked {   // the window of the view (or the current one), while the thread of Forth touches it
+  BWindow *locked;
   bool held;
-  Locked() : held(window && window->Lock()) {}
-  ~Locked() { if (held) { window->Unlock(); } }
+  Locked(BView *view = 0) : locked(view && view->Window() ? view->Window() : window),
+                            held(locked && locked->Lock()) {}
+  ~Locked() { if (held) { locked->Unlock(); } }
 };
 
 static BMessage *action(long id) {
@@ -320,6 +437,279 @@ static BMessage *change(BView *view) {
   m->AddPointer("view", view);
   return m;
 }
+
+// ---- A desktop: an area of the window host_win; the windows made after it are inner
+// windows kept on it. Their threads read its place on the screen here. ----
+static BLocker area_lock("lug area");
+static BRect area_rect;   // the area on the screen
+static BView *area_view;
+static int host_win = -1;
+static LugWindow *inner_windows[16];   // by number, for the thread of the desktop
+static rgb_color area_colour = {42, 80, 112, 255};
+static long title_rgb = -1;   // the title bars of the windows of the desktop, -1: the system's
+
+static void area_measure(void) {   // the window of the area locked
+  if (!area_view || !area_view->Window()) { return; }
+  BRect r = area_view->ConvertToScreen(area_view->Bounds());
+  area_lock.Lock();
+  area_rect = r;
+  area_lock.Unlock();
+}
+static BRect area_now(void) {
+  area_lock.Lock();
+  BRect r = area_rect;
+  area_lock.Unlock();
+  return r;
+}
+
+void LugWindow::FrameMoved(BPoint where) {
+  BPoint by = where - last_place;
+  last_place = where;
+  if (inner || win != host_win) { return; }
+  area_measure();
+  area_lock.Lock();
+  for (int i = 0; i < 16; ++i) {
+    if (inner_windows[i]) {
+      BMessage m(MSG_MOVE_BY);
+      m.AddPoint("by", by);
+      BMessenger(inner_windows[i]).SendMessage(&m);
+    }
+  }
+  area_lock.Unlock();
+}
+void LugWindow::FrameResized(float, float) { if (!inner && win == host_win) { area_measure(); } }
+
+class AreaView : public BView {
+public:
+  AreaView() : BView("area", B_WILL_DRAW | B_FRAME_EVENTS) {
+    SetViewColor(area_colour);
+    SetExplicitMinSize(BSize(640, 420));
+    SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
+    SetExplicitAlignment(BAlignment(B_ALIGN_USE_FULL_WIDTH, B_ALIGN_USE_FULL_HEIGHT));
+  }
+  void FrameResized(float, float) { area_measure(); }
+  void FrameMoved(BPoint) { area_measure(); }
+};
+
+static BBitmap *bitmap_of(const unsigned char *rgba, long w, long h) {   // RGBA to BGRA
+  BBitmap *picture = new BBitmap(BRect(0, 0, w - 1, h - 1), B_RGBA32);
+  for (long y = 0; y < h; ++y) {
+    uint8 *to = (uint8 *) picture->Bits() + y * picture->BytesPerRow();
+    for (long x = 0; x < w; ++x, rgba += 4, to += 4) {
+      to[0] = rgba[2];
+      to[1] = rgba[1];
+      to[2] = rgba[0];
+      to[3] = rgba[3];
+    }
+  }
+  return picture;
+}
+
+// an icon of the desktop: its picture above its name, lit under the mouse; a click runs it
+class IconView : public BView {
+public:
+  BBitmap *picture;
+  BString label;
+  long id;
+  bool over, held, moved;
+  BPoint grab, start;   // a drag of more than 4 pixels moves it instead (kind 6, its new place)
+  IconView(BBitmap *picture, const char *label, long id)
+      : BView("icon", B_WILL_DRAW), picture(picture), label(label), id(id), over(false),
+        held(false), moved(false) {
+    SetViewColor(area_colour);
+    font_height fh;
+    be_plain_font->GetHeight(&fh);
+    float w = picture->Bounds().Width() + 1, tw = be_plain_font->StringWidth(label);
+    ResizeTo((w > tw ? w : tw) + 12, picture->Bounds().Height() + 1 + fh.ascent + fh.descent + 12);
+  }
+  ~IconView() { delete picture; }
+  void Draw(BRect) {
+    BRect b = Bounds();
+    SetDrawingMode(B_OP_ALPHA);
+    if (over) {
+      SetHighColor(255, 255, 255, 70);
+      FillRoundRect(b, 5, 5);
+    }
+    float pw = picture->Bounds().Width() + 1;
+    DrawBitmap(picture, BPoint((b.Width() + 1 - pw) / 2, 4));
+    SetDrawingMode(B_OP_OVER);
+    SetHighColor(255, 255, 255);
+    font_height fh;
+    GetFontHeight(&fh);
+    DrawString(label.String(), BPoint((b.Width() + 1 - StringWidth(label.String())) / 2,
+                                      picture->Bounds().Height() + 1 + 6 + fh.ascent));
+  }
+  void MouseMoved(BPoint where, uint32 transit, const BMessage *) {
+    if (held) {
+      BPoint p = ConvertToScreen(where);
+      if (!moved && fabs(p.x - grab.x) + fabs(p.y - grab.y) < 5) { return; }
+      moved = true;
+      BPoint at = start + (p - grab);
+      BView *area = Parent();
+      if (area) {
+        float right = area->Bounds().right - Bounds().Width(), bottom = area->Bounds().bottom - Bounds().Height();
+        if (at.x > right) { at.x = right; }
+        if (at.y > bottom) { at.y = bottom; }
+      }
+      if (at.x < 0) { at.x = 0; }
+      if (at.y < 0) { at.y = 0; }
+      MoveTo(at);
+      return;
+    }
+    bool now = transit == B_ENTERED_VIEW || transit == B_INSIDE_VIEW;
+    if (now != over) { over = now; Invalidate(); }
+  }
+  void MouseDown(BPoint where) {
+    held = true;
+    moved = false;
+    grab = ConvertToScreen(where);
+    start = Frame().LeftTop();
+    SetMouseEventMask(B_POINTER_EVENTS, B_LOCK_WINDOW_FOCUS);
+  }
+  void MouseUp(BPoint) {
+    if (!held) { return; }
+    held = false;
+    if (moved) { push_event(win_of(this), id, 6, (long) Frame().left, (long) Frame().top); }
+    else { push(win_of(this), id); }
+  }
+};
+
+// a picture button that opens its menu below it
+class MenuButton : public BButton {
+public:
+  BPopUpMenu *popup;
+  MenuButton(BPopUpMenu *popup) : BButton("menu", "", 0), popup(popup) {}
+  ~MenuButton() { delete popup; }
+  void MouseDown(BPoint) { popup->Go(ConvertToScreen(BPoint(0, Bounds().bottom + 1)), true, false, true); }
+};
+
+// the title bar of an inner window: it moves the window (kept on the desktop); its
+// buttons hide it (the task bar brings it back), fill the desktop, close it
+class TitleView : public BView {
+public:
+  BString title;
+  bool dragging, big;
+  BPoint grab;
+  BRect before;
+  TitleView(const char *title)
+      : BView("title", B_WILL_DRAW | B_FULL_UPDATE_ON_RESIZE), title(title), dragging(false), big(false) {
+    SetViewColor(B_TRANSPARENT_COLOR);
+    SetExplicitMinSize(BSize(140, 22));
+    SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, 22));
+  }
+  void Draw(BRect) {
+    BRect b = Bounds();
+    if (title_rgb >= 0) {   // the colour chosen; paler when the window is not the active one
+      int r = title_rgb >> 16 & 255, g = title_rgb >> 8 & 255, bl = title_rgb & 255;
+      rgb_color back = make_color(r, g, bl, 255);
+      if (!Window()->IsActive()) { back = tint_color(back, B_LIGHTEN_1_TINT); }
+      SetHighColor(back);
+      FillRect(b);
+      bool dark = back.red * 299 + back.green * 587 + back.blue * 114 < 140000;
+      SetHighColor(dark ? make_color(255, 255, 255, 255) : make_color(0, 0, 0, 255));
+    } else {
+      SetHighUIColor(Window()->IsActive() ? B_WINDOW_TAB_COLOR : B_WINDOW_INACTIVE_TAB_COLOR);
+      FillRect(b);
+      SetHighUIColor(Window()->IsActive() ? B_WINDOW_TEXT_COLOR : B_WINDOW_INACTIVE_TEXT_COLOR);
+    }
+    SetFont(be_bold_font);
+    DrawString(title.String(), BPoint(8, b.bottom - 6));
+    SetFont(be_plain_font);
+    const char *marks[3] = {"\xe2\x80\x93", "\xe2\x96\xa1", "\xc3\x97"};
+    for (int i = 0; i < 3; ++i) { DrawString(marks[i], BPoint(b.right - 66 + 22 * i + 7, b.bottom - 6)); }
+  }
+  void WindowActivated(bool) { Invalidate(); }
+  void toggle_big(void) {
+    BRect a = area_now();
+    if (!a.IsValid()) { return; }
+    if (!big) {
+      before = Window()->Frame();
+      Window()->MoveTo(a.LeftTop());
+      Window()->ResizeTo(a.Width(), a.Height());
+    } else {
+      Window()->MoveTo(before.LeftTop());
+      Window()->ResizeTo(before.Width(), before.Height());
+    }
+    big = !big;
+  }
+  void MouseDown(BPoint where) {
+    LugWindow *w = (LugWindow *) Window();
+    float right = Bounds().right;
+    if (where.x > right - 66) {
+      int k = (int) ((where.x - (right - 66)) / 22);
+      if (k == 0) { w->Hide(); }
+      else if (k == 1) { toggle_big(); }
+      else { push(w->win, CLOSE_ID); }
+      return;
+    }
+    int32 clicks = 1;
+    if (w->CurrentMessage()) { w->CurrentMessage()->FindInt32("clicks", &clicks); }
+    if (clicks == 2) { toggle_big(); return; }
+    if (big) { return; }
+    dragging = true;
+    grab = ConvertToScreen(where) - w->Frame().LeftTop();
+    SetMouseEventMask(B_POINTER_EVENTS, B_LOCK_WINDOW_FOCUS);
+  }
+  void MouseMoved(BPoint where, uint32, const BMessage *) {
+    if (!dragging) { return; }
+    BPoint at = ConvertToScreen(where) - grab;
+    BRect a = area_now();
+    if (a.IsValid()) {   // its title stays on the desktop
+      if (at.x > a.right - 60) { at.x = a.right - 60; }
+      if (at.y > a.bottom - 24) { at.y = a.bottom - 24; }
+      if (at.x < a.left) { at.x = a.left; }
+      if (at.y < a.top) { at.y = a.top; }
+    }
+    Window()->MoveTo(at);
+  }
+  void MouseUp(BPoint) { dragging = false; }
+};
+
+class GripView : public BView {   // the corner that sizes an inner window
+public:
+  bool held;
+  BPoint grab;
+  BRect start;
+  GripView() : BView("grip", B_WILL_DRAW), held(false) {
+    SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+    SetExplicitMinSize(BSize(13, 13));
+    SetExplicitMaxSize(BSize(13, 13));
+  }
+  void Draw(BRect) {
+    SetHighUIColor(B_PANEL_TEXT_COLOR);
+    for (int i = 0; i < 4; ++i) { StrokeLine(BPoint(12 - 3 * i, 12), BPoint(12, 12 - 3 * i)); }
+  }
+  void MouseDown(BPoint where) {
+    held = true;
+    grab = ConvertToScreen(where);
+    start = Window()->Frame();
+    SetMouseEventMask(B_POINTER_EVENTS, B_LOCK_WINDOW_FOCUS);
+  }
+  void MouseMoved(BPoint where, uint32, const BMessage *) {
+    if (!held) { return; }
+    BPoint p = ConvertToScreen(where);
+    float w = start.Width() + p.x - grab.x, h = start.Height() + p.y - grab.y;
+    BRect a = area_now();
+    if (a.IsValid()) {
+      if (start.left + w > a.right) { w = a.right - start.left; }
+      if (start.top + h > a.bottom) { h = a.bottom - start.top; }
+    }
+    Window()->ResizeTo(w < 120 ? 120 : w, h < 80 ? 80 : h);
+  }
+  void MouseUp(BPoint) { held = false; }
+};
+
+class FrameView : public BView {   // a line around an inner window
+public:
+  FrameView() : BView("frame", B_WILL_DRAW | B_FULL_UPDATE_ON_RESIZE, new BGroupLayout(B_VERTICAL, 0)) {
+    SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+    ((BGroupLayout *) GetLayout())->SetInsets(1, 1, 1, 1);
+  }
+  void Draw(BRect) {
+    SetHighUIColor(B_PANEL_BACKGROUND_COLOR, B_DARKEN_3_TINT);
+    StrokeRect(Bounds());
+  }
+};
 
 static void show_pixels(void) {   // RGBA to the BGRA of the bitmap
   if (!bitmap || !canvas) { return; }
@@ -340,16 +730,16 @@ static void show_pixels(void) {   // RGBA to the BGRA of the bitmap
   dirty = 0;
 }
 
-static void ask_size(long w, long h) {   // one event is enough for many sizes
+static void ask_size(LugWindow *w, long width, long height) {   // one event is enough for many sizes
   queue_lock.Lock();
-  wanted_width = w;
-  wanted_height = h;
+  w->wanted_width = width;
+  w->wanted_height = height;
   bool waiting = false;
   for (int i = head; i != tail; i = (i + 1) % QUEUE) {
-    if (queue[i].id == resize_id && !queue[i].mouse) { waiting = true; }
+    if (queue[i].win == w->win && queue[i].id == w->resize_id && !queue[i].mouse) { waiting = true; }
   }
   queue_lock.Unlock();
-  if (!waiting) { push(resize_id); }
+  if (!waiting) { push(w->win, w->resize_id); }
 }
 
 extern "C" {
@@ -357,14 +747,16 @@ extern "C" {
 #include "../iup/canvas.h"
 
 static void take_size(void) {   // new pixels, and a new bitmap to show them
+  if (!window) { return; }
   queue_lock.Lock();
-  long w = wanted_width, h = wanted_height;
+  long w = window->wanted_width, h = window->wanted_height;
   queue_lock.Unlock();
   {
     Locked locked;
     if (!resize_pixels(w, h)) { return; }
     delete bitmap;
     bitmap = new BBitmap(BRect(0, 0, width - 1, height - 1), B_RGBA32);
+    canvas->shown_bitmap = bitmap;
   }
   show_pixels();
 }
@@ -373,6 +765,7 @@ void lug_on_resize(long id) {
   if (!canvas) { return; }
   Locked locked;
   resize_id = id;
+  window->resize_id = id;
   canvas->SetFlags(canvas->Flags() | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE);
   canvas->SetExplicitPreferredSize(BSize(width - 1, height - 1));
   canvas->SetExplicitMinSize(BSize((width < 160 ? width : 160) - 1,
@@ -383,16 +776,43 @@ void lug_on_resize(long id) {
 
 void lug_test_resize(long w, long h) {   // at once, as the other libraries
   if (!canvas || !resize_id) { return; }
-  ask_size(w, h);
+  ask_size(window, w, h);
   take_size();
 }
 
-void lug_done(void) {   // forgets the window, shown or not
-  for (int i = 0; i < 8; ++i) {
-    delete timers[i];
-    timers[i] = 0;
+static void forget_window(void) {   // the current one, shown or not
+  if (current == host_win) {   // the inner windows go with the desktop
+    int was = current;
+    for (int i = 0; i < WINDOWS; ++i) {
+      if (i != was && used[i] && windows[i].window && windows[i].window->inner) { use_window(i); forget_window(); }
+    }
+    use_window(was);
+    area_view = 0;
+    host_win = -1;
+    area_lock.Lock();
+    area_rect = BRect();
+    area_lock.Unlock();
   }
-  if (window && window->Lock()) { window->Quit(); }
+  if (window && window->inner) {
+    area_lock.Lock();
+    inner_windows[current] = 0;
+    area_lock.Unlock();
+  }
+  for (int i = 0; i < TIMERS; ++i) {
+    if (timers[i] && timer_win[i] == current) { delete timers[i]; timers[i] = 0; }
+  }
+  if (window && window->Lock()) {
+    for (std::map<BView *, long>::iterator i = changes.begin(); i != changes.end();) {
+      if (i->first->Window() == window) { changes.erase(i++); } else { ++i; }
+    }
+    for (std::map<BView *, BTextView *>::iterator i = areas.begin(); i != areas.end();) {
+      if (i->first->Window() == window) { areas.erase(i++); } else { ++i; }
+    }
+    for (std::map<BView *, BListView *>::iterator i = lists.begin(); i != lists.end();) {
+      if (i->first->Window() == window) { lists.erase(i++); } else { ++i; }
+    }
+    window->Quit();
+  }
   delete bitmap;
   free(pixels);
   free(kept);
@@ -403,13 +823,38 @@ void lug_done(void) {   // forgets the window, shown or not
   last = 0;
   pixels = kept = 0;
   width = height = dirty = 0;
-  resize_id = 0;
+  resize_id = canvas_id = key_id = 0;
   box_top = menu_top = 0;
-  shown = false;
-  key_id = 0;
-  changes.clear();
-  areas.clear();
-  lists.clear();
+  shown = maximized = false;
+  if (events >= 0) {   // its events still queued are dropped
+    queue_lock.Lock();
+    int kept_events = head;
+    for (int i = head; i != tail; i = (i + 1) % QUEUE) {
+      if (queue[i].win != current) { queue[kept_events] = queue[i]; kept_events = (kept_events + 1) % QUEUE; }
+    }
+    tail = kept_events;
+    queue_lock.Unlock();
+  }
+  used[current] = 0;
+  if (main_win == current) { main_win = -1; }
+}
+
+void lug_close(long win) {   // forgets that window
+  int was = current;
+  if (win < 0 || win >= WINDOWS || !used[win]) { return; }
+  use_window((int) win);
+  forget_window();
+  if (was == win) {   // it was the current one: the desktop, or the first window, instead
+    was = host_win >= 0 && used[host_win] ? host_win : main_win;
+    if (was < 0 || !used[was]) { return; }
+  }
+  use_window(was);
+}
+
+void lug_done(void) {   // forgets every window, shown or not
+  for (int i = 0; i < WINDOWS; ++i) {
+    if (used[i]) { use_window(i); forget_window(); }
+  }
   if (events >= 0) {
     queue_lock.Lock();
     head = tail = 0;
@@ -418,15 +863,46 @@ void lug_done(void) {   // forgets the window, shown or not
   }
 }
 
-long lug_window(const char *a, long n) {
+long lug_this(void) { return current; }   // the window being built, or whose action runs
+void lug_use(long win) { if (win >= 0 && win < WINDOWS && used[win]) { use_window((int) win); } }
+
+long lug_window(const char *a, long n) {   // a new window, 0 when there are too many
   start();
-  lug_done();
-  window = new LugWindow(text_of(a, n).c_str());
+  int slot = -1;
+  for (int i = 0; i < WINDOWS && slot < 0; ++i) { if (!used[i]) { slot = i; } }
+  if (slot < 0) { return 0; }
+  use_window(slot);
+  current = slot;
+  used[slot] = 1;
+  bool inside = area_view && host_win >= 0 && used[host_win] && windows[host_win].window;
+  window = new LugWindow(text_of(a, n).c_str(), slot, inside);
   window->AddCommonFilter(new BMessageFilter(B_KEY_DOWN, key_filter));
+  window->AddCommonFilter(new BMessageFilter(B_KEY_UP, key_filter));
   BGroupView *column = new BGroupView(B_VERTICAL, B_USE_SMALL_SPACING);
   column->GroupLayout()->SetInsets(B_USE_WINDOW_SPACING);
   boxes[0] = column;
-  BLayoutBuilder::Group<>(window, B_VERTICAL, 0).Add(column);
+  if (inside) {   // its title bar, the column, its grip, in a frame; above the desktop only
+    FrameView *frame = new FrameView();
+    TitleView *title = new TitleView(text_of(a, n).c_str());
+    BGroupView *bottom = new BGroupView(B_HORIZONTAL, 0);
+    bottom->GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
+    bottom->GroupLayout()->AddView(new GripView());
+    BGroupLayout *layout = (BGroupLayout *) frame->GetLayout();
+    layout->AddView(title);
+    layout->AddView(column);
+    layout->AddView(bottom);
+    BLayoutBuilder::Group<>(window, B_VERTICAL, 0).Add(frame);
+    window->title_view = title;
+    window->frame_view = frame;
+    window->Lock();
+    window->AddToSubset(windows[host_win].window);
+    window->Unlock();
+    area_lock.Lock();
+    inner_windows[slot] = window;
+    area_lock.Unlock();
+  } else {
+    BLayoutBuilder::Group<>(window, B_VERTICAL, 0).Add(column);
+  }
   return -1;
 }
 
@@ -442,7 +918,8 @@ static BView *left(BView *view) {   // as the other libraries: not centered, not
 static long add(BView *view) {   // at the end of the row or column being filled
   need_window();
   Locked locked;
-  boxes[box_top]->GetLayout()->AddView(view);
+  if (boxes[box_top] == area_view) { area_view->AddChild(view); }   // placed by lug_move
+  else { boxes[box_top]->GetLayout()->AddView(view); }
   last = view;
   return (long) view;
 }
@@ -547,20 +1024,20 @@ long lug_slider(void) {   // 0 to 100
 }
 
 void lug_add(BView *view, const char *a, long n) {
-  Locked locked;
+  Locked locked(view);
   std::string text = text_of(a, n);
   if (lists.count(view)) {
     lists[view]->AddItem(new BStringItem(text.c_str()));
   } else if (BMenuField *field = dynamic_cast<BMenuField *>(view)) {
     BMenuItem *item = new BMenuItem(text.c_str(), change(view));
     field->Menu()->AddItem(item);
-    item->SetTarget(window);
+    item->SetTarget(view->Window());
     if (field->Menu()->CountItems() == 1) { item->SetMarked(true); }
   }
 }
 
 void lug_clear(BView *view) {
-  Locked locked;
+  Locked locked(view);
   if (lists.count(view)) {
     BListView *list = lists[view];
     while (list->CountItems()) { delete list->RemoveItem((int32) 0); }
@@ -586,7 +1063,7 @@ void lug_end(void) {
   if (box_top <= 0) { return; }
   // what is in a row stays together on the left, what is in a column at the top
   Locked locked;
-  boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
+  if (boxes[box_top] != area_view) { boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue()); }
   --box_top;
 }
 
@@ -596,7 +1073,8 @@ void lug_menu(const char *a, long n) {   // a menu of the bar, or a submenu
   Locked locked;
   if (!bar) {
     bar = new BMenuBar("menu");
-    window->GetLayout()->AddView(0, bar);
+    if (window->inner) { ((BGroupLayout *) window->frame_view->GetLayout())->AddView(1, bar); }   // under the title
+    else { window->GetLayout()->AddView(0, bar); }
   }
   BMenu *menu = new BMenu(text_of(a, n).c_str());
   if (menu_top) { menus[menu_top]->AddItem(menu); }
@@ -616,7 +1094,7 @@ void lug_item(const char *a, long n, long id) {
 // Programs changing a widget do not run its action: the message is taken off meanwhile.
 void lug_set_text(BView *view, const char *a, long n) {
   if (!view) { return; }
-  Locked locked;
+  Locked locked(view);
   std::string text = text_of(a, n);
   if (areas.count(view)) {
     LugText *area = (LugText *) areas[view];
@@ -640,7 +1118,7 @@ const char *lug_text(BView *view) {
   static std::string text;
   text.clear();
   if (!view) { return text.c_str(); }
-  Locked locked;
+  Locked locked(view);
   const char *z = 0;
   if (areas.count(view)) { z = areas[view]->Text(); }
   else if (BStringView *label = dynamic_cast<BStringView *>(view)) { z = label->Text(); }
@@ -653,7 +1131,7 @@ const char *lug_text(BView *view) {
 
 long lug_value(BView *view) {   // check: -1 or 0; list, choice: the item from 1, 0 for none; slider
   if (!view) { return 0; }
-  Locked locked;
+  Locked locked(view);
   if (lists.count(view)) { return lists[view]->CurrentSelection() + 1; }
   if (BMenuField *field = dynamic_cast<BMenuField *>(view)) {
     BMenuItem *item = field->Menu()->FindMarked();
@@ -666,7 +1144,7 @@ long lug_value(BView *view) {   // check: -1 or 0; list, choice: the item from 1
 
 void lug_set_value(BView *view, long value) {
   if (!view) { return; }
-  Locked locked;
+  Locked locked(view);
   if (lists.count(view)) {
     BListView *list = lists[view];
     list->SetSelectionMessage(0);
@@ -705,6 +1183,10 @@ long lug_ask(const char *a, long n) {   // -1 for yes
 void lug_set_title(const char *a, long n) {
   Locked locked;
   if (locked.held) { window->SetTitle(text_of(a, n).c_str()); }
+  if (locked.held && window->title_view) {
+    ((TitleView *) window->title_view)->title = text_of(a, n).c_str();
+    window->title_view->Invalidate();
+  }
 }
 
 }   // extern "C"
@@ -799,7 +1281,12 @@ const char *lug_file(long save) {   // the file chosen, empty when cancelled
   return path.c_str();
 }
 
-void lug_on_key(long id) { key_id = id; }
+void lug_on_key(long id) {
+  need_window();
+  Locked locked;
+  key_id = id;
+  window->key_id = id;
+}
 
 long lug_colour(long rgb) {   // the colour chosen as $RRGGBB, -1 when cancelled
   start();
@@ -821,13 +1308,13 @@ long lug_colour(long rgb) {   // the colour chosen as $RRGGBB, -1 when cancelled
 void lug_after(long ms, long id) {
   need_window();
   int slot = -1;
-  for (int i = 0; i < 8; ++i) {
-    if (timers[i] && timer_ids[i] == id) {
+  for (int i = 0; i < TIMERS; ++i) {
+    if (timers[i] && timer_ids[i] == id && timer_win[i] == current) {
       delete timers[i];
       timers[i] = 0;
     }
   }
-  for (int i = 0; i < 8; ++i) {   // a free one, or one that has run
+  for (int i = 0; i < TIMERS; ++i) {   // a free one, or one that has run
     bigtime_t interval;
     int32 count = 0;
     if (!timers[i] || timers[i]->GetInfo(&interval, &count) != B_OK || count == 0) {
@@ -840,6 +1327,7 @@ void lug_after(long ms, long id) {
   BMessage message(MSG_TIMER);
   message.AddInt32("id", id);
   timer_ids[slot] = id;
+  timer_win[slot] = current;
   timers[slot] = new BMessageRunner(BMessenger(window), &message,
                                     (ms < 1 ? 1 : ms) * 1000LL, 1);
 }
@@ -855,7 +1343,8 @@ void lug_canvas(long w, long h, long id) {
   memset(pixels, 255, 4 * w * h);
   memcpy(kept, pixels, 4 * w * h);
   bitmap = new BBitmap(BRect(0, 0, w - 1, h - 1), B_RGBA32);
-  canvas = new LugCanvas(w, h);
+  canvas = new LugCanvas(w, h, id);
+  canvas->shown_bitmap = bitmap;
   add(left(canvas));
   show_pixels();
 }
@@ -903,35 +1392,201 @@ long lug_load(const char *a, long n) {
   return ok;
 }
 
+static void fill_screen(void) {   // the window locked
+  BRect frame = BScreen(window).Frame();
+  window->MoveTo(frame.left, frame.top + 20);   // its tab above stays on the screen
+  window->ResizeTo(frame.Width() - 10, frame.Height() - 30);
+}
+
+static void show_inside(void) {   // an inner window: on the desktop, below and right of the last
+  BRect a = area_now();
+  int k = 0;
+  for (int i = 0; i < WINDOWS; ++i) { if (i != current && used[i] && windows[i].window && windows[i].window->inner) { ++k; } }
+  window->Lock();
+  window->Layout(true);
+  if (a.IsValid()) {
+    BRect f = window->Frame();
+    float w = f.Width(), h = f.Height();
+    if (w > a.Width()) { w = a.Width(); }
+    if (h > a.Height()) { h = a.Height(); }
+    window->ResizeTo(w, h);
+    window->MoveTo(a.left + 24 + 28 * (k % 10), a.top + 16 + 28 * (k % 10));
+    if (maximized) { ((TitleView *) window->title_view)->toggle_big(); }
+  }
+  window->Unlock();
+}
+
 long lug_show(void) {   // 0 when there is nothing to show
   if (!window || shown) { return 0; }
   show_pixels();
-  window->Lock();
-  window->Layout(true);
-  window->CenterOnScreen();
-  window->Unlock();
+  if (window->inner) {
+    show_inside();
+  } else {
+    window->Lock();
+    window->Layout(true);
+    window->CenterOnScreen();
+    if (maximized) { fill_screen(); }
+    window->last_place = window->Frame().LeftTop();
+    if (current == host_win) { area_measure(); }
+    window->Unlock();
+  }
   window->Show();
   shown = true;
+  if (main_win < 0) { main_win = current; }
   return -1;
 }
 
-long lug_wait(void) {   // the next action, CLOSE_ID, or 0
+void lug_maximize(void) {   // the window being built takes the screen
+  need_window();
+  maximized = true;
+  if (shown && window->inner) {
+    Locked locked;
+    if (!((TitleView *) window->title_view)->big) { ((TitleView *) window->title_view)->toggle_big(); }
+  } else if (shown) { Locked locked; fill_screen(); }
+}
+
+void lug_front(long win) {   // that window above the others, and no longer minimized
+  if (win < 0 || win >= WINDOWS || !used[win]) { return; }
+  BWindow *w = win == current ? window : windows[win].window;
+  if (!w || !w->Lock()) { return; }
+  if (w->IsMinimized()) { w->Minimize(false); }
+  LugWindow *lw = dynamic_cast<LugWindow *>(w);
+  if (lw && lw->inner && lw->IsHidden()) { lw->Show(); }   // hidden by its title bar
+  w->Activate(true);
+  w->Unlock();
+}
+
+void lug_visible(BView *view, long f) {   // hidden, it takes no room
+  if (!view) { return; }
+  Locked locked(view);
+  if (f && view->IsHidden(view)) { view->Show(); }
+  if (!f && !view->IsHidden(view)) { view->Hide(); }
+}
+
+static long next_event(bool block) {
   if (events < 0) { return 0; }
   queue_lock.Lock();
   bool empty = head == tail;
   queue_lock.Unlock();
-  if (empty && dirty) { show_pixels(); }
-  if (acquire_sem(events) != B_OK) { return 0; }
+  if (empty) {   // the canvases drawn on are shown again
+    int was = current;
+    for (int i = 0; i < WINDOWS; ++i) {
+      if (!used[i]) { continue; }
+      use_window(i);
+      if (dirty && canvas) { show_pixels(); }
+    }
+    use_window(was);
+  }
+  if (block ? acquire_sem(events) != B_OK
+            : acquire_sem_etc(events, 1, B_RELATIVE_TIMEOUT, 0) != B_OK) { return 0; }
   queue_lock.Lock();
   long id = 0;
-  if (head != tail) {
+  bool got = false;
+  while (head != tail && !got) {
     now = queue[head];
     head = (head + 1) % QUEUE;
-    id = now.id;
+    got = now.win >= 0 && now.win < WINDOWS && used[now.win];
   }
+  if (got) { id = now.id; }
   queue_lock.Unlock();
+  if (!got) { return 0; }
+  use_window(now.win);
   if (resize_id && id == resize_id && !now.mouse) { take_size(); }
   return id;
+}
+
+long lug_wait(void) { return next_event(true); }   // the next action, CLOSE_ID, or 0; its window becomes current
+long lug_poll(void) { return next_event(false); }  // the same, without waiting: 0 when there is none
+
+// The pixels of the canvas (red, green, blue, opacity), to be written: shown at the next wait.
+unsigned char *lug_pixels(void) {
+  if (!pixels) { return 0; }
+  dirty = 1;
+  return pixels;
+}
+
+void lug_on_keys(long id) {   // each key down and up: the action, kind 4 or 5
+  need_window();
+  Locked locked;
+  window->keys_id = id;
+}
+
+// ---- The desktop ----
+long lug_area(void) {
+  need_window();
+  if (area_view || box_top + 1 >= DEPTH) { return 0; }
+  BView *view = new AreaView();
+  add(view);
+  area_view = view;
+  host_win = current;
+  boxes[++box_top] = view;
+  return (long) view;
+}
+
+void lug_area_size(long w, long h) {   // 0 0: the area fills its window
+  if (!area_view) { return; }
+  Locked locked(area_view);
+  if (w > 0 && h > 0) {
+    area_view->SetExplicitMinSize(BSize(w - 1, h - 1));
+    area_view->SetExplicitMaxSize(BSize(w - 1, h - 1));
+    area_view->SetExplicitAlignment(BAlignment(B_ALIGN_LEFT, B_ALIGN_TOP));
+  } else {
+    area_view->SetExplicitMinSize(BSize(640, 420));
+    area_view->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
+    area_view->SetExplicitAlignment(BAlignment(B_ALIGN_USE_FULL_WIDTH, B_ALIGN_USE_FULL_HEIGHT));
+  }
+  area_view->InvalidateLayout();
+  if (area_view->Window()) { area_view->Window()->Layout(true); }
+  area_measure();
+}
+
+void lug_title_colour(long rgb) {   // $RRGGBB, or -1
+  title_rgb = rgb < 0 ? -1 : rgb & 0xffffff;
+  for (int i = 0; i < 16; ++i) {
+    area_lock.Lock();
+    LugWindow *w = inner_windows[i];
+    area_lock.Unlock();
+    if (w && w->title_view && w->Lock()) {
+      w->title_view->Invalidate();
+      w->Unlock();
+    }
+  }
+}
+
+void lug_area_colour(long rgb) {
+  if (!area_view) { return; }
+  Locked locked(area_view);
+  area_colour = make_color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, 255);
+  area_view->SetViewColor(area_colour);
+  for (int32 i = 0; i < area_view->CountChildren(); ++i) {
+    BView *child = area_view->ChildAt(i);
+    if (dynamic_cast<IconView *>(child)) { child->SetViewColor(area_colour); child->Invalidate(); }
+  }
+  area_view->Invalidate();
+}
+
+void lug_move(BView *view, long x, long y) {
+  if (!view) { return; }
+  Locked locked(view);
+  view->MoveTo(x, y);
+}
+
+void lug_icon(const unsigned char *rgba, long w, long h, const char *a, long n, long id) {
+  if (!rgba || w < 1 || h < 1 || w > 256 || h > 256) { return; }
+  need_window();
+  add(new IconView(bitmap_of(rgba, w, h), text_of(a, n).c_str(), id));
+}
+
+void lug_picture_menu(const unsigned char *rgba, long w, long h) {
+  if (!rgba || w < 1 || h < 1 || w > 256 || h > 256) { return; }
+  need_window();
+  if (menu_top + 1 >= DEPTH) { return; }
+  BBitmap *picture = bitmap_of(rgba, w, h);
+  MenuButton *button = new MenuButton(new BPopUpMenu("menu", false, false));
+  button->SetIcon(picture);
+  delete picture;
+  add(left(button));
+  menus[++menu_top] = button->popup;
 }
 
 long lug_mouse_kind(void) { return now.mouse; }
@@ -944,13 +1599,14 @@ void lug_press(BView *view) {
   Locked locked;
   BButton *button = dynamic_cast<BButton *>(view);
   int32 id;
-  if (button && button->Message() && button->Message()->FindInt32("id", &id) == B_OK) { push(id); }
+  if (button && button->Message() && button->Message()->FindInt32("id", &id) == B_OK) { push(win_of(view), id); }
+  if (IconView *icon = dynamic_cast<IconView *>(view)) { push(win_of(view), icon->id); }
 }
 void lug_test_key(long code) {
-  if (key_id) { push_event(key_id, 0, code, 0); }
+  if (key_id) { push_event(current, key_id, 0, code, 0); }
 }
 void lug_test_mouse(long mouse, long x, long y) {
-  if (canvas) { push_event(canvas_id, mouse, x, y); }
+  if (canvas) { push_event(current, canvas_id, mouse, x, y); }
 }
 
 }   // extern "C"

@@ -32,6 +32,8 @@
 \     3 times in 432x432, on white; the monochrome one has the black pixels only
 \   ports/posix/sdl2_console.fs     the bits of `info` in the console window, between
 \                                   the lines `( logo: ...` and `( end of the logo )`
+\   examples/utils/ui_desktop.fs    the logo of the bar (56x40, the same as logo_name.png),
+\                                   between `( logo: ...` and `( end of the logo )`
 \   ports/web/platform.fs           the logo of `info` in the web terminal (the PNG of
 \                                   96 in base 64), between `// logo: ...` and
 \                                   `// end of the logo`
@@ -286,6 +288,19 @@ create mark1 64 allot   create mark2 64 allot
   a a2 a - bytes,  xt execute  a3 n3 bytes,
   a free throw
   outb out-n na nn dump-file  na nn wrote ;
+: crop-black? ( x y -- f )   \ the logo of the site header: 56 by 40 from 22, 13
+  13 + swap 22 + swap  over w < if black? else 2drop 0 then ;
+: crop-rows, ( -- )   \ one line a row: hex-row and the row in hex, 1 for black
+  40 0 do
+    i to row-y  s" hex-row " bytes,
+    14 0 do
+      0  4 0 do  2*  j 4 * i +  row-y  crop-black? 1 and or  loop  hex,
+    loop
+    10 b,
+  loop ;
+: desktop-bits ( -- )
+  s" ( logo: tools/make_logos" s" ( end of the logo )" marks
+  s" examples/utils/ui_desktop.fs" ['] crop-rows, section-file ;
 : console-bits ( -- )
   s" ( logo: tools/make_logos" s" ( end of the logo )" marks
   s" ports/posix/sdl2_console.fs" ['] bits-rows, section-file ;
@@ -410,6 +425,7 @@ create polys 256 cells allot   0 value polys-n
   3 432 s" ports/android/app/res/drawable-xxxhdpi/ic_launcher_monochrome.png" mono-file
   s" docs/images/eforth.ico" ico-file
   console-bits
+  desktop-bits
   web-logo-file
   hvif-file
   close-screen ;

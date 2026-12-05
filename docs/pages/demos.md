@@ -53,6 +53,8 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 
 * [Live Forth](demo/terminal.html?run=ui_live.fs): paste code, Run, Load,
   Save
+* [Desktop](demo/terminal.html?run=ui_desktop.fs): windows, a menu
+  under the logo, Live Forth, a Forth terminal, games
 * [Unit converter](demo/terminal.html?run=ui_convert.fs)
 * [Drawing](demo/terminal.html?run=ui_draw.fs): pictures saved as PNG
 * [The dice game of Pig](demo/terminal.html?run=ui_pig.fs)
