@@ -48,6 +48,14 @@ static void forth_faults_setup(void) {
 #include "common/interp.h"
 #include "gen/pico_ice_boot.h"
 
+#ifndef LUGFORTH_SIM
+// newlib's unlink and rename (builtins.h) call these: the pico-sdk 1.5 linked stubs for
+// them, the 2.x does not. There is no file system on the board: they fail.
+#include <errno.h>
+int _unlink(const char *name) { (void) name; errno = ENOSYS; return -1; }
+int _link(const char *from, const char *to) { (void) from; (void) to; errno = ENOSYS; return -1; }
+#endif
+
 int main(int argc, char *argv[]) {
 #ifndef LUGFORTH_SIM
   tusb_init();

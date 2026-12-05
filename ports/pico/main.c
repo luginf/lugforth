@@ -28,7 +28,11 @@
 #include "common/calls.h"
 
 #ifndef LUGFORTH_SIM
-# define HEAP_SIZE (180 * 1024)
+# if defined(PICO_RP2350) && PICO_RP2350
+#  define HEAP_SIZE (400 * 1024)   // Pico 2: 520K of RAM
+# else
+#  define HEAP_SIZE (180 * 1024)   // Pico: 264K of RAM
+# endif
 #else
 # define HEAP_SIZE (300 * 1024)
 #endif

@@ -500,6 +500,33 @@ first); the Pico prompt cuts a line at 200 characters, which also cut a
 long test stub.
 
 
+## Pico 2 (RP2350) - 2026-12-05
+
+`ninja rpi-pico` also builds `out/pico2/lugforth-pico2.zip`: the same
+`ports/pico` sources, configured with `-DPICO_BOARD=pico2` (platform
+`rp2350-arm-s`, the Cortex-M33 cores: single-precision FPU, and
+Lugforth's floats are `float`; the Hazard3 RISC-V cores have none). It
+needed:
+
+- The pico-sdk submodule (shared with pico-ice) moved from 1.5.1 to
+  2.3.1, the first line with the RP2350 being 2.0.0. With 2.x pico-ice
+  failed to link: newlib's `unlink` and `rename` want `_unlink` and
+  `_link`, which 1.5 stubbed; `ports/pico-ice/main.c` now has stubs that
+  fail with ENOSYS.
+- `ports/pico/mixer.h`: `TIMER_IRQ_0 + alarm` does not exist on the
+  RP2350 (two timers); `hardware_alarm_get_irq_num(alarm)` works on both.
+- `ports/pico/main.c`: a heap of 400 KB when `PICO_RP2350` (the link
+  leaves 476 KB between the end of bss and the stack), 180 KB on the
+  RP2040.
+
+Checked: both `.uf2` and pico-ice build; the Pico 2 file has 664 blocks
+of the family `rp2350-arm-s` and the one absolute block the SDK puts
+first (erratum E10); `readelf` gives `8-M.MAIN` with `FPv5`. The
+simulator boots and its files work. Not tried on a board: the USB
+console, the flash file system (4 MB flash, the last megabyte), the
+mixer's alarm, ADC and PWM. Erratum E9 (an internal pull-down can latch
+an input high) is said in `ports/pico/README.txt`.
+
 ## DOS (ports/dos) - started 2026-10-31
 
 `lugforth.exe` built with the DJGPP cross compiler (gcc 12.2, from

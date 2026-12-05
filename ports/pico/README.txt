@@ -7,7 +7,7 @@ Bradley D. Nelson. It is not part of upstream uEforth and is not endorsed
 by its author.
 
 This is Lugforth v{{VERSION}} (Revision {{REVISION}}) for the Raspberry Pi Pico
-(RP2040).
+(RP2040) and the Raspberry Pi Pico 2 (RP2350, its ARM cores).
 
 Lugforth is an indirect threaded Forth.
 It uses a small C "kernel" that boots via inline Forth code.
@@ -15,7 +15,9 @@ It uses a small C "kernel" that boots via inline Forth code.
 To install:
   * Hold down the BOOTSEL button on the Pico.
   * Connect the Pico to USB (then release BOOTSEL).
-  * Copy lugforth-pico.uf2 to the mounted RPI-RP2 drive.
+  * Copy lugforth-pico.uf2 to the mounted RPI-RP2 drive (Pico), or
+    lugforth-pico2.uf2 to the RP2350 drive (Pico 2: the file of the Pico
+    does not run on it, nor the other way round).
     The board reboots by itself and the drive disappears.
   * Open the USB serial port with a terminal (115200 8N1, any speed works).
     The console is the USB port itself (no UART pins to wire). On Linux the
@@ -105,3 +107,13 @@ Conditions, to know before using it:
   - It was written and tested in out/pico-sim only (the flash there is a
     file, LUGFORTH_PICO_FLASH=name keeps it between runs). On a board: not
     tried yet.
+
+Pico 2 (RP2350):
+  The same Lugforth, built for the board pico2 (out/pico2, ninja rpi-pico; the
+  pico-sdk 2.x). The dictionary has 400 KB instead of 180 KB (520 KB of RAM).
+  The ARM Cortex-M33 cores are used: they compute the floats of Lugforth in
+  hardware (the RISC-V cores of the chip have no FPU).
+  Erratum E9 of the RP2350: an input with the internal pull-down can stay high.
+  Wire buttons to ground with the pull-up (as music-button does), or add an
+  external pull-down resistor.
+  Built here, not yet tried on a board.
