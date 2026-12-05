@@ -89,6 +89,7 @@ côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
 | `ui-picture-button` | `( a w h xt -- )` | un bouton montrant une image, qui exécute xt |
 | `ui-entry` | `( -- w )` | une ligne de saisie |
 | `ui-textarea` | `( -- w )` | plusieurs lignes, avec ascenseurs |
+| `ui-code` | `( -- w )` | une boîte de texte pour Forth : dans le navigateur en couleurs, avec la liste de ses mots ; ailleurs `ui-textarea` |
 | `ui-check` | `( a n -- w )` | une case à cocher |
 | `ui-list` | `( -- w )` | une liste, avec ascenseur |
 | `ui-choice` | `( -- w )` | une liste déroulante |
@@ -122,6 +123,8 @@ côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
 | `ui-text-open` | `( -- a n )` | le texte d'un fichier choisi par l'utilisateur; n vaut 0 si annulé |
 | `ui-text-save` | `( a n -- f )` | demande un nom et y écrit le texte; faux si annulé |
 | `ui-screen-window` | `( f -- )` | dans le navigateur, `screen` s'ouvre dans une fenêtre de la page (voir plus bas) |
+| `ui-screen-fullscreen` | `( f -- )` | dans le navigateur, `screen` prend toute la page, et tout l'écran si le navigateur le permet |
+| `ui-screen-stop` | `( -- )` | dans le navigateur, un clic sur le dernier bouton arrête aussi l'écran qui tourne |
 | `ui-colour-ask` | `( rgb -- rgb' )` | un choix de couleur, partant de rgb ; -1 si annulé |
 
 L'image de `ui-picture-button` a w sur h pixels à partir de l'adresse a,
@@ -194,9 +197,12 @@ redessine en général le tout.
   avec le moteur de `chess.fs` (voir `examples/games/chess/README.md`).
 * `examples/games/draughts/ui_draughts.fs`: les dames sur 10x10, règles
   françaises, contre l'ordinateur (voir son README).
-* `examples/utils/ui_live.fs`: Forth en direct: coller du code, Run
-  montre ce qu'il a affiché et laissé sur la pile, Load et Save un
-  fichier texte; une cartouche TIC-80 tourne comme telle.
+* `examples/utils/ui_live.fs`: Forth en direct: coller du code, "Run
+  in a new window" montre ce qu'il a affiché et laissé sur la pile,
+  Load et Save un fichier texte; une cartouche TIC-80 tourne comme
+  telle. Dans le navigateur le code est en couleurs, avec à côté la
+  liste des mots qu'il définit (`: nom`), un clic y mène; "Run
+  fullscreen" donne toute la page à l'écran.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
@@ -211,8 +217,15 @@ Sur le web ce sont `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
 dessinée dans la page, par-dessus le terminal, avec les éléments du
 navigateur. Les mêmes mots, avec ces différences:
 
-* La fenêtre se déplace par sa barre de titre, dans la page. Avec
-  `ui-onresize` elle a une poignée dans son coin en bas à droite.
+* La fenêtre se déplace par sa barre de titre, au-delà des bords de
+  la page aussi (le point saisi reste dans la page, pour qu'on puisse
+  la reprendre). Avec `ui-onresize` elle a une poignée dans son coin en
+  bas à droite.
+* Sa barre de titre a, comme sur un bureau, un bouton pour réduire (la
+  fenêtre devient sa barre de titre, en bas à gauche) et un pour
+  agrandir (toute la page ; un double clic sur le titre fait de même).
+  Agrandie, les boîtes de texte grandissent, et un canevas avec
+  `ui-onresize` prend la place qui reste.
 
 * Il n'y a pas de chemins de fichiers. `ui-file-open` demande une image
   à l'utilisateur, que `ui-picture-load` connaît ensuite par son nom.
@@ -227,7 +240,15 @@ navigateur. Les mêmes mots, avec ces différences:
   fenêtre de la page, de la taille demandée, déplacée par sa barre de
   titre, sa case de fermeture valant `quit!`, au lieu de couvrir toute
   la page ; `0 ui-screen-window` revient en arrière. Ailleurs il ne
-  fait rien : SDL ouvre déjà une fenêtre.
+  fait rien : SDL ouvre déjà une fenêtre. Cette fenêtre a aussi les
+  boutons réduire et agrandir (agrandie, l'image grandit pour remplir),
+  et laisse la page utilisable : on peut taper dans une boîte de texte
+  de la fenêtre `ui` pendant que le programme tourne (les touches
+  reviennent au programme après un clic sur son image).
+* `ui-screen-stop`, après un bouton : un clic dessus pendant qu'un
+  écran est ouvert arrête le programme comme sa case de fermeture, puis
+  son action s'exécute. `ui_live.fs` s'en sert pour que Run relance le
+  programme avec le code tel qu'il est, au même endroit.
 * Les boîtes de dialogue sont des boîtes de la page, avec les mêmes
   boutons.
 * `bye` après `ui` ne fait rien: les programmes finissent par

@@ -15,7 +15,9 @@
 
 \ A live environment in a window: paste or type Forth in the upper box, Run
 \ evaluates it and shows in the box below what it printed, then ok and what
-\ it left on the stack, or the error. Load reads a text file into the box,
+\ it left on the stack, or the error. In the browser the code is in colours, with
+\ the list of the words it defines beside it (a click goes to one); Run fullscreen
+\ gives the screen the whole page. Load reads a text file into the box,
 \ Save writes it (in the browser: downloads it). A TIC-80 cartridge (script: forth in its header) runs as one:
 \ the words of gfx-tic80, the text, then tic80-run unless the text calls it.
 \ A screen the code opens (gfx, TIC-80) is a window of the size asked, also
@@ -63,24 +65,33 @@ previous [else]
      depth depth0 - 0 ?do  s"  " out+  depth depth0 - 1- i - pick num+  loop
      begin depth depth0 > while drop repeat
    then ;
-: run ( -- )   \ each Run starts with an empty stack of its own
+: run-code ( -- )   \ each Run starts with an empty stack of its own
    0 to out#
    w-code ui-text@ keep-text
    depth 2 - to depth0
    ['] type defer@ to old-type   ['] live-type ['] type defer!
-   -1 ui-screen-window   \ a screen opened by the code: a window of its size, not the whole page
    ['] live-eval catch
-   0 ui-screen-window
+   0 ui-screen-window  0 ui-screen-fullscreen
    old-type ['] type defer!
    new-line
    ?dup if  nip nip  say-error  else  s" ok" out+  show-stack  then
    out-buf out# w-out ui-text! ;
+\ a screen opened by the code: a window of its size, beside the editor (in the browser;
+\ elsewhere SDL opens a window of its own)
+: run ( -- )   -1 ui-screen-window  run-code ;
+\ the browser: the screen takes the whole page, and the whole screen if the browser lets it
+: run-full ( -- )   -1 ui-screen-fullscreen  run-code ;
 
 ( ---- Files ---- )
 : load ( -- )   ui-text-open dup if w-code ui-text! else 2drop then ;
 : save ( -- )   w-code ui-text@ ui-text-save drop ;
 
 ( ---- The window ---- )
+[defined] web [if]   \ elsewhere SDL gives the screen a window of its own, with its buttons
+: full-button ( -- )   s" Run fullscreen" ['] run-full ui-button  ui-screen-stop ;
+[else]
+: full-button ( -- )   ;
+[then]
 create sample 512 allot   0 value sample#
 : line ( a n -- )   \ one more line of the first text
    tuck sample sample# + swap cmove +to sample#  10 sample sample# + c!  1 +to sample# ;
@@ -92,11 +103,14 @@ s" 10 0 do i square . loop" line
 : build
    s" Lugforth live" ui-window
      s" Forth code" ui-label
-     ui-textarea to w-code
+     ui-code to w-code
      ui-row[
        s" Load" ['] load ui-button
        s" Save" ['] save ui-button
-       s" Run" ['] run ui-button
+       \ a click on Run while a program runs ends it, and the queued Run starts it again,
+       \ with the code as it is now
+       s" Run in a new window" ['] run ui-button  ui-screen-stop
+       full-button
      ]ui-row
      s" Output" ui-label
      ui-textarea to w-out

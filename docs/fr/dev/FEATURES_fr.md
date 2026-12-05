@@ -1374,3 +1374,53 @@ retour pour `forth_run` n'avait pas le pointeur de la pile flottante
   Load de `tic80_hello.fth`, Save (le téléchargement égale le fichier),
   la cartouche lancée et Échap. Pas essayé : Haiku, Windows, un
   téléphone.
+- Web seulement (2026-12-05) : le bouton "Run"
+  devient "Run in a new window", et "Run fullscreen"
+  (`ui-screen-fullscreen` : le cache de toute la page, puis
+  `requestFullscreen`, refusé sans bruit quand le clic est trop ancien
+  ou le navigateur sans écran). Les cadres de `movable`
+  (ports/web/ui.fs) ne sont plus retenus dans la page : seul le point
+  saisi y est borné. `windowButtons` ajoute réduire (les autres enfants
+  cachés, 220 px de large, `uiPlace` en bas à gauche, empilés dans
+  `U.minimized`) et agrandir (fixed, 100vw sur 100vh, l'ancien
+  `cssText` de chaque élément gardé pour le remettre ; les enfants
+  marqués `uiBody` et ceux qui ont `uiGrow` grandissent ; un canevas
+  avec `ui-onresize` est redimensionné par `U.resize` à la place qui
+  reste ; le cadre de l'écran règle `host.big`, et `S.layout` lève
+  alors la limite `S.zoom`).
+- Web, la fenêtre du programme à côté de l'éditeur : le fond du cadre
+  de l'écran a `pointer-events:none` et va dans `U.root` quand une
+  fenêtre `ui` est affichée, un clic met l'une ou l'autre devant
+  (`U.front`, z-index). Le cadre se souvient d'où il a été laissé
+  (`U.screenAt`). `ours()` dans sdl2.fs laisse les touches à un
+  TEXTAREA, INPUT ou SELECT qui a le focus ; un clic sur l'image le lui
+  retire. Pendant que le programme tourne, Forth est encore dans
+  `ui-do` : les clics ne font que s'empiler. `ui-screen-stop` (un
+  gestionnaire de clic JS sur le dernier bouton) règle `quit` quand un
+  écran est ouvert, donc Run arrête le programme, et le Run en attente
+  le relance avec le code modifié : une relance, pas un rechargement
+  sur place.
+- Web, `ui-code` : un `pre` derrière une zone de texte aux lettres
+  transparentes (même police à chasse fixe, marges, `white-space:pre`,
+  `wrap=off`, défilement synchronisé, une dernière ligne ajoutée), des
+  spans faits par `createTextNode`, pas d'`innerHTML`.
+  `U.forthPieces` découpe aux blancs, sans expression régulière ni
+  barre oblique inverse (le code est dans une chaîne `r|` elle-même
+  dans une chaîne modèle JS : `String.fromCharCode` pour la barre
+  oblique inverse, la barre et le tilde) : commentaires `\` et `( )`,
+  chaînes (`." s" z" c" abort" r" s\" .( r| r~`), le nom après `:`
+  et après les mots de définition, les mots de contrôle, les nombres.
+  Les noms après `:` (pas `:noname`) font la liste "Words" à côté ; un
+  clic sélectionne le nom et amène sa ligne en haut. `setText` appelle
+  `uiRefresh`. Posix : `ui-code` est `ui-textarea` ;
+  `ui-screen-fullscreen` et `ui-screen-stop` ne font rien, le bouton
+  "Run fullscreen" n'existe que sur le web.
+- Testé dans Chrome sans écran (1200x800) : couleurs et liste, un clic
+  sur un mot, une cartouche lancée dans une fenêtre, "abc" tapé dans
+  l'éditeur pendant qu'elle tourne (rien n'est arrivé à la cartouche),
+  le cadre tiré au-delà du bord droit, Run de nouveau avec `4 CLS` (la
+  nouvelle couleur, le cadre au même endroit), réduire et agrandir les
+  deux fenêtres, "Run fullscreen" puis Échap ; `ui_chess.fs` agrandi
+  (le plateau de 448 à 813 sur 626, puis retour). `ui_live_tests.fs`
+  14 sous Xvfb avec IUP. Pas essayé : un téléphone, un vrai
+  `requestFullscreen` (refusé sans écran).

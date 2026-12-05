@@ -72,9 +72,11 @@ r~
       if (S.spacer) { S.spacer.style.height = shown + 'px'; }
       return;
     }
-    var fw = window.innerWidth, fh = window.innerHeight;
-    if (S.host) { fw -= 24; fh -= 60; }   // a window of the page: its border and title bar
-    var s = Math.min(S.zoom, fw / S.w, fh / S.h);
+    var fw = window.innerWidth, fh = window.innerHeight, most = S.zoom;
+    if (S.host) {   // a window of the page: its border and title bar; maximized, as big as fits
+      if (S.host.big) { fh -= S.host.head.offsetHeight + 2; most = 64; } else { fw -= 24; fh -= 60; }
+    }
+    var s = Math.min(most, fw / S.w, fh / S.h);
     S.canvas.style.width = (S.w * s) + 'px';
     S.canvas.style.height = (S.h * s) + 'px';
   };
@@ -233,8 +235,17 @@ r~
     if (c === 'Digit0') { return 39; }
     return SCAN[c] === undefined ? 0 : SCAN[c];
   }
+  // a box of text that has the keys (the editor of ui_live.fs beside a screen): not ours
+  function typing() {
+    var a = document.activeElement;
+    if (!a) { return false; }
+    if (!context.ui) { return false; }
+    if (!context.ui.root) { return false; }
+    if (!context.ui.root.contains(a)) { return false; }   // the terminal's own box: the game keeps the keys
+    return a.tagName === 'TEXTAREA' ? true : (a.tagName === 'INPUT' ? true : a.tagName === 'SELECT');
+  }
   function ours(e) {
-    return S.open && !S.layer && !e.ctrlKey && !e.metaKey && !e.altKey && !/^F[0-9]+$/.test(e.key);
+    return S.open && !S.layer && !typing() && !e.ctrlKey && !e.metaKey && !e.altKey && !/^F[0-9]+$/.test(e.key);
   }
   if (!globalObj.write) {
     window.addEventListener('keydown', function(e) {
@@ -313,6 +324,7 @@ JSWORD: js-screen { w h z }
   o.onpointermove = function(e) { S.pos(e); };
   o.onpointerdown = function(e) {
     S.pos(e); S.ensureAudio();
+    if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }   // the keys come back
     var k = 255 - e.button;
     if (!S.down[k]) { S.hit[k] = 1; }
     S.down[k] = 1;
@@ -346,6 +358,10 @@ JSWORD: js-screen { w h z }
   S.setColor(0, 0, 0, 255);
   S.ctx.fillRect(0, 0, w, h);
   S.layout();
+  // ui-screen-fullscreen (ports/web/ui.fs): the whole screen, if the browser lets it
+  if (context.screenFull && !S.host && o.requestFullscreen) {
+    try { var asked = o.requestFullscreen(); if (asked && asked.catch) { asked.catch(function() {}); } } catch (e) {}
+  }
 ~
 : screen ( w h -- ) 2dup to height to width  zoom js-screen ;
 

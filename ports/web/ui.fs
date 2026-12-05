@@ -63,75 +63,216 @@ r~
     U.running = U.dirty = U.held = false;
   };
 
-  // the title bar moves the window, which stays on the screen
-  function movable(frame, head) {
+  // the title bar moves the window, past the edges of the page too: only the point
+  // taken stays in the page, so that the window can always be taken again
+  U.z = 10;
+  U.front = function(frame) { U.z += 1; frame.style.zIndex = U.z; };
+  function movable(frame, head, stack) {
     var dx = 0, dy = 0, from = null;
     head.style.cssText += 'cursor:move;touch-action:none;user-select:none;';
+    // a click anywhere in the window puts it above the others
+    stack.addEventListener('pointerdown', function() { U.front(stack); }, true);
     head.onpointerdown = function(ev) {
       if (ev.button !== 0) { return; }
       if (ev.target.tagName === 'BUTTON') { return; }
-      var r = frame.getBoundingClientRect();
-      var width = document.documentElement.clientWidth, height = document.documentElement.clientHeight;
-      from = {x: ev.clientX, y: ev.clientY, dx: dx, dy: dy,
-              left: Math.min(0, -r.left), right: Math.max(0, width - r.right),
-              top: Math.min(0, -r.top), bottom: Math.max(0, height - r.bottom)};
+      if (frame.uiBig) { return; }
+      from = {x: ev.clientX, y: ev.clientY, dx: dx, dy: dy};
       try { head.setPointerCapture(ev.pointerId); } catch (e) {}
       ev.preventDefault();
     };
     head.onpointermove = function(ev) {
       if (!from) { return; }
-      dx = from.dx + Math.max(from.left, Math.min(from.right, ev.clientX - from.x));
-      dy = from.dy + Math.max(from.top, Math.min(from.bottom, ev.clientY - from.y));
+      var width = document.documentElement.clientWidth, height = document.documentElement.clientHeight;
+      var x = Math.max(0, Math.min(width - 1, ev.clientX)), y = Math.max(0, Math.min(height - 1, ev.clientY));
+      dx = from.dx + x - from.x;
+      dy = from.dy + y - from.y;
       frame.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      if (frame.uiMoved) { frame.uiMoved(dx, dy); }
     };
     // after a change of size: moves the window so that its top left stays at left, top
     frame.uiPlace = function(left, top) {
+      if (frame.uiBig) { return; }
       var r = frame.getBoundingClientRect();
       dx += left - r.left;
       dy += top - r.top;
       frame.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      if (frame.uiMoved) { frame.uiMoved(dx, dy); }
     };
+    frame.uiShift = function(x, y) {
+      dx = x; dy = y;
+      frame.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    };
+    frame.uiShift(0, 0);
     head.onpointerup = head.onpointercancel = function() { from = null; };
+  }
+
+  // minimize and maximize, as the windows of a desktop: before the close box
+  U.minimized = [];
+  function windowButtons(frame, head, close, sized) {
+    var css = 'border:none;background:none;font-size:16px;cursor:pointer;color:#000;padding:0 4px;';
+    var min = el('button', css, '−');
+    var max = el('button', css, '□');
+    min.setAttribute('data-ui', 'minimize');
+    max.setAttribute('data-ui', 'maximize');
+    min.title = 'Minimize';
+    max.title = 'Maximize';
+    head.insertBefore(min, close);
+    head.insertBefore(max, close);
+    var hidden = [], kept = null;
+    function parts() {
+      var all = [];
+      for (var i = 0; i < frame.children.length; ++i) {
+        if (frame.children[i] !== head) { all.push(frame.children[i]); }
+      }
+      return all;
+    }
+    frame.uiMinimize = function() {
+      if (frame.uiSmall) {
+        frame.uiSmall = false;
+        for (var i = 0; i < hidden.length; ++i) { hidden[i].e.style.display = hidden[i].d; }
+        hidden = [];
+        frame.style.width = '';
+        U.minimized.splice(U.minimized.indexOf(frame), 1);
+        if (!frame.uiBig) { frame.uiPlace(kept.left, kept.top); }
+        min.textContent = '−';
+        min.title = 'Minimize';
+        return;
+      }
+      var r = frame.getBoundingClientRect();
+      kept = {left: r.left, top: r.top};
+      var all = parts();
+      for (var j = 0; j < all.length; ++j) {
+        hidden.push({e: all[j], d: all[j].style.display});
+        all[j].style.display = 'none';
+      }
+      frame.uiSmall = true;
+      frame.style.width = '220px';
+      U.minimized.push(frame);
+      var slot = U.minimized.length - 1;
+      if (!frame.uiBig) {
+        frame.uiPlace(6 + 228 * slot, document.documentElement.clientHeight - frame.offsetHeight - 6);
+      }
+      min.textContent = '▭';
+      min.title = 'Restore';
+    };
+    var styles = null;
+    frame.uiMaximize = function() {
+      if (frame.uiSmall) { frame.uiMinimize(); }
+      if (frame.uiBig) {
+        frame.uiBig = false;
+        for (var i = 0; i < styles.length; ++i) { styles[i].e.style.cssText = styles[i].css; }
+        max.textContent = '□';
+        max.title = 'Maximize';
+      } else {
+        frame.uiBig = true;
+        styles = [{e: frame, css: frame.style.cssText}];
+        frame.style.position = 'fixed';
+        frame.style.left = '0';
+        frame.style.top = '0';
+        frame.style.width = '100vw';
+        frame.style.height = '100vh';
+        frame.style.maxWidth = 'none';
+        frame.style.transform = 'none';
+        frame.style.borderRadius = '0';
+        frame.style.display = 'flex';
+        frame.style.flexDirection = 'column';
+        frame.style.boxSizing = 'border-box';
+        var all = parts();
+        for (var j = 0; j < all.length; ++j) {
+          if (all[j].uiBody) {
+            styles.push({e: all[j], css: all[j].style.cssText});
+            all[j].style.flex = '1 1 0';
+            all[j].style.minHeight = '0';
+          }
+        }
+        if (sized) { sized(styles); }
+        max.textContent = '❐';
+        max.title = 'Restore';
+      }
+      if (sized) { sized(null); }
+    };
+    min.onclick = function() { frame.uiMinimize(); };
+    max.onclick = function() { frame.uiMaximize(); };
+    head.ondblclick = function(ev) { if (ev.target.tagName !== 'BUTTON') { frame.uiMaximize(); } };
   }
 
   // ui-screen-window: screen opens in a window of the page, of the size asked, that
   // moves by its title bar, instead of over the whole page. Its close box is as quit!.
+  // The page around it stays usable: the window of ui (an editor) can be typed in.
+  U.screenAt = {dx: 0, dy: 0};
   U.screenFrame = function(title) {
-    var back = el('div', BACK + 'z-index:2050;background:rgba(0,0,0,0.25);' + FONT);
-    var box = el('div', BOX + 'overflow:hidden;');
-    var head = el('div', 'display:flex;gap:12px;align-items:center;padding:4px 8px;background:#cdd7e3;');
-    var name = el('span', 'flex:1;font-weight:bold;', title);
+    var back = el('div', 'position:fixed;left:0;top:0;right:0;bottom:0;display:flex;overflow:hidden;' +
+                         'pointer-events:none;' + FONT);
+    var box = el('div', BOX + 'overflow:hidden;pointer-events:auto;max-width:none;');
+    var head = el('div', 'display:flex;gap:6px;align-items:center;padding:4px 8px;background:#cdd7e3;');
+    var name = el('span', 'flex:1;font-weight:bold;overflow:hidden;white-space:nowrap;', title);
     var close = el('button', 'border:none;background:none;font-size:18px;cursor:pointer;color:#000;', '×');
     close.setAttribute('data-ui', 'screen-close');
     close.onclick = function() { if (context.sdl) { context.sdl.quit = 1; } };
     head.appendChild(name);
     head.appendChild(close);
-    movable(box, head);
-    var body = el('div', 'display:block;background:#000;');
+    var body = el('div', 'display:flex;align-items:center;justify-content:center;background:#000;');
+    body.uiBody = true;
     box.appendChild(head);
     box.appendChild(body);
     back.appendChild(box);
-    document.body.appendChild(back);
-    return {box: back, body: body, name: name, head: head};
+    movable(box, head, back);
+    box.uiShift(U.screenAt.dx, U.screenAt.dy);   // where the last one was left
+    box.uiMoved = function(x, y) { U.screenAt = {dx: x, dy: y}; };
+    var host = {box: back, body: body, name: name, head: head, big: false};
+    windowButtons(box, head, close, function() {
+      host.big = !!box.uiBig;
+      if (context.sdl && context.sdl.layout) { context.sdl.layout(); }
+    });
+    // beside the window of ui when there is one, so that a click puts either above
+    if (U.root && U.root.isConnected) { U.root.appendChild(back); } else { document.body.appendChild(back); back.style.zIndex = 2050; }
+    U.front(back);
+    return host;
   };
 
   U.window = function(title) {
     if (typeof document === 'undefined') { return 0; }
     U.done();
     U.title = title;
-    U.root = el('div', BACK + 'z-index:2000;background:rgba(0,0,0,0.4);' + FONT);
+    U.root = el('div', BACK + 'overflow:hidden;z-index:2000;background:rgba(0,0,0,0.4);' + FONT);
     var frame = el('div', BOX);
-    var head = el('div', 'display:flex;gap:12px;align-items:center;padding:4px 8px;background:#cdd7e3;border-radius:6px 6px 0 0;');
-    U.name = el('span', 'flex:1;font-weight:bold;', title);
+    var head = el('div', 'display:flex;gap:6px;align-items:center;padding:4px 8px;background:#cdd7e3;border-radius:6px 6px 0 0;');
+    U.name = el('span', 'flex:1;font-weight:bold;overflow:hidden;white-space:nowrap;', title);
     var close = el('button', 'border:none;background:none;font-size:18px;cursor:pointer;color:#000;', '×');
     close.setAttribute('data-ui', 'close');
     close.onclick = function() { U.push(-1, 0, 0, 0); };
     head.appendChild(U.name);
     head.appendChild(close);
-    movable(frame, head);
+    movable(frame, head, frame);
+    U.front(frame);
     U.frame = frame;
     U.bar = el('div', 'display:none;gap:2px;padding:2px 4px;border-bottom:1px solid #bbb;');
     U.body = el('div', COLUMN + 'padding:10px;align-items:stretch;');
+    U.body.uiBody = true;
+    var before = null;
+    windowButtons(frame, head, close, function(styles) {
+      if (styles) {
+        // what grows with the window: the text boxes (and a box of code), the canvas
+        for (var i = 0; i < U.body.children.length; ++i) {
+          var e = U.body.children[i];
+          if (e.uiGrow) { styles.push({e: e, css: e.style.cssText}); e.uiGrow(styles); }
+        }
+        return;
+      }
+      if (!U.resizeId) { return; }
+      if (frame.uiBig) {
+        before = {w: U.width, h: U.height};
+        // the room left: below the last element, and right of what sits beside the canvas
+        var used = 20, right = U.canvas.getBoundingClientRect().right, row = U.canvas.parentNode;
+        for (var j = 0; j < U.body.children.length; ++j) { used += U.body.children[j].offsetHeight + 6; }
+        if (row !== U.body) {
+          for (var k = 0; k < row.children.length; ++k) { right = Math.max(right, row.children[k].getBoundingClientRect().right); }
+        }
+        U.resize(U.width + U.body.getBoundingClientRect().right - 10 - right, U.height + U.body.clientHeight - used);
+      } else if (before) {
+        U.resize(before.w, before.h);
+      }
+    });
     frame.appendChild(head);
     frame.appendChild(U.bar);
     frame.appendChild(U.body);
@@ -167,6 +308,7 @@ r~
       e = el('textarea', 'font:inherit;');
       e.rows = 5;
       e.cols = 30;
+      e.uiGrow = function() { e.style.flex = '1 1 0'; e.style.minHeight = '3em'; };
     } else if (kind === 'list') {
       e = el('select', 'font:inherit;');
       e.size = 5;
@@ -181,6 +323,156 @@ r~
     }
     e.setAttribute('data-ui', kind);
     return U.add(e);
+  };
+
+  // ---- ui-code: a text box for Forth, in colours, with the list of its words ----
+  // The colours are drawn in a pre behind a text box whose letters are transparent.
+  // No regular expressions and no backslash here: this text sits in a string of Forth
+  // (no bar, no tilde) inside a string of JavaScript (no backslash, no backtick).
+  var NL = String.fromCharCode(10), BSL = String.fromCharCode(92), BAR = String.fromCharCode(124);
+  var TILDE = String.fromCharCode(126), QUOTE = String.fromCharCode(34);
+  var KEYWORDS = {};
+  ('if else then do ?do loop +loop begin until while repeat again case of endof endcase ' +
+   'exit recurse leave unloop ; does> immediate [if] [else] [then] literal postpone ' +
+   '[char] char [ ] { } -> to +to is').split(' ').forEach(function(k) { KEYWORDS[k] = 1; });
+  var MAKERS = {};
+  ('variable 2variable constant 2constant value create defer vocabulary ' +
+   'fvariable fconstant field: +field').split(' ').forEach(function(k) { MAKERS[k] = 1; });
+  var STRINGS = {};   // the words that read a text up to a closing character
+  STRINGS['."'] = QUOTE; STRINGS['s"'] = QUOTE; STRINGS['z"'] = QUOTE; STRINGS['c"'] = QUOTE;
+  STRINGS['abort"'] = QUOTE; STRINGS['r"'] = QUOTE; STRINGS['s' + BSL + QUOTE] = QUOTE;
+  STRINGS['.('] = ')'; STRINGS['r' + BAR] = BAR; STRINGS['r' + TILDE] = TILDE;
+  var COLOURS = {comment: 'color:#6a737d;font-style:italic;', string: 'color:#22863a;',
+                 keyword: 'color:#d73a49;font-weight:bold;', maker: 'color:#d73a49;',
+                 name: 'color:#6f42c1;font-weight:bold;text-decoration:underline;', number: 'color:#005cc5;'};
+  function blank(c) { return c <= 32; }
+  function isNumber(w) {
+    var i = 0, digits = '0123456789';
+    if (w.charAt(0) === '-') { i = 1; }
+    var p = w.charAt(i);
+    if (p === '$') { digits = '0123456789abcdef'; ++i; }
+    else if (p === '#') { ++i; }
+    else if (p === '%') { digits = '01'; ++i; }
+    var seen = false;
+    for (; i < w.length; ++i) {
+      if (digits.indexOf(w.charAt(i)) < 0) { if (w.charAt(i) !== '.') { return false; } } else { seen = true; }
+    }
+    return seen;
+  }
+  // pieces of the text: [start, end, kind], and the words defined with :
+  U.forthPieces = function(t) {
+    var out = [], names = [], i = 0, n = t.length, next = '';
+    function piece(a, b, kind) { out.push([a, b, kind]); }
+    function upTo(from, ch) { var j = t.indexOf(ch, from); return j < 0 ? n : j + 1; }
+    while (i < n) {
+      while (i < n) { if (!blank(t.charCodeAt(i))) { break; } ++i; }
+      if (i >= n) { break; }
+      var a = i;
+      while (i < n) { if (blank(t.charCodeAt(i))) { break; } ++i; }
+      var w = t.slice(a, i), lw = w.toLowerCase();
+      if (next) {
+        piece(a, i, next);
+        if (next === 'name') { if (lw !== ':noname') { names.push([a, w]); } }
+        next = '';
+        continue;
+      }
+      if (lw === BSL) { i = t.indexOf(NL, i); if (i < 0) { i = n; } piece(a, i, 'comment'); continue; }
+      if (lw === '(') { i = upTo(i, ')'); piece(a, i, 'comment'); continue; }
+      if (STRINGS[lw]) {
+        var end = STRINGS[lw];
+        i = upTo(i + 1, end);
+        piece(a, i, lw === '.(' ? 'comment' : 'string');
+        continue;
+      }
+      if (lw === ':') { piece(a, i, 'keyword'); next = 'name'; continue; }
+      if (lw === '[char]') { piece(a, i, 'keyword'); next = 'string'; continue; }
+      if (lw === 'char') { piece(a, i, 'keyword'); next = 'string'; continue; }
+      if (MAKERS[lw]) { piece(a, i, 'maker'); next = 'name'; continue; }
+      if (KEYWORDS[lw]) { piece(a, i, 'keyword'); continue; }
+      if (isNumber(lw)) { piece(a, i, 'number'); continue; }
+    }
+    return {pieces: out, names: names};
+  };
+  U.code = function() {
+    if (!U.body) { U.window('Lugforth'); }
+    var MONO = 'font:13px/1.4 monospace;padding:4px 6px;margin:0;border:1px solid transparent;' +
+               'white-space:pre;tab-size:3;box-sizing:border-box;letter-spacing:0;';
+    var all = el('div', 'display:flex;gap:6px;align-items:stretch;min-height:0;');
+    var side = el('div', 'display:flex;flex-direction:column;width:9em;min-height:0;');
+    side.appendChild(el('div', 'font-size:12px;color:#444;', 'Words'));
+    var list = el('div', 'flex:1;overflow:auto;background:#fff;border:1px solid #999;font:12px monospace;min-height:0;');
+    list.setAttribute('data-ui', 'code-words');
+    side.appendChild(list);
+    var area = el('div', 'position:relative;flex:1;min-width:0;background:#fff;border:1px solid #999;');
+    var pre = el('pre', MONO + 'position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;' +
+                        'color:#000;pointer-events:none;');
+    var ta = el('textarea', MONO + 'position:relative;display:block;width:min(46em,70vw);height:20em;' +
+                            'background:transparent;color:transparent;caret-color:#000;resize:vertical;outline:none;');
+    ta.wrap = 'off';
+    ta.spellcheck = false;
+    ta.setAttribute('autocapitalize', 'off');
+    ta.setAttribute('autocomplete', 'off');
+    ta.setAttribute('data-ui', 'code');
+    area.appendChild(pre);
+    area.appendChild(ta);
+    all.appendChild(side);
+    all.appendChild(area);
+    var shown = null;
+    function draw() {
+      shown = null;
+      var t = ta.value, made = U.forthPieces(t), at = 0;
+      var f = document.createDocumentFragment();
+      made.pieces.forEach(function(p) {
+        if (p[0] > at) { f.appendChild(document.createTextNode(t.slice(at, p[0]))); }
+        f.appendChild(el('span', COLOURS[p[2]], t.slice(p[0], p[1])));
+        at = p[1];
+      });
+      f.appendChild(document.createTextNode(t.slice(at) + NL + ' '));   // the last empty line
+      pre.textContent = '';
+      pre.appendChild(f);
+      pre.scrollTop = ta.scrollTop;
+      pre.scrollLeft = ta.scrollLeft;
+      list.textContent = '';
+      made.names.forEach(function(d) {
+        var item = el('div', 'padding:1px 4px;cursor:pointer;white-space:nowrap;overflow:hidden;', d[1]);
+        item.setAttribute('data-ui', 'code-word');
+        item.onmouseenter = function() { item.style.background = '#cdd7e3'; };
+        item.onmouseleave = function() { item.style.background = ''; };
+        item.onclick = function() {   // to the definition: its line at the top, the name selected
+          var line = t.slice(0, d[0]).split(NL).length - 1;
+          ta.focus();
+          ta.setSelectionRange(d[0], d[0] + d[1].length);
+          ta.scrollTop = line * parseFloat(getComputedStyle(ta).lineHeight);
+          pre.scrollTop = ta.scrollTop;
+        };
+        list.appendChild(item);
+      });
+    }
+    ta.uiRefresh = draw;
+    ta.addEventListener('input', function() {
+      if (!shown) { shown = requestAnimationFrame(draw); }
+    });
+    ta.addEventListener('scroll', function() { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; });
+    // Tab puts spaces rather than leaving the box
+    ta.addEventListener('keydown', function(ev) {
+      if (ev.key !== 'Tab') { return; }
+      if (ev.shiftKey) { return; }
+      ev.preventDefault();
+      ta.setRangeText('   ', ta.selectionStart, ta.selectionEnd, 'end');
+      draw();
+    });
+    all.uiGrow = function(styles) {
+      styles.push({e: ta, css: ta.style.cssText});
+      all.style.flex = '3 1 0';
+      ta.style.width = '100%';
+      ta.style.height = '100%';
+      ta.style.resize = 'none';
+    };
+    U.box[U.box.length - 1].appendChild(all);
+    U.widgets.push(ta);
+    ta.uiHandle = all.uiHandle = U.widgets.length;
+    draw();
+    return U.widgets.length;
   };
 
   U.check = function(text) {
@@ -271,7 +563,7 @@ r~
     if (!e) { return; }
     if (e.uiBox) { e.lastChild.textContent = text; return; }
     if (e.tagName === 'INPUT') { e.value = text; return; }
-    if (e.tagName === 'TEXTAREA') { e.value = text; return; }
+    if (e.tagName === 'TEXTAREA') { e.value = text; if (e.uiRefresh) { e.uiRefresh(); } return; }
     if (e.tagName === 'SELECT') { return; }
     e.textContent = text;
   };
@@ -781,6 +1073,9 @@ JSWORD: ui-entry { -- w }
 JSWORD: ui-textarea { -- w }
   return context.ui.make('textarea');
 ~
+JSWORD: ui-code { -- w }
+  return context.ui.code();
+~
 JSWORD: ui-check { a n -- w }
   return context.ui.check(GetString(a, n));
 ~
@@ -867,6 +1162,13 @@ JSWORD: ui-js-text-save { a n }
 ~
 JSWORD: ui-screen-window { f }
   context.screenHost = f ? function(title) { return context.ui.screenFrame(title); } : null;
+~
+JSWORD: ui-screen-fullscreen { f }
+  context.screenFull = f ? true : false;
+~
+JSWORD: ui-screen-stop { }
+  var e = context.ui.get(context.ui.last());
+  if (e) { e.addEventListener('click', function() { if (context.sdl) { if (context.sdl.open) { context.sdl.quit = 1; } } }); }
 ~
 JSWORD: ui-js-reply-length { -- n }
   return context.ui.out.length;

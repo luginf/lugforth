@@ -39,6 +39,7 @@ s" no-such-word" run-text   out$ s" error -13" has?  s" an unknown word" check
 s" 1 0 /" run-text   out$ s" error" has?  s" a division by zero" check
 s" 7 ." run-text   out$ s" 7" has?  s" type is back after an error" check
 ' type defer@ ' live-type <> s" type is restored" check
+s" 3 4 + ." w-code ui-text!  run-full   out$ s" 7" has?  s" run fullscreen runs the code" check
 s" ui_live_test.tmp" w/o create-file throw value tmp
 s" : x 1 ;" tmp write-file throw  tmp close-file throw
 s" ui_live_test.tmp" ui-tf-read  s" : x 1 ;" str=  s" a file is read" check

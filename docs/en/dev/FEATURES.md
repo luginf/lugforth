@@ -1378,3 +1378,46 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   on Run under Xvfb; in headless Chromium: Run, an unknown word, Load
   of `tic80_hello.fth`, Save (the download equals the file), the cart
   run and Esc. Not tried: Haiku, Windows, a phone.
+- Web only (2026-12-05): the button "Run" became
+  "Run in a new window", and "Run fullscreen" (`ui-screen-fullscreen`:
+  the page overlay, then `requestFullscreen`, refused silently when the
+  click is too old or the browser is headless). The frames of
+  `movable` (ports/web/ui.fs) are no longer kept inside the page: only
+  the point taken is clamped to it. `windowButtons` adds minimize (the
+  other children hidden, 220 px wide, `uiPlace` to the bottom left,
+  stacked in `U.minimized`) and maximize (fixed, 100vw by 100vh, the
+  old `cssText` of each element kept to put back; the children marked
+  `uiBody` and those with `uiGrow` grow; a canvas with `ui-onresize`
+  is resized by `U.resize` to the room left; the screen frame sets
+  `host.big`, and `S.layout` then drops the `S.zoom` cap).
+- Web, the run window beside the editor: the screen frame's backdrop
+  has `pointer-events:none` and goes inside `U.root` when a `ui`
+  window is shown, a click puts either above (`U.front`, z-index). The
+  frame remembers where it was left (`U.screenAt`). `ours()` in
+  sdl2.fs leaves the keys to a focused TEXTAREA, INPUT or SELECT; a
+  click on the picture blurs it. While the program runs, Forth is still
+  in `ui-do`: the clicks only queue. `ui-screen-stop` (a JS click
+  handler on the last button) sets `quit` when a screen is open, so
+  Run ends the program, and the queued Run starts it again with the
+  edited code: a restart, not a reload in place.
+- Web, `ui-code`: a `pre` behind a textarea with transparent letters
+  (same monospace font, padding, `white-space:pre`, `wrap=off`, scroll
+  synced, a last line added), spans made with `createTextNode`, no
+  `innerHTML`. `U.forthPieces` splits by blanks, with no regular
+  expression and no backslash (the code sits in an `r|` string inside
+  a JS template string: `String.fromCharCode` for the backslash, bar
+  and tilde): `\` and `( )` comments, the strings (`." s" z" c"
+  abort" r" s\" .( r| r~`), the name after `:` and after the defining
+  words, the control words, the numbers. The names after `:` (not
+  `:noname`) make the list "Words" beside it; a click selects the
+  name and scrolls its line to the top. `setText` calls `uiRefresh`.
+  Posix: `ui-code` is `ui-textarea`; `ui-screen-fullscreen` and
+  `ui-screen-stop` do nothing, the button "Run fullscreen" is web only.
+- Tested in headless Chrome (1200x800): colours and the list, a click
+  on a word, a cart run in a window, "abc" typed in the editor while it
+  runs (none reached the cart), the frame dragged past the right edge,
+  Run again with `4 CLS` (the new colour, the frame at the same place),
+  maximize and minimize of both windows, "Run fullscreen" then Esc;
+  `ui_chess.fs` maximized (the board 448 to 813 by 626, then back).
+  `ui_live_tests.fs` 14 under Xvfb with IUP. Not tried: a phone, a real
+  `requestFullscreen` (headless refuses it).

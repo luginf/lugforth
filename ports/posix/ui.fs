@@ -200,6 +200,12 @@ create ui-xts ui-max cells allot
    ui-tf-fid write-file 0=  ui-tf-fid close-file drop ;
 \ in the browser, screen then opens in a window of the page; here SDL gives a window already
 : ui-screen-window ( f -- )   drop ;
+\ the browser only: the next screen takes the whole screen; here fullscreen does it once open
+: ui-screen-fullscreen ( f -- )   drop ;
+\ the browser only: a click on the last button also ends the screen that runs (quit? is true)
+: ui-screen-stop ( -- )   ;
+\ a box of text for Forth: in the browser in colours, with the list of its words; here a text box
+: ui-code ( -- w )   ui-textarea ;
 : ui-colour-ask ( rgb -- rgb' )   lug-colour sign-extend ;   \ $RRGGBB, -1 when cancelled
 
 ( ---- Running ---- )

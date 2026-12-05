@@ -85,6 +85,7 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 | `ui-picture-button` | `( a w h xt -- )` | a button showing a picture, that runs xt |
 | `ui-entry` | `( -- w )` | one line to type in |
 | `ui-textarea` | `( -- w )` | several lines, with scroll bars |
+| `ui-code` | `( -- w )` | a text box for Forth: in the browser in colours, with the list of its words; elsewhere `ui-textarea` |
 | `ui-check` | `( a n -- w )` | a box to tick |
 | `ui-list` | `( -- w )` | a list, with a scroll bar |
 | `ui-choice` | `( -- w )` | a drop down list |
@@ -118,6 +119,8 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 | `ui-text-open` | `( -- a n )` | the text of a file the user chooses; n is 0 when cancelled |
 | `ui-text-save` | `( a n -- f )` | asks a name and writes the text under it; false when cancelled |
 | `ui-screen-window` | `( f -- )` | in the browser, `screen` opens in a window of the page (see below) |
+| `ui-screen-fullscreen` | `( f -- )` | in the browser, `screen` takes the whole page, and the whole screen if the browser lets it |
+| `ui-screen-stop` | `( -- )` | in the browser, a click on the last button also ends the screen that runs |
 | `ui-colour-ask` | `( rgb -- rgb' )` | a colour chooser, starting at rgb; -1 when cancelled |
 
 The picture of `ui-picture-button` is w by h pixels from the address a,
@@ -189,9 +192,12 @@ usually draws everything again.
   engine of `chess.fs` (see `examples/games/chess/README.md`).
 * `examples/games/draughts/ui_draughts.fs`: draughts on 10x10, French
   rules, against the computer (see its README).
-* `examples/utils/ui_live.fs`: Forth live: paste code, Run shows what
-  it printed and left on the stack, Load and Save a text file; a TIC-80
-  cartridge runs as one.
+* `examples/utils/ui_live.fs`: Forth live: paste code, "Run in a new
+  window" shows what it printed and left on the stack, Load and Save a
+  text file; a TIC-80 cartridge runs as one. In the browser the code is
+  in colours, with the list of the words it defines (`: name`) beside
+  it, a click goes to one; "Run fullscreen" gives the screen the whole
+  page.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
@@ -206,8 +212,14 @@ On the web they are `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
 the page, above the terminal, with the elements of the browser. The same
 words, with these differences:
 
-* The window is moved by its title bar, inside the page. With
-  `ui-onresize` it has a grip at its bottom right corner.
+* The window is moved by its title bar, past the edges of the page
+  too (the point taken stays in the page, so that it can be taken
+  again). With `ui-onresize` it has a grip at its bottom right corner.
+* Its title bar has, as on a desktop, a button to minimize (the window
+  becomes its title bar, at the bottom left) and one to maximize (the
+  whole page; a double click on the title does the same). Maximized,
+  the text boxes grow, and a canvas with `ui-onresize` takes the room
+  left.
 
 * There are no file paths. `ui-file-open` asks the user for a picture,
   which `ui-picture-load` then knows by its name. `ui-file-save` asks
@@ -221,7 +233,15 @@ words, with these differences:
 * `-1 ui-screen-window`: `screen` (gfx, TIC-80) then opens in a window
   of the page, of the size asked, moved by its title bar, its close box
   as `quit!`, instead of over the whole page; `0 ui-screen-window` goes
-  back. Elsewhere it does nothing: SDL opens a window already.
+  back. Elsewhere it does nothing: SDL opens a window already. That
+  window has the buttons to minimize and maximize too (maximized, the
+  picture grows to fit), and leaves the page usable: a text box of the
+  `ui` window can be typed in while the program runs (the keys go to the
+  program again after a click on its picture).
+* `ui-screen-stop`, after a button: a click on it while a screen is
+  open ends the program as its close box does, then its action runs.
+  `ui_live.fs` uses it so that Run starts the program again with the
+  code as it is now, in the same place.
 * The dialogs are boxes of the page, with the same buttons.
 * `bye` after `ui` does nothing: the programs end with `ui-run bye`, and
   the prompt is there once the window is closed.
