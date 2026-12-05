@@ -36,6 +36,11 @@ file). Without it, it looks in `../haiku/` and `../iup/` beside
 `lugforth`, in the folder of `lugforth`, then in the folders of the
 system, the native library before IUP each time.
 
+A library older than `lugforth` (the one of an older package, say)
+still loads: a word whose function it lacks says so when it runs
+(`ui: the library has no lug_polygon...`), and `ui-code` becomes a
+plain `ui-textarea`. Build the library again to get them.
+
 On Windows the releases carry `liblugiup.dll` beside `lugforth.exe`,
 and there is nothing to build. `ui` takes `LUGFORTH_UI`, or
 `liblugiup.dll` where Windows looks: the folder of `lugforth.exe`

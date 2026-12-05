@@ -1467,3 +1467,11 @@ retour pour `forth_run` n'avait pas le pointeur de la pile flottante
   vient après. Testé : `ui_live_tests.fs` 15 avec IUP sous Xvfb et sur
   Haiku, Chrome sans écran (cochée : la fenêtre de l'écran ; décochée :
   toute la page, pas de plein écran).
+- Ensuite : sur Haiku, `ui` échouait en entier ("Error including") avec
+  la bibliothèque du paquet v2026.11.29.1, qui n'a pas `lug_code`,
+  `lug_polygon` ni les fonctions de redimensionnement.
+  `ports/posix/ui.fs` lie chaque fonction par `ui-fn` : une absente
+  devient un mot qui le dit quand il s'exécute (`ui-missing`), et
+  `ui-code` retombe sur `ui-textarea`. Essayé dans la VM avec la
+  bibliothèque du système : ui_live et ui_convert s'ouvrent ; sous wine
+  la DLL se charge toujours.

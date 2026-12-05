@@ -181,6 +181,13 @@ web ou à une nouvelle plateforme. Fait partie de
   l'exposait), la correction fut de renommer le mot (`key-remember`).
   Donnez à tout mot défini après `also posix` un nom qui a peu de
   chances d'exister déjà (ou vérifiez avec `see`/un vocabulaire neuf).
+  Mieux : terminez la partie qui en a besoin par `previous`. `posix` se
+  poursuit dans `forth`, donc en tête de l'ordre il cache aussi les mots
+  de `gfx` derrière tout mot du même nom dans `forth`. Revu le
+  2026-12-05 : le piano roll lancé depuis `ui_live.fs` trouvait le `run`
+  de ui_live au lieu du sien, et Run relançait tout le texte sans fin
+  (pas de fenêtre, un processeur à 100 %). Les deux parties posix du
+  piano roll finissent maintenant par `previous`.
 - Tester avec Xvfb + `xdotool`: `xdotool mousemove --window <id> x y`
   est relatif à la fenêtre et insensible à sa position à l'écran,
   contrairement aux coordonnées de la racine avec `import -window root`

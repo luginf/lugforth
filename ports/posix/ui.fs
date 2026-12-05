@@ -27,6 +27,7 @@ definitions   ( into internals, the top of the search order )
 z" getenv" 1 sysfunc ui-getenv
 DEFINED? GetProcAddress [IF]   \ Windows
 : ui-open? ( z -- f )   LoadLibraryA 0<> ;
+: ui-has? ( h z -- f )   GetProcAddress 0<> ;   \ the library h has the function z
 : ui-find ( -- z )   \ LUGFORTH_UI, then where Windows looks: beside lugforth.exe first
    z" LUGFORTH_UI" ui-getenv ?dup if
      dup c@ if
@@ -49,6 +50,7 @@ create ui-exe 800 allot
    dup 0> if ui-exe swap else drop 0 argv then
    begin dup if 2dup + 1- c@ [char] / <> else 0 then while 1- repeat ;
 : ui-open? ( -- f )   ui-path RTLD_NOW dlopen 0<> ;
+: ui-has? ( h z -- f )   dlsym 0<> ;   \ the library h has the function z
 : ui-beside? ( a n -- f )   \ that name in the folder of lugforth, when it is known
    ui-exe-dir nip 0= if 2drop 0 exit then
    0 ui-path# !  ui-exe-dir ui+  ui+  ui-open? ;
@@ -76,40 +78,48 @@ vocabulary ui
 [defined] apps [if]   also forth  also apps definitions previous  transfer ui  previous   [then]
 also ui definitions
 shared-library lugiup
+\ a function the library lacks (a library older than lugforth, as the one of an older
+\ package): the word says so when it runs, the others still work
+: ui-missing ( z "name" -- )
+   create ,  does> @ ." ui: the library has no " z>s type
+   ." , it is older than lugforth: build it again (docs/en/UI.md)" cr  -1 throw ;
+: ui-fn ( z n "name" -- )   over ['] lugiup >body @ swap ui-has? if lugiup else drop ui-missing then ;
 
 ( ---- The functions of the library; each returns a value, dropped when it has none ---- )
-z" lug_window" 2 lugiup lug-window         z" lug_done" 0 lugiup lug-done
-z" lug_label" 2 lugiup lug-label           z" lug_button" 3 lugiup lug-button
-z" lug_entry" 0 lugiup ui-entry            z" lug_textarea" 0 lugiup ui-textarea
-z" lug_code" 0 lugiup ui-code
-z" lug_check" 2 lugiup ui-check            z" lug_list" 0 lugiup ui-list
-z" lug_choice" 0 lugiup ui-choice          z" lug_slider" 0 lugiup ui-slider
-z" lug_last" 0 lugiup ui-last              z" lug_add" 3 lugiup lug-add
-z" lug_clear" 1 lugiup lug-clear           z" lug_on_change" 2 lugiup lug-on-change
-z" lug_row" 0 lugiup lug-row               z" lug_col" 0 lugiup lug-col
-z" lug_end" 0 lugiup lug-end               z" lug_menu" 2 lugiup lug-menu
-z" lug_menu_end" 0 lugiup lug-menu-end     z" lug_item" 3 lugiup lug-item
-z" lug_set_text" 3 lugiup lug-set-text     z" lug_text" 1 lugiup lug-text
-z" lug_value" 1 lugiup ui-value@           z" lug_set_value" 2 lugiup lug-set-value
-z" lug_message" 2 lugiup lug-message       z" lug_file" 1 lugiup lug-file
-z" lug_show" 0 lugiup lug-show             z" lug_wait" 0 lugiup lug-wait
-z" lug_press" 1 lugiup lug-press           z" lug_test_mouse" 3 lugiup lug-test-mouse
-z" lug_ask" 2 lugiup lug-ask               z" lug_set_title" 2 lugiup lug-set-title
-z" lug_canvas" 3 lugiup lug-canvas         z" lug_ink" 1 lugiup lug-ink
-z" lug_pen" 1 lugiup lug-pen               z" lug_dot" 2 lugiup lug-dot
-z" lug_line" 4 lugiup lug-line             z" lug_rect" 4 lugiup lug-rect
-z" lug_circle" 3 lugiup lug-circle         z" lug_erase" 0 lugiup lug-erase
-z" lug_keep" 0 lugiup lug-keep             z" lug_restore" 0 lugiup lug-restore
-z" lug_pixel" 2 lugiup lug-pixel           z" lug_save" 2 lugiup lug-save
-z" lug_load" 2 lugiup lug-load             z" lug_mouse_kind" 0 lugiup ui-mouse-kind
-z" lug_mouse_x" 0 lugiup lug-mouse-x       z" lug_mouse_y" 0 lugiup lug-mouse-y
-z" lug_on_key" 1 lugiup lug-on-key         z" lug_key" 0 lugiup ui-key
-z" lug_after" 2 lugiup lug-after           z" lug_test_key" 1 lugiup lug-test-key
-z" lug_picture_button" 4 lugiup lug-picture-button   z" lug_colour" 1 lugiup lug-colour
-z" lug_polygon" 2 lugiup lug-polygon       z" lug_on_resize" 1 lugiup lug-on-resize
-z" lug_canvas_width" 0 lugiup lug-canvas-width
-z" lug_canvas_height" 0 lugiup lug-canvas-height
-z" lug_test_resize" 2 lugiup lug-test-resize
+z" lug_window" 2 ui-fn  lug-window         z" lug_done" 0 ui-fn  lug-done
+z" lug_label" 2 ui-fn  lug-label           z" lug_button" 3 ui-fn  lug-button
+z" lug_entry" 0 ui-fn  ui-entry            z" lug_textarea" 0 ui-fn  ui-textarea
+z" lug_code" 0 ui-fn  ui-code
+z" lug_check" 2 ui-fn  ui-check            z" lug_list" 0 ui-fn  ui-list
+z" lug_choice" 0 ui-fn  ui-choice          z" lug_slider" 0 ui-fn  ui-slider
+z" lug_last" 0 ui-fn  ui-last              z" lug_add" 3 ui-fn  lug-add
+z" lug_clear" 1 ui-fn  lug-clear           z" lug_on_change" 2 ui-fn  lug-on-change
+z" lug_row" 0 ui-fn  lug-row               z" lug_col" 0 ui-fn  lug-col
+z" lug_end" 0 ui-fn  lug-end               z" lug_menu" 2 ui-fn  lug-menu
+z" lug_menu_end" 0 ui-fn  lug-menu-end     z" lug_item" 3 ui-fn  lug-item
+z" lug_set_text" 3 ui-fn  lug-set-text     z" lug_text" 1 ui-fn  lug-text
+z" lug_value" 1 ui-fn  ui-value@           z" lug_set_value" 2 ui-fn  lug-set-value
+z" lug_message" 2 ui-fn  lug-message       z" lug_file" 1 ui-fn  lug-file
+z" lug_show" 0 ui-fn  lug-show             z" lug_wait" 0 ui-fn  lug-wait
+z" lug_press" 1 ui-fn  lug-press           z" lug_test_mouse" 3 ui-fn  lug-test-mouse
+z" lug_ask" 2 ui-fn  lug-ask               z" lug_set_title" 2 ui-fn  lug-set-title
+z" lug_canvas" 3 ui-fn  lug-canvas         z" lug_ink" 1 ui-fn  lug-ink
+z" lug_pen" 1 ui-fn  lug-pen               z" lug_dot" 2 ui-fn  lug-dot
+z" lug_line" 4 ui-fn  lug-line             z" lug_rect" 4 ui-fn  lug-rect
+z" lug_circle" 3 ui-fn  lug-circle         z" lug_erase" 0 ui-fn  lug-erase
+z" lug_keep" 0 ui-fn  lug-keep             z" lug_restore" 0 ui-fn  lug-restore
+z" lug_pixel" 2 ui-fn  lug-pixel           z" lug_save" 2 ui-fn  lug-save
+z" lug_load" 2 ui-fn  lug-load             z" lug_mouse_kind" 0 ui-fn  ui-mouse-kind
+z" lug_mouse_x" 0 ui-fn  lug-mouse-x       z" lug_mouse_y" 0 ui-fn  lug-mouse-y
+z" lug_on_key" 1 ui-fn  lug-on-key         z" lug_key" 0 ui-fn  ui-key
+z" lug_after" 2 ui-fn  lug-after           z" lug_test_key" 1 ui-fn  lug-test-key
+z" lug_picture_button" 4 ui-fn  lug-picture-button   z" lug_colour" 1 ui-fn  lug-colour
+z" lug_polygon" 2 ui-fn  lug-polygon       z" lug_on_resize" 1 ui-fn  lug-on-resize
+z" lug_canvas_width" 0 ui-fn  lug-canvas-width
+z" lug_canvas_height" 0 ui-fn  lug-canvas-height
+z" lug_test_resize" 2 ui-fn  lug-test-resize
+\ without lug_code: a plain box of text, the code not in colours
+' lugiup >body @ z" lug_code" ui-has? 0= [IF] : ui-code ( -- w )   ui-textarea ; [THEN]
 
 ( ---- The actions: the library knows them by their number ---- )
 256 constant ui-max

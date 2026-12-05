@@ -1462,3 +1462,10 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   `ui_live_tests.fs` 15 with IUP under Xvfb and on Haiku, headless
   Chrome (ticked: the screen window; unticked: the whole page, no
   fullscreen).
+- Then: on Haiku `ui` failed whole ("Error including") with the
+  library of the v2026.11.29.1 package, which lacks `lug_code`,
+  `lug_polygon`, the resize functions. `ports/posix/ui.fs` binds each
+  function through `ui-fn`: a missing one becomes a word that says so
+  when it runs (`ui-missing`), and `ui-code` falls back on
+  `ui-textarea`. Tried in the VM with the system library: ui_live and
+  ui_convert open; under wine the DLL still loads.

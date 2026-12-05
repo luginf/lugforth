@@ -39,6 +39,12 @@ fichier). Sans cela, il cherche dans `../haiku/` et `../iup/` à côté de
 `lugforth`, dans le dossier de `lugforth`, puis dans les dossiers du
 système, la bibliothèque native avant IUP à chaque fois.
 
+Une bibliothèque plus ancienne que `lugforth` (celle d'un paquet plus
+ancien, par exemple) se charge quand même: un mot dont elle n'a pas la
+fonction le dit quand il s'exécute (`ui: the library has no
+lug_polygon...`), et `ui-code` devient un simple `ui-textarea`.
+Recompilez la bibliothèque pour les avoir.
+
 Sous Windows les versions publiées ont `liblugiup.dll` à côté de
 `lugforth.exe`, et il n'y a rien à compiler. `ui` prend `LUGFORTH_UI`,
 ou `liblugiup.dll` là où Windows cherche: le dossier de `lugforth.exe`

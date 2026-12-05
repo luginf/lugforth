@@ -165,6 +165,13 @@ platform. Part of [README.md](../../../README.md).
   evaluation order happened to expose it), the fix was to rename the
   word (`key-remember`). Give any word defined after `also posix` a name
   unlikely to already exist (or check with `see`/a fresh vocabulary).
+  Better: end the part that needs it with `previous`. `posix` goes on
+  into `forth`, so on top of the order it also hides the words of `gfx`
+  under any word of the same name in `forth`. Met again on 2026-12-05:
+  the piano roll run from `ui_live.fs` found the `run` of ui_live
+  instead of its own, and Run ran the whole text again and again (no
+  window, a CPU at 100%). The two posix parts of the piano roll now end
+  with `previous`.
 - Testing with Xvfb + `xdotool`: `xdotool mousemove --window <id> x y`
   is window-relative and immune to the window's on-screen position,
   unlike plain root coordinates with `import -window root` (a window is

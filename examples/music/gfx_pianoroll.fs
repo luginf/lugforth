@@ -325,6 +325,7 @@ create tmpl 64 allot
   to song-music
   a n delete-file drop ;
 : song-play ( -- ) song-load song-music music ;
+previous   ( posix goes on into forth: left on top, it would hide our words, as run )
 [else]
 : song-stop ( -- ) tune-stop ;
 : song-play ( -- ) build-abc  abctxt abc-n abc-loop ;
@@ -528,6 +529,7 @@ create semi-ratio 10000 , 10595 , 11225 , 11892 , 12599 , 13348 , 14142 , 14983 
   f 150 drum-hit ;
 
 defined? posix [if]
+also posix
 ( a small FluidSynth of its own, so a click sounds like the real instrument;
   lazy: the first preview opens it, silently falls back to beep-preview if no
   soundfont can be reached or the library is missing )
@@ -566,6 +568,7 @@ z" Mix_GetSoundFonts" 0 sdlmix mix-get-soundfonts ( -- z )
   else
     note beep-preview
   then ;
+previous
 [else]
 : preview-pitch ( note -- ) beep-preview ;
 [then]
