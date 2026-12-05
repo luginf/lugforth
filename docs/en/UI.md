@@ -297,27 +297,28 @@ usually draws everything again.
   double click, chosen in the settings) starts one, a drag moves it (its
   place is kept). What they start opens in a window inside the desktop:
   Lugforth live and the other programs of the `ui` words, the files, the
-  settings, writhdeck and the Forth terminal in a terminal window (ed is
-  typed in the terminal, it has no icon here), and the screen of a `gfx`
-  program (SDL draws in a hidden window, each `flip` copies the frame,
-  the keys and the mouse of that window go to `gfx`; one at a time),
-  scaled with its proportions kept, so that its window can be made
-  smaller or bigger, and smaller than a desktop of a fixed size. Console
-  opens the console of SDL (that of `lugforth --gui`) in such a window
-  too, with what it starts (a game runs in it, Esc or its close box
-  brings back the prompt). The files have a Delete button, after a
-  question (a folder must be empty). The settings choose the colour of
-  the desktop, that of the title bars, a fixed size of the desktop (or
-  filling the window), the size of the letters of the Forth terminal and
-  one or two clicks for the icons, and the icons to hide (a hidden one
-  stays in the menu of the logo), kept in `lugforth.ini` with the size
-  of the last terminal window (`desk-bg`, `desk-title`, `desk-area`,
-  `desk-term`, `desk-term-font`, `desk-click`, `desk-hide`; not kept in
-  the browser). Messages, questions, the colour chooser and, outside the
-  browser, the choice of a file open in windows of the desktop too,
-  those of its programs as well. In the browser there are no files and
-  no editors: their icons are left out, and the screen of `gfx` opens in
-  a window of the page inside the desktop.
+  settings, writhdeck in a terminal window (ed is typed in the Console,
+  it has no icon here, nor has the Forth terminal of the SDL desktop:
+  Console is the same prompt), and the screen of a `gfx` program (SDL
+  draws in a hidden window, each `flip` copies the frame, the keys and
+  the mouse of that window go to `gfx`; one at a time), scaled with its
+  proportions kept, so that its window can be made smaller or bigger,
+  and smaller than a desktop of a fixed size. Console opens the console
+  of SDL (that of `lugforth --gui`) in such a window too, with what it
+  starts (a game runs in it, Esc or its close box brings back the
+  prompt). The files have a Delete button, after a question (a folder
+  must be empty). The settings choose the colour of the desktop, that of
+  the title bars, a fixed size of the desktop (or filling the window),
+  the size of the letters of the Forth terminal and one or two clicks
+  for the icons, and the icons to hide (a hidden one stays in the menu
+  of the logo), kept in `lugforth.ini` with the size of the last
+  terminal window (`desk-bg`, `desk-title`, `desk-area`, `desk-term`,
+  `desk-term-font`, `desk-click`, `desk-hide`; not kept in the browser).
+  Messages, questions, the colour chooser and, outside the browser, the
+  choice of a file open in windows of the desktop too, those of its
+  programs as well. In the browser there are no files and no editors:
+  their icons are left out, and the screen of `gfx` opens in a window of
+  the page inside the desktop.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs

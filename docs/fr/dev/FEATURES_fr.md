@@ -1816,3 +1816,18 @@ gauche aurait le logo » (le nom et le signe de l'en-tête du site,
   seule). Testé : `ui_desktop_tests.fs` 22 (la ligne 0 du terminal
   commence par `Lugforth v`), captures sous Xvfb de Console et de Forth.
   Le terminal Forth du bureau SDL (desktop.fs) fait de même.
+- Puis (v2026.12.05.17) : "en mode web console se lance, mais reste
+  bloqué si on le lance une seconde fois ; au final ne garde que
+  console". Toute fenêtre ouverte une seconde fois restait invisible sur
+  le web (terminal, réglages...) : `ports/web/ui.fs` avait deux
+  fonctions JS `blank` dans la même portée depuis les couleurs de
+  ui_live (dc4ab92) ; la seconde, `blank(c)` de la coloration du code,
+  remplaçait celle qui remet à zéro les champs d'une fenêtre, donc
+  `U.shown` restait vrai et `U.show` refusait la nouvelle fenêtre.
+  Renommée `spaceCode`. L'icône Forth (sorte 1, commande `repl`) n'est
+  plus montrée dans le bureau ui (`icon-shown?`, comme Ed) : Console est
+  la même invite ; elle reste dans `lugforth.ini` pour desktop.fs. Testé
+  : Chrome sans écran par CDP, Forth puis Console deux fois de suite
+  avec `bye`, `6 7 * .` dans la dernière, Lugforth live avec ses mots en
+  couleurs ; `ui_desktop_tests.fs` 23 sur IUP sous Xvfb (un local `i` du
+  test de masquage cachait l'indice de boucle, corrigé).

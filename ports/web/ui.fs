@@ -448,7 +448,7 @@ r~
   var COLOURS = {comment: 'color:#6a737d;font-style:italic;', string: 'color:#22863a;',
                  keyword: 'color:#d73a49;font-weight:bold;', maker: 'color:#d73a49;',
                  name: 'color:#6f42c1;font-weight:bold;text-decoration:underline;', number: 'color:#005cc5;'};
-  function blank(c) { return c <= 32; }
+  function spaceCode(c) { return c <= 32; }
   function isNumber(w) {
     var i = 0, digits = '0123456789';
     if (w.charAt(0) === '-') { i = 1; }
@@ -468,10 +468,10 @@ r~
     function piece(a, b, kind) { out.push([a, b, kind]); }
     function upTo(from, ch) { var j = t.indexOf(ch, from); return j < 0 ? n : j + 1; }
     while (i < n) {
-      while (i < n) { if (!blank(t.charCodeAt(i))) { break; } ++i; }
+      while (i < n) { if (!spaceCode(t.charCodeAt(i))) { break; } ++i; }
       if (i >= n) { break; }
       var a = i;
-      while (i < n) { if (blank(t.charCodeAt(i))) { break; } ++i; }
+      while (i < n) { if (spaceCode(t.charCodeAt(i))) { break; } ++i; }
       var w = t.slice(a, i), lw = w.toLowerCase();
       if (next) {
         piece(a, i, next);

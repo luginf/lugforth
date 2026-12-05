@@ -197,6 +197,7 @@ create deco-bufs 4 64 * allot   0 value deco#   0 value deco-n
 : icon-shown? ( i -- f )   \ not ed here (lugforth.ini keeps it for desktop.fs): writhdeck
    dup icon-kind 1 <> if drop -1 exit then   \ does more, and the Forth terminal starts ed
    icon-cmd 2dup s" ed" compare 0= if 2drop 0 exit then
+   2dup s" repl" compare 0= if 2drop 0 exit then   \ nor Forth: Console is the same prompt
    3 min s" ed " compare 0<> ;
 
 create icon-w max-icon cells allot   \ the widget of each icon on the desktop, 0 when none

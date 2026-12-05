@@ -308,23 +308,24 @@ redessine en général le tout.
   un double clic, au choix dans les réglages) en lance une, un glisser
   la déplace (sa place est gardée). Ce qu'elles lancent s'ouvre dans une
   fenêtre à l'intérieur du bureau: Lugforth live et les autres
-  programmes des mots `ui`, les fichiers, les réglages, writhdeck et le
-  terminal Forth dans une fenêtre de terminal (ed se tape dans le
-  terminal, il n'a pas d'icône ici), et l'écran d'un programme `gfx`
-  (SDL dessine dans une fenêtre cachée, chaque `flip` copie l'image, les
-  touches et la souris de cette fenêtre vont à `gfx`; un à la fois), mis
-  à l'échelle en gardant ses proportions, pour qu'on puisse réduire ou
-  agrandir sa fenêtre, et plus petit qu'un bureau de taille fixe.
-  Console ouvre la console SDL (celle de `lugforth --gui`) dans une
-  telle fenêtre aussi, avec ce qu'elle lance (un jeu y tourne, Échap ou
-  sa case de fermeture ramène l'invite). Les fichiers ont un bouton
-  Delete, après une question (un dossier doit être vide). Les réglages
-  choisissent la couleur du bureau, celle des barres de titre, une
-  taille fixe du bureau (ou qui remplit la fenêtre), la taille des
-  lettres du terminal Forth et un ou deux clics pour les icônes, et les
-  icônes à cacher (une icône cachée reste dans le menu du logo), gardés
-  dans `lugforth.ini` avec la taille de la dernière fenêtre de terminal
-  (`desk-bg`, `desk-title`, `desk-area`, `desk-term`, `desk-term-font`,
+  programmes des mots `ui`, les fichiers, les réglages, writhdeck dans
+  une fenêtre de terminal (ed se tape dans la Console, il n'a pas
+  d'icône ici, pas plus que le terminal Forth du bureau SDL : Console
+  est la même invite), et l'écran d'un programme `gfx` (SDL dessine dans
+  une fenêtre cachée, chaque `flip` copie l'image, les touches et la
+  souris de cette fenêtre vont à `gfx`; un à la fois), mis à l'échelle
+  en gardant ses proportions, pour qu'on puisse réduire ou agrandir sa
+  fenêtre, et plus petit qu'un bureau de taille fixe. Console ouvre la
+  console SDL (celle de `lugforth --gui`) dans une telle fenêtre aussi,
+  avec ce qu'elle lance (un jeu y tourne, Échap ou sa case de fermeture
+  ramène l'invite). Les fichiers ont un bouton Delete, après une
+  question (un dossier doit être vide). Les réglages choisissent la
+  couleur du bureau, celle des barres de titre, une taille fixe du
+  bureau (ou qui remplit la fenêtre), la taille des lettres du terminal
+  Forth et un ou deux clics pour les icônes, et les icônes à cacher (une
+  icône cachée reste dans le menu du logo), gardés dans `lugforth.ini`
+  avec la taille de la dernière fenêtre de terminal (`desk-bg`,
+  `desk-title`, `desk-area`, `desk-term`, `desk-term-font`,
   `desk-click`, `desk-hide`; pas gardées dans le navigateur). Messages,
   questions, le choix d'une couleur et, hors du navigateur, le choix
   d'un fichier s'ouvrent aussi dans des fenêtres du bureau, ceux de ses

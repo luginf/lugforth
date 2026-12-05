@@ -66,6 +66,7 @@ previous
 : options-test ( -- )
    s" ed" icon-named dup 0< 0= swap icon-shown? 0= and
    s" writhdeck" icon-named icon-shown? and  s" no ed on this desktop, writhdeck stays" check
+   s" repl" icon-named dup 0< 0= swap icon-shown? 0= and  s" no Forth icon: Console stays" check
    2 to dk-click  3 clicked? 0=  3 clicked? and  4 clicked? 0= and  s" a double click starts an icon" check
    1 to dk-click
    640 480 to dk-area-h to dk-area-w  1200 900 fit-size  450 <= swap 600 <= and
@@ -73,8 +74,8 @@ previous
    0 0 to dk-area-h to dk-area-w
    2 to dk-term-font  t-cw-px 16 = t-ch-px 24 = and  s" larger letters in the terminal" check
    1 to dk-term-font ;
-: hide-line# ( i -- k )   \ its line in the list of the settings, from 1
-   { i }  0  nhide 0 ?do  hide-map i cells + @ i = if drop i 1+ then  loop ;
+: hide-line# ( ic -- k )   \ its line in the list of the settings, from 1
+   { ic }  0  nhide 0 ?do  hide-map i cells + @ ic = if drop i 1+ then  loop ;
 : hide-test ( -- )   \ in the settings: writhdeck hidden, kept in lugforth.ini, shown again
    s" writhdeck" icon-named { i }
    i hide-line# hide-list ui-value!  toggle-hide

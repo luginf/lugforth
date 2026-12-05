@@ -1780,4 +1780,18 @@ the site header, `docs/pages/logo_name.png`, not the round one).
   putting `type` aside a moment (no word of the kernel gives it alone).
   Tested: `ui_desktop_tests.fs` 22 (row 0 of the terminal starts with
   `Lugforth v`), screenshots under Xvfb of Console and Forth. The Forth
-  terminal of the SDL desktop (desktop.fs) does the same..
+  terminal of the SDL desktop (desktop.fs) does the same.
+- Then (v2026.12.05.17): "on the web Console starts, but hangs when
+  started a second time; in the end keep only Console". Any window
+  opened a second time stayed invisible on the web (terminal,
+  Settings...): `ports/web/ui.fs` had two JS functions `blank` in the
+  same scope since the colours of ui_live (dc4ab92); the second,
+  `blank(c)` of the code colouring, replaced the one that resets the
+  fields of a window, so `U.shown` stayed true and `U.show` refused the
+  new window. Renamed `spaceCode`. The Forth icon (kind 1, command
+  `repl`) is not shown in the ui desktop any more (`icon-shown?`, like
+  Ed): Console is the same prompt; it stays in `lugforth.ini` for
+  desktop.fs. Tested: headless Chrome over CDP, Forth then Console twice
+  in a row with `bye`, `6 7 * .` in the last one, Lugforth live with its
+  coloured words; `ui_desktop_tests.fs` 23 on IUP under Xvfb (a local
+  `i` of the hide test shadowed the loop index, fixed)..
