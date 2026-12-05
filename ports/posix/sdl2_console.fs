@@ -1326,7 +1326,7 @@ hex-row FFFFFFFFFFFFFFFFFFFFFFFF
     cx con-cw * margin +  cy top - con-ch * top-px + margin + con-ch 3 / 2* +  con-cw  con-ch 3 /  box
   then
   menu-on if bar-open if draw-bar then hb-hidden 0= if draw-hb then draw-drop draw-picker draw-help then
-  renderer SDL_RenderPresent drop
+  host-flip if host-flip execute else renderer SDL_RenderPresent drop then   ( a host shows it: ui_desktop.fs )
   0 to dirty ;
 
 : con-draw ( -- )
@@ -1467,7 +1467,9 @@ hex-row FFFFFFFFFFFFFFFFFFFFFFFF
   dup $200 = if   ( window resized or turned )
     drop ev 12 + c@ dup 5 = swap 6 = or if relayout then exit then
   drop ;
-: con-pump ( -- ) begin ev SDL_PollEvent sign-extend while con-event repeat  0 to ctrl-cmd ;
+: con-pump ( -- )   ( a host gives its keys and mouse as SDL events first )
+  host-events if host-events execute then
+  begin ev SDL_PollEvent sign-extend while con-event repeat  0 to ctrl-cmd ;
 
 : con-form ( -- rows cols )   con-rows con-cols ;
 also termios
@@ -1528,8 +1530,8 @@ previous
 ( A program opening its own screen does not want the keyboard )
 : keys-clear ( -- )   \ a game that quits on a key leaves it down: its key up went to the console window
   keys 256 erase   scans 512 erase   0 to tq-r   0 to tq-w   0 to last-key ;
-: screen ( w h -- )
-  gfx-off SDL_StopTextInput drop keys-clear  source-id 0= to scr-typed  screen ;
+: screen ( w h -- )   ( the console window goes: a new renderer may have the same address )
+  gfx-off SDL_StopTextInput drop keys-clear  source-id 0= to scr-typed  0 to con-renderer  screen ;
 
 ( ---- The desktop: menu bar, and a TrueType font when there is one ---- )
 ( The font code is loaded when asked: it needs SDL_ttf, which a machine may lack. )

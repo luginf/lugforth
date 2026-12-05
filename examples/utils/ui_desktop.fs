@@ -22,10 +22,13 @@
 \   the logo          at the top left: the menu of the desktop (Lugforth live, a Forth
 \                     terminal, the files, the settings, the programs of the icons, Quit)
 \   the bar           a button for each window the desktop opened: a click puts it above
-\   icons             a click starts them: Lugforth live and the other ui programs, the
-\                     files, the settings, ed, writhdeck and the Forth terminal in windows
-\                     of the desktop; a Forth program of gfx in its own window (SDL; in
-\                     the browser a window of the page)
+\   icons             a click (or a double click, in the settings) starts them: Lugforth
+\                     live and the other ui programs, the files, the settings, writhdeck
+\                     and the Forth terminal in windows of the desktop (ed: typed in the
+\                     terminal); a Forth program of gfx in a window of the desktop, that
+\                     can be made bigger or smaller; Console, the console of SDL
+\                     (lugforth --gui) in a window of its own (in the browser, the
+\                     Forth terminal)
 \ A window of the desktop moves by its title, grows by its corner, and its buttons hide
 \ it (its button of the bar brings it back), make it as big as the desktop, or close it.
 \ While a program of gfx runs, the windows of ui wait (in the browser they go on).
@@ -44,6 +47,9 @@ vocabulary desk-ui   also desk-ui definitions   \ the words of the desktop, out 
 800 value dk-w   600 value dk-h   $2a5070 value dk-bg   28 constant bar-h
 0 value dk-area-w   0 value dk-area-h   \ a fixed size of the desktop, 0 0: it fills its window
 -1 value dk-title   \ the colour of the title bars of its windows, -1: that of the system
+800 value dk-term-w   480 value dk-term-h   \ the size of the terminal window, the last one
+1 value dk-term-font   \ the size of the letters of the terminal: 1, 2 or 3 times 8 pixels
+1 value dk-click   \ the clicks that start an icon: 1 or 2
 include desk_icons.fs
 include term_grid.fs
 
@@ -188,6 +194,12 @@ create deco-bufs 4 64 * allot   0 value deco#   0 value deco-n
    dup 5 = if drop  s" ui_live" cmd-has? if s" ⚡" else s" 🪟" then exit then
    drop game-emoji ;
 : icon-title ( i -- a n )   dup icon-label rot icon-emoji with-emoji ;
+: icon-shown? ( i -- f )   \ not ed here (lugforth.ini keeps it for desktop.fs): writhdeck
+   dup icon-kind 1 <> if drop -1 exit then   \ does more, and the Forth terminal starts ed
+   icon-cmd 2dup s" ed" compare 0= if 2drop 0 exit then
+   3 min s" ed " compare 0<> ;
+
+create icon-w max-icon cells allot   \ the widget of each icon on the desktop, 0 when none
 
 \ the menu of the logo: the icons, Lugforth live, the Forth terminal, Files and Settings
 \ when no icon gives them, Quit. An entry is an icon, or one of these:
@@ -197,7 +209,7 @@ create menu-list max-icon 5 + cells allot   0 value entries
 : icon-is? ( a n kind -- f )   \ an icon of that kind, whose command holds a n
    { a n k }  0  nicon 0 ?do  i icon-kind k = if  i icon-cmd a n search nip nip or  then  loop ;
 : make-entries ( -- )
-   0 to entries  nicon 0 ?do i entry+ loop
+   0 to entries  nicon 0 ?do i icon-shown? if i entry+ then loop
    s" ui_live" 5 icon-is? 0= if e-live entry+ then
    s" repl" 1 icon-is?  s" " 4 icon-is? or 0= if e-term entry+ then
    [defined] open-dir [if] s" " 0 icon-is? 0= if e-files entry+ then [then]   \ none in the browser
@@ -246,22 +258,47 @@ create order-buf 20 cells allot   0 value saved-current
 [then]
 \ a word that runs the program: included, or a text for the terminal
 0 value last-error   \ the error that ended the last program, 0 for none
+also internals
+[defined] sourcefilename! [if]   \ not in the browser: no folders, no command line
+: file-name@ ( -- a n )   sourcefilename ;   \ the file being included, for relative includes
+: file-name! ( a n -- )   sourcefilename! ;
+[else]
+: file-name@ ( -- a n )   0 0 ;   : file-name! ( a n -- )   2drop ;
+[then]
+\ argc 1 as at a prompt: script-bye at the end of a program does not leave
+[defined] 'argc [if]
+: argc! ( n -- )   'argc ! ;
+[else]
+: argc! ( n -- )   drop ;
+[then]
+previous
 : run-guarded ( a n xt -- )   \ xt ( a n -- ) with the order of forth; bye or an error comes back
-   { xt }  0 to last-error
+   file-name@ { xt fa fn }  0 to last-error
+   s" ./-" file-name!   \ an include typed at a prompt: from the folder, not from this file's
    order-keep  ['] terminate defer@ to saved-terminate  ['] desk-terminate ['] terminate defer!
    only forth definitions  0 to bye-asked
    xt catch  bye-asked if drop 0 then
+   fa fn file-name!
    saved-terminate ['] terminate defer!  order-back
    ?dup if  nip nip  dup desk-bye = if drop else dup to last-error say-error then  then ;
 
-[defined] web [if] [else]
+[defined] web [if]
+: cwd-keep ( -- ) ;   : cwd-back ( -- ) ;
+[else]
 also posix
 z" getcwd" 2 sysfunc dk-getcwd
+z" chdir" 1 sysfunc dk-chdir
 previous
+\ SDL on Haiku goes to the folder of lugforth when a screen opens: back to this one
+create desk-cwd 400 allot   0 desk-cwd c!
+: cwd-keep ( -- )   desk-cwd 390 dk-getcwd drop ;
+: cwd-back ( -- )   desk-cwd c@ if desk-cwd dk-chdir drop then ;
 [then]
 
 ( ---- The terminal: ed, writhdeck, a Forth prompt, in a window with a canvas ---- )
-8 constant t-cw-px   12 constant t-ch-px
+: area-fit ( w h -- w' h' )   \ no bigger than a desktop of a fixed size
+   dk-area-w if  swap dk-area-w 40 - 160 max min  swap dk-area-h 90 - 120 max min  then ;
+: t-cw-px ( -- n )   8 dk-term-font * ;   : t-ch-px ( -- n )   12 dk-term-font * ;   \ a cell
 0 value term-win   0 value term-closing   0 value term-dirty   0 value term-busy
 : t-type ( a n -- )   -1 to term-dirty  0 ?do dup i + c@ t-putc loop drop ;
 : t-cell-rgb ( idx9 default -- rgb )   over 0= if nip exit then drop 1- xterm>rgb ;
@@ -278,11 +315,11 @@ create cell-buf 8 allot   0 value cell#
    at $40000 and if fg bg to fg to bg then
    x t-cw-px * y t-ch-px *  2dup  t-ch-px + 1- swap t-cw-px + 1- swap  bg box
    x y t-i 4 * t-chars + ul@ dup 32 > if
-     cp-utf8  x t-cw-px *  y t-ch-px * 2 +  fg words-at
+     cp-utf8  x t-cw-px *  y t-ch-px * 2 dk-term-font * +  fg words-at
    else drop then ;
 : term-draw ( -- )
-   0 to term-dirty
-   t-rows 0 ?do  t-cols 0 ?do  i j t-cell  loop  loop
+   0 to term-dirty  dk-term-font ui-print-scale
+   t-rows 0 ?do  t-cols 0 ?do  i j t-cell  loop  loop  1 ui-print-scale
    t-curvis if
      t-x t-cw-px *  t-y 1+ t-ch-px * 2 -  over t-cw-px + 1-  over 1+  t-fg box
    then ;
@@ -303,7 +340,8 @@ create cell-buf 8 allot   0 value cell#
    k cp-utf8 0 ?do dup i + c@ tq-push loop drop ;
 : term-close ( -- )   -1 to term-closing ;   \ the program is asked to end, then the window goes
 : term-size ( -- )   \ the grid that fits the canvas
-   ui-canvas-size  t-ch-px / t-max-r min 1 max to t-rows  t-cw-px / t-max-c min 1 max to t-cols
+   ui-canvas-size  2dup * if 2dup to dk-term-h to dk-term-w then   \ kept for the next one
+   t-ch-px / t-max-r min 1 max to t-rows  t-cw-px / t-max-c min 1 max to t-cols
    -1 to term-dirty ;
 : term-wait ( -- )   \ until a key, the window drawn again, the other windows alive
    begin
@@ -312,7 +350,10 @@ create cell-buf 8 allot   0 value cell#
      tq-any? term-closing or ui-quitting or
    until ;
 0 value q-flip
-: t-key? ( -- f )   tq-any? ;
+: t-key? ( -- f )   \ writhdeck polls it: the windows drawn and obeyed meanwhile
+   tq-any? if -1 exit then
+   term-dirty if  ui-this >r  term-win ui-use  term-draw  r> ui-use  then
+   ui-poll  tq-any? term-closing or ui-quitting or ;
 : t-key ( -- c )
    tq-any? 0= if term-wait then
    tq-any? if tq-pop exit then
@@ -348,9 +389,18 @@ also internals
 : line-editor ( -- ) ;
 [then]
 previous
+\ the first line of info, up to its revision: Lugforth and its version, as at the start
+create ver-buf 120 allot   0 value ver-n
+: ver-type ( a n -- )   120 ver-n - min 0 max  >r ver-buf ver-n + r@ cmove  r> +to ver-n ;
+: lugforth-version ( -- a n )
+   0 to ver-n  ['] type defer@ >r  ['] ver-type ['] type defer!
+   ['] info catch drop  r> ['] type defer!
+   ver-buf ver-n s"  - rev" search if drop ver-buf - ver-buf swap else 2drop ver-buf 0 then ;
+: hello ( -- )   \ the usual banner of lugforth
+   lugforth-version type crlf  s" =:;============>>" type crlf  s" type 'info' for help" type crlf ;
 : repl ( -- )
    -1 to repl-active  line-editor
-   s" Forth terminal: bye or the x closes it." type crlf
+   hello
    begin
      repl-buf repl-max edit-line to repl-n
      repl-buf repl-n s" bye" compare 0= if 0 else
@@ -368,7 +418,7 @@ previous
    { ca cn ta tn }
    term-busy if s" One terminal at a time" ui-message exit then
    ta tn ui-window
-     80 t-cw-px *  30 t-ch-px *  ['] noop ui-canvas  ['] term-size ui-onresize
+     dk-term-w dk-term-h area-fit  ['] noop ui-canvas  ['] term-size ui-onresize
      ['] term-key ui-onkey  ['] term-close ui-onclose
    ui-this to term-win
    term-win -1 ta tn task-add
@@ -380,7 +430,7 @@ previous
    ca cn ['] term-eval run-guarded
    io-swap
    0 to term-busy
-   term-win ui-close ;
+   term-win ui-close  ini-save ;   \ its size kept
 
 defer desk-run-file   ( a n -- )   \ run-file, below
 ( ---- The files: a list of the folder, Open runs a .fs, opens a folder, edits the rest ---- )
@@ -430,6 +480,17 @@ create edit-cmd 420 allot
    picked-name dup 0= if 2drop exit then
    2dup s" .." compare 0= if 2drop go-up exit then
    dir+ open-path ;
+also posix z" rmdir" 1 sysfunc dk-rmdir previous
+create del-path 420 allot   0 value del#
+: delete-picked ( -- )   \ the line chosen, after a question; a folder only when empty
+   picked-name dup 0= if 2drop exit then
+   2dup s" .." compare 0= if 2drop exit then
+   2dup  0 to msg#  s" Delete " msg+  msg+  s" ?" msg+
+   dir+ 410 min dup to del#  del-path swap cmove  0 del-path del# + c!
+   msg msg# ui-ask 0= if exit then
+   del-path del# folder? if  del-path dk-rmdir  else  del-path del# delete-file  then
+   if s" It could not be deleted (a folder must be empty)" ui-message then
+   fill-files ;
 : files-closed ( -- )   files-win ui-close  0 to w-files ;
 : open-files ( -- )
    w-files if files-win ui-front exit then
@@ -440,6 +501,7 @@ create edit-cmd 420 allot
      ui-row[
        s" Open" ['] open-picked ui-button
        s" Up" ['] go-up ui-button
+       s" Delete" ['] delete-picked ui-button
      ]ui-row
      ['] files-closed ui-onclose
    ui-this to files-win
@@ -603,6 +665,29 @@ create area-sizes   0 , 0 ,  800 , 600 ,  1024 , 768 ,  1280 , 800 ,  1600 , 900
    dk-title 0< if $3a6ea5 else dk-title then  ui-colour-ask dup 0< if drop exit then
    dup to dk-title  ini-save  ui-title-colour! ;
 : plain-title ( -- )   -1 to dk-title  ini-save  -1 ui-title-colour! ;
+0 value font-choice   0 value click-choice
+: pick-font ( -- )   \ the letters of the terminal; one open now takes them
+   font-choice ui-value@ 1 max 3 min to dk-term-font  ini-save
+   term-busy if  ui-this >r  term-win ui-use  term-size  r> ui-use  then ;
+: pick-click ( -- )   click-choice ui-value@ 1 max 2 min to dk-click  ini-save ;
+\ the icons: a hidden one is not on the desktop, but still in the menu of the logo
+0 value hide-list   create hide-map max-icon cells allot   0 value nhide
+create hide-buf 80 allot
+: hidden-title ( i -- a n )   \ its name in the list, with (hidden)
+   icon-title 60 min { a n }
+   a hide-buf n cmove  s"  (hidden)" hide-buf n + swap cmove  hide-buf n 9 + ;
+: fill-hides ( -- )
+   hide-list ui-clear  0 to nhide
+   nicon 0 ?do  i icon-shown? if
+     i icon-hidden? if i hidden-title else i icon-title then  hide-list ui-add
+     i hide-map nhide cells + !  1 +to nhide
+   then loop ;
+: toggle-hide ( -- )
+   hide-list ui-value@ 1-  dup hide-map over cells + @ { k i }
+   k 0< k nhide >= or if exit then
+   i icon-hidden? 0= i icon-hidden!  ini-save
+   i cells icon-w + @ ?dup if  i icon-hidden? 0= swap ui-visible!  then
+   fill-hides  k 1+ hide-list ui-value! ;
 : settings-closed ( -- )   settings-win ui-close  0 to settings-open ;
 : open-settings ( -- )
    settings-open if settings-win ui-front exit then
@@ -611,13 +696,34 @@ create area-sizes   0 , 0 ,  800 , 600 ,  1024 , 768 ,  1280 , 800 ,  1600 , 900
      s" Background colour..." ['] pick-colour ui-button
      ui-row[
        s" Title bar colour..." ['] pick-title ui-button
-       s" Usual title bar" ['] plain-title ui-button
+       s" Default title colour" ['] plain-title ui-button
      ]ui-row
-     s" Size of the desktop" ui-label
-     ui-choice to size-choice
-     #area-sizes 0 ?do  i size-text size-choice ui-add  loop
-     size-now size-choice ui-value!  ['] pick-size ui-onchange
-     s" Close" ['] settings-closed ui-button
+     ui-row[
+       ui-col[
+         s" Size of the desktop" ui-label
+         ui-choice to size-choice
+         #area-sizes 0 ?do  i size-text size-choice ui-add  loop
+         size-now size-choice ui-value!  ['] pick-size ui-onchange
+       ]ui-col
+       ui-col[
+         s" Terminal letters" ui-label
+         ui-choice to font-choice
+         s" Small" font-choice ui-add  s" Large" font-choice ui-add  s" Very large" font-choice ui-add
+         dk-term-font font-choice ui-value!  ['] pick-font ui-onchange
+       ]ui-col
+       ui-col[
+         s" Start an icon with" ui-label
+         ui-choice to click-choice
+         s" One click" click-choice ui-add  s" A double click" click-choice ui-add
+         dk-click click-choice ui-value!  ['] pick-click ui-onchange
+       ]ui-col
+     ]ui-row
+     s" Icons on the desktop" ui-label
+     ui-list to hide-list  fill-hides
+     ui-row[
+       s" Hide or show the icon" ['] toggle-hide ui-button
+       s" Close" ['] settings-closed ui-button
+     ]ui-row
      ['] settings-closed ui-onclose
    ui-this to settings-win  -1 to settings-open
    settings-win -1 s" Settings" s" ⚙️" with-emoji task-add
@@ -632,6 +738,15 @@ desk-gfx [if]
 also-gfx
 -1 to gfx-host
 0 value gfx-win   0 value gfx-running
+0 value gfx-buf   0 value gfx-w   0 value gfx-h   \ the last frame of SDL, its size with the zoom
+0 value gfx-cap   \ the bytes of gfx-buf
+z" SDL_GetRendererOutputSize" 3 sdl SDL_GetRendererOutputSize ( a a a -- n )
+create out-wh 8 allot
+: gfx-room ( w h -- )   \ gfx-buf holds a frame of w by h, cleared when it grows
+   2dup to gfx-h to gfx-w  * 4 * { n }
+   n gfx-cap <= if exit then
+   gfx-buf if gfx-buf free drop 0 to gfx-buf 0 to gfx-cap then
+   n allocate if drop exit then  dup n erase  to gfx-buf  n to gfx-cap ;
 : gfx-key-index ( code -- n | -1 )   \ the index of keys and pressed?
    ui-k-ctrl invert and  ui-k-shift invert and
    dup ui-k-left = if drop key-left exit then
@@ -645,24 +760,44 @@ also-gfx
    k 0< if exit then
    f k keys + c!
    f if  k to last-key  k special-key  code 32 127 within if code tq-push then  then ;
-: gfx-mouse ( -- )
-   ui-mouse zoom / to mouse-y  zoom / to mouse-x   \ as SDL gives them: without the zoom
+0 value fit-w   0 value fit-h   0 value fit-x   0 value fit-y
+: gfx-fit ( -- )   \ where the frame shows in the canvas: as ui-pixels-from puts it
+   ui-canvas-size { cw ch }  cw to fit-w  ch to fit-h
+   cw gfx-h * ch gfx-w * <= if  gfx-h cw * gfx-w 1 max / to fit-h  else  gfx-w ch * gfx-h 1 max / to fit-w  then
+   cw fit-w - 2/ to fit-x  ch fit-h - 2/ to fit-y ;
+: gfx-mouse ( -- )   \ as SDL gives them: in the pixels of the program, without the zoom
+   gfx-fit  ui-mouse { mx my }
+   mx fit-x - width * fit-w 1 max / 0 max width 1- min to mouse-x
+   my fit-y - height * fit-h 1 max / 0 max height 1- min to mouse-y
    ui-mouse-kind ui-down = if 1 LEFT-BUTTON keys + c! then
    ui-mouse-kind ui-up = if 0 LEFT-BUTTON keys + c! then ;
 : gfx-close-box ( -- )   \ the program is asked to end (quit? and Esc), or its last frame goes
    gfx-running if  quit!  1 key-esc keys + c!  else  close-screen  then ;
+: gfx-show ( -- )   \ the last frame, as big as the canvas allows
+   gfx-buf if  ui-pixels if gfx-buf gfx-w gfx-h ui-pixels-from then  then ;
+: gfx-resized ( -- )   ui-this >r  gfx-win ui-use  gfx-show  r> ui-use ;
+: fit-size ( w h -- w' h' )   \ smaller, its proportions kept, inside a desktop of a fixed size
+   dk-area-w 0= if exit then
+   dk-area-w 40 - 160 max  dk-area-h 90 - 120 max { w h aw ah }
+   w aw > if  aw  h aw * w /  to h to w  then
+   h ah > if  w ah * h /  ah  to h to w  then
+   w h ;
 : gfx-open ( w h -- )
-   { w h }
+   { w h }   cwd-back
+   w h gfx-room
    gfx-name count ui-window
-     w h ['] gfx-mouse ui-canvas  ['] gfx-key ui-onkeys  ['] gfx-close-box ui-onclose
+     w h fit-size ['] gfx-mouse ui-canvas  ['] gfx-key ui-onkeys  ['] gfx-close-box ui-onclose
+     ['] gfx-resized ui-onresize
    ui-this to gfx-win
    gfx-win -1 gfx-name count task-add
    ui-run ;
 : gfx-flip ( -- )
    gfx-win 0= if exit then
    ui-this >r  gfx-win ui-use
-   ui-pixels ?dup if  >r renderer 0 $16762004 r> width zoom * 4 * SDL_RenderReadPixels drop  then   \ ABGR8888: bytes R G B A
-   r> ui-use ;
+   renderer out-wh out-wh 4 + SDL_GetRendererOutputSize drop   \ the size SDL really has
+   out-wh sl@ out-wh 4 + sl@ gfx-room
+   gfx-buf if  renderer 0 $16762004 gfx-buf gfx-w 4 * SDL_RenderReadPixels drop  then   \ ABGR8888: bytes R G B A
+   gfx-show  r> ui-use ;
 : gfx-close ( -- )   gfx-win if  gfx-win  0 to gfx-win  ui-close  then ;
 : gfx-hooks ( -- )
    ['] gfx-open to host-open   ['] gfx-flip to host-flip
@@ -674,6 +809,113 @@ previous
 : base-name ( a n -- a' n' )   \ after the last /
    2dup  begin dup while 2dup + 1- c@ [char] / <> while 1- repeat then
    dup if nip /string else 2drop then ;
+
+( ---- The console of SDL, as lugforth --gui, in a window of the desktop: it draws in a hidden
+  window of SDL as a program of gfx does; the keys and the mouse of its window become
+  SDL events, by SDL_PushEvent, for the console and for the programs started in it ---- )
+[defined] gfx-hooks [if]
+also-gfx
+z" SDL_GetWindowID" 1 sdl SDL_GetWindowID ( a -- n )
+z" SDL_SetWindowSize" 3 sdl SDL_SetWindowSize ( a n n -- void )
+z" SDL_HideWindow" 1 sdl SDL_HideWindow ( a -- void )
+0 value con-loaded   0 value con-running
+create sev 64 allot
+: sev-new ( type -- )   sev 64 erase  sev l!  window-handle ?dup if SDL_GetWindowID sev 8 + l! then ;
+: sev-push ( -- )   sev SDL_PushEvent drop ;
+: sdl-sym ( k -- sym | 0 )   \ the key code SDL gives for a key of ui
+   ui-k-ctrl invert and  ui-k-shift invert and
+   dup ui-k-up = if drop $40000052 exit then
+   dup ui-k-down = if drop $40000051 exit then
+   dup ui-k-right = if drop $4000004f exit then
+   dup ui-k-left = if drop $40000050 exit then
+   dup ui-k-home = if drop $4000004a exit then
+   dup ui-k-end = if drop $4000004d exit then
+   dup ui-k-pgup = if drop $4000004b exit then
+   dup ui-k-pgdn = if drop $4000004e exit then
+   dup ui-k-del = if drop $7f exit then
+   dup $ff00 >= if drop 0 exit then
+   fold-case ;
+: sdl-scan ( sym -- n )   \ the place on the keyboard SDL gives with it (keys reads it)
+   dup $40000000 and if $1ff and exit then
+   dup [char] a [char] z 1+ within if [char] a - 4 + exit then
+   dup [char] 1 [char] 9 1+ within if [char] 1 - 30 + exit then
+   dup [char] 0 = if drop 39 exit then
+   dup 13 = if drop 40 exit then   dup 27 = if drop 41 exit then
+   dup 8 = if drop 42 exit then   dup 9 = if drop 43 exit then
+   dup 32 = if drop 44 exit then   $7f = if 76 else 0 then ;
+: con-text ( k -- )   \ a character typed: SDL_TEXTINPUT
+   SDL_TEXTINPUT sev-new  cp-utf8 sev 12 + swap cmove  sev-push ;
+: con-key-ui ( -- )
+   ui-key  ui-mouse-kind ui-key-down =  over sdl-sym  { k down sym }
+   sym 0= if exit then
+   down if SDL_KEYDOWN else SDL_KEYUP then sev-new
+   down sev 12 + c!  sym sdl-scan sev 16 + l!  sym sev 20 + l!  k ui-k-ctrl and if $40 sev 24 + w! then  sev-push
+   down 0= k ui-k-ctrl and or if exit then
+   k 32 < k 127 = or k $ff00 >= or if exit then
+   k con-text ;
+: con-xy ( mx my -- x y )   \ in the pixels of the hidden window
+   gfx-fit  swap fit-x - gfx-w * fit-w 1 max /  swap fit-y - gfx-h * fit-h 1 max / ;
+: con-mouse-ui ( -- )
+   ui-mouse-kind { kind }
+   kind ui-down = if $401 else kind ui-up = if $402 else kind ui-drag = if $400 else exit then then then
+   sev-new  ui-mouse con-xy  sev 24 + l!  sev 20 + l!
+   1 sev 16 + c!   \ the left button
+   kind ui-down = if 1 sev 17 + c! then
+   kind ui-drag <> if 1 sev 18 + c! then
+   sev-push ;
+: con-close-ui ( -- )   SDL_QUIT sev-new sev-push ;   \ as the close box of its window
+: con-sync ( -- )   \ the hidden window of SDL takes the size of the canvas
+   ui-canvas-size { cw ch }
+   cw ch * 0= if exit then
+   cw gfx-w = ch gfx-h = and if gfx-show exit then
+   cw ch gfx-room
+   window-handle cw ch SDL_SetWindowSize drop
+   window-handle SDL_HideWindow drop   \ Haiku showed it on the screen
+   $200 sev-new  6 sev 12 + c!  cw sev 16 + l!  ch sev 20 + l!  sev-push ;   \ SIZE_CHANGED
+: con-sync-in ( -- )   ui-this >r  gfx-win ui-use  con-sync  r> ui-use ;
+: con-host-open ( w h -- )   \ host-open: its window, the canvas fitted to the desktop
+   { w h }   cwd-back
+   0 to gfx-w  0 to gfx-h
+   gfx-name count ui-window
+     w h fit-size ['] con-mouse-ui ui-canvas  ['] con-key-ui ui-onkeys
+     ['] con-close-ui ui-onclose  ['] con-sync ui-onresize
+   ui-this to gfx-win
+   gfx-win -1 gfx-name count task-add
+   ui-run  con-sync-in ;
+: con-hooks ( -- )
+   ['] con-host-open to host-open   ['] gfx-flip to host-flip
+   ['] ui-poll to host-events   ['] gfx-close to host-close ;
+\ what the console takes and gives back: type, key, key?, the size of the terminal, the
+\ line editor's place
+create io-kept 8 cells allot
+also internals [defined] termios [if] also termios [then]
+: io-keep ( -- )
+   ['] type defer@ io-kept !  ['] key defer@ io-kept cell+ !  ['] key? defer@ io-kept 2 cells + !
+   le-place @ io-kept 3 cells + !  le-force @ io-kept 4 cells + !  echo @ io-kept 5 cells + !
+   [defined] form-hook [if] form-hook io-kept 6 cells + ! [then] ;
+: io-back ( -- )
+   io-kept @ ['] type defer!  io-kept cell+ @ ['] key defer!  io-kept 2 cells + @ ['] key? defer!
+   io-kept 3 cells + @ le-place !  io-kept 4 cells + @ le-force !  io-kept 5 cells + @ echo !
+   [defined] form-hook [if] io-kept 6 cells + @ to form-hook [then] ;
+[defined] termios [if] previous [then] previous
+: console-run ( a n -- )   \ loaded once, as lugforth --gui does, then a Forth prompt
+   2drop
+   con-loaded 0= if   \ as gui-load, with the sdl2 of now: its first one loads gfx again
+     s" sdl2 gui-src eval-copy" evaluate  -1 to con-loaded
+   then
+   s" sdl2 desktop console  also sdl2 definitions" evaluate
+   repl ;
+: sdl-console ( -- )
+   gfx-running term-busy or if s" One program of gfx or terminal at a time" ui-message exit then
+   s" Console" s" 🖥️" with-emoji 31 min gfx-name place
+   con-hooks  -1 to gfx-running  -1 to con-running  io-keep  argc >r  1 argc!
+   0 0 ['] console-run run-guarded
+   r> argc!  io-back  screen-open? if close-screen then
+   0 to gfx-running  0 to con-running  0 gfx-name c! ;
+previous
+[else]
+: sdl-console ( -- )   s" repl" s" Console" s" 🖥️" with-emoji run-terminal ;   \ no SDL, the browser
+[then]
 
 ( ---- Starting what an icon says ---- )
 [defined] gfx-hooks [if]
@@ -703,7 +945,7 @@ previous
    i icon-kind 0 = if open-files exit then
    i icon-kind 1 = if i icon-cmd i icon-title run-terminal exit then
    i icon-kind 3 = if open-settings exit then
-   i icon-kind 4 = if s" repl" i icon-title run-terminal exit then
+   i icon-kind 4 = if sdl-console exit then
    i icon-kind 5 = if i run-ui-program exit then
    i icon-title 31 min gfx-name place  i icon-cmd run-file ;
 : live ( -- )   \ Lugforth live, from its icon when there is one
@@ -766,19 +1008,28 @@ create word-name 40 allot
        ui-last dup i cells task-buttons + !  0 swap ui-visible!
      loop
    ]ui-row ;
+-1 value last-icon   0 value last-time
+: clicked? ( i -- f )   \ it starts: at one click, or a second one within half a second
+   dk-click 1 = if drop -1 exit then
+   ms-ticks { i t }
+   i last-icon =  t last-time - 500 <  and if  -1 to last-icon  -1 exit  then
+   i to last-icon  t to last-time  0 ;
 : icon-act ( i -- )   \ a click starts it; a drag left it at a new place, kept
    { i }
    ui-mouse-kind ui-icon-moved = if   \ the area may be bigger than the SDL desktop: as it is
-     ui-mouse  i icon-at 98 + w!  i icon-at 96 + w!  ini-save exit
+     ui-mouse  i icon-at 98 + w!  i icon-at 96 + w!  ini-save  -1 to last-icon exit
    then
-   i launch ;
+   i clicked? if i launch then ;
 : desk-icons ( -- )   \ in the area, where lugforth.ini puts them
-   nicon 0 ?do
+   icon-w max-icon cells erase
+   nicon 0 ?do  i icon-shown? if
      i icon-kind tile tile-w tile-h  i icon-title  i ['] icon-act action-of  ui-icon
      i icon-x i icon-y ui-last ui-move
-   loop ;
+     ui-last i cells icon-w + !
+     i icon-hidden? if 0 ui-last ui-visible! then
+   then loop ;
 : build ( -- )
-   find-home  0 to nicon
+   find-home  cwd-keep  0 to nicon
    ini-load  nicon 0= if default-icons then  no-files
    make-pictures  make-entries
    ['] window-gone ui-onclosed

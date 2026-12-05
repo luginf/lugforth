@@ -185,6 +185,30 @@ static int resize_pixels(intptr_t w, intptr_t h) {
   return 1;
 }
 
+// An image of sw by sh pixels (red, green, blue, opacity), as big as the canvas allows
+// with its proportions kept, in the middle; black around it (a screen of gfx).
+void lug_pixels_from(const unsigned char *src, intptr_t sw, intptr_t sh) {
+  if (!pixels || !src || sw < 1 || sh < 1) { return; }
+  intptr_t dw = width, dh = height;
+  if (dw * sh <= dh * sw) { dh = sh * dw / sw; } else { dw = sw * dh / sh; }
+  if (dw < 1 || dh < 1) { return; }
+  intptr_t ox = (width - dw) / 2, oy = (height - dh) / 2;
+  const uint32_t black = 0xff000000u;   // bytes 0 0 0 255 (little endian)
+  for (intptr_t y = 0; y < height; ++y) {
+    uint32_t *row = (uint32_t *) (pixels + 4 * y * width);
+    if (y < oy || y >= oy + dh) {
+      for (intptr_t x = 0; x < width; ++x) { row[x] = black; }
+      continue;
+    }
+    const uint32_t *from = (const uint32_t *) (src + 4 * ((y - oy) * sh / dh) * sw);
+    for (intptr_t x = 0; x < width; ++x) {
+      if (x < ox || x >= ox + dw) { row[x] = black; }
+      else { row[x] = from[(x - ox) * sw / dw]; }
+    }
+  }
+  dirty = 1;
+}
+
 intptr_t lug_canvas_width(void) { return pixels ? width : 0; }
 intptr_t lug_canvas_height(void) { return pixels ? height : 0; }
 

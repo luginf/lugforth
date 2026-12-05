@@ -1285,6 +1285,30 @@ r~
     }
   };
   U.erase = function() { if (U.pixels) { U.pixels.data.fill(255); U.dirty = true; } };
+  U.pixelsFrom = function(src, sw, sh) {   // sw by sh pixels, as big as fits, black around
+    if (!U.pixels) { return; }
+    if (sw < 1) { return; }
+    if (sh < 1) { return; }
+    const d = U.pixels.data, W = U.width, H = U.height;
+    let dw = W, dh = H;
+    if (dw * sh <= dh * sw) { dh = Math.floor(sh * dw / sw); } else { dw = Math.floor(sw * dh / sh); }
+    if (Math.min(dw, dh) < 1) { return; }
+    const ox = Math.floor((W - dw) / 2), oy = Math.floor((H - dh) / 2);
+    for (let y = 0; y < H; y++) {
+      const sy = Math.floor((y - oy) * sh / dh);
+      for (let x = 0; x < W; x++) {
+        const o = 4 * (y * W + x);
+        const inside = y >= oy && y < oy + dh && x >= ox && x < ox + dw;
+        if (!inside) {
+          d[o] = 0; d[o + 1] = 0; d[o + 2] = 0; d[o + 3] = 255;
+        } else {
+          const f = 4 * (sy * sw + Math.floor((x - ox) * sw / dw));
+          d[o] = src[f]; d[o + 1] = src[f + 1]; d[o + 2] = src[f + 2]; d[o + 3] = src[f + 3];
+        }
+      }
+    }
+    U.dirty = true;
+  };
   U.keep = function() { if (U.pixels) { U.kept.set(U.pixels.data); } };
   U.restore = function() { if (U.pixels) { U.pixels.data.set(U.kept); U.dirty = true; } };
   U.pixel = function(x, y) {   // $RRGGBB, -1 outside
@@ -1566,6 +1590,9 @@ JSWORD: ui-polygon { a n }
 ~
 JSWORD: ui-js-on-resize { id }
   context.ui.onResize(id);
+~
+JSWORD: ui-pixels-from { a w h }
+  context.ui.pixelsFrom(u8.subarray(a, a + 4 * w * h), w, h);
 ~
 JSWORD: ui-canvas-size { -- w h }
   return [context.ui.width, context.ui.height];

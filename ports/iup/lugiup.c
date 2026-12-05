@@ -296,6 +296,13 @@ intptr_t lug_window(const char *a, intptr_t n) {   // 0 when there is no display
   return -1;
 }
 
+// a text or a list keeps the colour of fields: else it takes the one of a window of a
+// desktop around it (BGCOLOR is inherited), grey like a field that cannot be typed in
+static Ihandle *field(Ihandle *ih) {
+  IupSetStrAttribute(ih, "BGCOLOR", IupGetGlobal("TXTBGCOLOR"));
+  return ih;
+}
+
 static Ihandle *add(Ihandle *ih) {   // at the end of the row or column being filled
   if (!column) { lug_window("Lugforth", 8); }
   if (column) { IupAppend(boxes[box_top], ih); }
@@ -340,13 +347,13 @@ void lug_picture_button(const unsigned char *rgba, intptr_t w, intptr_t h, intpt
 }
 
 Ihandle *lug_entry(void) {
-  Ihandle *ih = add(IupText());
+  Ihandle *ih = add(field(IupText()));
   IupSetAttribute(ih, "EXPAND", "HORIZONTAL");
   return ih;
 }
 
 Ihandle *lug_textarea(void) {
-  Ihandle *ih = add(IupText());
+  Ihandle *ih = add(field(IupText()));
   IupSetAttribute(ih, "MULTILINE", "YES");
   IupSetAttribute(ih, "EXPAND", "YES");
   IupSetAttribute(ih, "VISIBLELINES", "5");
@@ -477,12 +484,12 @@ Ihandle *lug_code(void) {
   if (code_text) { return lug_textarea(); }   // one at a time
   code_win = current;
   Ihandle *label = IupLabel("Words");
-  code_list = IupList();
+  code_list = field(IupList());
   IupSetAttribute(code_list, "EXPAND", "VERTICAL");
   IupSetAttribute(code_list, "VISIBLECOLUMNS", "9");
   IupSetAttribute(code_list, "VISIBLELINES", "4");
   IupSetCallback(code_list, "ACTION", (Icallback) (void *) on_code_word);
-  code_text = IupText();
+  code_text = field(IupText());
   IupSetAttribute(code_text, "MULTILINE", "YES");
   IupSetAttribute(code_text, "FORMATTING", "YES");
   IupSetAttribute(code_text, "EXPAND", "YES");
@@ -514,14 +521,14 @@ Ihandle *lug_code(void) {
 Ihandle *lug_check(const char *a, intptr_t n) { return titled(add(IupToggle(0)), a, n); }
 
 Ihandle *lug_list(void) {
-  Ihandle *ih = add(IupList());
+  Ihandle *ih = add(field(IupList()));
   IupSetAttribute(ih, "EXPAND", "YES");
   IupSetAttribute(ih, "VISIBLELINES", "5");
   return ih;
 }
 
 Ihandle *lug_choice(void) {
-  Ihandle *ih = add(IupList());
+  Ihandle *ih = add(field(IupList()));
   IupSetAttribute(ih, "DROPDOWN", "YES");
   return ih;
 }
@@ -785,6 +792,10 @@ intptr_t lug_colour(intptr_t rgb) {   // the colour chosen as $RRGGBB, -1 when c
   return chosen;
 }
 
+static int same_key(int code) {   // Esc is 27, as on the web and Haiku (IUP: K_ESC, $FF1B)
+  return (code & 0xffff) == K_ESC ? (code & ~0xffff) | 27 : code;
+}
+
 static int on_key(Ihandle *ih, int code) {
   Ihandle *focus = IupGetFocus();   // in the desktop: the inner window that has the focus
   int was = current, win = win_of(focus && IupGetInt(focus, "LUGWIN") ? focus : ih);
@@ -796,7 +807,7 @@ static int on_key(Ihandle *ih, int code) {
   use_window(win);
   intptr_t id = key_id;
   use_window(was);
-  if (id) { push_event(win, id, 0, code, 0); }
+  if (id) { push_event(win, id, 0, same_key(code), 0); }
   return IUP_CONTINUE;
 }
 
@@ -1064,12 +1075,26 @@ static void frame_raise(void) {
   GtkWidget *outer = w ? gtk_widget_get_parent(w) : 0;
   GtkWidget *fixed = outer ? gtk_widget_get_parent(outer) : 0;
   if (fixed && GTK_IS_FIXED(fixed)) {
-    int x = 0, y = 0;
-    gtk_container_child_get(GTK_CONTAINER(fixed), outer, "x", &x, "y", &y, NULL);
-    g_object_ref(outer);
-    gtk_container_remove(GTK_CONTAINER(fixed), outer);
-    gtk_fixed_put(GTK_FIXED(fixed), outer, x, y);
-    g_object_unref(outer);
+    GList *kids = gtk_container_get_children(GTK_CONTAINER(fixed));
+    GList *last = g_list_last(kids);
+    int above = last && last->data == outer;
+    g_list_free(kids);
+    // taken out and put back, a text inside loses the focus: a click in it could not type
+    GtkWidget *top = gtk_widget_get_toplevel(w);
+    GtkWidget *focus = GTK_IS_WINDOW(top) ? gtk_window_get_focus(GTK_WINDOW(top)) : 0;
+    if (!above) {   // already above the others: left in its place
+      int x = 0, y = 0;
+      gtk_container_child_get(GTK_CONTAINER(fixed), outer, "x", &x, "y", &y, NULL);
+      g_object_ref(outer);
+      gtk_container_remove(GTK_CONTAINER(fixed), outer);
+      gtk_fixed_put(GTK_FIXED(fixed), outer, x, y);
+      g_object_unref(outer);
+      if (focus && gtk_widget_is_ancestor(focus, outer)) { gtk_widget_grab_focus(focus); }
+    }
+    // the focus left in a window now under it goes: a click there takes it back (on_set_focus)
+    if (focus && !gtk_widget_is_ancestor(focus, outer) && GTK_IS_WINDOW(top)) {
+      gtk_window_set_focus(GTK_WINDOW(top), NULL);
+    }
     if (gtk_widget_get_window(w)) { gdk_window_raise(gtk_widget_get_window(w)); }
     gtk_widget_queue_draw(fixed);
   }
@@ -1077,6 +1102,79 @@ static void frame_raise(void) {
   IupSetAttribute(frame, "ZORDER", "TOP");
 #endif
 }
+
+#ifdef LUG_GTK
+// a click in a text or a list of a window under another one: the widget takes the click,
+// the frame does not see it; the focus that comes in brings that window above
+static void on_set_focus(GtkWindow *top, GtkWidget *widget, gpointer data) {
+  (void) top; (void) data;
+  if (!widget) { return; }
+  int was = current;
+  for (int i = 0; i < WINDOWS; ++i) {
+    if (i == top_win || !used[i]) { continue; }
+    use_window(i);
+    GtkWidget *w = frame ? (GtkWidget *) IupGetAttribute(frame, "WID") : 0;
+    GtkWidget *outer = w ? gtk_widget_get_parent(w) : 0;
+    if (inner && !frame_hidden && outer && gtk_widget_is_ancestor(widget, outer)) {
+      frame_raise();
+      break;
+    }
+  }
+  use_window(was);
+}
+
+static int frame_under(GtkWidget *widget) {   // the inner window that holds this widget, or -1
+  int was = current, found = -1;
+  for (int i = 0; i < WINDOWS && widget; ++i) {
+    if (!used[i]) { continue; }
+    use_window(i);
+    GtkWidget *w = frame ? (GtkWidget *) IupGetAttribute(frame, "WID") : 0;
+    GtkWidget *outer = w ? gtk_widget_get_parent(w) : 0;
+    if (inner && !frame_hidden && outer && (widget == outer || gtk_widget_is_ancestor(widget, outer))) {
+      found = i;
+    }
+  }
+  use_window(was);
+  return found;
+}
+
+// raised once the click is given to its widget: taken out of its container during the
+// click, the widget was gone (GTK-CRITICAL) and a text lost it
+static gboolean raise_later(gpointer data) {
+  int win = GPOINTER_TO_INT(data) - 1;
+  if (win >= 0 && win < WINDOWS && used[win] && win != top_win) {
+    int was = current;
+    use_window(win);
+    frame_raise();
+    use_window(was);
+  }
+  return G_SOURCE_REMOVE;
+}
+
+static void on_any_press(GtkGestureMultiPress *g, gint n, gdouble x, gdouble y, gpointer data) {
+  (void) n; (void) x; (void) y; (void) data;
+  (void) g;
+  GdkEvent *e = gtk_get_current_event();   // the click being given
+  GtkWidget *widget = e ? gtk_get_event_widget(e) : 0;
+  if (e) { gdk_event_free(e); }
+  int win = frame_under(widget);
+  if (win >= 0 && win != top_win) { g_idle_add(raise_later, GINT_TO_POINTER(win + 1)); }
+}
+
+static void watch_focus(void) {   // once for the window of the desktop
+  GtkWidget *w = frame ? (GtkWidget *) IupGetAttribute(frame, "WID") : 0;
+  GtkWidget *top = w ? gtk_widget_get_toplevel(w) : 0;
+  if (!top || !GTK_IS_WINDOW(top) || g_object_get_data(G_OBJECT(top), "lug-focus")) { return; }
+  g_object_set_data(G_OBJECT(top), "lug-focus", top);
+  g_signal_connect(top, "set-focus", G_CALLBACK(on_set_focus), 0);
+  GtkGesture *g = gtk_gesture_multi_press_new(top);
+  gtk_event_controller_set_propagation_phase(GTK_EVENT_CONTROLLER(g), GTK_PHASE_CAPTURE);
+  g_signal_connect(g, "pressed", G_CALLBACK(on_any_press), 0);
+  g_object_set_data_full(G_OBJECT(top), "lug-press", g, g_object_unref);
+}
+#else
+static void watch_focus(void) { }
+#endif
 
 static void cursor_at(int *x, int *y) {   // the mouse on the screen
   const char *at = IupGetGlobal("CURSORPOS");
@@ -1093,7 +1191,13 @@ static int on_frame_press(Ihandle *ih, int button, int pressed, int x, int y, ch
   int was = current, win = win_of(ih);
   use_window(win);
   if (pressed) {
+#ifdef LUG_GTK
+    // after the click: taken out and put back now, the pressed title lost its window and
+    // GTK kept its grab, so that the next click went nowhere
+    if (win != top_win) { g_idle_add(raise_later, GINT_TO_POINTER(win + 1)); }
+#else
     frame_raise();
+#endif
     if (iup_isdouble(status) && !IupGetInt(ih, "LUGGRIP")) {   // a double click: maximized or back
       frame_big = !frame_big;
       frame_place();
@@ -1296,6 +1400,7 @@ static intptr_t frame_show(void) {
   IupSetInt(frame, "CY", frame_y);
   IupAppend(area, frame);
   IupMap(frame);
+  watch_focus();
   title_colours(titlebg);
   IupRefresh(area);
   IupGetIntInt(frame, "RASTERSIZE", &frame_w, &frame_h);   // kept: the canvas may then shrink
@@ -1499,8 +1604,8 @@ unsigned char *lug_pixels(void) {
 
 // Each key pressed and released on the canvas: the action id, with the kind 4 (down) or 5 (up)
 static int on_keypress(Ihandle *ih, int code, int press) {
-  push_event(win_of(ih), IupGetInt(ih, "LUGKEYS"), press ? 4 : 5, code, 0);
-  return IUP_DEFAULT;
+  push_event(win_of(ih), IupGetInt(ih, "LUGKEYS"), press ? 4 : 5, same_key(code), 0);
+  return IUP_IGNORE;   // taken: an arrow would else move the focus away from the canvas (GTK)
 }
 
 void lug_on_keys(intptr_t id) {

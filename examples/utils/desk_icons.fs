@@ -21,7 +21,7 @@
 
 ( ---- Icons: kind 0 the file manager, 1 a command in a terminal window, 2 a Forth program, 3 the settings, 4 the SDL console, 5 a ui program ---- )
 16 constant max-icon
-104 constant icon-size    ( byte 0 kind, 1 to 20 label, 21 to 94 command, 96 and 98 the place )
+104 constant icon-size    ( byte 0 kind, 1 to 20 label, 21 to 94 command, 95 hidden, 96 and 98 the place )
 create icons max-icon icon-size * allot   0 value nicon
 : icon ( kind la ln ca cn -- )   \ label and command, the command of a program is a path from the folder where desk was started
   { kind la ln ca cn }
@@ -38,6 +38,8 @@ create icons max-icon icon-size * allot   0 value nicon
 : icon-kind ( i -- n ) icon-at c@ ;
 : icon-x ( i -- n ) icon-at 96 + uw@ ;
 : icon-y ( i -- n ) icon-at 98 + uw@ ;
+: icon-hidden? ( i -- f ) icon-at 95 + c@ 0<> ;   \ the ui desktop does not show it
+: icon-hidden! ( f i -- ) swap 0<> 1 and swap icon-at 95 + c! ;
 : icon-xy! ( x y i -- )   \ kept inside the desktop
   { x y i }
   x 0 max dk-w 74 - min  i icon-at 96 + w!
@@ -78,6 +80,9 @@ previous
 \ desk-bg=0B3D4D   desk-size=1024x768   desk-icon=kind|x|y|label|command
 \ desk-area=1024x768 (the ui desktop: its fixed size, 0x0 when it fills its window)
 \ desk-title=3A6EA5 (the ui desktop: the title bars of its windows; none: the system's)
+\ desk-term=800x480 desk-term-font=1 desk-click=1 (the ui desktop: its terminal window,
+\ the size of its letters, one or two clicks to start an icon)
+\ desk-hide=label (the ui desktop: an icon it does not show, one line each)
 also posix z" getenv" 1 sysfunc dk-getenv
 z" mkdir" 2 sysfunc dk-mkdir previous
 create ini-path 400 allot   0 value ip-n
@@ -128,7 +133,12 @@ defer ini-each   ( a n -- )
   loop
   old-n ls > if old-buf ls + old-n ls - ini-each then ;
 : desk-line? ( a n -- f )   5 min s" desk-" compare 0= ;
-: keep-other ( a n -- )   2dup desk-line? if 2drop else ib+ ib-nl then ;
+: starts? { a n b m -- f }   n m >= if a m b m compare 0= else 0 then ;
+: own-line? ( a n -- f )   \ a line that ini-save writes again
+  [defined] dk-area-w [if] desk-line? [else]   \ desktop.fs keeps those of the ui desktop
+  2dup s" desk-bg=" starts? >r  2dup s" desk-size=" starts? >r  s" desk-icon=" starts?  r> or r> or
+  [then] ;
+: keep-other ( a n -- )   2dup own-line? if 2drop else ib+ ib-nl then ;
 : ini-save ( -- )
   0 to ini-n
   ini-fetch  ['] keep-other is ini-each  ini-lines
@@ -137,11 +147,17 @@ defer ini-each   ( a n -- )
   [defined] dk-area-w [if]   \ the ui desktop: its fixed size, 0x0 when it fills its window
   s" desk-area=" ib+ dk-area-w ib-num s" x" ib+ dk-area-h ib-num ib-nl
   dk-title 0< 0= if s" desk-title=" ib+ dk-title ib-hex ib-nl then
+  s" desk-term=" ib+ dk-term-w ib-num s" x" ib+ dk-term-h ib-num ib-nl
+  s" desk-term-font=" ib+ dk-term-font ib-num ib-nl
+  s" desk-click=" ib+ dk-click ib-num ib-nl
   [then]
   nicon 0 ?do
     s" desk-icon=" ib+  i icon-kind ib-num  s" |" ib+  i icon-x ib-num  s" |" ib+  i icon-y ib-num
     s" |" ib+  i icon-label ib+  s" |" ib+  i icon-cmd ib+ ib-nl
   loop
+  [defined] dk-area-w [if]
+  nicon 0 ?do  i icon-hidden? if s" desk-hide=" ib+ i icon-label ib+ ib-nl then  loop
+  [then]
   ini-dir ini-mkdirs
   ini-name w/o create-file if drop exit then
   { fid }
@@ -161,6 +177,9 @@ defer ini-each   ( a n -- )
   124 cut 10 number-of to iy
   124 cut to ln to la   ( what is left is the command )
   { ca cn }  ik la ln ca cn ix iy icon@ ;
+: hide-line ( a n -- )   \ the icons of that label are hidden
+  dup if 2dup + 1- c@ 13 = if 1- then then
+  nicon 0 ?do  2dup i icon-label compare 0= if -1 i icon-hidden! then  loop 2drop ;
 : size-line ( a n -- )   \ WIDTHxHEIGHT
   120 cut 10 number-of >r  10 number-of  r> swap dk-size! ;
 : desk-line ( a n -- )
@@ -170,6 +189,10 @@ defer ini-each   ( a n -- )
   [defined] dk-area-w [if]
   s" desk-area=" key-is if 120 cut 10 number-of >r 10 number-of r> to dk-area-w to dk-area-h exit then
   s" desk-title=" key-is if 16 number-of to dk-title exit then
+  s" desk-term=" key-is if 120 cut 10 number-of >r 10 number-of r> 160 max to dk-term-w 96 max to dk-term-h exit then
+  s" desk-term-font=" key-is if 10 number-of 1 max 3 min to dk-term-font exit then
+  s" desk-click=" key-is if 10 number-of 1 max 2 min to dk-click exit then
+  s" desk-hide=" key-is if hide-line exit then
   [then]
   2drop ;
 : ini-load ( -- )

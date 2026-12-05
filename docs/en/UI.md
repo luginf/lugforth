@@ -164,7 +164,8 @@ Beside the characters, `ui-key` gives the same codes on every system
 `ui-k-home`, `ui-k-end`, `ui-k-pgup`, `ui-k-pgdn`, `ui-k-del`; Ctrl with
 a letter is `ui-k-ctrl` or-ed with the capital letter (`ui-k-ctrl
 [char] Q or`), Shift with one of these keys adds `ui-k-shift`. Enter is
-13, Escape 27, Tab 9, Backspace 8.
+13, Escape 27 (IUP gives `K_ESC`, made 27 by `lugiup.c`), Tab 9,
+Backspace 8.
 
 ## Several windows
 
@@ -241,6 +242,7 @@ the top left.
 | `ui-picture-save` | `( a n -- f )` | writes a PNG file |
 | `ui-picture-load` | `( a n -- f )` | reads a picture at the top left |
 | `ui-pixels` | `( -- a )` | the address of the pixels, to write in (not in the browser) |
+| `ui-pixels-from` | `( a w h -- )` | an image of w by h pixels, as big as the canvas allows, its proportions kept, black around it |
 
 `ui-polygon` takes n points at the address a, an x cell then a y cell
 for each, in sixteenths of a pixel (`16 *` for whole pixels), up to 256
@@ -248,8 +250,10 @@ of them. It is filled with the ink, by the even-odd rule.
 
 `ui-pixels` gives the pixels of the canvas, 4 bytes each (red, green,
 blue, opacity) from the top left, row after row: a program that writes
-them itself sees them at the next wait (`ui-step`, `ui-poll`). The
-desktop copies the frames of `gfx` there.
+them itself sees them at the next wait (`ui-step`, `ui-poll`).
+`ui-pixels-from` takes pixels of the same kind, of any size: the
+desktop shows the frames of `gfx` with it, so that their window can be
+made bigger or smaller.
 
 ## A canvas that follows the window
 
@@ -289,21 +293,31 @@ usually draws everything again.
   window it opened, a click brings that window back above the others.
   Its icons are those of the SDL desktop (`desk` lines of
   `lugforth.ini`), flat buttons with an emoji before their name (kept
-  without it in the ini, that the SDL desktop also reads): a click
-  starts one, a drag moves it (its place is kept). What they start opens
-  in a window inside the desktop: Lugforth live and the other programs
-  of the `ui` words, the files, the settings, ed, writhdeck and the
-  Forth terminal in a terminal window, and the screen of a `gfx` program
-  (SDL draws in a hidden window, each `flip` copies the frame, the keys
-  and the mouse of that window go to `gfx`; one at a time). The settings
-  choose the colour of the desktop, that of the title bars and a fixed
-  size of the desktop (or filling the window), kept in `lugforth.ini`
-  (`desk-bg`, `desk-title`, `desk-area`; not kept in the browser).
-  Messages, questions, the colour chooser and, outside the browser, the
-  choice of a file open in windows of the desktop too, those of its
-  programs as well. In the browser there are no files and no editors:
-  their icons are left out, and the screen of `gfx` opens in a window of
-  the page inside the desktop.
+  without it in the ini, that the SDL desktop also reads): a click (or a
+  double click, chosen in the settings) starts one, a drag moves it (its
+  place is kept). What they start opens in a window inside the desktop:
+  Lugforth live and the other programs of the `ui` words, the files, the
+  settings, writhdeck and the Forth terminal in a terminal window (ed is
+  typed in the terminal, it has no icon here), and the screen of a `gfx`
+  program (SDL draws in a hidden window, each `flip` copies the frame,
+  the keys and the mouse of that window go to `gfx`; one at a time),
+  scaled with its proportions kept, so that its window can be made
+  smaller or bigger, and smaller than a desktop of a fixed size. Console
+  opens the console of SDL (that of `lugforth --gui`) in such a window
+  too, with what it starts (a game runs in it, Esc or its close box
+  brings back the prompt). The files have a Delete button, after a
+  question (a folder must be empty). The settings choose the colour of
+  the desktop, that of the title bars, a fixed size of the desktop (or
+  filling the window), the size of the letters of the Forth terminal and
+  one or two clicks for the icons, and the icons to hide (a hidden one
+  stays in the menu of the logo), kept in `lugforth.ini` with the size
+  of the last terminal window (`desk-bg`, `desk-title`, `desk-area`,
+  `desk-term`, `desk-term-font`, `desk-click`, `desk-hide`; not kept in
+  the browser). Messages, questions, the colour chooser and, outside the
+  browser, the choice of a file open in windows of the desktop too,
+  those of its programs as well. In the browser there are no files and
+  no editors: their icons are left out, and the screen of `gfx` opens in
+  a window of the page inside the desktop.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs

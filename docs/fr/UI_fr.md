@@ -170,8 +170,8 @@ systèmes (ceux d'IUP): `ui-k-left`, `ui-k-right`, `ui-k-up`,
 `ui-k-down`, `ui-k-home`, `ui-k-end`, `ui-k-pgup`, `ui-k-pgdn`,
 `ui-k-del`; Ctrl avec une lettre vaut `ui-k-ctrl` combiné (`or`) avec
 la lettre en capitale (`ui-k-ctrl [char] Q or`), Maj avec l'une de ces
-touches ajoute `ui-k-shift`. Entrée vaut 13, Échap 27, Tab 9, retour
-arrière 8.
+touches ajoute `ui-k-shift`. Entrée vaut 13, Échap 27 (IUP donne
+`K_ESC`, changé en 27 par `lugiup.c`), Tab 9, retour arrière 8.
 
 ## Plusieurs fenêtres
 
@@ -252,6 +252,7 @@ l'origine est en haut à gauche.
 | `ui-picture-save` | `( a n -- f )` | écrit un fichier PNG |
 | `ui-picture-load` | `( a n -- f )` | lit une image en haut à gauche |
 | `ui-pixels` | `( -- a )` | l'adresse des pixels, pour y écrire (pas dans le navigateur) |
+| `ui-pixels-from` | `( a w h -- )` | une image de w sur h pixels, aussi grande que la toile le permet, ses proportions gardées, du noir autour |
 
 `ui-polygon` prend n points à l'adresse a, une cellule x puis une
 cellule y pour chacun, en seizièmes de pixel (`16 *` pour des pixels
@@ -261,7 +262,9 @@ règle pair-impair.
 `ui-pixels` donne les pixels de la toile, 4 octets chacun (rouge, vert,
 bleu, opacité) depuis le haut à gauche, ligne après ligne: un programme
 qui les écrit lui-même les voit à la prochaine attente (`ui-step`,
-`ui-poll`). Le bureau y copie les images de `gfx`.
+`ui-poll`). `ui-pixels-from` prend des pixels de la même sorte, de
+n'importe quelle taille: le bureau montre ainsi les images de `gfx`,
+pour qu'on puisse agrandir ou réduire leur fenêtre.
 
 ## Une toile qui suit la fenêtre
 
@@ -301,22 +304,33 @@ redessine en général le tout.
   par fenêtre qu'il a ouverte, un clic remet cette fenêtre au-dessus des
   autres. Ses icônes sont celles du bureau SDL (lignes `desk` de
   `lugforth.ini`), des boutons plats avec un emoji devant leur nom
-  (gardé sans lui dans l'ini, que lit aussi le bureau SDL): un clic en
-  lance une, un glisser la déplace (sa place est gardée). Ce qu'elles
-  lancent s'ouvre dans une fenêtre à l'intérieur du bureau: Lugforth
-  live et les autres programmes des mots `ui`, les fichiers, les
-  réglages, ed, writhdeck et le terminal Forth dans une fenêtre de
-  terminal, et l'écran d'un programme `gfx` (SDL dessine dans une
-  fenêtre cachée, chaque `flip` copie l'image, les touches et la souris
-  de cette fenêtre vont à `gfx`; un à la fois). Les réglages choisissent
-  la couleur du bureau, celle des barres de titre et une taille fixe du
-  bureau (ou qui remplit la fenêtre), gardées dans `lugforth.ini`
-  (`desk-bg`, `desk-title`, `desk-area`; pas gardées dans le
-  navigateur). Messages, questions, le choix d'une couleur et, hors du
-  navigateur, le choix d'un fichier s'ouvrent aussi dans des fenêtres du
-  bureau, ceux de ses programmes aussi. Dans le navigateur il n'y a ni
-  fichiers ni éditeurs: leurs icônes sont écartées, et l'écran de `gfx`
-  s'ouvre dans une fenêtre de la page à l'intérieur du bureau.
+  (gardé sans lui dans l'ini, que lit aussi le bureau SDL): un clic (ou
+  un double clic, au choix dans les réglages) en lance une, un glisser
+  la déplace (sa place est gardée). Ce qu'elles lancent s'ouvre dans une
+  fenêtre à l'intérieur du bureau: Lugforth live et les autres
+  programmes des mots `ui`, les fichiers, les réglages, writhdeck et le
+  terminal Forth dans une fenêtre de terminal (ed se tape dans le
+  terminal, il n'a pas d'icône ici), et l'écran d'un programme `gfx`
+  (SDL dessine dans une fenêtre cachée, chaque `flip` copie l'image, les
+  touches et la souris de cette fenêtre vont à `gfx`; un à la fois), mis
+  à l'échelle en gardant ses proportions, pour qu'on puisse réduire ou
+  agrandir sa fenêtre, et plus petit qu'un bureau de taille fixe.
+  Console ouvre la console SDL (celle de `lugforth --gui`) dans une
+  telle fenêtre aussi, avec ce qu'elle lance (un jeu y tourne, Échap ou
+  sa case de fermeture ramène l'invite). Les fichiers ont un bouton
+  Delete, après une question (un dossier doit être vide). Les réglages
+  choisissent la couleur du bureau, celle des barres de titre, une
+  taille fixe du bureau (ou qui remplit la fenêtre), la taille des
+  lettres du terminal Forth et un ou deux clics pour les icônes, et les
+  icônes à cacher (une icône cachée reste dans le menu du logo), gardés
+  dans `lugforth.ini` avec la taille de la dernière fenêtre de terminal
+  (`desk-bg`, `desk-title`, `desk-area`, `desk-term`, `desk-term-font`,
+  `desk-click`, `desk-hide`; pas gardées dans le navigateur). Messages,
+  questions, le choix d'une couleur et, hors du navigateur, le choix
+  d'un fichier s'ouvrent aussi dans des fenêtres du bureau, ceux de ses
+  programmes aussi. Dans le navigateur il n'y a ni fichiers ni éditeurs:
+  leurs icônes sont écartées, et l'écran de `gfx` s'ouvre dans une
+  fenêtre de la page à l'intérieur du bureau.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs

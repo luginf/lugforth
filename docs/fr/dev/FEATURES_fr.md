@@ -1684,5 +1684,135 @@ gauche aurait le logo » (le nom et le signe de l'en-tête du site,
   Les tests cherchent une tâche par `search` maintenant. Testé : tests
   12 sur IUP et Haiku ; captures sous Xvfb (menu, barre des tâches,
   icônes, titres), Chrome sans tête (menu, icônes) et Haiku (icônes,
-  tâches, titres). Vu sous Haiku, pas corrigé : le terminal Forth s'y
-  ouvre plus petit que ses 80x30 caractères.
+  tâches, titres). Vu sous Haiku : le terminal Forth s'y ouvrait plus
+  petit que ses 80x30 caractères (corrigé plus bas).
+- Ensuite : le bouton des réglages "Usual title bar" renommé "Default
+  title colour" ; "sous Haiku, avec un petit bureau, la fenêtre de
+  Minesweeper dépasse ; il faudrait pouvoir l'agrandir et la réduire,
+  les pixels sont gros" ; "pas compris la différence entre Console et
+  Forth" (dans le bureau ui, les deux lançaient l'invite Forth ; Console
+  est la console SDL de desktop.fs) ; "une taille de police par défaut
+  pour le terminal Forth, dans les réglages", "la fenêtre console sous
+  Haiku est un peu petite, idéalement garder la taille de la dernière
+  ouverture", "Ed ne sert à rien sur le bureau, writhdeck est mieux",
+  "simple ou double clic dans les réglages", et "ouvrir la console SDL
+  (lugforth --gui) depuis le bureau ui". Nouveau mot `ui-pixels-from ( a
+  w h -- )` (`ports/iup/canvas.h`, donc IUP et Haiku ; un jumeau JS sur
+  le web) : une image de n'importe quelle taille, aussi grande que la
+  toile le permet en gardant ses proportions, du noir autour. La fenêtre
+  gfx garde la dernière image lue par `SDL_RenderReadPixels` dans un
+  tampon à elle et la montre avec ce mot à chaque `flip` et à chaque
+  redimensionnement (`ui-onresize`) ; `mouse-x` / `mouse-y` repassent
+  par le même ajustement ; dans un bureau de taille fixe la fenêtre ne
+  s'ouvre pas plus grande que lui (`fit-size`). Console (sorte 4)
+  lançait d'abord `system("'lugforth' --gui </dev/null >/dev/null
+  2>&1 &")`, le chemin
+  de lugforth rendu absolu au départ (un programme gfx peut changer de
+  dossier sous Haiku) ; dans le navigateur, elle reste le terminal
+  Forth. Ed (sorte 1, commande `ed`) n'est pas montré dans le bureau ui
+  (`icon-shown?`) mais reste dans `lugforth.ini` pour desktop.fs.
+  Terminal : une case fait 8x12 fois `dk-term-font` (1 à 3,
+  `ui-print-scale`) ; la taille de la toile est retenue à chaque
+  redimensionnement et écrite à la fermeture du terminal. Double clic :
+  le second clic sur la même icône en moins de 500 ms (`ms-ticks`).
+  Nouvelles clés de l'ini `desk-term=LxH`, `desk-term-font=N`,
+  `desk-click=N`. Haiku : le petit terminal venait de la mise en page,
+  qui donnait à une toile qui suit sa fenêtre sa plus petite taille
+  (160) au lieu de celle demandée ; `to_preferred` dans `lug_show`
+  agrandit la fenêtre de ce qui manque à la toile (le `PreferredSize` de
+  la mise en page faisait 220 de haut, donc pas utilisé). Testé :
+  `ui_desktop_tests.fs` 17 (aussi l'image mise à l'échelle dans une
+  fenêtre plus large, pas de ed, le double clic, l'ajustement dans un
+  bureau de 640x480, de plus grandes lettres) sur IUP sous Xvfb et sur
+  Haiku dans la VM ; `make -C ports/iup test` 14 et `make -C ports/haiku
+  test` ; sous Xvfb : Minesweeper dans un bureau de 800x600, puis réduit
+  par sa poignée (l'image mise à l'échelle, la souris sur la bonne
+  case) ; Console a lancé un processus `lugforth --gui` ; capture sous
+  Haiku : le terminal en 800x480. Pas essayé : un redimensionnement à la
+  main sous Haiku, la console SDL lancée sous Haiku, le jumeau web de
+  `ui-pixels-from` (pas de fenêtre gfx dans le bureau du navigateur).
+- Puis (v2026.12.05.14) : "la console s'ouvre en dehors de la fenêtre",
+  "un bouton effacer (avec confirmation) dans le gestionnaire de
+  fichiers", "Ouvrir sur un fichier texte (LICENSE) plante lugforth".
+  Console lance maintenant la console SDL de `sdl2_console.fs` dans le
+  bureau, dans le même processus : les crochets `host-open` /
+  `host-flip` / `host-events` de la fenêtre gfx, et les touches, le
+  texte et la souris de la fenêtre ui changés en événements SDL
+  (`SDL_PushEvent` : TEXTINPUT, KEYDOWN avec son scancode, que
+  `key-index` lit pour les flèches, boutons et mouvements de souris,
+  SIZE_CHANGED quand la fenêtre change de taille, SDL_QUIT pour sa case
+  de fermeture). Le code de la console est évalué une fois (`sdl2
+  gui-src eval-copy`, pas `gui-load`, qui rechargeait sdl2 et perdait
+  les crochets) ; `type`, `key`, `key?` et les crochets de l'éditeur de
+  ligne sont gardés et remis après. `argc` vaut 1 pendant ce temps, pour
+  que `script-bye` à la fin d'un jeu inclus ne fasse pas `bye` (il
+  donnait "Error including ... -38"), et `sourcefilename` vaut `./-`,
+  pour que `include` lise les chemins depuis le dossier du bureau. Haiku
+  : SDL remontrait sa fenêtre cachée après `SDL_SetWindowSize` (cachée à
+  nouveau), et change de dossier pour celui de lugforth à l'ouverture
+  d'un écran (`cwd-keep` au début, `cwd-back` à chaque écran).
+  `sdl2_console.fs` : `screen` oublie `con-renderer`, un nouveau
+  renderer à la même adresse faisait croire à la console qu'elle était
+  encore montrée. `lugiup.c` : Échap donnait `K_ESC` (`$FF1B`) au lieu
+  de 27, et la fonction des touches rend maintenant `IUP_IGNORE`, sinon
+  GTK ôtait le focus de la toile sur une flèche et les touches suivantes
+  étaient perdues. Le "plantage" de LICENSE était un blocage : writhdeck
+  attend avec `key?`, qui ne traitait aucun événement ui ; `t-key?`
+  dessine maintenant le terminal et appelle `ui-poll`. Fichiers : Delete
+  demande avec `ui-ask`, puis `delete-file` ou `rmdir`. Testé :
+  `ui_desktop_tests.fs` 18 (Delete répondu par une minuterie) sur IUP
+  sous Xvfb et sous Haiku ; `make -C ports/iup test` 14 ;
+  `sdl2_console_tests.fs` 13 ; sous Xvfb : dans la console, `words`, un
+  redimensionnement (le texte remis en page), 2048 avec ses flèches,
+  Échap qui ramène l'invite, la case de fermeture qui ramène au bureau,
+  LICENSE ouvert dans writhdeck ; `lugforth --gui` seul inchangé ;
+  captures sous Haiku : la console avec `6 7 * .` et 2048 dans le
+  bureau. Pas essayé : les touches sous Haiku (rien pour les envoyer
+  dans la VM), le web (Console y reste le terminal Forth).
+- Puis (v2026.12.05.15) : "je ne peux plus taper du texte dans Lugforth
+  live (mais le charger depuis le disque, oui)" et "cacher certaines
+  icônes du bureau". Le texte de Lugforth live, et tout texte ou liste
+  d'une fenêtre du bureau, ne prenait aucune touche sous IUP/GTK (la
+  v.12 commitée faisait pareil). Causes dans `lugiup.c` : une fenêtre
+  est remontée en la retirant de son `GtkFixed` puis en l'y remettant,
+  ce qui faisait perdre le focus à son texte ; c'était fait à chaque
+  action d'une fenêtre qui n'était pas au-dessus (un changement du texte
+  en est une) et pendant le clic sur son titre, dont la toile perdait
+  alors sa fenêtre pendant que GTK gardait sa capture, si bien que le
+  clic suivant n'allait nulle part. Maintenant `frame_raise` laisse en
+  place une fenêtre déjà au-dessus, rend le focus au widget qui l'avait,
+  et ôte le focus d'une fenêtre qui passe dessous ; un clic sur un cadre
+  et tout clic dans une fenêtre sous une autre (pris par un
+  `GtkGestureMultiPress` en phase de capture sur la fenêtre du bureau,
+  puisqu'un texte ou une liste prend le clic avant le cadre) la
+  remontent depuis `g_idle_add`, après le clic. Textes et listes gardent
+  la couleur des champs (`TXTBGCOLOR`) : ils prenaient le gris du cadre,
+  hérité par `BGCOLOR`, qui ressemblait à un champ où l'on ne peut pas
+  taper. Icônes cachées : l'octet 95 de la fiche d'une icône, des lignes
+  `desk-hide=nom` (écrites par le bureau ui seulement) ; l'icône est
+  faite puis cachée par `ui-visible!`, donc Hide or show dans les
+  réglages agit tout de suite ; une icône cachée reste dans le menu du
+  logo. desktop.fs garde maintenant, quand il enregistre, les lignes
+  `desk-` qu'il n'écrit pas (`desk-area`, `desk-term`, `desk-hide`...) :
+  il les effaçait. Les réglages mettent leurs trois choix sur une ligne
+  et tiennent dans un bureau de 800x600. Le bureau web ne se chargeait
+  plus depuis la v.14 (`sourcefilename!` et `'argc` n'y existent pas) :
+  protégé. Testé : `ui_desktop_tests.fs` 22 (cacher, la ligne de l'ini,
+  relue, remontrée) sur IUP sous Xvfb et sous Haiku ; `make -C ports/iup
+  test` ; sous Xvfb à la main : taper dans Lugforth live dans le bureau,
+  Files remonté par son titre puis Live remonté par un clic dans son
+  texte et tapé dedans, Writhdeck caché depuis les réglages et encore
+  caché après un redémarrage, la console toujours tapée ;
+  l'enregistrement de desktop.fs garde l'ini tel quel ; le bureau web se
+  charge dans Chrome sans écran. Pas essayé : taper sous Haiku (pas de
+  touches dans la VM), les réglages dans le navigateur, IUP sous
+  Windows.
+- Puis (v2026.12.05.16) : "pour Console, laisse le prompt habituel de
+  lugforth, pas besoin de rappeler bye or the x closes it", "idem pour
+  Forth". `repl` de ui_desktop.fs écrit la bannière du démarrage
+  (`Lugforth vVERSION`, `=:;============>>`, `type 'info' for help`) ;
+  la version est la première ligne de `info` jusqu'à " - rev", attrapée
+  en mettant `type` de côté un instant (aucun mot du noyau ne la donne
+  seule). Testé : `ui_desktop_tests.fs` 22 (la ligne 0 du terminal
+  commence par `Lugforth v`), captures sous Xvfb de Console et de Forth.
+  Le terminal Forth du bureau SDL (desktop.fs) fait de même.

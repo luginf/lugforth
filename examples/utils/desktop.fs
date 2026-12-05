@@ -444,9 +444,18 @@ create repl-buf repl-max allot
   repl-buf repl-n ['] evaluate catch
   also fm
   ?dup if ." error " . else ."  ok" then crlf ;
+\ the first line of info, up to its revision: Lugforth and its version, as at the start
+create ver-buf 120 allot   0 value ver-n
+: ver-type ( a n -- )   120 ver-n - min 0 max  >r ver-buf ver-n + r@ cmove  r> +to ver-n ;
+: lugforth-version ( -- a n )
+  0 to ver-n  ['] type defer@ >r  ['] ver-type ['] type defer!
+  [ also internals ] ['] info [ previous ] catch drop  r> ['] type defer!
+  ver-buf ver-n s"  - rev" search if drop ver-buf - ver-buf swap else 2drop ver-buf 0 then ;
+: hello ( -- )   \ the usual banner of lugforth
+  lugforth-version type crlf  s" =:;============>>" type crlf  s" type 'info' for help" type crlf ;
 : repl ( -- )
   0 to repl-done  -1 to repl-active  repl-on
-  s" Forth terminal: bye or the x closes it. Up and Down: history, Tab: completion." type crlf
+  hello
   begin
     repl-buf repl-max edit-line to repl-n
     repl-buf repl-n s" bye" compare 0= if -1 to repl-done then

@@ -1398,12 +1398,23 @@ static void fill_screen(void) {   // the window locked
   window->ResizeTo(frame.Width() - 10, frame.Height() - 30);
 }
 
+static void to_preferred(void) {   // a canvas that follows the window is laid out at its least
+  if (!canvas) { return; }          // size (160): the window grows by what it lacks
+  BRect b = canvas->Bounds();
+  float dw = (width - 1) - b.Width(), dh = (height - 1) - b.Height();
+  if (dw <= 0 && dh <= 0) { return; }
+  BRect f = window->Frame();
+  window->ResizeTo(f.Width() + (dw > 0 ? dw : 0), f.Height() + (dh > 0 ? dh : 0));
+  window->Layout(true);
+}
+
 static void show_inside(void) {   // an inner window: on the desktop, below and right of the last
   BRect a = area_now();
   int k = 0;
   for (int i = 0; i < WINDOWS; ++i) { if (i != current && used[i] && windows[i].window && windows[i].window->inner) { ++k; } }
   window->Lock();
   window->Layout(true);
+  to_preferred();
   if (a.IsValid()) {
     BRect f = window->Frame();
     float w = f.Width(), h = f.Height();
@@ -1424,6 +1435,7 @@ long lug_show(void) {   // 0 when there is nothing to show
   } else {
     window->Lock();
     window->Layout(true);
+    to_preferred();
     window->CenterOnScreen();
     if (maximized) { fill_screen(); }
     window->last_place = window->Frame().LeftTop();

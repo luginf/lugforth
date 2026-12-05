@@ -1660,5 +1660,124 @@ the site header, `docs/pages/logo_name.png`, not the round one).
   start, silent as "Error including". The tests find a task by `search`
   now. Tested: tests 12 on IUP and Haiku; screenshots under Xvfb (menu,
   task bar, icons, titles), headless Chrome (menu, icons) and Haiku
-  (icons, tasks, titles). Seen on Haiku, not fixed: the Forth terminal
-  opens smaller than its 80x30 characters there.
+  (icons, tasks, titles). Seen on Haiku: the Forth terminal opened
+  smaller than its 80x30 characters there (fixed below).
+- Then: the settings button "Usual title bar" renamed "Default title
+  colour"; "on Haiku, with a small desktop, the window of Minesweeper
+  goes past it; it should be made bigger and smaller, its pixels are
+  big"; "I did not understand the difference between Console and Forth"
+  (in the ui desktop both started the Forth prompt; Console is the SDL
+  console of desktop.fs); "a default size of the letters of the Forth
+  terminal, in the settings", "the console window is a bit small on
+  Haiku, ideally keep the size of the last one", "Ed is of no use on the
+  desktop, writhdeck is better", "one or two clicks in the settings",
+  and "open the SDL console (lugforth --gui) from the ui desktop". New
+  word `ui-pixels-from ( a w h -- )` (`ports/iup/canvas.h`, so IUP and
+  Haiku; a JS twin on the web): an image of any size, as big as the
+  canvas allows with its proportions, black around it. The gfx window
+  keeps the last frame read by `SDL_RenderReadPixels` in a buffer of its
+  own and shows it with that word at each `flip` and at each resize
+  (`ui-onresize`); `mouse-x` / `mouse-y` come back through the same fit;
+  in a desktop of a fixed size the window opens no bigger than it
+  (`fit-size`). Console (kind 4) first ran `system("'lugforth' --gui
+  </dev/null >/dev/null 2>&1 &")`, the path of lugforth made absolute at
+  the start (a gfx program can change the folder on Haiku); in the
+  browser it stays the Forth terminal. Ed (kind 1, command `ed`) is not
+  shown in the ui desktop (`icon-shown?`) but stays in `lugforth.ini`
+  for desktop.fs. Terminal: a cell is 8x12 times `dk-term-font` (1 to 3,
+  `ui-print-scale`); the canvas size is kept at each resize and written
+  when the terminal closes. Double click: the second click on the same
+  icon within 500 ms (`ms-ticks`). New ini keys `desk-term=WxH`,
+  `desk-term-font=N`, `desk-click=N`. Haiku: the small terminal came
+  from the layout, which gave a canvas that follows its window its least
+  size (160) instead of the one asked; `to_preferred` in `lug_show`
+  grows the window by what the canvas lacks (the layout's
+  `PreferredSize` was 220 high, so not used). Tested:
+  `ui_desktop_tests.fs` 17 (also the frame scaled in a wider window, no
+  ed, the double click, the fit in a 640x480 desktop, larger letters) on
+  IUP under Xvfb and on Haiku in the VM; `make -C ports/iup test` 14 and
+  `make -C ports/haiku test`; under Xvfb: Minesweeper in an 800x600
+  desktop, then made smaller by its grip (the frame scaled, the mouse on
+  the right cell); Console started a `lugforth --gui` process; Haiku
+  screenshot: the terminal at 800x480. Not tried: a resize by hand on
+  Haiku, the SDL console started on Haiku, the web twin of
+  `ui-pixels-from` (no gfx window in the browser desktop).
+- Then (v2026.12.05.14): "the console opens outside the window", "a
+  Delete button (with a question) in the file manager", "Open on a text
+  file (LICENSE) crashes lugforth". Console now runs the SDL console of
+  `sdl2_console.fs` inside the desktop, in the same process: the
+  `host-open` / `host-flip` / `host-events` hooks of the gfx window, and
+  the keys, text and mouse of the ui window turned into SDL events
+  (`SDL_PushEvent`: TEXTINPUT, KEYDOWN with its scancode, which
+  `key-index` reads for the arrows, mouse buttons and motion,
+  SIZE_CHANGED when the window is resized, SDL_QUIT for its close box).
+  The console's code is evaluated once (`sdl2 gui-src eval-copy`, not
+  `gui-load`, which loaded sdl2 again and lost the hooks); `type`,
+  `key`, `key?` and the line editor hooks are kept and put back after.
+  `argc` is 1 meanwhile, so that `script-bye` at the end of an included
+  game does not `bye` (it gave "Error including ... -38"), and
+  `sourcefilename` is `./-` meanwhile, so that `include` reads paths
+  from the folder of the desktop. Haiku: SDL showed its hidden window
+  again after `SDL_SetWindowSize` (hidden again), and it changes the
+  folder to that of lugforth when a screen opens (`cwd-keep` at the
+  start, `cwd-back` at each screen). `sdl2_console.fs`: `screen` forgets
+  `con-renderer`, a new renderer at the same address made the console
+  think it was still shown. `lugiup.c`: Escape gave `K_ESC` (`$FF1B`)
+  instead of 27, and the key callback now returns `IUP_IGNORE`,
+  otherwise GTK moved the focus away from the canvas on an arrow and
+  later keys were lost. The LICENSE "crash" was a freeze: writhdeck
+  waits with `key?`, which pumped no ui events; `t-key?` now draws the
+  terminal and calls `ui-poll`. Files: Delete asks with `ui-ask`, then
+  `delete-file` or `rmdir`. Tested: `ui_desktop_tests.fs` 18 (Delete
+  answered by a timer) on IUP under Xvfb and on Haiku; `make -C
+  ports/iup test` 14; `sdl2_console_tests.fs` 13; under Xvfb: in the
+  console, `words`, a resize (the text laid out again), 2048 with its
+  arrows, Esc back to the prompt, the close box back to the desktop,
+  LICENSE opened in writhdeck; `lugforth --gui` alone unchanged; Haiku
+  screenshots: the console with `6 7 * .` and 2048 inside the desktop.
+  Not tried: keys on Haiku (no way to drive them in the VM), the web
+  (Console stays the Forth terminal there).
+- Then (v2026.12.05.15): "I can no longer type text in Lugforth live
+  (but loading from the disk works)" and "hide some icons of the
+  desktop". The text of Lugforth live, and every text or list of a
+  window inside the desktop, took no keys on IUP/GTK (the committed v.12
+  did the same). Causes in `lugiup.c`: a window is raised by taking it
+  out of its `GtkFixed` and putting it back, which made its text lose
+  the focus; it was done at each action of a window that was not on top
+  (a change of the text is one) and during the click on its title, whose
+  canvas then lost its window while GTK kept its grab, so that the next
+  click went nowhere. Now `frame_raise` leaves a window already on top
+  in place, gives the focus back to the widget that had it, and takes
+  the focus away from a window that goes under; a click on a frame and
+  any click in a window under another one (caught by a
+  `GtkGestureMultiPress` in the capture phase of the window of the
+  desktop, since a text or a list takes the click before the frame)
+  raise it from `g_idle_add`, after the click. Texts and lists keep the
+  colour of fields (`TXTBGCOLOR`): they took the grey of the frame,
+  inherited through `BGCOLOR`, which looked like a field that cannot be
+  typed in. Hidden icons: byte 95 of the icon record, `desk-hide=label`
+  lines (written by the ui desktop only); the icon is made and hidden
+  with `ui-visible!`, so Hide or show in the settings acts at once; a
+  hidden icon stays in the menu of the logo. desktop.fs now keeps, when
+  it saves, the `desk-` lines it does not write (`desk-area`,
+  `desk-term`, `desk-hide`...): it erased them. The settings put their
+  three choices in a row and fit an 800x600 desktop. The web desktop did
+  not load after v.14 (`sourcefilename!` and `'argc` do not exist
+  there): guarded. Tested: `ui_desktop_tests.fs` 22 (hide, the ini line,
+  read again, shown again) on IUP under Xvfb and on Haiku; `make -C
+  ports/iup test`; under Xvfb by hand: typing in Lugforth live inside
+  the desktop, Files raised by its title then Live raised by a click in
+  its text and typed in, Writhdeck hidden from the settings and still
+  hidden after a restart, the console still typed in; desktop.fs saving
+  keeps the ini as it is; the web desktop loads in headless Chrome. Not
+  tried: typing on Haiku (no keys in the VM), the settings in the
+  browser, Windows IUP.
+- Then (v2026.12.05.16): "for Console, keep the usual prompt of
+  lugforth, no need to recall bye or the x closes it", "the same for
+  Forth". `repl` of ui_desktop.fs prints the banner of the start
+  (`Lugforth vVERSION`, `=:;============>>`, `type 'info' for help`);
+  the version is the first line of `info` up to " - rev", caught by
+  putting `type` aside a moment (no word of the kernel gives it alone).
+  Tested: `ui_desktop_tests.fs` 22 (row 0 of the terminal starts with
+  `Lugforth v`), screenshots under Xvfb of Console and Forth. The Forth
+  terminal of the SDL desktop (desktop.fs) does the same..

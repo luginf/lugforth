@@ -127,7 +127,7 @@ z" lug_area" 0 ui-fn  lug-area               z" lug_move" 3 ui-fn  lug-move
 z" lug_area_colour" 1 ui-fn  lug-area-colour
 z" lug_area_size" 2 ui-fn  lug-area-size   z" lug_title_colour" 1 ui-fn  lug-title-colour
 z" lug_poll" 0 ui-fn  lug-poll               z" lug_pixels" 0 ui-fn  ui-pixels
-z" lug_on_keys" 1 ui-fn  lug-on-keys
+z" lug_on_keys" 1 ui-fn  lug-on-keys          z" lug_pixels_from" 3 ui-fn  lug-pixels-from
 z" lug_icon" 6 ui-fn  lug-icon               z" lug_picture_menu" 3 ui-fn  lug-picture-menu
 \ without lug_code: a plain box of text, the code not in colours
 ' lugiup >body @ z" lug_code" ui-has? 0= [IF] : ui-code ( -- w )   ui-textarea ; [THEN]
@@ -226,6 +226,9 @@ $10000000 constant ui-k-shift   \ with a key that is not a character
 1 constant ui-down   2 constant ui-drag   3 constant ui-up   \ ui-mouse-kind
 4 constant ui-key-down   5 constant ui-key-up   6 constant ui-icon-moved   \ ui-mouse-kind: keys of ui-onkeys; an icon dragged (ui-mouse: its place)
 : ui-onkeys ( xt -- )   ui-id lug-on-keys drop ;   \ xt runs when a key goes down and up on the canvas: ui-key
+\ an image of w by h pixels (4 bytes each, as ui-pixels) shown in the canvas, as big as it
+\ fits with its proportions, black around it
+: ui-pixels-from ( a w h -- )   lug-pixels-from drop ;
 : ui-mouse ( -- x y )   lug-mouse-x sign-extend lug-mouse-y sign-extend ;
 : ui-ink ( rgb -- )   lug-ink drop ;
 : ui-pen ( n -- )   lug-pen drop ;   \ thickness in pixels
