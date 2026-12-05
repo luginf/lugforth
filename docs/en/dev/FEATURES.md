@@ -1362,8 +1362,17 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   `ui-text-open ( -- a n )` and `ui-text-save ( a n -- f )`.
   `ports/posix/ui.fs` reads and writes the file (so IUP, Haiku and
   Windows need no change in C); `ports/web/ui.fs` reads the chosen file
-  with `File.text()` (up to `ui-text-max`, 32 KB) and saves by a
-  download.
+  with `File.text()` and saves by a download.
+- Web, texts of any length (2026-12-05): `ui-copy` asks the length of
+  the reply first and grows `ui-text-buf` (a value) in the dictionary,
+  doubling from 32 KB; it cuts, with a message, only what leaves less
+  than 64 KB of dictionary (the web build has 4 MB and no `allocate`).
+  Before, any text above 32 KB was cut silently, `ui-text@` included.
+- Web, `ui-screen-window` (2026-12-05): sets `context.screenHost`;
+  `js-screen` (ports/web/sdl2.fs) then puts its canvas in a frame of
+  `U.screenFrame` (title bar movable, × sets `quit`), `S.overlay` is
+  that frame so `close-screen` removes it, `S.layout` leaves room for
+  the border. Run sets it during the code only. Posix: a no-op word.
 - Tested: `examples/utils/ui_live_tests.fs` (13, posix with IUP under
   Xvfb: output, stack, errors, `type` restored, a file read), a click
   on Run under Xvfb; in headless Chromium: Run, an unknown word, Load

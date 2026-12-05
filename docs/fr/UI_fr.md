@@ -121,6 +121,7 @@ côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
 | `ui-file-save` | `( -- a n )` | le même, pour enregistrer |
 | `ui-text-open` | `( -- a n )` | le texte d'un fichier choisi par l'utilisateur; n vaut 0 si annulé |
 | `ui-text-save` | `( a n -- f )` | demande un nom et y écrit le texte; faux si annulé |
+| `ui-screen-window` | `( f -- )` | dans le navigateur, `screen` s'ouvre dans une fenêtre de la page (voir plus bas) |
 | `ui-colour-ask` | `( rgb -- rgb' )` | un choix de couleur, partant de rgb ; -1 si annulé |
 
 L'image de `ui-picture-button` a w sur h pixels à partir de l'adresse a,
@@ -216,8 +217,17 @@ navigateur. Les mêmes mots, avec ces différences:
 * Il n'y a pas de chemins de fichiers. `ui-file-open` demande une image
   à l'utilisateur, que `ui-picture-load` connaît ensuite par son nom.
   `ui-file-save` demande un nom, et `ui-picture-save` télécharge le
-  fichier PNG. `ui-text-open` lit le fichier texte choisi (jusqu'à
-  32 Ko), `ui-text-save` télécharge le texte sous le nom donné.
+  fichier PNG. `ui-text-open` lit le fichier texte choisi,
+  `ui-text-save` télécharge le texte sous le nom donné.
+* Un texte donné à Forth (`ui-text@`, `ui-text-open`) passe par un
+  tampon de 32 Ko qui grandit dans le dictionnaire pour un texte plus
+  long ; il n'est coupé, avec un message, que si le dictionnaire (4 Mo
+  en tout) n'a plus de place.
+* `-1 ui-screen-window` : `screen` (gfx, TIC-80) s'ouvre alors dans une
+  fenêtre de la page, de la taille demandée, déplacée par sa barre de
+  titre, sa case de fermeture valant `quit!`, au lieu de couvrir toute
+  la page ; `0 ui-screen-window` revient en arrière. Ailleurs il ne
+  fait rien : SDL ouvre déjà une fenêtre.
 * Les boîtes de dialogue sont des boîtes de la page, avec les mêmes
   boutons.
 * `bye` après `ui` ne fait rien: les programmes finissent par

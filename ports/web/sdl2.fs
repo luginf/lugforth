@@ -72,7 +72,9 @@ r~
       if (S.spacer) { S.spacer.style.height = shown + 'px'; }
       return;
     }
-    var s = Math.min(S.zoom, window.innerWidth / S.w, window.innerHeight / S.h);
+    var fw = window.innerWidth, fh = window.innerHeight;
+    if (S.host) { fw -= 24; fh -= 60; }   // a window of the page: its border and title bar
+    var s = Math.min(S.zoom, fw / S.w, fh / S.h);
     S.canvas.style.width = (S.w * s) + 'px';
     S.canvas.style.height = (S.h * s) + 'px';
   };
@@ -199,7 +201,7 @@ r~
   S.close = function() {
     if (S.overlay && S.overlay.parentNode) { S.overlay.parentNode.removeChild(S.overlay); }
     if (S.spacer && S.spacer.parentNode) { S.spacer.parentNode.removeChild(S.spacer); }
-    S.spacer = null; S.layer = false;
+    S.spacer = null; S.layer = false; S.host = null;
     S.silence();
     S.open = false; S.overlay = null; S.canvas = null; S.ctx = null;
     S.down.fill(0); S.hit.fill(0); S.snap.fill(0);
@@ -327,8 +329,17 @@ JSWORD: js-screen { w h z }
     e.preventDefault();
   };
   o.oncontextmenu = function(e) { e.preventDefault(); };
-  document.body.appendChild(o);
-  S.overlay = o; S.canvas = c; S.ctx = c.getContext('2d');
+  // with ui-screen-window (ports/web/ui.fs): in a window of the page, of the size asked
+  S.host = context.screenHost ? context.screenHost(document.title ? document.title : 'Lugforth') : null;
+  if (S.host) {
+    o.style.cssText = 'display:block;touch-action:none;user-select:none;';
+    S.host.body.appendChild(o);
+    S.overlay = S.host.box;
+  } else {
+    document.body.appendChild(o);
+    S.overlay = o;
+  }
+  S.canvas = c; S.ctx = c.getContext('2d');
   S.open = true; S.quit = 0; S.mx = 0; S.my = 0; S.frame = false;
   // Hide the keyboard of a phone (the terminal's hidden textarea had the focus).
   if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
@@ -346,6 +357,7 @@ JSWORD: screen-open? { -- f }
 ~
 JSWORD: title { a n }
   document.title = GetString(a, n);
+  if (context.sdl.host) { context.sdl.host.name.textContent = document.title; }
 ~
 JSWORD: fullscreen { f }
   var S = context.sdl;
