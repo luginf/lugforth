@@ -116,4 +116,5 @@ Pico 2 (RP2350):
   Erratum E9 of the RP2350: an input with the internal pull-down can stay high.
   Wire buttons to ground with the pull-up (as music-button does), or add an
   external pull-down resistor.
-  Built here, not yet tried on a board.
+  Built here, not yet tried on a board (the Pico, rebuilt with the same
+  pico-sdk 2.3.1, works on its board).
