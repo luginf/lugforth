@@ -14,6 +14,7 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
+[defined] lib-needs [if] lib-needs httpd.fs [then]   \ lib/httpd.fs, built in on the ESP32
 also httpd
 
 : handle-index

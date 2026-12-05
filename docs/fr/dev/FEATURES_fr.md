@@ -837,7 +837,8 @@ rouge, `lugforth.ini` écrit), Chrome headless (couleurs, gardées au
 rechargement, `graphic-paper`). Pas essayé sur le téléphone Android, et
 Android ne garde pas de fichier de réglages.
 
-`gfx-tic80` (common/tic80.fs, une chaîne comme abc-parser; démarrages
+`gfx-tic80` (lib/tic80.fs depuis 2026.12.05.18, lu au premier appel par
+le chargeur common/tic80.fs des démarrages
 posix et web): chaque pixel va dans `tic-fb` (un octet par pixel, coupé
 par `tic-span`), et le `flip` de `tic80` envoie l'image entière par
 `draw-indexed` (nouveau dans sdl2, avec `draw-pixels`: une texture créée
@@ -858,7 +859,7 @@ la ligne, que le fichier vienne ligne à ligne (posix) ou entier (web).
 `BTNP`/`KEYP` suivent io.c. `tic80-run` trouve TIC et BOOT par
 `defined?` via `with-layers` (`defined?` est dans lugforth: l'invite nue
 de la console ne le voyait pas), et dans la fenêtre console il remet
-`scr-typed` à 0. Testé: common/tic80_tests.fs (14),
+`scr-typed` à 0. Testé: lib/tic80_tests.fs (14),
 `demos/forthdemo.fth` de TIC-80 sans changement et
 `examples/graphics/tic80_hello.fth` sous Xvfb (aussi depuis `--gui`),
 dans Chrome headless, et la cartouche hello dans
@@ -888,7 +889,7 @@ un tampon z), `RRECT` sa super-ellipse (flottants), `FONT` drawChar avec
 les sprites. `tic80-run` prend une copie (RAM, tuiles, écran) pour
 `RESET` et `SYNC`. Manettes: `pad-button?` dans sdl2 (SDL_GameController
 sous posix, Gamepad API sur le web), sur les boutons 0-31; aucune vraie
-manette essayée. Testé: common/tic80_tests.fs (24) sous posix et dans
+manette essayée. Testé: lib/tic80_tests.fs (24) sous posix et dans
 Chrome sans tête, forthdemo, landscape et Bunnymark (forthmark.fth, 60
 images par seconde sur les deux), la cartouche hello avec un bip, et
 une cartouche plus ancienne écrite pour TIC-80 par Garvalf (dungeon23.fth,
@@ -1299,10 +1300,10 @@ sur le web (`draughts.html`, `terminal.html?run=draughts_console.fs`,
   obligatoire et les pièces prises. Pas essayé sur la console EFI/Pi ni
   le terminal web.
 
-## Fils d'exécution et messages (ports/posix/pthreads.fs) - 2026-12-01
+## Fils d'exécution et messages (lib/pthreads.fs) - 2026-12-01
 
-Le vocabulaire `threads` (couche `lugforth`, chargé au démarrage
-POSIX, pas par `lugforth-mini`): `thread join me send recv recv? lock
+Le vocabulaire `threads` (dans lib/ depuis 2026.12.05.18: `lib-needs
+pthreads.fs`; avant, couche `lugforth`, chargé au démarrage POSIX): `thread join me send recv recv? lock
 unlock main-thread`, d'après le multitâche de l'eForth de chochain (note
 `docs/fr/dev/inspirations/eforth_chochain_fr.md`). Le fichier
 d'uEforth du même nom n'était plus chargé et plantait: sa pile de
@@ -1328,7 +1329,7 @@ retour pour `forth_run` n'avait pas le pointeur de la pile flottante
   (`lock` autour des affichages). `pause` (common/tasks.fs) ne fait plus
   rien quand `main-task` est seule, donc un fil peut appeler `ms`; avec
   des tâches coopératives lancées, il ne le peut pas.
-- Testé: `ports/posix/pthreads_tests.fs` (9 tests, dans `ninja posix`,
+- Testé: `lib/pthreads_tests.fs` (9 tests, dans `ninja posix`,
   passés 30 fois de suite), une somme sur 4 cœurs 3,2 fois plus rapide
   que sur un. Pas essayé: macOS, Termux, `lugforth-static` (les noms
   sont dans sa table de symboles générée).
@@ -1831,3 +1832,65 @@ gauche aurait le logo » (le nom et le signe de l'en-tête du site,
   avec `bye`, `6 7 * .` dans la dernière, Lugforth live avec ses mots en
   couleurs ; `ui_desktop_tests.fs` 23 sur IUP sous Xvfb (un local `i` du
   test de masquage cachait l'indice de boucle, corrigé).
+
+
+## Le dossier lib/: bibliothèques hors du binaire - 2026-12-05
+
+Alan a demandé un état des lieux des mots intégrés utilisés par un ou
+deux exemples, puis: "Sors tic-80 pour voir, on verra ensuite si tout
+fonctionne pareillement avec include (web, haiku, linux). Sors également
+httpd, web-interface, telnetd et pthreads dans lib dédiée", dans un seul
+`lib/` à la racine, chargeable depuis n'importe quel dossier. Fait en
+v2026.12.05.18:
+
+- `lib/tic80.fs`: le corps de l'ancienne chaîne `tic80-source` (58 Ko).
+  `common/tic80.fs` ne garde que le chargeur (`tic80-loader`,
+  `gfx-tic80`, la détection des cartouches `tic80-cart?`
+  `tic80-included` `tic80-forth?`), donc `lugforth cart.fth` et les
+  cartouches de Lugforth live marchent comme avant; `tic80-lib` lit le
+  fichier (`lib-path` sous POSIX, `include lib/tic80.fs` sur le web,
+  copié dans `out/web/lib/` et dans `demo/lib/` du site).
+- `lib/httpd.fs`, `lib/telnetd.fs`, `lib/web_interface.fs`: déplacés
+  tels quels de ports/posix, toujours des chaînes paresseuses. Le
+  démarrage ESP32 les intègre de là (`needs ../../lib/...`:
+  l'importateur développe un `needs` partout, vérifié avec
+  tools/importation.py). `lib/pthreads.fs` (et ses tests): il était
+  compilé au démarrage, le vocabulaire `threads` n'est donc plus dans le
+  binaire ni dans layers.fs.
+- `ports/posix/lib_path.fs` (démarrages posix et mini): `lib-path ( a n
+  -- a2 n2 )` et `lib-needs ( "nom" -- )` (couche apps). Ordre:
+  $LUGFORTH_LIB, à côté de lugforth, ../../lib, ../share/lugforth/lib,
+  ../data/lugforth/lib, $LUGFORTH_EXAMPLES/../lib,
+  ~/config/data/lugforth/lib et /boot/system/data/lugforth/lib (Haiku).
+  Le dossier de lugforth: readlink de /proc/self/exe (cherché avec dlsym
+  à l'exécution), sinon argv 0, sinon PATH pour un nom nu (Haiku,
+  macOS). Son premier tampon s'appelait `lib-name`, qui masquait le
+  `lib-name` de posix.fs (noms des bibliothèques SDL): renommé
+  `lib-wanted`.
+- Paquets: tools/release_lib.sh (lib/ sans les tests) dans l'archive
+  Linux et le zip macOS (à côté de lugforth), Haiku (data/lugforth/lib)
+  ; make_appimage.sh `--lib DIR` (usr/share/lugforth/lib).
+  tools/static_syms.py lit aussi lib/ (fonctions pthread du binaire
+  statique). Windows n'a pas lib-needs (son propre lib/ et lib-include).
+- Tailles: out/posix/lugforth 518392 -> 452856 octets; lugforth-mini
+  182520 -> 186616 (lib_path.fs).
+- Testé: ninja posix (tous les tests, pthreads 9 depuis lib/),
+  tic80_tests 24 depuis un autre dossier, `lugforth tic80_hello.fth`
+  depuis un autre dossier, gfx-tic80 à une invite nue, lib-needs
+  httpd/telnetd/pthreads avec LUGFORTH_LIB, LUGFORTH_EXAMPLES et les
+  dispositions archive, AppImage et Haiku simulées; lugforth-static
+  (threads, lib-path); ui_live_tests 15 sous Xvfb; gfx-tic80 sur le web
+  dans Chrome sans écran par CDP. VM Haiku: lib-path par chemin complet
+  et par nom nu via PATH, pthreads_tests 9 (premier essai des threads
+  sous Haiku), tic80_tests 23/24, le même échec test-pmem-time qu'avant
+  le changement.
+- Android (écrit à l'aveugle, sa chaîne de compilation n'est pas sur ce
+  PC): build_apk.sh met lib/ dans les assets (assets/lib, et
+  assets/web/lib/tic80.fs pour la page web), Files.java le copie dans
+  <home>/lib à chaque démarrage, SdlActivity fixe LUGFORTH_LIB. Termux:
+  install.sh copie lib/ dans $PREFIX/share/lugforth/lib
+  (../share/lugforth/lib depuis $PREFIX/bin). NOTICE nomme lib/tic80.fs
+  (la police de TIC-80) et lib/pthreads.fs. Web: une cartouche (`\
+  script: forth`, `: TIC 2 CLS ... RECT ;`) lancée depuis Lugforth live
+  dans Chrome sans écran dessine dans sa fenêtre (les mots de TIC-80
+  arrivent maintenant par une lecture asynchrone).

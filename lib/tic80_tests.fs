@@ -12,12 +12,12 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-( Tests of the TIC-80 words, common/tic80.fs )
+( Tests of the TIC-80 words, lib/tic80.fs, loaded by gfx-tic80 of common/tic80.fs )
 \
 \ Needs libSDL2. Run with:
-\   SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy lugforth common/tic80_tests.fs
+\   SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy lugforth lib/tic80_tests.fs
 
-needs testing.fs
+needs ../common/testing.fs
 
 gfx-tic80
 ( pixel@ reads the window, 3 times as big, on POSIX; the canvas of the page is 240x136 )

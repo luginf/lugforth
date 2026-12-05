@@ -26,6 +26,7 @@ public class SdlActivity extends SDLActivity implements MenuBar.Target {
       Os.setenv("LUGFORTH_HOME", home.getPath(), true);
       Os.setenv("LUGFORTH_CWD", new File(home, "examples").getPath(), true);
       Os.setenv("LUGFORTH_FONT", new File(home, "font.ttf").getPath(), true);
+      Os.setenv("LUGFORTH_LIB", new File(home, "lib").getPath(), true);  // lib-needs, gfx-tic80
     } catch (ErrnoException e) {
       android.util.Log.e("lugforth", "setenv failed", e);
     }

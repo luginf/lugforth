@@ -86,9 +86,14 @@ GROUPS = {
   'allocation': 'Memory allocation', 'desktop': 'Desktop', 'asm': 'Assembler',
 }
 
+# the vocabularies of the files of lib/, which are not built in: read them first
+LIB_OF = {'httpd': 'httpd.fs', 'telnetd': 'telnetd.fs', 'web-interface': 'httpd.fs lib-needs web_interface.fs',
+          'threads': 'pthreads.fs'}
+
 def run_posix(vocab):
     # layers-all: a bare lugforth starts without the layer lugforth (common/layers.fs)
-    out = subprocess.run([ROOT + 'out/posix/lugforth'], input='layers-all ." @@" also %s words previous ." @@" cr bye\n' % vocab,
+    lib = ('lib-needs %s ' % LIB_OF[vocab]) if vocab in LIB_OF else ''
+    out = subprocess.run([ROOT + 'out/posix/lugforth'], input='layers-all %s." @@" also %s words previous ." @@" cr bye\n' % (lib, vocab),
                          capture_output=True, text=True, timeout=60).stdout.replace('\r', '')
     parts = out.split('@@')
     return parts[-2].split() if len(parts) >= 4 else None
@@ -215,7 +220,7 @@ def source_info():
     """Stack comments, constants and C bindings found in the Forth and C sources."""
     stack, desc = {}, {}
     comments = {}
-    files = sorted(glob.glob(ROOT + 'common/*.fs') + glob.glob(ROOT + 'ports/posix/*.fs') + glob.glob(ROOT + 'ports/web/*.fs'))
+    files = sorted(glob.glob(ROOT + 'common/*.fs') + glob.glob(ROOT + 'ports/posix/*.fs') + glob.glob(ROOT + 'ports/web/*.fs') + glob.glob(ROOT + 'lib/*.fs'))
     for f in files:
         base = os.path.basename(f)
         if 'sdl2' in base or base in ('abc.fs',) or base.endswith('_tests.fs'):
@@ -404,7 +409,10 @@ the manual). The web build has the same layers; the column gives the layer on Li
             T.append('| `%s` | %s | %s | %s |' % (cell(w), ('`%s`' % cell(s)) if s else '', cell(d), plat))
     notes = {
       'internals': 'Words of the inner workings: the interpreter loop, the dictionary, system variables. Use `internals words`, or put `internals` in the search order with `also internals`.',
-      'threads': 'Words that run at the same time on several cores, and their messages (`ports/posix/pthreads.fs`; see the manual, Threads). A thread must not compile nor throw.',
+      'threads': 'Words that run at the same time on several cores, and their messages (`lib/pthreads.fs`, read with `lib-needs pthreads.fs`; see the manual, Threads). A thread must not compile nor throw.',
+      'httpd': 'A small HTTP server, in `lib/httpd.fs`: `lib-needs httpd.fs` reads it, then `httpd` (or `also httpd`) loads its words. Example: `examples/system/httpd_sample.fs`.',
+      'telnetd': 'A Telnet server, in `lib/telnetd.fs`: `lib-needs telnetd.fs`, then `telnetd`.',
+      'web-interface': 'A Forth prompt in a web page, served by httpd, in `lib/web_interface.fs`: `lib-needs httpd.fs lib-needs web_interface.fs`, then `web-interface`.',
       'posix': 'System calls and constants of Linux and macOS, reached with `sysfunc`. `also posix` puts them in the search order.',
     }
     for v in ['internals', 'posix', 'structures', 'streams', 'tasks', 'ansi', 'editor', 'sockets', 'x11', 'graphics',

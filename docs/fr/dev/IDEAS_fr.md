@@ -209,7 +209,7 @@ flottants (cellules de 32 bits comme sur le web: `*/` pour le 16.16).
 
 ## Mots de TIC-80: ce qui reste à porter (2026-12-04)
 
-`gfx-tic80` (common/tic80.fs) a toute l'API du Forth de TIC-80 sauf
+`gfx-tic80` (lib/tic80.fs) a toute l'API du Forth de TIC-80 sauf
 ceci, dans l'ordre où cela compterait pour une cartouche:
 
 * La stéréo: le son est mixé en mono; l'octet de stéréo (`$14000`) et

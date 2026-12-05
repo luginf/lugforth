@@ -74,8 +74,8 @@ layer{
 apps definitions
 layer{
   writhdeck ed gfx sdl2 sdl2-image gfx-image sdl2-ttf gfx-font sdl2-mixer
-  gfx-sound sdl2-abc gfx-abc gfx-tic80 x11 httpd telnetd web-interface blocks-editor
-  visual asm graphics ui opengl
+  gfx-sound sdl2-abc gfx-abc gfx-tic80 x11 blocks-editor
+  visual asm graphics ui opengl lib-needs lib-path
 }layer
 
 lugforth definitions
@@ -92,7 +92,7 @@ layer{
   vocabulary DEFINED? tib echo z>s s>zt s>z r~
   r| r" z" parse-name-more parse-more extend-line n. binary octal str extract
   hld script-bye prompt terminate K used remaining next for postpone, aft fp0
-  rp0 sp0 #! with-layers transfer{ }transfer threads
+  rp0 sp0 #! with-layers transfer{ }transfer
   order-save order-restore order-keep tic80-loader
 }layer
 s" transfer" lay-move
@@ -222,7 +222,7 @@ variable lay-column   \ width used on a line of 'layers'
    lay-lugforth s" lugforth" 1 lay.  ." extensions: r| z-strings str= { locals } posix" cr
    25 spaces ." all of them: words-of lugforth" cr  +to n
    lay-shell s" shell" 2 lay.  s" ls cd pwd cat cp mv rm mkdir rmdir touch" lay-shell lay-names cr  +to n
-   lay-apps s" apps" 4 lay.  s" ed writhdeck gfx gfx-tic80 ui opengl x11 visual asm httpd telnetd graphics blocks-editor" lay-apps lay-names cr  +to n
+   lay-apps s" apps" 4 lay.  s" ed writhdeck gfx gfx-tic80 ui opengl x11 visual asm graphics blocks-editor" lay-apps lay-names cr  +to n
    ." other vocabularies (a program such as gfx adds its own when it is loaded;" cr
    ."   |-- a vocabulary that goes on into the one above it)" cr
    lay-others  to others

@@ -20,6 +20,7 @@ needs ../../common/phase2.fs
 needs ../../common/interpret_control.fs
 needs ../../common/phase_filetools.fs
 needs ../../common/phase_desktop.fs
+needs lib_path.fs
 needs termios.fs
 needs ../../common/lineedit.fs
 needs ../../common/pager.fs
@@ -39,10 +40,6 @@ needs gl.fs
 needs ../../editors/editor.fs
 needs ../../editors/writhdeck.fs
 needs sockets.fs
-needs pthreads.fs
-needs telnetd.fs
-needs httpd.fs
-needs web_interface.fs
 needs see.fs
 needs ../../common/layers.fs
 needs autoboot.fs

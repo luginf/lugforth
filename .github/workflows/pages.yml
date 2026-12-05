@@ -41,7 +41,7 @@ jobs:
             out/web/gfx_minesweeper.fs out/web/gfx_mastermind.fs out/web/gfx_invaders.fs \
             out/web/gfx_magnoquill.fs out/web/gfx_demo.fs out/web/gfx_3d.fs out/web/3d.fs out/web/gfx_turtle.fs out/web/gfx_leaves.fs \
             out/web/ui_convert.fs out/web/ui_draw.fs out/web/ui_pig.fs out/web/ui_live.fs \
-            out/web/ui_desktop.fs out/web/desk_icons.fs out/web/term_grid.fs \
+            out/web/ui_desktop.fs out/web/desk_icons.fs out/web/term_grid.fs out/web/lib/tic80.fs \
             out/web/chess.html out/web/gfx_chess.fs out/web/chess.fs out/web/chess_art.fs out/web/chess_art_vec.fs out/web/chess_play.fs out/web/chess_console.fs out/web/ui_chess.fs out/web/board_themes.fs \
             out/web/draughts.html out/web/gfx_draughts.fs out/web/draughts.fs out/web/draughts_play.fs out/web/draughts_console.fs out/web/ui_draughts.fs \
             out/web/media/pig08x08.f out/web/media/dice01-10x08.f out/web/media/dice02-10x08.f out/web/media/dice03-10x08.f out/web/media/dice04-10x08.f out/web/media/dice05-10x08.f out/web/media/dice06-10x08.f

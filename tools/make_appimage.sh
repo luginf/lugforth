@@ -16,6 +16,9 @@
 # /dev/null) and no argument opens a terminal emulator and runs itself in it, in the NAME_HOME directory, so that
 # `include examples/foo.fs` works; started from a console it runs as usual in the current directory.
 #
+# --lib DIR ships the .fs files of DIR (not its *_tests.fs) in usr/share/ID/lib, where a program in
+# usr/bin finds them (Lugforth: ../share/lugforth/lib, ports/posix/lib_path.fs).
+#
 # --gui makes the click run `NAME --gui` (a window with a menu and a console, made with SDL2) instead of opening a
 # terminal emulator. The terminal stays the fallback when that window cannot open. It runs in the examples folder.
 # --font FILE (and --font-license FILE) ships a TrueType font for that window; the user can still pick another one.
@@ -30,7 +33,7 @@
 # the .zsync of --update-info points at it, so the file cannot be renamed afterwards.
 set -euo pipefail
 
-NAME="" FILE="" BINARY="" ICON="" COMMENT="" VERSION="" OUT="." UPDATE_INFO="" BUNDLE=() EXAMPLES="" GUI=false FONT="" FONT_LICENSE="" LOGO="" TERMINAL=false CATEGORIES="Utility;"
+NAME="" FILE="" BINARY="" ICON="" COMMENT="" VERSION="" OUT="." UPDATE_INFO="" BUNDLE=() EXAMPLES="" LIBDIR="" GUI=false FONT="" FONT_LICENSE="" LOGO="" TERMINAL=false CATEGORIES="Utility;"
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--name) NAME="$2"; shift 2 ;;
@@ -42,6 +45,7 @@ while [ $# -gt 0 ]; do
 	--out) OUT="$2"; shift 2 ;;
 	--update-info) UPDATE_INFO="$2"; shift 2 ;;
 	--examples) EXAMPLES="$2"; shift 2 ;;
+	--lib) LIBDIR="$2"; shift 2 ;;
 	--bundle) BUNDLE+=("$2"); shift 2 ;;
 	--terminal) TERMINAL=true; shift ;;
 	--gui) GUI=true; shift ;;
@@ -127,6 +131,14 @@ if [ -n "$EXAMPLES" ]; then
 	[ -d "$EXAMPLES" ] || { echo "--examples: $EXAMPLES is not a directory" >&2; exit 2; }
 	mkdir -p "$APPDIR/usr/share/$ID/examples"
 	cp -R "$EXAMPLES/." "$APPDIR/usr/share/$ID/examples/"
+fi
+
+if [ -n "$LIBDIR" ]; then   # --lib DIR: its .fs files (not *_tests.fs) in usr/share/ID/lib, beside usr/bin
+	[ -d "$LIBDIR" ] || { echo "--lib: $LIBDIR is not a directory" >&2; exit 2; }
+	mkdir -p "$APPDIR/usr/share/$ID/lib"
+	for f in "$LIBDIR"/*.fs; do
+		case "$f" in *_tests.fs) ;; *) cp "$f" "$APPDIR/usr/share/$ID/lib/" ;; esac
+	done
 fi
 
 if [ -n "$LOGO" ]; then

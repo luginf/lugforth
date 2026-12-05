@@ -53,7 +53,7 @@ $NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/$TRIPLE$API-clang++ -shared -fPIC
   ports/android/app/native/main_android.cpp -o $O/lib/$ABI/libmain.so -static-libstdc++ -ldl -llog
 
 # 3. Java and dex
-rm -rf $W; mkdir -p $W/classes $W/assets/web $W/assets/examples $W/assets/forth
+rm -rf $W; mkdir -p $W/classes $W/assets/web/lib $W/assets/examples $W/assets/forth
 SDLJ=$SDL_SRC/android-project/app/src/main/java
 javac -nowarn -source 8 -target 8 -cp $JAR -d $W/classes \
   $(find $SDLJ ports/android/app/src -name '*.java') 2>&1 | grep -v "^warning\|^Note" || true
@@ -67,6 +67,8 @@ for f in terminal.html lugforth.js gfx_breakout.html gfx_breakout.fs \
          gfx_tiles.png; do
   cp out/web/$f $W/assets/web/
 done
+cp out/web/lib/tic80.fs $W/assets/web/lib/   # gfx-tic80 of the web page reads it
+sh tools/release_lib.sh $W/assets/lib          # lib/ of the SDL console (LUGFORTH_LIB)
 cp -R examples/. $W/assets/examples/
 (cd $W/assets/examples && rm -rf bench Makefile system/*xtensa* system/espnow.fs \
    music/*.sf2 music/*.mid music/gfx_pianoroll* games/gfx_roguelike.fs games/gfx_tiles*.png games/*.py)

@@ -77,7 +77,7 @@ jobs:
           "$GITHUB_WORKSPACE/dist/lugforth" "$GITHUB_WORKSPACE/common/all_tests.fs" < /dev/null | tail -5
           "$GITHUB_WORKSPACE/dist/lugforth-mini" "$GITHUB_WORKSPACE/common/all_tests.fs" < /dev/null | tail -5
           # threads: with the old glibc of this container they come from libpthread
-          timeout 60 "$GITHUB_WORKSPACE/dist/lugforth" "$GITHUB_WORKSPACE/ports/posix/pthreads_tests.fs" < /dev/null
+          timeout 60 "$GITHUB_WORKSPACE/dist/lugforth" "$GITHUB_WORKSPACE/lib/pthreads_tests.fs" < /dev/null
 
       - name: Test the editors in a pseudo terminal
         timeout-minutes: 3
@@ -89,6 +89,7 @@ jobs:
           mkdir -p "release/lugforth-$VERSION-linux-x86_64"
           cp dist/lugforth dist/lugforth-mini README.md "release/lugforth-$VERSION-linux-x86_64/"
           sh tools/release_examples.sh "release/lugforth-$VERSION-linux-x86_64/examples"
+          sh tools/release_lib.sh "release/lugforth-$VERSION-linux-x86_64/lib"
           tar -C release -czf "dist/lugforth-$VERSION-linux-x86_64.tar.gz" "lugforth-$VERSION-linux-x86_64"
           # AppImage: also carries the SDL2 libraries Lugforth loads at run time (and what they need), and the
           # examples (AppRun copies them to ~/.local/share/lugforth/examples on first run)
@@ -97,6 +98,7 @@ jobs:
           (cd appimage-examples && rm -rf bench Makefile system/*xtensa* system/espnow.fs games/*.py)
           bash tools/make_appimage.sh \
             --examples appimage-examples \
+            --lib lib \
             --gui \
             --font /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf \
             --font-license /usr/share/doc/fonts-dejavu-core/copyright \
@@ -199,6 +201,7 @@ jobs:
           mkdir -p "release/$D"
           cp dist/lugforth README.md "release/$D/"
           sh tools/release_examples.sh "release/$D/examples"
+          sh tools/release_lib.sh "release/$D/lib"
           sh tools/release_docs.sh "release/$D/docs"
           (cd release && zip -qr "../dist/$D.zip" "$D")
           rm dist/lugforth

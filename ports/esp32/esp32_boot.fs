@@ -18,11 +18,11 @@ needs bindings.fs
 needs ../../common/phase2.fs
 needs ../../common/phase_filetools.fs
 needs platform.fs
-needs ../posix/httpd.fs
-needs ../posix/web_interface.fs
+needs ../../lib/httpd.fs
+needs ../../lib/web_interface.fs
 needs web_interface.fs
 needs registers.fs
-needs ../posix/telnetd.fs
+needs ../../lib/telnetd.fs
 needs optionals.fs
 needs ../../common/abc.fs
 needs abc.fs

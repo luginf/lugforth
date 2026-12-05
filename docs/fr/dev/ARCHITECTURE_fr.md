@@ -241,7 +241,10 @@ exécutant `interp forth test` et en capturant la sortie dans `target`.
 - `editors/` — `ed` et `writhdeck` (partagés par posix, windows, efi,
   rpi, gforth)
 - `ports/posix/` — Linux/macOS: point d'entrée C, liaisons POSIX,
-  sockets, X11, pthreads
+  sockets, X11
+- `lib/` - bibliothèques hors du binaire, lues à la demande depuis
+  n'importe quel dossier (`lib-needs`, `ports/posix/lib_path.fs`):
+  tic80, pthreads, httpd, telnetd, web_interface
 - `ports/esp32/` — `.ino` Arduino + builtins C++; extensions
   facultatives dans `ports/esp32/optional/`
 - `ports/pico-ice/` — carte FPGA à base de RP2040

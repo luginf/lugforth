@@ -57,7 +57,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.05.17
+Lugforth v2026.12.05.18
 =:;============>>
 type 'info' for help
  ok
@@ -712,7 +712,7 @@ démarre avec `forth`, `shell` et `apps`, sans `lugforth`.
 | `forth` | la norme Forth 2012 (tous les jeux de mots), et `info help needs layers layers-all layers-base without words-all words-of which` |
 | `lugforth` | les extensions de Lugforth et d'uEforth: `r\|` `z"` `s>z` `str=` `{ locales }` `+to` `for next`, `vocabulary`, `DEFINED?`, `argc argv`, les tâches, les images (`save restore remember`), des primitives comme `sp@ -rot >link`, et les autres vocabulaires (`posix internals structures sockets ansi`...) |
 | `shell` | `ls cat cd pwd mkdir rmdir cp mv rm touch dump-file` |
-| `apps` | les programmes et les grosses bibliothèques, chargés à l'appel: `ed writhdeck gfx gfx-tic80 ui opengl sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm httpd telnetd web-interface blocks-editor graphics` |
+| `apps` | les programmes et les grosses bibliothèques, chargés à l'appel: `ed writhdeck gfx gfx-tic80 ui opengl sdl2 sdl2-image sdl2-ttf sdl2-mixer x11 visual asm blocks-editor graphics lib-needs lib-path` |
 
 ```
 > gfx-tic80 layers
@@ -721,14 +721,12 @@ layers
   - lugforth        169  extensions: r| z-strings str= { locals } posix
                          all of them: words-of lugforth
   + shell            11  ls cd pwd cat cp mv rm mkdir rmdir touch
-  + apps             23  ed writhdeck gfx gfx-tic80 ui opengl x11 visual asm
-                         httpd telnetd graphics blocks-editor
+  + apps             25  ed writhdeck gfx gfx-tic80 ui opengl x11 visual asm
+                         graphics blocks-editor
 other vocabularies (a program such as gfx adds its own when it is loaded;
   |-- a vocabulary that goes on into the one above it)
   + gfx             318
   + `-- tic80       441
-  - threads          13
-  - `-- thread-parts 43
   - sockets          33
   ...
 total: 1456 words in 17 vocabularies
@@ -823,13 +821,39 @@ outils de Lugforth: `lay-` pour les couches, `wa-` pour `words-all`,
 propre à un programme a plutôt son vocabulaire à lui (`tic80-loader`).
 Un mot à utiliser n'est jamais seulement dans `internals`.
 
+## Bibliothèques de lib/
+
+Quelques bibliothèques ne sont pas intégrées à `lugforth`: ce sont des
+fichiers du dossier `lib/`, lus quand un programme les demande.
+`lib-needs NOM` en inclut une, une seule fois, depuis n'importe quel
+dossier, comme `needs`; `lib-path ( a n -- a2 n2 )` donne le chemin
+complet d'un fichier de `lib/`.
+
+| fichier | quoi | comment |
+|---|---|---|
+| `lib/tic80.fs` | les mots de TIC-80 | `gfx-tic80` le lit la première fois |
+| `lib/pthreads.fs` | fils d'exécution (plus bas) | `lib-needs pthreads.fs also threads` |
+| `lib/httpd.fs` | un petit serveur HTTP | `lib-needs httpd.fs` puis `httpd` |
+| `lib/telnetd.fs` | un serveur Telnet | `lib-needs telnetd.fs` puis `telnetd` |
+| `lib/web_interface.fs` | une invite Forth dans une page web | `lib-needs httpd.fs lib-needs web_interface.fs` puis `web-interface` |
+
+`lib/` est cherché dans `$LUGFORTH_LIB`, à côté de `lugforth` (une
+archive de version), dans `../../lib` depuis lui (l'arbre des sources :
+`out/posix/lugforth`), dans `../share/lugforth/lib` (l'AppImage, une
+installation dans `/usr/local`), dans `../data/lugforth/lib` (Haiku),
+puis dans `$LUGFORTH_EXAMPLES/../lib`. Ainsi
+`examples/system/httpd_sample.fs` se lance depuis n'importe quel
+dossier. La page web a `lib/tic80.fs` à côté d'elle. Windows, les cartes
+et les disques sans système n'ont pas `lib-needs`: l'ESP32 garde httpd,
+telnetd et web-interface intégrés.
+
 ## Fils d'exécution
 
 Sur POSIX (`lugforth`, pas `lugforth-mini`), le vocabulaire `threads`
 fait tourner des mots en même temps sur plusieurs cœurs, et leur permet
 de s'envoyer des messages (d'après le multitâche de [l'eForth de
-chochain](https://github.com/chochain/eforth)). Il est dans la couche
-`lugforth`: `layers-all` d'abord à une invite nue, puis `also threads`.
+chochain](https://github.com/chochain/eforth)). Il est dans
+`lib/pthreads.fs`: `lib-needs pthreads.fs`, puis `also threads`.
 
 | mot | pile | rôle |
 |---|---|---|
@@ -842,7 +866,7 @@ chochain](https://github.com/chochain/eforth)). Il est dans la couche
 | `lock` `unlock` | `( -- )` | un verrou pour tous les fils, autour d'un `.` ou d'un `type` |
 
 ```forth
-layers-all also threads
+lib-needs pthreads.fs also threads
 : part ( -- )   recv recv 0 -rot do i + loop main-thread send ;
 create ws 4 cells allot
 : sum ( -- n )   \ 0 + 1 + ... + 99999999 sur quatre cœurs
@@ -860,7 +884,7 @@ un fil (une division par zéro aussi) arrête Lugforth. Deux fils qui
 affichent des nombres en même temps mélangent leurs chiffres: mettre
 `lock` et `unlock` autour. `ms` peut servir dans un fil tant qu'aucune
 tâche coopérative (`task`, `start-task`) ne tourne. Tests:
-`ports/posix/pthreads_tests.fs`.
+`lib/pthreads_tests.fs`.
 
 ## Fenêtre console
 

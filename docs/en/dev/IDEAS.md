@@ -201,7 +201,7 @@ without floats (cells of 32 bits as on the web: `*/` for 16.16).
 
 ## TIC-80 words: what is left to port (2026-12-04)
 
-`gfx-tic80` (common/tic80.fs) has the whole API of the Forth of TIC-80
+`gfx-tic80` (lib/tic80.fs) has the whole API of the Forth of TIC-80
 but these, in the order they would matter to a cartridge:
 
 * Stereo: the sound is mixed in mono; the stereo byte (`$14000`) and the

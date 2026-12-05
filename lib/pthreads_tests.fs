@@ -14,7 +14,8 @@
 
 ( Tests of the threads and their messages, pthreads.fs )
 
-needs ../../common/testing.fs
+needs ../common/testing.fs
+needs pthreads.fs
 
 only forth definitions
 vocabulary threads-tests

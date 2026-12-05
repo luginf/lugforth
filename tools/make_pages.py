@@ -243,6 +243,8 @@ def main():
         shutil.copy(demo + name, OUT + 'demo/' + name)
     if os.path.isdir(demo + 'media'):   # the pictures of Pig
       shutil.copytree(demo + 'media', OUT + 'demo/media')
+    if os.path.isdir(demo + 'lib'):   # lib/tic80.fs, read by gfx-tic80
+      shutil.copytree(demo + 'lib', OUT + 'demo/lib')
   # the HTML examples of examples/web, which load lugforth.js from out/web in the repository
   exdir = ROOT + 'examples/web/'
   if os.path.isdir(OUT + 'demo') and os.path.isdir(exdir):

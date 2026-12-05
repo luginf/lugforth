@@ -58,4 +58,6 @@ else
 fi
 install -m 755 out/posix/lugforth "$PREFIX/bin/lugforth"
 install -m 755 out/posix/lugforth-mini "$PREFIX/bin/lugforth-mini"
+rm -rf "$PREFIX/share/lugforth/lib"   # lib/ (lib-needs, gfx-tic80): found from bin as ../share/lugforth/lib
+sh tools/release_lib.sh "$PREFIX/share/lugforth/lib"
 echo "Installed: $PREFIX/bin/lugforth (and lugforth-mini). Type lugforth."

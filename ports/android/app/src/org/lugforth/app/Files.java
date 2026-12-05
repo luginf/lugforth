@@ -21,6 +21,7 @@ final class Files {
   static void prepare(Context c, File home) {
     try {
       copyTree(c, "examples", new File(home, "examples"), false);
+      copyTree(c, "lib", new File(home, "lib"), true);  // lib/ (lib-needs): the app's own copy
       copyTree(c, "forth", home, true);  // main.fs: always the current one
     } catch (IOException e) {
       android.util.Log.e("lugforth", "copying files failed", e);

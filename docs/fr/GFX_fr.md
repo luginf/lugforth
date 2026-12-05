@@ -473,7 +473,7 @@ Ils demandent les bibliothèques, donc `ninja posix` ne les lance pas:
 
 ```sh
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth ports/posix/sdl2_tests.fs
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth common/tic80_tests.fs
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth lib/tic80_tests.fs
 ```
 
 Pareil pour `sdl2_media_tests.fs` (depuis le haut des sources: il

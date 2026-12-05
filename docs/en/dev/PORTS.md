@@ -255,7 +255,7 @@ or task words.
   in TIC-80, no divergence from Lua).
 - Cells are 32 bits, as on the web.
 - The same cartridges outside TIC-80 (2026.12.04.14): `gfx-tic80`
-  (`common/tic80.fs`, a string evaluated on demand, POSIX and web) gives
+  (`lib/tic80.fs`, read on first use, POSIX and web) gives
   the drawing, sprite, map, text, input and time words of `api.h` with
   the same names and stack effects over sdl2, reads the sections TILES,
   SPRITES, MAP, FLAGS and PALETTE of the cart as it is included, and
@@ -796,7 +796,9 @@ Checked: `ninja posix` (all the tests), a session in a terminal over ssh
 (typing, history, `ms`, `bye`), `ed` and `writhdeck` in
 `tools/editors_pty_test.py` (its idle CPU check needs `/proc`, which
 Haiku does not have). SDL2: most examples work in a window. Not
-checked: sockets, pthreads (`libpthread.so` does not exist there).
+checked: sockets. The threads (`lib-needs pthreads.fs`,
+`lib/pthreads_tests.fs`: 9 pass, 2026-12-05) work although
+`libpthread.so` does not exist there.
 
 Fonts of the console window: looked for in `/boot/system/data/fonts`,
 `/boot/system/non-packaged/data/fonts` and the two folders of

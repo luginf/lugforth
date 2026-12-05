@@ -56,7 +56,7 @@ Editing the version with `replace('.12', ...)` or `sed` on a fragment also hits 
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.05.17 (2026-12-05). The release tag is
+under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.05.18 (2026-12-05). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)
@@ -66,6 +66,9 @@ tags v0.5.x.)
 - `examples/` is split in `games/` (with `pinball/`, the tile sheet, their tests), `graphics/`, `music/` (with `fm/`), `utils/`
   (`inference/`, `infix/`, `gemini/`, txt2tags...), `system/` (network, assemblers, `varvara/`), `bench/`, `web/`. Tests stay
   beside the code they load (`include` is relative to the including file). Write paths as `examples/<folder>/name.fs`.
+- `lib/`: libraries left out of the binary (TIC-80, pthreads, httpd, telnetd, web_interface), found from any folder by `lib-needs name`
+  (`ports/posix/lib_path.fs`: beside lugforth, ../../lib, ../share/lugforth/lib...). Shipped by `tools/release_lib.sh`, `make_appimage.sh --lib`, the Haiku package.
+  Not the `lib/` of the Windows package or of the EFI/Pi disks (editors, SDL bindings copied there).
 - `editors/`: `editor.fs` (`ed`), `writhdeck.fs` and their tests, shared by the POSIX boot, Windows, the EFI and Raspberry Pi disks (`lib/`), the release and gforth (`ports/gforth`). After a change run `python3 tools/editors_pty_test.py` on `out/posix/lugforth` and on `ports/gforth/writhdeck-gforth.fs`.
 - `examples/games/zmachine.fs` also runs under gforth: after a change run `gforth examples/games/zmachine_tests.fs` as well as the Lugforth one.
   Compiling the Inform 6 stories (`cave.inf`, `cave_fr.inf`: compilers and libraries are not installed or not in the repo) and their traps: `docs/en/dev/FEATURES.md`, section "Inform 6 stories".

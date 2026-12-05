@@ -23,6 +23,7 @@ cp out/haiku/liblughaiku.so $root/lib/
 cp LICENSE NOTICE README.md docs/en/MANUAL.md docs/en/WORDS.md docs/en/UI.md \
   docs/fr/MANUAL_fr.md docs/fr/UI_fr.md $root/documentation/packages/lugforth/
 sh tools/release_examples.sh $root/data/lugforth/examples
+sh tools/release_lib.sh $root/data/lugforth/lib
 if [ "$IUP" = 1 ]; then
   cp out/iup/liblugiup.so $root/lib/
   cp out/iup/src/LICENSE $root/documentation/packages/lugforth/IUP-GO-LICENSE

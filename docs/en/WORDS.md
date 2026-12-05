@@ -37,7 +37,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 
 ## The `forth` vocabulary
 
-632 words. 61 are described by the reference pages, 184 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 9 have no description yet.
+630 words. 61 are described by the reference pages, 182 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 9 have no description yet.
 
 
 ### Arguments
@@ -671,7 +671,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `[undefined]` | `( "name" -- f )` | True when the next word is not found in the dictionary: the reverse of [defined]. | P W | forth |
 | `alpha` | `( a -- )` | Sets the opacity of the drawing color, 0 to 255 (after `color`, which resets it). | - W |  |
 | `anew` | `( "name" -- )` | Like marker, but first forgets the word of that name and everything after it if it exists, so a file can be loaded again without piling up its words. | P W | lugforth |
-| `apps` | `( -- )` | The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm httpd telnetd`... (vocabulary): `also apps` adds it. | P W | forth |
+| `apps` | `( -- )` | The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm lib-needs`... (vocabulary): `also apps` adds it. | P W | forth |
 | `begin-structure` | `( "name" -- addr 0 )` |  | P W | forth |
 | `black` | `( -- $rrggbb )` | The color black, $000000: `black color`. | - W |  |
 | `blue` | `( -- $rrggbb )` | The color blue, $0000ff: `blue color`. | - W |  |
@@ -727,11 +727,12 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `gui-ttf-src` | `( -- a n )` | The source of the TrueType font part of the console window, compiled only when a font is asked for. | P - | lugforth |
 | `gui-tty?` | `( -- f )` | True when standard input is a terminal (then the window is not needed). | P - | lugforth |
 | `hline` | `( x y w -- )` | Draws a horizontal line of w pixels. | - W |  |
-| `httpd` | `( -- )` | Lazy loaded HTTP server. See `attic/oldsite/posix_common.html`. | P - | apps |
 | `ink` | `( n -- )` | Sets the drawing color by number, 0 to 15 (0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white...). | - W |  |
 | `layers` | `( -- )` | Every vocabulary with its number of words; + : in the search order, or a layer that is on. | P W | forth |
 | `layers-all` | `( -- )` | Every layer: forth finds every word. | P W | forth |
 | `layers-base` | `( -- )` | No layer: forth holds the standard words only; also NAME adds one vocabulary. | P W | forth |
+| `lib-needs` | `( "name" -- )` | Includes the file of lib/ once, as needs does, from any folder: `lib-needs httpd.fs`, `lib-needs pthreads.fs`. | P - | apps |
+| `lib-path` | `( a n -- a2 n2 )` | The whole path of the file a n of lib/, the libraries that are not built in, from any folder: $LUGFORTH_LIB, beside lugforth, ../../lib (the source tree), ../share/lugforth/lib, ../data/lugforth/lib (Haiku), $LUGFORTH_EXAMPLES/../lib. Throws when it is nowhere. | P - | apps |
 | `line` | `( x1 y1 x2 y2 -- )` | Draws a line in the current color. Typed at the web prompt before `graphic`, it opens the drawing area first. | - W |  |
 | `lineto` | `( x y -- )` | A line from the end of the last `line`, `lineto` or `plot` to x y (gfx short words). See docs/en/GFX-words.md. | - W |  |
 | `lugforth` | `( -- )` | The layer of the extensions of Lugforth and uEforth (vocabulary): `also lugforth` adds it to the search order, `layers-all` turns every layer on. See the Layers section of the manual. | P W | forth |
@@ -771,9 +772,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `shell` | `( -- )` | The layer of the shell commands, `ls cd pwd cat cp mv rm mkdir rmdir touch dump-file` (vocabulary): `also shell` adds it. | P W | forth |
 | `skip` | `( a n ch -- a n )` | Skips the leading characters ch of the string a n. Leaves the rest, starting at the first character that is not ch. | P W | lugforth |
 | `sockets` | `( -- )` | Lazy loaded BSD sockets. | P - | lugforth |
-| `telnetd` | `( -- )` | Lazy loaded telnet server. | P - | apps |
 | `termios` | `( -- )` | Vocabulary of terminal handling. | P - | lugforth |
-| `threads` | `( -- )` | Vocabulary of the threads (pthreads) and their messages: `thread join me send recv lock`. | P - | lugforth |
 | `tic80-loader` | `( -- )` | The vocabulary of what finds and loads the words and the cartridges of TIC-80 (`tic80-cart?`, `tic80-included`, `tic80-source`...): `also tic80-loader`. | P W | lugforth |
 | `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
 | `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W | lugforth |
@@ -782,7 +781,6 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `wd-loaded` |  |  | P - | lugforth |
 | `wd-src` |  |  | P - | lugforth |
 | `web` | `( -- )` | Web build: the vocabulary of the words specific to the browser (the JS interpreter, `JSWORD:`...). | - W |  |
-| `web-interface` | `( -- )` | Lazy loaded web UI server. | P - | apps |
 | `which` | `( "name" -- )` | The vocabularies that hold a word of this name, and how to reach those not searched. | P W | forth |
 | `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
 | `without` | `( "name" -- )` | Takes the layer name (lugforth, shell or apps) away from what `forth` finds; `layers-all` or `also name` brings it back. | P W | forth |
@@ -1181,6 +1179,17 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `leaving(` |  |  | P |
 | `leaving,` |  |  | P |
 | `lf` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `lib+` | `( a n -- )` | adds to the path being made, always zero terminated | P |
+| `lib-at?` | `( a n b m -- f )` | the name in the folder a n followed by b m: does it open? | P |
+| `lib-buf` |  |  | P |
+| `lib-buf#` |  |  | P |
+| `lib-env` | `( z -- a n )` | a variable of the environment, 0 0 when it is not set | P |
+| `lib-exe` |  |  | P |
+| `lib-exe-dir` | `( -- a n )` | the folder of the running lugforth, with its last /, or 0 0 | P |
+| `lib-find` | `( -- f )` | the name in each folder, in the order above, until one opens | P |
+| `lib-getenv` |  | C function `getenv`, 1 argument. | P |
+| `lib-on-path` | `( a n -- a2 n2 )` | the folder of PATH that holds the command a n, or 0 0 | P |
+| `lib-wanted` |  |  | P |
 | `line-end` | `( -- n )` | after the last character that is not blank | P |
 | `line-pos` |  |  | P |
 | `line-width` |  |  | P |
@@ -1196,6 +1205,11 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `LONG-SIZE` |  |  | P |
 | `lowc` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `lp` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `lp-a` |  |  | P |
+| `lp-cut` | `( -- k )` | the length of the first folder of what is left of PATH | P |
+| `lp-n` |  |  | P |
+| `lp-p` |  |  | P |
+| `lp-p#` |  |  | P |
 | `lq` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `ls-loop` | `( dh -- )` | Helper of `ls`: prints the entries of the open directory dh. | P |
 | `lup` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
@@ -1753,6 +1767,8 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 
 ## The `httpd` vocabulary (Linux)
 
+A small HTTP server, in `lib/httpd.fs`: `lib-needs httpd.fs` reads it, then `httpd` (or `also httpd`) loads its words. Example: `examples/system/httpd_sample.fs`.
+
 | Word | Stack | What it does | P |
 |------|-------|--------------|---|
 | `bad-response` | `( -- )` | Response with HTTP 400 Bad request. | P |
@@ -1801,6 +1817,8 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 
 ## The `telnetd` vocabulary (Linux)
 
+A Telnet server, in `lib/telnetd.fs`: `lib-needs telnetd.fs`, then `telnetd`.
+
 | Word | Stack | What it does | P |
 |------|-------|--------------|---|
 | `broker` |  |  | P |
@@ -1819,6 +1837,8 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `wait-for-connection` |  |  | P |
 
 ## The `web-interface` vocabulary (Linux)
+
+A Forth prompt in a web page, served by httpd, in `lib/web_interface.fs`: `lib-needs httpd.fs lib-needs web_interface.fs`, then `web-interface`.
 
 | Word | Stack | What it does | P |
 |------|-------|--------------|---|
@@ -1900,7 +1920,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 
 ## The `threads` vocabulary (Linux)
 
-Words that run at the same time on several cores, and their messages (`ports/posix/pthreads.fs`; see the manual, Threads). A thread must not compile nor throw.
+Words that run at the same time on several cores, and their messages (`lib/pthreads.fs`, read with `lib-needs pthreads.fs`; see the manual, Threads). A thread must not compile nor throw.
 
 | Word | Stack | What it does | P |
 |------|-------|--------------|---|

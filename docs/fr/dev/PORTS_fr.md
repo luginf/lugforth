@@ -281,7 +281,7 @@ Pas de mots CALL, DLSYM, fichiers ni tâches.
   Lua).
 - Les cellules font 32 bits, comme sur le web.
 - Les mêmes cartouches hors de TIC-80 (2026.12.04.14): `gfx-tic80`
-  (`common/tic80.fs`, une chaîne évaluée à la demande, POSIX et web)
+  (`lib/tic80.fs`, lu au premier appel, POSIX et web)
   donne les mots de dessin, de sprites, de carte, de texte, d'entrée et
   de temps d'`api.h`, mêmes noms et effets de pile, par-dessus sdl2, lit
   les sections TILES, SPRITES, MAP, FLAGS et PALETTE de la cartouche
@@ -867,8 +867,9 @@ Vérifié : `ninja posix` (tous les tests), une session dans un terminal
 par ssh (saisie, historique, `ms`, `bye`), `ed` et `writhdeck` dans
 `tools/editors_pty_test.py` (sa mesure du processeur au repos demande
 `/proc`, que Haiku n'a pas). SDL2 : la plupart des exemples marchent
-dans une fenêtre. Pas vérifié : les sockets, les pthreads
-(`libpthread.so` n'y existe pas).
+dans une fenêtre. Pas vérifié : les sockets. Les fils d'exécution
+(`lib-needs pthreads.fs`, `lib/pthreads_tests.fs` : 9 passent,
+2026-12-05) marchent bien que `libpthread.so` n'y existe pas.
 
 Polices de la fenêtre console: cherchées dans `/boot/system/data/fonts`,
 `/boot/system/non-packaged/data/fonts` et les deux dossiers de
