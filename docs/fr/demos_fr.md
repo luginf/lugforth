@@ -54,6 +54,8 @@ Tout tourne dans le navigateur, sans rien installer. Voir aussi la
 Les mots `ui` (boutons, menus, une toile), les mêmes que sous Linux et
 Haiku.
 
+* [Forth en direct](demo/terminal.html?run=ui_live.fs) : coller du code,
+  Run, Load, Save
 * [Convertisseur d'unités](demo/terminal.html?run=ui_convert.fs)
 * [Dessin](demo/terminal.html?run=ui_draw.fs) : les images s'enregistrent
   en PNG

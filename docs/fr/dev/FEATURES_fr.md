@@ -1332,3 +1332,34 @@ retour pour `forth_run` n'avait pas le pointeur de la pile flottante
   passés 30 fois de suite), une somme sur 4 cœurs 3,2 fois plus rapide
   que sur un. Pas essayé: macOS, Termux, `lugforth-static` (les noms
   sont dans sa table de symboles générée).
+
+## Forth en direct dans une fenêtre (examples/utils/ui_live.fs) - 2026-12-05
+
+- Une fenêtre `ui` : une zone de texte pour le code, Load, Save et Run,
+  une zone pour la sortie. Sur le web : `terminal.html?run=ui_live.fs` ;
+  la page n'y charge aucun code d'un autre site (`?run=` ne prend que
+  les fichiers à côté de la page) : le code d'ailleurs est collé ou
+  chargé par l'utilisateur.
+- Run copie le texte dans le dictionnaire (les chaînes faites par `s"`
+  peuvent pointer dedans ; le web n'a pas `allocate`), dirige le `type`
+  différé vers un mot qui garde la sortie et l'affiche quand même,
+  évalue le texte `with-layers` sous `catch`, puis remet `type`. Il
+  montre la sortie, puis `ok` et ce que le code a laissé sur la pile
+  (retiré : chaque Run part d'une pile vide), ou `error N`. Les
+  définitions restent, comme à l'invite.
+- Un texte dont les 1024 premiers octets disent `script: forth` est une
+  cartouche TIC-80 : `gfx-tic80`, le texte, puis `tic80-run` sauf si le
+  texte l'appelle (comme `tic80-included`). Échap la termine et la
+  fenêtre revient.
+- Nouveaux mots `ui` pour cela, en Forth au-dessus des boîtes de
+  fichiers : `ui-text-open ( -- a n )` et `ui-text-save ( a n -- f )`.
+  `ports/posix/ui.fs` lit et écrit le fichier (IUP, Haiku et Windows
+  n'ont rien à changer en C) ; `ports/web/ui.fs` lit le fichier choisi
+  avec `File.text()` (jusqu'à `ui-text-max`, 32 Ko) et enregistre par un
+  téléchargement.
+- Testé : `examples/utils/ui_live_tests.fs` (13, posix avec IUP sous
+  Xvfb : sortie, pile, erreurs, `type` remis, un fichier lu), un clic
+  sur Run sous Xvfb ; dans Chromium sans écran : Run, un mot inconnu,
+  Load de `tic80_hello.fth`, Save (le téléchargement égale le fichier),
+  la cartouche lancée et Échap. Pas essayé : Haiku, Windows, un
+  téléphone.

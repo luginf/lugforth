@@ -183,6 +183,21 @@ create ui-xts ui-max cells allot
 : ui-title! ( a n -- )   lug-set-title drop ;
 : ui-file-open ( -- a n )   0 lug-file z>s ;   \ n is 0 when cancelled
 : ui-file-save ( -- a n )   1 lug-file z>s ;
+0 value ui-tf-buf   0 value ui-tf-fid
+: ui-tf-read ( a n -- a' n' )   \ the whole file into ui-tf-buf, 0 0 when it cannot be read
+   r/o open-file if drop 0 0 exit then to ui-tf-fid
+   ui-tf-fid file-size if 2drop ui-tf-fid close-file drop 0 0 exit then drop
+   ui-tf-buf ?dup if free drop then
+   dup 1 max allocate if 2drop ui-tf-fid close-file drop 0 0 exit then to ui-tf-buf
+   ui-tf-buf swap ui-tf-fid read-file if drop 0 then
+   ui-tf-fid close-file drop  ui-tf-buf swap ;
+\ the text of a file the user chooses (it stays until the next one), n 0 when cancelled
+: ui-text-open ( -- a n )   ui-file-open dup if ui-tf-read then ;
+\ asks a name and writes the text a n under it; false when cancelled or not written
+: ui-text-save ( a n -- f )
+   ui-file-save dup 0= if 2drop 2drop 0 exit then
+   w/o create-file if drop 2drop 0 exit then to ui-tf-fid
+   ui-tf-fid write-file 0=  ui-tf-fid close-file drop ;
 : ui-colour-ask ( rgb -- rgb' )   lug-colour sign-extend ;   \ $RRGGBB, -1 when cancelled
 
 ( ---- Running ---- )

@@ -1341,3 +1341,31 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   passed 30 times in a row), a sum over 4 cores 3.2 times faster than
   on one. Not tried: macOS, Termux, `lugforth-static` (the names are
   in its generated table of symbols).
+
+## Forth live in a window (examples/utils/ui_live.fs) - 2026-12-05
+
+- A `ui` window: a text box for the code, Load, Save and Run, a box for
+  the output. On the web: `terminal.html?run=ui_live.fs`; there the
+  page loads no code from another site (`?run=` takes only the files
+  beside the page): code from elsewhere is pasted or loaded by the user.
+- Run copies the text into the dictionary (strings made by `s"` may
+  point into it; the web has no `allocate`), points the deferred `type`
+  at a word that keeps the output and still prints it, evaluates the
+  text `with-layers` under `catch`, then puts `type` back. It shows the
+  output, then `ok` and what the code left on the stack (dropped: each
+  Run starts with an empty stack), or `error N`. Definitions stay, as at
+  the prompt.
+- A text whose first 1024 bytes say `script: forth` is a TIC-80
+  cartridge: `gfx-tic80`, the text, then `tic80-run` unless the text
+  calls it (as `tic80-included`). Esc ends it and the window comes back.
+- New `ui` words for it, in Forth on top of the file dialogs:
+  `ui-text-open ( -- a n )` and `ui-text-save ( a n -- f )`.
+  `ports/posix/ui.fs` reads and writes the file (so IUP, Haiku and
+  Windows need no change in C); `ports/web/ui.fs` reads the chosen file
+  with `File.text()` (up to `ui-text-max`, 32 KB) and saves by a
+  download.
+- Tested: `examples/utils/ui_live_tests.fs` (13, posix with IUP under
+  Xvfb: output, stack, errors, `type` restored, a file read), a click
+  on Run under Xvfb; in headless Chromium: Run, an unknown word, Load
+  of `tic80_hello.fth`, Save (the download equals the file), the cart
+  run and Esc. Not tried: Haiku, Windows, a phone.

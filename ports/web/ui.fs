@@ -394,6 +394,46 @@ r~
             ['Save', function() { U.reply(input.value); return -1; }]], input);
   };
 
+  // A text file: to open, one chosen by the user, its text given to Forth (empty when
+  // cancelled); to save, a name asked, then the text downloaded under it.
+  U.textOpen = function() {
+    var input = el('input', 'font:inherit;');
+    input.type = 'file';
+    input.accept = '.fs,.fth,.f,.4th,.fb,.txt,text/*';
+    input.setAttribute('data-ui', 'file');
+    var close = dialog('Choose a text file', [['Cancel', function() { U.reply(''); return 0; }]], input);
+    input.onchange = function() {
+      var file = input.files[0];
+      if (!file) { return; }
+      file.text().then(function(text) {
+        U.reply(text);
+        close(0);
+      }, function() { U.reply(''); close(0); });
+    };
+    U.reply('');
+  };
+  U.textSave = function(text) {
+    var input = el('input', 'font:inherit;');
+    input.type = 'text';
+    input.value = 'live.fs';
+    input.setAttribute('data-ui', 'save-name');
+    dialog('Name of the file (it will be downloaded)',
+           [['Cancel', function() { return 0; }],
+            ['Save', function() {
+              var name = input.value.split('/').pop();
+              if (!name) { return 0; }
+              var a = document.createElement('a');
+              var url = URL.createObjectURL(new Blob([text], {type: 'text/plain'}));
+              a.href = url;
+              a.download = name;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+              return -1;
+            }]], input);
+  };
+
   // ---- The canvas: the same drawing as ports/iup/lugiup.c, into a buffer of pixels ----
   U.newCanvas = function(w, h, id) {
     if (U.canvas) { return; }
@@ -798,6 +838,12 @@ JSWORD: ui-js-answer { -- f }
 JSWORD: ui-js-file { save }
   if (save) { context.ui.fileSave(); } else { context.ui.fileOpen(); }
 ~
+JSWORD: ui-js-text-open { }
+  context.ui.textOpen();
+~
+JSWORD: ui-js-text-save { a n }
+  context.ui.textSave(new TextDecoder().decode(u8.slice(a, a + n)));
+~
 JSWORD: ui-js-reply-length { -- n }
   return context.ui.out.length;
 ~
@@ -948,6 +994,10 @@ create ui-xts ui-max cells allot
 : ui-ask ( a n -- f )   ui-js-ask ui-wait ui-js-answer ;
 : ui-file-open ( -- a n )   0 ui-js-file ui-wait ui-copy ;   \ n is 0 when cancelled
 : ui-file-save ( -- a n )   -1 ui-js-file ui-wait ui-copy ;
+\ the text of a file the user chooses (copy it to keep it), n 0 when cancelled; up to ui-text-max
+: ui-text-open ( -- a n )   ui-js-text-open ui-wait ui-copy ;
+\ asks a name and writes the text a n under it (here: downloads it); false when cancelled
+: ui-text-save ( a n -- f )   ui-js-text-save ui-wait ui-js-answer ;
 : ui-colour-ask ( rgb -- rgb' )   ui-js-colour ui-wait ui-js-answer ;   \ -1 when cancelled
 
 ( ---- Running ---- )
