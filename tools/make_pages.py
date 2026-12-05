@@ -233,7 +233,7 @@ def main():
                  'gfx_minesweeper.fs', 'gfx_mastermind.fs', 'gfx_invaders.fs',
                  'gfx_magnoquill.fs', 'gfx_demo.fs', 'gfx_3d.fs', '3d.fs',
                  'gfx_turtle.fs', 'gfx_leaves.fs',
-                 'ui_convert.fs', 'ui_draw.fs', 'ui_pig.fs',
+                 'ui_convert.fs', 'ui_draw.fs', 'ui_pig.fs', 'ui_live.fs',
                  'chess.html', 'gfx_chess.fs', 'chess.fs', 'chess_art.fs', 'chess_art_vec.fs', 'chess_play.fs',
                  'chess_console.fs', 'ui_chess.fs', 'board_themes.fs',
                  'draughts.html', 'gfx_draughts.fs', 'draughts.fs', 'draughts_play.fs',

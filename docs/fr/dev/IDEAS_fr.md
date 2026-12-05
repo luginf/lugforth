@@ -240,3 +240,50 @@ ceci, dans l'ordre où cela compterait pour une cartouche:
   `needs ../../common/tic80.fs` au démarrage. L'image est calculée en
   Forth: peut-être assez rapide sur un vrai Pi 3, lent sous QEMU
   raspi3b.
+
+## Taille et complexité (revue du 2026-12-05)
+
+Une revue après les mots de TIC-80 et les layers en arbre
+(2026.12.04.15). Aucune régression trouvée : `ninja posix`, `make -C
+examples test-ports`, les tests de TIC-80 et de la console,
+`editors_pty_test.py`, `ninja forth2012` et les 15 pages de jeux dans
+Chromium sans écran passent tous. `make -C examples smoke` échoue sur 5
+exemples seulement là où SDL2_image et SDL2_mixer manquent (pareil
+avant le changement).
+
+Croissance du 2026-11-06 au 2026-12-04 (lignes, tests exclus du cœur) :
+
+| | 2026-11-06 | 2026-12-04 |
+|---|---|---|
+| cœur : `common/`, `ports/posix`, `ports/web` | 12985 | 17292 (+33 %) |
+| `examples/` (`.fs`) | 19739 | 25279 (+28 %) |
+| `docs/en` (sans WORDS.md) | 5094 | 6768 (+33 %) |
+
+89 commits en novembre ; 1575 mots dans 20 vocabulaires à l'invite.
+
+Ce qui reste sain : le noyau reste petit, les gros ajouts se chargent à
+la demande (`gfx-tic80` est une chaîne source compilée quand on le
+demande), `layers-base` donne le standard seul et Forth 2012 passe
+toujours, et chaque ajout vient avec ses tests.
+
+Ce qui pèse :
+
+- Trois fichiers portent l'essentiel du risque :
+  `ports/posix/sdl2_console.fs` (1565 lignes), `ports/web/platform.fs`
+  (1367), `common/tic80.fs` (1052). Les découper par sujet avant d'y
+  ajouter.
+- Un mot existe souvent en deux ou trois exemplaires (posix, web, Haiku
+  ou IUP) : chaque changement se fait et se teste plusieurs fois.
+- Les notes de développement atteignent 3600 lignes : `FEATURES.md`
+  (1343) et `PORTS.md` (1043) se lisent mal d'un bloc. Découper
+  `FEATURES.md` par domaine (jeux, graphisme, son, éditeurs).
+- La layer `apps` mélange des jeux de mots très différents (éditeurs,
+  TIC-80, httpd, OpenGL).
+- Jamais testé en vrai : les manettes (`pad-button?`), Android, les
+  pages tactiles sur un vrai téléphone.
+- Petits points : `graphics` a son propre vocabulaire nommé
+  `internals`, si bien que l'arbre de `layers` montre `graphics` et
+  dessous `internals`, facile à confondre avec l'autre ; `words-of
+  tic80-loader` montre des noms d'aides (`ts-m`, `ts-b`, `ts-a`).
+
+Conseil : consolider avant le prochain gros ajout.

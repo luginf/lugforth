@@ -227,3 +227,49 @@ but these, in the order they would matter to a cartridge:
   sound.h), `pad-button?` (always 0 without a USB gamepad driver), then
   `needs ../../common/tic80.fs` in the boot. The frame is computed in
   Forth: fine on a real Pi 3 maybe, slow under QEMU raspi3b.
+
+## Size and complexity (review of 2026-12-05)
+
+A review after the TIC-80 words and the layers as a tree (2026.12.04.15).
+No regression found: `ninja posix`, `make -C examples test-ports`, the
+TIC-80 and console tests, `editors_pty_test.py`, `ninja forth2012` and
+the 15 game pages in headless Chromium all pass. `make -C examples
+smoke` fails on 5 examples only where SDL2_image and SDL2_mixer are
+missing (the same before the change).
+
+Growth from 2026-11-06 to 2026-12-04 (lines, tests excluded from the
+core):
+
+| | 2026-11-06 | 2026-12-04 |
+|---|---|---|
+| core: `common/`, `ports/posix`, `ports/web` | 12985 | 17292 (+33 %) |
+| `examples/` (`.fs`) | 19739 | 25279 (+28 %) |
+| `docs/en` (WORDS.md excluded) | 5094 | 6768 (+33 %) |
+
+89 commits in November; 1575 words in 20 vocabularies at the prompt.
+
+What keeps it sound: the kernel stays small, the large additions load
+on demand (`gfx-tic80` is a source string compiled when asked),
+`layers-base` gives the standard alone and Forth 2012 still passes, and
+each addition comes with its tests.
+
+What weighs:
+
+- Three files hold most of the risk: `ports/posix/sdl2_console.fs`
+  (1565 lines), `ports/web/platform.fs` (1367), `common/tic80.fs`
+  (1052). Split them by subject before adding to them.
+- A word often exists two or three times (posix, web, Haiku or IUP):
+  every change is made and tested more than once.
+- The dev notes reach 3600 lines: `FEATURES.md` (1343) and `PORTS.md`
+  (1043) are hard to read whole. Split `FEATURES.md` by field (games,
+  graphics, sound, editors).
+- The layer `apps` mixes very different sets of words (editors, TIC-80,
+  httpd, OpenGL).
+- Never tested on the real thing: gamepads (`pad-button?`), Android,
+  the touch pages on a real phone.
+- Small points: `graphics` has a vocabulary of its own named
+  `internals`, so the tree of `layers` shows `graphics` and below it
+  `internals`, easy to mistake for the other one; `words-of
+  tic80-loader` shows helper names (`ts-m`, `ts-b`, `ts-a`).
+
+Advice: consolidate before the next large addition.

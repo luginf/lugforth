@@ -115,6 +115,8 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 | `ui-ask` | `( a n -- f )` | a question, true for Yes |
 | `ui-file-open` | `( -- a n )` | the file selector; n is 0 when cancelled |
 | `ui-file-save` | `( -- a n )` | the same, to save |
+| `ui-text-open` | `( -- a n )` | the text of a file the user chooses; n is 0 when cancelled |
+| `ui-text-save` | `( a n -- f )` | asks a name and writes the text under it; false when cancelled |
 | `ui-colour-ask` | `( rgb -- rgb' )` | a colour chooser, starting at rgb; -1 when cancelled |
 
 The picture of `ui-picture-button` is w by h pixels from the address a,
@@ -186,13 +188,16 @@ usually draws everything again.
   engine of `chess.fs` (see `examples/games/chess/README.md`).
 * `examples/games/draughts/ui_draughts.fs`: draughts on 10x10, French
   rules, against the computer (see its README).
+* `examples/utils/ui_live.fs`: Forth live: paste code, Run shows what
+  it printed and left on the stack, Load and Save a text file; a TIC-80
+  cartridge runs as one.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
 ```
 
 On the web they are `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
-`ui_pig.fs`, `ui_chess.fs` and `ui_draughts.fs`.
+`ui_pig.fs`, `ui_chess.fs`, `ui_draughts.fs` and `ui_live.fs`.
 
 ## In the browser
 
@@ -206,6 +211,8 @@ words, with these differences:
 * There are no file paths. `ui-file-open` asks the user for a picture,
   which `ui-picture-load` then knows by its name. `ui-file-save` asks
   for a name, and `ui-picture-save` downloads the PNG file.
+  `ui-text-open` reads the text file the user chooses (up to 32 KB),
+  `ui-text-save` downloads the text under the name given.
 * The dialogs are boxes of the page, with the same buttons.
 * `bye` after `ui` does nothing: the programs end with `ui-run bye`, and
   the prompt is there once the window is closed.

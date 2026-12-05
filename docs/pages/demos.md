@@ -51,6 +51,8 @@ Everything runs in your browser, no install. See also the
 
 The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 
+* [Live Forth](demo/terminal.html?run=ui_live.fs): paste code, Run, Load,
+  Save
 * [Unit converter](demo/terminal.html?run=ui_convert.fs)
 * [Drawing](demo/terminal.html?run=ui_draw.fs): pictures saved as PNG
 * [The dice game of Pig](demo/terminal.html?run=ui_pig.fs)
