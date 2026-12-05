@@ -1437,8 +1437,10 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   - Haiku: `LugText` gets `words` (a `LugWords`, a `BListView` whose
     `SelectionChanged` selects the name) and colours itself in
     `InsertText` / `DeleteText` with `SetFontAndColor` (stylable,
-    `be_fixed_font`). Written without a Haiku machine (the VM was
-    down): not compiled yet.
+    `be_fixed_font`). Compiled and tried in the VM: `make -C
+    ports/haiku test` (11) and `ui_live_tests.fs` pass, the colours
+    and the list show on screen. Not tried there: a click in the list,
+    typing.
   - Web: the list is out of the flow (absolute, under its label), so
     that many words scroll instead of making the window taller.
   - `ui_live.fs`: "Clear window" asks (`ui-ask`) then empties both
@@ -1451,3 +1453,12 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
     px tall scrolls 1280; maximized 468; Clear window). `make -C
     ports/iup test` passes (once `test-key-timer` got a key too many,
     then three runs in a row passed, as the run without the change).
+- Then (2026-12-05): the two run buttons became one, "Run", with a box
+  "Run windowed" beside it (web only, ticked at first, `ui-check`):
+  ticked, `ui-screen-window` as before; unticked, the screen takes the
+  whole page as it did before the windows, without `requestFullscreen`
+  (`ui-screen-fullscreen` stays a word, ui_live no longer uses it).
+  `ui-screen-stop` follows "Run", the box comes after it. Tested:
+  `ui_live_tests.fs` 15 with IUP under Xvfb and on Haiku, headless
+  Chrome (ticked: the screen window; unticked: the whole page, no
+  fullscreen).

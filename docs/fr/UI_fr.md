@@ -197,13 +197,14 @@ redessine en général le tout.
   avec le moteur de `chess.fs` (voir `examples/games/chess/README.md`).
 * `examples/games/draughts/ui_draughts.fs`: les dames sur 10x10, règles
   françaises, contre l'ordinateur (voir son README).
-* `examples/utils/ui_live.fs`: Forth en direct: coller du code, "Run
-  in a new window" montre ce qu'il a affiché et laissé sur la pile,
-  Load et Save un fichier texte; une cartouche TIC-80 tourne comme
-  telle. Le code est en couleurs, avec à côté la liste des mots qu'il
-  définit (`: nom`), un clic y mène; "Clear window" vide le code et la
-  sortie après une question. Dans le navigateur, "Run fullscreen"
-  donne toute la page à l'écran.
+* `examples/utils/ui_live.fs`: Forth en direct: coller du code, "Run"
+  montre ce qu'il a affiché et laissé sur la pile, Load et Save un
+  fichier texte; une cartouche TIC-80 tourne comme telle. Le code est
+  en couleurs, avec à côté la liste des mots qu'il définit (`: nom`),
+  un clic y mène; "Clear window" vide le code et la sortie après une
+  question. Dans le navigateur, la case "Run windowed" (cochée au
+  départ) ouvre l'écran dans une fenêtre à côté de l'éditeur;
+  décochée, l'écran prend toute la page.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs

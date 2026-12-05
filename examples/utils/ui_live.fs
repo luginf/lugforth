@@ -17,11 +17,12 @@
 \ evaluates it and shows in the box below what it printed, then ok and what
 \ it left on the stack, or the error. The code is in colours, with the list of the
 \ words it defines beside it (a click goes to one). Clear window empties both boxes,
-\ after a question. In the browser, Run fullscreen gives the screen the whole page. Load reads a text file into the box,
+\ after a question. Load reads a text file into the box,
 \ Save writes it (in the browser: downloads it). A TIC-80 cartridge (script: forth in its header) runs as one:
 \ the words of gfx-tic80, the text, then tic80-run unless the text calls it.
-\ A screen the code opens (gfx, TIC-80) is a window of the size asked, also
-\ in the browser (ui-screen-window), not the whole page.
+\ A screen the code opens (gfx, TIC-80) is a window of the size asked. In the
+\ browser, the box "Run windowed" says so (ui-screen-window); untick it and the
+\ screen takes the whole page.
 \   lugforth examples/utils/ui_live.fs     (needs a ui library: docs/en/UI.md)
 \   terminal.html?run=ui_live.fs           (the web build)
 \ Each Run keeps the words it defined, as the prompt does.
@@ -76,11 +77,12 @@ previous [else]
    new-line
    ?dup if  nip nip  say-error  else  s" ok" out+  show-stack  then
    out-buf out# w-out ui-text! ;
-\ a screen opened by the code: a window of its size, beside the editor (in the browser;
-\ elsewhere SDL opens a window of its own)
-: run ( -- )   -1 ui-screen-window  run-code ;
-\ the browser: the screen takes the whole page, and the whole screen if the browser lets it
-: run-full ( -- )   -1 ui-screen-fullscreen  run-code ;
+\ a screen opened by the code: a window of its size, beside the editor, while the box
+\ Run windowed is ticked; the whole page when it is not (in the browser; elsewhere SDL
+\ opens a window of its own and there is no box)
+0 value w-windowed
+: windowed? ( -- f )   w-windowed if w-windowed ui-value@ else -1 then ;
+: run ( -- )   windowed? ui-screen-window  run-code ;
 
 ( ---- Files ---- )
 : load ( -- )   ui-text-open dup if w-code ui-text! else 2drop then ;
@@ -94,9 +96,9 @@ previous [else]
 
 ( ---- The window ---- )
 [defined] web [if]   \ elsewhere SDL gives the screen a window of its own, with its buttons
-: full-button ( -- )   s" Run fullscreen" ['] run-full ui-button  ui-screen-stop ;
+: windowed-box ( -- )   s" Run windowed" ui-check to w-windowed  -1 w-windowed ui-value! ;
 [else]
-: full-button ( -- )   ;
+: windowed-box ( -- )   ;
 [then]
 create sample 512 allot   0 value sample#
 : line ( a n -- )   \ one more line of the first text
@@ -116,8 +118,8 @@ s" 10 0 do i square . loop" line
        s" Clear window" ['] clear-window ui-button
        \ a click on Run while a program runs ends it, and the queued Run starts it again,
        \ with the code as it is now
-       s" Run in a new window" ['] run ui-button  ui-screen-stop
-       full-button
+       s" Run" ['] run ui-button  ui-screen-stop
+       windowed-box
      ]ui-row
      s" Output" ui-label
      ui-textarea to w-out

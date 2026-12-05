@@ -216,7 +216,7 @@ static void colour_piece(void *ctx, int start, int end, int kind) {
   if (fc_bold(kind)) { face |= B_BOLD_FACE; }
   if (fc_italic(kind)) { face |= B_ITALIC_FACE; }
   if (fc_underline(kind)) { face |= B_UNDERSCORE_FACE; }
-  font.SetFace(face ? face : B_REGULAR_FACE);
+  font.SetFace(face ? face : (uint16) B_REGULAR_FACE);
   rgb_color colour = {FC_COLOURS[kind][0], FC_COLOURS[kind][1], FC_COLOURS[kind][2], 255};
   c->text->SetFontAndColor(start, end, &font, B_FONT_ALL, &colour);
   if (kind != FC_DEFINED) { return; }

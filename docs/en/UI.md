@@ -192,13 +192,14 @@ usually draws everything again.
   engine of `chess.fs` (see `examples/games/chess/README.md`).
 * `examples/games/draughts/ui_draughts.fs`: draughts on 10x10, French
   rules, against the computer (see its README).
-* `examples/utils/ui_live.fs`: Forth live: paste code, "Run in a new
-  window" shows what it printed and left on the stack, Load and Save a
-  text file; a TIC-80 cartridge runs as one. The code is in colours,
-  with the list of the words it defines (`: name`) beside
-  it, a click goes to one; "Clear window" empties the code and the
-  output after a question. In the browser, "Run fullscreen" gives the
-  screen the whole page.
+* `examples/utils/ui_live.fs`: Forth live: paste code, "Run" shows
+  what it printed and left on the stack, Load and Save a text file; a
+  TIC-80 cartridge runs as one. The code is in colours, with the list
+  of the words it defines (`: name`) beside it, a click goes to one;
+  "Clear window" empties the code and the output after a question. In
+  the browser, the box "Run windowed" (ticked at first) opens the
+  screen in a window beside the editor; unticked, the screen takes the
+  whole page.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs

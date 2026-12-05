@@ -1441,8 +1441,10 @@ retour pour `forth_run` n'avait pas le pointeur de la pile flottante
   - Haiku : `LugText` reçoit `words` (un `LugWords`, une `BListView`
     dont `SelectionChanged` sélectionne le nom) et se colore dans
     `InsertText` / `DeleteText` par `SetFontAndColor` (stylable,
-    `be_fixed_font`). Écrit sans machine Haiku (la VM était arrêtée) :
-    pas encore compilé.
+    `be_fixed_font`). Compilé et essayé dans la VM : `make -C
+    ports/haiku test` (11) et `ui_live_tests.fs` passent, les couleurs
+    et la liste s'affichent. Pas essayé là : un clic dans la liste, la
+    frappe.
   - Web : la liste est hors du flux (absolue, sous son titre), pour
     que beaucoup de mots défilent au lieu d'agrandir la fenêtre.
   - `ui_live.fs` : "Clear window" demande (`ui-ask`) puis vide les deux
@@ -1456,3 +1458,12 @@ retour pour `forth_run` n'avait pas le pointeur de la pile flottante
     468 ; Clear window). `make -C ports/iup test` passe (une fois
     `test-key-timer` a reçu une touche de trop, puis trois passages de
     suite ont réussi, comme sans le changement).
+- Ensuite (2026-12-05) : les deux boutons de lancement n'en font plus
+  qu'un, "Run", avec à côté une case "Run windowed" (web seulement,
+  cochée au départ, `ui-check`) : cochée, `ui-screen-window` comme
+  avant ; décochée, l'écran prend toute la page comme avant les
+  fenêtres, sans `requestFullscreen` (`ui-screen-fullscreen` reste un
+  mot, ui_live ne s'en sert plus). `ui-screen-stop` suit "Run", la case
+  vient après. Testé : `ui_live_tests.fs` 15 avec IUP sous Xvfb et sur
+  Haiku, Chrome sans écran (cochée : la fenêtre de l'écran ; décochée :
+  toute la page, pas de plein écran).
