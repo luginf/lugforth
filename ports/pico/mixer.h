@@ -94,15 +94,15 @@ static inline void mix_start(int pin) {
   for (int i = 0; i < MIX_SLOTS; ++i) { mix_ph[i] = 0; mix_inc[i] = 0; mix_thr[i] = 0; mix_amp[i] = 0; }
   if (mix_alarm < 0) {
     mix_alarm = hardware_alarm_claim_unused(true);
-    irq_set_exclusive_handler(TIMER_IRQ_0 + mix_alarm, mix_isr);
-    irq_set_priority(TIMER_IRQ_0 + mix_alarm, 0);       // above the USB
+    irq_set_exclusive_handler(hardware_alarm_get_irq_num(mix_alarm), mix_isr);
+    irq_set_priority(hardware_alarm_get_irq_num(mix_alarm), 0);       // above the USB
   }
   mix_countdown = 4000;
   mix_next = timer_hw->timerawl + 100;
   timer_hw->alarm[mix_alarm] = mix_next;
   timer_hw->intr = 1u << mix_alarm;
   timer_hw->inte |= 1u << mix_alarm;
-  irq_set_enabled(TIMER_IRQ_0 + mix_alarm, true);
+  irq_set_enabled(hardware_alarm_get_irq_num(mix_alarm), true);
   mix_on = 1;
 }
 static inline void mix_feed(void) { mix_countdown = 4000; }

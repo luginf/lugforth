@@ -548,6 +548,36 @@ niveau supérieur) ; `?do` avec un compte négatif part dans le décor
 200 caractères, ce qui a aussi coupé un long bouchon de test.
 
 
+## Pico 2 (RP2350) - 2026-12-05
+
+`ninja rpi-pico` construit aussi `out/pico2/lugforth-pico2.zip` : les
+mêmes sources de `ports/pico`, configurées avec `-DPICO_BOARD=pico2`
+(plateforme `rp2350-arm-s`, les cœurs Cortex-M33 : FPU simple
+précision, et les flottants de Lugforth sont des `float` ; les cœurs
+RISC-V Hazard3 n'en ont pas). Il a fallu :
+
+- Passer le sous-module pico-sdk (partagé avec pico-ice) de 1.5.1 à
+  2.3.1, le RP2350 n'existant qu'à partir de 2.0.0. Avec 2.x, pico-ice
+  ne passait plus l'édition des liens : `unlink` et `rename` de newlib
+  demandent `_unlink` et `_link`, que 1.5 fournissait vides ;
+  `ports/pico-ice/main.c` a maintenant des fonctions qui échouent avec
+  ENOSYS.
+- `ports/pico/mixer.h` : `TIMER_IRQ_0 + alarme` n'existe pas sur le
+  RP2350 (deux minuteries) ; `hardware_alarm_get_irq_num(alarme)`
+  marche sur les deux.
+- `ports/pico/main.c` : un tas de 400 Ko avec `PICO_RP2350` (l'édition
+  des liens laisse 476 Ko entre la fin du bss et la pile), 180 Ko sur
+  le RP2040.
+
+Vérifié : les deux `.uf2` et pico-ice se construisent ; le fichier du
+Pico 2 a 664 blocs de la famille `rp2350-arm-s` et le bloc absolu que
+le SDK met en tête (erratum E10) ; `readelf` donne `8-M.MAIN` avec
+`FPv5`. Le simulateur démarre et ses fichiers marchent. Pas essayé sur
+une carte : la console USB, les fichiers en flash (flash de 4 Mo, le
+dernier mégaoctet), l'alarme du mélangeur, l'ADC et le PWM. L'erratum
+E9 (une résistance de tirage interne vers la masse peut bloquer une
+entrée à l'état haut) est signalé dans `ports/pico/README.txt`.
+
 ## DOS (ports/dos) - commencé le 2026-10-31
 
 `lugforth.exe` construit avec le compilateur croisé DJGPP (gcc 12.2,
