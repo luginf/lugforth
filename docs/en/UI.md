@@ -117,6 +117,7 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 | `ui-file-save` | `( -- a n )` | the same, to save |
 | `ui-text-open` | `( -- a n )` | the text of a file the user chooses; n is 0 when cancelled |
 | `ui-text-save` | `( a n -- f )` | asks a name and writes the text under it; false when cancelled |
+| `ui-screen-window` | `( f -- )` | in the browser, `screen` opens in a window of the page (see below) |
 | `ui-colour-ask` | `( rgb -- rgb' )` | a colour chooser, starting at rgb; -1 when cancelled |
 
 The picture of `ui-picture-button` is w by h pixels from the address a,
@@ -211,8 +212,16 @@ words, with these differences:
 * There are no file paths. `ui-file-open` asks the user for a picture,
   which `ui-picture-load` then knows by its name. `ui-file-save` asks
   for a name, and `ui-picture-save` downloads the PNG file.
-  `ui-text-open` reads the text file the user chooses (up to 32 KB),
-  `ui-text-save` downloads the text under the name given.
+  `ui-text-open` reads the text file the user chooses, `ui-text-save`
+  downloads the text under the name given.
+* A text given to Forth (`ui-text@`, `ui-text-open`) goes through a
+  buffer of 32 KB that grows in the dictionary for a longer one; only
+  when the dictionary (4 MB in all) has no room is it cut, with a
+  message.
+* `-1 ui-screen-window`: `screen` (gfx, TIC-80) then opens in a window
+  of the page, of the size asked, moved by its title bar, its close box
+  as `quit!`, instead of over the whole page; `0 ui-screen-window` goes
+  back. Elsewhere it does nothing: SDL opens a window already.
 * The dialogs are boxes of the page, with the same buttons.
 * `bye` after `ui` does nothing: the programs end with `ui-run bye`, and
   the prompt is there once the window is closed.

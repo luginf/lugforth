@@ -198,6 +198,8 @@ create ui-xts ui-max cells allot
    ui-file-save dup 0= if 2drop 2drop 0 exit then
    w/o create-file if drop 2drop 0 exit then to ui-tf-fid
    ui-tf-fid write-file 0=  ui-tf-fid close-file drop ;
+\ in the browser, screen then opens in a window of the page; here SDL gives a window already
+: ui-screen-window ( f -- )   drop ;
 : ui-colour-ask ( rgb -- rgb' )   lug-colour sign-extend ;   \ $RRGGBB, -1 when cancelled
 
 ( ---- Running ---- )

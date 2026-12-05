@@ -1355,8 +1355,19 @@ retour pour `forth_run` n'avait pas le pointeur de la pile flottante
   fichiers : `ui-text-open ( -- a n )` et `ui-text-save ( a n -- f )`.
   `ports/posix/ui.fs` lit et écrit le fichier (IUP, Haiku et Windows
   n'ont rien à changer en C) ; `ports/web/ui.fs` lit le fichier choisi
-  avec `File.text()` (jusqu'à `ui-text-max`, 32 Ko) et enregistre par un
-  téléchargement.
+  avec `File.text()` et enregistre par un téléchargement.
+- Web, textes de toute longueur (2026-12-05) : `ui-copy` demande d'abord
+  la longueur de la réponse et agrandit `ui-text-buf` (une value) dans
+  le dictionnaire, en doublant à partir de 32 Ko ; il ne coupe, avec un
+  message, que ce qui laisserait moins de 64 Ko de dictionnaire (la
+  version web a 4 Mo et pas d'`allocate`). Avant, tout texte de plus de
+  32 Ko était coupé sans rien dire, `ui-text@` compris.
+- Web, `ui-screen-window` (2026-12-05) : règle `context.screenHost` ;
+  `js-screen` (ports/web/sdl2.fs) met alors son canvas dans un cadre de
+  `U.screenFrame` (barre de titre déplaçable, × règle `quit`),
+  `S.overlay` est ce cadre pour que `close-screen` l'enlève, `S.layout`
+  laisse la place de la bordure. Run ne le règle que pendant le code.
+  Posix : un mot qui ne fait rien.
 - Testé : `examples/utils/ui_live_tests.fs` (13, posix avec IUP sous
   Xvfb : sortie, pile, erreurs, `type` remis, un fichier lu), un clic
   sur Run sous Xvfb ; dans Chromium sans écran : Run, un mot inconnu,

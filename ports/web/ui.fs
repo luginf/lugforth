@@ -94,6 +94,27 @@ r~
     head.onpointerup = head.onpointercancel = function() { from = null; };
   }
 
+  // ui-screen-window: screen opens in a window of the page, of the size asked, that
+  // moves by its title bar, instead of over the whole page. Its close box is as quit!.
+  U.screenFrame = function(title) {
+    var back = el('div', BACK + 'z-index:2050;background:rgba(0,0,0,0.25);' + FONT);
+    var box = el('div', BOX + 'overflow:hidden;');
+    var head = el('div', 'display:flex;gap:12px;align-items:center;padding:4px 8px;background:#cdd7e3;');
+    var name = el('span', 'flex:1;font-weight:bold;', title);
+    var close = el('button', 'border:none;background:none;font-size:18px;cursor:pointer;color:#000;', '×');
+    close.setAttribute('data-ui', 'screen-close');
+    close.onclick = function() { if (context.sdl) { context.sdl.quit = 1; } };
+    head.appendChild(name);
+    head.appendChild(close);
+    movable(box, head);
+    var body = el('div', 'display:block;background:#000;');
+    box.appendChild(head);
+    box.appendChild(body);
+    back.appendChild(box);
+    document.body.appendChild(back);
+    return {box: back, body: body, name: name, head: head};
+  };
+
   U.window = function(title) {
     if (typeof document === 'undefined') { return 0; }
     U.done();
@@ -844,6 +865,9 @@ JSWORD: ui-js-text-open { }
 JSWORD: ui-js-text-save { a n }
   context.ui.textSave(new TextDecoder().decode(u8.slice(a, a + n)));
 ~
+JSWORD: ui-screen-window { f }
+  context.screenHost = f ? function(title) { return context.ui.screenFrame(title); } : null;
+~
 JSWORD: ui-js-reply-length { -- n }
   return context.ui.out.length;
 ~
@@ -935,9 +959,21 @@ JSWORD: ui-test-mouse { x y kind }
 ~
 
 ( ---- Strings given to Forth ---- )
-32768 constant ui-text-max
-create ui-text-buf ui-text-max allot
-: ui-copy ( -- a n )   ui-text-buf dup ui-text-max ui-js-copy ;
+( a text of any length: the buffer grows in the dictionary, doubling, when one is longer )
+( than it; only what the dictionary has no room for is cut, and then it is said )
+32768 value ui-text-max
+create ui-text-buf0 32768 allot
+ui-text-buf0 value ui-text-buf
+: ui-room ( n -- )   \ ui-text-buf holds n bytes, if the dictionary has room
+   dup ui-text-max > if
+     ui-text-max 2* max  remaining 65536 - min
+     dup ui-text-max > if  here to ui-text-buf  dup allot  to ui-text-max  exit then
+   then drop ;
+: ui-copy ( -- a n )
+   ui-js-reply-length dup ui-room
+   ui-text-buf ui-text-max ui-js-copy
+   tuck > if ." ui: text cut to " dup . ." bytes, the dictionary is full" cr then
+   ui-text-buf swap ;
 
 ( ---- The actions: the page knows them by their number ---- )
 256 constant ui-max
@@ -994,7 +1030,7 @@ create ui-xts ui-max cells allot
 : ui-ask ( a n -- f )   ui-js-ask ui-wait ui-js-answer ;
 : ui-file-open ( -- a n )   0 ui-js-file ui-wait ui-copy ;   \ n is 0 when cancelled
 : ui-file-save ( -- a n )   -1 ui-js-file ui-wait ui-copy ;
-\ the text of a file the user chooses (copy it to keep it), n 0 when cancelled; up to ui-text-max
+\ the text of a file the user chooses (copy it to keep it), n 0 when cancelled
 : ui-text-open ( -- a n )   ui-js-text-open ui-wait ui-copy ;
 \ asks a name and writes the text a n under it (here: downloads it); false when cancelled
 : ui-text-save ( a n -- f )   ui-js-text-save ui-wait ui-js-answer ;

@@ -18,6 +18,8 @@
 \ it left on the stack, or the error. Load reads a text file into the box,
 \ Save writes it (in the browser: downloads it). A TIC-80 cartridge (script: forth in its header) runs as one:
 \ the words of gfx-tic80, the text, then tic80-run unless the text calls it.
+\ A screen the code opens (gfx, TIC-80) is a window of the size asked, also
+\ in the browser (ui-screen-window), not the whole page.
 \   lugforth examples/utils/ui_live.fs     (needs a ui library: docs/en/UI.md)
 \   terminal.html?run=ui_live.fs           (the web build)
 \ Each Run keeps the words it defined, as the prompt does.
@@ -66,7 +68,9 @@ previous [else]
    w-code ui-text@ keep-text
    depth 2 - to depth0
    ['] type defer@ to old-type   ['] live-type ['] type defer!
+   -1 ui-screen-window   \ a screen opened by the code: a window of its size, not the whole page
    ['] live-eval catch
+   0 ui-screen-window
    old-type ['] type defer!
    new-line
    ?dup if  nip nip  say-error  else  s" ok" out+  show-stack  then
