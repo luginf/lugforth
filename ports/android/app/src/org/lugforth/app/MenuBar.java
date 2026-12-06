@@ -26,6 +26,8 @@ final class MenuBar {
     String help();
     String[] examples();                  // file names for the Examples button, or null
     void run(String name);                // include one of them
+    boolean canColor();                   // the console has console-colors (the SDL one)
+    void command(String forth);           // type a line of Forth and Enter in the console
   }
 
   private static final int BAR = 0xFF202124, KEY = 0xFF3C4043, KEY_DOWN = 0xFF5F6368;
@@ -151,21 +153,58 @@ final class MenuBar {
     b.show();
   }
 
-  // Ex, A-, A+ and ? are in a card, to keep room for the keys in the bar
+  private static final String[] INK = { "Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White" };
+  // name, text color, background (the numbers of console-colors: 0 black ... 7 white)
+  private static final Object[][] PRESETS = {
+    { "White on black", 7, 0 }, { "Black on white", 0, 7 }, { "White on blue (TO7)", 7, 4 },
+    { "Green on black", 2, 0 }, { "Yellow on blue", 3, 4 }, { "Black on yellow", 0, 3 },
+    { "Cyan on black", 6, 0 },
+  };
+
+  // Text and background of the whole console window: console-colors, which also keeps them
+  private void showColors(final Target t) {
+    final String[] names = new String[PRESETS.length + 1];
+    for (int i = 0; i < PRESETS.length; i++) names[i] = (String) PRESETS[i][0];
+    names[PRESETS.length] = "Choose the two colors...";
+    new android.app.AlertDialog.Builder(act).setTitle("Colors")
+        .setItems(names, new android.content.DialogInterface.OnClickListener() {
+          @Override public void onClick(android.content.DialogInterface d, int i) {
+            if (i < PRESETS.length) {
+              t.command(PRESETS[i][1] + " " + PRESETS[i][2] + " console-colors");
+            } else {
+              pickInk(t, "Text color", -1);
+            }
+          }
+        }).show();
+  }
+
+  // fg < 0: the text color is asked first, then the background
+  private void pickInk(final Target t, String title, final int fg) {
+    new android.app.AlertDialog.Builder(act).setTitle(title)
+        .setItems(INK, new android.content.DialogInterface.OnClickListener() {
+          @Override public void onClick(android.content.DialogInterface d, int i) {
+            if (fg < 0) pickInk(t, "Background color", i);
+            else t.command(fg + " " + i + " console-colors");
+          }
+        }).show();
+  }
+
+  // Ex, A-, A+, colors and ? are in a card, to keep room for the keys in the bar
   private void showMore(final Target t) {
     final java.util.ArrayList<String> items = new java.util.ArrayList<String>();
     if (t.examples() != null) items.add("Examples");
     items.add("Text smaller (A-)");
     items.add("Text bigger (A+)");
+    if (t.canColor()) items.add("Colors");
     items.add("Help (?)");
-    final boolean ex = t.examples() != null;
     new android.app.AlertDialog.Builder(act)
         .setItems(items.toArray(new String[0]), new android.content.DialogInterface.OnClickListener() {
           @Override public void onClick(android.content.DialogInterface d, int i) {
-            if (ex) i--;
-            if (i < 0) showExamples(t);
-            else if (i == 0) t.font(-1);
-            else if (i == 1) t.font(1);
+            String it = items.get(i);
+            if (it.equals("Examples")) showExamples(t);
+            else if (it.startsWith("Text smaller")) t.font(-1);
+            else if (it.startsWith("Text bigger")) t.font(1);
+            else if (it.equals("Colors")) showColors(t);
             else showHelp(t.help());
           }
         }).show();

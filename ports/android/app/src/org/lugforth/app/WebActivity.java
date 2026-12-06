@@ -37,7 +37,9 @@ public class WebActivity extends Activity implements MenuBar.Target {
         int h = path.indexOf('#'); if (h >= 0) path = path.substring(0, h);
         if (path.isEmpty()) path = "index.html";
         try {
-          InputStream in = getAssets().open("web/" + path);
+          // the examples are the same files as in the SDL version: assets/examples
+          InputStream in = getAssets().open(
+              path.startsWith("examples/") ? path : "web/" + path);
           String ext = MimeTypeMap.getFileExtensionFromUrl(path);
           String mime = "fs".equals(ext) ? "text/plain" :
               "js".equals(ext) ? "application/javascript" :
@@ -77,9 +79,35 @@ public class WebActivity extends Activity implements MenuBar.Target {
 
   @Override public void start() { finish(); }
 
-  @Override public String[] examples() { return null; }
+  // The .fs files of assets/examples (the folder of the SDL version), as "folder/name.fs", sorted;
+  // the tests are left out. Some use words that only the SDL version has.
+  @Override public String[] examples() {
+    java.util.ArrayList<String> out = new java.util.ArrayList<String>();
+    scan("examples", "", 0, out);
+    String[] l = out.toArray(new String[0]);
+    java.util.Arrays.sort(l);
+    return l;
+  }
 
-  @Override public void run(String name) {}
+  private void scan(String dir, String prefix, int depth, java.util.ArrayList<String> out) {
+    String[] fs;
+    try { fs = getAssets().list(dir); } catch (IOException e) { return; }
+    if (fs == null) return;
+    for (String n : fs) {
+      if (n.endsWith(".fs")) {
+        if (!n.endsWith("_tests.fs")) out.add(prefix + n);
+      } else if (depth < 3) {
+        scan(dir + "/" + n, prefix + n + "/", depth + 1, out);
+      }
+    }
+  }
+
+  // Types "include examples/name" and Enter in the Forth terminal of the page
+  @Override public void run(String name) {
+    js("if (window.lugrun) lugrun('include examples/" + name + "');");
+  }
+  @Override public boolean canColor() { return false; }
+  @Override public void command(String forth) {}
 
   @Override public String help() {
     return "Pinch out or in: bigger or smaller text.\n\n"

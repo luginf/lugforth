@@ -45,7 +45,7 @@ at-xy key? page +field begin-structure cfield: ekey ekey>char ekey>fkey ekey? em
 field: ms time&date
 bin close-file create-file delete-file file-position file-size include-file included open-file r/o
 r/w read-file read-line reposition-file resize-file w/o write-file write-line file-status flush-file
-include rename-file require required
+include rename-file require required system
 >float d>f f! f* f+ f- f/ f0< f0= f< f>d f@ falign faligned fconstant fdepth fdrop fdup fliteral
 float+ floats floor fmax fmin fnegate fover frot fround fswap fvariable represent df! df@ dfalign
 dfaligned dffield: dfloat+ dfloats f** f. f>s fabs facos facosh falog fasin fasinh fatan fatan2

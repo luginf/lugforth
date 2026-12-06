@@ -165,7 +165,7 @@ so `sdl2`, `sdl2 definitions` and `also sdl2` keep working, and
 `GFX*.md` (with `_fr`), and say the old name still works. Kept on
 purpose: the file names `ports/*/sdl2*.fs` (not seen by users), the
 hidden vocabulary `sdl2` of the esp32 and pico ABC players, and the
-`also sdl2 definitions` of common/abc.fs (its test mocks a vocabulary
+`also sdl2 definitions` of lib/abc.fs (its test mocks a vocabulary
 `sdl2`). The loaders of the extras got neutral names too, as on the
 boards and the web they only select `gfx`: `gfx-image`, `gfx-font`,
 `gfx-sound` (old names `sdl2-image`, `sdl2-ttf`, `sdl2-mixer` kept; no

@@ -35,7 +35,7 @@ leave changes in the working tree, and do not remind them that they can read the
     ninja web                               # out/web: pages and lugforth.js; serve from there (python3 -m http.server)
     make -C ports/iup test                  # out/iup/liblugiup.so (IUP fetched at a fixed commit) and the tests of the `ui` window words; needs a display or xvfb-run
     make -C ports/iup windows               # out/iup/liblugiup.dll (MinGW); copy it beside out/windows-mingw/lugforth.exe, or LUGFORTH_UI, to test under wine
-    xvfb-run -a out/posix/lugforth ports/posix/gl_tests.fs </dev/null   # the `opengl` words (OpenGL ES 3.0 / WebGL 2): ports/posix/gl.fs and ports/web/gl.fs say the same words
+    xvfb-run -a out/posix/lugforth ports/posix/gl_tests.fs </dev/null   # the `opengl` words (OpenGL ES 3.0 / WebGL 2): lib/gl.fs and ports/web/gl.fs say the same words
     make -C ports/haiku test package        # Haiku only: the native `ui` library (liblughaiku.so), its tests, the .hpkg
     ninja forth2012                         # the Forth 2012 test suite (Hayes, Gerry Jackson), cloned into out/forth2012-suite or $F2012_DIR; all word sets must pass
     make -C ports/tic80 test                # out/tic80/lugforth-tic80.wasm, the module for TIC-80, tested under node
@@ -45,18 +45,29 @@ leave changes in the working tree, and do not remind them that they can read the
 Xvfb and `xdotool` are installed: run `Xvfb :99 &`, then the SDL examples with `DISPLAY=:99` and screenshot with `import -window root`
 (hold a key with `xdotool keydown`, sleep 0.25, `keyup`: a quick `xdotool key` is missed by the game loop). Headless alone: dummy driver,
 `SDL_RenderReadPixels`. The web pages can be tested with headless Chromium over CDP (see `docs/en/dev/PITFALLS.md`).
-The Android toolchain is NOT on this PC: anything in `ports/android` is written blind and compiled later on another machine.
+The Android toolchain is on this PC since 2026-12-06 (`~/Android/Sdk`: NDK 26.1, build-tools 34; SDL2 from the emsdk cache): `bash ports/android/build_apk.sh armeabi-v7a` builds and `adb install -r out/android/lugforth.apk` installs (install only, never launch or tap on a device unless asked).
 Write the code carefully and say so in the commit. The web build is tested here (ninja web, Chromium), the efi and rpi tests
 need packages that may be missing (see `docs/en/dev/PORTS.md`).
 
 Do not `pkill -f` a pattern that appears in your own command line (it kills your shell): use `ps` and kill by PID.
 Editing the version with `replace('.12', ...)` or `sed` on a fragment also hits the month (2026.12.04.12 became 2026.13.04.13): write the whole string.
 
+## Tools: Forth, not Python (standing rule from the maintainer, 2026-12-06)
+
+Every new utility of `tools/` is an ANS Forth script, so that it runs under `lugforth`,
+`lugforth-mini` and `gforth` alike (standard words only, the files and strings of the
+standard; no Python). A `sh` script is accepted when Forth cannot do it (starting
+processes, `zip`); Forth is preferred. The existing Python tools are ported one by one;
+a ported tool leaves `tools/` for `attic/tools/` (with a line in its README saying what
+replaced it). Until then they stay and keep working: do not rewrite one only to follow
+this rule, port it when you touch it for another reason or when asked. Check a new tool
+with `lugforth`, `lugforth-mini` and `gforth` when it is installed.
+
 ## Version
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.05.18 (2026-12-05). The release tag is
+under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.06.6 (2026-12-06). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)
@@ -66,7 +77,7 @@ tags v0.5.x.)
 - `examples/` is split in `games/` (with `pinball/`, the tile sheet, their tests), `graphics/`, `music/` (with `fm/`), `utils/`
   (`inference/`, `infix/`, `gemini/`, txt2tags...), `system/` (network, assemblers, `varvara/`), `bench/`, `web/`. Tests stay
   beside the code they load (`include` is relative to the including file). Write paths as `examples/<folder>/name.fs`.
-- `lib/`: libraries left out of the binary (TIC-80, pthreads, httpd, telnetd, web_interface), found from any folder by `lib-needs name`
+- `lib/`: libraries left out of the binary (TIC-80, pthreads, httpd, telnetd, web_interface, gl, abc, sdl2_abc), found from any folder by `lib-needs name`, else from lugforth-lib.zip beside lugforth or a zip glued to it (lugforth-full, `tools/pack_lib.fs`)
   (`ports/posix/lib_path.fs`: beside lugforth, ../../lib, ../share/lugforth/lib...). Shipped by `tools/release_lib.sh`, `make_appimage.sh --lib`, the Haiku package.
   Not the `lib/` of the Windows package or of the EFI/Pi disks (editors, SDL bindings copied there).
 - `editors/`: `editor.fs` (`ed`), `writhdeck.fs` and their tests, shared by the POSIX boot, Windows, the EFI and Raspberry Pi disks (`lib/`), the release and gforth (`ports/gforth`). After a change run `python3 tools/editors_pty_test.py` on `out/posix/lugforth` and on `ports/gforth/writhdeck-gforth.fs`.

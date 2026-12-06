@@ -142,7 +142,7 @@ create q2 2 allot
 : test-complete-directory
   s" include ports/pos" complete   s" include ports/posix/" line=   ep @ 20 =assert ;
 : test-complete-file-prefix
-  s" include ports/posix/sdl2_a" complete   s" include ports/posix/sdl2_abc" line= ;
+  s" include ports/posix/sdl2_co" complete   s" include ports/posix/sdl2_console" line= ;
 : test-complete-file-case
   s" include ports/POSIX/" complete   s" include ports/POSIX/" line= ;
 : test-complete-path

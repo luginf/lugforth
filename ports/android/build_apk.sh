@@ -61,12 +61,8 @@ $BT/d8 --min-api $API --lib $JAR --output $W $(find $W/classes -name '*.class')
 
 # 4. Assets: the web pages, the examples (as for the AppImage, minus what needs
 # SDL_image or SDL_mixer, which are not built here), the Forth files of the app
+cp -R out/web/. $W/assets/web/   # every page and file of the web build: the games, ui_live, ui_desktop
 cp ports/android/app/assets/index.html $W/assets/web/
-for f in terminal.html lugforth.js gfx_breakout.html gfx_breakout.fs \
-         gfx_drums.html gfx_drums.fs gfx_roguelike.html gfx_roguelike.fs \
-         gfx_tiles.png; do
-  cp out/web/$f $W/assets/web/
-done
 cp out/web/lib/tic80.fs $W/assets/web/lib/   # gfx-tic80 of the web page reads it
 sh tools/release_lib.sh $W/assets/lib          # lib/ of the SDL console (LUGFORTH_LIB)
 cp -R examples/. $W/assets/examples/

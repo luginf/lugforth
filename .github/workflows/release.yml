@@ -115,6 +115,10 @@ jobs:
             --update-info "gh-releases-zsync|luginf|lugforth|latest|lugforth-*x86_64.AppImage.zsync" \
             --out dist
           mv dist/lugforth-mini "dist/lugforth-mini-$VERSION-linux-x86_64"
+          # the libraries of lib/ in one zip (beside lugforth as lugforth-lib.zip) or glued to a copy of lugforth
+          dist/lugforth -e include tools/pack_lib.fs -e pack-lib dist/lugforth-lib.zip bye
+          cp dist/lugforth "dist/lugforth-full-$VERSION-linux-x86_64"
+          dist/lugforth -e include tools/pack_lib.fs -e pack-append "dist/lugforth-full-$VERSION-linux-x86_64" bye
           rm dist/lugforth
 
       - uses: actions/upload-artifact@v4

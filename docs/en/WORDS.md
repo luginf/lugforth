@@ -37,7 +37,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 
 ## The `forth` vocabulary
 
-630 words. 61 are described by the reference pages, 182 by the notes, 208 are standard words the project leaves to the standard, 170 have only a stack comment or binding, 9 have no description yet.
+632 words. 61 are described by the reference pages, 183 by the notes, 208 are standard words the project leaves to the standard, 171 have only a stack comment or binding, 9 have no description yet.
 
 
 ### Arguments
@@ -731,6 +731,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `layers` | `( -- )` | Every vocabulary with its number of words; + : in the search order, or a layer that is on. | P W | forth |
 | `layers-all` | `( -- )` | Every layer: forth finds every word. | P W | forth |
 | `layers-base` | `( -- )` | No layer: forth holds the standard words only; also NAME adds one vocabulary. | P W | forth |
+| `lib-include` | `( a n -- )` | Includes the file a n of lib/ once (what `lib-needs` does with a parsed name): from a folder, else from the zip glued to lugforth (lugforth-full) or lugforth-lib.zip beside it. | P - | apps |
 | `lib-needs` | `( "name" -- )` | Includes the file of lib/ once, as needs does, from any folder: `lib-needs httpd.fs`, `lib-needs pthreads.fs`. | P - | apps |
 | `lib-path` | `( a n -- a2 n2 )` | The whole path of the file a n of lib/, the libraries that are not built in, from any folder: $LUGFORTH_LIB, beside lugforth, ../../lib (the source tree), ../share/lugforth/lib, ../data/lugforth/lib (Haiku), $LUGFORTH_EXAMPLES/../lib. Throws when it is nowhere. | P - | apps |
 | `line` | `( x1 y1 x2 y2 -- )` | Draws a line in the current color. Typed at the web prompt before `graphic`, it opens the drawing area first. | - W |  |
@@ -772,6 +773,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `shell` | `( -- )` | The layer of the shell commands, `ls cd pwd cat cp mv rm mkdir rmdir touch dump-file` (vocabulary): `also shell` adds it. | P W | forth |
 | `skip` | `( a n ch -- a n )` | Skips the leading characters ch of the string a n. Leaves the rest, starting at the first character that is not ch. | P W | lugforth |
 | `sockets` | `( -- )` | Lazy loaded BSD sockets. | P - | lugforth |
+| `system` | `( a n -- )` | runs a shell command: the SYSTEM of Forth 2012 (its status is lost) | P - | forth |
 | `termios` | `( -- )` | Vocabulary of terminal handling. | P - | lugforth |
 | `tic80-loader` | `( -- )` | The vocabulary of what finds and loads the words and the cartridges of TIC-80 (`tic80-cart?`, `tic80-included`, `tic80-source`...): `also tic80-loader`. | P W | lugforth |
 | `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
@@ -857,7 +859,6 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `@line` | `( n -- )` |  | P |
 | `[SKIP]` |  |  | P |
 | `[SKIP]'` |  |  | P |
-| `abc-parser` | `( -- )` | The source of the reader of ABC notation (common/abc.fs), a string compiled when `sdl2-abc` or `abc` is first used. | P |
 | `ALITERAL` |  | Primitive defined in C. | P |
 | `ARGS_MARK` |  | Constant, 128. | P |
 | `arrow` |  |  | P |
@@ -1053,6 +1054,44 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `internalized` |  |  | P |
 | `internals-builtins` |  |  | P |
 | `interpret0` |  |  | P |
+| `iz-bb` |  |  | P |
+| `iz-bc` |  |  | P |
+| `iz-bits` | `( n -- v )` | n bits, the first one is the lowest | P |
+| `iz-code` |  |  | P |
+| `iz-codes` | `( -- )` | the symbols of a block, with the tables iz-lc and iz-dc | P |
+| `iz-construct` | `( h lens n -- )` | the table h of the n code lengths (cells) at lens | P |
+| `iz-dbase` |  |  | P |
+| `iz-dc` |  |  | P |
+| `iz-decode` | `( h -- sym )` | a table: 16 counts, then the symbols in code order | P |
+| `iz-dext` |  |  | P |
+| `iz-distc` |  |  | P |
+| `iz-dynamic` | `( -- )` |  | P |
+| `iz-fill` | `( v a b -- )` |  | P |
+| `iz-first` |  |  | P |
+| `iz-fixed` | `( -- )` |  | P |
+| `iz-h` |  |  | P |
+| `iz-hcl` |  |  | P |
+| `iz-i` |  |  | P |
+| `iz-idx` |  |  | P |
+| `iz-in` |  |  | P |
+| `iz-lbase` |  |  | P |
+| `iz-lc` |  |  | P |
+| `iz-len` |  |  | P |
+| `iz-lenc` |  | ---- inflate (RFC 1951, after puff.c by Mark Adler): a zip made by zip(1) is deflated | P |
+| `iz-lens` |  |  | P |
+| `iz-lext` |  |  | P |
+| `iz-ls` |  |  | P |
+| `iz-n` |  |  | P |
+| `iz-nc` |  |  | P |
+| `iz-nd` |  |  | P |
+| `iz-nl` |  |  | P |
+| `iz-offs` |  |  | P |
+| `iz-order` |  |  | P |
+| `iz-out` |  |  | P |
+| `iz-rep` | `( len rep -- )` |  | P |
+| `iz-run` | `( src dst -- )` | inflates the deflate data at src to dst | P |
+| `iz-stored` | `( -- )` |  | P |
+| `iz-tables` | `( n m -- )` | the lengths are in iz-lens: n for the symbols, then m for the distances | P |
 | `known-xt?` | `( x -- f )` | True when x is the xt of a word: of a vocabulary, or a builtin of C. | P |
 | `la` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `last-vocabulary` |  |  | P |
@@ -1184,12 +1223,20 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lib-buf` |  |  | P |
 | `lib-buf#` |  |  | P |
 | `lib-env` | `( z -- a n )` | a variable of the environment, 0 0 when it is not set | P |
-| `lib-exe` |  |  | P |
+| `lib-exe` |  | the whole name of lugforth: a n | P |
 | `lib-exe-dir` | `( -- a n )` | the folder of the running lugforth, with its last /, or 0 0 | P |
 | `lib-find` | `( -- f )` | the name in each folder, in the order above, until one opens | P |
 | `lib-getenv` |  | C function `getenv`, 1 argument. | P |
+| `lib-missing` | `( -- )` |  | P |
 | `lib-on-path` | `( a n -- a2 n2 )` | the folder of PATH that holds the command a n, or 0 0 | P |
+| `lib-seen` |  | the names already run from a zip (a file goes through required) | P |
+| `lib-seen#` |  |  | P |
+| `lib-seen+` | `( -- )` |  | P |
+| `lib-seen?` | `( -- f )` |  | P |
+| `lib-self` |  |  | P |
+| `lib-system` |  | C function `system`, 1 argument. | P |
 | `lib-wanted` |  |  | P |
+| `lib-zip` | `( -- a n )` | lib-wanted from the zip glued to lugforth, else from lugforth-lib.zip | P |
 | `line-end` | `( -- n )` | after the last character that is not blank | P |
 | `line-pos` |  |  | P |
 | `line-width` |  |  | P |
@@ -1386,6 +1433,31 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `xt-hide` | `( xt -- )` |  | P |
 | `xt-transfer` | `( xt -- )` |  | P |
 | `YIELD` |  | Primitive defined in C. | P |
+| `zp-base` |  |  | P |
+| `zp-cd` |  |  | P |
+| `zp-cd#` |  |  | P |
+| `zp-clen` |  |  | P |
+| `zp-close` | `( -- )` |  | P |
+| `zp-data` | `( -- a n )` | the text of the entry (stored or deflated), 0 0 for another method | P |
+| `zp-ent` |  |  | P |
+| `zp-eocd` | `( -- i )` | where the end record sits in zp-tail, -1 when there is none | P |
+| `zp-fid` |  | ---- a zip: glued to lugforth (lugforth-full) or lugforth-lib.zip beside it | P |
+| `zp-find` | `( -- f )` | the entry named lib-wanted: zp-ent holds it | P |
+| `zp-get` | `( a n -- a2 n2 )` | the entry lib-wanted of the zip file a n, 0 0 when it is not there | P |
+| `zp-k` |  |  | P |
+| `zp-len` |  |  | P |
+| `zp-lh` |  |  | P |
+| `zp-load` | `( -- f )` | reads the central directory of the open file; true when it is a zip | P |
+| `zp-meth` |  |  | P |
+| `zp-name?` | `( e -- f )` | the entry is lib-wanted, with or without a folder before it (lib/x.fs) | P |
+| `zp-off` |  |  | P |
+| `zp-open` | `( a n -- f )` |  | P |
+| `zp-read` | `( a n -- )` |  | P |
+| `zp-seek` | `( n -- )` |  | P |
+| `zp-size` |  |  | P |
+| `zp-tail` |  |  | P |
+| `zp-u16` | `( a -- n )` |  | P |
+| `zp-u32` | `( a -- n )` |  | P |
 | `zplace` | `( a n -- )` |  | P |
 | `{:uninit` | `( "names" -- )` |  | P |
 | `}?` | `( a n -- )` |  | P |
@@ -2025,4 +2097,5 @@ Words that run at the same time on several cores, and their messages (`lib/pthre
 
 | Word | Stack | What it does | W |
 |------|-------|--------------|---|
+| `abc-parser` | `( -- )` | The source of the reader of ABC notation (lib/abc.fs), a string compiled when `sdl2-abc` or `abc` is first used. | W |
 | `web-boot` | `( -- )` | The boot prompt hook of the web build: a page with no Forth script starts with the layers of a bare lugforth (forth, shell, apps). See `ports/web/layers_start.fs`. | W |

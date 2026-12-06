@@ -64,6 +64,12 @@ Alias('posix', ' '.join([
               '$dst/posix/lugforth',
               'echo layers-all internals see-all bye | $dst/posix/lugforth '
               '>$dst/tests/posix_see_all_test.out 2>&1'),
+  # lib-needs reads lib/ from lugforth-lib.zip beside lugforth, or from a zip glued to it (lugforth-full)
+  TestCommand('$dst/tests/posix_lib_zip_test.out',
+              '$dst/posix/lugforth',
+              '$dst/posix/lugforth -e include tools/lib_zip_test.fs -e lib-zip-test $dst/posix/lugforth bye '
+              '< /dev/null > $dst/tests/posix_lib_zip_test.out 2>&1 && '
+              'grep -q "lib_zip_test: all ok" $dst/tests/posix_lib_zip_test.out'),
   # A position independent binary (Termux: Android wants one) is loaded elsewhere at each
   # run: restore must then refuse the image of another run instead of jumping into it.
   TestCommand(' '.join(['$dst/tests/posix_save_restore_test.out',

@@ -108,8 +108,12 @@ public class SdlActivity extends SDLActivity implements MenuBar.Target {
   // Types "include name" and Enter. The text goes to SDL as a committed text (any character,
   // as '/' of games/x.fs, whatever the keyboard layout); the key events of a virtual keyboard are
   // the fallback.
-  @Override public void run(String name) {
-    String line = "include " + name;
+  @Override public void run(String name) { command("include " + name); }
+
+  @Override public boolean canColor() { return true; }
+
+  // Types a line of Forth and Enter in the console
+  @Override public void command(String line) {
     boolean typed = false;
     try {
       Class<?> c = Class.forName("org.libsdl.app.SDLInputConnection");
@@ -136,8 +140,11 @@ public class SdlActivity extends SDLActivity implements MenuBar.Target {
   @Override public String help() {
     return "Pinch out or in: bigger or smaller text.\n\n"
         + "Menu keys: Tab completes a word or a file name, arrows move in the line and through the history, "
-        + "Ctrl then a letter types a control code (Ctrl, S saves in ed). The \u22ee button lists the examples (a tap includes one), the text size and this help. A keyboard has F11 and F12 "
+        + "Ctrl then a letter types a control code (Ctrl, S saves in ed). The \u22ee button lists the examples (a tap includes one), the text size, the colors and this help. A keyboard has F11 and F12 "
         + "for the text size.\n\n"
+        + "Colors of the whole console: the \u22ee button, Colors, or at the prompt  7 4 console-colors  "
+        + "(text, background: 0 black 1 red 2 green 3 yellow 4 blue 5 magenta 6 cyan 7 white, or $rrggbb; -1 keeps one). "
+        + "They are kept for the next start. The words fg and bg only color what is printed after them.\n\n"
         + "Try:\n  1 2 + .\n  words\n  ls\n  include games/gfx_breakout.fs\n\n"
         + "The examples are in\n" + new File(home, "examples").getPath() + "\n"
         + "Files you add there are kept. Edit them with any editor and "

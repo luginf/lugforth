@@ -15,7 +15,7 @@
 ( Tunes in ABC notation on a speaker or a piezo, from a pin of the Pico )
 \
 \ Usage:
-\   pico-abc                         \ once: loads the reader (common/abc.fs), about 12 KB
+\   pico-abc                         \ once: loads the reader (lib/abc.fs), about 12 KB
 \   18 buzzer                        \ the speaker, buzzer or audio jack on GP18
 \   r~ X:1
 \   K:C
@@ -29,7 +29,7 @@
 \ pico-sdk, the Forth was not run (tested only in the ESP32 form of the simulator).
 
 also internals definitions
-vocabulary sdl2   ( where common/abc.fs puts abc, tune-notes and tune-ms )
+vocabulary sdl2   ( where lib/abc.fs puts abc, tune-notes and tune-ms )
 variable abc-loaded
 forth definitions also internals
 : pico-abc ( -- )

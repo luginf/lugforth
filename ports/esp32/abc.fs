@@ -15,7 +15,7 @@
 ( Tunes in ABC notation on a passive piezo buzzer )
 \
 \ Usage:
-\   esp32-abc                        \ once: loads the reader (common/abc.fs), about 12 KB
+\   esp32-abc                        \ once: loads the reader (lib/abc.fs), about 12 KB
 \   4 buzzer                         \ the piezo between GPIO 4 and GND
 \   r~ X:1
 \   K:C
@@ -28,7 +28,7 @@
 \ Written without a board at hand: tested in the simulator for the Forth only.
 
 also internals definitions
-vocabulary sdl2   ( where common/abc.fs puts abc, tune-notes and tune-ms )
+vocabulary sdl2   ( where lib/abc.fs puts abc, tune-notes and tune-ms )
 variable abc-loaded
 forth definitions also internals
 : esp32-abc ( -- )

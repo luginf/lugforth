@@ -171,7 +171,7 @@ disent `gfx`; les docs `SDL2*.md` sont maintenant `GFX*.md` (avec
 `_fr`), et disent que l'ancien nom marche toujours. Gardés exprès: les
 noms de fichiers `ports/*/sdl2*.fs` (que les utilisateurs ne voient
 pas), le vocabulaire caché `sdl2` des lecteurs ABC de l'esp32 et du
-pico, et le `also sdl2 definitions` de common/abc.fs (son test simule un
+pico, et le `also sdl2 definitions` de lib/abc.fs (son test simule un
 vocabulaire `sdl2`). Les chargeurs des compléments ont eu aussi des noms
 neutres, puisque sur les cartes et le web ils ne font que choisir `gfx`:
 `gfx-image`, `gfx-font`, `gfx-sound` (anciens noms `sdl2-image`,

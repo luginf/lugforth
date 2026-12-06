@@ -625,7 +625,14 @@ if (!globalObj.write) {
     }
   }
   window.onkeydown = KeyDown;
-  // For the buttons of the Android app: lugkey('ArrowUp'|'Tab'...), lugfont(+1|-1).
+  // For the buttons of the Android app: lugkey('ArrowUp'|'Tab'...), lugfont(+1|-1), and
+  // lugrun('include examples/games/x.fs') which types a line and Enter, as the keyboard would.
+  window.lugrun = function(text) {
+    var a = [];
+    for (var i = 0; i < text.length; i++) a.push(text.charCodeAt(i));
+    a.push(13);
+    context.inbuffer = context.inbuffer.concat(a);
+  };
   window.lugkey = function(k) {
     KeyDown({key: k, keyCode: k == 'Tab' ? 9 : 0, ctrlKey: false,
              preventDefault: function() {}});

@@ -14,7 +14,7 @@
 
 ( Lazy load tunes in ABC notation, played with WebAudio )
 \
-\ The same words as ports/posix/sdl2_abc.fs. There is no MIDI synthesizer or
+\ The same words as lib/sdl2_abc.fs. There is no MIDI synthesizer or
 \ soundfont in a browser: the notes are played by simple oscillators (the
 \ triangle wave, or the one chosen with wave), one voice per note.
 \ NOTE: the block below is a string, so it must not contain a vertical bar.

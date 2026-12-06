@@ -9,11 +9,24 @@ static int g_forth_signal;
 #define FAULT_ENTRY \
   if (setjmp(g_forth_fault)) { THROWIT(g_forth_signal); }
 
+// the program counter of the fault, which depends on the processor
+#if defined(__aarch64__)
+# define FAULT_PC(c) ((unsigned long) (c)->uc_mcontext.pc)
+#elif defined(__arm__)
+# define FAULT_PC(c) ((unsigned long) (c)->uc_mcontext.arm_pc)
+#elif defined(__x86_64__)
+# define FAULT_PC(c) ((unsigned long) (c)->uc_mcontext.gregs[REG_RIP])
+#elif defined(__i386__)
+# define FAULT_PC(c) ((unsigned long) (c)->uc_mcontext.gregs[REG_EIP])
+#else
+# define FAULT_PC(c) 0UL
+#endif
+
 static void forth_signal_handler(int sig, siginfo_t *si, void *ctx) {
   static int logged = 0;
   if (logged++ < 20) {
     __android_log_print(ANDROID_LOG_ERROR, "lugforth", "signal %d addr %p pc-SDL_main %lx", sig,
-        si->si_addr, (long) (((ucontext_t *) ctx)->uc_mcontext.pc - (unsigned long) SDL_main));
+        si->si_addr, (long) (FAULT_PC((ucontext_t *) ctx) - (unsigned long) SDL_main));
   }
   switch (sig) {
     case SIGSEGV: g_forth_signal = -9; break;

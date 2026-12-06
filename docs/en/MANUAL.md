@@ -49,7 +49,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.05.18
+Lugforth v2026.12.06.6
 =:;============>>
 type 'info' for help
  ok
@@ -796,6 +796,8 @@ a2 n2 )` gives the whole path of a file of `lib/`.
 |---|---|---|
 | `lib/tic80.fs` | the words of TIC-80 | `gfx-tic80` reads it the first time |
 | `lib/pthreads.fs` | threads (below) | `lib-needs pthreads.fs also threads` |
+| `lib/gl.fs` | the 3D words (`opengl`) | `opengl` reads it the first time |
+| `lib/abc.fs`, `lib/sdl2_abc.fs` | tunes in ABC notation | `sdl2-abc` reads them the first time |
 | `lib/httpd.fs` | a small HTTP server | `lib-needs httpd.fs` then `httpd` |
 | `lib/telnetd.fs` | a Telnet server | `lib-needs telnetd.fs` then `telnetd` |
 | `lib/web_interface.fs` | a Forth prompt in a web page | `lib-needs httpd.fs lib-needs web_interface.fs` then `web-interface` |
@@ -808,6 +810,22 @@ install in `/usr/local`), in `../data/lugforth/lib` (Haiku), then in
 from any folder. The web page has `lib/tic80.fs` beside it. Windows, the
 boards and the bare-metal disks have no `lib-needs`: the ESP32 keeps
 httpd, telnetd and web-interface built in.
+
+No `lib/` folder at hand? Then `lib-needs` reads a zip, made by `zip`
+(deflated or not, with or without the folder name in front of the
+names): the one glued to the end of `lugforth` itself (`lugforth-full`),
+else `lugforth-lib.zip` in the folder of `lugforth`. Make them with `zip
+lugforth-lib.zip lib/*.fs`, or with the Forth script `tools/pack_lib.fs`
+(standard Forth, so `lugforth`, `lugforth-mini` and `gforth` all run it,
+from the root of the sources): `lugforth -e include tools/pack_lib.fs -e
+pack-lib lugforth-lib.zip bye`; for `lugforth-full`, `cp lugforth
+lugforth-full` then the same with `pack-append lugforth-full` (the
+system ignores what follows the program, and `unzip -l` still reads it).
+The libraries it packs are the lines of `lib/MANIFEST`. Your own files
+can be added the same way: `lib-needs mine.fs` finds `mine.fs` in the
+zip. A file of a folder wins over the zip.
+
+
 
 ## Threads
 

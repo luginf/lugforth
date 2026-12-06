@@ -23,9 +23,8 @@
 \ The keys and the mouse are those of gfx: events pressed? mouse-x quit?
 \ No GL function here takes a float by value, which the C calls of Lugforth
 \ cannot pass: floats go in memory, as 32 bit cells written by sf! and sf,
-\ NOTE: the block below is a string, so it must not contain a vertical bar.
+\ Read by the word opengl of lugforth (ports/posix/lib_stubs.fs) or by lib-needs gl.fs.
 
-: opengl r|
 
 sdl2
 forth also posix also gfx
@@ -209,5 +208,3 @@ forth definitions
 [defined] apps [if]   also apps definitions previous   [then]
 : opengl ( -- ) gfx also opengl ;   \ loads the 3D words (OpenGL ES 3.0, WebGL 2) and gfx
 gfx also opengl definitions
-|
-  ['] evaluate with-layers ;

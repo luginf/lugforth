@@ -13,7 +13,7 @@
 \ limitations under the License.
 
 \ The opengl words in the web page, on WebGL 2: same words and stack effects
-\ as ports/posix/gl.fs, which does them with OpenGL ES 3.0. See docs/en/GL.md.
+\ as lib/gl.fs, which does them with OpenGL ES 3.0. See docs/en/GL.md.
 \ NOTE: the block below is a string, so it must not contain a vertical bar,
 \ in Forth or in the JavaScript. A tilde ends each JavaScript part.
 

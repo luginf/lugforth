@@ -24,7 +24,7 @@ needs web_interface.fs
 needs registers.fs
 needs ../../lib/telnetd.fs
 needs optionals.fs
-needs ../../common/abc.fs
+needs ../../lib/abc.fs
 needs abc.fs
 needs editors.fs
 needs autoboot.fs

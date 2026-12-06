@@ -311,15 +311,15 @@ copie; le roguelike et la démo des tuiles démarrent toujours après cela
 
 ## ESP32 : tunes ABC sur un buzzer
 
-`ports/esp32/abc.fs` (chargé après common/abc.fs) : `esp32-abc` évalue
+`ports/esp32/abc.fs` (chargé après lib/abc.fs) : `esp32-abc` évalue
 le lecteur à la demande (ses mots vont dans un vocabulaire caché `sdl2`
-de internals, que common/abc.fs attend ; seuls `buzzer`, `tone`,
+de internals, que lib/abc.fs attend ; seuls `buzzer`, `tone`,
 `abc-play`, `abc-arp` et `tune-play` sont mis dans forth). `N buzzer`
 règle un piézo passif ou un haut-parleur sur le GPIO N (core Arduino 3 :
 broche et Hz ; core 2 : canal 0 et milli-Hz, choisis par `DEFINED?
 ledcAttach`). Une touche sur la liaison série arrête un morceau.
 
-Voix : common/abc.fs lit `V:n` (et `[V:n]`) quand `voices?` vaut -1 (le
+Voix : lib/abc.fs lit `V:n` (et `[V:n]`) quand `voices?` vaut -1 (le
 chargeur ESP32 et sdl2_abc.fs POSIX le mettent ; le build web les saute)
 : chaque voix a son temps, les événements portent `nv@`, `n-voices` les
 compte, et ils ne sont alors plus dans l'ordre du temps. `gather` liste
@@ -395,11 +395,11 @@ veut (limite début) : `2dup < if swap ?do` après `a b` ; pas de locals
 `{ }` dans les boucles ; envoyer au simulateur par un tube coupe les
 lignes à 200 caractères comme la carte.
 
-Les morceaux POSIX (`ports/posix/sdl2_abc.fs`) mettent maintenant aussi
+Les morceaux POSIX (`lib/sdl2_abc.fs`) mettent maintenant aussi
 `voices?` : le fichier MIDI est fait des événements triés par temps
 (une fin avant un début au même instant) au lieu de groupes de notes
 qui commencent ensemble, et `tune-ms` est la fin de la voix la plus
-longue (`tune-end` dans common/abc.fs). `test-voices` est dans
+longue (`tune-end` dans lib/abc.fs). `test-voices` est dans
 sdl2_abc_tests.fs. Le build web met maintenant aussi `voices?` (WebAudio joue chaque note
 avec son propre oscillateur, donc les voix sonnent ensemble).
 
@@ -539,7 +539,7 @@ Chromium sans écran par le protocole DevTools (le morceau est annoncé,
 une touche en donne un autre), le son lui-même pas entendu. `save-tune`
 n'est défini que là où `w/o` existe, donc pas dans le navigateur.
 examples/music/abc_random_tests.fs lit 200 morceaux avec le lecteur de
-common/abc.fs (deux voix, 12 mesures chacune) et vérifie qu'une graine
+lib/abc.fs (deux voix, 12 mesures chacune) et vérifie qu'une graine
 donne le même texte (`make -C examples test-ports`). Pas essayé avec un
 vrai bouton, ni sur une carte ESP32. Pièges : `defined?` ne s'emploie
 pas dans une définition (les parties conditionnelles sont compilées au

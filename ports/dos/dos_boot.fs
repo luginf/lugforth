@@ -21,7 +21,7 @@ needs ../../common/phase_filetools.fs
 needs platform.fs
 needs ../../common/lineedit.fs
 needs ../../common/pager.fs
-needs ../../common/abc.fs
+needs ../../lib/abc.fs
 needs ../../common/flood.fs
 needs ../baremetal/sdl2.fs
 needs autoboot.fs

@@ -283,15 +283,15 @@ and the tile demo still boot after that (screenshots under mgba).
 
 ## ESP32: ABC tunes on a buzzer
 
-`ports/esp32/abc.fs` (loaded after common/abc.fs): `esp32-abc` evaluates
+`ports/esp32/abc.fs` (loaded after lib/abc.fs): `esp32-abc` evaluates
 the reader on demand (its words go into a hidden vocabulary `sdl2` in
-internals, which common/abc.fs expects; only `buzzer`, `tone`,
+internals, which lib/abc.fs expects; only `buzzer`, `tone`,
 `abc-play`, `abc-arp` and `tune-play` are put in forth). `N buzzer` sets
 a passive piezo or a speaker on GPIO N (Arduino core 3: pin and Hz; core
 2: channel 0 and milli-Hz, chosen by `DEFINED? ledcAttach`). A key on
 the serial line stops a tune.
 
-Voices: common/abc.fs reads `V:n` (and `[V:n]`) when `voices?` is -1
+Voices: lib/abc.fs reads `V:n` (and `[V:n]`) when `voices?` is -1
 (the ESP32 loader and POSIX sdl2_abc.fs set it; the web build skips
 them): each voice has its own time, events carry `nv@`, `n-voices`
 counts them, and the events are then not in time order. `gather` lists
@@ -361,10 +361,10 @@ start): `2dup < if swap ?do` after `a b`; `{ }` locals not in loops;
 sending the 200-character limit to the simulator through a pipe cuts the
 lines like the board does.
 
-POSIX tunes (`ports/posix/sdl2_abc.fs`) now set `voices?` too: the
+POSIX tunes (`lib/sdl2_abc.fs`) now set `voices?` too: the
 MIDI file is made from the events sorted by time (an end before a start
 at the same time) instead of groups of notes that start together, and
-`tune-ms` is the end of the longest voice (`tune-end` in common/abc.fs).
+`tune-ms` is the end of the longest voice (`tune-end` in lib/abc.fs).
 `test-voices` is in sdl2_abc_tests.fs. The web build now sets `voices?` too (WebAudio plays each note with its
 own oscillator, so the voices sound together).
 
@@ -491,7 +491,7 @@ only calls `random-music`); tried in headless Chromium over the DevTools
 protocol (the tune is announced, a key gives another one), the sound
 itself not heard. `save-tune` is defined only where `w/o` exists, so not
 in the browser. examples/music/abc_random_tests.fs reads 200 tunes with
-the reader of common/abc.fs (two voices, 12 bars each) and checks that a
+the reader of lib/abc.fs (two voices, 12 bars each) and checks that a
 seed gives the same text (`make -C examples test-ports`). Not tried on a
 real button, nor on an ESP32 board. Traps met: `defined?` cannot be used
 inside a definition (the conditional parts are compiled at the top

@@ -15,10 +15,11 @@
 \ limitations under the License.
 
 \ Tests of abc_random.fs: the tunes it makes are read by the ABC reader of
-\ common/abc.fs (no sound needed). Run with:  lugforth examples/music/abc_random_tests.fs
+\ lib/abc.fs (no sound needed). Run with:  lugforth examples/music/abc_random_tests.fs
 
 needs ../../common/testing.fs
 
+[defined] lib-needs [if] lib-needs abc.fs [then]   \ lib/abc.fs (a board has it built in)
 also internals
 vocabulary sdl2
 forth definitions also internals

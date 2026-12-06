@@ -187,7 +187,7 @@ The words that exist:
 * Sound: `beep drum-hit pitch-drop silence beeping? wave beep-volume
   audio-open audio-open? latency sample-rate`, as on Linux.
 * Tunes: `gfx-abc`, then `abc-play abc-loop tune-play tune-loop tune-stop
-  tune-playing? music-volume`. The ABC reader is the shared `common/abc.fs`,
+  tune-playing? music-volume`. The ABC reader is the shared `lib/abc.fs`,
   and the notes are played by oscillators, as on the web. `soundfont` does
   nothing, and there is no `load-sound` or `load-music` (no files).
 

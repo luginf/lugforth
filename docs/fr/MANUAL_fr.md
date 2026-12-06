@@ -57,7 +57,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.05.18
+Lugforth v2026.12.06.6
 =:;============>>
 type 'info' for help
  ok
@@ -833,6 +833,8 @@ complet d'un fichier de `lib/`.
 |---|---|---|
 | `lib/tic80.fs` | les mots de TIC-80 | `gfx-tic80` le lit la première fois |
 | `lib/pthreads.fs` | fils d'exécution (plus bas) | `lib-needs pthreads.fs also threads` |
+| `lib/gl.fs` | les mots 3D (`opengl`) | `opengl` le lit la première fois |
+| `lib/abc.fs`, `lib/sdl2_abc.fs` | airs en notation ABC | `sdl2-abc` les lit la première fois |
 | `lib/httpd.fs` | un petit serveur HTTP | `lib-needs httpd.fs` puis `httpd` |
 | `lib/telnetd.fs` | un serveur Telnet | `lib-needs telnetd.fs` puis `telnetd` |
 | `lib/web_interface.fs` | une invite Forth dans une page web | `lib-needs httpd.fs lib-needs web_interface.fs` puis `web-interface` |
@@ -846,6 +848,23 @@ puis dans `$LUGFORTH_EXAMPLES/../lib`. Ainsi
 dossier. La page web a `lib/tic80.fs` à côté d'elle. Windows, les cartes
 et les disques sans système n'ont pas `lib-needs`: l'ESP32 garde httpd,
 telnetd et web-interface intégrés.
+
+Pas de dossier `lib/` sous la main ? Alors `lib-needs` lit un zip, fait
+par `zip` (compressé ou non, avec ou sans le nom du dossier devant les
+noms) : celui collé à la fin de `lugforth` lui-même (`lugforth-full`),
+sinon `lugforth-lib.zip` dans le dossier de `lugforth`. On les fabrique
+avec `zip lugforth-lib.zip lib/*.fs`, ou avec le script Forth
+`tools/pack_lib.fs` (Forth standard : `lugforth`, `lugforth-mini` et
+`gforth` le lancent tous, depuis la racine des sources) : `lugforth -e
+include tools/pack_lib.fs -e pack-lib lugforth-lib.zip bye` ; pour
+`lugforth-full`, `cp lugforth lugforth-full` puis la même chose avec
+`pack-append lugforth-full` (le système ignore ce qui suit le programme,
+et `unzip -l` le lit toujours). Les bibliothèques empaquetées sont les
+lignes de `lib/MANIFEST`. On peut y ajouter ses propres fichiers :
+`lib-needs mien.fs` trouve `mien.fs` dans le zip. Un fichier d'un
+dossier passe avant le zip.
+
+
 
 ## Fils d'exécution
 

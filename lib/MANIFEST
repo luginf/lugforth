@@ -1,0 +1,10 @@
+# The libraries tools/pack_lib.fs puts in lugforth-lib.zip (names in lib/; no tests).
+# Forth cannot list a folder: add a new library here (tools/lib_zip_test.fs checks it).
+abc.fs
+gl.fs
+httpd.fs
+pthreads.fs
+sdl2_abc.fs
+telnetd.fs
+tic80.fs
+web_interface.fs

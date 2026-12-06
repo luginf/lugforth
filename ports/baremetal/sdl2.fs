@@ -340,7 +340,7 @@ previous previous forth definitions
 : gfx-image ( -- ) gfx ;
 : gfx-sound ( -- ) gfx ;
 
-\ sdl2-abc: tunes in ABC notation (common/abc.fs reads them), played by the
+\ sdl2-abc: tunes in ABC notation (lib/abc.fs reads them), played by the
 \ mixer's oscillators as on the web: the triangle wave, or the one in wave.
 also internals
 variable abc-loaded

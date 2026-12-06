@@ -8,10 +8,10 @@ ABC est lu et joué sur chaque plateforme, et comment
 ## Les pièces
 
 ```
-texte ABC --> common/abc.fs (le lecteur, une chaîne Forth)
+texte ABC --> lib/abc.fs (le lecteur, une chaîne Forth)
                  |  événements: clé MIDI, début, durée, voix
                  v
-   PC        ports/posix/sdl2_abc.fs   fichier MIDI + SDL2_mixer
+   PC        lib/sdl2_abc.fs   fichier MIDI + SDL2_mixer
    web       ports/web/sdl2_abc.fs     oscillateurs WebAudio
    ESP32     ports/esp32/abc.fs        mélangeur logiciel + PWM
    Pico      ports/pico/abc.fs         mélangeur logiciel + PWM
@@ -182,7 +182,7 @@ comportement pendant l'écriture d'un fichier en flash.
 ## Tests
 
 `examples/music/abc_random_tests.fs` (dans `make -C examples
-test-ports`) lit 200 morceaux avec le lecteur de `common/abc.fs`: deux
+test-ports`) lit 200 morceaux avec le lecteur de `lib/abc.fs`: deux
 voix de 12 mesures chacune (1 mesure = 4 x 480 ticks), plus de 100
 notes, et la même graine donne le même texte. Le bouton a été essayé
 dans `out/pico-sim` avec des bouchons gpio, pas sur une vraie carte; la

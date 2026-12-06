@@ -15,7 +15,7 @@
 ( Reader for tunes in ABC notation, shared by the POSIX and Web builds )
 \
 \ Not loaded by itself: abc-parser gives the source of the reader as a string,
-\ and the loaders sdl2-abc of ports/posix/sdl2_abc.fs and ports/web/sdl2_abc.fs evaluate it,
+\ and the loaders sdl2-abc of lib/sdl2_abc.fs and ports/web/sdl2_abc.fs evaluate it,
 \ then add what plays the tune. See docs/en/GFX.md for the words it defines.
 \
 \ What is understood of ABC (https://abcnotation.com): the fields K: (key and

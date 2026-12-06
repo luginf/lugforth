@@ -33,7 +33,7 @@ vocabulary tic80-loader   also tic80-loader definitions
 [then]
 0 value tic80-loaded
 [defined] lib-path [if]
-: tic80-lib ( -- ) s" tic80.fs" lib-path included ;   ( lib/ beside lugforth: ports/posix/lib_path.fs )
+: tic80-lib ( -- ) s" tic80.fs" lib-include ;   ( lib/ beside lugforth: ports/posix/lib_path.fs )
 [else]
 : tic80-lib ( -- ) s" include lib/tic80.fs" tic80-eval ;   ( the web page: lib/ beside it )
 [then]

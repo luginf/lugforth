@@ -71,9 +71,9 @@ docs/fr/dev/PORTS_fr.md); ses tests sont dans
   une soundfont ne peut pas venir de la mémoire. Charger un MIDI depuis
   la mémoire (`SDL_RWFromConstMem`, `Mix_LoadMUS_RW`) a échoué avec «
   Unrecognized audio format » et n'a pas été poursuivi.
-- `sdl2-abc` (`ports/posix/sdl2_abc.fs`, `ports/web/sdl2_abc.fs`) lit
+- `sdl2-abc` (`lib/sdl2_abc.fs`, `ports/web/sdl2_abc.fs`) lit
   des airs en notation ABC et les joue. Le lecteur est partagé:
-  `common/abc.fs` définit `abc-parser` dans `internals`, un mot qui
+  `lib/abc.fs` définit `abc-parser` dans `internals`, un mot qui
   renvoie le source du lecteur sous forme de chaîne, que chaque chargeur
   de plateforme évalue (mots dans le vocabulaire `abc-int`, les publics
   dans `sdl2`). POSIX écrit un fichier MIDI standard dans un fichier
@@ -1894,3 +1894,147 @@ v2026.12.05.18:
   script: forth`, `: TIC 2 CLS ... RECT ;`) lancée depuis Lugforth live
   dans Chrome sans écran dessine dans sa fenêtre (les mots de TIC-80
   arrivent maintenant par une lecture asynchrone).
+
+### lib/ depuis un zip: lugforth-full et lugforth-lib.zip - 2026-12-06
+
+Alan: trois versions (mini, normale, "full" avec toutes les libs), et
+les libs en zip ou embarquées dans le binaire? Fait en v2026.12.06.1,
+dans ports/posix/lib_path.fs (environ 60 lignes de Forth, sans inflate):
+
+- Quand aucun dossier n'a le fichier, `lib-include ( a n -- )` (ce
+  qu'appellent maintenant `lib-needs` et `gfx-tic80`) lit un zip:
+  d'abord celui collé à la fin de lugforth lui-même (`lib-self`, le nom
+  complet du programme qui tourne), puis `lugforth-lib.zip` dans son
+  dossier. Le texte de l'entrée est évalué avec les couches
+  (`with-layers`). Un nom
+  déjà exécuté est retenu (`lib-seen`), car `required` ne connaît que
+  les fichiers. Le texte n'est jamais libéré: les chaînes r| y pointent.
+- Le lecteur trouve l'enregistrement de fin dans les 600 derniers
+  octets, puis le répertoire central, et calcule combien d'octets
+  précèdent le zip (`zp-base`: où le répertoire se trouve vraiment moins
+  son champ de décalage), donc un zip seul et un zip collé à un ELF se
+  lisent pareil. Seules les entrées de méthode 0 (stockées); une
+  entrée compressée est "introuvable". Noms sans dossier.
+- tools/pack_lib.fs (premier outil en Forth standard, voir CLAUDE.md):
+  `pack-lib FICHIER` écrit le zip, `pack-append FICHIER` l'ajoute à la
+  fin d'un fichier existant (cp fait la copie, donc le bit exécutable
+  reste: le Forth ANS ne sait pas faire chmod). Les fichiers sont les
+  lignes de lib/MANIFEST (le Forth ANS ne sait pas lister un dossier).
+  Entrées stockées, datées du 1980-01-01, décalages relatifs au début
+  du zip: lugforth, lugforth-mini et gforth écrivent les mêmes octets
+  (`cmp`), `unzip -t` est content. `unzip -l lugforth-full` marche avec
+  un avertissement sur des octets en trop, comme pour toute archive
+  auto-extractible. Il a d'abord existé en pack_lib.py (jamais
+  commité).
+- release.yml ajoute `lugforth-lib.zip` et
+  `lugforth-full-VERSION-linux-x86_64` aux fichiers de la release (le
+  tarball garde son dossier lib/). tools/lib_zip_test.fs (un TestCommand
+  de ports/posix/BUILD; en Forth, ses commandes passent par SYSTEM)
+  vérifie le zip à côté d'une copie de lugforth, le zip collé, un zip de
+  zip(1), les mêmes octets sous gforth, le message d'un nom introuvable,
+  loin de tout lib/, et que lib/MANIFEST nomme chaque bibliothèque.
+- Testé: Linux (ces trois cas, un lien vers le binaire full, un nom nu
+  trouvé par PATH, gfx-tic80 depuis le zip avec le pilote vidéo dummy),
+  ninja posix. Non testé: Haiku (la VM était éteinte), Windows (pas de
+  lib-needs), macOS (ajouter à un binaire signé casse la signature:
+  signer après le collage, ou garder le zip à côté).
+- Idée restante: la même colle donne un programme en un seul fichier
+  (lugforth plus un zip avec un main.fs lancé au démarrage), et permet
+  d'ajouter ses propres libs à n'importe quel lugforth.
+
+Même jour, v2026.12.06.2 (Alan: "j'ai mis lib/ dans
+/tmp/lugforth-lib.zip et cela ne détecte pas"; son zip venait de `zip`,
+donc compressé):
+
+- ports/posix/lib_path.fs décompresse maintenant (RFC 1951 d'après
+  puff.c, environ 90 lignes: blocs stockés, fixes et dynamiques, tables
+  `iz-*`), donc un zip de zip(1) marche tel quel. Une entrée est aussi
+  trouvée avec un dossier devant son nom (`lib/tic80.fs`, par `zip -r
+  x.zip lib`): `zp-name?` compare la fin du nom et veut un `/` avant.
+  lugforth-mini a grossi d'environ 4 Ko (190712 -> 194808).
+- gl.fs, abc.fs et sdl2_abc.fs déplacés dans lib/ (Alan d'accord; les
+  mots ANS restent intégrés). Trois petits chargeurs dans
+  ports/posix/lib_stubs.fs gardent les noms `opengl`, `sdl2-abc`,
+  `gfx-abc`: chacun appelle `lib-include` et le fichier redéfinit le
+  mot, donc aucun exemple n'a changé. lib/abc.fs est l'ancien
+  common/abc.fs: les boots web, pico, esp32, efi, dos et rpi le lisent
+  dans lib/ (`needs ../../lib/abc.fs`, vérifié seulement par
+  l'importateur). Binaire 456952 -> 436472 octets. Le test
+  examples/music/abc_random_tests lance d'abord `lib-needs abc.fs`,
+  avant `also internals` (lib-include rétablit l'ordre de recherche, un
+  `also internals` placé avant serait perdu).
+  ports/posix/lineedit_tests.fs complète sdl2_co au lieu de sdl2_a.
+- Testé: sdl2_abc_tests 19, abc_random_tests 3, gl_tests 8 sous Xvfb,
+  `make -C examples smoke` (gfx_pianoroll, gfx_roguelike), ninja posix,
+  tools/lib_zip_test.fs avec un zip de zip(1), sdl2-abc et opengl lus
+  depuis un zip compressé loin de lib/. Non lancés: ninja web, les
+  cartes.
+
+Même jour (v2026.12.06.3): la nouvelle règle de CLAUDE.md, des outils
+en Forth standard, a été appliquée à ces deux outils. `system ( a n --
+)`, le SYSTEM de Forth 2012, manquait à lugforth: ajouté dans
+ports/posix/lib_path.fs (et `system` dans la liste standard de
+common/layers_tests.fs). Le statut de la commande est perdu, donc
+lib_zip_test.fs lit les fichiers que ses commandes écrivent. Lancé avec
+lugforth, lugforth-mini et gforth: les trois passent.
+
+### Android vérifié sur une Nexus 7 (2012), LineageOS 14.1 - 2026-12-06
+
+La chaîne Android est maintenant sur ce PC (NDK 26.1, build-tools 34),
+donc le code de la v2026.12.05.18 (lib/ dans les assets, Files.java,
+SdlActivity) a compilé pour la première fois, en v2026.12.06.4. La
+tablette n'a que armeabi-v7a (ARM 32 bits, API 25; l'APK demande
+l'API 24). Trouvé et corrigé:
+
+- faults_android.h lisait `uc_mcontext.pc`, qui n'existe qu'en arm64:
+  `FAULT_PC` choisit maintenant le registre de arm, arm64, x86_64 et
+  i386.
+- AndroidManifest.xml fixait `versionCode="1"`, et aapt2 n'injecte
+  `--version-code` que si le manifeste n'en a pas, donc tous les APK
+  disaient 1. Retiré: le code est maintenant 2026120604 (de BUILD), le
+  nom 2026.12.06.4.
+- build.sh (le binaire en ligne de commande) liait libc++_shared et
+  échouait sur l'appareil: maintenant `-static-libstdc++`, comme
+  build_apk.sh.
+
+Vérifié sur la tablette par `adb shell` (le binaire en ligne de
+commande): arithmétique, `1 cells` = 4, flottants, fils, `lib-needs` de
+httpd, pthreads et web_interface depuis un zip de zip(1) (compressé,
+noms avec lib/), donc l'inflate marche avec des cellules de 32 bits.
+L'APK s'installe (`adb install -r`, primaryCpuAbi armeabi-v7a). Pas
+fait: ouvrir les écrans de l'application (installation seulement,
+comme pour le téléphone), donc la console SDL en 32 bits (décalages de
+SDL_Surface et autres, appels avec des valeurs de 64 bits) reste à
+essayer: sdl2.fs lit le SDL_Event par des décalages d'entiers, qui ne
+dépendent pas de la taille des pointeurs.
+
+Couleurs de la console SDL d'Android, v2026.12.06.5 (Alan: changer les
+couleurs du texte et du fond de l'écran; `bg` ne colore que les
+caractères existants). `bg` et `fg` (common/ansi.fs) envoient les
+séquences ANSI 48;5;n et 38;5;n, donc règlent la couleur de ce qui est
+affiché ensuite, dans un terminal comme dans la console SDL. Le mot pour
+toute la fenêtre existait déjà: `console-colors ( fg bg -- )` de
+ports/posix/sdl2_console.fs (0 à 15 ou $rrggbb, -1 garde une couleur,
+il enregistre le choix dans l'ini), comme `graphic-paper` pour le
+dessin. Il manquait un moyen d'y accéder sur un téléphone: la carte du
+bouton ⋮ d'Android a maintenant "Colors" (MenuBar.java: des préréglages,
+ou deux listes des huit encres), qui tape `F B console-colors` par
+`Target.command` (SdlActivity.command, le code de `run`). L'activité web
+n'a pas cette entrée (`canColor` faux). Compilé et installé sur la Nexus
+7, pas ouvert d'ici.
+
+Version web d'Android, tous les exemples, v2026.12.06.6 (Alan: côté web
+il y avait très peu d'exemples, il faut atteindre ceux du côté SDL). Ce
+sont les mêmes fichiers: build_apk.sh met `examples/` une seule fois
+dans `assets/examples`; l'activité SDL le copie dans les fichiers de
+l'application, l'activité web sert `examples/...` depuis les assets
+(WebActivity, shouldInterceptRequest) et les liste dans la carte ⋮. Un
+appui lance `lugrun('include examples/...')`, une nouvelle fonction de
+platform.fs qui pousse les codes d'une ligne et Entrée dans
+`context.inbuffer` (testé dans Chrome sans fenêtre: `1 2 + .` et
+`include examples/lessons/01_hello.fs`). L'APK porte maintenant tout
+out/web (il n'avait que trois jeux), et index.html liste les jeux,
+`ui_desktop` et `ui_live`: les mots `ui` existent côté web d'Android par
+ports/web/ui.fs. Certains exemples ont besoin de mots propres à SDL
+(mixer, SDL_image) et s'arrêtent sur une erreur là. Compilé et installé
+sur la Nexus 7, pas ouvert d'ici.

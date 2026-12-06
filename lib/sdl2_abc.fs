@@ -12,7 +12,7 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-( Lazy load tunes in ABC notation, played by the SDL2_mixer MIDI synthesizer )
+( Tunes in ABC notation, played by the SDL2_mixer MIDI synthesizer: lib/, read by sdl2-abc )
 \
 \ Usage (after sdl2-mixer, which this loads if needed):
 \   sdl2-abc

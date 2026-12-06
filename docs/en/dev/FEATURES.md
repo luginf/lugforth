@@ -65,9 +65,9 @@ the Pico and the ESP32 (see docs/en/dev/PORTS.md); its tests are in
   soundfont cannot come from memory. Loading a MIDI from memory
   (`SDL_RWFromConstMem`, `Mix_LoadMUS_RW`) failed with "Unrecognized
   audio format" and was not pursued.
-- `sdl2-abc` (`ports/posix/sdl2_abc.fs`, `ports/web/sdl2_abc.fs`) reads
+- `sdl2-abc` (`lib/sdl2_abc.fs`, `ports/web/sdl2_abc.fs`) reads
   tunes in ABC notation and plays them. The reader is shared:
-  `common/abc.fs` defines `abc-parser` in `internals`, a word that
+  `lib/abc.fs` defines `abc-parser` in `internals`, a word that
   returns the reader's source as a string, which each platform loader
   evaluates (words in vocabulary `abc-int`, public ones in `sdl2`).
   POSIX writes a standard MIDI file to a temporary file made by
@@ -1295,7 +1295,7 @@ Details in `examples/games/draughts/README.md`.
   the squares, the compulsory capture and the pieces taken. Not tried on
   the EFI/Pi console or the web terminal.
 
-## 3D, the `opengl` words (ports/posix/gl.fs, ports/web/gl.fs) - 2026-11-30
+## 3D, the `opengl` words (lib/gl.fs, ports/web/gl.fs) - 2026-11-30
 
 OpenGL ES 3.0 through SDL2 and WebGL 2, same words ([GL.md](../GL.md)).
 Demo: `examples/graphics/gl_demo.fs`. OBJ reader
@@ -1852,3 +1852,135 @@ top-level `lib/`, loadable from any folder. Done in v2026.12.05.18:
   a cart (`\ script: forth`, `: TIC 2 CLS ... RECT ;`) run from Lugforth
   live in headless Chrome draws in its window (the TIC-80 words now come
   by an asynchronous fetch).
+
+### lib/ from a zip: lugforth-full and lugforth-lib.zip - 2026-12-06
+
+Alan: three versions (mini, plain, "full" with every lib), and could the
+libs be a zip or be embedded in the binary? Done in v2026.12.06.1, in
+ports/posix/lib_path.fs (about 60 lines of Forth, no inflate):
+
+- When no folder has the file, `lib-include ( a n -- )` (what
+  `lib-needs` and `gfx-tic80` now call) reads a zip: first the one glued
+  to the end of lugforth itself (`lib-self`, the whole name of the
+  running program), then `lugforth-lib.zip` in its folder. The text of
+  the entry is evaluated with the layers on (`with-layers`). A name
+  already run is remembered (`lib-seen`), since `required` only knows
+  files. The text is never freed: r| strings point into it.
+- The reader finds the end record in the last 600 bytes, then the
+  central directory, and works out how many bytes come before the zip
+  (`zp-base`: where the directory really is minus its offset field), so
+  a zip alone and a zip glued to an ELF read the same way. Only method 0
+  (stored) entries; a deflated entry is "not found". Names are flat.
+- tools/pack_lib.fs (first tool in standard Forth, see CLAUDE.md):
+  `pack-lib FILE` writes the zip, `pack-append FILE` adds it to the end
+  of an existing file (cp makes the copy, so the executable bit stays:
+  ANS Forth cannot chmod). The files are the lines of lib/MANIFEST (ANS
+  Forth cannot list a folder). Entries are stored, dated 1980-01-01,
+  offsets relative to the start of the zip: lugforth, lugforth-mini and
+  gforth write the same bytes (`cmp`), `unzip -t` is happy. `unzip -l
+  lugforth-full` works with a warning about extra bytes, as for any
+  self-extracting archive. It first existed as pack_lib.py (never
+  committed).
+- release.yml adds `lugforth-lib.zip` and
+  `lugforth-full-VERSION-linux-x86_64` to the assets (the tarball keeps
+  its lib/ folder). tools/lib_zip_test.fs (a TestCommand of
+  ports/posix/BUILD; Forth, its commands go through SYSTEM) checks the
+  zip beside a copy of lugforth, the glued one, a zip(1) one, the same
+  bytes under gforth, the message for a name that is nowhere, far from
+  any lib/, and that lib/MANIFEST names every library.
+- Tested: Linux (those three, a symlink to the full binary, a bare name
+  found by PATH, gfx-tic80 from the zip with the dummy video driver),
+  ninja posix. Not tested: Haiku (the VM was down), Windows (no
+  lib-needs there), macOS (appending to a signed binary breaks the
+  signature: sign after gluing, or keep the zip beside it).
+- Idea left: the same glue makes a one-file program (lugforth plus a
+  zip with a main.fs run at start), and adding your own libs to any
+  lugforth.
+
+Same day, v2026.12.06.2 (Alan: "I put lib/ in /tmp/lugforth-lib.zip and
+it does not detect"; his zip was made by `zip`, so it was deflated):
+
+- ports/posix/lib_path.fs now inflates (RFC 1951 after puff.c, about 90
+  lines: stored, fixed and dynamic blocks, tables in `iz-*`), so a zip
+  from zip(1) works as it is. An entry is also found with a folder in
+  front of its name (`lib/tic80.fs`, from `zip -r x.zip lib`):
+  `zp-name?` compares the end of the name and wants a `/` before it.
+  lugforth-mini grew by about 4 KB for this (190712 -> 194808).
+- gl.fs, abc.fs and sdl2_abc.fs moved to lib/ (Alan agreed; ANS words
+  stay built in). Three small stubs in ports/posix/lib_stubs.fs keep the
+  names `opengl`, `sdl2-abc`, `gfx-abc`: each calls `lib-include` and
+  the file redefines the word, so no example changed. lib/abc.fs is the
+  old common/abc.fs: web, pico, esp32, efi, dos and rpi boots read it
+  from lib/ (`needs ../../lib/abc.fs`, importer only checked for them).
+  Binary 456952 -> 436472 bytes. The test
+  examples/music/abc_random_tests runs `lib-needs abc.fs` first, before
+  `also internals` (lib-include restores the search order, so an
+  `also internals` before it is lost).
+  ports/posix/lineedit_tests.fs completes sdl2_co instead of sdl2_a.
+- Tested: sdl2_abc_tests 19, abc_random_tests 3, gl_tests 8 under Xvfb,
+  `make -C examples smoke` (gfx_pianoroll, gfx_roguelike), ninja posix,
+  tools/lib_zip_test.fs with a zip(1) zip, sdl2-abc and opengl read
+  from a deflated lib-zip far from lib/. Not run: ninja web, the boards.
+
+Same day (v2026.12.06.3): the new rule of CLAUDE.md, tools in standard
+Forth, was applied to these two tools. `system ( a n -- )`, the SYSTEM
+of Forth 2012, was missing in lugforth: added in ports/posix/lib_path.fs
+(and `system` in the standard list of common/layers_tests.fs). The
+status of the command is lost, so lib_zip_test.fs reads the files that
+its commands write. Run with lugforth, lugforth-mini and gforth: all
+three pass.
+
+### Android checked on a Nexus 7 (2012), LineageOS 14.1 - 2026-12-06
+
+The Android toolchain is now on this PC (NDK 26.1, build-tools 34), so
+the code of v2026.12.05.18 (lib/ in the assets, Files.java,
+SdlActivity) compiled for the first time, in v2026.12.06.4. The tablet
+is armeabi-v7a only (32-bit ARM, API 25; the APK asks for API 24).
+Found and fixed:
+
+- faults_android.h read `uc_mcontext.pc`, which only exists on arm64:
+  `FAULT_PC` now picks the register of arm, arm64, x86_64 and i386.
+- AndroidManifest.xml fixed `versionCode="1"`, and aapt2 only injects
+  `--version-code` when the manifest has none, so every APK said 1.
+  Removed: the code is now 2026120604 (from BUILD), name 2026.12.06.4.
+- build.sh (the command line binary) linked libc++_shared and failed
+  on the device: now `-static-libstdc++`, as build_apk.sh does.
+
+Checked on the tablet through `adb shell` (the command line binary):
+arithmetic, `1 cells` = 4, floats, threads, `lib-needs` of httpd,
+pthreads and web_interface from a zip made by zip(1) (deflated, names
+with lib/), so the inflate works on 32-bit cells. The APK installs
+(`adb install -r`, primaryCpuAbi armeabi-v7a). Not done: opening the
+screens of the app (install only, as for the phone), so the SDL console
+on 32 bits (SDL_Surface and other offsets, calls with 64-bit values) is
+still untried: sdl2.fs reads the SDL_Event by int offsets, which do not
+depend on the pointer size.
+
+Android SDL console colors, v2026.12.06.5 (Alan: change the text and
+background colors of the screen; `bg` only colors characters that
+exist). `bg` and `fg` (common/ansi.fs) send the ANSI sequences 48;5;n
+and 38;5;n, so they set the colors of what is printed next, in a
+terminal as in the SDL console. The word for the whole window already
+existed: `console-colors ( fg bg -- )` of ports/posix/sdl2_console.fs (0
+to 15 or $rrggbb, -1 keeps one, it saves the choice in the ini), as
+`graphic-paper` is for the drawing. What was missing was a way to reach
+it on a phone: the Android card of the ⋮ button now has "Colors"
+(MenuBar.java: presets, or two lists of the eight inks), which types `F
+B console-colors` through `Target.command` (SdlActivity.command, the
+code of `run`). The web activity has no such entry (`canColor` false).
+Compiled and installed on the Nexus 7, not opened from here.
+
+Android web version, all the examples, v2026.12.06.6 (Alan: the web
+side had very few examples, it should reach what the SDL side has).
+They are the same files: build_apk.sh puts `examples/` once in
+`assets/examples`; the SDL activity copies it to the app's files, the
+web activity serves `examples/...` from the assets (WebActivity,
+shouldInterceptRequest) and lists them in the ⋮ card. A tap runs
+`lugrun('include examples/...')`, a new function of platform.fs that
+pushes the codes of a line and Enter into `context.inbuffer` (tested in
+headless Chrome: `1 2 + .` and `include examples/lessons/01_hello.fs`).
+The APK now carries all of out/web (it only had three games), and
+index.html lists the games, `ui_desktop` and `ui_live`: the `ui` words
+exist on the Android web side through ports/web/ui.fs. Some examples
+need SDL-only words (mixer, SDL_image) and stop with an error there.
+Compiled and installed on the Nexus 7, not opened from here.
