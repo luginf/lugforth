@@ -16,7 +16,7 @@ lugforth, so that Uxn ROMs run inside lugforth.
 | `xo5.rom` | a 5x5 tic-tac-toe (4 in a row) from <https://github.com/luginf/uxneries>, kept here as a test ROM |
 | `varvara_rpi.fs` | runs a ROM on the bare-metal board of `ports/rpi` (see below) |
 | `varvara.fs` | runs a ROM in an SDL2 window, like `uxnemu`: Screen, Controller, Mouse, Datetime, Audio, File, Console input |
-| `uxntal.fs`, `uxntal_tests.fs` | an Uxntal assembler: the same ROMs as `uxnasm`, byte for byte, and 38 tests |
+| `uxntal.fs`, `uxntal_tests.fs` | an Uxntal assembler: the same ROMs as `uxnasm`, byte for byte, and 49 tests |
 | `uxn_tests.fs` | 102 tests: random programs, jumps and calls, System device |
 
 ```
@@ -124,6 +124,36 @@ file that uses every rune are identical. Traps copied from uxnasm: a label
 that looks like a number or an opcode (`a`, `add`) is refused; trailing zero
 bytes are not written, except the bytes of a reference; `'x` is not a
 character literal in this version of uxnasm.
+
+### Compared with Drifblim
+
+[Drifblim](https://wiki.xxiivv.com/site/drifblim.html) is the new official
+assembler, written in Uxntal (the source was in /tmp/drifblim, the ROM was
+made from its hex dump with `xh.rom`). Both assemblers give the same ROM
+on the same sources (the code bytes; see the differences below), and
+`uxntal.fs` follows the dialect of Drifblim where it goes further than
+uxnasm of 2025-01-15:
+
+* `etc/tests/acid.tal` (the Uxntal conformance test of Drifblim) is
+  refused by uxnasm (`|/p1`), assembled by `uxntal.fs` into the same 1005
+  bytes as Drifblim, and its 20 checks pass in `uxncli` and in `uxncli.fs`;
+* `src/drifblim.tal` and `src/drifloon.tal` (they use macros named
+  `scope/name` called `/name`, which uxnasm cannot assemble) give, with
+  `uxntal.fs`, exactly the 3190 bytes of `drifblim.rom`; and `drifblim.rom`
+  run by `uxncli.fs` rebuilds itself identically (a test of the Uxn CPU
+  and of the File device of this folder);
+* 58 of the 59 cases of `tests.sh` (invalid names, numbers, references,
+  distances, lambdas) are refused here as there; the last one is the empty
+  string, now refused too. Not compared: the text of the messages.
+
+What differs, by design of Drifblim: the file has one more byte (a
+trailing 00); the symbol file has a `Top` entry at $100 and the lambdas
+are named with four hex digits (`λ0000`, uxnasm: `λ00`); the messages are
+`-- Unused: name` and `Assembled x in N bytes.`; the `:` rune is refused;
+the `.sym` order of the lambdas differs. `uxntal.fs` keeps the uxnasm
+forms (`-- Unused label`, `:` accepted with a warning, two digits) so that
+its output stays the same as uxnasm's. `drif.tal` (the GUI assembler) is
+not assembled by Drifblim either (it needs `drif`'s own rules): left out.
 
 ## Tests
 

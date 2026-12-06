@@ -99,11 +99,11 @@ variable sa   variable sn
 ( ---- numbers, names, bytes ---- )
 
 : dig ( c -- n )   dup [char] 9 > if [char] a - 10 + else [char] 0 - then ;
-: hexval ( a n -- u )   0 -rot 0 ?do dup i + c@ dig rot 16 * + swap loop drop ;
+: hexval ( a n -- u )   0 rot rot 0 ?do dup i + c@ dig rot 16 * + swap loop drop ;
 : hexchar? ( c -- f )   dup [char] 0 [char] 9 1+ within swap [char] a [char] f 1+ within or ;
 : hex? ( a n -- f )
    dup 0= if 2drop 0 exit then
-   true -rot 0 ?do dup i + c@ hexchar? rot and swap loop drop ;
+   true rot rot 0 ?do dup i + c@ hexchar? rot and swap loop drop ;
 
 : put ( b -- )
    ptr @ $100 < abort" uxntal: writing in the zero page"
@@ -187,7 +187,7 @@ variable mb
    0 ?do dup i + c@ modebit dup 0= if 2drop -1 unloop exit then mb @ or mb ! loop
    drop mb @ ;
 : opcode ( a n -- byte true | false )
-   dup 3 < over 6 > or if 2drop false exit then
+   dup 3 < over 16 > or if 2drop false exit then
    on ! oa !
    oa @ 3 s" LIT" compare 0= if
      oa @ 3 + on @ 3 - modebits dup 0< if drop false exit then $80 or true exit then
@@ -201,9 +201,18 @@ variable mb
    oa @ 3 + on @ 3 - modebits dup 0< if 2drop false exit then
    or true ;
 
+create kbuf 130 allot
+: macro-key ( a n -- a' n' )   [char] % kbuf c!  dup >r kbuf 1+ swap cmove  kbuf r> 1+ ;
+: macro? ( a n -- e | 0 )   macro-key find-ent ;
+: rune-char? ( c -- f )   \ a character that starts a rune: it cannot start a name
+   0 swap  s" |$@&#.,;=:-_!?()[]{}%~" 0 ?do 2dup i + c@ = if rot drop -1 rot rot then loop 2drop ;
+: check-name ( a n -- a n )   \ a label or a macro: not a rune, not a number, not an opcode
+   2dup drop c@ rune-char? if s" name invalid (starts like a rune)" 2swap fail then
+   2dup hex? if s" name invalid (looks like a number)" 2swap fail then
+   2dup opcode if drop s" name invalid (an opcode)" 2swap fail then ;
 : def-label ( a n -- )
-   2dup hex? if s" label invalid (looks like a number)" 2swap fail then
-   2dup opcode if drop s" label invalid (an opcode)" 2swap fail then
+   check-name
+   2dup macro? if drop s" duplicate name (a macro)" 2swap fail then
    2dup find-ent if s" duplicate label" 2swap fail then
    add-ent ptr @ swap e-val ! ;
 
@@ -218,10 +227,9 @@ variable mb
 
 ( ---- the tokens ---- )
 
-create kbuf 130 allot
-: macro-key ( a n -- a' n' )   [char] % kbuf c!  dup >r kbuf 1+ swap cmove  kbuf r> 1+ ;
 variable m-start  variable m-depth  variable m-end
 : def-macro ( a n -- )   \ %name ( comment ) { body }
+   check-name  2dup find-ent if drop s" duplicate name (a label)" 2swap fail then
    macro-key 2dup find-ent if s" duplicate macro" 2swap fail then
    add-ent >r  1 n-macros +!
    begin next-token 2dup s" (" compare 0= while 2drop skip-comment repeat
@@ -231,7 +239,7 @@ variable m-start  variable m-depth  variable m-end
      next-token dup 0= abort" uxntal: a macro is not closed"
      over c@ [char] ( = over 1 = and if 2drop skip-comment
      else
-       over c@ [char] { = if 1 m-depth +! then
+       2dup 1- + c@ [char] { =  2 pick c@ [char] " <> and  if 1 m-depth +! then   \ { and ?{ !{ ;{ open a lambda
        over c@ [char] } = if -1 m-depth +! then
        m-depth @ 0= if sa @ over - m-end ! then
        2drop
@@ -246,10 +254,9 @@ defer token ( a n -- )
    begin next-token dup while token repeat 2drop
    r> sa !  r> sn ! ;
 
-: macro? ( a n -- e | 0 )   macro-key find-ent ;
 : arg-value ( a n -- u )   \ a hex number, or a label defined before
    2dup hex? if hexval exit then
-   2dup find-ent dup if e-val @ nip nip exit then drop
+   2dup full-name find-ent dup if e-val @ nip nip exit then drop
    s" not a number or a known label" 2swap fail ;
 : lit-hex ( a n -- )   \ after #
    2dup hex? 0= if s" invalid hex literal" 2swap fail then
@@ -276,7 +283,7 @@ variable tc
    tc @ [char] & = if full-name def-label exit then
    tc @ [char] } = if 2drop lam-close def-label exit then
    tc @ [char] # = if 1 /string lit-hex exit then
-   tc @ [char] " = if 1 /string over + swap ?do i c@ put loop exit then
+   tc @ [char] " = if 1 /string dup 0= abort" uxntal: an empty string" over + swap ?do i c@ put loop exit then
    tc @ [char] . = if 1 /string [char] . ref1 exit then
    tc @ [char] , = if 1 /string [char] , ref1 exit then
    tc @ [char] ; = if 1 /string [char] ; ref2 exit then
@@ -288,6 +295,9 @@ variable tc
    tc @ [char] ! = if 1 /string $40 [char] ! jump exit then
    tc @ [char] ? = if 1 /string $20 [char] ? jump exit then
    2dup macro? dup if nip nip dup e-val @ swap e-aux @ eval-text exit then drop
+   tc @ [char] / = if   \ /name: a macro of the scope, as Drifblim has (%scope/name { ... })
+     2dup full-name macro? dup if nip nip dup e-val @ swap e-aux @ eval-text exit then drop
+   then
    2dup opcode if nip nip put exit then
    2dup hex? if
      dup 2 = if hexval put exit then

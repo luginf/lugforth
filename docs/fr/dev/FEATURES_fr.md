@@ -2101,7 +2101,7 @@ octets); un label qui est un nombre hexadécimal ou un opcode est refusé
 (`@a` est une erreur); le label d'une lambda s'appelle lambda grec et
 deux chiffres hexa dans le .sym; `'x` n'est pas un caractère littéral
 dans cet uxnasm; le pourcentage est arrondi; `:` est obsolète avec un
-avertissement. uxntal_tests.fs a 38 vérifications (`make -C examples
+avertissement. uxntal_tests.fs a 49 vérifications (`make -C examples
 test-ports`). Mots standard: il tourne aussi sous gforth et lugforth-
 mini (la ligne de commande, argv, est gardée par `[defined] terminate`).
 Pièges: `r@` dans une boucle `?do` est l'indice de la boucle (le fichier
@@ -2109,3 +2109,26 @@ des symboles garde son identifiant dans une variable); `bounds` et
 `scan` n'existent pas dans lugforth. Pas fait: fichier et numéro de
 ligne dans les erreurs (uxnasm donne `nom.tal:60`), l'option -v, le .sym
 d'une macro.
+
+Comparaison avec Drifblim (l'assembleur officiel écrit en Uxntal,
+2026-12-06, source dans /tmp/drifblim): drifblim.rom a été refait depuis
+etc/drifblim.rom.txt avec xh.rom et uxncli, puis utilisé sur les mêmes
+sources que uxnasm et uxntal.fs. Les octets de code sont les mêmes sur
+tout le corpus (boot, devtest, tone, bench, xo-fixed, writhdeck et
+writhdeck-cli); drifblim écrit un octet de plus (00) et un .sym un peu
+différent (une entrée Top, des noms de lambdas à quatre chiffres), et
+d'autres messages. drifblim.tal, drifloon.tal et acid.tal ne passent pas
+dans uxnasm du 2025-01-15: ils emploient des macros nommées scope/nom
+appelées /nom, ?{ dans le corps d'une macro, un label comme opérande de
+| et $, `|/p1`, des modes répétés (INCkkrr) et des noms qui ne doivent
+ressembler ni à un nombre, ni à un opcode, ni à un rune. uxntal.fs
+accepte maintenant tout cela et refuse ce que refuse tests.sh de
+Drifblim (59 cas, tous d'accord; labels et macros partagent les noms).
+Résultat: acid.tal donne les mêmes 1005 octets que drifblim et passe (19
+vérifications) dans le vrai uxncli et dans uxncli.fs; drifblim.tal donne
+les 3190 octets de drifblim.rom; drifblim.rom lancé par uxncli.fs se
+reconstruit à l'identique, ce qui vérifie aussi le processeur Uxn et le
+périphérique File de ce dossier. Le `:` de Drifblim est refusé, le nôtre
+est obsolète avec un avertissement (comme uxnasm). Pas fait: les
+messages de Drifblim, drif.tal (l'assembleur graphique, que Drifblim ne
+sait pas non plus assembler).

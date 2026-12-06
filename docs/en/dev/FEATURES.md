@@ -2043,10 +2043,31 @@ counts whole (`=x` ending in 00 keeps both bytes); a label that is a hex
 number or an opcode is refused (`@a` is an error); the lambda label is
 named with the Greek lambda and two hex digits in the .sym; `'x` is not
 a character literal in this uxnasm; the percentage is rounded; `:` is
-deprecated with a warning. uxntal_tests.fs has 38 checks (`make -C
+deprecated with a warning. uxntal_tests.fs has 49 checks (`make -C
 examples test-ports`). Standard words: it also runs under gforth and
 lugforth-mini (the command line, argv, is guarded by `[defined]
 terminate`). Traps: `r@` inside a `?do` loop is the loop index (the
 symbol file keeps its handle in a variable); `bounds` and `scan` do not
 exist in lugforth. Not done: file and line numbers in the errors (uxnasm
 gives `name.tal:60`), the -v option, `.sym` of a macro.
+
+Compared with Drifblim (the official assembler written in Uxntal,
+2026-12-06, source in /tmp/drifblim): drifblim.rom was rebuilt from
+etc/drifblim.rom.txt with xh.rom and uxncli, then used on the same
+sources as uxnasm and uxntal.fs. The code bytes agree on every program
+of the corpus (boot, devtest, tone, bench, xo-fixed, writhdeck and
+writhdeck-cli); drifblim writes one more byte (00) and a slightly
+different .sym (a Top entry, four-digit lambda names), and different
+messages. drifblim.tal, drifloon.tal and acid.tal are not accepted by
+uxnasm of 2025-01-15: they use macros named scope/name called /name, ?{
+inside a macro body, a label as the operand of | and $, `|/p1`, repeated
+modes (INCkkrr) and names that must not look like a number, an opcode or
+a rune. uxntal.fs now accepts all that and refuses what tests.sh of
+Drifblim refuses (59 cases, all agree; names are one space for labels
+and macros). Result: acid.tal gives the same 1005 bytes as drifblim and
+passes (20 checks) in the real uxncli and in uxncli.fs; drifblim.tal
+gives the 3190 bytes of drifblim.rom; drifblim.rom run by uxncli.fs
+rebuilds itself identically, which also checks the Uxn CPU and the File
+device of this folder. Drifblim's `:` is refused, ours is deprecated
+with a warning (as uxnasm). Not done: the messages of Drifblim, drif.tal
+(the GUI one, which Drifblim itself cannot assemble).

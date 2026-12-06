@@ -37,7 +37,7 @@ with LineageOS 14.1 (Android 7.1.2, API 25; the minimum is API 24). Lugforth's c
 bits, as on the web. The command line binary (`build.sh armv7a`, now with `-static-libstdc++`)
 ran on that tablet through `adb shell`: arithmetic, floats, threads, and `lib-needs` from a
 deflated `lugforth-lib.zip`. The APK was installed there (`adb install -r`); its screens were not
-opened from here. The version code comes from `BUILD` (2026.12.06.9 gives 2026120609), so an
+opened from here. The version code comes from `BUILD` (2026.12.06.10 gives 2026120610), so an
 update installs over the older one: the manifest no longer fixes it to 1.
 
 **Colors of the SDL console** (2026-12-06): the ⋮ button has "Colors": seven presets (white on

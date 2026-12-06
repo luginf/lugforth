@@ -73,10 +73,17 @@ s" |0100 @here &x 01 @there &x 02 ,here/x ,&x"  asm= 01 02 80 fb 80 fa
 \ macros, comments, brackets
 s" %dbl { DUP ADD } #01 dbl"                    asm= 80 01 06 18
 s" %m ( n -- n ) { #01 } ( a comment ( nested ) ) m [ m ]"  asm= 80 01 80 01
-s" %a { #01 } %b { a a } b"                     asm= 80 01 80 01
+s" %one { #01 } %two { one one } two"           asm= 80 01 80 01
 \ lambdas
 s" |0100 ?{ 01 } 02"            asm= 20 00 01 01 02
 s" |0100 !{ ?{ 01 } 02 } 03"   asm= 40 00 05 20 00 01 01 02 03
+
+\ what Drifblim (the new assembler written in Uxntal) has: modes repeated, a label as a pad,
+\ a macro named scope/name and called /name, ?{ inside a macro body
+s" INCkkrr ADDrrkk"                     asm= c1 d8
+s" |0108 @tgt |0100 01 |tgt 02"         asm= 01 00 00 00 00 00 00 00 02
+s" @sc %sc/dbl { DUP ADD } #01 /dbl"    asm= 80 01 06 18
+s" %m { #00 ?{ #01 } } m"               asm= 80 00 20 00 02 80 01
 
 \ the errors
 s" ;nowhere"          asm-fails
@@ -87,6 +94,11 @@ s" #123"              asm-fails
 s" %m { #01"          asm-fails
 s" ?{ 01"             asm-fails
 s" |0100 @here $200 ,here"  asm-fails
+s" %add2 { ADD }"     asm-fails
+s" @-1234"            asm-fails
+s" %here { ADD } @here"  asm-fails
+s" @here %here { ADD }"  asm-fails
+s\" @here \""        asm-fails
 
 \ the .tal files of this folder, against the .rom that uxnasm built from them
 create rbuf $2000 allot   create fname 200 allot   variable fn#
@@ -104,6 +116,22 @@ variable nm-a  variable nm-n
 check-rom boot
 check-rom devtest
 check-rom tone
+
+\ acid.tal (the Uxntal conformance test of Drifblim, see NOTICE): 1005 bytes as Drifblim makes
+\ them, then it runs in the Uxn CPU of uxn.fs and each of its 20 sections prints "pass"
+needs uxn.fs
+also uxn
+create cout $400 allot   variable cout#
+: capture-deo ( p -- )   $0f and 8 = if $18 dev@ cout cout# @ + c! 1 cout# +! then ;
+: count-pass ( -- n )   0  cout# @ 5 - 0 max 0 ?do cout i + 5 s"  pass" compare 0= if 1+ then loop ;
+: check-acid ( -- )
+   s" examples/system/varvara/acid.tal" ['] assemble-file catch if
+     ." (no acid.tal here: run from the root of the repository) " exit then
+   rom-bytes nip 1005 = s" acid.tal gives 1005 bytes" ok
+   rom-bytes load-bytes  ['] plain-dei ['] capture-deo 1 device!  0 cout# !  $100 eval
+   count-pass 20 = s" acid.tal: 20 sections pass" ok ;
+check-acid
+previous
 
 failed @ 0= if ." PASS: " passed @ . ." tests" else ." FAIL: " failed @ . ." of " passed @ failed @ + . then cr
 failed @ 0<> terminate
