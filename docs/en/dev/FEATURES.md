@@ -1984,3 +1984,12 @@ index.html lists the games, `ui_desktop` and `ui_live`: the `ui` words
 exist on the Android web side through ports/web/ui.fs. Some examples
 need SDL-only words (mixer, SDL_image) and stop with an error there.
 Compiled and installed on the Nexus 7, not opened from here.
+
+`ninja posix` makes the zip and the full binary too, v2026.12.06.7
+(Alan: could ninja make lugforth-full?): two `Command` rules in
+ports/posix/BUILD run tools/pack_lib.fs with the lugforth just built
+(`out/posix/lugforth-lib.zip`, and `out/posix/lugforth-full`, a `cp` of
+lugforth plus `pack-append`). They depend on lib/MANIFEST, on the files
+of lib/ and on pack_lib.fs, so a change to a library makes them again.
+The release workflow still builds its own binary with gcc and runs the
+same two commands.

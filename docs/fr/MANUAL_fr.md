@@ -57,7 +57,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.06.6
+Lugforth v2026.12.06.7
 =:;============>>
 type 'info' for help
  ok
@@ -859,10 +859,11 @@ avec `zip lugforth-lib.zip lib/*.fs`, ou avec le script Forth
 include tools/pack_lib.fs -e pack-lib lugforth-lib.zip bye` ; pour
 `lugforth-full`, `cp lugforth lugforth-full` puis la même chose avec
 `pack-append lugforth-full` (le système ignore ce qui suit le programme,
-et `unzip -l` le lit toujours). Les bibliothèques empaquetées sont les
-lignes de `lib/MANIFEST`. On peut y ajouter ses propres fichiers :
-`lib-needs mien.fs` trouve `mien.fs` dans le zip. Un fichier d'un
-dossier passe avant le zip.
+et `unzip -l` le lit toujours). `ninja posix` fabrique les deux dans
+`out/posix/`. Les bibliothèques empaquetées sont les lignes de
+`lib/MANIFEST`. On peut y ajouter ses propres fichiers : `lib-needs
+mien.fs` trouve `mien.fs` dans le zip. Un fichier d'un dossier passe
+avant le zip.
 
 
 

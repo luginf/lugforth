@@ -26,7 +26,7 @@ leave changes in the working tree, and do not remind them that they can read the
 
 ## Build and test
 
-    python3 configure.py && ninja posix     # out/posix/lugforth (and lugforth-mini); also runs all .fs tests
+    python3 configure.py && ninja posix     # out/posix/lugforth (and lugforth-mini, lugforth-lib.zip, lugforth-full); also runs all .fs tests
     python3 tools/editors_pty_test.py out/posix/lugforth   # pty test of ed, writhdeck (save, browser, idle CPU)
     make -C examples smoke                  # headless load of the SDL2 examples (SDL_VIDEODRIVER=dummy)
     make -C examples test-ports             # logic tests of the games, 3d, inference, raycaster, turtle
@@ -67,7 +67,7 @@ with `lugforth`, `lugforth-mini` and `gforth` when it is installed.
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.06.6 (2026-12-06). The release tag is
+under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.06.7 (2026-12-06). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)
@@ -80,6 +80,7 @@ tags v0.5.x.)
 - `lib/`: libraries left out of the binary (TIC-80, pthreads, httpd, telnetd, web_interface, gl, abc, sdl2_abc), found from any folder by `lib-needs name`, else from lugforth-lib.zip beside lugforth or a zip glued to it (lugforth-full, `tools/pack_lib.fs`)
   (`ports/posix/lib_path.fs`: beside lugforth, ../../lib, ../share/lugforth/lib...). Shipped by `tools/release_lib.sh`, `make_appimage.sh --lib`, the Haiku package.
   Not the `lib/` of the Windows package or of the EFI/Pi disks (editors, SDL bindings copied there).
+  A new library goes in `lib/MANIFEST` too (one name per line): Forth cannot list a folder, `tools/pack_lib.fs` reads that file, and `tools/lib_zip_test.fs` (run by `ninja posix`) fails with "X is not in lib/MANIFEST" when one is missing. Add it in the same change.
 - `editors/`: `editor.fs` (`ed`), `writhdeck.fs` and their tests, shared by the POSIX boot, Windows, the EFI and Raspberry Pi disks (`lib/`), the release and gforth (`ports/gforth`). After a change run `python3 tools/editors_pty_test.py` on `out/posix/lugforth` and on `ports/gforth/writhdeck-gforth.fs`.
 - `examples/games/zmachine.fs` also runs under gforth: after a change run `gforth examples/games/zmachine_tests.fs` as well as the Lugforth one.
   Compiling the Inform 6 stories (`cave.inf`, `cave_fr.inf`: compilers and libraries are not installed or not in the repo) and their traps: `docs/en/dev/FEATURES.md`, section "Inform 6 stories".

@@ -47,7 +47,22 @@ if MUSL_ENABLED:
                    implicit=['$dst/gen/posix_boot.h', '$dst/gen/static_syms_sdl.h', '$dst/musl-deps/sdl.stamp'])
   Alias('posix-static-sdl', '$dst/posix/lugforth-static-sdl')
 
+# lugforth-lib.zip: the libraries of lib/ (lib/MANIFEST) in a zip to put beside lugforth, and
+# lugforth-full: a copy of lugforth with that zip glued to its end, so that lib-needs finds them
+# with no lib/ folder. Both are made by tools/pack_lib.fs, run by the lugforth just built.
+import glob
+LIB_FILES = ['$src/lib/MANIFEST', '$src/tools/pack_lib.fs'] + sorted(
+    '$src/' + f for f in glob.glob('lib/*.fs') if not f.endswith('_tests.fs'))
+Command('$dst/posix/lugforth-lib.zip', '$dst/posix/lugforth',
+        '$dst/posix/lugforth -e include tools/pack_lib.fs -e pack-lib $dst/posix/lugforth-lib.zip bye '
+        '< /dev/null > /dev/null && chmod 644 $dst/posix/lugforth-lib.zip', implicit=LIB_FILES)
+Command('$dst/posix/lugforth-full', '$dst/posix/lugforth',
+        'cp $dst/posix/lugforth $dst/posix/lugforth-full && '
+        '$dst/posix/lugforth -e include tools/pack_lib.fs -e pack-append $dst/posix/lugforth-full bye '
+        '< /dev/null > /dev/null', implicit=LIB_FILES)
+
 Alias('posix', ' '.join([
+  '$dst/posix/lugforth-lib.zip', '$dst/posix/lugforth-full',
   ForthTest('$dst/tests/posix_all_tests.out',
             '$dst/posix/lugforth', '$src/common/all_tests.fs'),
   ForthTest('$dst/tests/posix_mini_all_tests.out',

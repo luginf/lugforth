@@ -2038,3 +2038,13 @@ out/web (il n'avait que trois jeux), et index.html liste les jeux,
 ports/web/ui.fs. Certains exemples ont besoin de mots propres à SDL
 (mixer, SDL_image) et s'arrêtent sur une erreur là. Compilé et installé
 sur la Nexus 7, pas ouvert d'ici.
+
+`ninja posix` fabrique aussi le zip et le binaire full, v2026.12.06.7
+(Alan: ninja peut-il faire lugforth-full ?): deux règles `Command` de
+ports/posix/BUILD lancent tools/pack_lib.fs avec le lugforth qui vient
+d'être construit (`out/posix/lugforth-lib.zip`, et
+`out/posix/lugforth-full`, un `cp` de lugforth plus `pack-append`).
+Elles dépendent de lib/MANIFEST, des fichiers de lib/ et de pack_lib.fs,
+donc une modification d'une bibliothèque les refait. Le workflow de
+release construit encore son propre binaire avec gcc et lance les deux
+mêmes commandes.

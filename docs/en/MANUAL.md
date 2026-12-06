@@ -49,7 +49,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.06.6
+Lugforth v2026.12.06.7
 =:;============>>
 type 'info' for help
  ok
@@ -821,9 +821,10 @@ from the root of the sources): `lugforth -e include tools/pack_lib.fs -e
 pack-lib lugforth-lib.zip bye`; for `lugforth-full`, `cp lugforth
 lugforth-full` then the same with `pack-append lugforth-full` (the
 system ignores what follows the program, and `unzip -l` still reads it).
-The libraries it packs are the lines of `lib/MANIFEST`. Your own files
-can be added the same way: `lib-needs mine.fs` finds `mine.fs` in the
-zip. A file of a folder wins over the zip.
+`ninja posix` makes both in `out/posix/`. The libraries it packs are the
+lines of `lib/MANIFEST`. Your own files can be added the same way:
+`lib-needs mine.fs` finds `mine.fs` in the zip. A file of a folder wins
+over the zip.
 
 
 
