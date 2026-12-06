@@ -18,6 +18,7 @@ needs allocation.fs
 needs bindings.fs
 needs ../../common/phase2.fs
 needs ../../common/phase_filetools.fs
+needs ../../common/phase_visual.fs
 needs platform.fs
 needs ../../lib/abc.fs
 needs abc.fs

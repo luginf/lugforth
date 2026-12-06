@@ -145,7 +145,7 @@ NOTES = {
   # vocabularies
   'ansi': ('( -- )', 'Vocabulary of terminal escape sequences: colors, cursor, screen.'),
   'editor': ('( -- )', 'Vocabulary of the block editor.'),
-  'graphics': ('( -- )', 'Lazy loaded generic graphics interface (a window and a back buffer, on X11 or the web). See `common/graphics.fs`.'),
+  'graphics': ('( -- )', 'Lazy loaded generic graphics interface (a window and a back buffer, on X11 or the web). See `common/graphics.fs`, `lib/x11_graphics.fs`.'),
   'httpd': ('( -- )', 'Lazy loaded HTTP server, in lib/httpd.fs: `lib-needs httpd.fs` first. See `attic/oldsite/posix_common.html`.'),
   'internals': ('( -- )', 'Vocabulary of the inner workings of the system.'),
   'posix': ('( -- )', 'Vocabulary of the system calls and constants of Linux and macOS.'),

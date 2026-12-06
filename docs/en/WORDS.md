@@ -37,7 +37,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 
 ## The `forth` vocabulary
 
-632 words. 61 are described by the reference pages, 183 by the notes, 208 are standard words the project leaves to the standard, 171 have only a stack comment or binding, 9 have no description yet.
+630 words. 61 are described by the reference pages, 183 by the notes, 208 are standard words the project leaves to the standard, 172 have only a stack comment or binding, 6 have no description yet.
 
 
 ### Arguments
@@ -111,7 +111,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
-| `graphics` | `( -- )` | Lazy loaded generic graphics interface (a window and a back buffer, on X11 or the web). See `common/graphics.fs`. | P - | apps |
+| `graphics` | `( -- )` | Lazy loaded generic graphics interface (a window and a back buffer, on X11 or the web). See `common/graphics.fs`, `lib/x11_graphics.fs`. | P - | apps |
 
 ### Dictionary Images and Startup
 
@@ -731,6 +731,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `layers` | `( -- )` | Every vocabulary with its number of words; + : in the search order, or a layer that is on. | P W | forth |
 | `layers-all` | `( -- )` | Every layer: forth finds every word. | P W | forth |
 | `layers-base` | `( -- )` | No layer: forth holds the standard words only; also NAME adds one vocabulary. | P W | forth |
+| `lib-again` | `( a n -- )` | the library redefined the word a n: run the new one, which parses the line itself | P - | apps |
 | `lib-include` | `( a n -- )` | Includes the file a n of lib/ once (what `lib-needs` does with a parsed name): from a folder, else from the zip glued to lugforth (lugforth-full) or lugforth-lib.zip beside it. | P - | apps |
 | `lib-needs` | `( "name" -- )` | Includes the file of lib/ once, as needs does, from any folder: `lib-needs httpd.fs`, `lib-needs pthreads.fs`. | P - | apps |
 | `lib-path` | `( a n -- a2 n2 )` | The whole path of the file a n of lib/, the libraries that are not built in, from any folder: $LUGFORTH_LIB, beside lugforth, ../../lib (the source tree), ../share/lugforth/lib, ../data/lugforth/lib (Haiku), $LUGFORTH_EXAMPLES/../lib. Throws when it is nowhere. | P - | apps |
@@ -779,9 +780,6 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
 | `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W | lugforth |
 | `ui` | `( -- )` | Lazy loaded words for windows (the web version; Linux and Haiku after `make -C ports/iup`); then the vocabulary they are in. See `docs/en/UI.md`. | P W | apps |
-| `wd-go` |  |  | P - | lugforth |
-| `wd-loaded` |  |  | P - | lugforth |
-| `wd-src` |  |  | P - | lugforth |
 | `web` | `( -- )` | Web build: the vocabulary of the words specific to the browser (the JS interpreter, `JSWORD:`...). | - W |  |
 | `which` | `( "name" -- )` | The vocabularies that hold a word of this name, and how to reach those not searched. | P W | forth |
 | `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
@@ -863,10 +861,6 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `ARGS_MARK` |  | Constant, 128. | P |
 | `arrow` |  |  | P |
 | `autoexec` |  |  | P |
-| `be-eval` | `( a n -- )` | a copy is evaluated: the source then stays whole | P |
-| `be-go` |  |  | P |
-| `be-loaded` |  |  | P |
-| `be-src` |  |  | P |
 | `block-data` |  |  | P |
 | `block-dirty` |  |  | P |
 | `boot-prompt` |  |  | P |
@@ -1227,8 +1221,10 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lib-exe-dir` | `( -- a n )` | the folder of the running lugforth, with its last /, or 0 0 | P |
 | `lib-find` | `( -- f )` | the name in each folder, in the order above, until one opens | P |
 | `lib-getenv` |  | C function `getenv`, 1 argument. | P |
+| `lib-load` | `( -- )` |  | P |
 | `lib-missing` | `( -- )` |  | P |
 | `lib-on-path` | `( a n -- a2 n2 )` | the folder of PATH that holds the command a n, or 0 0 | P |
+| `lib-order` |  |  | P |
 | `lib-seen` |  | the names already run from a zip (a file goes through required) | P |
 | `lib-seen#` |  |  | P |
 | `lib-seen+` | `( -- )` |  | P |
@@ -1237,7 +1233,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lib-system` |  | C function `system`, 1 argument. | P |
 | `lib-wanted` |  |  | P |
 | `lib-zip` | `( -- a n )` | lib-wanted from the zip glued to lugforth, else from lugforth-lib.zip | P |
-| `line-end` | `( -- n )` | after the last character that is not blank | P |
+| `line-end` | `( a -- a' )` | after the last character that is not blank | P |
 | `line-pos` |  |  | P |
 | `line-width` |  |  | P |
 | `loader-text?` | `( a -- f )` | A loader keeps its source as a string and gives it to evaluate: a address, n length, then evaluate or ['] evaluate. a points at the first literal. | P |
@@ -1572,7 +1568,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `sysfunc` | `( z n "name" -- )` |  | P |
 | `timespec` | `( "name" )` |  | P |
 | `unlink` |  | C function `unlink`, 1 argument. | P |
-| `usleep` |  | C function `usleep`, 1 argument. | P |
+| `usleep` | `( us -- n )` | C function `usleep`, 1 argument. | P |
 | `wait` |  | C function `wait`, 1 argument. | P |
 | `waitpid` |  | C function `waitpid`, 3 arguments. | P |
 | `write` |  | C function `write`, 3 arguments. | P |
@@ -1834,7 +1830,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `vertical-flip` |  |  | P |
 | `viewport` |  |  | P |
 | `width` |  |  | P |
-| `window` | `( w h )` | JavaScript function of the web page. | P |
+| `window` | `( w h -- )` | a window on X11: graphics -1 -1 window | P |
 | `}g` |  |  | P |
 
 ## The `httpd` vocabulary (Linux)
@@ -2089,7 +2085,7 @@ Words that run at the same time on several cores, and their messages (`lib/pthre
 | `web-terminate` | `( retval )` | JavaScript function of the web page. | W |
 | `web-type` | `( a n -- )` |  | W |
 | `web-type-raw` | `( a n -- yld )` | JavaScript function of the web page. | W |
-| `window` | `( w h )` | JavaScript function of the web page. | W |
+| `window` | `( w h -- )` | a window on X11: graphics -1 -1 window | W |
 | `yielding` |  |  | W |
 | `yielding-task` |  |  | W |
 

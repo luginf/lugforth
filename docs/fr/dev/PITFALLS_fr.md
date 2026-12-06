@@ -80,7 +80,7 @@ web ou à une nouvelle plateforme. Fait partie de
   programme qui interroge (`key?` dans une boucle, un jeu ou un éditeur
   qui attend une touche), dormez plutôt avec `usleep`, qui est dans le
   vocabulaire `posix`: `50000 usleep drop` pour 50 ms (voir `wd-wait`
-  dans `editors/writhdeck.fs`). Aussi, la fenêtre console SDL ne se
+  dans `lib/writhdeck.fs`). Aussi, la fenêtre console SDL ne se
   redessine que dans `key` et dans `key?`, donc une boucle qui n'appelle
   ni l'un ni l'autre ne montre rien.
 - lugforth ignore la casse. `SDL_Quit` (fonction) et `SDL_QUIT`

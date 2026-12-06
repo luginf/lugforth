@@ -238,8 +238,8 @@ exécutant `interp forth test` et en capturant la sortie dans `target`.
 
 - `common/` — sources Forth et en-têtes C partagés par toutes les
   plateformes
-- `editors/` — `ed` et `writhdeck` (partagés par posix, windows, efi,
-  rpi, gforth)
+- `editors/` — `ed` (partagé par posix, windows, efi, rpi, gforth);
+  `writhdeck` est dans `lib/`
 - `ports/posix/` — Linux/macOS: point d'entrée C, liaisons POSIX,
   sockets, X11
 - `lib/` - bibliothèques hors du binaire, lues à la demande depuis

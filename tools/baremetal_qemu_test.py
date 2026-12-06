@@ -690,8 +690,8 @@ def make_disk(path, fat, mbr):
   # ed and writhdeck (editors/) are loaded from /lib by test_editors.
   pdir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ports", "posix")
   edir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "editors")
-  for name in ('editor.fs', 'writhdeck.fs'):
-    baremetal_mkdisk.put(spec, os.path.join(edir, name), 'lib/' + name)
+  baremetal_mkdisk.put(spec, os.path.join(edir, 'editor.fs'), 'lib/editor.fs')
+  baremetal_mkdisk.put(spec, os.path.join(os.path.dirname(edir), 'lib', 'writhdeck.fs'), 'lib/writhdeck.fs')
   baremetal_mkdisk.put(spec, os.path.join(pdir, 'eval_copy.fs'), 'lib/eval_copy.fs')
   return spec
 

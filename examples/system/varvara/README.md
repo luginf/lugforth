@@ -16,6 +16,7 @@ lugforth, so that Uxn ROMs run inside lugforth.
 | `xo5.rom` | a 5x5 tic-tac-toe (4 in a row) from <https://github.com/luginf/uxneries>, kept here as a test ROM |
 | `varvara_rpi.fs` | runs a ROM on the bare-metal board of `ports/rpi` (see below) |
 | `varvara.fs` | runs a ROM in an SDL2 window, like `uxnemu`: Screen, Controller, Mouse, Datetime, Audio, File, Console input |
+| `uxntal.fs`, `uxntal_tests.fs` | an Uxntal assembler: the same ROMs as `uxnasm`, byte for byte, and 38 tests |
 | `uxn_tests.fs` | 102 tests: random programs, jumps and calls, System device |
 
 ```
@@ -23,6 +24,7 @@ lugforth examples/system/varvara/uxncli.fs program.rom [arguments]
 lugforth examples/system/varvara/varvara.fs program.rom
 lugforth examples/system/varvara/varvara.fs                # boot.rom: usage and drop a ROM on the window
 lugforth examples/system/varvara/uxn_tests.fs
+lugforth examples/system/varvara/uxntal.fs program.tal program.rom   # like uxnasm
 ```
 
 `uxncli.fs` passes the arguments then stdin to the Console vector (type 2 for
@@ -92,6 +94,36 @@ about 60 ms ahead once per frame through SDL_QueueAudio. Checked by rendering a
 note with the SDL `disk` audio driver and comparing it with uxnemu: same length,
 peak and period (the samples differ by one unit here and there, rounding of the
 envelope). `SDL_AUDIODRIVER=dummy` or no sound card: the ROM runs silent.
+
+## The assembler
+
+`uxntal.fs` reads a `.tal` file and writes the `.rom` and the `.rom.sym`
+(address, name and a zero byte for each label), with the same messages as
+`uxnasm` (the unused labels, the size and the number of labels and macros):
+
+```
+lugforth examples/system/varvara/uxntal.fs program.tal program.rom
+```
+
+Every rune is there: `| $ @ & # . , ; = - _ ! ? " ( ) [ ] { } % ~`, the
+32 opcodes with their modes, macros (with a comment before the `{`), `~file`
+includes, sublabels (`&x`, `name/x`) and anonymous lambdas (`?{ ... }`). The
+deprecated `:` rune is accepted with the same warning. The references are
+patched at the end, so a label can be used before it is defined. From
+Forth: `assemble-file ( a n -- )` or `assemble-text ( a n -- )`, then
+`rom-bytes ( -- a n )` or `save-rom ( a n -- )`. Standard words only
+(the file also runs under gforth); the assembler takes 0.15 s for the
+16 KB ROM of writhdeck-uxn (1700 lines, 1000 labels).
+
+`uxntal_tests.fs` (`make -C examples test-ports` runs it) checks small sources
+byte by byte, the errors, and that `boot.tal`, `devtest.tal` and `tone.tal`
+give the `.rom` that `uxnasm` made. Done by hand with uxnasm of 2025-01-15,
+and not part of the test: the ROMs, symbols and messages of
+`writhdeck.tal` and `writhdeck-cli.tal`, of the two `bench_*.tal` and of a
+file that uses every rune are identical. Traps copied from uxnasm: a label
+that looks like a number or an opcode (`a`, `add`) is refused; trailing zero
+bytes are not written, except the bytes of a reference; `'x` is not a
+character literal in this version of uxnasm.
 
 ## Tests
 

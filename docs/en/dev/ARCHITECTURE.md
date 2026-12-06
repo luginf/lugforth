@@ -223,8 +223,8 @@ executing `interp forth test` and capturing output to `target`.
 ### Platform Structure
 
 - `common/` — shared Forth source and C headers used by all platforms
-- `editors/` — `ed` and `writhdeck` (shared by posix, windows, efi, rpi,
-  gforth)
+- `editors/` — `ed` (shared by posix, windows, efi, rpi, gforth);
+  `writhdeck` is in `lib/`
 - `ports/posix/` — Linux/macOS: C entry point, POSIX bindings, sockets,
   X11
 - `lib/` - libraries left out of the binary, read on demand from any

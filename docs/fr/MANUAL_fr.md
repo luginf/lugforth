@@ -57,7 +57,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.06.7
+Lugforth v2026.12.06.9
 =:;============>>
 type 'info' for help
  ok
@@ -834,6 +834,9 @@ complet d'un fichier de `lib/`.
 | `lib/tic80.fs` | les mots de TIC-80 | `gfx-tic80` le lit la première fois |
 | `lib/pthreads.fs` | fils d'exécution (plus bas) | `lib-needs pthreads.fs also threads` |
 | `lib/gl.fs` | les mots 3D (`opengl`) | `opengl` le lit la première fois |
+| `lib/writhdeck.fs` | l'éditeur d'écriture (`ed` reste intégré) | `writhdeck` le lit la première fois |
+| `lib/visual.fs`, `lib/blocks_editor.fs` | l'éditeur visuel, l'éditeur de blocs | `visual`, `blocks-editor` les lisent la première fois (le mini aussi) |
+| `lib/x11.fs`, `lib/x11_graphics.fs` | les liaisons Xlib, la fenêtre de `graphics` | `x11`, `graphics -1 -1 window` les lisent la première fois |
 | `lib/abc.fs`, `lib/sdl2_abc.fs` | airs en notation ABC | `sdl2-abc` les lit la première fois |
 | `lib/httpd.fs` | un petit serveur HTTP | `lib-needs httpd.fs` puis `httpd` |
 | `lib/telnetd.fs` | un serveur Telnet | `lib-needs telnetd.fs` puis `telnetd` |
@@ -1276,7 +1279,7 @@ la vide, `wipe` vide le bloc.
 5 du fichier choisi avec `use`, en plein écran: une ligne de titre
 (numéro du bloc, blocs du fichier, insertion ou remplacement,
 `modified`), les 16 lignes numérotées, une ligne de message et un
-rappel des touches. Code: `common/blocks_editor.fs`, compilé au premier
+rappel des touches. Code: `lib/blocks_editor.fs`, lu au premier
 usage; test: `python3 tools/blocks_editor_pty_test.py
 out/posix/lugforth`.
 
@@ -1354,6 +1357,9 @@ Tests: `make -C examples test-ports` lance les tests de logique,
 * `launch.fs` est un lanceur avec options: `-c` terminal, `-z` zoom,
   `-s LxH` taille de l'écran, `--no-mouse`, `-q`, et des jetons pour
   writhdeck-uxn.
+* `uxntal.fs` est un assembleur Uxntal, comme `uxnasm`: `lugforth
+  examples/system/varvara/uxntal.fs in.tal out.rom` donne la même ROM
+  octet pour octet.
 
 Le test des opcodes de la version d'origine (`opctest.rom`) passe. C'est
 environ 60 fois plus lent que l'uxn en C, donc cela convient aux ROMs

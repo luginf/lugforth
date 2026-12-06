@@ -855,7 +855,7 @@ Il faut `pkgman install python3.12 ninja` et une commande
   ports/posix/host.h. `on-mac?` et `on-haiku?` restent pour les
   différences de comportement. Encore écrits à la main : `RTLD_LAZY` et
   `RTLD_NOW` (posix.fs ; 0 et 1 sur Haiku), et les drapeaux Linux du
-  terminal dans editors/editor.fs et common/blocks_editor.fs (`IEXTEN`
+  terminal dans editors/editor.fs et lib/blocks_editor.fs (`IEXTEN`
   vaut $200 sur Haiku, pas $8000).
 - Un `dirent` n'a pas de `d_type` : `dirent-type!` (main.c) le calcule
   avec `fstatat`.

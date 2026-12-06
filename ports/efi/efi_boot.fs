@@ -18,6 +18,7 @@ needs ../../common/phase2.fs
 needs ../../common/interpret_control.fs
 needs ../baremetal/files.fs
 needs ../../common/phase_filetools.fs
+needs ../../common/phase_visual.fs
 needs platform.fs
 needs ../../common/lineedit.fs
 needs ../../common/pager.fs

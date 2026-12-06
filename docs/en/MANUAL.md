@@ -49,7 +49,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.06.7
+Lugforth v2026.12.06.9
 =:;============>>
 type 'info' for help
  ok
@@ -798,6 +798,9 @@ a2 n2 )` gives the whole path of a file of `lib/`.
 | `lib/pthreads.fs` | threads (below) | `lib-needs pthreads.fs also threads` |
 | `lib/gl.fs` | the 3D words (`opengl`) | `opengl` reads it the first time |
 | `lib/abc.fs`, `lib/sdl2_abc.fs` | tunes in ABC notation | `sdl2-abc` reads them the first time |
+| `lib/writhdeck.fs` | the writing editor (`ed` stays built in) | `writhdeck` reads it the first time |
+| `lib/visual.fs`, `lib/blocks_editor.fs` | the visual editor, the blocks editor | `visual`, `blocks-editor` read them the first time (the mini too) |
+| `lib/x11.fs`, `lib/x11_graphics.fs` | the Xlib bindings, the window of `graphics` | `x11`, `graphics -1 -1 window` read them the first time |
 | `lib/httpd.fs` | a small HTTP server | `lib-needs httpd.fs` then `httpd` |
 | `lib/telnetd.fs` | a Telnet server | `lib-needs telnetd.fs` then `telnetd` |
 | `lib/web_interface.fs` | a Forth prompt in a web page | `lib-needs httpd.fs lib-needs web_interface.fs` then `web-interface` |
@@ -1094,7 +1097,7 @@ of the disk.
 
 `writhdeck file.t2t` (layer apps, like `ed`) is the same editor for
 writing, after [WrithDeck](https://github.com/luginf/writhdeck)
-(`editors/writhdeck.fs`, built on `editor.fs`: both files are needed).
+(`lib/writhdeck.fs`, built on `editor.fs`, which is built in).
 Lines are wrapped in a centered column; txt2tags and Markdown are
 highlighted (headings, lists, `**bold**`, `//italic//`, `__underline__`,
 `%` comments). The status bar shows the words, the words of the session
@@ -1221,7 +1224,7 @@ block.
 of the file chosen with `use`, full screen: a title line (block
 number, blocks in the file, insert or overwrite, `modified`), the 16
 numbered lines, a message line and a reminder of the keys. Code:
-`common/blocks_editor.fs`, compiled on first use; test:
+`lib/blocks_editor.fs`, read on first use; test:
 `python3 tools/blocks_editor_pty_test.py out/posix/lugforth`.
 
 | Keys | Action |
@@ -1297,6 +1300,9 @@ Lugforth.
 * `launch.fs` is a launcher with options: `-c` terminal, `-z` zoom,
   `-s WxH` screen size, `--no-mouse`, `-q`, and tokens for
   writhdeck-uxn.
+* `uxntal.fs` is an Uxntal assembler, like `uxnasm`: `lugforth
+  examples/system/varvara/uxntal.fs in.tal out.rom` gives the same ROM
+  byte for byte.
 
 The upstream opcode test (`opctest.rom`) passes. It is about 60 times
 slower than the C uxn, so it suits ROMs that mostly wait for events. See

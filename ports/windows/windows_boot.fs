@@ -20,6 +20,7 @@ needs allocation.fs \
 needs ../../common/phase2.fs
 needs ../../common/interpret_control.fs
 needs ../../common/phase_filetools.fs
+needs ../../common/phase_visual.fs
 needs ../../common/phase_desktop.fs
 needs load_extra.fs \
 needs ../posix/autoboot.fs \

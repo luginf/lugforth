@@ -784,7 +784,7 @@ hrev60072+1284, x86_64, in VirtualBox, g++ 15.3). Needs
   ports/posix/host.h. `on-mac?` and `on-haiku?` are left for differences
   of behaviour. Still written by hand: `RTLD_LAZY` and `RTLD_NOW`
   (posix.fs; 0 and 1 on Haiku), and the Linux terminal flags of
-  editors/editor.fs and common/blocks_editor.fs (`IEXTEN` is $200 on
+  editors/editor.fs and lib/blocks_editor.fs (`IEXTEN` is $200 on
   Haiku, not $8000).
 - A `dirent` has no `d_type`: `dirent-type!` (main.c) works it out with
   `fstatat`.

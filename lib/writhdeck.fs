@@ -20,7 +20,7 @@
 ( Markdown are highlighted, Forth files as in `ed`. Like `ed` it is a string )
 ( compiled the first time, on top of the code of ed. No vertical bar inside. )
 
-needs editor.fs
+[defined] ed-src [if] [else] needs editor.fs [then]   \ built in on POSIX, else read from the same folder
 
 \ Flag: the code of writhdeck (the string wd-src) has been compiled.
 0 value wd-loaded

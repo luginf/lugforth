@@ -352,7 +352,7 @@ def pager(b):
 
 
 def blocks(b):
-  """blocks-editor (common/blocks_editor.fs) on the console: text typed on the
+  """blocks-editor (lib/blocks_editor.fs) on the console: text typed on the
   serial line, the line copied and pasted, saved on the stick's FAT, then the
   block read back and loaded."""
   start = len(b.out)
@@ -577,7 +577,7 @@ def main():
   for src, dest in [('examples/games/gfx_roguelike.fs', 'games/gfx_roguelike.fs'),
                     ('examples/games/gfx_tetris.fs', 'games/gfx_tetris.fs'), ('examples/games/gfx_snake.fs', 'games/gfx_snake.fs'),
                     ('examples/games/gfx_minesweeper.fs', 'games/gfx_minesweeper.fs'), ('examples/games/gfx_mastermind.fs', 'games/gfx_mastermind.fs'),
-                    ('editors/editor.fs', 'lib/editor.fs'), ('editors/writhdeck.fs', 'lib/writhdeck.fs'),
+                    ('editors/editor.fs', 'lib/editor.fs'), ('lib/writhdeck.fs', 'lib/writhdeck.fs'),
                     ('ports/posix/eval_copy.fs', 'lib/eval_copy.fs'), ('ports/efi/disk/drivers.fs', 'drivers.fs')]:
     baremetal_mkdisk.put(spec, os.path.join(ROOT, src), dest)
   baremetal_mkdisk.put(spec, os.path.join(out, 'BOOTX64.EFI'), 'EFI/BOOT/BOOTX64.EFI')

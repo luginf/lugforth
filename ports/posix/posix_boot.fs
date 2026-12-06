@@ -21,11 +21,10 @@ needs ../../common/interpret_control.fs
 needs ../../common/phase_filetools.fs
 needs ../../common/phase_desktop.fs
 needs lib_path.fs
+needs lib_stubs_base.fs
 needs termios.fs
 needs ../../common/lineedit.fs
 needs ../../common/pager.fs
-needs x11.fs
-needs graphics.fs
 needs sdl2.fs
 needs sdl2_image.fs
 needs sdl2_ttf.fs
@@ -36,7 +35,6 @@ needs sdl2_console_ttf.fs
 needs sdl2_console.fs
 needs ui.fs
 needs ../../editors/editor.fs
-needs ../../editors/writhdeck.fs
 needs sockets.fs
 needs see.fs
 needs ../../common/layers.fs

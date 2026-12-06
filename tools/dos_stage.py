@@ -57,7 +57,7 @@ def main():
     for f in sorted(os.listdir(src)):
       if f.endswith('.fs') and not f.endswith('_tests.fs'):
         files.append((os.path.join(src, f), short(folder) + '/' + short(f)))
-  for src, name in [('editors/editor.fs', 'editor.fs'), ('editors/writhdeck.fs', 'writhdeck.fs'),
+  for src, name in [('editors/editor.fs', 'editor.fs'), ('lib/writhdeck.fs', 'writhdeck.fs'),
                     ('ports/posix/eval_copy.fs', 'eval_copy.fs')]:
     files.append((os.path.join(ROOT, src), 'LIB/' + short(name)))
   for src in ('docs/en/MANUAL.md', 'docs/en/WORDS.md', 'docs/fr/MANUAL_fr.md', 'ports/dos/README.md'):

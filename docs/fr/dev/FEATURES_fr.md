@@ -212,7 +212,7 @@ affiche `max(blocs du fichier, n+1)`. Avant `use`, tout mot de bloc crée
 `blocks.fb` dans le répertoire courant (un `1 list` dans le dépôt en
 laisse un).
 
-`blocks-editor [n]` (`common/blocks_editor.fs`, chargé par
+`blocks-editor [n]` (`lib/blocks_editor.fs`, chargé par
 phase_filetools.fs après visual.fs, donc dans toute amorce avec
 fichiers) est une chaîne compilée au premier usage, comme `visual`: pas
 de barre verticale dedans (`124 emit` dessine les barres). 63 places
@@ -1978,6 +1978,36 @@ common/layers_tests.fs). Le statut de la commande est perdu, donc
 lib_zip_test.fs lit les fichiers que ses commandes écrivent. Lancé avec
 lugforth, lugforth-mini et gforth: les trois passent.
 
+Le même jour (v2026.12.06.8): visual, blocks-editor, x11, graphics (sa
+fenêtre) et writhdeck passent aussi dans lib/ (Alan d'accord). git mv:
+common/visual.fs et blocks_editor.fs, ports/posix/x11.fs,
+ports/posix/graphics.fs (devenu lib/x11_graphics.fs, la partie générique
+reste dans common/graphics.fs) et editors/writhdeck.fs avec ses tests.
+Sur POSIX les noms restent des mots-relais: `visual` et `blocks-editor`
+dans ports/posix/lib_stubs_base.fs (le mini les a aussi: il perd 12 Ko
+de source et garde les mots), `x11`, `graphics ... window` et
+`writhdeck` dans lib_stubs.fs. Un relais appelle `lib-include`, puis
+`lib-again ( a n -- )`, qui trouve le mot que le fichier a redéfini et
+l'exécute: le mot lit donc encore la suite de la ligne (`writhdeck
+notes.txt`, `blocks-editor 5`). Deux pièges: `lib-include` garde
+maintenant l'ordre de recherche de l'appelant (un fichier inclus le
+laissait tel qu'il était à sa fin, et `graphics -1 -1 window` perdait
+`graphics`), et le relais ne doit pas évaluer la suite de la ligne (dans
+une chaîne évaluée, c'est toute la chaîne).
+
+Les amorces sans lib-needs (windows, pico, efi, esp32, rpi, dos) gardent
+visual et blocks-editor intégrés par le nouveau common/phase_visual.fs
+(needs ../lib/visual.fs et blocks_editor.fs), après phase_filetools.fs.
+writhdeck.fs ne fait `needs editor.fs` que si ed-src n'est pas défini:
+sur POSIX il utilise le ed intégré. Les constructeurs de disque
+(Makefile efi et rpi, efi_qemu_test, baremetal_qemu_test, dos_stage,
+release.yml) le prennent dans lib/. Testé: ninja posix (writhdeck_tests
+depuis lib/, lib_zip_test avec le nouveau MANIFEST), editors_pty_test
+sur lugforth et sur writhdeck-gforth.fs, blocks_editor_pty_test,
+`visual` dans lugforth et lugforth-mini, `graphics -1 -1 window` et
+`x11` sous Xvfb, importateur des six amorces, ninja web. Non lancé: les
+cartes et la version Windows.
+
 ### Android vérifié sur une Nexus 7 (2012), LineageOS 14.1 - 2026-12-06
 
 La chaîne Android est maintenant sur ce PC (NDK 26.1, build-tools 34),
@@ -2048,3 +2078,34 @@ Elles dépendent de lib/MANIFEST, des fichiers de lib/ et de pack_lib.fs,
 donc une modification d'une bibliothèque les refait. Le workflow de
 release construit encore son propre binaire avec gcc et lance les deux
 mêmes commandes.
+
+## Un assembleur Uxntal (examples/system/varvara/uxntal.fs) - 2026-12-06
+
+Alan a demandé un compilateur (assembleur) Uxntal en Lugforth, dans
+examples/system/varvara. uxntal.fs lit un fichier .tal et écrit le .rom
+et le .rom.sym, et affiche ce qu'affiche uxnasm. C'est tout le langage
+d'uxnasm du 2025-01-15: tous les runes, les 32 opcodes et leurs modes 2
+k r, les macros, `~fichier`, les sous-labels, les lambdas, les
+références en avant (corrigées à la fin). Les noms sont dans un pool,
+les labels et les macros dans une seule table de hachage (les macros
+sous la clé `%nom`), les références dans une liste, les macros sont des
+tranches du texte source (jamais libéré).
+
+Vérifié contre l'uxnasm installé: la ROM, le .sym et les messages de
+boot, devtest, tone, des fichiers tal de bench, xo-fixed, un fichier
+avec tous les runes, et writhdeck.tal et writhdeck-cli.tal de writhdeck-
+uxn (1725 lignes, 16 Ko, 1019 labels; 0,14 s) sont identiques. Ce qu'il
+a fallu copier: les octets nuls à la fin de la ROM sont supprimés, mais
+une référence compte en entier (`=x` finissant par 00 garde les deux
+octets); un label qui est un nombre hexadécimal ou un opcode est refusé
+(`@a` est une erreur); le label d'une lambda s'appelle lambda grec et
+deux chiffres hexa dans le .sym; `'x` n'est pas un caractère littéral
+dans cet uxnasm; le pourcentage est arrondi; `:` est obsolète avec un
+avertissement. uxntal_tests.fs a 38 vérifications (`make -C examples
+test-ports`). Mots standard: il tourne aussi sous gforth et lugforth-
+mini (la ligne de commande, argv, est gardée par `[defined] terminate`).
+Pièges: `r@` dans une boucle `?do` est l'indice de la boucle (le fichier
+des symboles garde son identifiant dans une variable); `bounds` et
+`scan` n'existent pas dans lugforth. Pas fait: fichier et numéro de
+ligne dans les erreurs (uxnasm donne `nom.tal:60`), l'option -v, le .sym
+d'une macro.

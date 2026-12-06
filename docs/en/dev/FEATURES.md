@@ -195,7 +195,7 @@ of `save-buffers` makes it (n+1)*1024: `blocks-editor` shows
 `blocks.fb` in the current directory (a `1 list` in the repo leaves
 one).
 
-`blocks-editor [n]` (`common/blocks_editor.fs`, loaded by
+`blocks-editor [n]` (`lib/blocks_editor.fs`, loaded by
 phase_filetools.fs after visual.fs, so in every boot with files) is a
 string compiled on first use, like `visual`: no vertical bar inside
 (`124 emit` draws the bars). 63 editable places per line (the 64th is
@@ -1930,6 +1930,35 @@ status of the command is lost, so lib_zip_test.fs reads the files that
 its commands write. Run with lugforth, lugforth-mini and gforth: all
 three pass.
 
+Same day (v2026.12.06.8): visual, blocks-editor, x11, graphics (its
+window) and writhdeck moved to lib/ too (Alan agreed). git mv:
+common/visual.fs and blocks_editor.fs, ports/posix/x11.fs,
+ports/posix/graphics.fs (now lib/x11_graphics.fs, the generic part stays
+in common/graphics.fs) and editors/writhdeck.fs with its tests. On POSIX
+the names stay as stub words: `visual` and `blocks-editor` in
+ports/posix/lib_stubs_base.fs (the mini has them too, so the mini lost
+12 KB of source and kept the words), `x11`, `graphics ... window` and
+`writhdeck` in lib_stubs.fs. A stub calls `lib-include`, then `lib-again
+( a n -- )`, which finds the word the file redefined and executes it, so
+the word still parses the rest of the line (`writhdeck notes.txt`,
+`blocks-editor 5`). Two traps found: `lib-include` now keeps the
+caller's search order (an included file used to leave it as it was at
+the end, and `graphics -1 -1 window` lost `graphics`), and the stub must
+not evaluate the rest of the line (inside an evaluated string it is the
+whole string).
+
+The boots with no lib-needs (windows, pico, efi, esp32, rpi, dos) keep
+visual and blocks-editor built in through the new common/phase_visual.fs
+(needs ../lib/visual.fs and blocks_editor.fs), after phase_filetools.fs.
+writhdeck.fs does `needs editor.fs` only when ed-src is not defined, so
+on POSIX it uses the built-in ed. Disk builders (efi and rpi Makefiles,
+efi_qemu_test, baremetal_qemu_test, dos_stage, release.yml) take it from
+lib/. Tested: ninja posix (writhdeck_tests from lib/, lib_zip_test with
+the new MANIFEST), editors_pty_test on lugforth and on writhdeck-
+gforth.fs, blocks_editor_pty_test, `visual` in lugforth and lugforth-
+mini, `graphics -1 -1 window` and `x11` under Xvfb, importer of the six
+boots, ninja web. Not run: the boards and the Windows build.
+
 ### Android checked on a Nexus 7 (2012), LineageOS 14.1 - 2026-12-06
 
 The Android toolchain is now on this PC (NDK 26.1, build-tools 34), so
@@ -1993,3 +2022,31 @@ lugforth plus `pack-append`). They depend on lib/MANIFEST, on the files
 of lib/ and on pack_lib.fs, so a change to a library makes them again.
 The release workflow still builds its own binary with gcc and runs the
 same two commands.
+
+## An Uxntal assembler (examples/system/varvara/uxntal.fs) - 2026-12-06
+
+Alan asked for an Uxntal compiler (an assembler) in Lugforth, in
+examples/system/varvara. uxntal.fs reads a .tal file and writes the .rom
+and the .rom.sym, and prints what uxnasm prints. It is the whole
+language of uxnasm of 2025-01-15: every rune, the 32 opcodes and their
+modes 2 k r, macros, `~file`, sublabels, lambdas, forward references
+(patched at the end). Names live in a pool, labels and macros in one
+hash table (macros under the key `%name`), the references in a list, the
+macros are slices of the source text (never freed).
+
+Checked against the installed uxnasm: the ROM, the .sym and the messages
+of boot, devtest, tone, the bench tal files, xo-fixed, a file with every
+rune, and writhdeck.tal and writhdeck-cli.tal of writhdeck-uxn (1725
+lines, 16 KB, 1019 labels; 0.14 s) are identical. What had to be copied
+from it: trailing zero bytes of the ROM are dropped, but a reference
+counts whole (`=x` ending in 00 keeps both bytes); a label that is a hex
+number or an opcode is refused (`@a` is an error); the lambda label is
+named with the Greek lambda and two hex digits in the .sym; `'x` is not
+a character literal in this uxnasm; the percentage is rounded; `:` is
+deprecated with a warning. uxntal_tests.fs has 38 checks (`make -C
+examples test-ports`). Standard words: it also runs under gforth and
+lugforth-mini (the command line, argv, is guarded by `[defined]
+terminate`). Traps: `r@` inside a `?do` loop is the loop index (the
+symbol file keeps its handle in a variable); `bounds` and `scan` do not
+exist in lugforth. Not done: file and line numbers in the errors (uxnasm
+gives `name.tal:60`), the -v option, `.sym` of a macro.

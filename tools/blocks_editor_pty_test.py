@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drives `blocks-editor` (common/blocks_editor.fs) in a pseudo terminal:
+"""Drives `blocks-editor` (lib/blocks_editor.fs) in a pseudo terminal:
 typing, insert mode, lines cut and pasted, blocks changed, Ctrl+L, undo,
 and the prompt working again afterwards. Standard library only.
 

@@ -21,6 +21,7 @@ needs ../../common/interpret_control.fs
 needs ../../common/phase_filetools.fs
 needs ../../common/phase_desktop.fs
 needs lib_path.fs
+needs lib_stubs_base.fs
 needs termios.fs
 needs ../../common/lineedit.fs
 needs ../../common/pager.fs

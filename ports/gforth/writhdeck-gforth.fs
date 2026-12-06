@@ -49,7 +49,7 @@ defer wd-go ( a n -- )
   in-here slurp body tmp-name spit  tmp-name included ;
 
 s" ../../editors/editor.fs" load-source
-s" ../../editors/writhdeck.fs" load-source
+s" ../../lib/writhdeck.fs" load-source
 
 only forth definitions
 : ed ( "file" -- )   parse-name 255 min dup to ed-arg-n  ed-arg swap cmove  ed-arg ed-arg-n ed-go ;

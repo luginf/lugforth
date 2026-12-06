@@ -15,6 +15,7 @@
 ( Tests of writhdeck, on its buffer: no terminal is needed )
 
 needs ../common/testing.fs
+[defined] lib-needs [if] lib-needs writhdeck.fs [then]   \ not built in on POSIX
 
 only forth definitions
 vocabulary writhdeck-tests

@@ -233,16 +233,24 @@ create lib-seen 1500 allot   variable lib-seen#
    ." lib: no " lib-wanted 2@ type ."  in lib/, in lugforth-lib.zip or glued to lugforth (LUGFORTH_LIB can name the folder)" cr
    -38 throw ;
 
-also forth definitions previous   ( internals stays in the order )
-: lib-path ( a n -- a2 n2 )   \ the file a n of lib/, from any folder
-   lib-wanted 2!  lib-find if lib-buf lib-buf# @ exit then  lib-missing ;
-: lib-include ( a n -- )   \ once: the file of lib/, else the entry of the zip
-   lib-wanted 2!
+: lib-load ( -- )
    lib-find if lib-buf lib-buf# @ required exit then
    lib-seen? if exit then
    lib-zip dup 0= if 2drop lib-missing then
    lib-seen+  ['] evaluate with-layers ;
+create lib-order 17 cells allot
+
+also forth definitions previous   ( internals stays in the order )
+: lib-path ( a n -- a2 n2 )   \ the file a n of lib/, from any folder
+   lib-wanted 2!  lib-find if lib-buf lib-buf# @ exit then  lib-missing ;
+: lib-include ( a n -- )   \ once: the file of lib/, else the entry of the zip; the search order is kept
+   lib-wanted 2!
+   get-order dup lib-order !  0 ?do lib-order i 1+ cells + ! loop
+   lib-load
+   lib-order @ 0 ?do lib-order lib-order @ i - cells + @ loop  lib-order @ set-order ;
 : lib-needs ( "name" -- ) bl parse lib-include ;
+: lib-again ( a n -- )   \ the library redefined the word a n: run the new one, which parses the line itself
+   (find) dup 0= if drop lib-missing then execute ;
 : system ( a n -- )   \ runs a shell command: the SYSTEM of Forth 2012 (its status is lost)
    s>zt lib-system drop ;
 previous previous forth definitions

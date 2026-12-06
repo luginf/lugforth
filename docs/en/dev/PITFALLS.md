@@ -71,7 +71,7 @@ platform. Part of [README.md](../../../README.md).
   `pause`. Other ports still busy-wait. In a program that polls (`key?`
   in a loop, a game or editor waiting for a key) sleep with `usleep`
   instead, which is in the `posix` vocabulary: `50000 usleep drop` for
-  50 ms (see `wd-wait` in `editors/writhdeck.fs`). Also, the SDL console
+  50 ms (see `wd-wait` in `lib/writhdeck.fs`). Also, the SDL console
   window only redraws in `key` and in `key?`, so a loop that never calls
   either shows nothing.
 - lugforth ignores case. `SDL_Quit` (function) and `SDL_QUIT` (event
