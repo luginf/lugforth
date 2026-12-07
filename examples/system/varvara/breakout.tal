@@ -1,0 +1,136 @@
+( breakout.tal: a minimal Breakout for Varvara )
+( lugforth uxntal.fs breakout.tal breakout.rom, then varvara.fs breakout.rom )
+( left and right arrows move the paddle, Ctrl (A button) serves the ball )
+
+|00 @System &vector $2 &expansion $2 &wst $1 &rst $1 &metadata $2 &r $2 &g $2 &b $2
+|20 @Screen &vector $2 &width $2 &height $2 &auto $1 &pad $1 &x $2 &y $2 &addr $2 &pixel $1 &sprite $1
+|80 @Controller &vector $2 &button $1 &key $1
+
+( variables in the zero page: bricks are 4 rows of 20, 0 = broken, else the color )
+|0000
+@px $1 @bx $1 @by $1 @dx $1 @dy $1 @state $1 @lives $1 @remain $1
+@bricks $50
+
+|0100
+@on-reset ( -> )
+	#1eff .System/r DEO2  #14df .System/g DEO2  #243f .System/b DEO2
+	#00a0 .Screen/width DEO2  #0078 .Screen/height DEO2
+	;on-frame .Screen/vector DEO2
+	#44 .px STZ  #03 .lives STZ
+	new-level
+	BRK
+
+@new-level ( -- )
+	#50 .remain STZ
+	#50 #00
+	&l
+		DUP #14 DIV #01 AND INC
+		OVR .bricks ADD STZ
+		INC GTHk ?&l
+	POP2
+	serve
+	JMP2r
+
+@serve ( -- ) #00 .state STZ JMP2r
+
+@lose ( -- )
+	.lives LDZ #01 SUB DUP .lives STZ ?&go
+	#03 .lives STZ new-level
+	&go serve JMP2r
+
+@on-frame ( -> )
+	( paddle: left $40, right $80 )
+	.px LDZ
+	.Controller/button DEI #40 AND ?&left
+	.Controller/button DEI #80 AND ?&right
+	!&moved
+	&left DUP #03 LTH ?&moved #03 SUB !&moved
+	&right DUP #85 GTH ?&moved #03 ADD
+	&moved .px STZ
+	.state LDZ ?&fly
+	( waiting: the ball sits on the paddle, A serves )
+	.px LDZ #08 ADD .bx STZ  #64 .by STZ
+	.Controller/button DEI #01 AND ?&launch
+	!&draw
+	&launch #01 .state STZ  #01 .dx STZ  #fe .dy STZ !&draw
+	&fly step
+	&draw render
+	BRK
+
+@step ( -- )
+	( walls, left and right )
+	.bx LDZ .dx LDZ ADD DUP .bx STZ
+	#99 LTH ?&xok
+	.bx LDZ .dx LDZ SUB .bx STZ  #00 .dx LDZ SUB .dx STZ
+	&xok
+	( top: a position past 200 is a wrap below zero; 112 to 199 is the bottom, lost )
+	.by LDZ .dy LDZ ADD DUP .by STZ
+	#70 LTH ?&yok
+	.by LDZ #c8 LTH ?&lost
+	.by LDZ .dy LDZ SUB .by STZ  #00 .dy LDZ SUB .dy STZ !&yok
+	&lost lose JMP2r
+	&yok
+	( paddle: going down, 100 <= y < 106, overlapping it; the place of the hit gives dx: 1 near the middle, 2 at the edges )
+	.dy LDZ #80 LTH ?&down
+	!&nopad
+	&down .by LDZ #64 SUB #06 LTH ?&row
+	!&nopad
+	&row .bx LDZ #07 ADD .px LDZ SUB #1f LTH ?&hit
+	!&nopad
+	&hit #fe .dy STZ
+	.bx LDZ #07 ADD .px LDZ SUB
+	DUP #07 LTH ?&far-l
+	DUP #0f LTH ?&near-l
+	#17 LTH ?&near-r
+	#02 .dx STZ !&nopad
+	&far-l POP #fe .dx STZ !&nopad
+	&near-l POP #ff .dx STZ !&nopad
+	&near-r #01 .dx STZ
+	&nopad
+	( bricks: the center of the ball, rows from y = 16 )
+	.by LDZ #0c SUB DUP #20 LTH ?&inrow
+	POP JMP2r
+	&inrow #03 SFT #14 MUL .bx LDZ #04 ADD #03 SFT ADD .bricks ADD
+	DUP LDZ ?&brick
+	POP JMP2r
+	&brick #00 SWP STZ
+	#00 .dy LDZ SUB .dy STZ
+	.remain LDZ #01 SUB DUP .remain STZ ?&more
+	new-level
+	&more JMP2r
+
+@render ( -- )
+	( clear )
+	#0000 .Screen/x DEO2  #0000 .Screen/y DEO2  #80 .Screen/pixel DEO
+	( bricks, one sprite each )
+	#00 .Screen/auto DEO
+	;tile/brick .Screen/addr DEO2
+	#50 #00
+	&l
+		DUP .bricks ADD LDZ ?&b
+		!&n
+		&b
+		DUP DUP #14 DIV #14 MUL SUB #30 SFT #00 SWP .Screen/x DEO2
+		DUP #14 DIV #30 SFT #10 ADD #00 SWP .Screen/y DEO2
+		DUP .bricks ADD LDZ .Screen/sprite DEO
+		&n
+		INC GTHk ?&l
+	POP2
+	( paddle: three sprites in a row )
+	;tile/bar .Screen/addr DEO2
+	#00 .px LDZ .Screen/x DEO2  #006c .Screen/y DEO2
+	#22 .Screen/auto DEO  #03 .Screen/sprite DEO
+	( lives, top left )
+	;tile/ball .Screen/addr DEO2
+	#0002 .Screen/x DEO2  #0002 .Screen/y DEO2
+	.lives LDZ #01 SUB #40 SFT #02 ORA .Screen/auto DEO  #03 .Screen/sprite DEO
+	( ball )
+	#00 .Screen/auto DEO
+	#00 .bx LDZ .Screen/x DEO2  #00 .by LDZ .Screen/y DEO2
+	#03 .Screen/sprite DEO
+	JMP2r
+
+@tile
+	&ball 00 3c 7e 7e 7e 7e 3c 00
+	&brick fe fe fe fe fe fe fe 00
+	&bar ff ff ff ff 00 00 00 00

@@ -22,8 +22,10 @@
 \ of options.
 
 0 constant launching   ( tells varvara.fs and uxncli.fs not to start by themselves )
+0 constant tal-library   ( the same for uxntal.fs )
 needs varvara.fs
 needs uxncli.fs
+needs uxntal.fs
 also uxn
 
 also posix
@@ -51,7 +53,7 @@ create xtokens 256 allot     ( tokens given by -a )
 
 : =s ( a n a2 n2 -- f ) compare 0= ;
 : usage ( -- )
-  ." usage: lugforth launch.fs [options] [rom [file or arguments...]]" cr
+  ." usage: lugforth launch.fs [options] [rom-or-tal [file or arguments...]]" cr
   cr
   ." window or terminal" cr
   ." -c, --console     terminal mode (uxncli): the terminal is put in raw mode" cr
@@ -210,6 +212,9 @@ create file-dir 1100 allot   create file-base 1100 allot
   r 2 + argc < if argc r 2 + ?do i argv arg-add loop then ;
 
 : ends-rom? ( a n -- f ) dup 4 < if 2drop 0 exit then 4 - + 4 s" .rom" =s ;
+: ends-tal? ( a n -- f ) dup 4 < if 2drop 0 exit then 4 - + 4 s" .tal" =s ;
+: assemble-tal ( a n -- )   ( a .tal source: assembled in memory, load-rom takes the bytes )
+  also uxntal  assemble-file rom-bytes to mem-rom-n to mem-rom  previous ;
 
 create abs-in 1100 allot
 create abs-out 4400 allot
@@ -241,7 +246,7 @@ create tio-new 128 allot
 : launch ( -- )
   parse-options
   make-tokens
-  o-first 0> if o-first argv ends-rom? o-writhdeck 0= or else 0 then to l-rom?
+  o-first 0> if o-first argv 2dup ends-rom? >r ends-tal? r> or o-writhdeck 0= or else 0 then to l-rom?
   l-rom? if o-first else o-first 0> if o-first 1- else argc 1- then then to l-r
   l-rom? 0= o-writhdeck 0= and if
     ( no ROM: boot.rom )
@@ -250,6 +255,7 @@ create tio-new 128 allot
     boot-rom varvara exit-code terminate
   then
   l-rom? if o-first argv else wd-rom then absolute { ra rn }
+  l-rom? if ra rn ends-tal? if ra rn assemble-tal then then
   l-r build-args
   o-console if
     o-size if s" launch: the size is ignored in terminal mode" type cr then

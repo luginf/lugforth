@@ -13,11 +13,25 @@ lugforth, so that Uxn ROMs run inside lugforth.
 | `screen.fs` | the Screen device (two layers, sprites, fills), the Controller and Mouse devices: shared by `varvara.fs` and `varvara_rpi.fs`, which draw and read the keys their own way |
 | `audio.fs` | the Audio devices (four channels mixed in software), shared like `screen.fs` |
 | `devtest.tal`, `tone.tal` (+ `.rom`) | test ROMs of the board port: File, Datetime and Console; a one second tone |
+| `breakout.tal`, `breakout.rom` | a minimal Breakout in uxntal (697 bytes): paddle on the arrow keys, Ctrl (button A) serves, 4 rows of 20 bricks, 3 lives; `lugforth examples/system/varvara/varvara.fs examples/system/varvara/breakout.rom` |
 | `xo5.rom` | a 5x5 tic-tac-toe (4 in a row) from <https://github.com/luginf/uxneries>, kept here as a test ROM |
 | `varvara_rpi.fs` | runs a ROM on the bare-metal board of `ports/rpi` (see below) |
 | `varvara.fs` | runs a ROM in an SDL2 window, like `uxnemu`: Screen, Controller, Mouse, Datetime, Audio, File, Console input |
 | `uxntal.fs`, `uxntal_tests.fs` | an Uxntal assembler: the same ROMs as `uxnasm`, byte for byte, and 49 tests |
 | `uxn_tests.fs` | 102 tests: random programs, jumps and calls, System device |
+
+**Which one to use**
+
+| you want | command |
+|---|---|
+| run a ROM or a `.tal` source, window or terminal (`-c`), with options | `launch.fs [options] file.rom` or `file.tal` |
+| only assemble a `.tal` into a ROM (like `uxnasm`) | `uxntal.fs in.tal out.rom` |
+| the bare tools, without options | `varvara.fs` (window, like `uxnemu`), `uxncli.fs` (terminal, like `uxncli`) |
+
+`launch.fs` is the front door: it runs `varvara.fs` or, with `-c`, `uxncli.fs`
+(and adds the options and the raw terminal). Given a `.tal` file it assembles
+it in memory with `uxntal.fs` and runs it at once, no `.rom` is written:
+`lugforth examples/system/varvara/launch.fs examples/system/varvara/breakout.tal`.
 
 ```
 lugforth examples/system/varvara/uxncli.fs program.rom [arguments]

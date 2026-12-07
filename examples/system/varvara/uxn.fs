@@ -247,7 +247,9 @@ previous
   ['] system-dei ['] system-deo 0 device!
   ['] plain-dei ['] console-deo 1 device! ;
 
+0 value mem-rom   0 value mem-rom-n   ( a ROM already in memory, for launch.fs and a .tal: load-rom takes it )
 : load-rom ( a n -- )
+  mem-rom-n if 2drop reset-uxn mem-rom ram $100 + mem-rom-n cmove exit then
   reset-uxn
   r/o bin open-file throw >r
   ram $100 + banks $10000 * $100 - r@ read-file throw drop

@@ -14,8 +14,8 @@
 # limitations under the License.
 
 SetVersions(
-    version='2026.12.06.10',
-    date='2026-12-06',
+    version='2026.12.07.3',
+    date='2026-12-07',
     stable='7.0.9.0')
 
 Include('ports/posix')
