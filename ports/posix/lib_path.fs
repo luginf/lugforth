@@ -75,6 +75,12 @@ z" system" 1 sysfunc lib-system
    z" HOME" lib-env dup if s" /config/data/lugforth/lib/" lib-at? if -1 exit then else 2drop then
    s" /boot/system/data/lugforth/lib/" s" " lib-at? ;
 
+z" realpath" 2 sysfunc lib-realpath
+create lib-abs 4200 allot
+: lib-found ( -- a n )   \ the file lib-find opened, as an absolute path: a relative one would be read from the folder of the including file
+   lib-buf c@ [char] / = if lib-buf lib-buf# @ exit then
+   lib-buf lib-abs lib-realpath ?dup if z>s else lib-buf lib-buf# @ then ;
+
 \ ---- inflate (RFC 1951, after puff.c by Mark Adler): a zip made by zip(1) is deflated
 create iz-lenc 304 cells allot   create iz-distc 46 cells allot   create iz-hcl 35 cells allot
 create iz-lens 320 cells allot   create iz-offs 16 cells allot
@@ -234,7 +240,7 @@ create lib-seen 1500 allot   variable lib-seen#
    -38 throw ;
 
 : lib-load ( -- )
-   lib-find if lib-buf lib-buf# @ required exit then
+   lib-find if lib-found required exit then
    lib-seen? if exit then
    lib-zip dup 0= if 2drop lib-missing then
    lib-seen+  ['] evaluate with-layers ;
@@ -245,7 +251,7 @@ create lib-name 80 allot
 
 also forth definitions previous   ( internals stays in the order )
 : lib-path ( a n -- a2 n2 )   \ the file a n of lib/, from any folder
-   lib-wanted 2!  lib-find if lib-buf lib-buf# @ exit then  lib-missing ;
+   lib-wanted 2!  lib-find if lib-found exit then  lib-missing ;
 : lib-include ( a n -- )   \ once: the file of lib/, else the entry of the zip; the search order and the current vocabulary are kept
    lib-wanted 2!
    get-current lib-current !

@@ -81,6 +81,8 @@ jobs:
 
       - name: Test the editors in a pseudo terminal
         timeout-minutes: 3
+        env:
+          LUGFORTH_LIB: ${{ github.workspace }}/lib   # writhdeck is in lib/, dist/ is not beside it
         run: python3 tools/editors_pty_test.py dist/lugforth
 
       - name: Package
