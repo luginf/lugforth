@@ -819,6 +819,8 @@ if (!globalObj.write) {
     if (e.touches.length < 2) { pinch0 = 0; }
   }, {passive: true});
   window.addEventListener('paste', function(e) {
+    // a window of the ui words (Live Forth...) has its own text boxes: a paste there stays there
+    if (context.ui && context.ui.running) { return; }
     context.Inject(e.clipboardData.getData('text'));
   });
   setMode(0);

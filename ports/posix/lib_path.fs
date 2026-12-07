@@ -239,16 +239,26 @@ create lib-seen 1500 allot   variable lib-seen#
    lib-zip dup 0= if 2drop lib-missing then
    lib-seen+  ['] evaluate with-layers ;
 create lib-order 17 cells allot
+variable lib-current
+create lib-name 80 allot
+: lib-dot? ( a n -- f )   { a n }  0 n 0 ?do a i + c@ [char] . = if drop -1 then loop ;
 
 also forth definitions previous   ( internals stays in the order )
 : lib-path ( a n -- a2 n2 )   \ the file a n of lib/, from any folder
    lib-wanted 2!  lib-find if lib-buf lib-buf# @ exit then  lib-missing ;
-: lib-include ( a n -- )   \ once: the file of lib/, else the entry of the zip; the search order is kept
+: lib-include ( a n -- )   \ once: the file of lib/, else the entry of the zip; the search order and the current vocabulary are kept
    lib-wanted 2!
+   get-current lib-current !
    get-order dup lib-order !  0 ?do lib-order i 1+ cells + ! loop
    lib-load
-   lib-order @ 0 ?do lib-order lib-order @ i - cells + @ loop  lib-order @ set-order ;
-: lib-needs ( "name" -- ) bl parse lib-include ;
+   lib-order @ 0 ?do lib-order lib-order @ i - cells + @ loop  lib-order @ set-order
+   lib-current @ set-current ;
+: lib-needs ( "name" -- )   \ lib-needs httpd or lib-needs httpd.fs
+   bl parse { a n }
+   a n lib-dot? 0=  n 70 < and if
+      a lib-name n cmove  s" .fs" lib-name n + swap cmove
+      lib-name n 3 + lib-include exit
+   then  a n lib-include ;
 : lib-again ( a n -- )   \ the library redefined the word a n: run the new one, which parses the line itself
    (find) dup 0= if drop lib-missing then execute ;
 : system ( a n -- )   \ runs a shell command: the SYSTEM of Forth 2012 (its status is lost)

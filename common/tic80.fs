@@ -42,7 +42,8 @@ previous forth definitions also tic80-loader
 : gfx-tic80 ( -- )   ( the words of TIC-80 in the vocabulary tic80: include game.fth tic80-run )
   s" sdl2" tic80-eval
   tic80-loaded if s" also tic80 definitions tic-init" tic80-eval exit then
-  -1 to tic80-loaded  tic80-lib ;
+  -1 to tic80-loaded  tic80-lib
+  [defined] lib-path [if] s" also tic80 definitions" tic80-eval [then] ;   ( lib-include restores the order: say it again )
 
 ( lugforth game.fth: a cartridge of TIC-80, which carries script: forth in its header, runs as one )
 tic80-loader definitions

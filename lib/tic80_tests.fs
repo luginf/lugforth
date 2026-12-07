@@ -218,6 +218,10 @@ c" 0 0 15 -1 1 0 PRINT 12 =assert
   s" script:" tic80-forth? 0 =assert
   [ previous ] ;
 
+( what a game defines after gfx-tic80 is found: lib-include keeps the order, gfx-tic80 puts tic80 back )
+s" : zz-cart 1 ;" evaluate  s" zz-cart" (find) 0<> constant cart-found   ( at load time, as a game file does )
+: test-cart-words-found   cart-found assert ;
+
 run-tests
 close-screen
 bye

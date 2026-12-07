@@ -20,7 +20,7 @@
 \ (a lazy loader), so the stub runs it with lib-again.
 \ sdl2-abc is asked again by name: written directly it would be this loader.
 
-: opengl ( -- ) s" gl.fs" lib-include ;   \ loads the 3D words (OpenGL ES 3.0, WebGL 2) and gfx
+: opengl ( -- ) s" gl.fs" lib-include  s" opengl" lib-again ;   \ loads the 3D words (OpenGL ES 3.0, WebGL 2) and gfx
 : sdl2-abc ( -- )   \ loads the reader of ABC notation and the player, over SDL2_mixer
    s" abc.fs" lib-include  s" sdl2_abc.fs" lib-include
    s" sdl2-abc" ['] evaluate with-layers ;

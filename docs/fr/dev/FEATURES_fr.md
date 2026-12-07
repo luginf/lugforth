@@ -1995,6 +1995,25 @@ laissait tel qu'il était à sa fin, et `graphics -1 -1 window` perdait
 `graphics`), et le relais ne doit pas évaluer la suite de la ligne (dans
 une chaîne évaluée, c'est toute la chaîne).
 
+2026-12-07 (v2026.12.07.4 et .5): le même piège a mordu de nouveau.
+`lib-include` garde l'ordre de recherche, donc une bibliothèque ne peut
+plus s'y installer: une cartouche TIC-80 (`lugforth leaves.fth`, `script:
+forth`) définissait ses mots dans le vocabulaire tic80, hors de l'ordre
+(`bh NOT FOUND`), et `opengl` (gl.fs) n'entrait pas dans son vocabulaire.
+Maintenant `lib-include` garde aussi le vocabulaire courant (gl.fs le
+laissait dans apps), `gfx-tic80` dit `also tic80 definitions` après le
+chargement, le relais `opengl` lance le nouveau mot par `lib-again`, et
+`lib-needs` prend un nom avec ou sans `.fs`. Un test au chargement dans
+lib/tic80_tests.fs vérifie qu'un mot défini après `gfx-tic80` est trouvé.
+
+Web, v2026.12.07.6: un collage dans une zone de texte d'une fenêtre des
+mots `ui` (Live Forth) allait aussi à la console, car `platform.fs`
+écoute `paste` sur toute la fenêtre; le texte sortait dans la console à
+la fermeture de la fenêtre. L'écouteur ignore maintenant un collage tant
+qu'une fenêtre ui est ouverte (`context.ui.running`). Vérifié par CDP: un
+événement `paste` sur la zone de code de ui_live.fs, puis le bouton de
+fermeture, en cherchant le texte dans la page.
+
 Les amorces sans lib-needs (windows, pico, efi, esp32, rpi, dos) gardent
 visual et blocks-editor intégrés par le nouveau common/phase_visual.fs
 (needs ../lib/visual.fs et blocks_editor.fs), après phase_filetools.fs.

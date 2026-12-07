@@ -1947,6 +1947,24 @@ the end, and `graphics -1 -1 window` lost `graphics`), and the stub must
 not evaluate the rest of the line (inside an evaluated string it is the
 whole string).
 
+2026-12-07 (v2026.12.07.4 and .5): the same trap bit again. `lib-include`
+keeps the search order, so a library cannot leave itself in the order any
+more: a TIC-80 cartridge (`lugforth leaves.fth`, `script: forth`) ended up
+with its words defined in the vocabulary tic80, outside the order
+(`bh NOT FOUND`), and `opengl` (gl.fs) did not enter its vocabulary. Now
+`lib-include` also keeps the current vocabulary (gl.fs left it in apps),
+`gfx-tic80` says `also tic80 definitions` after loading, the `opengl` stub
+runs the new word with `lib-again`, and `lib-needs` takes a name with or
+without `.fs`. A test at load time in lib/tic80_tests.fs checks that a
+word defined after `gfx-tic80` is found.
+
+Web, v2026.12.07.6: a paste into a text box of a window of the ui words
+(Live Forth) also went to the console, because `platform.fs` listens to
+`paste` on the whole window; the text came out in the console when the
+window was closed. The listener now ignores a paste while a ui window is
+up (`context.ui.running`). Checked over CDP: a `paste` event on the code
+box of ui_live.fs, then the close button, looking for the text in the page.
+
 The boots with no lib-needs (windows, pico, efi, esp32, rpi, dos) keep
 visual and blocks-editor built in through the new common/phase_visual.fs
 (needs ../lib/visual.fs and blocks_editor.fs), after phase_filetools.fs.
