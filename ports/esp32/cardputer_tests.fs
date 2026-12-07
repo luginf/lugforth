@@ -91,4 +91,53 @@ variable mc-x   variable mc-y   variable mc-w   variable mc-h   variable mc-c   
   65535 0 lcd-colors  100 100 mk@ 0 =assert ;
 : test-lcd-console  lcd-console lcd-console-off ;
 
+( The keyboard: a pretend matrix behind kbd-select and kbd-inputs )
+create mk-mat 8 allot   variable mk-sel   variable mk-bit   variable mk-addr
+: mk-select ( i -- ) mk-sel ! ;
+: mk-inputs ( -- bits ) mk-mat mk-sel @ + c@ ;
+' mk-select is kbd-select   ' mk-inputs is kbd-inputs
+: mk-line ( x y -- state ) 3 swap -  swap 1 and 0= if 4 + then ;
+: mk-key ( x y f -- )   ( a key down or up )
+  >r  over 2/ 1 swap lshift mk-bit !  mk-line mk-mat + mk-addr !
+  r> if mk-addr @ c@ mk-bit @ or else mk-addr @ c@ mk-bit @ invert and then  mk-addr @ c! ;
+: kdown ( x y -- ) -1 mk-key ;   : kup ( x y -- ) 0 mk-key ;
+: mk-keys-up ( -- ) mk-mat 8 0 fill  kbd-raw 56 0 fill  kbd-now 56 0 fill  kbd-prev 56 0 fill  0 kbd-n ! ;
+: settle ( -- ) kbd-poll kbd-poll ;
+: kbd-typed ( -- c ) kbd-n @ 1 =assert  kbd-pop ;
+
+: test-kbd-tables
+  kbd-normal 1 + c@ 49 =assert  kbd-shifted 1 + c@ 33 =assert  kbd-normal 55 + c@ 32 =assert
+  kbd-shifted 55 + c@ 32 =assert  kbd-normal 29 + c@ 0 =assert  kbd-shifted 40 + c@ 34 =assert ;
+: test-kbd-scan
+  mk-keys-up  2 2 kdown  kbd-scan  kbd-now 30 + c@ 1 =assert
+  0 56 0 do kbd-now i + c@ + loop 1 =assert  mk-keys-up ;
+: test-kbd-corners
+  mk-keys-up  0 0 kdown  13 0 kdown  0 3 kdown  13 3 kdown  kbd-scan
+  kbd-now c@  kbd-now 13 + c@  kbd-now 42 + c@  kbd-now 55 + c@
+  1 =assert 1 =assert 1 =assert 1 =assert  mk-keys-up ;
+: test-kbd-letter  mk-keys-up  2 2 kdown settle  kbd-typed 97 =assert  mk-keys-up ;
+: test-kbd-debounce
+  mk-keys-up  2 2 kdown  kbd-poll  kbd-n @ 0 =assert  kbd-poll  kbd-n @ 1 =assert  mk-keys-up ;
+: test-kbd-no-repeat  mk-keys-up  2 2 kdown settle settle settle  kbd-n @ 1 =assert  mk-keys-up ;
+: test-kbd-repress
+  mk-keys-up  2 2 kdown settle  kbd-typed 97 =assert
+  2 2 kup settle  kbd-n @ 0 =assert   2 2 kdown settle  kbd-typed 97 =assert  mk-keys-up ;
+: test-kbd-shift  mk-keys-up  1 2 kdown  2 2 kdown settle  kbd-typed 65 =assert  mk-keys-up ;
+: test-kbd-shift-symbol  mk-keys-up  1 2 kdown  1 0 kdown settle  kbd-typed 33 =assert  mk-keys-up ;
+: test-kbd-ctrl  mk-keys-up  0 3 kdown  2 2 kdown settle  kbd-typed 1 =assert  mk-keys-up ;
+: test-kbd-enter  mk-keys-up  13 2 kdown settle  kbd-typed 13 =assert  mk-keys-up ;
+: test-kbd-space  mk-keys-up  13 3 kdown settle  kbd-typed 32 =assert  mk-keys-up ;
+: test-kbd-backspace  mk-keys-up  13 0 kdown settle  kbd-typed 8 =assert  mk-keys-up ;
+: test-kbd-tab  mk-keys-up  0 1 kdown settle  kbd-typed 9 =assert  mk-keys-up ;
+: test-kbd-fn-delete  mk-keys-up  0 2 kdown  13 0 kdown settle  kbd-typed 127 =assert  mk-keys-up ;
+: test-kbd-fn-escape  mk-keys-up  0 2 kdown  0 0 kdown settle  kbd-typed 27 =assert  mk-keys-up ;
+: test-kbd-arrows
+  mk-keys-up  0 2 kdown  11 2 kdown settle
+  kbd-n @ 3 =assert  kbd-pop 27 =assert  kbd-pop 91 =assert  kbd-pop 65 =assert
+  11 2 kup settle  10 3 kdown settle
+  kbd-pop drop  kbd-pop drop  kbd-pop 68 =assert  mk-keys-up ;
+: test-kbd-modifiers-alone  mk-keys-up  1 2 kdown  0 3 kdown  1 3 kdown  2 3 kdown settle  kbd-n @ 0 =assert  mk-keys-up ;
+: test-kbd-in  mk-keys-up  3 3 kdown settle  kbd-in? 0<> assert  kbd-in 122 =assert  mk-keys-up ;
+: test-kbd-console  kbd-console kbd-console-off  mk-keys-up ;
+
 previous

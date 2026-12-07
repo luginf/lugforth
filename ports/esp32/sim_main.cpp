@@ -104,6 +104,9 @@ static cell_t *simulated(cell_t *sp, const char *op) {
   } else if (op == STR_pinMode) {
     sp -= 2;
     return sp;
+  } else if (op == STR_digitalRead) {
+    *sp = 1;
+    return sp;
   } else if (op == STR_digitalWrite) {
     sp -= 2;
     return sp;

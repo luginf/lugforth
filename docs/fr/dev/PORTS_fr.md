@@ -415,10 +415,13 @@ n'en a pas) ; on cherche des testeurs. `options.h` répétait le bloc
 `ports/esp32/cardputer.fs`, une console texte ST7789 (30 x 16, font8x8)
 au-dessus de nouveaux mots SPI (`SPI.begin`, `SPI.writeBytes`...,
 vocabulaire SPI) ; `cardputer_tests.fs` la vérifie contre un faux
-contrôleur dans le simulateur. Ensuite : clavier (matrice v1, TCA8418
-Adv), SD, son. Les broches viennent du M5CardForth public
-(https://github.com/ryu10/M5CardForth : ESP32forth 7.0.7, LovyanGFX, pas
-de fichier LICENSE : lu, rien copié).
+contrôleur dans le simulateur. Étape 3 : le clavier du modèle d'origine
+(`kbd-console` : balayage de la matrice, deux balayages doivent
+concorder, Maj, Ctrl, couche Fn avec flèches en séquences Esc [), testé
+avec une fausse matrice ; disposition et broches de la bibliothèque
+M5Cardputer (MIT). Ensuite : le TCA8418 de l'Adv, SD, son. Les broches
+viennent du M5CardForth public (https://github.com/ryu10/M5CardForth :
+ESP32forth 7.0.7, LovyanGFX, pas de fichier LICENSE : lu, rien copié).
 
 ## Pico : morceaux ABC sur une broche
 

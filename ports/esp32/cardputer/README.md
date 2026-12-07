@@ -38,9 +38,21 @@ picture is shifted or the colors are inverted, tell us: the corner is
 A newline at the bottom redraws the cells that changed, so scrolling a
 full screen is slow (a fifth of a second or so, not measured).
 
-Planned: the 56-key keyboard (Cardputer v1: GPIO
-matrix; Adv: TCA8418 on I2C), SD card (SCK 40, MISO 39, MOSI 14, CS
-12), speaker.
+The keyboard of the original Cardputer (a 4 x 14 matrix: select pins
+8, 9, 11, lines 13, 15, 3, 4, 5, 6, 7):
+
+    also cardputer  kbd-console
+
+Now `key` and `key?` read the keys (and still the USB line). Shift
+gives the upper layer, Ctrl a letter gives its control code, Fn with
+`` ` `` is Esc, Fn with backspace is Del, Fn with `;` `,` `.` `/` are
+the arrows (sent as Esc [ A, D, B, C). A key counts when two scans
+agree, and there is no auto-repeat yet. **Tried only with a pretend
+matrix in the simulator.** The Cardputer Adv has a TCA8418 chip on I2C
+instead of this matrix (address 0x34, interrupt on GPIO 11): not
+driven yet. Layout and pins follow the M5Cardputer library (MIT).
+
+Planned: SD card (SCK 40, MISO 39, MOSI 14, CS 12), speaker.
 
 Another Forth for this machine: M5CardForth
 (https://github.com/ryu10/M5CardForth, ESP32forth 7.0.7 with

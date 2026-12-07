@@ -379,7 +379,10 @@ block of `platform.h` (redefinition warning on every build): removed.
 Step 2 (same day): `ports/esp32/cardputer.fs`, an ST7789 text console
 (30 x 16, font8x8) over new SPI words (`SPI.begin`, `SPI.writeBytes`...,
 vocabulary SPI); `cardputer_tests.fs` checks it against a pretend
-controller in the simulator. Next: keyboard (v1 matrix, Adv TCA8418),
+controller in the simulator. Step 3: the keyboard of the original model
+(`kbd-console`: matrix scan, two scans must agree, Shift, Ctrl, Fn layer
+with arrows as Esc [ sequences), tested with a pretend matrix; layout
+and pins from the M5Cardputer library (MIT). Next: the Adv's TCA8418,
 SD, sound. The pins come from the public M5CardForth
 (https://github.com/ryu10/M5CardForth: ESP32forth 7.0.7, LovyanGFX, no
 LICENSE file: read, nothing copied).

@@ -41,9 +41,24 @@ inversées, dites-le : le coin est `lcd-x0` et `lcd-y0`
 en bas redessine les cases qui ont changé : faire défiler un écran
 plein est lent (un cinquième de seconde environ, non mesuré).
 
-Prévu : le clavier de 56 touches
-(Cardputer v1 : matrice de GPIO ; Adv : TCA8418 en I2C), la carte SD
-(SCK 40, MISO 39, MOSI 14, CS 12), le haut-parleur.
+Le clavier du Cardputer d'origine (une matrice 4 x 14 : broches de
+sélection 8, 9, 11, lignes 13, 15, 3, 4, 5, 6, 7) :
+
+    also cardputer  kbd-console
+
+`key` et `key?` lisent alors les touches (et toujours la ligne USB).
+Maj donne la couche haute, Ctrl avec une lettre donne son code de
+contrôle, Fn avec `` ` `` est Échap, Fn avec effacer est Suppr, Fn avec
+`;` `,` `.` `/` sont les flèches (envoyées en Esc [ A, D, B, C). Une
+touche compte quand deux balayages concordent, et il n'y a pas encore
+de répétition automatique. **Essayé seulement avec une fausse matrice
+dans le simulateur.** Le Cardputer Adv a une puce TCA8418 en I2C à la
+place de cette matrice (adresse 0x34, interruption sur GPIO 11) : pas
+encore piloté. La disposition et les broches suivent la bibliothèque
+M5Cardputer (MIT).
+
+Prévu : la carte SD (SCK 40, MISO 39, MOSI 14, CS 12), le
+haut-parleur.
 
 Un autre Forth pour cette machine : M5CardForth
 (https://github.com/ryu10/M5CardForth, ESP32forth 7.0.7 avec

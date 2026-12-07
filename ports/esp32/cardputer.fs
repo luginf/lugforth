@@ -232,4 +232,95 @@ variable lcd-cx   variable lcd-cy
   ['] lcd-tee is type ;
 : lcd-console-off ( -- ) ['] default-type is type ;
 
+( The keyboard of the original Cardputer: 56 keys in a matrix of 4 lines of 14 )
+( Three select pins give 8 states; in each, 7 input lines read low for a key down. )
+( The Cardputer Adv has another chip on I2C, not driven yet. Layout and pins as in M5Cardputer. )
+8 value kbd-s0   9 value kbd-s1   11 value kbd-s2
+create kbd-in-pins 13 c, 15 c, 3 c, 4 c, 5 c, 6 c, 7 c,
+5 constant kbd-pullup
+create kbd-raw 56 allot   create kbd-now 56 allot   create kbd-prev 56 allot
+create kbd-q 16 allot   variable kbd-n   ( the bytes waiting to be read )
+
+: kbd-select-pins ( i -- )
+  dup 1 and kbd-s0 pin  dup 2/ 1 and kbd-s1 pin  2/ 2/ 1 and kbd-s2 pin ;
+: kbd-read-pins ( -- bits )   ( bit j set: line j is low, a key is down )
+  0  7 0 do kbd-in-pins i + c@ digitalRead 0= if 1 i lshift or then loop ;
+defer kbd-select ( i -- )   ( a test puts a pretend matrix behind these two )
+defer kbd-inputs ( -- bits )
+' kbd-select-pins is kbd-select   ' kbd-read-pins is kbd-inputs
+: kbd-init ( -- )
+  kbd-s0 OUTPUT pinMode  kbd-s1 OUTPUT pinMode  kbd-s2 OUTPUT pinMode
+  7 0 do kbd-in-pins i + c@ kbd-pullup pinMode loop
+  kbd-raw 56 0 fill  kbd-now 56 0 fill  kbd-prev 56 0 fill  0 kbd-n ! ;
+
+: kbd-scan ( -- )   ( kbd-now: 1 for every key down; a key is line * 14 + column )
+  kbd-now 56 0 fill
+  8 0 do
+    i kbd-select  kbd-inputs
+    7 0 do
+      dup 1 i lshift and if
+        j 4 < if 1 else 0 then  i 2* +   ( the column )
+        3 j 3 and -  14 *  +             ( the key )
+        1 swap kbd-now + c!
+      then
+    loop drop
+  loop ;
+
+( What every key says, 0 for the modifiers: backspace 8, tab 9, enter 13 )
+create kbd-normal 56 allot   create kbd-shifted 56 allot
+variable kbd-t
+: t, ( a n -- ) kbd-t @ swap dup >r cmove  r> kbd-t +! ;
+: t1, ( c -- ) kbd-t @ c!  1 kbd-t +! ;
+: kbd-tables ( -- )
+  kbd-normal kbd-t !
+  s" `1234567890-=" t,  8 t1,
+  9 t1,  s" qwertyuiop[]\" t,
+  0 t1,  0 t1,  s" asdfghjkl;'" t,  13 t1,
+  0 t1,  0 t1,  0 t1,  s" zxcvbnm,./" t,  32 t1,
+  kbd-shifted kbd-t !
+  s" ~!@#$%^&*()_+" t,  8 t1,
+  9 t1,  s" QWERTYUIOP{}|" t,
+  0 t1,  0 t1,  s" ASDFGHJKL:" t,  34 t1,  13 t1,
+  0 t1,  0 t1,  0 t1,  s" ZXCVBNM<>?" t,  32 t1, ;
+kbd-tables
+
+28 constant kbd-fn   29 constant kbd-shift   42 constant kbd-ctrl
+: kbd-down? ( key -- f ) kbd-now + c@ 0<> ;
+: kbd-modifier? ( key -- f )   ( Fn, Shift, Ctrl, Opt, Alt )
+  dup kbd-fn = over kbd-shift = or over kbd-ctrl = or over 43 = or swap 44 = or ;
+( With Fn: ` is Escape, backspace is Delete, and ; , . / are the arrows, as in an ANSI )
+( terminal; the codes 129 to 132 become Esc [ A to D )
+: kbd-code ( key -- c )
+  kbd-fn kbd-down? if
+    case
+      0 of 27 endof
+      13 of 127 endof
+      39 of 129 endof   53 of 130 endof   54 of 131 endof   52 of 132 endof
+      0 swap
+    endcase exit
+  then
+  kbd-shift kbd-down? if kbd-shifted else kbd-normal then + c@
+  kbd-ctrl kbd-down? if dup 32 or 97 123 within if 31 and then then ;
+: kbd-push1 ( c -- ) kbd-n @ 16 < if kbd-q kbd-n @ + c!  1 kbd-n +! else drop then ;
+: kbd-push ( c -- )
+  dup 0= if drop exit then
+  dup 129 < if kbd-push1 exit then
+  27 kbd-push1  91 kbd-push1  129 - s" ABCD" drop + c@ kbd-push1 ;
+: kbd-pop ( -- c ) kbd-q c@  kbd-q 1+ kbd-q kbd-n @ 1- cmove  -1 kbd-n +! ;
+
+( A change counts when two scans in a row agree; each new key down adds its character )
+: kbd-poll ( -- )
+  kbd-scan
+  kbd-now 56 kbd-raw 56 compare if kbd-now kbd-raw 56 cmove exit then
+  56 0 do
+    i kbd-now + c@  i kbd-prev + c@ 0=  and
+    if i kbd-modifier? 0= if i kbd-code kbd-push then then
+  loop
+  kbd-now kbd-prev 56 cmove ;
+: kbd-in? ( -- n ) kbd-poll  kbd-n @ if 1 exit then  default-key? ;
+: kbd-in ( -- c ) begin kbd-in? until  kbd-n @ if kbd-pop else default-key then ;
+: kbd-console ( -- )   ( the keys of the Cardputer and the USB line both type )
+  kbd-init  ['] kbd-in is key  ['] kbd-in? is key? ;
+: kbd-console-off ( -- ) ['] default-key is key  ['] default-key? is key? ;
+
 previous previous forth definitions
