@@ -39,6 +39,7 @@
 
 // SPI is on every chip.
 # define ENABLE_SPI_SUPPORT
+# define ENABLE_I2S_SUPPORT
 
 // Serial2 does not work on ESP32-S2 / ESP32-C3
 #if !defined(CONFIG_IDF_TARGET_ESP32S2) && !defined(CONFIG_IDF_TARGET_ESP32C3)
@@ -62,7 +63,7 @@
 
 #define VOCABULARY_LIST \
   V(forth) V(internals) \
-  V(rtos) V(SPIFFS) V(serial) V(SD) V(SD_MMC) V(SPI) V(ESP) \
+  V(rtos) V(SPIFFS) V(serial) V(SD) V(SD_MMC) V(SPI) V(I2S) V(ESP) \
   V(ledc) V(Wire) V(WiFi) V(sockets) \
   OPTIONAL_CAMERA_VOCABULARY \
   OPTIONAL_BLUETOOTH_VOCABULARY \

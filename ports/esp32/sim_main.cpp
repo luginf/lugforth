@@ -121,6 +121,27 @@ static cell_t *simulated(cell_t *sp, const char *op) {
   } else if (op == STR_SPI_WRITE_BYTES) {
     sp -= 2;
     return sp;
+  } else if (op == STR_SPI2_OBJECT) {
+    *++sp = 0;
+    return sp;
+  } else if (op == STR_SPI2_BEGIN) {
+    sp -= 4;
+    return sp;
+  } else if (op == STR_SD_BEGIN_FULL) {
+    sp -= 5;
+    *sp = 1;
+    return sp;
+  } else if (op == STR_I2S_BEGIN) {
+    sp -= 3;
+    *sp = 0;
+    return sp;
+  } else if (op == STR_I2S_END) {
+    return sp;
+  } else if (op == STR_I2S_WRITE) {
+    cell_t n = *sp;
+    sp -= 1;
+    *sp = n;
+    return sp;
   } else if (op == STR_SERIAL_AVAILABLE) {
     *++sp = 1;
     return sp;

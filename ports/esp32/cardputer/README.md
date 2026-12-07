@@ -52,7 +52,25 @@ matrix in the simulator.** The Cardputer Adv has a TCA8418 chip on I2C
 instead of this matrix (address 0x34, interrupt on GPIO 11): not
 driven yet. Layout and pins follow the M5Cardputer library (MIT).
 
-Planned: SD card (SCK 40, MISO 39, MOSI 14, CS 12), speaker.
+The SD card (second SPI bus: SCK 40, MISO 39, MOSI 14, CS 12):
+
+    also cardputer  sd-init .
+
+`sd-init` leaves true when the card is mounted; its files are then
+under `/sd` (`include /sd/game.fs`, `open-file`). The speed is
+`sd-hz` (20 MHz; `4000000 to sd-hz` before `sd-init` if the card
+fails).
+
+The speaker (NS4168 amplifier on I2S: BCLK 41, WS 43, DATA 42):
+
+    also cardputer  speaker-init  440 500 beep
+
+`beep ( hz ms -- )` plays a square wave and waits as long as it
+plays; `0 500 beep` is a rest; `speaker-volume ( 0..100 -- )`;
+`speaker-off` frees the I2S port. Not tied to the ABC player yet
+(`esp32-abc` drives a buzzer pin). **Tried only in the simulator**
+(the frames sent to the amplifier are checked, no sound was heard;
+the C words are compiled against the real SDK).
 
 Another Forth for this machine: M5CardForth
 (https://github.com/ryu10/M5CardForth, ESP32forth 7.0.7 with

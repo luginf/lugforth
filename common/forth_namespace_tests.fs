@@ -806,6 +806,7 @@ e: test-esp32-forth-voclist
   out: Serial 
   out: ledc 
   out: SPIFFS 
+  out: I2S 
   out: SPI 
   out: SD_MMC 
   out: SD 
@@ -866,6 +867,7 @@ e: check-esp32-bindings
   out: Serial 
   out: ledc 
   out: SPIFFS 
+  out: I2S 
   out: SPI 
   out: SD_MMC 
   out: SD 

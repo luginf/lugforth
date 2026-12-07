@@ -140,4 +140,21 @@ create mk-mat 8 allot   variable mk-sel   variable mk-bit   variable mk-addr
 : test-kbd-in  mk-keys-up  3 3 kdown settle  kbd-in? 0<> assert  kbd-in 122 =assert  mk-keys-up ;
 : test-kbd-console  kbd-console kbd-console-off  mk-keys-up ;
 
+( The SD card and the speaker: the C words are stubs in the simulator )
+: test-sd-init  sd-init -1 =assert ;
+create sp-cap 2000 allot   variable sp-n
+: sp-catch ( a n -- ) >r  sp-cap sp-n @ + r@ cmove  r> sp-n +! ;
+: sp-s@ ( i -- s ) 2* sp-cap + dup c@ swap 1+ c@ 8 lshift or ;   ( one 16 bit word )
+' sp-catch is spk-send
+: test-beep-length   0 sp-n !  1000 10 beep   sp-n @ 640 =assert ;
+: test-beep-wave
+  0 sp-n !  6000 spk-vol !  1000 10 beep
+  0 sp-s@ 6000 =assert   1 sp-s@ 6000 =assert   14 sp-s@ 6000 =assert
+  16 sp-s@ 65536 6000 - =assert   17 sp-s@ 65536 6000 - =assert
+  32 sp-s@ 6000 =assert ;
+: test-beep-silence  0 sp-n !  0 10 beep  sp-n @ 640 =assert  0 sp-s@ 0 =assert  100 sp-s@ 0 =assert ;
+: test-beep-frames-multiple  0 sp-n !  440 25 beep  sp-n @ 1600 =assert ;
+: test-speaker-volume  50 speaker-volume spk-vol @ 15000 =assert  200 speaker-volume spk-vol @ 32767 =assert  6000 spk-vol ! ;
+: test-speaker-init  speaker-init speaker-off ;
+
 previous

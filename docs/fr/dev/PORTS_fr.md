@@ -419,9 +419,14 @@ contrôleur dans le simulateur. Étape 3 : le clavier du modèle d'origine
 (`kbd-console` : balayage de la matrice, deux balayages doivent
 concorder, Maj, Ctrl, couche Fn avec flèches en séquences Esc [), testé
 avec une fausse matrice ; disposition et broches de la bibliothèque
-M5Cardputer (MIT). Ensuite : le TCA8418 de l'Adv, SD, son. Les broches
-viennent du M5CardForth public (https://github.com/ryu10/M5CardForth :
-ESP32forth 7.0.7, LovyanGFX, pas de fichier LICENSE : lu, rien copié).
+M5Cardputer (MIT). Étape 4 : la carte SD (`sd-init`, second bus SPI
+`SPI2`, montée sur /sd) et le haut-parleur (vocabulaire I2S sur le
+pilote historique de l'IDF, `beep` en signaux carrés, trames stéréo),
+vérifiés seulement dans le simulateur (les trames sont interceptées) ;
+les mots C compilent contre le vrai SDK. Ensuite : le TCA8418 de l'Adv,
+l'ABC par le haut-parleur. Les broches viennent du M5CardForth public
+(https://github.com/ryu10/M5CardForth : ESP32forth 7.0.7, LovyanGFX, pas
+de fichier LICENSE : lu, rien copié).
 
 ## Pico : morceaux ABC sur une broche
 

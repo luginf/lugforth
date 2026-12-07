@@ -124,6 +124,7 @@ static cell_t ResizeFile(cell_t fd, cell_t size);
   OPTIONAL_SD_SUPPORT \
   OPTIONAL_SD_MMC_SUPPORT \
   OPTIONAL_SPI_SUPPORT \
+  OPTIONAL_I2S_SUPPORT \
   OPTIONAL_I2C_SUPPORT \
   OPTIONAL_SOCKETS_SUPPORT \
   OPTIONAL_FREERTOS_SUPPORT \
@@ -394,15 +395,53 @@ static cell_t ResizeFile(cell_t fd, cell_t size);
 #else
 # ifndef SIM_PRINT_ONLY
 #  include <SPI.h>
+// A second bus, for a card (SD.beginFull takes its address: SPI2).
+static SPIClass lugforth_spi2(HSPI);
 # endif
-// The default SPI bus (a screen, for instance the Cardputer's ST7789).
+// The default SPI bus (a screen, for instance the Cardputer's ST7789), and a second one.
 # define OPTIONAL_SPI_SUPPORT \
   XV(SPI, "SPI.begin", SPI_BEGIN, SPI.begin(n3, n2, n1, n0); DROPn(4)) \
   XV(SPI, "SPI.end", SPI_END, SPI.end()) \
   XV(SPI, "SPI.beginTransaction", SPI_BEGIN_TRANSACTION, \
       SPI.beginTransaction(SPISettings(n1, MSBFIRST, n0)); DROPn(2)) \
   XV(SPI, "SPI.endTransaction", SPI_END_TRANSACTION, SPI.endTransaction()) \
-  XV(SPI, "SPI.writeBytes", SPI_WRITE_BYTES, SPI.writeBytes((uint8_t *) a1, n0); DROPn(2))
+  XV(SPI, "SPI.writeBytes", SPI_WRITE_BYTES, SPI.writeBytes((uint8_t *) a1, n0); DROPn(2)) \
+  XV(SPI, "SPI2", SPI2_OBJECT, PUSH &lugforth_spi2) \
+  XV(SPI, "SPI2.begin", SPI2_BEGIN, lugforth_spi2.begin(n3, n2, n1, n0); DROPn(4))
+#endif
+
+#ifndef ENABLE_I2S_SUPPORT
+# define OPTIONAL_I2S_SUPPORT
+#else
+# ifndef SIM_PRINT_ONLY
+#  include "driver/i2s.h"
+// I2S port 0 as a transmitter of 16 bit stereo frames (a speaker amplifier).
+static cell_t lugforth_i2s_begin(cell_t bclk, cell_t ws, cell_t dout, cell_t rate) {
+  i2s_config_t cfg = {};
+  cfg.mode = (i2s_mode_t) (I2S_MODE_MASTER | I2S_MODE_TX);
+  cfg.sample_rate = rate;
+  cfg.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT;
+  cfg.channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT;
+  cfg.communication_format = I2S_COMM_FORMAT_STAND_I2S;
+  cfg.dma_buf_count = 4;
+  cfg.dma_buf_len = 256;
+  cfg.tx_desc_auto_clear = true;
+  cell_t err = i2s_driver_install(I2S_NUM_0, &cfg, 0, NULL);
+  if (err) return err;
+  i2s_pin_config_t pins = {};
+  pins.mck_io_num = I2S_PIN_NO_CHANGE;
+  pins.bck_io_num = bclk;
+  pins.ws_io_num = ws;
+  pins.data_out_num = dout;
+  pins.data_in_num = I2S_PIN_NO_CHANGE;
+  return i2s_set_pin(I2S_NUM_0, &pins);
+}
+# endif
+# define OPTIONAL_I2S_SUPPORT \
+  XV(I2S, "I2S.begin", I2S_BEGIN, n0 = lugforth_i2s_begin(n3, n2, n1, n0); NIPn(3)) \
+  XV(I2S, "I2S.end", I2S_END, i2s_driver_uninstall(I2S_NUM_0)) \
+  XV(I2S, "I2S.write", I2S_WRITE, \
+      { size_t w = 0; i2s_write(I2S_NUM_0, a1, n0, &w, portMAX_DELAY); n0 = w; NIP; })
 #endif
 
 #ifndef ENABLE_I2C_SUPPORT

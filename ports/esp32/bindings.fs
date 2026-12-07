@@ -47,6 +47,10 @@ vocabulary SPI   SPI definitions
 transfer SPI-builtins
 forth definitions
 
+vocabulary I2S   I2S definitions
+transfer I2S-builtins
+forth definitions
+
 vocabulary SPIFFS   SPIFFS definitions
 transfer SPIFFS-builtins
 forth definitions

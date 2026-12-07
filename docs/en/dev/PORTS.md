@@ -382,10 +382,14 @@ vocabulary SPI); `cardputer_tests.fs` checks it against a pretend
 controller in the simulator. Step 3: the keyboard of the original model
 (`kbd-console`: matrix scan, two scans must agree, Shift, Ctrl, Fn layer
 with arrows as Esc [ sequences), tested with a pretend matrix; layout
-and pins from the M5Cardputer library (MIT). Next: the Adv's TCA8418,
-SD, sound. The pins come from the public M5CardForth
-(https://github.com/ryu10/M5CardForth: ESP32forth 7.0.7, LovyanGFX, no
-LICENSE file: read, nothing copied).
+and pins from the M5Cardputer library (MIT). Step 4: the SD card
+(`sd-init`, second SPI bus `SPI2`, mounted on /sd) and the speaker
+(vocabulary I2S over the legacy IDF driver, `beep` of square waves,
+stereo frames), both checked only in the simulator (the frames are
+caught); the C words build against the real SDK. Next: the Adv's
+TCA8418, ABC through the speaker. The pins come from the public
+M5CardForth (https://github.com/ryu10/M5CardForth: ESP32forth 7.0.7,
+LovyanGFX, no LICENSE file: read, nothing copied).
 
 ## Pico: ABC tunes on a pin
 

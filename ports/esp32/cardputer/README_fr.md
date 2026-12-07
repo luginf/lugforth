@@ -57,8 +57,26 @@ place de cette matrice (adresse 0x34, interruption sur GPIO 11) : pas
 encore piloté. La disposition et les broches suivent la bibliothèque
 M5Cardputer (MIT).
 
-Prévu : la carte SD (SCK 40, MISO 39, MOSI 14, CS 12), le
-haut-parleur.
+La carte SD (second bus SPI : SCK 40, MISO 39, MOSI 14, CS 12) :
+
+    also cardputer  sd-init .
+
+`sd-init` laisse vrai quand la carte est montée ; ses fichiers sont
+alors sous `/sd` (`include /sd/jeu.fs`, `open-file`). La vitesse est
+`sd-hz` (20 MHz ; `4000000 to sd-hz` avant `sd-init` si la carte
+échoue).
+
+Le haut-parleur (amplificateur NS4168 en I2S : BCLK 41, WS 43,
+DATA 42) :
+
+    also cardputer  speaker-init  440 500 beep
+
+`beep ( hz ms -- )` joue un signal carré et attend sa durée ;
+`0 500 beep` est un silence ; `speaker-volume ( 0..100 -- )` ;
+`speaker-off` libère le port I2S. Pas encore relié au lecteur ABC
+(`esp32-abc` pilote une broche de buzzer). **Essayé seulement dans le
+simulateur** (les trames envoyées à l'amplificateur sont vérifiées,
+aucun son n'a été entendu ; les mots C compilent contre le vrai SDK).
 
 Un autre Forth pour cette machine : M5CardForth
 (https://github.com/ryu10/M5CardForth, ESP32forth 7.0.7 avec

@@ -323,4 +323,41 @@ kbd-tables
   kbd-init  ['] kbd-in is key  ['] kbd-in? is key? ;
 : kbd-console-off ( -- ) ['] default-key is key  ['] default-key? is key? ;
 
-previous previous forth definitions
+( The SD card, on a second SPI bus: it appears as /sd, so  include /sd/file.fs  works )
+also SD
+40 value sd-sck   39 value sd-miso   14 value sd-mosi   12 value sd-cs
+20000000 value sd-hz
+: sd-init ( -- f )   ( mounts the card: true when it worked )
+  sd-sck sd-miso sd-mosi sd-cs SPI2.begin
+  sd-cs SPI2 sd-hz z" /sd" 5 0 SD.beginFull  0<> ;
+
+( The speaker, an NS4168 amplifier fed by I2S: 16 bit frames, the same on both sides )
+also I2S
+41 value spk-bclk   43 value spk-ws   42 value spk-dout   16000 value spk-rate
+variable spk-vol   6000 spk-vol !   ( the height of the square wave, up to 32767 )
+variable spk-ph   variable spk-per   ( the position in the wave, its length in frames )
+create spk-buf 512 allot   ( 128 frames )
+defer spk-send ( a n -- )   ( a test catches what goes to the amplifier )
+: spk-write ( a n -- ) I2S.write drop ;
+' spk-write is spk-send
+: speaker-init ( -- ) spk-bclk spk-ws spk-dout spk-rate I2S.begin drop ;
+: speaker-off ( -- ) I2S.end ;
+: speaker-volume ( 0..100 -- ) 300 * 32767 min spk-vol ! ;
+: spk-s! ( s addr -- )   ( 16 bits, low byte first )
+  over 255 and over c!  1+ swap 8 rshift 255 and swap c! ;
+: spk-frame ( -- s )
+  spk-per @ 0= if 0 exit then
+  spk-ph @ spk-per @ mod  spk-per @ 2/ < if spk-vol @ else spk-vol @ negate then
+  1 spk-ph +! ;
+: spk-frames ( n -- )   ( n frames of the wave into spk-buf )
+  0 ?do spk-frame dup i 4 * spk-buf + spk-s!  i 4 * 2 + spk-buf + spk-s! loop ;
+: beep ( hz ms -- )   ( a square wave; 0 hz is silence; waits as long as it plays )
+  swap dup 0= if drop 0 spk-per ! else spk-rate swap / spk-per ! then
+  0 spk-ph !
+  spk-rate * 1000 /
+  begin dup 0> while
+    dup 128 min dup spk-frames  4 * spk-buf swap spk-send
+    128 -
+  repeat drop ;
+
+previous previous previous previous forth definitions
