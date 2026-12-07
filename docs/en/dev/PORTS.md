@@ -368,6 +368,22 @@ at the same time) instead of groups of notes that start together, and
 `test-voices` is in sdl2_abc_tests.fs. The web build now sets `voices?` too (WebAudio plays each note with its
 own oscillator, so the voices sound together).
 
+## M5Stack Cardputer (ports/esp32/cardputer) - started 2026-12-07
+
+The ESP32 port builds for the Cardputer's ESP32-S3 (PlatformIO, board
+`m5stack-stamps3`, `-DARDUINO_USB_CDC_ON_BOOT=1` so that `Serial` is the
+USB-C port): `sh ports/esp32/cardputer/build.sh` after `ninja esp32`,
+1.0 MB of flash, 50 KB of RAM. Never run on a board (none at hand);
+testers are asked for. `options.h` repeated the `LUGFORTH_PLATFORM_IS_*`
+block of `platform.h` (redefinition warning on every build): removed.
+Step 2 (same day): `ports/esp32/cardputer.fs`, an ST7789 text console
+(30 x 16, font8x8) over new SPI words (`SPI.begin`, `SPI.writeBytes`...,
+vocabulary SPI); `cardputer_tests.fs` checks it against a pretend
+controller in the simulator. Next: keyboard (v1 matrix, Adv TCA8418),
+SD, sound. The pins come from the public M5CardForth
+(https://github.com/ryu10/M5CardForth: ESP32forth 7.0.7, LovyanGFX, no
+LICENSE file: read, nothing copied).
+
 ## Pico: ABC tunes on a pin
 
 `ports/pico/builtins.h` now has the PWM words of the pico-sdk in the

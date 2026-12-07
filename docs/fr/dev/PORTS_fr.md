@@ -403,6 +403,23 @@ longue (`tune-end` dans lib/abc.fs). `test-voices` est dans
 sdl2_abc_tests.fs. Le build web met maintenant aussi `voices?` (WebAudio joue chaque note
 avec son propre oscillateur, donc les voix sonnent ensemble).
 
+## M5Stack Cardputer (ports/esp32/cardputer) - commencé le 2026-12-07
+
+Le port ESP32 compile pour l'ESP32-S3 du Cardputer (PlatformIO, carte
+`m5stack-stamps3`, `-DARDUINO_USB_CDC_ON_BOOT=1` pour que `Serial` soit
+le port USB-C) : `sh ports/esp32/cardputer/build.sh` après `ninja
+esp32`, 1,0 Mo de flash, 50 Ko de RAM. Jamais lancé sur une carte (on
+n'en a pas) ; on cherche des testeurs. `options.h` répétait le bloc
+`LUGFORTH_PLATFORM_IS_*` de `platform.h` (avertissement de redéfinition
+à chaque build) : supprimé. Étape 2 (le même jour) :
+`ports/esp32/cardputer.fs`, une console texte ST7789 (30 x 16, font8x8)
+au-dessus de nouveaux mots SPI (`SPI.begin`, `SPI.writeBytes`...,
+vocabulaire SPI) ; `cardputer_tests.fs` la vérifie contre un faux
+contrôleur dans le simulateur. Ensuite : clavier (matrice v1, TCA8418
+Adv), SD, son. Les broches viennent du M5CardForth public
+(https://github.com/ryu10/M5CardForth : ESP32forth 7.0.7, LovyanGFX, pas
+de fichier LICENSE : lu, rien copié).
+
 ## Pico : morceaux ABC sur une broche
 
 `ports/pico/builtins.h` a maintenant les mots PWM du pico-sdk dans le

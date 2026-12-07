@@ -43,6 +43,10 @@ vocabulary SD_MMC   SD_MMC definitions
 transfer SD_MMC-builtins
 forth definitions
 
+vocabulary SPI   SPI definitions
+transfer SPI-builtins
+forth definitions
+
 vocabulary SPIFFS   SPIFFS definitions
 transfer SPIFFS-builtins
 forth definitions

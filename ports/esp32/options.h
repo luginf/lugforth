@@ -37,6 +37,9 @@
 # define ENABLE_SD_MMC_SUPPORT
 #endif
 
+// SPI is on every chip.
+# define ENABLE_SPI_SUPPORT
+
 // Serial2 does not work on ESP32-S2 / ESP32-C3
 #if !defined(CONFIG_IDF_TARGET_ESP32S2) && !defined(CONFIG_IDF_TARGET_ESP32C3)
 # define ENABLE_SERIAL2_SUPPORT
@@ -55,45 +58,11 @@
 # define USER_VOCABULARIES
 #endif
 
-#if defined(CONFIG_IDF_TARGET_ESP32)
-# define LUGFORTH_PLATFORM_IS_ESP32 -1
-#else
-# define LUGFORTH_PLATFORM_IS_ESP32 0
-#endif
-
-#if defined(CONFIG_IDF_TARGET_ESP32S2)
-# define LUGFORTH_PLATFORM_IS_ESP32S2 -1
-#else
-# define LUGFORTH_PLATFORM_IS_ESP32S2 0
-#endif
-
-#if defined(CONFIG_IDF_TARGET_ESP32S3)
-# define LUGFORTH_PLATFORM_IS_ESP32S3 -1
-#else
-# define LUGFORTH_PLATFORM_IS_ESP32S3 0
-#endif
-
-#if defined(CONFIG_IDF_TARGET_ESP32C3)
-# define LUGFORTH_PLATFORM_IS_ESP32C3 -1
-#else
-# define LUGFORTH_PLATFORM_IS_ESP32C3 0
-#endif
-
-#if defined(BOARD_HAS_PSRAM)
-# define LUGFORTH_PLATFORM_HAS_PSRAM -1
-#else
-# define LUGFORTH_PLATFORM_HAS_PSRAM 0
-#endif
-
-#if defined(BOARD_HAS_PSRAM)
-# define LUGFORTH_PLATFORM_HAS_PSRAM -1
-#else
-# define LUGFORTH_PLATFORM_HAS_PSRAM 0
-#endif
+// The LUGFORTH_PLATFORM_IS_* constants are in platform.h.
 
 #define VOCABULARY_LIST \
   V(forth) V(internals) \
-  V(rtos) V(SPIFFS) V(serial) V(SD) V(SD_MMC) V(ESP) \
+  V(rtos) V(SPIFFS) V(serial) V(SD) V(SD_MMC) V(SPI) V(ESP) \
   V(ledc) V(Wire) V(WiFi) V(sockets) \
   OPTIONAL_CAMERA_VOCABULARY \
   OPTIONAL_BLUETOOTH_VOCABULARY \

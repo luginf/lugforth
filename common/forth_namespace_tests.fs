@@ -794,6 +794,7 @@ e: test-posix-forth-voclist
 e: test-esp32-forth-voclist
   internals ' ansi voclist-from
   out: ansi 
+  out: cardputer 
   out: sdl2 
   out: registers 
   out: ansi 
@@ -805,6 +806,7 @@ e: test-esp32-forth-voclist
   out: Serial 
   out: ledc 
   out: SPIFFS 
+  out: SPI 
   out: SD_MMC 
   out: SD 
   out: WiFi 
@@ -864,6 +866,7 @@ e: check-esp32-bindings
   out: Serial 
   out: ledc 
   out: SPIFFS 
+  out: SPI 
   out: SD_MMC 
   out: SD 
   out: WiFi 
@@ -883,6 +886,7 @@ e: test-esp32-forth-namespace
   out: terminal-size 
   out: term-cols 
   out: term-rows 
+  out: cardputer 
   out: esp32-abc 
   out: telnetd 
   out: registers 

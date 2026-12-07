@@ -124,7 +124,8 @@ send, recv, lock) follow the multitasking words of that eForth; their code is ne
   SOFTWARE.
 
 ports/baremetal/font8x8.h is font8x8 by Daniel Hepper (https://github.com/dhepper/font8x8), after
-Marcel Sondaar and the IBM VGA fonts, in the public domain.
+Marcel Sondaar and the IBM VGA fonts, in the public domain. ports/esp32/cardputer.fs holds the same font
+(96 characters of it, as Forth data).
 
 The executable built by `ninja posix-static-sdl` (lugforth-static-sdl) links in, as static libraries built by
 tools/build_musl_sdl.sh from the original sources, SDL2 2.30.0 (https://libsdl.org) and the X11 libraries

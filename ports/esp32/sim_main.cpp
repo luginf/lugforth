@@ -107,6 +107,17 @@ static cell_t *simulated(cell_t *sp, const char *op) {
   } else if (op == STR_digitalWrite) {
     sp -= 2;
     return sp;
+  } else if (op == STR_SPI_BEGIN) {
+    sp -= 4;
+    return sp;
+  } else if (op == STR_SPI_END || op == STR_SPI_END_TRANSACTION) {
+    return sp;
+  } else if (op == STR_SPI_BEGIN_TRANSACTION) {
+    sp -= 2;
+    return sp;
+  } else if (op == STR_SPI_WRITE_BYTES) {
+    sp -= 2;
+    return sp;
   } else if (op == STR_SERIAL_AVAILABLE) {
     *++sp = 1;
     return sp;

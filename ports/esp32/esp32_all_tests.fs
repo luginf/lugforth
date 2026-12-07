@@ -13,4 +13,6 @@
 \ limitations under the License.
 
 needs ../../common/ansi.fs
+needs ../../common/testing.fs
+needs cardputer_tests.fs
 needs ../../common/all_tests.fs

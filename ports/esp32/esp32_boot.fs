@@ -27,6 +27,7 @@ needs ../../lib/telnetd.fs
 needs optionals.fs
 needs ../../lib/abc.fs
 needs abc.fs
+needs cardputer.fs
 needs editors.fs
 needs autoboot.fs
 needs ../../common/fini.fs

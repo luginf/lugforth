@@ -123,6 +123,7 @@ static cell_t ResizeFile(cell_t fd, cell_t size);
   OPTIONAL_MDNS_SUPPORT \
   OPTIONAL_SD_SUPPORT \
   OPTIONAL_SD_MMC_SUPPORT \
+  OPTIONAL_SPI_SUPPORT \
   OPTIONAL_I2C_SUPPORT \
   OPTIONAL_SOCKETS_SUPPORT \
   OPTIONAL_FREERTOS_SUPPORT \
@@ -386,6 +387,22 @@ static cell_t ResizeFile(cell_t fd, cell_t size);
   XV(SD_MMC, "SD_MMC.totalBytes", SD_MMC_TOTAL_BYTES, PUSH SD_MMC.totalBytes()) \
   XV(SD_MMC, "SD_MMC.usedBytes", SD_MMC_USED_BYTES, PUSH SD_MMC.usedBytes()) \
   XV(SD_MMC, "SD_MMC.setPins", SD_MMC_SET_PINS, n0 = SD_MMC.setPins(n5, n4, n3, n2, n1, n0); NIPn(5))
+#endif
+
+#ifndef ENABLE_SPI_SUPPORT
+# define OPTIONAL_SPI_SUPPORT
+#else
+# ifndef SIM_PRINT_ONLY
+#  include <SPI.h>
+# endif
+// The default SPI bus (a screen, for instance the Cardputer's ST7789).
+# define OPTIONAL_SPI_SUPPORT \
+  XV(SPI, "SPI.begin", SPI_BEGIN, SPI.begin(n3, n2, n1, n0); DROPn(4)) \
+  XV(SPI, "SPI.end", SPI_END, SPI.end()) \
+  XV(SPI, "SPI.beginTransaction", SPI_BEGIN_TRANSACTION, \
+      SPI.beginTransaction(SPISettings(n1, MSBFIRST, n0)); DROPn(2)) \
+  XV(SPI, "SPI.endTransaction", SPI_END_TRANSACTION, SPI.endTransaction()) \
+  XV(SPI, "SPI.writeBytes", SPI_WRITE_BYTES, SPI.writeBytes((uint8_t *) a1, n0); DROPn(2))
 #endif
 
 #ifndef ENABLE_I2C_SUPPORT
