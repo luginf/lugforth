@@ -104,6 +104,12 @@ static cell_t ResizeFile(cell_t fd, cell_t size);
 
 #endif
 
+#ifdef LUGFORTH_CARDPUTER
+# define LUGFORTH_CARDPUTER_FLAG -1
+#else
+# define LUGFORTH_CARDPUTER_FLAG 0
+#endif
+
 #define PLATFORM_OPCODE_LIST \
   USER_WORDS \
   EXTERNAL_OPTIONAL_MODULE_SUPPORT \
@@ -182,7 +188,8 @@ static cell_t ResizeFile(cell_t fd, cell_t size);
 #define REQUIRED_SYSTEM_SUPPORT \
   X("MS-TICKS", MS_TICKS, PUSH millis()) \
   XV(internals, "RAW-YIELD", RAW_YIELD, yield()) \
-  XV(internals, "RAW-TERMINATE", RAW_TERMINATE, ESP.restart())
+  XV(internals, "RAW-TERMINATE", RAW_TERMINATE, ESP.restart()) \
+  XV(internals, "CARDPUTER?", IS_CARDPUTER, PUSH LUGFORTH_CARDPUTER_FLAG)
 
 #define REQUIRED_SERIAL_SUPPORT \
   XV(serial, "Serial.begin", SERIAL_BEGIN, Serial.begin(tos); DROP) \

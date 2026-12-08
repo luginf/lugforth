@@ -360,4 +360,8 @@ defer spk-send ( a n -- )   ( a test catches what goes to the amplifier )
     128 -
   repeat drop ;
 
+: cardputer-start ( -- )   ( what the Cardputer build runs at power on: screen, keyboard )
+  lcd-init lcd-console kbd-console
+  s" Lugforth" lcd-type 10 lcd-emit ;
+
 previous previous previous previous forth definitions

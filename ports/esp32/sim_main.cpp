@@ -121,6 +121,9 @@ static cell_t *simulated(cell_t *sp, const char *op) {
   } else if (op == STR_SPI_WRITE_BYTES) {
     sp -= 2;
     return sp;
+  } else if (op == STR_IS_CARDPUTER) {
+    *++sp = 0;
+    return sp;
   } else if (op == STR_SPI2_OBJECT) {
     *++sp = 0;
     return sp;

@@ -90,6 +90,11 @@ variable mc-x   variable mc-y   variable mc-w   variable mc-h   variable mc-c   
   65 lcd-emit  0 0 8 8 63488 mk-count  65 glyph-bits =assert
   65535 0 lcd-colors  100 100 mk@ 0 =assert ;
 : test-lcd-console  lcd-console lcd-console-off ;
+: test-start   ( power on: the screen is cleared and the title written )
+  cardputer-start  lcd-console-off kbd-console-off
+  lcd-text c@ [char] L =assert ;
+also internals cardputer? previous 0= constant no-cardputer
+: test-cardputer? no-cardputer -1 =assert ;
 
 ( The keyboard: a pretend matrix behind kbd-select and kbd-inputs )
 create mk-mat 8 allot   variable mk-sel   variable mk-bit   variable mk-addr

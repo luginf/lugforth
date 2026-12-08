@@ -25,6 +25,7 @@ internals definitions
 ( Check for autoexec.fs and run if present.
   Failing that, try to revive save image. )
 : autoexec
+   cardputer? if s" also cardputer cardputer-start previous" ['] evaluate catch drop then
    ( Allow skip start files if key hit within 100 ms )
    10 for key? if rdrop exit then 10 ms next
    s" /spiffs/autoexec.fs" 2dup file-exists?

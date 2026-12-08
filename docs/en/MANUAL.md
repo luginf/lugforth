@@ -49,7 +49,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.07.10
+Lugforth v2026.12.08.1
 =:;============>>
 type 'info' for help
  ok
