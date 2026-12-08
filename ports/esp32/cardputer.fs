@@ -34,7 +34,10 @@ also cardputer definitions also SPI
 
 ( The bytes go through lcd-send, so that a test can put a pretend screen there )
 defer lcd-send ( a n -- )
-' SPI.writeBytes is lcd-send
+20000000 value lcd-hz
+: lcd-hw ( a n -- )   ( one transaction per transfer: a second lcd-init must not wait for the first )
+  lcd-hz 0 SPI.beginTransaction  SPI.writeBytes  SPI.endTransaction ;
+' lcd-hw is lcd-send
 variable lcd-dcv   ( what lcd-mode said last: 0 command, 1 data )
 create lcd-b 4 allot
 : lcd-mode ( f -- ) dup lcd-dcv !  lcd-dc pin ;
@@ -216,7 +219,7 @@ variable lcd-cx   variable lcd-cy
   lcd-expand
   lcd-dc OUTPUT pinMode  lcd-cs OUTPUT pinMode  lcd-rst OUTPUT pinMode  lcd-bl OUTPUT pinMode
   LOW lcd-cs pin
-  lcd-sck -1 lcd-mosi -1 SPI.begin   40000000 0 SPI.beginTransaction
+  lcd-sck -1 lcd-mosi -1 SPI.begin
   HIGH lcd-rst pin  10 ms  LOW lcd-rst pin  10 ms  HIGH lcd-rst pin  120 ms
   1 lcd-cmd  150 ms   ( software reset )
   17 lcd-cmd  120 ms   ( sleep out )
