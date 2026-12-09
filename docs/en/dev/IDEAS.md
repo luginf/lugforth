@@ -30,8 +30,8 @@ options considered:
 ## Ideas left, after DurexForth (to decide later)
 
 DurexForth (https://github.com/jkotlinski/durexforth, C64; manual
-https://jkotlinski.github.io/durexforth/, read 2026-10-20, license not
-checked before borrowing code: write our own) suggests, for `graphic`
+https://jkotlinski.github.io/durexforth/, read 2026-10-20; MIT license,
+checked 2026-12-09, see [C64.md](C64.md)) suggests, for `graphic`
 and `play`:
 - drawing: `pen` in inverse (XOR) mode. Done 2026-11-06: `paint
   ( x y -- )` flood fill (common/flood.fs, the web in JavaScript),
@@ -110,7 +110,8 @@ Not realistic:
   cells are too slow, a 150 KB kernel is too big for 64 KB, the C
   toolchains are limited (cc65 is a partial C89, llvm-mos is more
   complete). It would take another Forth with 16-bit cells written in
-  assembly, like DurexForth (quoted above): a separate project.
+  assembly, like DurexForth (quoted above): a separate project
+  (see [C64.md](C64.md)).
 - **Sega Mega Drive**: decent 68000 but 64 KB of RAM, only with a
   reduced kernel.
 - **Atari Falcon, TT**: a bigger Atari ST.
@@ -123,6 +124,10 @@ For an Atari ST: install the 68k cross compiler; build the kernel as a
 POSIX simulator with a fake reversed byte order, or under `qemu-m68k` /
 `hatari`, to find the non-portable accesses; write `crt0` and the
 input/output and screen words on the model of the GBA port.
+
+## C64
+
+Studied 2026-12-09 (prerequisites, DurexForth): see [C64.md](C64.md).
 
 ## Unifying the graphics words, away from the `sdl2` name (2026-10-29)
 

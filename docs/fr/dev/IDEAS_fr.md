@@ -34,8 +34,8 @@ options examinées:
 ## Idées restantes, d'après DurexForth (à décider plus tard)
 
 DurexForth (https://github.com/jkotlinski/durexforth, C64; manuel
-https://jkotlinski.github.io/durexforth/, lu le 2026-10-20, licence non
-vérifiée avant d'emprunter du code: écrire le nôtre) suggère, pour
+https://jkotlinski.github.io/durexforth/, lu le 2026-10-20; licence MIT,
+vérifiée le 2026-12-09, voir [C64.md](C64_fr.md)) suggère, pour
 `graphic` et `play`:
 - dessin: `pen` en mode inverse (XOR). Fait le 2026-11-06: `paint
   ( x y -- )` remplissage (common/flood.fs, le web en JavaScript),
@@ -114,7 +114,8 @@ Peu réalistes:
   cellules de 32 bits trop lentes, noyau de 150 Ko trop gros pour 64 Ko,
   chaînes C limitées (cc65 est un C89 partiel, llvm-mos plus complet).
   Il faudrait un autre Forth à cellules de 16 bits écrit en assembleur,
-  comme DurexForth (cité plus haut): un projet à part.
+  comme DurexForth (cité plus haut): un projet à part (voir
+  [C64.md](C64_fr.md)).
 - **Sega Mega Drive**: 68000 correct mais 64 Ko de RAM, seulement avec
   un noyau réduit.
 - **Atari Falcon, TT**: un Atari ST en plus gros.
@@ -128,6 +129,11 @@ Pour un Atari ST: installer le compilateur croisé 68k; compiler le noyau
 en simulateur POSIX avec un ordre d'octets inversé fictif, ou sous
 `qemu-m68k` / `hatari`, pour trouver les accès non portables; écrire
 `crt0` et les mots d'entrée/sortie et d'écran sur le modèle du port GBA.
+
+## C64
+
+Étudié le 2026-12-09 (prérequis, DurexForth): voir
+[C64.md](C64_fr.md).
 
 ## Unifier les mots graphiques, sortir du nom `sdl2` (2026-10-29)
 

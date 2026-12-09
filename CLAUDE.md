@@ -9,6 +9,7 @@ notes in `docs/en/dev/` (index: `docs/en/dev/README.md`):
 | `docs/en/dev/ARCHITECTURE.md` | build system, tests, C kernel, boot chain, platform tree |
 | `docs/en/dev/FEATURES.md` | SDL2 words, editors `ed` / `writhdeck`, games, `graphic`, `play`: what exists, what was tested |
 | `docs/en/dev/PORTS.md` | Android, Raspberry Pi, UEFI PC, terminals, the web build and console, GBA, the bare-metal disk |
+| `docs/en/dev/C64.md` | before working on a C64 port (study only, from DurexForth) |
 | `docs/en/dev/IDEAS.md` | open questions (control structures outside a definition), ideas left |
 
 This file keeps the rules of work only. Facts about a feature or a port go in `docs/en/dev/`, not here.

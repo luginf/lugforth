@@ -13,6 +13,7 @@ version) sont dans [CLAUDE.md](../../../CLAUDE.md) à la racine du dépôt.
 | [ARCHITECTURE.md](ARCHITECTURE_fr.md) | système de compilation (`configure.py`, `ninja`), tests, noyau C et démarrage Forth, arbre des plateformes |
 | [FEATURES.md](FEATURES_fr.md) | ce qui existe et comment ça a été testé: mots SDL2, éditeurs (`ed`, `writhdeck`), jeux et portages d'exemples, `graphic`, `play` |
 | [PORTS.md](PORTS_fr.md) | Android, Raspberry Pi, PC UEFI, terminaux, version et console web, GBA, le disque en matériel nu |
+| [C64.md](C64_fr.md) | étude d'un portage C64 à partir de DurexForth: limites, ce qu'il apporte, essais dans VICE, suite |
 | [PITFALLS.md](PITFALLS_fr.md) | pièges rencontrés: Forth, chargeurs, SDL2, web, chaînes de démarrage de nouvelles plateformes, astuces de test |
 | [ABC.md](ABC_fr.md) | musique ABC: lecteurs de chaque plateforme, graine et construction des morceaux de `abc_random.fs` (en français seulement) |
 | [STATUS.md](STATUS_fr.md) | état de Lugforth: points forts et points faibles (32/64 bits, vitesse, vérifications) |

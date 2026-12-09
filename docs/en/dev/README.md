@@ -9,6 +9,7 @@ touching the code. The rules of work (branches, commits, version) are in
 | [ARCHITECTURE.md](ARCHITECTURE.md) | build system (`configure.py`, `ninja`), tests, the C kernel and the Forth boot, platform tree |
 | [FEATURES.md](FEATURES.md) | what exists and how it was tested: SDL2 words, editors (`ed`, `writhdeck`), games and ports of examples, `graphic`, `play` |
 | [PORTS.md](PORTS.md) | Android, Raspberry Pi, UEFI PC, terminals, the web build and console, GBA, the bare-metal disk |
+| [C64.md](C64.md) | study of a C64 port from DurexForth: limits, what it has, how to test in VICE, next steps |
 | [PITFALLS.md](PITFALLS.md) | traps met: Forth, loaders, SDL2, web, new platform boot chains, testing tricks |
 | [IDEAS.md](IDEAS.md) | open questions (ideas left), ideas left, other Forths |
 
