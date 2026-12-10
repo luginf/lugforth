@@ -65,6 +65,8 @@ Alias('posix', ' '.join([
   '$dst/posix/lugforth-lib.zip', '$dst/posix/lugforth-full',
   ForthTest('$dst/tests/posix_all_tests.out',
             '$dst/posix/lugforth', '$src/common/all_tests.fs'),
+  ForthTest('$dst/tests/posix_primitives_tests.out',
+            '$dst/posix/lugforth', '$src/common/primitives_tests.fs'),
   ForthTest('$dst/tests/posix_mini_all_tests.out',
             '$dst/posix/lugforth-mini', '$src/common/all_tests.fs'),
   ForthTest('$dst/tests/posix_lineedit_tests.out',

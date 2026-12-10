@@ -15,7 +15,8 @@ target.
 Two parts. **Learn** is a tutorial: start at chapter 1 and type every
 example. **Reference** has the details of Lugforth itself (binaries,
 editors, examples, ports, building). Word reference:
-[docs/en/WORDS.md](WORDS.md). Pitfalls:
+[docs/en/WORDS.md](WORDS.md); the primitives, in C and in Forth:
+[docs/en/PRIMITIVES.md](PRIMITIVES.md). Pitfalls:
 [docs/en/dev/PITFALLS.md](dev/PITFALLS.md).
 
 **Learn** [1 First steps](#1-first-steps) - [2 The
@@ -49,7 +50,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.10.7
+Lugforth v2026.12.11.1
 =:;============>>
 type 'info' for help
  ok

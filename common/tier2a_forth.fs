@@ -16,8 +16,10 @@
 : align   here aligned here - allot ;
 
 ( Dictionary Format )
-: >flags& ( xt -- a ) cell - ;   : >flags ( xt -- flags ) >flags& c@ ;
+: >flags& ( xt -- a ) cell - ;
+: >flags ( xt -- flags ) >flags& c@ ;
 : >name-length ( xt -- n ) >flags& 1+ c@ ;
 : >params ( xt -- n ) >flags& 2 + sw@ $ffff and ;
 : >size ( xt -- n ) dup >params cells swap >name-length aligned + 3 cells + ;
-: >link& ( xt -- a ) 2 cells - ;   : >link ( xt -- a ) >link& @ ;
+: >link& ( xt -- a ) 2 cells - ;
+: >link ( xt -- a ) >link& @ ;

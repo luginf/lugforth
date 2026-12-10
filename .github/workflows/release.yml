@@ -542,7 +542,7 @@ jobs:
           name: rpi
           path: dist/*
 
-  # The manual: every Markdown file of docs/ in one PDF (tools/make_pdf.py). Not essential to the release.
+  # The manual: every Markdown file of docs/ in one PDF (tools/make_pdf.sh). Not essential to the release.
   manual:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -556,8 +556,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pandoc texlive-xetex texlive-latex-recommended texlive-latex-extra lmodern fonts-dejavu
           VERSION=$(git describe --tags --always)
-          python3 tools/make_pdf.py out-manual.pdf
-          python3 tools/make_pdf.py --fr out-manuel.pdf
+          sh tools/make_pdf.sh out-manual.pdf
+          sh tools/make_pdf.sh --fr out-manuel.pdf
           mkdir -p dist
           cp out-manual.pdf "dist/lugforth-$VERSION-manual-EN.pdf"
           cp out-manuel.pdf "dist/lugforth-$VERSION-manual-FR.pdf"

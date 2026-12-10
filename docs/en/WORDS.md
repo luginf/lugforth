@@ -1213,18 +1213,24 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `leaving,` |  |  | P |
 | `lf` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `lib+` | `( a n -- )` | adds to the path being made, always zero terminated | P |
+| `lib-abs` |  |  | P |
 | `lib-at?` | `( a n b m -- f )` | the name in the folder a n followed by b m: does it open? | P |
 | `lib-buf` |  |  | P |
 | `lib-buf#` |  |  | P |
+| `lib-current` |  |  | P |
+| `lib-dot?` | `( a n -- f )` |  | P |
 | `lib-env` | `( z -- a n )` | a variable of the environment, 0 0 when it is not set | P |
 | `lib-exe` |  | the whole name of lugforth: a n | P |
 | `lib-exe-dir` | `( -- a n )` | the folder of the running lugforth, with its last /, or 0 0 | P |
 | `lib-find` | `( -- f )` | the name in each folder, in the order above, until one opens | P |
+| `lib-found` | `( -- a n )` | the file lib-find opened, as an absolute path: a relative one would be read from the folder of the including file | P |
 | `lib-getenv` |  | C function `getenv`, 1 argument. | P |
 | `lib-load` | `( -- )` |  | P |
 | `lib-missing` | `( -- )` |  | P |
+| `lib-name` | `( z-linux a-mac n-mac -- z )` | the file name of a shared library on this system | P |
 | `lib-on-path` | `( a n -- a2 n2 )` | the folder of PATH that holds the command a n, or 0 0 | P |
 | `lib-order` |  |  | P |
+| `lib-realpath` |  | C function `realpath`, 2 arguments. | P |
 | `lib-seen` |  | the names already run from a zip (a file goes through required) | P |
 | `lib-seen#` |  |  | P |
 | `lib-seen+` | `( -- )` |  | P |
