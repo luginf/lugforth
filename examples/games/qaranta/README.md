@@ -70,7 +70,7 @@ the moves it has left, and the line under the board gives them all
 (`+7 ^7 x7 o7`, `v` for the black Triangle). The two squares of the
 last move, the one it left and the one it reached, are framed in
 amber. Keys: `n` new game, `u` undo, `f` change sides, `t` two
-players, `1` to `4` the level, `c` the next board, `p` the next
+players, `1` to `5` the level, `c` the next board, `p` the next
 pieces. The menus give the same (Two players has a tick in the
 menu Game while it is on), and Help the rules and the credits.
 
@@ -96,14 +96,57 @@ black, black edged with white).
   it has now.
 * The search: alpha-beta (negamax) with iterative deepening, the root
   moves sorted by the depth before, a history of the moves that cut,
-  and a null window for all but the first move. When the stamina left
-  of the pieces that can move is at most the level plus 8, it searches
-  to the very end, so the last moves are played exactly.
-* `level` is the depth in half moves, 1 to 4. The first reply of a game
-  takes about 0.4 s at level 3 and 1.5 s at level 4 on a PC, about 1 s
-  and 6 s in Chromium; later ones are quicker. Level 5 (35 s in the
-  browser) is left out of the menus.
-* Between computers of these levels black, the second player, wins
-  most games (level 3 against level 3: 10 games out of 10); level 4
-  beat level 3 in 20 games out of 20, with either colour. The original
-  app offers the pie rule against the advantage of a side.
+  and a null window for all but the first move.
+
+## The levels
+
+`level` (1 to 5, menu Level, keys `1` to `5`) takes a line of the
+table `strengths` in `qaranta.fs`: a depth of search, in half moves,
+and a noise. With noise, the last depth scores every root move exactly,
+a random number from 0 to the noise is added to each score, and the
+highest sum is played: a move within about that much of the best may
+be played instead (the unit is 1/16 of a move left, so 40 is about two
+and a half moves). The idea comes from the original game, whose
+weaker computers blend a shorter search with evaluation noise and a
+temperature on the choice of the move.
+
+| level | depth | noise | the next level wins | first reply, PC / Chromium |
+|---|---|---|---|---|
+| 1 | 1 | 40 | 32 games of 40 | instant |
+| 2 | 1 | 0 | 27 of 40 | instant |
+| 3 | 2 | 0 | 24 of 40 | 0.02 s / under 0.1 s |
+| 4 | 3 | 0 | 26 of 30 | 0.4 s / under 1 s |
+| 5 | 4 | 0 | | 1.5 s / 5.5 s |
+
+How it was measured: matches of one setting against another from 20
+openings (15 for depth 4), each played twice, once with each colour.
+An opening is 4 random half moves, so that the games differ: without
+them two settings play the same game again and again, and a match of
+ten games is one game counted ten times (the first figures of this
+README were of that kind). The script is not kept in the repository: it plays
+`think` against `think` with `level` 0 and `search-depth` / `noise` set
+by hand.
+
+What the matches showed:
+
+* Depth makes the main steps: depth 2 beats depth 1 in 27 games of 40,
+  3 beats 2 in 24 of 40, 4 beats 3 in 26 of 30 (35 of 40 in a first
+  run). The step from 2 to 3 is the smallest.
+* Noise weakens in proportion: at depth 2 a noise of 24 loses 22 games
+  of 40 to the same depth without it (no real change), 60 loses 34 of
+  40; at depth 1 a noise of 40 loses 32 of 40. Depth 2 with noise 24 is
+  no better than depth 1 (19 of 40), so the levels above 1 have none.
+* Searching to the very end once the stamina left is small (tried with
+  a horizon of 10 and 12 at depths 2, 3 and 4) changed no move at all:
+  by then the evaluation, which counts the moves left, is already
+  exact enough. It was taken out.
+* The colours: with the same setting on both sides white wins 65 % of
+  the openings at depth 1, 45 % at depth 2, 40 % at depth 3, and all
+  of them at depth 4 (10 openings). The game itself may favour one side;
+  the original app offers the pie rule for that (not done here).
+* Depth 5 is too slow for the browser (35 s for the first reply), and
+  the matches against depth 4 were not run.
+
+Ideas left: the pie rule; a book of openings for level 5, as the
+original has; a noise that shrinks as the game goes on, so that the
+weak levels do not throw away won endings.

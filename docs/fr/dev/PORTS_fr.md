@@ -1088,8 +1088,11 @@ Sur un téléphone, le clavier intégré de `platform.fs` tape dans la
 console, pas dans une fenêtre : il reste baissé tant qu'une fenêtre
 tourne (`context.ui.running`), seul son petit bouton reste, qui le
 rappelle jusqu'à la fermeture des fenêtres (2026-12-10, il couvrait le
-plateau de `ui_qaranta.fs` au démarrage). Essayé avec le profil Pixel 5
-de Playwright, pas sur un vrai téléphone.
+plateau de `ui_qaranta.fs` au démarrage). Un tap ne donne plus non plus
+le focus au champ caché de la console tant qu'une fenêtre tourne : avec
+le clavier intégré fermé (« native »), chaque tap sur le plateau
+faisait monter le clavier du téléphone (vu sur Android). Essayé avec le
+profil Pixel 5 de Playwright, pas sur un vrai téléphone.
 
 `ui-check-item ( a n xt -- w )` (2026-12-10) : une ligne de menu avec
 une coche, qu'un clic met ou enlève avant que xt tourne ; `ui-value@`

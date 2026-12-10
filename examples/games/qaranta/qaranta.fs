@@ -43,8 +43,7 @@
 \   m-piece m-from m-to ( m -- p | sq | sq )   the parts of a move
 \   >move ( a n -- m true | false )   reads "e3-g5"
 \   move>s ( m -- a n )       writes it;  sq>s ( sq -- a n ) writes "e3"
-\   level ( -- n )            depth of the search, 1 to 4 (value, 3 at first);
-\                             near the end it searches to the very end
+\   level ( -- n )            the strength, 1 to 5 (value, 3 at first; strengths)
 \   think ( -- m )            the move of the computer, 0 when there is none
 \   outcome ( -- n )          0 the game goes on, 1 the side to move has lost
 \   moves# ( -- n ) half moves played   qaranta-seed ( -- a )
@@ -204,7 +203,7 @@ create queue 64 cells allot   0 value qhead   0 value qtail
    side moves-left  side 1 xor moves-left -  16 *
    side mobility +  side 1 xor mobility - ;
 
-3 value level        \ depth of think, in half moves
+3 value level        \ the strength of think, 1 to 5 (strengths below); 0: as set
 0 value ply
 variable nodes
 \ the history of the moves that cut the search, by piece and square: they
@@ -258,11 +257,12 @@ create scores max-moves cells allot
        dup 0> if dup 1- score@ over score@ < else 0 then
      while dup dup 1- swap-both 1- repeat drop
    loop then ;
-: root {: depth | alpha s :}   \ scores the moves of mlist
+: root {: depth full | alpha s :}   \ scores the moves of mlist; full: each one exactly
    win-score negate 1- to alpha
    #legal 0 do
      i legal-move make-move  1 to ply
-     i 0= if win-score 1+ negate  alpha negate  depth 1- alpha-beta negate to s
+     i 0= full or if win-score 1+ negate  alpha full if drop win-score 1+ negate then negate
+                     depth 1- alpha-beta negate to s
      else
        alpha 1+ negate  alpha negate  depth 1- alpha-beta negate to s
        s alpha > if win-score 1+ negate  s 1- negate  depth 1- alpha-beta negate to s then
@@ -270,16 +270,36 @@ create scores max-moves cells allot
      0 to ply  unmake-move
      s i cells scores + !   s alpha > if s to alpha then
    loop ;
-: plies-left ( -- n )   \ at most, in the whole game: the stamina of the pieces that move
-   0  8 0 do i piece-moves? if i stamina-left + then loop ;
-: depth-wanted ( -- n )   \ the level, or to the very end when it is near
-   level 1 max  plies-left dup level 8 + > if drop else max then ;
+
+\ The strength of the computer: how deep it looks (half moves), and how much
+\ it blurs its choice (noise, in 16ths of a move left: a move within about
+\ that much of the best may be played instead). level 1 to 5 takes a line of
+\ the table; level 0 keeps the values as they are set. The table comes from
+\ matches between them (README, "The levels").
+2 value search-depth   0 value noise
+create strengths   \ depth, noise
+   1 , 40 ,     \ 1
+   1 ,  0 ,     \ 2
+   2 ,  0 ,     \ 3
+   3 ,  0 ,     \ 4
+   4 ,  0 ,     \ 5
+5 constant levels
+: strength! ( -- )   \ the values of level
+   level 1 levels 1+ within 0= if exit then
+   level 1- 2* cells strengths +  dup @ to search-depth  cell+ @ to noise ;
+: choose-move ( -- m )   \ the best move, or one near it with noise
+   noise 0=  0 score@ abs win-score 100 - >  or if 0 legal-move exit then   \ a won game: no blur
+   0  win-score negate 2*   ( best-i best-score )
+   #legal 0 do
+     i score@ noise 1+ qaranta-random +  2dup < if nip nip i swap else drop then
+   loop drop legal-move ;
 : think ( -- m )   \ the move of the computer for side, 0 when there is none
+   strength!
    0 nodes !  clear-cuts  legal to #legal  #legal 0= if 0 exit then
    #legal 1 = if 0 legal-move exit then
    shuffle
-   depth-wanted 1+ 1 do   \ deeper and deeper: the best move of one depth first
-     i root sort-root
+   search-depth 1 max 1+ 1 do   \ deeper and deeper: the best move of one depth first
+     i  noise 0<> i search-depth 1 max = and  root sort-root
      0 score@ abs  win-score 100 - > if leave then
    loop
-   0 legal-move ;
+   choose-move ;

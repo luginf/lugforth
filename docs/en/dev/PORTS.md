@@ -1022,8 +1022,11 @@ On a phone the built-in keyboard of `platform.fs` types into the
 console, not into a window: it stays down while a window runs
 (`context.ui.running`), and only its small button is shown, which
 brings it back until the windows close (2026-12-10, it covered the
-board of `ui_qaranta.fs` at the start). Tried with the Pixel 5 profile
-of Playwright, not on a real phone.
+board of `ui_qaranta.fs` at the start). A tap no longer gives the
+focus to the hidden textarea of the console either while a window
+runs: with the built-in keyboard closed ("native"), each tap on the
+board brought up the phone's own keyboard (seen on Android). Tried
+with the Pixel 5 profile of Playwright, not on a real phone.
 
 `ui-check-item ( a n xt -- w )` (2026-12-10): a line of a menu with a
 tick, which a click turns on or off before xt runs; `ui-value@` and

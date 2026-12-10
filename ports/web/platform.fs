@@ -503,6 +503,9 @@ if (!globalObj.write) {
       // Not while a game screen (sdl2.fs) is open: its taps are not typing,
       // and the focus would bring the keyboard over the game.
       if (context.sdl && context.sdl.open && !context.sdl.layer) { return; }
+      // Nor while a window of the ui words runs: it takes its keys from the page, and its own
+      // entries bring the keyboard when tapped; a tap on its board would bring it for nothing.
+      if (context.ui && context.ui.running) { return; }
       if (context.kbH) { return; }
       ta.focus({preventScroll: true});
     };

@@ -14,7 +14,7 @@
 \   terminal.html?run=ui_qaranta.fs   (the web build)
 \ Click a piece, then the square where it goes. The dots under a piece are
 \ the moves it has left. Keys: n new, u undo, f sides, t two players,
-\ 1 to 4 the level, c the next board (the menu Board, board_themes.fs),
+\ 1 to 5 the level, c the next board (the menu Board, board_themes.fs),
 \ p the next pieces (the menu Pieces: colour, black and white, ink).
 
 ui
@@ -176,6 +176,7 @@ defer next-think
    then ;
 : level! ( n -- )   to level status ;
 : level-1 1 level! ;   : level-2 2 level! ;   : level-3 3 level! ;   : level-4 4 level! ;
+: level-5 5 level! ;
 : theme! ( n -- )   to board-theme refresh ;
 : next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
 : pieces! ( n -- )   to piece-style refresh ;
@@ -197,7 +198,7 @@ defer next-think
      [char] t of two! endof
      [char] c of next-theme endof
      [char] p of next-pieces endof
-     dup [char] 1 [char] 5 within if dup [char] 0 - level! then
+     dup [char] 1 [char] 6 within if dup [char] 0 - level! then
    endcase ;
 : rules ( -- )
    s" Click a piece, then the square where it goes. A piece slides any number of free squares: the Diamond (+) orthogonally, the Square (x) diagonally, the Circle (o) in all eight directions, the Triangle forward, left and right, never backward. It cannot jump. The square it leaves collapses for good: nothing enters or crosses it again. Each piece has 7 moves (the dots under it). No captures: the side that cannot move on its turn loses."
@@ -228,7 +229,8 @@ defer next-think
    ]ui-menu
    s" Level" ui-menu[
      s" 1 (easy)" ['] level-1 ui-item   s" 2" ['] level-2 ui-item
-     s" 3" ['] level-3 ui-item   s" 4 (slow)" ['] level-4 ui-item
+     s" 3" ['] level-3 ui-item   s" 4" ['] level-4 ui-item
+     s" 5 (slow)" ['] level-5 ui-item
    ]ui-menu
    s" Board" ui-menu[
      s" Classic" ['] classic-board ui-item   s" Green" ['] green-board ui-item

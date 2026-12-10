@@ -2173,10 +2173,14 @@ JavaScript de son jeu. Aucun code n'en est repris. Détails dans
 - La recherche : alpha-bêta en approfondissement itératif, historique
   des coupures, fenêtres nulles ; une évaluation par les coups que
   chaque camp peut encore jouer (une pièce bloquée l'est pour de bon).
-  Jusqu'à la fin de la partie dès que l'endurance restante des pièces
-  mobiles est au plus niveau+8. Le niveau 4 est le plus lent proposé :
-  6 s pour la première réponse dans Chromium. Noir gagne la plupart
-  des parties entre ordinateurs de même niveau.
+- Niveaux (2026-12-10) : cinq, une profondeur de 1 à 4 et un bruit sur
+  le choix du coup pour le niveau 1, réglés par des matchs aux
+  ouvertures tirées au hasard, dans les deux couleurs (README, « The
+  levels »). Le niveau 5 met 6 s pour la première réponse dans
+  Chromium. Piège rencontré : sans ouvertures au hasard les matchs
+  rejouent la même partie, un « 10 sur 10 » était une seule partie ; et
+  un mot `pick` dans le moteur cachait le PICK standard pour les tests.
+  La recherche exacte en fin de partie ne changeait aucun coup : retirée.
 - Testé : `qaranta_tests.fs` (102 vérifications, dans `make -C
   examples test-ports`), lu avec `layers-base` (vérifié avec un `-rot`
   ajouté exprès) ; la fenêtre dans Chromium sans écran (Playwright : un

@@ -2109,10 +2109,14 @@ used. Details in `examples/games/qaranta/README.md`.
   two files (not written yet).
 - The search: alpha-beta with iterative deepening, history of the
   cuts, null windows; an evaluation by the moves each side may still
-  make (a piece that cannot move now never will). To the end of the
-  game once the stamina left of the movable pieces is at most level+8.
-  Level 4 is the slowest offered: 6 s for the first reply in Chromium.
-  Black wins most games between computers of equal level.
+  make (a piece that cannot move now never will).
+- Levels (2026-12-10): five, a depth of 1 to 4 and a noise on the
+  choice of the move for level 1, set from matches with random
+  openings, both colours (README, "The levels"). Level 5 takes 6 s for
+  the first reply in Chromium. Trap met: matches without random
+  openings replay the same game, a "10 out of 10" was one game; and a
+  word named `pick` in the engine hid the standard PICK for the tests.
+  The exact search near the end changed no move and was removed.
 - Tested: `qaranta_tests.fs` (102 checks, in `make -C examples
   test-ports`), read with `layers-base` (checked with a `-rot` added on
   purpose); the window in headless Chromium (Playwright: a click on a
