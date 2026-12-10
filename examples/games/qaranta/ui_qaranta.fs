@@ -14,7 +14,8 @@
 \   terminal.html?run=ui_qaranta.fs   (the web build)
 \ Click a piece, then the square where it goes. The dots under a piece are
 \ the moves it has left. Keys: n new, u undo, f sides, t two players,
-\ 1 to 4 the level, c the next board (the menu Board, board_themes.fs).
+\ 1 to 4 the level, c the next board (the menu Board, board_themes.fs),
+\ p the next pieces (the menu Pieces: colour, black and white, ink).
 
 ui
 
@@ -25,7 +26,7 @@ include ../board_themes.fs
 56 value sq-size      \ a square: it follows the size of the window
 0 value board-x   0 value board-y   \ the top left of the board on the canvas
 
-0 value w-status   0 value w-info   0 value w-stamina
+0 value w-status   0 value w-info   0 value w-stamina   0 value w-two
 0 value thinking
 
 ( ---- Drawing on the canvas ---- )
@@ -50,48 +51,77 @@ include ../board_themes.fs
    up if 0 h negate pt  h h 3 4 */ pt  h negate h 3 4 */ pt
    else 0 h pt  h negate h -3 4 */ pt  h h -3 4 */ pt then
    board-fill ;
-: symbol {: k up ink paper | h t :}   \ the shape of a piece, in the ink
-   16 part to h   5 part to t   ink ui-ink
+\ The pieces, menu Pieces: 0 tokens in colour (white in red, black in blue), 1 tokens in
+\ black and white, 2 ink: the bare shapes, larger, white or black with an edge of the other
+0 value piece-style
+: symbol {: k up ink paper o | h t :}   \ the shape of a piece, o thicker all round
+   piece-style 2 = if 21 part to h  6 part to t else 16 part to h  5 part to t then
+   ink ui-ink
    k case
-     0 of h t 2/ hbar  h t 2/ vbar endof                        \ Diamond: +
-     1 of h 5 4 */ up triangle  paper ui-ink  h 9 16 */ up triangle endof
-     2 of h 3 4 */ to h  t 3 8 */ to t                              \ Square: x
+     0 of h o + t 2/ o + hbar  h o + t 2/ o + vbar endof                \ Diamond: +
+     1 of h 5 4 */ o 2* + up triangle                                     \ Triangle
+          paper ui-ink  h 9 16 */ o 2* - up triangle endof
+     2 of h 3 4 */ o 7 10 */ + to h  t 3 8 */ o 7 10 */ + to t            \ Square: x
           h negate h negate h h t negate t bar  h negate h h h negate t t bar endof
-     3 of cx cy h ink board-disc  cx cy h t - paper board-disc endof \ Circle: o
+     3 of cx cy h o + ink board-disc  cx cy h t - o - paper board-disc endof   \ Circle: o
    endcase ;
-: piece-colours ( p -- rim body ink )   \ white in red, black in blue
+
+: piece-colours ( p -- rim body ink )
+   piece-style if
+     piece-side if $f0f0f0 $141414 $ffffff else $141414 $ffffff $000000 then exit
+   then
    piece-side if $9a9a9a $26262e $78b4ff else $6a6a6a $f4efe2 $c02828 then ;
-: pips {: p x y | n ink :}   \ the moves left: a dot each, under the piece
-   p stamina-left to n   p piece-colours to ink 2drop
+: pips {: p x y | n rim body ink :}   \ the moves left: a dot each, under the piece
+   p stamina-left to n   p piece-colours to ink to body to rim
    7 0 do
      x 16 * 15 i 7 * + part +  y 16 * 66 part +
-     i n < if 3 part ink else 2 part $909090 then board-disc
+     i n < if
+       piece-style if
+         2dup 3 part rim board-disc  2 part body board-disc
+       else 3 part ink board-disc then
+     else 2 part $909090 board-disc then
    loop ;
-: draw-piece {: p x y | rim body ink up :}
+: draw-piece {: p x y paper | rim body ink up :}   \ paper: the colour of the square
    p piece-colours to ink to body to rim
    x 16 * 36 part + to cx   y 16 * 32 part + to cy
-   cx cy 28 part rim board-disc   cx cy 26 part body board-disc
    p piece-side 0= flipped 0= = to up   \ forward: up the screen for the side below
-   p piece-kind up ink body symbol
+   piece-style 2 = if   \ ink: the shape in the colour of its side, edged with the other
+     p piece-kind up rim paper 4 part symbol
+     p piece-kind up body paper 0 symbol
+   else
+     cx cy 28 part rim board-disc   cx cy 26 part body board-disc
+     p piece-kind up ink body 0 symbol
+   then
    p x y pips ;
 : draw-void {: sq x y :}   \ a square that has collapsed
    x y sq-size sq-size  sq last-square? if $5a4a30 else $1e1e22 then board-rect
    x sq-size 8 / +  y sq-size 8 / +  sq-size 3 4 */ dup $101012 board-rect ;
-: draw-square {: sq | x y p :}
+$f0a818 constant last-frame-color   \ amber: seen on light, dark and void squares
+: frame {: x y rgb | b :}   \ a thick border inside a square
+   sq-size 12 / 2 max to b
+   x y sq-size b rgb board-rect   x y sq-size + b - sq-size b rgb board-rect
+   x y b sq-size rgb board-rect   x sq-size + b - y b sq-size rgb board-rect ;
+: draw-square {: sq | x y p paper :}
    sq sq-size >screen  board-y + to y  board-x + to x
-   sq void? if sq x y draw-void exit then
-   sq 8 /mod + 1 and 0= to p
-   x y sq-size p board-square
-   sq piece-at to p
-   p 0< 0= if
-     p selected = if x y sq-size sq-size chosen-color theme-color board-rect
-     else sq last-square? if x y sq-size sq-size last-dark-color theme-color board-rect then
+   sq void? if
+     sq x y draw-void
+   else
+     sq 8 /mod + 1 and 0= to p
+     x y sq-size p board-square
+     p if light-color else dark-color then theme-color to paper
+     sq piece-at to p
+     p 0< 0= if
+       p selected = if chosen-color theme-color to paper  x y sq-size sq-size paper board-rect
+       else sq last-square? if
+         last-dark-color theme-color to paper  x y sq-size sq-size paper board-rect
+       then then
+       p x y paper draw-piece
      then
-     p x y draw-piece
+     sq target? if
+       x 16 * 36 part +  y 16 * 36 part +  8 part  dot-color theme-color board-disc
+     then
    then
-   sq target? if
-     x 16 * 36 part +  y 16 * 36 part +  8 part  dot-color theme-color board-disc
-   then ;
+   sq last-square? if x y last-frame-color frame then ;   \ where the last move left and arrived
 : draw-board ( -- )   64 0 do i draw-square loop ;
 
 ( ---- What the labels say ---- )
@@ -121,6 +151,7 @@ create text 100 allot   0 value text#
    s" , level " text+  [char] 0 level + char+text
    last-move if s" . Last move: " text+ last-move move>s text+ then
    w-info show
+   computer 0< w-two ui-value!   \ the tick of the menu Game
    text0  0 stamina-of s"    " text+ 1 stamina-of  w-stamina show ;
 : refresh ( -- )   layout ui-erase draw-board status ;
 
@@ -147,6 +178,9 @@ defer next-think
 : level-1 1 level! ;   : level-2 2 level! ;   : level-3 3 level! ;   : level-4 4 level! ;
 : theme! ( n -- )   to board-theme refresh ;
 : next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
+: pieces! ( n -- )   to piece-style refresh ;
+: colour-pieces 0 pieces! ;   : bw-pieces 1 pieces! ;   : ink-pieces 2 pieces! ;
+: next-pieces ( -- )   piece-style 1+ 3 mod pieces! ;
 : classic-board 0 theme! ;   : green-board 1 theme! ;   : blue-board 2 theme! ;
 : slate-board 3 theme! ;   : walnut-board 4 theme! ;   : marble-board 5 theme! ;
 : play-white thinking 0= if 0 play-as then ;
@@ -154,7 +188,7 @@ defer next-think
 : new-game! thinking 0= if restart then ;
 : undo! thinking 0= if take-back then ;
 : sides! thinking 0= if change-sides then ;
-: two! thinking 0= if two-players then ;
+: two! thinking 0= if two-players then status ;   \ status puts the tick right
 : on-key ( -- )
    ui-key case
      [char] n of new-game! endof
@@ -162,6 +196,7 @@ defer next-think
      [char] f of sides! endof
      [char] t of two! endof
      [char] c of next-theme endof
+     [char] p of next-pieces endof
      dup [char] 1 [char] 5 within if dup [char] 0 - level! then
    endcase ;
 : rules ( -- )
@@ -188,7 +223,7 @@ defer next-think
      s" Undo" ['] undo! ui-item
      s" Play white" ['] play-white ui-item
      s" Play black" ['] play-black ui-item
-     s" Two players" ['] two! ui-item
+     s" Two players" ['] two! ui-check-item to w-two
      s" Quit" ['] ui-quit ui-item
    ]ui-menu
    s" Level" ui-menu[
@@ -199,6 +234,10 @@ defer next-think
      s" Classic" ['] classic-board ui-item   s" Green" ['] green-board ui-item
      s" Blue" ['] blue-board ui-item   s" Slate" ['] slate-board ui-item
      s" Walnut" ['] walnut-board ui-item   s" Marble" ['] marble-board ui-item
+   ]ui-menu
+   s" Pieces" ui-menu[
+     s" Colour" ['] colour-pieces ui-item   s" Black and white" ['] bw-pieces ui-item
+     s" Ink" ['] ink-pieces ui-item
    ]ui-menu
    s" Help" ui-menu[
      s" How to play" ['] rules ui-item

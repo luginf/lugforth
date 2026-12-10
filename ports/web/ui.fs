@@ -787,6 +787,24 @@ r~
     U.watch(e, 'click', id);
     U.menus[U.menus.length - 1].appendChild(e);
   };
+  U.checkItem = function(text, id) {   // a line of the menu with a tick, a handle as a widget
+    if (!U.menus.length) { return 0; }
+    var e = el('div', 'padding:5px 18px 5px 4px;cursor:pointer;');
+    var tick = el('span', 'display:inline-block;width:14px;');
+    e.appendChild(tick);
+    e.appendChild(document.createTextNode(text));
+    e.setAttribute('data-ui', 'item');
+    e.uiTick = false;
+    e.uiShowTick = function() { tick.textContent = e.uiTick ? '\u2713' : ''; };
+    e.onmouseenter = function() { e.style.background = '#cdd7e3'; };
+    e.onmouseleave = function() { e.style.background = ''; };
+    e.addEventListener('click', function() { e.uiTick = !e.uiTick; e.uiShowTick(); });
+    U.watch(e, 'click', id);
+    U.menus[U.menus.length - 1].appendChild(e);
+    U.widgets.push(e);
+    e.uiHandle = U.widgets.length;
+    return U.widgets.length;
+  };
 
   // ---- Reading and changing ----
   U.setText = function(w, text) {
@@ -811,6 +829,7 @@ r~
     var e = U.get(w);
     if (!e) { return 0; }
     if (e.uiBox) { return e.uiBox.checked ? -1 : 0; }
+    if (e.uiTick !== undefined) { return e.uiTick ? -1 : 0; }
     if (e.tagName === 'SELECT') { return e.selectedIndex + 1; }
     var v = Math.round(Number(e.value));
     return isNaN(v) ? 0 : v;
@@ -819,6 +838,7 @@ r~
     var e = U.get(w);
     if (!e) { return; }
     if (e.uiBox) { e.uiBox.checked = v !== 0; return; }
+    if (e.uiTick !== undefined) { e.uiTick = v !== 0; e.uiShowTick(); return; }
     if (e.tagName === 'SELECT') { e.selectedIndex = v - 1; return; }
     e.value = v;
   };
@@ -1502,6 +1522,9 @@ JSWORD: ui-js-menu-end { }
 JSWORD: ui-js-item { a n id }
   context.ui.item(GetString(a, n), id);
 ~
+JSWORD: ui-js-check-item { a n id -- w }
+  return context.ui.checkItem(GetString(a, n), id);
+~
 JSWORD: ui-js-set-text { a n w }
   context.ui.setText(w, GetString(a, n));
 ~
@@ -1775,6 +1798,8 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 \ a flat button with a picture above its text, an icon: a w h as ui-picture-button
 : ui-icon ( a w h ta tn xt -- )   ui-id ui-js-icon ;
 : ui-item ( a n xt -- )   ui-id ui-js-item ;
+\ a line of the menu with a tick: a click ticks or unticks it, then runs xt; ui-value@ ui-value!
+: ui-check-item ( a n xt -- w )   ui-id ui-js-check-item ;
 : ui-onchange ( xt -- )   ui-id ui-last swap ui-js-watch ;
 
 ( ---- Keys and time ---- )

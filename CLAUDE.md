@@ -68,7 +68,7 @@ with `lugforth`, `lugforth-mini` and `gforth` when it is installed.
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.10.1 (2026-12-10). The release tag is
+under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.10.2 (2026-12-10). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)
@@ -120,5 +120,5 @@ goes in NOTICE with its text.
 The JavaScript of `ports/web/platform.fs` and `sdl2.fs` sits in `r~ ... ~` blocks, themselves inside a JS template string of the built
 `lugforth.js`: a `~` or a backtick in it breaks every page (use `String.fromCharCode(126, 96)`). On a phone (not the Android app, `; wv)` in the
 user agent) platform.fs draws a built-in keyboard (az-/qw- button, Tab on the letters page; arrows and Esc on the numbers page, sticky Ctrl, paste, two symbol pages, "native"
-to get the phone's own keyboard back, choices in localStorage `lugkb-*`). Tested in headless Chrome with a mobile user agent driven over
+to get the phone's own keyboard back, choices in localStorage `lugkb-*`; down while a `ui` window runs, its small button brings it). Tested in headless Chrome with a mobile user agent driven over
 the DevTools protocol (mouse events on the buttons), not on a real phone.

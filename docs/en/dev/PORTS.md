@@ -1018,6 +1018,21 @@ Tested in headless Chrome: the checks of `ports/iup/tests.fs` (run by
 hand, `testing.fs` does not load there), the three programs with mouse
 and keys, a phone user agent. Not tested: Firefox, Safari, a real phone.
 
+On a phone the built-in keyboard of `platform.fs` types into the
+console, not into a window: it stays down while a window runs
+(`context.ui.running`), and only its small button is shown, which
+brings it back until the windows close (2026-12-10, it covered the
+board of `ui_qaranta.fs` at the start). Tried with the Pixel 5 profile
+of Playwright, not on a real phone.
+
+`ui-check-item ( a n xt -- w )` (2026-12-10): a line of a menu with a
+tick, which a click turns on or off before xt runs; `ui-value@` and
+`ui-value!` read and set it. In the browser a `div` with a tick span,
+kept in the widgets so that its handle works as one; IUP: an item with
+`AUTOTOGGLE` (`lug_set_value` takes "item" as "toggle"); Haiku: a
+`BMenuItem` marked by the window when its message comes, its handle
+kept in a set as it is not a view (written blind, not built).
+
 
 ### Windows (liblugiup.dll) - 2026-11-28
 

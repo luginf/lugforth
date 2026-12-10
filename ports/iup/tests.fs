@@ -21,6 +21,7 @@ ui
 0 value t-entry   0 value t-check   0 value t-list   0 value t-choice
 0 value t-slider  0 value t-text    0 value t-label
 0 value t-b1      0 value t-b2      0 value t-b3
+0 value t-tick
 0 value hits
 
 : t-hit   1 +to hits ;
@@ -41,7 +42,8 @@ ui
     ui-choice to t-choice   s" rouge" t-choice ui-add   s" vert" t-choice ui-add
     ui-slider to t-slider
     ui-textarea to t-text
-  s" Fichier" ui-menu[   s" Dix" ['] t-hit10 ui-item   ]ui-menu ;
+  s" Fichier" ui-menu[   s" Dix" ['] t-hit10 ui-item
+    s" Coche" ['] t-hit ui-check-item to t-tick   ]ui-menu ;
 
 : test-text
   t-build
@@ -55,7 +57,10 @@ ui
   t-check ui-value@ 0 =assert   -1 t-check ui-value!   t-check ui-value@ -1 =assert
   t-list ui-value@ 0 =assert   2 t-list ui-value!   t-list ui-value@ 2 =assert
   t-choice ui-value@ 1 =assert
-  42 t-slider ui-value!   t-slider ui-value@ 42 =assert ;
+  42 t-slider ui-value!   t-slider ui-value@ 42 =assert
+  t-tick 0<> -1 =assert
+  t-tick ui-value@ 0 =assert   -1 t-tick ui-value!   t-tick ui-value@ -1 =assert
+  0 t-tick ui-value!   t-tick ui-value@ 0 =assert ;
 
 ( The presses are queued, then ui-run obeys them: the one that fails must not stop it. )
 e: test-run   ( evaluated at run time, after only forth: ui again )

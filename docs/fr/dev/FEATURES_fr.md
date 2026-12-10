@@ -2181,10 +2181,17 @@ JavaScript de son jeu. Aucun code n'en est repris. Détails dans
   examples test-ports`), lu avec `layers-base` (vérifié avec un `-rot`
   ajouté exprès) ; la fenêtre dans Chromium sans écran (Playwright : un
   clic sur une pièce montre ses points, un coup, la réponse de
-  l'ordinateur). Pas essayé avec IUP ni sur Haiku.
+  l'ordinateur) ; la fenêtre avec IUP sous Xvfb (elle s'ouvre et
+  dessine, 2026-12-10). Pas sur Haiku.
 - Piège rencontré à nouveau (PITFALLS) : une locale nommée `i` cachait
   l'indice d'une boucle `do` ; le tri des coups ne faisait rien, sans
   erreur.
 - Les pièces absentes d'une position (`clear-board`) ne doivent pas
   bouger : elles n'ont pas d'endurance, sinon le générateur lit hors de
   la grille.
+- 2026-12-10 : Two players est un `ui-check-item` (un nouveau mot,
+  PORTS_fr.md, section ui dans le navigateur), sa coche suit
+  `computer` ; le menu Pieces (touche `p`) ajoute des jetons en noir et
+  blanc et des formes nues à l'encre, bordées de l'autre couleur ; sur
+  un téléphone le clavier intégré ne monte plus par-dessus la fenêtre.
+  Essayé dans Chromium sans écran, bureau et profil Pixel 5.

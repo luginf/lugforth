@@ -700,6 +700,18 @@ void lug_item(const char *a, intptr_t n, intptr_t id) {
   IupAppend(menus[menu_top], ih);
 }
 
+Ihandle *lug_check_item(const char *a, intptr_t n, intptr_t id) {   // with a tick, a handle
+  if (!menu_top) { return 0; }
+  Ihandle *ih = IupMenuItem(0);
+  titled(ih, a, n);
+  tag(ih);
+  IupSetAttribute(ih, "AUTOTOGGLE", "YES");
+  IupSetAttribute(ih, "VALUE", "OFF");
+  watch(ih, "ACTION", id);
+  IupAppend(menus[menu_top], ih);
+  return ih;
+}
+
 static const char *text_name(Ihandle *ih) {   // the attribute that holds the text of ih
   return is(ih, "label") || is(ih, "button") || is(ih, "toggle") ? "TITLE" : "VALUE";
 }
@@ -726,7 +738,7 @@ intptr_t lug_value(Ihandle *ih) {   // check: -1 or 0; list, choice: the item fr
 
 void lug_set_value(Ihandle *ih, intptr_t v) {
   if (!ih) { return; }
-  if (is(ih, "toggle")) {
+  if (is(ih, "toggle") || is(ih, "item")) {
     IupSetAttribute(ih, "VALUE", v ? "ON" : "OFF");
   } else {
     IupSetInt(ih, "VALUE", (int) v);

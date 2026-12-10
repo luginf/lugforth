@@ -103,6 +103,7 @@ côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
 | `ui-menu[` | `( a n -- )` | un menu de la barre, ou un sous-menu |
 | `]ui-menu` | `( -- )` | sa fin |
 | `ui-item` | `( a n xt -- )` | une ligne du menu, qui exécute xt |
+| `ui-check-item` | `( a n xt -- w )` | une ligne du menu avec une coche : un clic la met ou l'enlève, puis exécute xt ; `ui-value@` et `ui-value!` la lisent et la posent |
 | `ui-last` | `( -- w )` | l'élément qui vient d'être ajouté |
 | `ui-onchange` | `( xt -- )` | xt s'exécute quand le dernier élément change |
 

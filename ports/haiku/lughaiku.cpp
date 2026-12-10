@@ -41,6 +41,7 @@
 #include <MenuBar.h>
 #include <MenuField.h>
 #include <MenuItem.h>
+#include <set>
 #include <MessageFilter.h>
 #include <MessageRunner.h>
 #include <NodeInfo.h>
@@ -126,6 +127,7 @@ static void start(void) {
 // ---- The window and what it holds ----
 
 static std::map<BView *, long> changes;   // widget -> action of ui-onchange
+static std::set<BMenuItem *> ticks;   // the lines of ui-check-item: their handles are not views
 
 // A window knows its number, and what its thread needs without the globals of Forth:
 // the actions of its keys and of the size of its canvas, the size asked for.
@@ -169,9 +171,15 @@ void LugWindow::MessageReceived(BMessage *message) {
     void *view;
     switch (message->what) {
       case MSG_ACTION:
-      case MSG_TIMER:
+      case MSG_TIMER: {
+        void *tick;   // a line of ui-check-item: ticked or unticked, then its action
+        if (message->FindPointer("tick", &tick) == B_OK && ticks.count((BMenuItem *) tick)) {
+          BMenuItem *item = (BMenuItem *) tick;
+          item->SetMarked(!item->IsMarked());
+        }
         if (message->FindInt32("id", &id) == B_OK) { push(win, id); }
         break;
+      }
       case MSG_CHANGE:
         if (message->FindPointer("view", &view) == B_OK) { changed((BView *) view); }
         break;
@@ -1091,6 +1099,18 @@ void lug_item(const char *a, long n, long id) {
   item->SetTarget(window);
 }
 
+long lug_check_item(const char *a, long n, long id) {   // with a tick, a handle (not a view)
+  if (!menu_top) { return 0; }
+  Locked locked;
+  BMessage *m = action(id);
+  BMenuItem *item = new BMenuItem(text_of(a, n).c_str(), m);
+  m->AddPointer("tick", item);
+  menus[menu_top]->AddItem(item);
+  item->SetTarget(window);
+  ticks.insert(item);
+  return (long) item;
+}
+
 // Programs changing a widget do not run its action: the message is taken off meanwhile.
 void lug_set_text(BView *view, const char *a, long n) {
   if (!view) { return; }
@@ -1131,6 +1151,8 @@ const char *lug_text(BView *view) {
 
 long lug_value(BView *view) {   // check: -1 or 0; list, choice: the item from 1, 0 for none; slider
   if (!view) { return 0; }
+  BMenuItem *tick = (BMenuItem *) (void *) view;
+  if (ticks.count(tick)) { Locked locked(tick->Menu()); return tick->IsMarked() ? -1 : 0; }
   Locked locked(view);
   if (lists.count(view)) { return lists[view]->CurrentSelection() + 1; }
   if (BMenuField *field = dynamic_cast<BMenuField *>(view)) {
@@ -1144,6 +1166,8 @@ long lug_value(BView *view) {   // check: -1 or 0; list, choice: the item from 1
 
 void lug_set_value(BView *view, long value) {
   if (!view) { return; }
+  BMenuItem *tick = (BMenuItem *) (void *) view;
+  if (ticks.count(tick)) { Locked locked(tick->Menu()); tick->SetMarked(value != 0); return; }
   Locked locked(view);
   if (lists.count(view)) {
     BListView *list = lists[view];

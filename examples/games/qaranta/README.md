@@ -67,10 +67,17 @@ puzzles, online play, its six levels of computer).
 Click one of your pieces: the dots show where it can go; click one of
 them. Click the piece again to put it down. The dots under a piece are
 the moves it has left, and the line under the board gives them all
-(`+7 ^7 x7 o7`, `v` for the black Triangle). The square the last move
-left is framed in brown. Keys: `n` new game, `u` undo, `f` change
-sides, `t` two players, `1` to `4` the level, `c` the next board. The
-menus give the same, and Help the rules and the credits.
+(`+7 ^7 x7 o7`, `v` for the black Triangle). The two squares of the
+last move, the one it left and the one it reached, are framed in
+amber. Keys: `n` new game, `u` undo, `f` change sides, `t` two
+players, `1` to `4` the level, `c` the next board, `p` the next
+pieces. The menus give the same (Two players has a tick in the
+menu Game while it is on), and Help the rules and the credits.
+
+The menu Pieces: Colour (tokens, white in red and black in blue),
+Black and white (tokens, black shapes on white, white on black), Ink
+(the bare shapes, larger, as drawn on the paper sheet: white edged with
+black, black edged with white).
 
 ## The engine
 

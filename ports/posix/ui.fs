@@ -97,6 +97,7 @@ z" lug_clear" 1 ui-fn  lug-clear           z" lug_on_change" 2 ui-fn  lug-on-cha
 z" lug_row" 0 ui-fn  lug-row               z" lug_col" 0 ui-fn  lug-col
 z" lug_end" 0 ui-fn  lug-end               z" lug_menu" 2 ui-fn  lug-menu
 z" lug_menu_end" 0 ui-fn  lug-menu-end     z" lug_item" 3 ui-fn  lug-item
+z" lug_check_item" 3 ui-fn  lug-check-item
 z" lug_set_text" 3 ui-fn  lug-set-text     z" lug_text" 1 ui-fn  lug-text
 z" lug_value" 1 ui-fn  ui-value@           z" lug_set_value" 2 ui-fn  lug-set-value
 z" lug_message" 2 ui-fn  lug-message       z" lug_file" 1 ui-fn  lug-file
@@ -204,6 +205,8 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 \ a flat button with a picture above its text, an icon: a w h as ui-picture-button
 : ui-icon ( a w h ta tn xt -- )   ui-id lug-icon drop ;
 : ui-item ( a n xt -- )   ui-id lug-item drop ;
+\ a line of the menu with a tick: a click ticks or unticks it, then runs xt; ui-value@ ui-value!
+: ui-check-item ( a n xt -- w )   ui-id lug-check-item ;
 : ui-onchange ( xt -- )   ui-id ui-last swap lug-on-change drop ;
 
 ( ---- Keys and time ---- )

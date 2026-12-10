@@ -2116,9 +2116,15 @@ used. Details in `examples/games/qaranta/README.md`.
 - Tested: `qaranta_tests.fs` (102 checks, in `make -C examples
   test-ports`), read with `layers-base` (checked with a `-rot` added on
   purpose); the window in headless Chromium (Playwright: a click on a
-  piece shows its dots, a move, the reply of the computer). Not tried
-  with IUP or on Haiku.
+  piece shows its dots, a move, the reply of the computer); the window
+  with IUP under Xvfb (it opens and draws, 2026-12-10). Not on Haiku.
 - Trap met again (PITFALLS): a local named `i` hid the index of a `do`
   loop; the move ordering did nothing, and no error.
 - Pieces left out of a position (`clear-board`) must not move: they
   get no stamina, or the generator reads outside the grid.
+- 2026-12-10: Two players is a `ui-check-item` (a new word, PORTS.md,
+  section ui in the browser), its tick follows `computer`; the menu
+  Pieces (key `p`) adds tokens in black and white and bare shapes in
+  ink, edged with the other colour; on a phone the built-in keyboard no
+  longer comes up over the window. Tried in headless Chromium, desktop
+  and Pixel 5 profile.

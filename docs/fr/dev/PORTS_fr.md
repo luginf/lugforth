@@ -1084,6 +1084,22 @@ sources avec `cmake/IUPDriver*.cmake`.
 
 ### Dans le navigateur (ports/web/ui.fs) - 2026-11-28
 
+Sur un téléphone, le clavier intégré de `platform.fs` tape dans la
+console, pas dans une fenêtre : il reste baissé tant qu'une fenêtre
+tourne (`context.ui.running`), seul son petit bouton reste, qui le
+rappelle jusqu'à la fermeture des fenêtres (2026-12-10, il couvrait le
+plateau de `ui_qaranta.fs` au démarrage). Essayé avec le profil Pixel 5
+de Playwright, pas sur un vrai téléphone.
+
+`ui-check-item ( a n xt -- w )` (2026-12-10) : une ligne de menu avec
+une coche, qu'un clic met ou enlève avant que xt tourne ; `ui-value@`
+et `ui-value!` la lisent et la posent. Dans le navigateur un `div` avec
+la coche, rangé parmi les widgets pour que son numéro serve comme tel ;
+IUP : un item avec `AUTOTOGGLE` (`lug_set_value` traite "item" comme
+"toggle") ; Haiku : un `BMenuItem` marqué par la fenêtre à l'arrivée de
+son message, son numéro gardé dans un ensemble car ce n'est pas une vue
+(écrit à l'aveugle, pas compilé).
+
 Les mêmes mots, faits d'éléments du DOM, chargés par `ui` (dans
 `lugforth.js`). La file des actions et les algorithmes de dessin sont
 ceux de `lugiup.c`, donc `ui-pixel@` donne les mêmes valeurs: après un

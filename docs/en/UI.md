@@ -98,6 +98,7 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 | `ui-menu[` | `( a n -- )` | a menu of the bar, or a submenu |
 | `]ui-menu` | `( -- )` | its end |
 | `ui-item` | `( a n xt -- )` | a line of the menu, that runs xt |
+| `ui-check-item` | `( a n xt -- w )` | a line of the menu with a tick: a click ticks or unticks it, then runs xt; `ui-value@` and `ui-value!` read and set it |
 | `ui-last` | `( -- w )` | the widget just added |
 | `ui-onchange` | `( xt -- )` | xt runs when the last widget changes |
 
@@ -107,7 +108,7 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 |---|---|---|
 | `ui-text@` | `( w -- a n )` | the text: copy it to keep it |
 | `ui-text!` | `( a n w -- )` | changes it |
-| `ui-value@` | `( w -- n )` | check: true or false; list and choice: the line from 1, 0 for none; slider |
+| `ui-value@` | `( w -- n )` | check and check item: true or false; list and choice: the line from 1, 0 for none; slider |
 | `ui-value!` | `( n w -- )` | changes it |
 | `ui-add` | `( a n w -- )` | a line more in a list or choice |
 | `ui-clear` | `( w -- )` | empties it |

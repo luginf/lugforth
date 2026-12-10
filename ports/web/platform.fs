@@ -646,6 +646,11 @@ if (!globalObj.write) {
   // kept in localStorage.
   if (context.mobile && !/; wv\)/.test(navigator.userAgent) && !window.lugNoKeyboard) {   // a page can set lugNoKeyboard
     var kbLayout = 'azerty', kbOn = true, kbPage = 0, kbShift = false;
+    // A window of the ui words takes its keys from the page, not from the console: the keyboard
+    // stays down while one is open, unless asked for with the small button (kbWanted).
+    var kbWanted = false;
+    function kbUi() { return !!(context.ui && context.ui.running); }
+    function kbGame() { return !!(context.sdl && context.sdl.open && !context.sdl.layer); }
     try {
       kbLayout = localStorage.getItem('lugkb-layout') === 'qwerty' ? 'qwerty' : 'azerty';
       kbOn = localStorage.getItem('lugkb-on') !== '0';
@@ -679,11 +684,11 @@ if (!globalObj.write) {
     }
     function kbPaste() { context.Paste(); }
     function kbHide() {
-      kbOn = false; try { localStorage.setItem('lugkb-on', '0'); } catch (e) {}
-      kbDraw(); ta.focus({preventScroll: true});
+      kbOn = false; kbWanted = false; try { localStorage.setItem('lugkb-on', '0'); } catch (e) {}
+      kbDraw(); if (!kbUi()) { ta.focus({preventScroll: true}); }
     }
     function kbOpen() {
-      kbOn = true; try { localStorage.setItem('lugkb-on', '1'); } catch (e) {}
+      kbOn = true; kbWanted = kbUi(); try { localStorage.setItem('lugkb-on', '1'); } catch (e) {}
       ta.blur(); kbDraw();
     }
     kbShow.addEventListener('pointerdown', function(e) { e.preventDefault(); kbOpen(); });
@@ -734,9 +739,10 @@ if (!globalObj.write) {
     function kbStop() { if (kbTimer) { clearTimeout(kbTimer); clearInterval(kbTimer); kbTimer = null; } }
     function kbDraw() {
       kbStop();
-      var shown = kbOn && !(context.sdl && context.sdl.open && !context.sdl.layer);
+      var down = kbGame() ? 2 : (kbUi() && !kbWanted ? 1 : 0);   // 2: nothing over a game, 1: only the button
+      var shown = kbOn && !down;
       kbEl.style.display = shown ? '' : 'none';
-      kbShow.style.display = !kbOn && !(context.sdl && context.sdl.open && !context.sdl.layer) ? '' : 'none';
+      kbShow.style.display = !shown && down < 2 ? '' : 'none';
       if (!shown) {
         if (context.kbH) { context.kbH = 0; context.terminal.style.paddingBottom = ''; }
         return;
@@ -778,8 +784,11 @@ if (!globalObj.write) {
     document.body.appendChild(kbShow);
     window.addEventListener('resize', kbDraw);
     setInterval(function() {   // a game screen takes the whole page: no keyboard over it
-      var game = context.sdl && context.sdl.open && !context.sdl.layer;
-      if (game !== !!kbEl.dataset.game) { kbEl.dataset.game = game ? '1' : ''; kbDraw(); }
+      var state = kbGame() ? 'game' : (kbUi() ? 'ui' : '');
+      if (state !== (kbEl.dataset.state || '')) {
+        if (state !== 'ui') { kbWanted = false; }
+        kbEl.dataset.state = state; kbDraw();
+      }
     }, 400);
     if (kbOn) { ta.blur(); }
     kbDraw();
