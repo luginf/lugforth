@@ -1216,8 +1216,13 @@ C: le même boot Forth, la même disposition en mémoire.
 make -C ports/rust test RUSTC="rustup run nightly rustc"
 ```
 
+`ninja rust` construit aussi, seulement si quelque chose a changé. Une
+machine qui garde son nightly ailleurs le dit dans `ports/rust/local.mk`
+(`export RUSTUP_HOME := ...`, hors du dépôt).
+
 Il donne `out/rust/lugforth-rs` (démarre comme `lugforth`) et
-`lugforth-rs-mini`. Il demande un Rust **nightly** (`become`,
+`lugforth-rs-mini`; `make -C ports/rust full` fait aussi
+`lugforth-rs-full`, les bibliothèques de `lib/` collées à la fin. Il demande un Rust **nightly** (`become`,
 `explicit_tail_calls`, annoncé incomplet par le compilateur), aucune
 caisse. Construit et testé avec rustc 1.102.0-nightly du 2026-12-09.
 

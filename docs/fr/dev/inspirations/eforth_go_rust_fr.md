@@ -192,9 +192,47 @@ le même jour, avec et sans ses optimisations:
 | boucle, 300 M tours | 721 ms | 714 ms | 1360 ms |
 | crible | 178 ms | 173 ms | 292 ms |
 
-L'essentiel de l'avance vient du code natif assemblé à la volée (le code
-des primitives recopié bout à bout, sans le saut entre elles). Les
-super-instructions statiques pèsent peu ici. Pistes, de la moins chère à
-la plus chère: fondre quelques paires fréquentes dans le noyau; garder
-plus de cellules de pile en registres; compiler chaque mot en code
-machine (un générateur par processeur).
+Sans code natif (`--no-dynamic`), gforth-fast retombe vers notre
+niveau. Mais recopier les primitives sans le saut ne suffit pas à
+l'expliquer (voir plus bas): sur la boucle, c'est le cache de pile qui
+compte. Avec `--ss-states=1` (sans cache), elle passe à 1386 ms, le
+niveau de Lugforth; fib ne bouge pas (43 ms) et son avance a d'autres
+causes, dont les mises à jour de `ip` évitées (`--opt-ip-updates=0`:
+58 ms; boucle 1009 ms). `--no-super` boucle sans fin sur ce programme,
+non examiné.
+
+## x86 ou x86-64? (2026-12-10)
+
+Un port « en x86 » (32 bits) irait-il plus vite? Non. La boucle de
+300 M tours:
+
+| essai | 32 bits | 64 bits |
+|---|---|---|
+| prototype assembleur enfilé | 1405 ms | 1372 ms |
+| noyau C complet (clang), boucle | 1422 ms | 1404 ms |
+| noyau C complet, fib(32) | 128 ms | 134 ms |
+| noyau C complet, crible | 424 ms | 419 ms |
+
+Le C en 32 bits (`-m32 -lm`; ici sans `g++-multilib`, avec en plus
+`-isystem` vers les en-têtes C++ 64 bits) passe 318 des 320 tests: les
+deux autres (`ctl-allot-kept`, `d.`) attendent des cellules de 64 bits.
+g++ y est aussi lent qu'en 64 bits (boucle: 3434 ms). Le x86-64 a huit
+registres de plus: c'est lui qu'il faut choisir.
+
+Ce qui compte est le code produit (prototypes x86-64 de la boucle; les
+deux derniers simplifient aussi la boucle externe):
+
+| code | temps |
+|---|---|
+| prototype enfilé (comme aujourd'hui) | 1372 ms |
+| natif naïf: primitives mises bout à bout, pile en mémoire | 1415 ms |
+| natif, `i +` replié en une instruction | 721 ms |
+| natif, indices et sommet en registres | 192 ms |
+
+Supprimer les sauts ne suffit pas: les allers-retours en mémoire
+coûtent. Il faut un compilateur qui replie les opérations sur la pile et
+garde des valeurs en registres. Ce ne serait pas un nouveau cœur: un
+compilateur mot par mot posé sur le noyau C (le tas est exécutable, et
+un mot `code` est déjà appelé par `CALLCODE`;
+`examples/system/code_x64.fs` en écrit un octet par octet, non essayé
+ici).

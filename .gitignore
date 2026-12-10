@@ -13,6 +13,7 @@ ports/gba/*.gba
 ports/gba/*.elf
 ports/gba/*.o
 ports/gba/*.sav
+ports/rust/local.mk
 docs/lugforth_manual.pdf
 docs/lugforth_manuel.pdf
 test.sh

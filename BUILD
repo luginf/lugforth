@@ -14,11 +14,12 @@
 # limitations under the License.
 
 SetVersions(
-    version='2026.12.10.6',
+    version='2026.12.10.7',
     date='2026-12-10',
     stable='7.0.9.0')
 
 Include('ports/posix')
+Include('ports/rust')
 Include('ports/windows')
 Include('ports/web')
 Include('ports/pico-ice')
