@@ -2151,3 +2151,40 @@ périphérique File de ce dossier. Le `:` de Drifblim est refusé, le nôtre
 est obsolète avec un avertissement (comme uxnasm). Pas fait: les
 messages de Drifblim, drif.tal (l'assembleur graphique, que Drifblim ne
 sait pas non plus assembler).
+
+## QARANTA (examples/games/qaranta) - 2026-12-10
+
+Un portage de QARANTA, le jeu de Steve Gardner (explaya,
+qarantagame.itch.io/qaranta), dont les règles sont sous CC BY-NC 4.0 :
+les portages non commerciaux sont bienvenus avec attribution (crédit
+dans les fichiers, le README du dossier, le menu Help et `NOTICE`).
+Tout le dossier est lui aussi sous CC BY-NC 4.0, pas sous Apache 2.0. Les
+règles viennent de la feuille papier-crayon de l'auteur (un PDF de la
+page itch.io) ; ce qu'elle laisse ouvert (l'avant du Triangle, qui
+commence, les pièces bloquent une glissade) a été vérifié dans le
+JavaScript de son jeu. Aucun code n'en est repris. Détails dans
+`examples/games/qaranta/README.md`.
+
+- Fait comme les dames, mais avec l'interface à part dès le début : le
+  moteur `qaranta.fs` et le jeu à la souris `qaranta_play.fs` sont en
+  Forth standard et ne dessinent rien ; `ui_qaranta.fs` ne fait que
+  dessiner et écouter. Une version SDL2 ou terminal est une nouvelle
+  interface sur ces deux fichiers (pas encore écrite).
+- La recherche : alpha-bêta en approfondissement itératif, historique
+  des coupures, fenêtres nulles ; une évaluation par les coups que
+  chaque camp peut encore jouer (une pièce bloquée l'est pour de bon).
+  Jusqu'à la fin de la partie dès que l'endurance restante des pièces
+  mobiles est au plus niveau+8. Le niveau 4 est le plus lent proposé :
+  6 s pour la première réponse dans Chromium. Noir gagne la plupart
+  des parties entre ordinateurs de même niveau.
+- Testé : `qaranta_tests.fs` (102 vérifications, dans `make -C
+  examples test-ports`), lu avec `layers-base` (vérifié avec un `-rot`
+  ajouté exprès) ; la fenêtre dans Chromium sans écran (Playwright : un
+  clic sur une pièce montre ses points, un coup, la réponse de
+  l'ordinateur). Pas essayé avec IUP ni sur Haiku.
+- Piège rencontré à nouveau (PITFALLS) : une locale nommée `i` cachait
+  l'indice d'une boucle `do` ; le tri des coups ne faisait rien, sans
+  erreur.
+- Les pièces absentes d'une position (`clear-board`) ne doivent pas
+  bouger : elles n'ont pas d'endurance, sinon le générateur lit hors de
+  la grille.

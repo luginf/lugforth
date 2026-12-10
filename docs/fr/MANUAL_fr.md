@@ -57,7 +57,7 @@ Lancez `lugforth` (voir [Binaires](#binaires), ou compilez-le avec
 `ninja posix`). Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.08.2
+Lugforth v2026.12.10.1
 =:;============>>
 type 'info' for help
  ok
@@ -1324,6 +1324,7 @@ Raspberry Pi, Windows ni l'ESP32.
 | `gfx_mastermind.fs` | mastermind: quatre couleurs sur six en dix essais, clavier ou souris |
 | `chess/` | les échecs contre l'ordinateur, trois fois sur un même moteur écrit en Forth standard: `chess_console.fs` dans le terminal (coups tapés comme `e2e4`, mots standard seuls), `gfx_chess.fs` avec SDL2 (souris, sons), `ui_chess.fs` dans une fenêtre native (`ui`, deux jeux de pièces: vectorielles ou en pixels); niveaux 1 à 6, toutes les règles sauf la répétition (README dans le dossier) |
 | `draughts/` | le jeu de dames sur 10x10 aux règles françaises (internationales) contre l'ordinateur, des mêmes trois façons sur un moteur en Forth standard: `draughts_console.fs` (coups tapés comme `32-28`), `gfx_draughts.fs`, `ui_draughts.fs`; prise obligatoire et majoritaire, dames volantes (README dans le dossier) |
+| `qaranta/` | QARANTA, le jeu de Steve Gardner (règles CC BY-NC 4.0) : quatre pièces chacun qui glissent selon la forme de leurs coins, chaque case quittée s'effondre, 7 coups par pièce, qui ne peut plus jouer perd ; un moteur en Forth standard, la fenêtre `ui_qaranta.fs` (dans le navigateur aussi) contre l'ordinateur (README dans le dossier) |
 | `gfx_3d.fs` | fils de fer qui tournent |
 | `gfx_sprited.fs` | éditeur de sprites (avec `gfx_spr.fs`, les mots de sprites; POSIX): dessine les sprites de `gfx_digger_sprites.fs` (ou de tout fichier de sprites, `o` en ouvre un autre) et les sauvegarde |
 | `gfx_2048.fs` | tuiles coulissantes; `--no-anim` coupe l'animation |

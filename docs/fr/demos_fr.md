@@ -64,6 +64,8 @@ Haiku.
 * [Le jeu de dés du cochon](demo/terminal.html?run=ui_pig.fs)
 * [Les échecs](demo/terminal.html?run=ui_chess.fs), avec menus et boutons
 * [Les dames](demo/terminal.html?run=ui_draughts.fs), avec menus et boutons
+* [QARANTA](demo/terminal.html?run=ui_qaranta.fs), le jeu de Steve
+  Gardner : chaque pas laisse un vide derrière lui (règles CC BY-NC 4.0)
 
 ## Musique
 

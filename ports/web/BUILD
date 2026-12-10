@@ -90,7 +90,10 @@ WEB_ITEMS += [Copy('$dst/web/draughts.html', '$src/ports/web/draughts.html')]
 for _name in ['gfx_draughts', 'draughts', 'draughts_play', 'draughts_console', 'ui_draughts']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/draughts/%s.fs' % _name)]
 
-# The boards of the two windows above, included as ../board_themes.fs.
+# QARANTA (rules by Steve Gardner, CC BY-NC 4.0): terminal.html?run=ui_qaranta.fs.
+for _name in ['qaranta', 'qaranta_play', 'ui_qaranta']:
+  WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/qaranta/%s.fs' % _name)]
+# The boards of the windows above, included as ../board_themes.fs.
 WEB_ITEMS += [Copy('$dst/web/board_themes.fs', '$src/examples/games/board_themes.fs')]
 
 # Other games and demos: no page of their own, they run with

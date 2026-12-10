@@ -278,6 +278,8 @@ usually draws everything again.
   engine of `chess.fs` (see `examples/games/chess/README.md`).
 * `examples/games/draughts/ui_draughts.fs`: draughts on 10x10, French
   rules, against the computer (see its README).
+* `examples/games/qaranta/ui_qaranta.fs`: QARANTA, the game of Steve
+  Gardner, against the computer (see its README).
 * `examples/utils/ui_live.fs`: Forth live: paste code, "Run" shows
   what it printed and left on the stack, Load and Save a text file; a
   TIC-80 cartridge runs as one. The code is in colours, with the list

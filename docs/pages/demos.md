@@ -60,6 +60,8 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 * [The dice game of Pig](demo/terminal.html?run=ui_pig.fs)
 * [Chess](demo/terminal.html?run=ui_chess.fs), with menus and buttons
 * [Draughts](demo/terminal.html?run=ui_draughts.fs), with menus and buttons
+* [QARANTA](demo/terminal.html?run=ui_qaranta.fs), the game of Steve
+  Gardner: every step leaves a void behind (rules CC BY-NC 4.0)
 
 ## Music
 

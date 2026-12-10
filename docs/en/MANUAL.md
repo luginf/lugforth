@@ -49,7 +49,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.08.2
+Lugforth v2026.12.10.1
 =:;============>>
 type 'info' for help
  ok
@@ -1267,6 +1267,7 @@ the Raspberry Pi, Windows or the ESP32.
 | `gfx_mastermind.fs` | mastermind: four colors out of six in ten tries, keyboard or mouse |
 | `chess/` | chess against the computer, three times on one engine written in standard Forth: `chess_console.fs` in the terminal (moves typed as `e2e4`, standard words only), `gfx_chess.fs` with SDL2 (mouse, sounds), `ui_chess.fs` in a native window (`ui`, two sets of pieces: vector or pixels); levels 1 to 6, all the rules but repetition (README in the folder) |
 | `draughts/` | draughts on 10x10 with the French (international) rules against the computer, the same three ways on one standard Forth engine: `draughts_console.fs` (moves typed as `32-28`), `gfx_draughts.fs`, `ui_draughts.fs`; compulsory and longest captures, flying kings (README in the folder) |
+| `qaranta/` | QARANTA, the game of Steve Gardner (rules CC BY-NC 4.0): four pieces each that slide by the shape of their corners, every square left collapses, 7 moves a piece, the side that cannot move loses; a standard Forth engine, the window `ui_qaranta.fs` (in the browser too) against the computer (README in the folder) |
 | `gfx_3d.fs` | turning wireframes |
 | `gfx_sprited.fs` | sprite editor (with `gfx_spr.fs`, the sprite words; POSIX): draws the sprites of `gfx_digger_sprites.fs` (or of any file of sprites, `o` opens another) and saves them |
 | `gfx_2048.fs` | sliding tiles; `--no-anim` turns the animation off |

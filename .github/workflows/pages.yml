@@ -44,6 +44,7 @@ jobs:
             out/web/ui_desktop.fs out/web/desk_icons.fs out/web/term_grid.fs out/web/lib/tic80.fs \
             out/web/chess.html out/web/gfx_chess.fs out/web/chess.fs out/web/chess_art.fs out/web/chess_art_vec.fs out/web/chess_play.fs out/web/chess_console.fs out/web/ui_chess.fs out/web/board_themes.fs \
             out/web/draughts.html out/web/gfx_draughts.fs out/web/draughts.fs out/web/draughts_play.fs out/web/draughts_console.fs out/web/ui_draughts.fs \
+            out/web/qaranta.fs out/web/qaranta_play.fs out/web/ui_qaranta.fs \
             out/web/media/pig08x08.f out/web/media/dice01-10x08.f out/web/media/dice02-10x08.f out/web/media/dice03-10x08.f out/web/media/dice04-10x08.f out/web/media/dice05-10x08.f out/web/media/dice06-10x08.f
       - name: Build the site
         run: python3 tools/make_pages.py

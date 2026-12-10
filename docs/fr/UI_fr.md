@@ -289,6 +289,8 @@ redessine en général le tout.
   avec le moteur de `chess.fs` (voir `examples/games/chess/README.md`).
 * `examples/games/draughts/ui_draughts.fs`: les dames sur 10x10, règles
   françaises, contre l'ordinateur (voir son README).
+* `examples/games/qaranta/ui_qaranta.fs`: QARANTA, le jeu de Steve
+  Gardner, contre l'ordinateur (voir son README).
 * `examples/utils/ui_live.fs`: Forth en direct: coller du code, "Run"
   montre ce qu'il a affiché et laissé sur la pile, Load et Save un
   fichier texte; une cartouche TIC-80 tourne comme telle. Le code est

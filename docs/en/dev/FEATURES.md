@@ -2089,3 +2089,36 @@ rebuilds itself identically, which also checks the Uxn CPU and the File
 device of this folder. Drifblim's `:` is refused, ours is deprecated
 with a warning (as uxnasm). Not done: the messages of Drifblim, drif.tal
 (the GUI one, which Drifblim itself cannot assemble).
+
+## QARANTA (examples/games/qaranta) - 2026-12-10
+
+A port of QARANTA, the game of Steve Gardner (explaya,
+qarantagame.itch.io/qaranta), whose rules are under CC BY-NC 4.0:
+non-commercial fan ports are welcome with attribution (credit in the
+files, the README of the folder, the menu Help and `NOTICE`). The
+whole folder is under CC BY-NC 4.0 too, not Apache 2.0. The rules
+come from the author's pen and paper sheet (a PDF of the itch.io page);
+what it leaves open (forward of the Triangle, who begins, pieces block
+a slide) was checked in the JavaScript of his game. No code of it is
+used. Details in `examples/games/qaranta/README.md`.
+
+- Made as draughts, but with the front end apart from the start: the
+  engine `qaranta.fs` and the pointing game `qaranta_play.fs` are
+  standard Forth and draw nothing; `ui_qaranta.fs` only draws and
+  listens. An SDL2 or terminal version is a new front end on the same
+  two files (not written yet).
+- The search: alpha-beta with iterative deepening, history of the
+  cuts, null windows; an evaluation by the moves each side may still
+  make (a piece that cannot move now never will). To the end of the
+  game once the stamina left of the movable pieces is at most level+8.
+  Level 4 is the slowest offered: 6 s for the first reply in Chromium.
+  Black wins most games between computers of equal level.
+- Tested: `qaranta_tests.fs` (102 checks, in `make -C examples
+  test-ports`), read with `layers-base` (checked with a `-rot` added on
+  purpose); the window in headless Chromium (Playwright: a click on a
+  piece shows its dots, a move, the reply of the computer). Not tried
+  with IUP or on Haiku.
+- Trap met again (PITFALLS): a local named `i` hid the index of a `do`
+  loop; the move ordering did nothing, and no error.
+- Pieces left out of a position (`clear-board`) must not move: they
+  get no stamina, or the generator reads outside the grid.
