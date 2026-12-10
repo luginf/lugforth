@@ -47,8 +47,12 @@ Cibles de flashage ESP32: `ninja esp32-flash`, `ninja esp32s2-flash`,
 `ninja esp32s3-flash`, `ninja esp32c3-flash`, `ninja esp32cam-flash`.
 Mettez `PORT=com3` etc. pour choisir la carte.
 
-Paquets nécessaires: `sudo apt install ninja-build gcc-arm-none-eabi`
-(les outils arm sont nécessaires pour pico-ice; nodejs pour le web).
+Paquets nécessaires: `sudo apt install ninja-build clang
+gcc-arm-none-eabi` (les outils arm sont nécessaires pour pico-ice;
+nodejs pour le web). Sous Linux les builds posix prennent `clang++`
+s'il est là, `g++` sinon: le noyau compilé par g++ est 2 à 3 fois plus
+lent (mesuré avec g++ 14 et clang 18 sur x86-64). Les builds statiques
+restent faits par `musl-gcc`.
 
 ## Tests
 

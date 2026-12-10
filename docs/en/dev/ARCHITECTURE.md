@@ -42,8 +42,11 @@ ESP32 flash targets: `ninja esp32-flash`, `ninja esp32s2-flash`,
 `ninja esp32s3-flash`, `ninja esp32c3-flash`, `ninja esp32cam-flash`.
 Set `PORT=com3` etc. to select board.
 
-Required packages: `sudo apt install ninja-build gcc-arm-none-eabi` (arm
-tools needed for pico-ice; nodejs for web).
+Required packages: `sudo apt install ninja-build clang
+gcc-arm-none-eabi` (arm tools needed for pico-ice; nodejs for web). On
+Linux the posix builds use `clang++` when it is there, `g++` otherwise:
+the kernel built by g++ runs 2 to 3 times slower (measured with g++ 14
+and clang 18 on x86-64). The static builds are still made by `musl-gcc`.
 
 ## Tests
 

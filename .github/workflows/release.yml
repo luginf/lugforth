@@ -32,7 +32,7 @@ jobs:
           echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential python3 ninja-build git curl ca-certificates file binutils zip zsync \
+            build-essential clang python3 ninja-build git curl ca-certificates file binutils zip zsync \
             libsdl2-2.0-0 libsdl2-image-2.0-0 libsdl2-ttf-2.0-0 libsdl2-mixer-2.0-0 fonts-dejavu-core
 
       - name: Checkout
@@ -56,14 +56,15 @@ jobs:
       - name: Build
         run: |
           mkdir -p dist
-          # same flags as the ninja build, plus the C++ runtime linked in so
-          # that only glibc is needed on the machine that runs it
-          g++ -O2 -I . -I out -s -DLUGFORTH_MINIMAL -fno-exceptions -fno-stack-protector \
+          # clang: a much faster kernel than with g++ (see configure.py). Same flags
+          # as the ninja build, plus the C++ runtime linked in so that only glibc is
+          # needed on the machine that runs it
+          clang++ -x c++ -Wno-deprecated-register -O2 -I . -I out -s -DLUGFORTH_MINIMAL -fno-exceptions -fno-stack-protector \
             -fomit-frame-pointer -ffunction-sections -fdata-sections \
             -Wl,--gc-sections -no-pie -std=c++11 -static-libstdc++ -static-libgcc \
             ports/posix/main.c -o dist/lugforth -ldl
           # lugforth-mini: no editors, SDL2, X11, console window or servers
-          g++ -O2 -I . -I out -s -DLUGFORTH_MINIMAL -DLUGFORTH_MINI -fno-exceptions -fno-stack-protector \
+          clang++ -x c++ -Wno-deprecated-register -O2 -I . -I out -s -DLUGFORTH_MINIMAL -DLUGFORTH_MINI -fno-exceptions -fno-stack-protector \
             -fomit-frame-pointer -ffunction-sections -fdata-sections \
             -Wl,--gc-sections -no-pie -std=c++11 -static-libstdc++ -static-libgcc \
             ports/posix/main.c -o dist/lugforth-mini -ldl

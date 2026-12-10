@@ -70,3 +70,119 @@ déjà: `ninja web` et `ninja posix-static`.
   pour la recharger (nous avons `save` et `restore`).
 - Chez ForthHub, les archives historiques valent mieux pour des
   leçons ou des notes: `F83`, `cmFORTH`, `FIG-Forth`, `Atlast`.
+
+## Mesures du 2026-12-10: C, assembleur, Rust, Go
+
+Question: des cœurs alternatifs (Rust, assembleur x86-64, Go) à côté
+du C, pour comparer les vitesses. PC x86-64, g++ 14.2, clang 18.1,
+rustc 1.99, go 1.22, meilleur temps de 3 à 5 essais, démarrage compris.
+
+### Le cœur actuel dépend surtout du compilateur
+
+Le même source (`ports/posix/main.c`), en `-O2`:
+
+| programme | g++ (build actuel) | clang++ | gforth-itc | gforth-fast |
+|---|---|---|---|---|
+| fib(32) récursif | 285 ms | 145 ms | 123 ms | 51 ms |
+| boucle `i + i xor`, 300 M tours | 3936 ms | 1518 ms | 1953 ms | 788 ms |
+| crible, 600 passes | 1202 ms | 450 ms | 684 ms | 199 ms |
+| QARANTA, un coup au niveau 5 | 2227 ms | 905 ms | | |
+
+Le binaire clang passe `common/all_tests.fs`, les tests de `ed` et de
+`writhdeck`, et les 12 jeux Forth 2012. Avec les drapeaux du build
+(`-Wall -Werror` compris) plus `-x c++ -Wno-missing-braces
+-Wno-deprecated-register`, ceux que `configure.py` ajoute déjà pour
+clang, il compile et garde le gain. Avec g++, les primitives finissent
+en rangeant `ip` sur la pile et en relisant une valeur par un registre
+SSE (`objdump -d`: ce motif apparaît 444 fois avant les 257 sauts, 0
+fois avec clang). `-O3` n'y change rien, `-fno-tree-vectorize
+-fno-gcse` gagne 5 % environ.
+
+### Prototypes: le seul aiguillage
+
+La boucle `i + i xor` écrite en petite machine à 7 instructions, une
+fois par langage. Cela ne mesure que l'aiguillage et les piles, pas un
+Forth.
+
+| prototype | temps |
+|---|---|
+| assembleur x86-64, registres fixes | 1472 ms |
+| C, `goto *`, clang | 1484 ms |
+| C, `goto *`, gcc | 1490 ms |
+| Rust, `match` | 2888 ms |
+| Go, `switch` | 3729 ms |
+
+Sur ce petit programme gcc fait aussi bien que clang: le défaut vient
+sans doute de la taille de `forth_run` (environ 240 primitives dans une
+fonction). Le Lugforth complet compilé par clang est proche du
+prototype en assembleur (programmes pas identiques). La version Rust
+`match` aiguille par index, celle en C saute directement; voir plus bas
+pour `become`.
+
+### Conclusion
+
+- **Assembleur**: rien à gagner avec le même modèle de code enfilé, et
+  un cœur par processeur à entretenir.
+- **Rust stable, Go**: plus lents à l'aiguillage, et tout est à réécrire
+  (environ 240 primitives, `core.h`, les appels C, les fautes
+  matérielles changées en `throw`).
+- **Un seul binaire**: ce n'est pas un argument pour Go ici. Le C le
+  donne déjà (`posix-static`, `posix-static-sdl`, `lugforth-full`);
+  Go demanderait cgo pour SDL2, `ui` et `dlsym`.
+- **À faire d'abord**: compiler avec clang, ou obtenir de g++ le même
+  code. La release Linux appelle g++ elle-même (`release.yml`), celle
+  de macOS clang++. À vérifier avant: `lugforth-mini`, les builds
+  statiques, arm64, Windows MinGW (gcc aussi, non mesuré).
+- **Fait le même jour** (version 2026.12.10.5): `configure.py` et la
+  release Linux compilent avec clang. Les builds statiques (musl-gcc)
+  gardent le cœur lent; arm64 n'a pas été mesuré.
+- Pour rejoindre gforth-fast, il faudrait changer de modèle
+  (super-instructions ou code natif), quel que soit le langage.
+
+## Un cœur Rust: étude (2026-12-10)
+
+Pour le plaisir de comparer: un second cœur à côté du C, le même boot
+Forth (`common/*.fs`, `ports/posix/*.fs`).
+
+**SDL2: oui, sans rien changer en Forth.** Le Forth charge les
+bibliothèques lui-même: `dlsym`, puis `CALL0` à `CALL15`
+(`common/calls.h`), des arguments entiers seulement. En Rust c'est un
+`transmute` vers `extern "C" fn(isize, ...)`. Essayé en 25 lignes
+(`rustc` seul, sans caisse): `SDL_Init` et `SDL_CreateWindow`, pilote
+vidéo factice. Il en va de même pour `ui` (IUP), les sockets, OpenGL.
+
+**Aiguillage**, la même boucle qu'au-dessus:
+
+| variante | temps |
+|---|---|
+| C, `goto *` | 1483 ms |
+| Rust stable, `match` | 2889 ms |
+| Rust stable, pointeurs de fonctions | 5552 ms |
+| Rust nightly, `become` | 1488 ms |
+
+Rust stable n'a ni `goto *` ni appel terminal garanti. Avec `become`
+(`#![feature(explicit_tail_calls)]`, rustc 1.102 nightly du
+2026-12-09), chaque primitive est une fonction qui saute à la suivante,
+`ip`, les deux piles et le sommet en arguments, donc en registres: au
+niveau du C (1500 ms au même essai). La fonctionnalité est annoncée
+incomplète, et le cœur ne se compilerait qu'avec nightly. Le nightly
+est dans `/media/eric/sauvegardes/claude-tools/rustup-nightly`
+(`RUSTUP_HOME=... rustup run nightly rustc`).
+
+**À écrire** (le C fait environ 1300 lignes):
+
+- environ 240 primitives, flottants compris;
+- `core.h`: dictionnaire, recherche, conversion des nombres, `create`,
+  démarrage; la disposition en mémoire doit rester celle du C, le Forth
+  la lit directement;
+- les fautes (`faults.h`): `longjmp` depuis un gestionnaire de signal,
+  à traiter avec soin en Rust;
+- `see` (texte des primitives), `host.h` (constantes du système).
+
+Le tas et les piles sont des adresses brutes: presque tout sera
+`unsafe`. La recette: `common/all_tests.fs`, puis `ninja forth2012`.
+Un binaire statique a les mêmes limites qu'en C (pas de `dlopen`
+avec musl).
+
+Ordre proposé: le noyau seul dans `ports/rust/` jusqu'au démarrage et
+aux tests, puis les appels C (SDL2 vient avec), puis les flottants.

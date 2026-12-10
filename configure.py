@@ -101,9 +101,12 @@ elif LINUX:
 HAIKU = sys.platform.startswith('haiku')
 LIBS = ['-lnetwork'] if HAIKU else ['-ldl']
 
-# The C++ compiler and strip of the posix builds: clang and llvm-strip where gcc
-# and binutils are missing (Termux).
-CXX = 'g++' if shutil.which('g++') and not TERMUX else 'clang++'
+# The C++ compiler and strip of the posix builds. Linux takes clang when it is there:
+# the same kernel runs 2 to 3 times faster than built by g++ (g++ 14 against clang 18,
+# x86-64), which stores the instruction pointer to memory in the primitives.
+# llvm-strip where binutils are missing (Termux).
+CLANG_FIRST = (LINUX or TERMUX) and shutil.which('clang++')
+CXX = 'clang++' if CLANG_FIRST or not shutil.which('g++') else 'g++'
 STRIP = 'strip' if shutil.which('strip') else 'llvm-strip'
 if CXX == 'clang++':
   # main.c is C++ (clang compiles a .c as C++ only with -x); the opcode tables have flat
