@@ -134,6 +134,11 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 (`ui_desktop.fs` does, for its programs too). `ui-native-message` and
 the other `ui-native-...` words stay those of the system or the browser.
 
+A message of several lines is written between `r|` and `|` (or with
+`s\"` and `\n`, 255 characters at most). In the browser an `https://`
+address in a message or a question is a link that opens in another tab;
+with IUP or on Haiku it is plain text.
+
 The picture of `ui-picture-button` is w by h pixels from the address a,
 4 bytes each: red, green, blue, opacity (0 to 255, up to 256 by 256). It
 is copied: the same buffer serves for the next button.

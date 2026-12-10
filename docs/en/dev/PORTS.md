@@ -1036,6 +1036,11 @@ kept in the widgets so that its handle works as one; IUP: an item with
 `BMenuItem` marked by the window when its message comes, its handle
 kept in a set as it is not a view (written blind, not built).
 
+The dialogs of the browser keep the newlines of their text
+(`pre-wrap`) and turn its `https://` addresses into links to another
+tab (2026-12-10). No regex escape nor vertical bar there: the code is
+inside a JS template string, in a Forth `r|` block.
+
 
 ### Windows (liblugiup.dll) - 2026-11-28
 

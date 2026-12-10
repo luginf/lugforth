@@ -2126,6 +2126,12 @@ used. Details in `examples/games/qaranta/README.md`.
   loop; the move ordering did nothing, and no error.
 - Pieces left out of a position (`clear-board`) must not move: they
   get no stamina, or the generator reads outside the grid.
+- 2026-12-10: the menus tick what is chosen (side, level, board,
+  pieces): a click unticks a `ui-check-item`, so every action ends in
+  `status`, which sets all the ticks again. Rules and credits on several
+  lines (`r|`: `s\"` stops at 255 characters); the web dialogs keep the
+  newlines and make `https://` addresses links. Ink pieces: a thinner
+  edge, to tell the sides apart.
 - 2026-12-10: Two players is a `ui-check-item` (a new word, PORTS.md,
   section ui in the browser), its tick follows `computer`; the menu
   Pieces (key `p`) adds tokens in black and white and bare shapes in

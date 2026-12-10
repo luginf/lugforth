@@ -1103,6 +1103,12 @@ IUP : un item avec `AUTOTOGGLE` (`lug_set_value` traite "item" comme
 son message, son numéro gardé dans un ensemble car ce n'est pas une vue
 (écrit à l'aveugle, pas compilé).
 
+Les dialogues du navigateur gardent les retours à la ligne de leur
+texte (`pre-wrap`) et font de ses adresses `https://` des liens vers un
+autre onglet (2026-12-10). Ni échappement de regex ni barre verticale à
+cet endroit : le code est dans une chaîne gabarit JS, dans un bloc Forth
+`r|`.
+
 Les mêmes mots, faits d'éléments du DOM, chargés par `ui` (dans
 `lugforth.js`). La file des actions et les algorithmes de dessin sont
 ceux de `lugiup.c`, donc `ui-pixel@` donne les mêmes valeurs: après un

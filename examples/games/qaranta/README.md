@@ -71,8 +71,10 @@ the moves it has left, and the line under the board gives them all
 last move, the one it left and the one it reached, are framed in
 amber. Keys: `n` new game, `u` undo, `f` change sides, `t` two
 players, `1` to `5` the level, `c` the next board, `p` the next
-pieces. The menus give the same (Two players has a tick in the
-menu Game while it is on), and Help the rules and the credits.
+pieces. The menus give the same, with a tick on what is chosen (the
+side you play, Two players, the level, the board, the pieces), and
+Help the rules and the credits (its addresses are links in the
+browser).
 
 The menu Pieces: Colour (tokens, white in red and black in blue),
 Black and white (tokens, black shapes on white, white on black), Ink

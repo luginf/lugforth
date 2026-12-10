@@ -865,13 +865,27 @@ r~
   };
 
   // ---- Dialogs: a box above the window; Forth waits until answered ----
+  // The text of a dialog, its https:// addresses as links that open in another tab
+  function links(body, text) {
+    var parts = String(text).split(/(https:[/][/][!-z]+)/);
+    parts.forEach(function(part, i) {
+      if (i % 2 === 0) { body.appendChild(document.createTextNode(part)); return; }
+      var a = el('a', 'color:#036;', part);
+      a.href = part;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      body.appendChild(a);
+    });
+  }
   function dialog(text, buttons, field) {
     U.flush();
     U.answered = false;
     var back = el('div', BACK + 'z-index:2100;background:rgba(0,0,0,0.3);' + FONT);
     var box = el('div', BOX + COLUMN + 'padding:14px;min-width:220px;');
     box.appendChild(el('div', 'font-weight:bold;', U.title));
-    box.appendChild(el('div', 'max-width:420px;', text));
+    var body = el('div', 'max-width:420px;white-space:pre-wrap;');
+    links(body, text);
+    box.appendChild(body);
     if (field) { box.appendChild(field); }
     var row = el('div', ROW + 'justify-content:flex-end;');
     var close = function(answer) {

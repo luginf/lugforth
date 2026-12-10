@@ -27,6 +27,10 @@ include ../board_themes.fs
 0 value board-x   0 value board-y   \ the top left of the board on the canvas
 
 0 value w-status   0 value w-info   0 value w-stamina   0 value w-two
+create w-ticks 16 cells allot   w-ticks 16 cells 0 fill
+\ the ticked lines of the menus: 0 to 4 the levels, 5 to 10 the boards, 11 to 13 the
+\ pieces, 14 play white, 15 play black
+: tick-at ( i -- a )   cells w-ticks + ;
 0 value thinking
 
 ( ---- Drawing on the canvas ---- )
@@ -86,7 +90,7 @@ include ../board_themes.fs
    x 16 * 36 part + to cx   y 16 * 32 part + to cy
    p piece-side 0= flipped 0= = to up   \ forward: up the screen for the side below
    piece-style 2 = if   \ ink: the shape in the colour of its side, edged with the other
-     p piece-kind up rim paper 4 part symbol
+     p piece-kind up rim paper 2 part symbol
      p piece-kind up body paper 0 symbol
    else
      cx cy 28 part rim board-disc   cx cy 26 part body board-disc
@@ -144,6 +148,12 @@ create text 100 allot   0 value text#
      dup [char] ^ = i piece-side and if drop [char] v then char+text
      [char] 0 i stamina-left + char+text
    loop ;
+: ticked? ( i -- f )   \ the line of the menu that says what is chosen
+   dup 5 < if 1+ level = exit then
+   dup 11 < if 5 - board-theme = exit then
+   dup 14 < if 11 - piece-style = exit then
+   14 = if computer 1 = else computer 0= then ;
+: ticks ( -- )   16 0 do i ticked? i tick-at @ ui-value! loop ;
 : status ( -- )
    status-line w-status show
    text0
@@ -151,7 +161,7 @@ create text 100 allot   0 value text#
    s" , level " text+  [char] 0 level + char+text
    last-move if s" . Last move: " text+ last-move move>s text+ then
    w-info show
-   computer 0< w-two ui-value!   \ the tick of the menu Game
+   computer 0< w-two ui-value!   ticks   \ the ticks of the menus
    text0  0 stamina-of s"    " text+ 1 stamina-of  w-stamina show ;
 : refresh ( -- )   layout ui-erase draw-board status ;
 
@@ -184,8 +194,8 @@ defer next-think
 : next-pieces ( -- )   piece-style 1+ 3 mod pieces! ;
 : classic-board 0 theme! ;   : green-board 1 theme! ;   : blue-board 2 theme! ;
 : slate-board 3 theme! ;   : walnut-board 4 theme! ;   : marble-board 5 theme! ;
-: play-white thinking 0= if 0 play-as then ;
-: play-black thinking 0= if 1 play-as then ;
+: play-white thinking 0= if 0 play-as then status ;   \ status puts the ticks right
+: play-black thinking 0= if 1 play-as then status ;
 : new-game! thinking 0= if restart then ;
 : undo! thinking 0= if take-back then ;
 : sides! thinking 0= if change-sides then ;
@@ -201,11 +211,31 @@ defer next-think
      dup [char] 1 [char] 6 within if dup [char] 0 - level! then
    endcase ;
 : rules ( -- )
-   s" Click a piece, then the square where it goes. A piece slides any number of free squares: the Diamond (+) orthogonally, the Square (x) diagonally, the Circle (o) in all eight directions, the Triangle forward, left and right, never backward. It cannot jump. The square it leaves collapses for good: nothing enters or crosses it again. Each piece has 7 moves (the dots under it). No captures: the side that cannot move on its turn loses."
-   ui-message ;
+r| Click a piece, then the square where it goes.
+
+A piece slides any number of free squares:
+  Diamond (+): orthogonally
+  Square (x): diagonally
+  Circle (o): in all eight directions
+  Triangle: forward, left and right,
+    never backward
+It cannot jump.
+
+The square it leaves collapses for good:
+nothing enters or crosses it again.
+
+Each piece has 7 moves (the dots under it).
+
+No captures: the side that cannot move
+on its turn loses.| ui-message ;
 : credits ( -- )
-   s" QARANTA was invented by Steve Gardner (explaya): qarantagame.itch.io/qaranta. Its rules are under CC BY-NC 4.0; this is a non-commercial port to Lugforth."
-   ui-message ;
+r| QARANTA was invented by Steve Gardner (explaya):
+https://qarantagame.itch.io/qaranta
+
+Its rules are under CC BY-NC 4.0:
+https://creativecommons.org/licenses/by-nc/4.0/
+
+This is a non-commercial port to Lugforth.| ui-message ;
 
 : build ( -- )
    s" QARANTA" ui-window
@@ -222,24 +252,25 @@ defer next-think
    s" Game" ui-menu[
      s" New game" ['] new-game! ui-item
      s" Undo" ['] undo! ui-item
-     s" Play white" ['] play-white ui-item
-     s" Play black" ['] play-black ui-item
+     s" Play white" ['] play-white ui-check-item 14 tick-at !
+     s" Play black" ['] play-black ui-check-item 15 tick-at !
      s" Two players" ['] two! ui-check-item to w-two
      s" Quit" ['] ui-quit ui-item
    ]ui-menu
    s" Level" ui-menu[
-     s" 1 (easy)" ['] level-1 ui-item   s" 2" ['] level-2 ui-item
-     s" 3" ['] level-3 ui-item   s" 4" ['] level-4 ui-item
-     s" 5 (slow)" ['] level-5 ui-item
+     s" 1 (easy)" ['] level-1 ui-check-item 0 tick-at !   s" 2" ['] level-2 ui-check-item 1 tick-at !
+     s" 3" ['] level-3 ui-check-item 2 tick-at !   s" 4" ['] level-4 ui-check-item 3 tick-at !
+     s" 5 (slow)" ['] level-5 ui-check-item 4 tick-at !
    ]ui-menu
    s" Board" ui-menu[
-     s" Classic" ['] classic-board ui-item   s" Green" ['] green-board ui-item
-     s" Blue" ['] blue-board ui-item   s" Slate" ['] slate-board ui-item
-     s" Walnut" ['] walnut-board ui-item   s" Marble" ['] marble-board ui-item
+     s" Classic" ['] classic-board ui-check-item 5 tick-at !   s" Green" ['] green-board ui-check-item 6 tick-at !
+     s" Blue" ['] blue-board ui-check-item 7 tick-at !   s" Slate" ['] slate-board ui-check-item 8 tick-at !
+     s" Walnut" ['] walnut-board ui-check-item 9 tick-at !   s" Marble" ['] marble-board ui-check-item 10 tick-at !
    ]ui-menu
    s" Pieces" ui-menu[
-     s" Colour" ['] colour-pieces ui-item   s" Black and white" ['] bw-pieces ui-item
-     s" Ink" ['] ink-pieces ui-item
+     s" Colour" ['] colour-pieces ui-check-item 11 tick-at !
+     s" Black and white" ['] bw-pieces ui-check-item 12 tick-at !
+     s" Ink" ['] ink-pieces ui-check-item 13 tick-at !
    ]ui-menu
    s" Help" ui-menu[
      s" How to play" ['] rules ui-item

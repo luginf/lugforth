@@ -140,6 +140,11 @@ lui (`ui_desktop.fs` le fait, pour ses programmes aussi).
 `ui-native-message` et les autres mots `ui-native-...` restent ceux du
 système ou du navigateur.
 
+Un message de plusieurs lignes s'écrit entre `r|` et `|` (ou avec `s\"`
+et `\n`, 255 caractères au plus). Dans le navigateur, une adresse
+`https://` d'un message ou d'une question est un lien qui s'ouvre dans
+un autre onglet ; avec IUP ou sur Haiku c'est du texte.
+
 L'image de `ui-picture-button` a w sur h pixels à partir de l'adresse a,
 4 octets chacun : rouge, vert, bleu, opacité (0 à 255, jusqu'à 256 sur
 256). Elle est copiée : le même tampon sert pour le bouton suivant.
