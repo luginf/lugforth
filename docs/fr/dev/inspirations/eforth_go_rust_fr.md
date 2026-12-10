@@ -169,20 +169,32 @@ incomplète, et le cœur ne se compilerait qu'avec nightly. Le nightly
 est dans `/media/eric/sauvegardes/claude-tools/rustup-nightly`
 (`RUSTUP_HOME=... rustup run nightly rustc`).
 
-**À écrire** (le C fait environ 1300 lignes):
+**Fait le même jour** (version 2026.12.10.6): `ports/rust`, environ
+1500 lignes, voir `PORTS_fr.md`. Le Lugforth complet, meilleur temps de
+3 essais:
 
-- environ 240 primitives, flottants compris;
-- `core.h`: dictionnaire, recherche, conversion des nombres, `create`,
-  démarrage; la disposition en mémoire doit rester celle du C, le Forth
-  la lit directement;
-- les fautes (`faults.h`): `longjmp` depuis un gestionnaire de signal,
-  à traiter avec soin en Rust;
-- `see` (texte des primitives), `host.h` (constantes du système).
+| programme | C (clang) | Rust (`become`) |
+|---|---|---|
+| fib(32) | 135 ms | 139 ms |
+| boucle, 300 M tours | 1404 ms | 1404 ms |
+| crible | 427 ms | 467 ms |
+| QARANTA, un coup au niveau 5 | 853 ms | 864 ms |
 
-Le tas et les piles sont des adresses brutes: presque tout sera
-`unsafe`. La recette: `common/all_tests.fs`, puis `ninja forth2012`.
-Un binaire statique a les mêmes limites qu'en C (pas de `dlopen`
-avec musl).
+## Plus rapide que le C? (2026-12-10)
 
-Ordre proposé: le noyau seul dans `ports/rust/` jusqu'au démarrage et
-aux tests, puis les appels C (SDL2 vient avec), puis les flottants.
+C, assembleur et Rust `become` arrivent au même temps: chaque primitive
+finit par un saut indirect, et le langage n'y change rien. gforth-fast,
+le même jour, avec et sans ses optimisations:
+
+| programme | tel quel | `--ss-number=0` | et `--no-dynamic` |
+|---|---|---|---|
+| fib(32) | 44 ms | 37 ms | 75 ms |
+| boucle, 300 M tours | 721 ms | 714 ms | 1360 ms |
+| crible | 178 ms | 173 ms | 292 ms |
+
+L'essentiel de l'avance vient du code natif assemblé à la volée (le code
+des primitives recopié bout à bout, sans le saut entre elles). Les
+super-instructions statiques pèsent peu ici. Pistes, de la moins chère à
+la plus chère: fondre quelques paires fréquentes dans le noyau; garder
+plus de cellules de pile en registres; compiler chaque mot en code
+machine (un générateur par processeur).

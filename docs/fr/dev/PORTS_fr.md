@@ -1206,3 +1206,38 @@ script sans résoudre le lien d'abord: résolu, le problème n'apparaît pas.
 Le paquet porte l'icône `ports/haiku/lugforth.hvif` (le format vectoriel
 de Haiku, écrit par `tools/make_logos.fs`) dans l'attribut `BEOS:ICON` de
 `apps/Lugforth` et `bin/lugforth`.
+
+## Cœur Rust (ports/rust) - 2026-12-10
+
+Un second noyau en Rust pour Linux x86-64, pour comparer avec celui en
+C: le même boot Forth, la même disposition en mémoire.
+
+```sh
+make -C ports/rust test RUSTC="rustup run nightly rustc"
+```
+
+Il donne `out/rust/lugforth-rs` (démarre comme `lugforth`) et
+`lugforth-rs-mini`. Il demande un Rust **nightly** (`become`,
+`explicit_tail_calls`, annoncé incomplet par le compilateur), aucune
+caisse. Construit et testé avec rustc 1.102.0-nightly du 2026-12-09.
+
+- Chaque primitive est une fonction `extern "C"` à six arguments (`ip`,
+  les piles, le sommet, `w`, `fp`): tout est en registres, et `become`
+  fait de `NEXT` un saut.
+- `-Z merge-functions=disabled`: les primitives identiques (`dup` et
+  `DUP`) doivent garder chacune leur adresse.
+- La table des primitives est statique: les images sauvées contiennent
+  des adresses de ses entrées.
+- Pas de `setjmp`: le gestionnaire de fautes modifie le contexte
+  interrompu, qui reprend à `fault_resume` avec le pointeur de pile noté
+  par la fonction nue `forth_enter`.
+- Les constantes de `ports/posix/host.h` sont écrites à la main dans
+  `sys.rs` (x86-64 glibc seulement).
+- Testé: `common/all_tests.fs` (320, les deux boots), la suite Forth
+  2012, les tests de `ed` et `writhdeck`, `save`/`restore`, SDL2
+  (`gfx_demo.fs` tourne, pilote factice), `lib/pthreads_tests.fs`.
+- Limite connue: une faute dans un second fil Forth n'est pas traitée
+  (le C garde l'état des fautes par fil, ici il est partagé).
+- Manque: `see` ne montre pas le source d'une primitive (comme
+  `lugforth-mini`); une nouvelle primitive en C doit être ajoutée ici
+  aussi; absent des releases.

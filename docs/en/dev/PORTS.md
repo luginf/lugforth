@@ -1117,3 +1117,37 @@ link first: resolved, the problem does not show.
 The package carries the icon `ports/haiku/lugforth.hvif` (the vector
 format of Haiku, written by `tools/make_logos.fs`) as the `BEOS:ICON`
 attribute of `apps/Lugforth` and `bin/lugforth`.
+
+## Rust core (ports/rust) - 2026-12-10
+
+A second kernel in Rust for Linux x86-64, to compare with the C one:
+the same Forth boot, the same memory layout.
+
+```sh
+make -C ports/rust test RUSTC="rustup run nightly rustc"
+```
+
+It gives `out/rust/lugforth-rs` (boots as `lugforth`) and
+`lugforth-rs-mini`. It needs a **nightly** Rust (`become`,
+`explicit_tail_calls`, said incomplete by the compiler), no crate.
+Built and tested with rustc 1.102.0-nightly of 2026-12-09.
+
+- Each primitive is an `extern "C"` function with six arguments (`ip`,
+  the stacks, the top, `w`, `fp`): all in registers, and `become` makes
+  `NEXT` a jump.
+- `-Z merge-functions=disabled`: identical primitives (`dup` and `DUP`)
+  must keep their own address.
+- The table of builtins is static: saved images hold addresses of its
+  entries.
+- No `setjmp`: the fault handler changes the interrupted context, which
+  goes on at `fault_resume` with the stack pointer noted by the naked
+  function `forth_enter`.
+- The host constants of `ports/posix/host.h` are written by hand in
+  `sys.rs` (x86-64 glibc only).
+- Tested: `common/all_tests.fs` (320, both boots), the Forth 2012 suite,
+  the tests of `ed` and `writhdeck`, `save`/`restore`, SDL2
+  (`gfx_demo.fs` runs, dummy driver), `lib/pthreads_tests.fs`.
+- Known limit: a fault in a second Forth thread is not handled (the
+  C keeps the fault state per thread, here it is shared).
+- Missing: `see` shows no source for a primitive (as `lugforth-mini`);
+  a new primitive in C must be added here too; not in the releases.
