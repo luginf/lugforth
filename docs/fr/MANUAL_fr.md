@@ -21,7 +21,7 @@ Deux parties. **Apprendre** est un tutoriel: commencez au chapitre 1 et
 tapez chaque exemple. **Référence** détaille Lugforth lui-même
 (binaires, éditeurs, exemples, ports, compilation). Référence des mots:
 [docs/en/WORDS.md](../en/WORDS.md) ; les primitives, en C et en Forth :
-[docs/en/PRIMITIVES.md](../en/PRIMITIVES.md). Pièges:
+[docs/fr/PRIMITIVES_fr.md](PRIMITIVES_fr.md). Pièges:
 [docs/en/dev/PITFALLS.md](dev/PITFALLS_fr.md).
 
 **Apprendre** [1 Premiers pas](#1-premiers-pas) - [2 La

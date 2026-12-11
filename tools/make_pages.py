@@ -44,27 +44,31 @@ NAV_FR = [('index.html', 'Accueil'), ('demo/terminal.html', 'Essayer'),
 PAGES_FR = {
   'index.html': ('Lugforth', ['docs/fr/index_fr.md']),
   'words.html': ('Mots', ['docs/en/WORDS.md']),   # french_words() translates the frame
+  'primitives.html': ('Primitives', ['docs/fr/PRIMITIVES_fr.md']),
   'sdl2.html': ('Graphismes et son', ['docs/fr/GFX_fr.md', 'docs/fr/GFX-words_fr.md', 'docs/fr/GFX-web_fr.md']),
   'ports.html': ('Portages', ['docs/fr/ports_fr.md']),
   'demos.html': ('Essayer : les démonstrations', ['docs/fr/demos_fr.md']),
 }
 LINKS_FR = {'GFX_fr.md': 'sdl2.html', 'GFX-words_fr.md': 'sdl2.html',
-            'GFX-web_fr.md': 'sdl2.html', 'index_fr.md': 'index.html', 'ports_fr.md': 'ports.html'}
+            'GFX-web_fr.md': 'sdl2.html', 'index_fr.md': 'index.html',
+            'PRIMITIVES_fr.md': 'primitives.html', 'ports_fr.md': 'ports.html'}
 
 # page file -> (title, source Markdown files; several are joined)
 PAGES = {
   'index.html': ('Lugforth', ['docs/pages/index.md']),
   'words.html': ('Words', ['docs/en/WORDS.md']),
+  'primitives.html': ('Primitives', ['docs/en/PRIMITIVES.md']),   # linked from words.html
   'sdl2.html': ('Graphics and sound', ['docs/en/GFX.md', 'docs/en/GFX-words.md', 'docs/en/GFX-web.md']),
   'ports.html': ('Ports', ['docs/pages/ports.md', 'ports/android/README.md', 'ports/gba/README.md']),
   'demos.html': ('Try it: more demos', ['docs/pages/demos.md']),
   'examples.html': ('Examples', ['examples/README.md']),
   'credits.html': ('Credits', ['NOTICE']),
 }
-SITE_PAGES = set(['index.html', 'demos.html', 'words.html', 'sdl2.html', 'ports.html',
+SITE_PAGES = set(['index.html', 'demos.html', 'words.html', 'primitives.html', 'sdl2.html', 'ports.html',
                   'examples.html', 'credits.html'])
 # Markdown sources that have a page: links to them stay on the site
 LINKS = {'docs/en/WORDS.md': 'words.html', 'WORDS.md': 'words.html',
+         'docs/en/PRIMITIVES.md': 'primitives.html', 'PRIMITIVES.md': 'primitives.html',
          'docs/en/GFX-words.md': 'sdl2.html', 'docs/en/GFX.md': 'sdl2.html', 'docs/en/GFX-web.md': 'sdl2.html',
          'README.md': 'index.html', 'NOTICE': 'credits.html'}
 
@@ -147,6 +151,8 @@ mots sont dans forth.
 * La [norme ANS Forth](https://forth-standard.org/standard/words), pour
   les mots standard (marqués *ANS*).
 * Les mots graphiques sont dans [GFX-words_fr.md](GFX-words_fr.md).
+* Les primitives, avec leur code en C et en Forth :
+  [PRIMITIVES_fr.md](PRIMITIVES_fr.md).
 
 '''
   body = text[start:]

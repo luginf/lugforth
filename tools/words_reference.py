@@ -344,6 +344,8 @@ exists: **P** Linux (POSIX) build, **W** web build, and its **Layer** on Linux:
 `forth` (the Forth 2012 standard, found at a bare prompt), `lugforth`, `shell`
 or `apps` (found after `layers-all`, or `also lugforth`...; see the Layers section of
 the manual). The web build has the same layers; the column gives the layer on Linux.
+
+The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMITIVES.md).
 ''')
     T.append('## Other places to read about the words\n')
     T.append('''* The [Lugforth site](https://luginf.github.io/lugforth/), and the original

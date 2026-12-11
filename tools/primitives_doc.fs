@@ -15,6 +15,7 @@
 \ From common/primitives.h, the one source of the primitives, writes:
 \   common/primitives.fs     its FORTH("...") lines, loaded by common/primitives_tests.fs
 \   docs/en/PRIMITIVES.md    every primitive, its C code and its Forth version side by side
+\   docs/fr/PRIMITIVES_fr.md its French twin (the second title of each GROUP)
 \ The Forth of the tier 2 words and of DO and the loops runs on the web: it is read from
 \ common/tier2a_forth.fs, tier2b_forth.fs and boot.fs.
 \ From the root of the sources: lugforth tools/primitives_doc.fs   (or lugforth-mini, gforth)
@@ -110,12 +111,15 @@ create c-code c-max 2* cells allot
 create c-group c-max 2* cells allot
 create c-list c-max cells allot
 variable #c
-variable this-list   2variable this-group
+variable this-list   2variable this-group   2variable this-group-fr
+create c-group-fr c-max 2* cells allot
+variable french   \ which of the two documents is written
 
 : c-add ( name-a name-n code-a code-n -- )
    #c @ c-max < 0= abort" too many primitives"
    #c @ c-code pair!   #c @ c-name pair!
    this-group 2@ #c @ c-group pair!
+   this-group-fr 2@ #c @ c-group-fr pair!
    this-list @ #c @ cells c-list + !
    1 #c +! ;
 
@@ -166,10 +170,15 @@ variable depth   variable char-here
 : string-arg ( a n -- a' n' )   \ from the first quote to the last one
    trim 2 - 0 max  swap 1+ swap ;
 variable ident-start   variable entry-stop
+: two-strings ( a n -- a1 n1 a2 n2 )   {: a n :}   \ "one", "two"
+   a n trim to n to a
+   a 1+ n 1- [char] " index-of {: k :}
+   a 1+ k
+   a k + 3 +  n k - 3 -  trim string-arg ;   \ after the quote and the comma
 : c-item ( a n kind-a kind-n -- )   {: a n ka kn :}
    ka kn s" FORTH" compare 0= if a n string-arg gen-add exit then
    ka kn s" GROUP" compare 0= if
-      a n string-arg 2dup this-group 2!  exit then
+      a n two-strings this-group-fr 2! this-group 2!  exit then
    a n ka kn c-entry ;
 : c-block ( a n -- )   {: a n :}
    0 {: i :}
@@ -221,6 +230,7 @@ create code-line 400 allot   variable code-len
 
 ( ---- The document ---- )
 : title ( a n -- )   s" ### `" w  w  s" `" w ;
+: group@ ( i -- a n )   french @ if c-group-fr else c-group then pair@ ;
 : forth-block ( j -- )
    s" ```forth" wl   f-text pair@ wl   s" ```" wl ;
 : c-word ( i j -- )   {: i j :}
@@ -231,7 +241,7 @@ create code-line 400 allot   variable code-len
    s" ```c" wl  i c-code pair@ dup if write-code else 2drop s" /* nothing */" wl then
    s" ```" wl nl-w
    j 0 < 0= if
-      s" Forth:" wl nl-w  j forth-block nl-w
+      french @ if s" Forth :" else s" Forth:" then wl nl-w  j forth-block nl-w
    then ;
 
 \ The Forth of a C primitive: the same name; for (DO) and the loops, the word of boot.fs
@@ -271,11 +281,27 @@ create paren-name 40 allot
 : all-words ( -- )
    0 0 last-group 2!
    #c @ 0 ?do
-      i c-group pair@ 2dup last-group 2@ compare if
+      i group@ 2dup last-group 2@ compare if
          2dup last-group 2!  s" ## " w wl nl-w
       else 2drop then
       i  i find-forth  c-word
    loop ;
+
+: intro-fr ( -- )
+   s" # Les primitives, en C et en Forth" wl nl-w
+   s" Une primitive est un mot que le processeur exécute en code machine," wl
+   s" compilé depuis du C. Pour beaucoup d'entre elles il y a aussi une" wl
+   s" version écrite en Forth, qui dit ce que fait le mot avec des mots plus" wl
+   s" simples. Les deux donnent les mêmes résultats" wl
+   s" (`common/primitives_tests.fs`). Lugforth exécute celle en C (le web" wl
+   s" celle en Forth pour les mots des en-têtes, `DO` et les boucles)." wl nl-w
+   s" Dans le code C, `tos` est le sommet de la pile de données, `sp` pointe" wl
+   s" sur la cellule en dessous, `rp` sur le sommet de la pile de retour," wl
+   s" `fp` sur celui de la pile flottante, `ip` sur le prochain mot à" wl
+   s" exécuter. `DUP` empile une copie de `tos`, `DROP` le dépile, `NIP`" wl
+   s" retire la cellule qui est dessous." wl nl-w
+   s" Ce fichier est produit par `tools/primitives_doc.fs` à partir de" wl
+   s" `common/primitives.h` et des fichiers Forth du web : ne pas le modifier." wl nl-w ;
 
 : create-out ( a n -- )   w/o create-file abort" cannot create a file" to out ;
 
@@ -299,9 +325,12 @@ create paren-name 40 allot
    nl-w gen #gen @ w
    nl-w s" include tier2a_forth.fs" wl  s" include tier2b_forth.fs" wl
    out close-file drop
-   s" docs/en/PRIMITIVES.md" create-out
+   0 french !  s" docs/en/PRIMITIVES.md" create-out
    intro all-words
    out close-file drop
-   ." wrote common/primitives.fs and docs/en/PRIMITIVES.md: " #c @ . ." primitives" cr ;
+   -1 french !  s" docs/fr/PRIMITIVES_fr.md" create-out
+   intro-fr all-words
+   out close-file drop
+   ." wrote common/primitives.fs, docs/en/PRIMITIVES.md and its French twin: " #c @ . ." primitives" cr ;
 
 document bye

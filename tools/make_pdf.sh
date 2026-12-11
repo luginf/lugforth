@@ -43,7 +43,8 @@ La référence de tous les mots, tels que les interpréteurs les énumèrent.
 **Les descriptions sont en anglais.** Colonnes : **Word** le mot,
 **Stack** son effet sur la pile, **What it does** ce qu'il fait, **P**
 version Linux, **W** version web, **Layer** sa couche sous Linux. Les
-mots graphiques, de fenêtres et OpenGL ont leurs propres chapitres.
+mots graphiques, de fenêtres et OpenGL ont leurs propres chapitres,
+comme les primitives, avec leur code en C et en Forth.
 
 FIN
   sed -n '/^## The `forth` vocabulary/,$p' "$docs/en/WORDS.md" | sed \
@@ -53,65 +54,13 @@ FIN
     -e 's/^\([0-9][0-9]*\) words\. .*$/\1 mots./'
 }
 
-# The primitives in French: the same, under French titles.
-prims_fr() {
-  cat <<'FIN'
-# Les primitives, en C et en Forth
-
-Une primitive est un mot que le processeur exécute en code machine,
-compilé depuis du C. Pour beaucoup d'entre elles il y a aussi une
-version écrite en Forth, qui dit ce que fait le mot avec des mots plus
-simples. Les deux donnent les mêmes résultats
-(`common/primitives_tests.fs`). Lugforth exécute celle en C (le web
-celle en Forth pour les mots des en-têtes, `DO` et les boucles).
-
-Dans le code C, `tos` est le sommet de la pile de données, `sp` pointe
-sur la cellule en dessous, `rp` sur le sommet de la pile de retour, `fp`
-sur celui de la pile flottante, `ip` sur le prochain mot à exécuter. `DUP` empile une copie de `tos`, `DROP`
-le dépile, `NIP` retire la cellule qui est dessous.
-
-FIN
-  sed -n '/^## /,$p' "$docs/en/PRIMITIVES.md" | sed \
-    -e 's/^## The kernel: no operation$/## Le noyau : ne rien faire/' \
-    -e 's/^## Tests and arithmetic$/## Tests et calcul/' \
-    -e 's/^## Bits$/## Bits/' \
-    -e 's/^## The data stack$/## La pile de données/' \
-    -e 's/^## Reading and writing memory$/## Lire et écrire la mémoire/' \
-    -e 's/^## The stack pointers and the return stack$/## Les pointeurs de pile et la pile de retour/' \
-    -e 's/^## Running code: jumps, loops, literals$/## Exécuter le code : sauts, boucles, littéraux/' \
-    -e 's/^## Cells and words of the dictionary$/## Cellules et mots du dictionnaire/' \
-    -e "s/^## The interpreter and the defining words$/## L'interpréteur et les mots de définition/" \
-    -e 's/^## Small numbers$/## Petits nombres/' \
-    -e 's/^## Stack and arithmetic$/## Pile et calcul/' \
-    -e 's/^## Comparisons.*$/## Comparaisons : -1 pour vrai, 0 pour faux/' \
-    -e 's/^## Characters$/## Caractères/' \
-    -e 's/^## Increments, doubles and halves$/## Incréments, doubles et moitiés/' \
-    -e 's/^## Memory and cells$/## Mémoire et cellules/' \
-    -e 's/^## Pairs$/## Paires/' \
-    -e 's/^## Blocks of memory$/## Blocs de mémoire/' \
-    -e 's/^## Minimum, maximum, absolute value$/## Minimum, maximum, valeur absolue/' \
-    -e 's/^## The compiler$/## Le compilateur/' \
-    -e 's/^## The system area.*$/## La zone système/' \
-    -e 's/^## The vocabulary and the latest word$/## Le vocabulaire et le dernier mot/' \
-    -e 's/^## Compile state$/## État de compilation/' \
-    -e 's/^## The headers of the words$/## Les en-têtes des mots/' \
-    -e 's/^## Alignment and 32-bit fill$/## Alignement et remplissage 32 bits/' \
-    -e 's/^## DO and the loops$/## DO et les boucles/' \
-    -e 's/^## Floating point: stack and memory$/## Flottants : pile et mémoire/' \
-    -e 's/^## Floating point: comparisons and arithmetic$/## Flottants : comparaisons et calcul/' \
-    -e 's/^## Floating point: sizes$/## Flottants : tailles/' \
-    -e 's/^## Floating point: functions$/## Flottants : fonctions/' \
-    -e 's/^Forth:$/Forth :/'
-}
-
 # The files, in order, as the arguments of pandoc.
 set --
 add() { if [ -f "$1" ]; then set_add=$1; else set_add=; fi; }
 if [ -n "$fr" ]; then
   words_fr > "$tmp/WORDS_fr.md"
-  prims_fr > "$tmp/PRIMITIVES_fr.md"
   for f in $order; do
-    case $f in WORDS|PRIMITIVES) add "$tmp/${f}_fr.md" ;; *) add "$docs/fr/${f}_fr.md" ;; esac
+    if [ $f = WORDS ]; then add "$tmp/WORDS_fr.md"; else add "$docs/fr/${f}_fr.md"; fi
     [ -z "$set_add" ] || set -- "$@" "$set_add"
   done
   for f in $dev; do add "$docs/fr/dev/${f}_fr.md"; [ -z "$set_add" ] || set -- "$@" "$set_add"; done

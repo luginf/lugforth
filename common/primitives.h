@@ -41,12 +41,12 @@ typedef uintptr_t ucell_t;
 # define LUGFORTH_VOC forth
 #endif
 // For tools/primitives_doc.fs only, the compiler drops them. GROUP: a title of
-// docs/en/PRIMITIVES.md. FORTH: a line of the same word written in Forth, above
+// docs/en/PRIMITIVES.md and of docs/fr/PRIMITIVES_fr.md. FORTH: a line of the same word written in Forth, above
 // its C entry; the tool copies these lines to common/primitives.fs, and
 // common/primitives_tests.fs compares both. The Forth of the tier 2 words and of
 // DO and the loops runs on the web: it is in tier2a_forth.fs, tier2b_forth.fs
 // and boot.fs.
-#define GROUP(title)
+#define GROUP(english, french)
 #define FORTH(line)
 #define XL(name, op, code) XV(LUGFORTH_VOC, name, op, code)
 #define YL(op, code) YV(LUGFORTH_VOC, op, code)
@@ -139,9 +139,9 @@ typedef struct {
 // ---------------------------------------------------------------------------
 
 #define TIER0_OPCODE_LIST \
-  GROUP("The kernel: no operation") \
+  GROUP("The kernel: no operation", "Le noyau : ne rien faire") \
   YV(internals, NOP, ) \
-  GROUP("Tests and arithmetic") \
+  GROUP("Tests and arithmetic", "Tests et calcul") \
   X("0=", ZEQUAL, tos = !tos ? -1 : 0) \
   X("0<", ZLESS, tos = (tos|0) < 0 ? -1 : 0) \
   X("U<", ULESS, tos = ((ucell_t) *sp) < ((ucell_t) tos) ? -1 : 0; --sp) \
@@ -149,19 +149,19 @@ typedef struct {
   XL("U/MOD", USMOD, DIV0_CHECK w = *sp; *sp = (ucell_t) w % (ucell_t) tos; \
                     tos = (ucell_t) w / (ucell_t) tos) \
   X("*/MOD", SSMOD, SSMOD_FUNC) \
-  GROUP("Bits") \
+  GROUP("Bits", "Bits") \
   Y(LSHIFT, tos = (*sp << tos); --sp) \
   Y(RSHIFT, tos = (((ucell_t) *sp) >> tos); --sp) \
   YL(ARSHIFT, tos = (*sp >> tos); --sp) \
   Y(AND, tos &= *sp--) \
   Y(OR, tos |= *sp--) \
   Y(XOR, tos ^= *sp--) \
-  GROUP("The data stack") \
+  GROUP("The data stack", "La pile de données") \
   X("DUP", ALTDUP, DUP) \
   Y(SWAP, w = tos; tos = *sp; *sp = w) \
   Y(OVER, DUP; tos = sp[-1]) \
   X("DROP", ALTDROP, DROP) \
-  GROUP("Reading and writing memory") \
+  GROUP("Reading and writing memory", "Lire et écrire la mémoire") \
   X("@", AT, tos = *(cell_t *) tos) \
   XL("SL@", SLAT, tos = *(int32_t *) tos) \
   XL("UL@", ULAT, tos = *(uint32_t *) tos) \
@@ -172,7 +172,7 @@ typedef struct {
   XL("L!", LSTORE, *(int32_t *) tos = *sp--; DROP) \
   XL("W!", WSTORE, *(int16_t *) tos = *sp--; DROP) \
   X("C!", CSTORE, *(uint8_t *) tos = *sp--; DROP) \
-  GROUP("The stack pointers and the return stack") \
+  GROUP("The stack pointers and the return stack", "Les pointeurs de pile et la pile de retour") \
   XL("SP@", SPAT, DUP; tos = (cell_t) sp) \
   XL("SP!", SPSTORE, sp = (cell_t *) tos; DROP) \
   XL("RP@", RPAT, DUP; tos = (cell_t) rp) \
@@ -180,7 +180,7 @@ typedef struct {
   X(">R", TOR, *++rp = tos; DROP) \
   X("R>", FROMR, DUP; tos = *rp; --rp) \
   X("R@", RAT, DUP; tos = *rp) \
-  GROUP("Running code: jumps, loops, literals") \
+  GROUP("Running code: jumps, loops, literals", "Exécuter le code : sauts, boucles, littéraux") \
   Y(EXECUTE, w = tos; DROP; JMPW) \
   YV(internals, BRANCH, ip = (cell_t *) *ip) \
   YV(internals, 0BRANCH, if (!tos) ip = (cell_t *) *ip; else ++ip; DROP) \
@@ -195,11 +195,11 @@ typedef struct {
                         ++rp; *rp = (cell_t) ip; \
                         ip = (cell_t *) *(cell_t *) (w + sizeof(cell_t))) \
   YV(internals, ALITERAL, COMMA(g_sys->DOLIT_XT); COMMA(tos); DROP) \
-  GROUP("Cells and words of the dictionary") \
+  GROUP("Cells and words of the dictionary", "Cellules et mots du dictionnaire") \
   YL(CELL, DUP; tos = sizeof(cell_t)) \
   XV(internals, "LONG-SIZE", LONG_SIZE, DUP; tos = sizeof(long)) \
   XL("(FIND)", PFIND, tos = find((const char *) *sp, tos); --sp) \
-  GROUP("The interpreter and the defining words") \
+  GROUP("The interpreter and the defining words", "L'interpréteur et les mots de définition") \
   Y(PARSE, DUP; tos = parse(tos, sp)) \
   XV(internals, "S>NUMBER?", \
       CONVERT, tos = convert((const char *) *sp, tos, g_sys->base, sp); \
@@ -231,11 +231,11 @@ typedef struct {
 // ---------------------------------------------------------------------------
 
 #define TIER1_OPCODE_LIST \
-  GROUP("Small numbers") \
+  GROUP("Small numbers", "Petits nombres") \
   XV(internals, "0", ZERO, PUSH 0) \
   XV(internals, "1", ONE, PUSH 1) \
   XV(internals, "-1", NEGATIVEONE, PUSH -1) \
-  GROUP("Stack and arithmetic") \
+  GROUP("Stack and arithmetic", "Pile et calcul") \
   FORTH(": nip ( a b -- b )   swap drop ;") \
   Y(nip, NIP) \
   FORTH(": rdrop ( r: n -- )   r> r> drop >r ;") \
@@ -266,7 +266,7 @@ typedef struct {
   XL("-rot", MROT, w = tos; tos = *sp; *sp = sp[-1]; sp[-1] = w) \
   FORTH(": ?dup ( n -- n n | 0 )   dup if dup then ;") \
   X("?dup", QDUP, if (tos) DUP) \
-  GROUP("Comparisons: -1 is true, 0 false") \
+  GROUP("Comparisons: -1 is true, 0 false", "Comparaisons : -1 pour vrai, 0 pour faux") \
   FORTH(": < ( a b -- f )   2dup xor 0< if drop 0< else - 0< then ;   \ other signs: a - b may overflow") \
   X("<", LESS, tos = *sp < tos ? -1 : 0; --sp) \
   FORTH(": > ( a b -- f )   swap < ;") \
@@ -281,12 +281,12 @@ typedef struct {
   X("<>", NOTEQUAL, tos = *sp != tos ? -1 : 0; --sp) \
   FORTH(": 0<> ( n -- f )   0= 0= ;") \
   X("0<>", ZNOTEQUAL, tos = tos ? -1 : 0) \
-  GROUP("Characters") \
+  GROUP("Characters", "Caractères") \
   FORTH(": bl ( -- 32 )   32 ;") \
   Y(bl, DUP; tos = ' ') \
   FORTH(": nl ( -- 10 )   10 ;") \
   YL(nl, DUP; tos = '\n') \
-  GROUP("Increments, doubles and halves") \
+  GROUP("Increments, doubles and halves", "Incréments, doubles et moitiés") \
   FORTH(": 1+ ( n -- n+1 )   1 + ;") \
   X("1+", ONEPLUS, ++tos) \
   FORTH(": 1- ( n -- n-1 )   -1 + ;") \
@@ -299,7 +299,7 @@ typedef struct {
   XL("4*", FOURSTAR, tos = tos << 2) \
   FORTH(": 4/ ( n -- n/4 )   2/ 2/ ;") \
   XL("4/", FOURSLASH, tos = tos >> 2) \
-  GROUP("Memory and cells") \
+  GROUP("Memory and cells", "Mémoire et cellules") \
   FORTH(": +! ( n a -- )   swap over @ + swap ! ;") \
   X("+!", PLUSSTORE, *((cell_t *) tos) += *sp--; DROP) \
   FORTH(": cell+ ( a -- a' )   cell + ;") \
@@ -308,7 +308,7 @@ typedef struct {
   Y(cells, tos *= sizeof(cell_t)) \
   FORTH(": cell/ ( bytes -- n )   cell / ;") \
   XL("cell/", CELLSLASH, CELLSLASH_FUNC) \
-  GROUP("Pairs") \
+  GROUP("Pairs", "Paires") \
   FORTH(": 2drop ( a b -- )   drop drop ;") \
   X("2drop", TWODROP, NIP; DROP) \
   FORTH(": 2dup ( a b -- a b a b )   over over ;") \
@@ -320,7 +320,7 @@ typedef struct {
   FORTH(": 2! ( x1 x2 a -- )   swap over ! cell+ ! ;") \
   X("2!", TWOSTORE, *(cell_t *) tos = *sp; \
       ((cell_t *) tos)[1] = sp[-1]; sp -= 2; DROP) \
-  GROUP("Blocks of memory") \
+  GROUP("Blocks of memory", "Blocs de mémoire") \
   FORTH(": cmove ( from to n -- )   0 max 0 ?do over i + c@ over i + c! loop 2drop ;") \
   Y(cmove, cmove_up((void *) *sp, (void *) sp[-1], tos); sp -= 2; DROP) \
   FORTH(": cmove> ( from to n -- )   begin dup 0 > while 1- >r over r@ + c@ over r@ + c! r> repeat drop 2drop ;") \
@@ -331,14 +331,14 @@ typedef struct {
   Y(erase, memset((void *) *sp, 0, tos); NIP; DROP) \
   FORTH(": blank ( a n -- )   bl fill ;") \
   Y(blank, memset((void *) *sp, ' ', tos); NIP; DROP) \
-  GROUP("Minimum, maximum, absolute value") \
+  GROUP("Minimum, maximum, absolute value", "Minimum, maximum, valeur absolue") \
   FORTH(": min ( a b -- n )   2dup < if drop else nip then ;") \
   Y(min, tos = tos < *sp ? tos : *sp; NIP) \
   FORTH(": max ( a b -- n )   2dup < if nip else drop then ;") \
   Y(max, tos = tos > *sp ? tos : *sp; NIP) \
   FORTH(": abs ( n -- +n )   dup 0< if negate then ;") \
   Y(abs, tos = tos < 0 ? -tos : tos) \
-  GROUP("The compiler") \
+  GROUP("The compiler", "Le compilateur") \
   FORTH(": here ( -- a )   'heap @ ;") \
   Y(here, DUP; tos = (cell_t) g_sys->heap) \
   FORTH(": allot ( n -- )   'heap +! ;") \
@@ -347,7 +347,7 @@ typedef struct {
   X(",", COMMA, COMMA(tos); DROP) \
   FORTH(": c, ( ch -- )   here c! 1 allot ;") \
   X("c,", CCOMMA, CCOMMA(tos); DROP) \
-  GROUP("The system area: 'sys is its address, one cell for each variable") \
+  GROUP("The system area: 'sys is its address, one cell for each variable", "La zone système") \
   FORTH(": 'heap ( -- a )   'sys ;") \
   XV(internals, "'heap", THEAP, DUP; tos = (cell_t) &g_sys->heap) \
   FORTH(": current ( -- a )   'sys cell+ ;") \
@@ -386,12 +386,12 @@ typedef struct {
   XV(internals, "'runner", RUNNER, DUP; tos = (cell_t) &g_sys->runner) \
   FORTH(": 'throw-handler ( -- a )   'sys 18 cells + ;") \
   XV(internals, "'throw-handler", TTHROW_HANDLER, DUP; tos = (cell_t) &g_sys->throw_handler) \
-  GROUP("The vocabulary and the latest word") \
+  GROUP("The vocabulary and the latest word", "Le vocabulaire et le dernier mot") \
   FORTH(": context ( -- a )   'context @ cell+ ;") \
   YL(context, DUP; tos = (cell_t) (g_sys->context + 1)) \
   FORTH(": latestxt ( -- xt )   'latestxt @ ;") \
   YL(latestxt, DUP; tos = (cell_t) g_sys->latestxt) \
-  GROUP("Compile state") \
+  GROUP("Compile state", "État de compilation") \
   FORTH(": [ ( -- )   0 state ! ; immediate") \
   XV(forth_immediate, "[", LBRACKET, g_sys->state = 0) \
   FORTH(": ] ( -- )   -1 state ! ; immediate") \
@@ -404,7 +404,7 @@ typedef struct {
 // ---------------------------------------------------------------------------
 
 #define TIER2_OPCODE_LIST \
-  GROUP("The headers of the words") \
+  GROUP("The headers of the words", "Les en-têtes des mots") \
   XL(">flags", TOFLAGS, tos = *TOFLAGS(tos)) \
   XL(">flags&", TOFLAGSAT, tos = (cell_t) TOFLAGS(tos)) \
   XL(">params", TOPARAMS, tos = *TOPARAMS(tos)) \
@@ -412,7 +412,7 @@ typedef struct {
   XL(">link&", TOLINKAT, tos = (cell_t) TOLINK(tos)) \
   XL(">link", TOLINK, tos = *TOLINK(tos)) \
   XL(">name", TONAME, DUP; *sp = (cell_t) TONAME(tos); tos = *TONAMELEN(tos)) \
-  GROUP("Alignment and 32-bit fill") \
+  GROUP("Alignment and 32-bit fill", "Alignement et remplissage 32 bits") \
   Y(aligned, tos = CELL_ALIGNED(tos)) \
   Y(align, g_sys->heap = (cell_t *) CELL_ALIGNED(g_sys->heap)) \
   YV(internals, fill32, cell_t c = tos; DROP; cell_t n = tos; DROP; \
@@ -431,7 +431,7 @@ typedef struct {
 #define LOOP_ENDS(s) ((cell_t) ((LOOP_X ^ (LOOP_X + (ucell_t) (s))) & \
                                 ((ucell_t) (s) ^ (LOOP_X + (ucell_t) (s)))) < 0)
 #define DO_LOOP_OPCODE_LIST \
-  GROUP("DO and the loops") \
+  GROUP("DO and the loops", "DO et les boucles") \
   XV(internals, "(DO)", PDO, *++rp = *sp--; *++rp = tos; DROP) \
   XV(internals, "(?DO)", PQDO, if (tos == *sp) { --sp; DROP; ip = (cell_t *) *ip; } \
                                else { *++rp = *sp--; *++rp = tos; DROP; ++ip; }) \
@@ -445,7 +445,7 @@ typedef struct {
 // ---------------------------------------------------------------------------
 
 #define FLOATING_POINT_LIST \
-  GROUP("Floating point: stack and memory") \
+  GROUP("Floating point: stack and memory", "Flottants : pile et mémoire") \
   YV(internals, DOFLIT, *++fp = *(float *) ip; ++ip) \
   XL("FP@", FPAT, DUP; tos = (cell_t) fp) \
   XL("FP!", FPSTORE, fp = (float *) tos; DROP) \
@@ -458,7 +458,7 @@ typedef struct {
   Y(FOVER, fp[1] = fp[-1]; ++fp) \
   Y(FSWAP, ft = fp[-1]; fp[-1] = *fp; *fp = ft) \
   Y(FROT, ft = fp[-2]; fp[-2] = fp[-1]; fp[-1] = *fp; *fp = ft) \
-  GROUP("Floating point: comparisons and arithmetic") \
+  GROUP("Floating point: comparisons and arithmetic", "Flottants : comparaisons et calcul") \
   Y(FNEGATE, *fp = -*fp) \
   X("F0<", FZLESS, DUP; tos = *fp < 0.0f ? -1 : 0; --fp) \
   X("F0=", FZEQUAL, DUP; tos = *fp == 0.0f ? -1 : 0; --fp) \
@@ -483,13 +483,13 @@ typedef struct {
   X("F>S", FTOS, DUP; tos = (cell_t) *fp--) \
   XV(internals, "S>FLOAT?", FCONVERT, \
       ++fp; tos = fconvert((const char *) *sp, tos, fp)|0; if (!tos) --fp; --sp) \
-  GROUP("Floating point: sizes") \
+  GROUP("Floating point: sizes", "Flottants : tailles") \
   YL(SFLOAT, DUP; tos = sizeof(float)) \
   FORTH(": SFLOATS ( n -- bytes )   sfloat * ;") \
   Y(SFLOATS, tos *= sizeof(float)) \
   FORTH(": SFLOAT+ ( a -- a' )   sfloat + ;") \
   X("SFLOAT+", SFLOATPLUS, tos += sizeof(float)) \
-  GROUP("Floating point: functions") \
+  GROUP("Floating point: functions", "Flottants : fonctions") \
   FORTH(": PI ( F: -- pi )   3.14159265359e ;") \
   XL("PI", PI_CONST, *++fp = (float) 3.14159265359) \
   Y(FSIN, *fp = sin(+*fp)) \
