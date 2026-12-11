@@ -772,7 +772,7 @@ session). The start looped because of Apple arm64:
   argument count; `open`, `fcntl` and `ioctl` are variadic, so `DLSYM`
   (ports/posix/main.c) hands out fixed-argument wrappers for them;
 - arm64 does not trap an integer division by zero: `DIV0_CHECK`
-  (common/tier0_opcodes.h, defined for aarch64 in main.c) raises SIGFPE;
+  (common/primitives.h, defined for aarch64 in main.c) raises SIGFPE;
 - the numbers that Darwin changes (open flags, `EAGAIN`, the `termios`
   layout, sockets, `dirent` offsets...) come from the C headers since
   2026.11.28.4 (`sysconst`, ports/posix/host.h). Checked in CI, before

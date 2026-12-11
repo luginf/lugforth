@@ -174,7 +174,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `afliteral` | `( r -- )` | Compiles a float as a literal. Immediate. | P W | lugforth |
 | `F*` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
 | `F+` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
-| `F-` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `F-` | `( F: a b -- a-b )` | ANS. Primitive defined in C. | P W | forth |
 | `f.s` | `( -- )` | Print float stack. | P W | lugforth |
 | `F/` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
 | `F0<` | `( r -- f )` | ANS. Primitive defined in C. | P W | forth |
@@ -194,7 +194,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `FOVER` | `( ra rb -- ra rb ra )` | ANS. Primitive defined in C. | P W | forth |
 | `FP!` | `( a -- )` | Sets the float stack pointer. | P W | lugforth |
 | `FP@` | `( -- a )` | The float stack pointer. | P W | lugforth |
-| `FSQRT` | `( r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `FSQRT` | `( F: r -- sqrt )` | ANS. Primitive defined in C. | P W | forth |
 | `FSWAP` | `( ra rb -- rb ra )` | ANS. Primitive defined in C. | P W | forth |
 | `fvariable` | `( "name" )` | ANS. | P W | forth |
 | `PI` | `( -- r )` | The constant pi. | P W | lugforth |
@@ -203,8 +203,8 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `sf,` | `( r -- )` | Compiles a float into the dictionary. | P W | lugforth |
 | `SF@` | `( a -- r )` | ANS. Single precision load | P W | forth |
 | `SFLOAT` | `( -- 4 )` | Constant, the size in bytes of a float (single precision). | P W | lugforth |
-| `SFLOAT+` | `( a -- a+4 )` | ANS. Primitive defined in C. | P W | forth |
-| `SFLOATS` | `( n -- n*4 )` | ANS. Primitive defined in C. | P W | forth |
+| `SFLOAT+` | `( a -- a' )` | ANS. Primitive defined in C. | P W | forth |
+| `SFLOATS` | `( n -- bytes )` | ANS. Primitive defined in C. | P W | forth |
 
 ### Interpret Time Conditions
 
@@ -255,7 +255,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `L!` | `( n a -- )` | Stores the low 32 bits of n at address a. | P W | lugforth |
 | `latestxt` | `( -- xt )` | The execution token of the word defined last. | P W | lugforth |
 | `nl` | `( -- n )` | The newline character, 10. | P W | lugforth |
-| `rdrop` | `( r: n n -- )` |  | P W | lugforth |
+| `rdrop` | `( r: n -- )` |  | P W | lugforth |
 | `RP!` | `( a -- )` | Sets the return stack pointer. | P W | lugforth |
 | `RP@` | `( -- a )` | The return stack pointer. | P W | lugforth |
 | `SL@` | `( a -- n )` | Fetches a signed 32 bit number. | P W | lugforth |
@@ -366,40 +366,40 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `#` | `( ud -- ud' )` | ANS. | P W | forth |
 | `#>` | `( xd -- a n )` | ANS. | P W | forth |
 | `#s` | `( ud -- 0 0 )` | ANS. | P W | forth |
-| `#tib` |  | ANS. | P W | lugforth |
+| `#tib` | `( -- a )` | ANS. | P W | lugforth |
 | `'` |  | ANS. | P W | forth |
 | `(` |  | ANS. | P W | forth |
 | `(local)` | `( a n -- )` | ANS. | P W | forth |
-| `*` | `( n n -- n )` | ANS. Primitive defined in C. | P W | forth |
-| `*/` | `( n n n -- n )` | ANS. | P W | forth |
+| `*` | `( a b -- a*b )` | ANS. Primitive defined in C. | P W | forth |
+| `*/` | `( a b c -- a*b/c )` | ANS. | P W | forth |
 | `*/MOD` |  | ANS. Primitive defined in C. | P W | forth |
 | `+` |  | ANS. Primitive defined in C. | P W | forth |
 | `+!` | `( n a -- )` | ANS. Primitive defined in C. | P W | forth |
-| `+loop` | `( n -- )` | ANS. The loop ends on the signed overflow of x + n, x = index - limit + MIN_INT (see tier2_opcodes.h). | P W | forth |
+| `+loop` | `( n -- )` | ANS. The loop ends on the signed overflow of x + n, x = index - limit + MIN_INT (see primitives.h). | P W | forth |
 | `,` | `( n -- )` | ANS. | P W | forth |
-| `-` | `( n n -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `-` | `( a b -- a-b )` | ANS. Primitive defined in C. | P W | forth |
 | `-trailing` | `( a n -- a n' )` | ANS. | P W | forth |
 | `.` | `( w -- )` | ANS. | P W | forth |
 | `."` |  | ANS. | P W | forth |
 | `.(` | `( -- )` | ANS. | P W | forth |
 | `.r` | `( n width -- )` | ANS. | P W | forth |
 | `.s` |  | ANS. | P W | forth |
-| `/` | `( n n -- n )` | ANS. Primitive defined in C. | P W | forth |
-| `/mod` | `( n n -- n n )` | ANS. Primitive defined in C. | P W | forth |
+| `/` | `( n d -- quot )` | ANS. Primitive defined in C. | P W | forth |
+| `/mod` | `( n d -- rem quot )` | ANS. Primitive defined in C. | P W | forth |
 | `/string` | `( a n k -- a n )` | ANS. | P W | forth |
 | `0<` |  | ANS. Primitive defined in C. | P W | forth |
-| `0<>` | `( n -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `0<>` | `( n -- f )` | ANS. Primitive defined in C. | P W | forth |
 | `0=` |  | ANS. Primitive defined in C. | P W | forth |
 | `0>` | `( n -- f )` | ANS. | P W | forth |
-| `1+` |  | ANS. Primitive defined in C. | P W | forth |
-| `1-` |  | ANS. Primitive defined in C. | P W | forth |
+| `1+` | `( n -- n+1 )` | ANS. Primitive defined in C. | P W | forth |
+| `1-` | `( n -- n-1 )` | ANS. Primitive defined in C. | P W | forth |
 | `2!` | `( x1 x2 a -- )` | ANS. Primitive defined in C. | P W | forth |
-| `2*` |  | ANS. Primitive defined in C. | P W | forth |
-| `2/` |  | ANS. Primitive defined in C. | P W | forth |
+| `2*` | `( n -- n*2 )` | ANS. Primitive defined in C. | P W | forth |
+| `2/` | `( n -- n/2 )` | ANS. Primitive defined in C. | P W | forth |
 | `2>r` | `( a b -- )` | ANS. | P W | forth |
-| `2@` | `( a -- x1 x2 )` | ANS. As the standard has them: x2 is at a, x1 in the next cell. | P W | forth |
+| `2@` | `( a -- x1 x2 )` | ANS. Primitive defined in C. | P W | forth |
 | `2constant` | `( a b "name" -- )` | ANS. | P W | forth |
-| `2drop` | `( n n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `2drop` | `( a b -- )` | ANS. Primitive defined in C. | P W | forth |
 | `2dup` | `( a b -- a b a b )` | ANS. Primitive defined in C. | P W | forth |
 | `2literal` | `( a b -- )` | ANS. | P W | forth |
 | `2over` | `( a b c d -- a b c d a b )` | ANS. | P W | forth |
@@ -412,25 +412,25 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `:` |  | ANS. Primitive defined in C. | P W | forth |
 | `:noname` | `( -- xt )` | ANS. | P W | forth |
 | `;` |  | ANS. | P W | forth |
-| `<` | `( a b -- a<b )` | ANS. Primitive defined in C. | P W | forth |
+| `<` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
 | `<#` | `( -- )` | ANS. | P W | forth |
-| `<>` | `( a b -- a!=b )` | ANS. Primitive defined in C. | P W | forth |
-| `=` | `( a b -- a!=b )` | ANS. Primitive defined in C. | P W | forth |
-| `>` | `( a b -- a>b )` | ANS. Primitive defined in C. | P W | forth |
+| `<>` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `=` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `>` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
 | `>BODY` |  | ANS. Primitive defined in C. | P W | forth |
-| `>in` | `( c -- )` | ANS. Primitive defined in C. | P W | forth |
+| `>in` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
 | `>number` | `( lo hi a n -- lo hi a n )` | ANS. | P W | forth |
 | `>R` |  | ANS. Primitive defined in C. | P W | forth |
 | `?` | `( a -- )` | ANS. | P W | forth |
 | `?do` | `( n n -- n n f .. )` | ANS. | P W | forth |
-| `?dup` |  | ANS. Primitive defined in C. | P W | forth |
+| `?dup` | `( n -- n n \| 0 )` | ANS. Primitive defined in C. | P W | forth |
 | `@` |  | ANS. Primitive defined in C. | P W | forth |
-| `[` |  | ANS. | P W | forth |
+| `[` | `( -- )` | ANS. | P W | forth |
 | `[']` |  | ANS. | P W | forth |
 | `[char]` |  | ANS. | P W | forth |
 | `[compile]` | `( "name" -- )` | ANS. | P W | forth |
 | `\` | `( -- )` | ANS. | P W | forth |
-| `]` |  | ANS. | P W | forth |
+| `]` | `( -- )` | ANS. | P W | forth |
 | `abort` |  | ANS. | P W | forth |
 | `abort"` | `( x -- )` | ANS. | P W | forth |
 | `abs` | `( n -- +n )` | ANS. Primitive defined in C. | P W | forth |
@@ -444,10 +444,10 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `allot` | `( n -- )` | ANS. Primitive defined in C. | P W | forth |
 | `AND` |  | ANS. Primitive defined in C. | P W | forth |
 | `at-xy` | `( x y -- )` | ANS. | P W | forth |
-| `base` |  | ANS. Primitive defined in C. | P W | forth |
+| `base` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
 | `begin` |  | ANS. | P W | forth |
-| `bl` |  | ANS. Primitive defined in C. | P W | forth |
-| `blank` |  | ANS. Primitive defined in C. | P W | forth |
+| `bl` | `( -- 32 )` | ANS. Primitive defined in C. | P W | forth |
+| `blank` | `( a n -- )` | ANS. Primitive defined in C. | P W | forth |
 | `blk` | `( -- a )` | ANS. | P W | forth |
 | `buffer:` | `( u "name" -- )` | ANS. | P W | forth |
 | `bye` |  | ANS. | P W | forth |
@@ -457,13 +457,13 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `C@` |  | ANS. Primitive defined in C. | P W | forth |
 | `CASE` | `( n -- )` | ANS. | P W | forth |
 | `catch` | `( xt -- n )` | ANS. | P W | forth |
-| `cell+` | `( n -- n )` | ANS. Primitive defined in C. | P W | forth |
-| `cells` | `( n -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `cell+` | `( a -- a' )` | ANS. Primitive defined in C. | P W | forth |
+| `cells` | `( n -- bytes )` | ANS. Primitive defined in C. | P W | forth |
 | `char` |  | ANS. | P W | forth |
 | `char+` | `( a -- a )` | ANS. | P W | forth |
 | `chars` | `( n -- n )` | ANS. | P W | forth |
-| `cmove` | `( a a n -- )` | ANS. Primitive defined in C. | P W | forth |
-| `cmove>` | `( a a n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `cmove` | `( from to n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `cmove>` | `( from to n -- )` | ANS. Primitive defined in C. | P W | forth |
 | `compare` | `( a1 n1 a2 n2 -- -1\|0\|1 )` | ANS. | P W | forth |
 | `compile,` | `( xt -- )` | ANS. | P W | forth |
 | `CONSTANT` |  | ANS. Primitive defined in C. | P W | forth |
@@ -570,7 +570,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `key` |  | ANS. | P W | forth |
 | `key?` |  | ANS. | P W | forth |
 | `leave` |  | ANS. | P W | forth |
-| `literal` |  | ANS. Primitive defined in C. | P W | forth |
+| `literal` | `( n -- )` | ANS. Primitive defined in C. | P W | forth |
 | `locals\|` | `( "names \|" -- )` | ANS. The first name takes the top of the stack. | P W | forth |
 | `loop` |  | ANS. | P W | forth |
 | `LSHIFT` |  | ANS. Primitive defined in C. | P W | forth |
@@ -578,9 +578,9 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `m*/` | `( d1 n1 +n2 -- d2 )` | ANS. d1 * n1 / n2 through a triple-cell product, floored as / is. | P W | forth |
 | `m+` | `( d n -- d )` | ANS. | P W | forth |
 | `marker` | `( "name" -- )` | ANS. | P W | forth |
-| `max` |  | ANS. Primitive defined in C. | P W | forth |
-| `min` |  | ANS. Primitive defined in C. | P W | forth |
-| `mod` | `( n n -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `max` | `( a b -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `min` | `( a b -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `mod` | `( n d -- rem )` | ANS. Primitive defined in C. | P W | forth |
 | `move` | `( src dst n -- )` | ANS. | P W | forth |
 | `name>string` | `( nt -- a n )` | ANS. | P W | forth |
 | `negate` | `( n -- -n )` | ANS. Primitive defined in C. | P W | forth |
@@ -608,7 +608,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `resize-file` | `( ud fh -- ior )` | ANS. | P - | forth |
 | `restore-input` | `( xn .. x1 n -- f )` | ANS. | P W | forth |
 | `roll` | `( xu .. x0 u -- xu-1 .. x0 xu )` | ANS. | P W | forth |
-| `rot` | `( a b c -- c a b )` | ANS. Primitive defined in C. | P W | forth |
+| `rot` | `( a b c -- b c a )` | ANS. Primitive defined in C. | P W | forth |
 | `RSHIFT` |  | ANS. Primitive defined in C. | P W | forth |
 | `s"` |  | ANS. | P W | forth |
 | `s>d` | `( n -- d )` | ANS. | P W | forth |
@@ -628,7 +628,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `source-id` | `( -- 0 \| -1 \| fileid )` | ANS. the keyboard, EVALUATE text, an included file | P W | forth |
 | `space` |  | ANS. | P W | forth |
 | `spaces` | `( n -- )` | ANS. | P W | forth |
-| `state` |  | ANS. Primitive defined in C. | P W | forth |
+| `state` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
 | `substitute` | `( a1 n1 a2 n2 -- a2 n3 n4 )` | ANS. Copies a1 n1 to a2 (room for n2 characters), %name% replaced by its text and %% by %. n4: the number of replacements, negative when the result does not fit. | P W | forth |
 | `SWAP` |  | ANS. Primitive defined in C. | P W | forth |
 | `synonym` | `( "new" "old" -- )` | ANS. | P W | forth |
@@ -706,7 +706,7 @@ the manual). The web build has the same layers; the column gives the layer on Li
 | `end-structure` | `( addr n -- )` |  | P W | forth |
 | `eval-copy` | `( a n -- )` | Evaluates the string a n after copying it to the heap, then restores the input source. Used for code kept as a string that evaluating would overwrite (the code of ed, writhdeck and the console window). | P - | lugforth |
 | `field:` | `( n1 "name" -- n2 )` |  | P W | forth |
-| `fill32` | `( a n v )` | Primitive defined in C. | - W |  |
+| `fill32` | `( a n v )` | 4 bytes each: l!, not ! | - W |  |
 | `form` | `( -- h w )` | The height and width of the terminal, in characters. | P - | lugforth |
 | `forth-builtins` | `( -- )` | The vocabulary at the bottom of `forth`, holding the words defined in C. They are moved into `forth` when the system starts. | P W | forth |
 | `forth-wordlist` |  |  | P W | forth |
@@ -800,26 +800,26 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `$@` |  |  | P |
 | `$copy` | `( a n -- a' n )` |  | P |
 | `$place` | `( a n -- )` |  | P |
-| `'argc` |  |  | P |
-| `'argv` |  |  | P |
-| `'boot` |  |  | P |
-| `'boot-size` |  |  | P |
+| `'argc` | `( -- a )` |  | P |
+| `'argv` | `( -- a )` |  | P |
+| `'boot` | `( -- a )` |  | P |
+| `'boot-size` | `( -- a )` |  | P |
 | `'builtins` |  |  | P |
 | `'cold` | `( -- a )` | Address of the word that will be run on startup. | P |
-| `'context` |  |  | P |
-| `'heap` |  |  | P |
-| `'heap-size` |  |  | P |
-| `'heap-start` |  |  | P |
-| `'latestxt` |  |  | P |
+| `'context` | `( -- a )` |  | P |
+| `'heap` | `( -- a )` |  | P |
+| `'heap-size` | `( -- a )` |  | P |
+| `'heap-start` | `( -- a )` |  | P |
+| `'latestxt` | `( -- a )` |  | P |
 | `'ls-why` |  | a port may say why a folder cannot be read (no disk) | P |
-| `'notfound` |  |  | P |
-| `'runner` |  |  | P |
+| `'notfound` | `( -- a )` |  | P |
+| `'runner` | `( -- a )` |  | P |
 | `'see-builtin` |  | a port: ( xt -- ) says what a primitive is | P |
 | `'see-does` |  | a port: ( xt -- f ) true when it has said what xt is | P |
-| `'stack-cells` |  |  | P |
+| `'stack-cells` | `( -- a )` |  | P |
 | `'SYS` |  |  | P |
-| `'throw-handler` |  |  | P |
-| `'tib` |  |  | P |
+| `'throw-handler` | `( -- a )` |  | P |
+| `'tib` | `( -- a )` |  | P |
 | `'with-layers` |  |  | P |
 | `(+LOOP)` |  |  | P |
 | `(+to)` | `( xt -- )` |  | P |
@@ -978,7 +978,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `fdir` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `fexp10` | `( r -- r' n )` |  | P |
 | `file-end` |  |  | P |
-| `fill32` | `( a n v )` | Primitive defined in C. | P |
+| `fill32` | `( a n v )` | 4 bytes each: l!, not ! | P |
 | `first-lines` | `( a n -- )` | the first lines of a text, and how many there are | P |
 | `fl` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `fl-bit` | `( x y -- a mask )` |  | P |

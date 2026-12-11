@@ -80,16 +80,18 @@ extensions propres à chaque plateforme, amorcé par des sources Forth
 compilées dans le binaire sous forme d'en-têtes C.
 
 **Couche C** (`common/`):
-- `tier0_opcodes.h` — types primitifs de cellule/pile et macros de bas
-  niveau (PUSH, DROP, DUP, PARK/UNPARK, THROWIT)
-- `tier1_opcodes.h`, `tier2_opcodes.h` — opcodes intégrés de plus haut
-  niveau
+- `primitives.h` — les types des cellules, les macros C (PUSH, DROP, DUP,
+  PARK/UNPARK, THROWIT) et toutes les primitives, en cinq listes : le
+  noyau (niveau 0), niveau 1, niveau 2, DO et les boucles, les flottants.
+  Chaque mot qui peut s'écrire en Forth a des lignes `FORTH("...")`
+  au-dessus de son entrée C ; `tools/primitives_doc.fs` en tire
+  `primitives.fs` et [PRIMITIVES.md](../../en/PRIMITIVES.md)
 - `common/interp.h` — la boucle de l'interpréteur avec l'aiguillage GNU
   « computed goto » (`goto **(void **) w`)
 - `core.h` — recherche dans le dictionnaire, conversion des nombres,
   disposition de l'en-tête de mot
 - `bits.h` — aides pour la taille des cellules
-- `floats.h`, `calls.h` — opcodes des flottants et des appels étrangers
+- `calls.h` — opcodes des appels étrangers
 
 Chaque plateforme définit `PLATFORM_OPCODE_LIST` (ses propres macros C
 pour les opcodes spécifiques) et `VOCABULARY_LIST`, puis fait un
@@ -134,7 +136,7 @@ change pas (`only forth` donne `FORTH`, comme le veut la norme), ce qui
 garde telles quelles la suite Forth 2012 et les tests des vocabulaires.
 
 Les primitives C qui ne sont pas standard sont déclarées avec `XL`/`YL`
-(`common/tier0_opcodes.h`): leur vocabulaire est `LUGFORTH_VOC`,
+(`common/primitives.h`): leur vocabulaire est `LUGFORTH_VOC`,
 `forth` par défaut. `ports/posix/main.c` le met à `lugforth` et ajoute
 `V(lugforth)` à son `VOCABULARY_LIST`: la fourche `lugforth-builtins`
 est déplacée dans `lugforth` comme les mots Forth. Les autres ports ne

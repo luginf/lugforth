@@ -22,9 +22,7 @@
 
 // Layers (common/layers.fs): the non-standard primitives go in the vocabulary lugforth, as on posix.
 #define LUGFORTH_VOC lugforth
-#include "common/tier0_opcodes.h"
-#include "common/tier1_opcodes.h"
-#include "common/floats.h"
+#include "common/primitives.h"
 #include "common/bits.h"
 
 #define VOCABULARY_LIST V(forth) V(internals) V(lugforth)

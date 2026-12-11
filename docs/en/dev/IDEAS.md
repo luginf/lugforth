@@ -195,7 +195,7 @@ the 8-bit CPUs (6502, Z80, 65816: no usable GCC) are out; the 68000 has
 dos.library, sound and graphics; 1 MB). Aim: the Forth 2012 standard
 words (the 406 of ANS), not the posix ones. A strict
 minimum for the ST: the three tiers of opcodes, `phase1`, `phase2`,
-`interpret_control`, files, line editor; no floats (`floats.h` is 2.8 KB:
+`interpret_control`, files, line editor; no floats (the float primitives are about 3 KB:
 the ~50 words of FLOATING would be missing), no layers, `see` without its
 C source (`-DLUGFORTH_NO_SEE_SOURCE`), no editors, graphics or sound.
 Measure: `lugforth-mini` of posix is 178 KB (64 bit, with symbols); the

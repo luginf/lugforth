@@ -73,14 +73,17 @@ platform-specific extensions, bootstrapped by Forth source files
 compiled into the binary as C headers.
 
 **C layer** (`common/`):
-- `tier0_opcodes.h` — primitive cell/stack types and low-level macros
-  (PUSH, DROP, DUP, PARK/UNPARK, THROWIT)
-- `tier1_opcodes.h`, `tier2_opcodes.h` — higher-level built-in opcodes
+- `primitives.h` — the cell types, the C macros (PUSH, DROP, DUP,
+  PARK/UNPARK, THROWIT) and every primitive, in five lists: the kernel
+  (tier 0), tier 1, tier 2, DO and the loops, the floats. Each word that
+  can be said in Forth has `FORTH("...")` lines above its C entry;
+  `tools/primitives_doc.fs` makes `primitives.fs` and
+  [PRIMITIVES.md](../PRIMITIVES.md) from them
 - `common/interp.h` — the interpreter loop using GNU computed-goto
   dispatch (`goto **(void **) w`)
 - `core.h` — dictionary lookup, number conversion, word header layout
 - `bits.h` — cell size helpers
-- `floats.h`, `calls.h` — float and foreign-call opcodes
+- `calls.h` — foreign-call opcodes
 
 Each platform defines `PLATFORM_OPCODE_LIST` (its own C macros for
 platform-specific opcodes) and `VOCABULARY_LIST`, then `#include`s the
@@ -125,7 +128,7 @@ standard wants), which keeps the Forth 2012 suite and the vocabulary
 tests as they were.
 
 The C primitives that are not standard are declared with `XL`/`YL`
-(`common/tier0_opcodes.h`): their vocabulary is `LUGFORTH_VOC`, `forth`
+(`common/primitives.h`): their vocabulary is `LUGFORTH_VOC`, `forth`
 by default. `ports/posix/main.c` sets it to `lugforth` and adds
 `V(lugforth)` to its `VOCABULARY_LIST`: the fork `lugforth-builtins` is
 moved to `lugforth` like the Forth words. Other ports are unchanged:

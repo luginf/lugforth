@@ -319,7 +319,7 @@ trois u/mod sur des demi-cellules, `pad` fait 160 octets au-dessus de
 `DO ?DO LOOP +LOOP` étaient des mots Forth (`common/boot.fs`, une
 vingtaine de primitives par tour pour `LOOP`). Ce sont maintenant des
 opcodes du niveau 2 (`(DO) (?DO) (LOOP) (+LOOP)` dans `internals`,
-`common/tier2_opcodes.h`); `opcode-as (DO) DO` dans boot.fs donne au
+`common/primitives.h`); `opcode-as (DO) DO` dans boot.fs donne au
 `DO` Forth le champ de code de l'opcode, comme `BEGIN` et `IF` sont
 faits, donc `see` et les marques de utils.fs trouvent toujours un seul
 mot. La pile de retour est disposée comme avant (limite, puis indice:

@@ -40,8 +40,7 @@ LDFLAGS := -nostdlib -Wl,--no-entry -Wl,--export-dynamic -Wl,--strip-all \
 
 FORTH := tic80_boot.fs platform.fs allocation.fs autoboot.fs $(wildcard $(ROOT)/common/*.fs)
 SOURCES := main.c libc.h builtins.h interp.h api.h $(wildcard include/*.h) \
-  $(ROOT)/common/tier0_opcodes.h $(ROOT)/common/tier1_opcodes.h $(ROOT)/common/tier2_opcodes.h \
-  $(ROOT)/common/floats.h $(ROOT)/common/core.h $(ROOT)/common/bits.h
+  $(ROOT)/common/primitives.h $(ROOT)/common/core.h $(ROOT)/common/bits.h
 
 all: $(OUT)/lugforth-tic80.wasm $(OUT)/lugforth-tic80.wasm.h
 

@@ -299,7 +299,7 @@ First run, and what it found. All fixed the same day:
   `web.template.js`). `-$ff` still works.
 - `+LOOP` ended half a turn early with a large step: the test is now the
   signed overflow of `index - limit + MIN_INT + step`
-  (`tier2_opcodes.h`, and the Forth versions in `boot.fs`).
+  (`primitives.h`, and the Forth versions in `boot.fs`).
 - `2@` and `2!` had their cells swapped: the standard puts x2 at the
   address, x1 in the next cell. This also fixes the initial value of a
   `2VALUE`. Callers that read two cells written one by one got a `swap`
@@ -386,7 +386,7 @@ of `REPLACES` are case sensitive there), and Search-order needs
 
 `DO ?DO LOOP +LOOP` were Forth words (`common/boot.fs`, about twenty
 primitives a turn for `LOOP`). They are opcodes of tier 2 now
-(`(DO) (?DO) (LOOP) (+LOOP)` in `internals`, `common/tier2_opcodes.h`);
+(`(DO) (?DO) (LOOP) (+LOOP)` in `internals`, `common/primitives.h`);
 `opcode-as (DO) DO` in boot.fs gives the Forth `DO` the code field of
 the opcode, as `BEGIN` and `IF` are made, so `see` and the marks of
 utils.fs still find one word. The return stack is laid out as before

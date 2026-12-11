@@ -12,9 +12,11 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-\ Writes docs/en/PRIMITIVES.md: every primitive with its C code and its Forth version
-\ side by side. Sources: common/tier*_opcodes.h (C), common/primitives.fs (the Forth
-\ versions, with the files it includes) and common/boot.fs (DO and the loops).
+\ From common/primitives.h, the one source of the primitives, writes:
+\   common/primitives.fs     its FORTH("...") lines, loaded by common/primitives_tests.fs
+\   docs/en/PRIMITIVES.md    every primitive, its C code and its Forth version side by side
+\ The Forth of the tier 2 words and of DO and the loops runs on the web: it is read from
+\ common/tier2a_forth.fs, tier2b_forth.fs and boot.fs.
 \ From the root of the sources: lugforth tools/primitives_doc.fs   (or lugforth-mini, gforth)
 
 decimal
@@ -60,12 +62,11 @@ create lf 10 c,
 create f-name forth-max 2* cells allot
 create f-stack forth-max 2* cells allot
 create f-text forth-max 2* cells allot
-create f-section forth-max 2* cells allot
 variable #forth
 : pair! ( a n i table -- )   swap 2* cells +  2! ;
 : pair@ ( i table -- a n )   swap 2* cells +  2@ ;
 
-\ `( n -- n )` right after the name, or nothing
+\ `( n -- n )` right after the name, or nothing; `( F: a -- ) ( -- f )` for floats
 : stack-comment ( a n -- a' n' )
    trim 2dup s" ( " starts? 0= if drop 0 exit then
    2dup [char] ) index-of  1+ min ;
@@ -76,55 +77,46 @@ variable #forth
       s" ;" compare 0= if 2drop -1 exit then
    repeat 2drop 0 ;
 
-: definition ( start-a end-a section-a section-n -- )
-   {: d0 d1 sa sn :}
+: definition ( start-a end-a -- )
+   {: d0 d1 :}
    #forth @ forth-max < 0= abort" too many definitions"
    d0 d1 d0 - word-split 2drop   word-split   {: ra rn na nn :}
    na nn #forth @ f-name pair!
    ra rn stack-comment #forth @ f-stack pair!
    d0 d1 d0 - #forth @ f-text pair!
-   sa sn #forth @ f-section pair!
    1 #forth +! ;
 
-variable section-a   variable section-n
 variable def-start
-: forth-line ( a n -- )   {: a n :}
-   def-start @ 0= if
-      a n s" : " starts? if a def-start ! else
-         a n s" ( " starts? if
-            a 2 +  a 2 +  n 2 -  [char] ) index-of  trim
-            dup if section-n ! section-a ! else 2drop then
-         then
-      then
-   then
+: forth-line ( a n -- )   {: a n :}   \ the lines of one definition follow each other
+   def-start @ 0= if a n s" : " starts? if a def-start ! then then
    def-start @ if
-      a n has-semicolon? if
-         def-start @  a n +  section-a @ section-n @ definition  0 def-start !
-      then
+      a n has-semicolon? if def-start @  a n +  definition  0 def-start ! then
    then ;
 : forth-file ( a n -- )
    slurp-text  0 def-start !
    begin dup while line-split forth-line repeat 2drop ;
 
-: find-forth ( a n -- i )   \ -1 when there is no Forth version
-   {: a n :}  #forth @ 0 ?do i f-name pair@ a n same-name? if i unloop exit then loop  -1 ;
+( ---- common/primitives.fs: the FORTH lines of the .h, one after the other ---- )
+create gen 16384 allot   variable #gen
+: gen-add ( a n -- )   \ one line, kept for forth-line too
+   dup #gen @ + 1+ 16384 < 0= abort" primitives.fs is too long"
+   dup >r  gen #gen @ +  dup >r  swap cmove  r> r>
+   2dup + 10 swap c!   dup 1+ #gen +!   forth-line ;
 
 ( ---- The C primitives ---- )
 512 constant c-max
 create c-name c-max 2* cells allot
 create c-code c-max 2* cells allot
-create c-file c-max 2* cells allot
+create c-group c-max 2* cells allot
 create c-list c-max cells allot
-create c-shown c-max cells allot   \ one entry for each: the first Forth version met
 variable #c
-2variable this-file   variable this-list
+variable this-list   2variable this-group
 
 : c-add ( name-a name-n code-a code-n -- )
    #c @ c-max < 0= abort" too many primitives"
    #c @ c-code pair!   #c @ c-name pair!
-   this-file 2@ #c @ c-file pair!
+   this-group 2@ #c @ c-group pair!
    this-list @ #c @ cells c-list + !
-   0 #c @ cells c-shown + !
    1 #c +! ;
 
 \ From the character after a quote: the index of the closing one.
@@ -157,6 +149,7 @@ variable depth   variable char-here
    trim over c@ 34 = if 2 - swap 1+ swap then ;
 
 \ one `X("name", NAME, code)`: kind is XV XL X YV YL or Y, a n what the parens hold
+\ one `X("name", NAME, code)`: kind is XV XL X YV YL or Y, a n what the parens hold
 : c-entry ( a n kind-a kind-n -- )   {: a n ka kn :}
    0 {: i :}
    ka kn s" XV" compare 0= ka kn s" YV" compare 0= or if
@@ -170,7 +163,14 @@ variable depth   variable char-here
 : ident? ( c -- f )
    dup [char] A >= over [char] Z <= and  over [char] _ = or
    over [char] 0 >= rot [char] 9 <= and or ;
+: string-arg ( a n -- a' n' )   \ from the first quote to the last one
+   trim 2 - 0 max  swap 1+ swap ;
 variable ident-start   variable entry-stop
+: c-item ( a n kind-a kind-n -- )   {: a n ka kn :}
+   ka kn s" FORTH" compare 0= if a n string-arg gen-add exit then
+   ka kn s" GROUP" compare 0= if
+      a n string-arg 2dup this-group 2!  exit then
+   a n ka kn c-entry ;
 : c-block ( a n -- )   {: a n :}
    0 {: i :}
    begin i n < while
@@ -180,21 +180,18 @@ variable ident-start   variable entry-stop
          i n < if a i + c@ [char] ( = else 0 then if
             a n i 1+ entry-end entry-stop !
             a i 1+ +   entry-stop @ i 1+ -
-            a ident-start @ +   i ident-start @ -   c-entry
+            a ident-start @ +   i ident-start @ -   c-item
             entry-stop @ 1+ to i
          then
       else i 1+ to i then
    repeat ;
 
-\ The lines of `#define NAME`: all those that end with `\`, and one more.
-: c-list-of ( file-a file-n define-a define-n list -- )
+\ The lines of `#define NAME` in the source: all those that end with `\`, and one more.
+2variable source
+: c-list-of ( define-a define-n list -- )
    this-list !
-   {: fa fn da dn :}
-   fa fn this-file 2!
-   s" common/" {: pa pn :}
-   pad pa pn rot swap cmove   fa pad pn + fn cmove
-   pad pn fn + slurp-text
-   da dn search 0= abort" list not found"
+   {: da dn :}
+   source 2@ da dn search 0= abort" list not found"
    line-split 2drop
    over {: d0 :}  d0 {: d1 :}
    begin dup while
@@ -223,102 +220,88 @@ create code-line 400 allot   variable code-len
    loop code-flush ;
 
 ( ---- The document ---- )
-: title ( i table -- )   {: i t :}
-   s" ### `" w  i t pair@ w  s" `" w ;
+: title ( a n -- )   s" ### `" w  w  s" `" w ;
 : forth-block ( j -- )
    s" ```forth" wl   f-text pair@ wl   s" ```" wl ;
 : c-word ( i j -- )   {: i j :}
-   i c-name title
+   i c-name pair@ title
    j 0 < 0= if
       j f-stack pair@ dup if s"  `" w w s" `" w else 2drop then
    then nl-w nl-w
-   s" C, `common/" w  i c-file pair@ w  s" `:" wl nl-w
    s" ```c" wl  i c-code pair@ dup if write-code else 2drop s" /* nothing */" wl then
    s" ```" wl nl-w
    j 0 < 0= if
       s" Forth:" wl nl-w  j forth-block nl-w
    then ;
 
-\ The C word of a Forth definition: same name, or (name) for DO and the loops.
+\ The Forth of a C primitive: the same name; for (DO) and the loops, the word of boot.fs
+\ written in capitals, and only it.
+variable first-boot   variable found
 create paren-name 40 allot
 : parens ( a n -- a' n' )   {: a n :}
    [char] ( paren-name c!  a paren-name 1+ n cmove  [char] ) paren-name n 1+ + c!
    paren-name n 2 + ;
-: find-c ( a n -- i )   {: a n :}
-   #c @ 0 ?do i c-name pair@ a n same-name? if i unloop exit then loop
-   a n parens {: pa pn :}
-   #c @ 0 ?do i c-name pair@ pa pn compare 0= if i unloop exit then loop  -1 ;
-
-variable found   \ no locals declared inside the loops below
-2variable last-section
-: section ( a n -- )
-   2dup last-section 2@ compare if
-      2dup last-section 2!  s" ## " w wl nl-w
-   else 2drop then ;
-: both-versions ( limit first -- )
-   ?do
-      i f-name pair@ find-c found !
-      found @ 0 < if 0 else found @ cells c-shown + @ 0= then if
-         i f-section pair@ section
-         found @ i c-word   -1 found @ cells c-shown + !
-      then
-   loop ;
-: wanted? ( i -- f )   \ a C primitive with no Forth version, but not (DO) and the loops
-   dup cells c-list + @ 3 = if drop 0 else c-name pair@ find-forth 0 < then ;
-: c-only ( list-lo list-hi -- )   {: lo hi :}
-   #c @ 0 ?do
-      i cells c-list + @ lo >=  i cells c-list + @ hi <= and if
-         i wanted? if i -1 c-word then
-      then
-   loop ;
+: find-forth ( k -- j )   \ -1 when there is no Forth version
+   {: k :}  -1 found !
+   k cells c-list + @ 3 = if
+      #forth @ first-boot @ ?do
+         k c-name pair@  i f-name pair@ parens  compare 0= if i found ! then
+      loop
+   else
+      first-boot @ 0 ?do
+         k c-name pair@  i f-name pair@ same-name? if i found ! then
+      loop
+   then found @ ;
 
 : intro ( -- )
    s" # The primitives, in C and in Forth" wl nl-w
    s" A primitive is a word the processor runs as machine code, compiled from" wl
-   s" C. For most of them Lugforth also has a version written in Forth, which" wl
-   s" says what the word does with simpler words. Both give the same results" wl
-   s" (`common/primitives_tests.fs`). Lugforth runs the C one." wl nl-w
+   s" C. For many of them there is also a version written in Forth, which says" wl
+   s" what the word does with simpler words. Both give the same results" wl
+   s" (`common/primitives_tests.fs`). Lugforth runs the C one (the web runs" wl
+   s" the Forth one of the words about headers and of `DO` and the loops)." wl nl-w
    s" In the C code, `tos` is the top of the data stack, `sp` points to the" wl
-   s" cell below it, `rp` to the top of the return stack, `ip` to the next" wl
-   s" word to run. `DUP` pushes a copy of `tos`, `DROP` pops it, `NIP` removes" wl
-   s" the cell under it." wl nl-w
-   s" This file is made by `tools/primitives_doc.fs`: do not edit it." wl nl-w ;
+   s" cell below it, `rp` to the top of the return stack, `fp` to the top of" wl
+   s" the float stack, `ip` to the next word to run. `DUP` pushes a copy of" wl
+   s" `tos`, `DROP` pops it, `NIP` removes the cell under it." wl nl-w
+   s" This file is made by `tools/primitives_doc.fs` from" wl
+   s" `common/primitives.h` and the web's Forth files: do not edit it." wl nl-w ;
 
-: collect ( -- )
-   s" common/primitives.fs" forth-file
-   s" common/tier2a_forth.fs" forth-file
-   s" common/tier2b_forth.fs" forth-file ;
-: collect-c ( -- )
-   s" tier0_opcodes.h" s" #define TIER0_OPCODE_LIST" 0 c-list-of
-   s" tier1_opcodes.h" s" #define TIER1_OPCODE_LIST" 1 c-list-of
-   s" tier2_opcodes.h" s" #define TIER2_OPCODE_LIST" 2 c-list-of
-   s" tier2_opcodes.h" s" #define DO_LOOP_OPCODE_LIST" 3 c-list-of ;
-
-variable first-loop
-: loops ( -- )   \ DO ?DO LOOP +LOOP: the Forth ones are those of boot.fs
-   #forth @ first-loop !
-   s" common/boot.fs" forth-file
-   s" Loops" section
-   #forth @ first-loop @ ?do
-      i f-name pair@ find-c found !
-      found @ 0 < 0= if
-         found @ cells c-list + @ 3 = if found @ i c-word then
-      then
+2variable last-group
+: all-words ( -- )
+   0 0 last-group 2!
+   #c @ 0 ?do
+      i c-group pair@ 2dup last-group 2@ compare if
+         2dup last-group 2!  s" ## " w wl nl-w
+      else 2drop then
+      i  i find-forth  c-word
    loop ;
 
+: create-out ( a n -- )   w/o create-file abort" cannot create a file" to out ;
+
 : document ( -- )
-   0 #forth !  0 #c !  0 0 last-section 2!
-   s" " section-n ! section-a !
-   collect collect-c
-   s" docs/en/PRIMITIVES.md" w/o create-file abort" cannot create docs/en/PRIMITIVES.md" to out
-   intro
-   #forth @ 0 both-versions
-   loops
-   s" The kernel: only in C" section
-   0 0 c-only
-   s" Other primitives, only in C" section
-   1 2 c-only
+   0 #forth !  0 #c !  0 #gen !  0 def-start !
+   s" common/primitives.h" slurp-text source 2!
+   s" #define TIER0_OPCODE_LIST" 0 c-list-of
+   s" #define TIER1_OPCODE_LIST" 1 c-list-of
+   s" #define TIER2_OPCODE_LIST" 2 c-list-of
+   s" #define DO_LOOP_OPCODE_LIST" 3 c-list-of
+   s" #define FLOATING_POINT_LIST" 4 c-list-of
+   s" common/tier2a_forth.fs" forth-file
+   s" common/tier2b_forth.fs" forth-file
+   #forth @ first-boot !
+   s" common/boot.fs" forth-file
+   s" common/primitives.fs" create-out
+   s" \ Made by tools/primitives_doc.fs from common/primitives.h: do not edit." wl
+   s" \ The primitives written in Forth, loaded over a running Lugforth in a" wl
+   s" \ vocabulary of their own (see common/primitives_tests.fs). The Forth of the" wl
+   s" \ words about headers is the one the web runs:" wl
+   nl-w gen #gen @ w
+   nl-w s" include tier2a_forth.fs" wl  s" include tier2b_forth.fs" wl
    out close-file drop
-   ." wrote docs/en/PRIMITIVES.md: " #c @ . ." primitives in C" cr ;
+   s" docs/en/PRIMITIVES.md" create-out
+   intro all-words
+   out close-file drop
+   ." wrote common/primitives.fs and docs/en/PRIMITIVES.md: " #c @ . ." primitives" cr ;
 
 document bye

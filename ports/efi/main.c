@@ -33,10 +33,7 @@ static EFI_HANDLE image_handle;
 #include "ports/efi/libc.h"
 #include "ports/baremetal/term.h"
 
-#include "common/tier0_opcodes.h"
-#include "common/tier1_opcodes.h"
-#include "common/tier2_opcodes.h"
-#include "common/floats.h"
+#include "common/primitives.h"
 #include "common/calls.h"
 
 #define HEAP_SIZE (64 * 1024 * 1024)

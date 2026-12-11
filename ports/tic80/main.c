@@ -34,10 +34,7 @@
 // arm64 and wasm do not raise SIGFPE: throw -10 by hand, as the norm says.
 #define DIV0_CHECK if (tos == 0) { THROWIT(-10); NEXT; }
 
-#include "common/tier0_opcodes.h"
-#include "common/tier1_opcodes.h"
-#include "common/tier2_opcodes.h"
-#include "common/floats.h"
+#include "common/primitives.h"
 
 #define HEAP_SIZE (1024 * 1024)
 #define STACK_CELLS (4 * 1024)

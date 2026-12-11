@@ -29,7 +29,7 @@ pub const VOC_LUGFORTH: u16 = 2;
 pub const VOC_IMMEDIATE: u16 = (IMMEDIATE as u16) << 8;
 
 // The system area at the start of the heap (bits.h). The Forth reads it by offset
-// (sys: in common/tier1a_forth.fs): the order of the fields is fixed.
+// ('heap... in common/primitives.h): the order of the fields is fixed.
 #[repr(C)]
 pub struct GSys {
     pub heap: P,

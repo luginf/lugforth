@@ -14,10 +14,7 @@
 
 #include "ports/esp32/platform.h"
 #include "ports/esp32/options.h"
-#include "common/tier0_opcodes.h"
-#include "common/tier1_opcodes.h"
-#include "common/tier2_opcodes.h"
-#include "common/floats.h"
+#include "common/primitives.h"
 #include "common/calls.h"
 
 #define SIM_HEAP_SIZE (100 * 1024 + 1024 * 1024)

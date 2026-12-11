@@ -159,4 +159,51 @@ previous
 : test-primitives-headers
    ['] nip same-header?   ['] mem-reset same-header?   ['] e: same-header? ;
 
+( ---- Floats: single precision ---- )
+also primitives-forth
+: f-fnip FNIP ;   : f-f- F- ;   : f-f> F> ;   : f-f<= F<= ;   : f-f>= F>= ;   : f-f<> F<> ;
+: f-1/f 1/F ;   : f-sfloats SFLOATS ;   : f-sfloat+ SFLOAT+ ;   : f-pi PI ;   : f-fsqrt FSQRT ;
+previous
+
+create floats 0e sf, 1e sf, -1.5e sf, 2.5e sf, 100e sf, -1000e sf,
+6 constant #floats
+: float@ ( i -- ) ( F: -- r )   sfloats floats + sf@ ;
+: check-floats {: a b :}
+   a float@ b float@ fnip   a float@ b float@ f-fnip   f= assert
+   a float@ b float@ f-     a float@ b float@ f-f-     f= assert
+   a float@ b float@ f>     a float@ b float@ f-f>     =assert
+   a float@ b float@ f<=    a float@ b float@ f-f<=    =assert
+   a float@ b float@ f>=    a float@ b float@ f-f>=    =assert
+   a float@ b float@ f<>    a float@ b float@ f-f<>    =assert ;
+: close? ( F: a b -- ) ( -- f )   f- fabs 1e-4 f< ;
+: test-primitives-floats
+   #floats 0 do #floats 0 do j i check-floats loop loop
+   3 float@ 1/f   3 float@ f-1/f   f= assert
+   7 sfloats 7 f-sfloats =assert   100 sfloat+ 100 f-sfloat+ =assert
+   pi f-pi close? assert   \ the literal and the C round apart
+   2e fsqrt 2e f-fsqrt close? assert
+   100e fsqrt 100e f-fsqrt close? assert ;
+
+( ---- primitives.fs is made from primitives.h: every FORTH line of it is there ---- )
+\ From the root of the sources, as ninja runs this file.
+65536 constant text-max
+create h-text text-max allot   create fs-text text-max allot
+: slurp {: a n buf -- u :}
+   a n r/o open-file throw  buf text-max 2 pick read-file throw  swap close-file throw ;
+: line-end ( a n -- i )   0 begin 2 pick over + c@ 10 <> while 1+ repeat nip nip ;
+: forth-lines-missing ( -- n )
+   s" common/primitives.h" h-text slurp   s" common/primitives.fs" fs-text slurp
+   {: hn fn :}
+   0 0 {: seen missing :}
+   h-text hn
+   begin s\"   FORTH(\"" search while
+      2dup line-end   ( a rest i )
+      2 pick 9 +  over 9 - 4 -   \ the line without its macro call, 9 chars, and 4 at the end
+      fs-text fn 2swap search 0= if missing 1+ to missing then 2drop
+      seen 1+ to seen
+      /string
+   repeat 2drop
+   seen 80 > assert   missing ;
+: test-primitives-generated-file   forth-lines-missing 0 =assert ;
+
 run-tests

@@ -20,4 +20,4 @@
   then
 ;
 
-: fill32 ( a n v ) swap >r swap r> 0 ?do 2dup ! cell+ loop 2drop ;
+: fill32 ( a n v ) swap >r swap r> 0 ?do 2dup l! 4 + loop 2drop ;   \ 4 bytes each: l!, not !

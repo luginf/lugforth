@@ -204,7 +204,7 @@ essai dans Hatari; un 1040ST, ou un 520ST pour le noyau seul) et Amiga
 les mots du Forth 2012 (les 406 d'ANS), pas ceux de posix. Un strict
 minimum pour l'ST: les trois niveaux d'opcodes, `phase1`, `phase2`,
 `interpret_control`, les fichiers, l'édition de ligne; pas de flottants
-(`floats.h` fait 2,8 Ko: les ~50 mots de FLOATING manqueraient), pas de
+(les primitives flottantes font environ 3 Ko: les ~50 mots de FLOATING manqueraient), pas de
 layers, `see` sans son source C (`-DLUGFORTH_NO_SEE_SOURCE`), pas
 d'éditeurs, de graphisme ni de son. Mesure: `lugforth-mini` de posix
 fait 178 Ko (64 bits, avec symboles); le source du noyau C

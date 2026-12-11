@@ -842,7 +842,7 @@ session pty). Le démarrage bouclait à cause d'Apple arm64:
   donc `DLSYM` (ports/posix/main.c) fournit pour eux des enveloppes à
   arguments fixes;
 - arm64 ne piège pas une division entière par zéro: `DIV0_CHECK`
-  (common/tier0_opcodes.h, défini pour aarch64 dans main.c) lève SIGFPE;
+  (common/primitives.h, défini pour aarch64 dans main.c) lève SIGFPE;
 - les nombres que Darwin change (options de `open`, `EAGAIN`, la
   disposition de `termios`, les sockets, les décalages de `dirent`...)
   viennent des en-têtes C depuis la version 2026.11.28.4 (`sysconst`,

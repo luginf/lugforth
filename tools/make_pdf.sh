@@ -59,29 +59,48 @@ prims_fr() {
 # Les primitives, en C et en Forth
 
 Une primitive est un mot que le processeur exécute en code machine,
-compilé depuis du C. Pour la plupart d'entre elles Lugforth a aussi une
+compilé depuis du C. Pour beaucoup d'entre elles il y a aussi une
 version écrite en Forth, qui dit ce que fait le mot avec des mots plus
 simples. Les deux donnent les mêmes résultats
-(`common/primitives_tests.fs`). Lugforth exécute celle en C.
+(`common/primitives_tests.fs`). Lugforth exécute celle en C (le web
+celle en Forth pour les mots des en-têtes, `DO` et les boucles).
 
 Dans le code C, `tos` est le sommet de la pile de données, `sp` pointe
-sur la cellule en dessous, `rp` sur le sommet de la pile de retour, `ip`
-sur le prochain mot à exécuter. `DUP` empile une copie de `tos`, `DROP`
+sur la cellule en dessous, `rp` sur le sommet de la pile de retour, `fp`
+sur celui de la pile flottante, `ip` sur le prochain mot à exécuter. `DUP` empile une copie de `tos`, `DROP`
 le dépile, `NIP` retire la cellule qui est dessous.
 
 FIN
   sed -n '/^## /,$p' "$docs/en/PRIMITIVES.md" | sed \
-    -e 's/^## The stacks$/## Les piles/' \
-    -e 's/^## Arithmetic$/## Arithmétique/' \
+    -e 's/^## The kernel: no operation$/## Le noyau : ne rien faire/' \
+    -e 's/^## Tests and arithmetic$/## Tests et calcul/' \
+    -e 's/^## Bits$/## Bits/' \
+    -e 's/^## The data stack$/## La pile de données/' \
+    -e 's/^## Reading and writing memory$/## Lire et écrire la mémoire/' \
+    -e 's/^## The stack pointers and the return stack$/## Les pointeurs de pile et la pile de retour/' \
+    -e 's/^## Running code: jumps, loops, literals$/## Exécuter le code : sauts, boucles, littéraux/' \
+    -e 's/^## Cells and words of the dictionary$/## Cellules et mots du dictionnaire/' \
+    -e "s/^## The interpreter and the defining words$/## L'interpréteur et les mots de définition/" \
+    -e 's/^## Small numbers$/## Petits nombres/' \
+    -e 's/^## Stack and arithmetic$/## Pile et calcul/' \
     -e 's/^## Comparisons.*$/## Comparaisons : -1 pour vrai, 0 pour faux/' \
     -e 's/^## Characters$/## Caractères/' \
-    -e 's/^## Memory$/## Mémoire/' \
+    -e 's/^## Increments, doubles and halves$/## Incréments, doubles et moitiés/' \
+    -e 's/^## Memory and cells$/## Mémoire et cellules/' \
+    -e 's/^## Pairs$/## Paires/' \
+    -e 's/^## Blocks of memory$/## Blocs de mémoire/' \
+    -e 's/^## Minimum, maximum, absolute value$/## Minimum, maximum, valeur absolue/' \
+    -e 's/^## The compiler$/## Le compilateur/' \
     -e 's/^## The system area.*$/## La zone système/' \
-    -e 's/^## The dictionary and the compiler$/## Le dictionnaire et le compilateur/' \
-    -e 's/^## Dictionary Format$/## Format du dictionnaire/' \
-    -e 's/^## Loops$/## Boucles/' \
-    -e 's/^## The kernel: only in C$/## Le noyau : seulement en C/' \
-    -e 's/^## Other primitives, only in C$/## Autres primitives, seulement en C/' \
+    -e 's/^## The vocabulary and the latest word$/## Le vocabulaire et le dernier mot/' \
+    -e 's/^## Compile state$/## État de compilation/' \
+    -e 's/^## The headers of the words$/## Les en-têtes des mots/' \
+    -e 's/^## Alignment and 32-bit fill$/## Alignement et remplissage 32 bits/' \
+    -e 's/^## DO and the loops$/## DO et les boucles/' \
+    -e 's/^## Floating point: stack and memory$/## Flottants : pile et mémoire/' \
+    -e 's/^## Floating point: comparisons and arithmetic$/## Flottants : comparaisons et calcul/' \
+    -e 's/^## Floating point: sizes$/## Flottants : tailles/' \
+    -e 's/^## Floating point: functions$/## Flottants : fonctions/' \
     -e 's/^Forth:$/Forth :/'
 }
 

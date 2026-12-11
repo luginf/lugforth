@@ -1,5 +1,5 @@
 // Copyright 2026 Luginfo10
-// The primitives, after common/tier*_opcodes.h, floats.h, calls.h and interp.h of
+// The primitives, after common/primitives.h, calls.h and interp.h of
 // µEforth (Copyright 2021 Bradley D. Nelson), in the same order.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");

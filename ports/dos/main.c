@@ -55,10 +55,7 @@ static double dos_fmax(double a, double b) { return a != a ? b : b != b ? a : a 
 
 // Layers (common/layers.fs): the non-standard primitives go in the vocabulary lugforth.
 #define LUGFORTH_VOC lugforth
-#include "common/tier0_opcodes.h"
-#include "common/tier1_opcodes.h"
-#include "common/tier2_opcodes.h"
-#include "common/floats.h"
+#include "common/primitives.h"
 #include "common/calls.h"
 
 #define HEAP_SIZE (4 * 1024 * 1024)

@@ -230,7 +230,7 @@ def source_info():
             m = re.match(r'^(?::|defer|variable|create|value|\S+ value|\S+ constant|2variable)\s+(\S+)', line)
             if m and m.group(1) not in ('\\', '('):
                 c = comment_of(flines, li)
-                if c:
+                if c and base != 'primitives.fs':   # the Forth reference of words that run in C
                     comments.setdefault(m.group(1).lower(), c)
             m = re.match(r'^:\s+(\S+)\s+\(([^)]*)\)', line)
             if m:
@@ -253,9 +253,12 @@ def source_info():
                 stack.setdefault(m.group(1).lower(), '( %s )' % args)
                 desc.setdefault(m.group(1).lower(), 'JavaScript function of the web page.')
     tiers = {}
-    for f in glob.glob(ROOT + 'common/tier*_opcodes.h') + glob.glob(ROOT + 'common/floats.h') + glob.glob(ROOT + 'ports/posix/*.h') + glob.glob(ROOT + 'ports/web/*.h'):
+    for f in glob.glob(ROOT + 'common/primitives.h') + glob.glob(ROOT + 'ports/posix/*.h') + glob.glob(ROOT + 'ports/web/*.h'):
         tier = os.path.basename(f).replace('_opcodes.h', '').replace('.h', '')
         for line in open(f, encoding='utf-8', errors='ignore'):
+            lists = re.match(r'#define (TIER\d|FLOATING)\w*_LIST', line)   # the lists of primitives.h
+            if lists:
+                tier = lists.group(1).lower().replace('floating', 'floats')
             m = re.match(r'^\s*(?:X|Y|YV)\(\s*(?:\w+,\s*)?"?([^",\s]+)"?\s*,', line)
             if m:
                 tiers.setdefault(m.group(1).lower(), tier)
