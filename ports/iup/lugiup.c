@@ -744,7 +744,7 @@ intptr_t lug_value(Ihandle *ih) {   // check: -1 or 0; list, choice: the item fr
 
 void lug_set_value(Ihandle *ih, intptr_t v) {
   if (!ih) { return; }
-  if (is(ih, "toggle") || is(ih, "item")) {
+  if (is(ih, "toggle") || is(ih, "menuitem")) {
     IupSetAttribute(ih, "VALUE", v ? "ON" : "OFF");
   } else {
     IupSetInt(ih, "VALUE", (int) v);
@@ -1516,6 +1516,15 @@ void lug_canvas(intptr_t w, intptr_t h, intptr_t id) {
 // the mouse over the canvas with no button held, and the pointer shown there
 void lug_on_hover(intptr_t id) { if (canvas) { IupSetInt(canvas, "LUGHOVER", (int) id); } }
 void lug_hand(intptr_t hand) { if (canvas) { IupSetAttribute(canvas, "CURSOR", hand ? "HAND" : "ARROW"); } }
+
+// a web address in the browser of the system, -1 when asked: nothing else is opened
+intptr_t lug_browse(const char *a, intptr_t n) {
+  char *url = text_of(a, n);
+  int web = !strncmp(url, "https://", 8) || !strncmp(url, "http://", 7);
+  intptr_t ok = web && IupHelp(url) == 1 ? -1 : 0;
+  free(url);
+  return ok;
+}
 
 #include "canvas.h"
 

@@ -82,9 +82,11 @@ plays its move just after showing yours. Its board follows the size of
 the window (in the browser, drag the corner at the bottom right). Its
 menu Pieces chooses the pictures: "Vector", the default, or "Pixels"
 (the 12x12 of the SDL2 window, a whole number of times as large); `s`
-switches. Its menu Board chooses among six boards: Classic, Green, Blue,
-Slate, Walnut (with the grain of the wood) and Marble; `c` takes the
-next one.
+switches. Its menu Board chooses among seven boards: Classic, Green,
+Blue, Slate, Walnut (with the grain of the wood), Marble and Original
+(the colours of QARANTA, a dark frame with a-h and 1-8); `c` takes the
+next one. The menus tick what is chosen; Help has the rules in detail
+and a link to the website.
 
 The vector pieces of `chess_art_vec.fs` are lists of circles,
 ellipses, rectangles, polygons and lines on a square of 360 units,

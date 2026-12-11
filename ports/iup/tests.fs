@@ -62,6 +62,14 @@ ui
   t-tick ui-value@ 0 =assert   -1 t-tick ui-value!   t-tick ui-value@ -1 =assert
   0 t-tick ui-value!   t-tick ui-value@ 0 =assert ;
 
+( A tick set before the window is shown is still there once it is. )
+0 value tick-seen
+: t-read-tick   t-tick ui-value@ to tick-seen   ui-quit ;
+: test-tick-shown
+  t-build   -1 t-tick ui-value!   0 to tick-seen
+  s" lire" ['] t-read-tick ui-button   ui-last ui-test-press
+  ui-run   tick-seen -1 =assert ;
+
 ( The presses are queued, then ui-run obeys them: the one that fails must not stop it. )
 e: test-run   ( evaluated at run time, after only forth: ui again )
   ui

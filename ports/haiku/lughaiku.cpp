@@ -49,6 +49,7 @@
 #include <OS.h>
 #include <Path.h>
 #include <PopUpMenu.h>
+#include <Roster.h>
 #include <Screen.h>
 #include <ScrollView.h>
 #include <Slider.h>
@@ -765,6 +766,15 @@ static void ask_size(LugWindow *w, long width, long height) {   // one event is 
 extern "C" {
 
 #include "../iup/canvas.h"
+
+// a web address in the browser of the system, -1 when asked: nothing else is opened
+long lug_browse(const char *a, long n) {
+  std::string url = text_of(a, n);
+  if (url.rfind("https://", 0) != 0 && url.rfind("http://", 0) != 0) { return 0; }
+  char *argv[] = {(char *) url.c_str()};
+  status_t s = be_roster->Launch("application/x-vnd.Be.URL.https", 1, argv);
+  return s == B_OK || s == B_ALREADY_RUNNING ? -1 : 0;
+}
 
 // the mouse over the canvas with no button held, and the pointer shown there
 void lug_on_hover(long id) {

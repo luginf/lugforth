@@ -34,21 +34,9 @@ create w-ticks 18 cells allot   w-ticks 18 cells 0 fill
 : tick-at ( i -- a )   cells w-ticks + ;
 0 value thinking
 
-( ---- The boards: those of board_themes.fs, and the original one ---- )
-\ drawn here after the game of Steve Gardner: its colours, a dark frame with
-\ the names of the files and ranks, the collapsed squares in orange
-board-themes constant original-board
-: original? ( -- f )   board-theme original-board = ;
-\ in the order of the colours of a theme (the two last move ones are not used)
-create original-colors $d6d0c0 , $748094 , $e8d478 , $d6d0c0 , $748094 , $c98518 , $283048 ,
-: look-color ( i -- rgb )
-   original? if cells original-colors + @ else theme-color then ;
-
 ( ---- Drawing on the canvas ---- )
 : layout ( -- )   \ the largest board in the canvas, at its middle
-   ui-canvas-size  2dup min
-   original? if 5 44 */ else 8 / then   \ 44/5 = 8.8: 8 squares and the frame
-   1 max to sq-size
+   ui-canvas-size  2dup min 8 board-fit to sq-size
    sq-size 8 * - 2/ to board-y  sq-size 8 * - 2/ to board-x ;
 : part ( n -- r )   sq-size 16 * * 72 / ;   \ n 72nds of a square, in sixteenths
 0 value cx   0 value cy   \ the middle of the piece drawn, in sixteenths
@@ -151,43 +139,34 @@ $f0a818 constant last-frame-color   \ amber: seen on light, dark and void square
    x 16 * 36 part + to cx   y 16 * 36 part + to cy
    p piece-kind  p piece-side 0= flipped 0= =  21 part  $d89c34  flat-shape ;
 : original-void {: sq x y :}
-   x y sq-size 1- sq-size 1-  5 look-color  board-rect
+   x y sq-size 1- sq-size 1-  5 theme-color  board-rect
    last-move if
      sq last-move m-from = if last-move m-to piece-at x y ghost then
    then ;
-: letter ( c x y -- )   sq-size 40 / 1 max  $8c96ac print-char ;
-: draw-frame {: | m s :}   \ around the original board, with a-h and 1-8
-   sq-size 2 5 */ to m   sq-size 40 / 1 max 4 * to s   \ half a letter
-   board-x m -  board-y m -  sq-size 8 * m 2* +  dup  $121214 board-rect
-   8 0 do
-     flipped if 7 i - else i then [char] a +
-     board-x i sq-size * +  sq-size 2/ + s -   board-y sq-size 8 * +  m 2/ + s -  letter
-     flipped if i 1+ else 8 i - then [char] 0 +
-     board-x m 2/ - s -   board-y i sq-size * +  sq-size 2/ + s -  letter
-   loop ;
 : draw-square {: sq | x y p paper :}
    sq sq-size >screen  board-y + to y  board-x + to x
    sq void? if
      original? if sq x y original-void else sq x y draw-void then
    else
      sq 8 /mod + 1 and 0= to p
-     p if light-color else dark-color then look-color to paper
+     p if light-color else dark-color then theme-color to paper
      original? if x y sq-size 1- sq-size 1- paper board-rect else x y sq-size p board-square then
      sq piece-at to p
      p 0< 0= if
-       p selected = if chosen-color look-color to paper  x y sq-size sq-size paper board-rect
+       p selected = if chosen-color theme-color to paper  x y sq-size sq-size paper board-rect
        else sq last-square? original? 0= and if
-         last-dark-color look-color to paper  x y sq-size sq-size paper board-rect
+         last-dark-color theme-color to paper  x y sq-size sq-size paper board-rect
        then then
        p x y paper draw-piece
      then
      sq target? if
-       x 16 * 36 part +  y 16 * 36 part +  8 part  dot-color look-color board-disc
+       x 16 * 36 part +  y 16 * 36 part +  8 part  dot-color theme-color board-disc
      then
    then
    sq last-square? original? 0= and if x y last-frame-color frame then ;   \ where the last move left and arrived
 : draw-board ( -- )
-   original? if draw-frame then   64 0 do i draw-square loop ;
+   board-x board-y sq-size 8 flipped -1 board-frame
+   64 0 do i draw-square loop ;
 
 ( ---- What the labels say ---- )
 create text 100 allot   0 value text#
@@ -261,7 +240,7 @@ defer next-think
 : level-1 1 level! ;   : level-2 2 level! ;   : level-3 3 level! ;   : level-4 4 level! ;
 : level-5 5 level! ;
 : theme! ( n -- )   to board-theme refresh ;
-: next-theme ( -- )   board-theme 1+ original-board 1+ mod theme! ;
+: next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
 : pieces! ( n -- )   to piece-style refresh ;
 : colour-pieces 0 pieces! ;   : bw-pieces 1 pieces! ;   : ink-pieces 2 pieces! ;
 : original-pieces 3 pieces! ;
@@ -312,6 +291,9 @@ https://creativecommons.org/licenses/by-nc/4.0/
 
 This is a non-commercial port to Lugforth.| ui-message ;
 
+: author-page ( -- )   s" https://qarantagame.itch.io/qaranta" ui-browse ;
+: website ( -- )   s" https://luginf.github.io/lugforth/" ui-browse ;
+
 : build ( -- )
    s" QARANTA" ui-window
      s" " ui-label   ui-last to w-status
@@ -353,6 +335,8 @@ This is a non-commercial port to Lugforth.| ui-message ;
    s" Help" ui-menu[
      s" How to play" ['] rules ui-item
      s" Credits" ['] credits ui-item
+     s" The author's page" ['] author-page ui-item
+     s" Website" ['] website ui-item
    ]ui-menu
    ['] on-key ui-onkey ;
 

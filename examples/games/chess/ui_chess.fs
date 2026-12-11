@@ -41,10 +41,15 @@ $e02020 constant check-red
 0 value w-status   0 value w-info
 0 value thinking
 0 value skin           \ the pictures of the pieces: 0 vector, 1 pixels
+\ the ticked lines of the menus: 0 to 5 the levels, 6 to 12 the boards, 13 and 14
+\ the pictures, 15 to 18 the promotion, 19 play white, 20 black, 21 two players
+22 constant #ticks
+create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
+: tick-at ( i -- a )   cells w-ticks + ;
 
 ( ---- Drawing on the canvas ---- )
 : layout ( -- )   \ the largest board in the canvas, at its middle
-   ui-canvas-size  2dup min 8 / 1 max to sq-size
+   ui-canvas-size  2dup min 8 board-fit to sq-size
    sq-size 8 * - 2/ to board-y  sq-size 8 * - 2/ to board-x ;
 : sq-corner ( sq -- x y )
    dup sq-file swap sq-rank sq-size >screen  board-y + swap board-x + swap ;
@@ -57,7 +62,7 @@ $e02020 constant check-red
    dup last? 0= if drop false exit then
    light-square? if last-light-color else last-dark-color then theme-color true ;
 : draw-ground {: s x y :}
-   s tint if x y sq-size sq-size 4 roll board-rect
+   s tint if x y sq-size board-cell dup 4 roll board-rect
    else x y sq-size s light-square? board-square then ;
 : outline-of ( p -- rgb )   0> if $202020 else $000000 then ;
 : fill-of ( p -- rgb )   0> if $f8f8f8 else $3a3a3a then ;
@@ -102,6 +107,7 @@ $e02020 constant check-red
    x y t sq-size check-red board-rect
    x sq-size + t -  y t sq-size check-red board-rect ;
 : draw-board ( -- )
+   board-x board-y sq-size 8 flipped -1 board-frame
    99 21 do i sq@ off-board <> if i draw-square then loop
    in-check? if side king-sq draw-check then ;
 
@@ -124,13 +130,25 @@ create text 80 allot   0 value text#
      in-check? if s"  Check!" text+ then
      0
    endcase ;
+: ticked? ( i -- f )   \ the line of the menu that says what is chosen
+   dup 6 < if 1+ level = exit then
+   dup 13 < if 6 - board-theme = exit then
+   dup 15 < if 13 - skin = exit then
+   case
+     15 of promote-to queen = endof    16 of promote-to rook = endof
+     17 of promote-to bishop = endof   18 of promote-to knight = endof
+     19 of computer -1 = endof         20 of computer 1 = endof
+     21 of computer 0= endof
+     drop 0 0
+   endcase ;
+: ticks ( -- )   #ticks 0 do i ticked? i tick-at @ ui-value! loop ;
 : status ( -- )
    status-line w-status show
    text0
    computer if s" You play " text+ computer negate color+ else s" Two players" text+ then
    s" , level " text+  [char] 0 level + text text# + c!  text# 1+ to text#
    last-move if s" . Last move: " text+ last-move move>s text+ then
-   w-info show ;
+   w-info show   ticks ;
 : refresh ( -- )   layout ui-erase draw-board status ;
 
 ( ---- The computer: after the window has shown the last move ---- )
@@ -156,21 +174,22 @@ defer next-think
 : level! ( n -- )   to level status ;
 : level-1 1 level! ;   : level-2 2 level! ;   : level-3 3 level! ;
 : level-4 4 level! ;   : level-5 5 level! ;   : level-6 6 level! ;
-: promote! ( kind -- )   to promote-to ;
+: promote! ( kind -- )   to promote-to  status ;
 : skin! ( n -- )   to skin refresh ;
 : vector-skin 0 skin! ;   : pixel-skin 1 skin! ;
 : theme! ( n -- )   to board-theme refresh ;
 : next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
 : classic-board 0 theme! ;   : green-board 1 theme! ;   : blue-board 2 theme! ;
 : slate-board 3 theme! ;   : walnut-board 4 theme! ;   : marble-board 5 theme! ;
+: original-theme original-board theme! ;
 : to-queen queen promote! ;   : to-rook rook promote! ;
 : to-bishop bishop promote! ;   : to-knight knight promote! ;
-: play-white 1 play-as ;   : play-black -1 play-as ;
+: play-white 1 play-as ;   : play-black -1 play-as ;   \ status puts the ticks right
 : busy? ( -- f )   thinking ;
 : new-game! busy? 0= if restart then ;
 : undo! busy? 0= if take-back then ;
 : sides! busy? 0= if change-sides then ;
-: two! busy? 0= if two-players then ;
+: two! busy? 0= if two-players then status ;
 : on-key ( -- )
    ui-key case
      [char] n of new-game! endof
@@ -184,8 +203,44 @@ defer next-think
      dup [char] 1 [char] 7 within if dup [char] 0 - level! then
    endcase ;
 : rules ( -- )
-   s" Click a piece, then the square where it goes: the dots show the moves. Castle by moving the king two squares. A pawn on the last rank becomes a queen, or the piece of the Promotion menu. The computer looks further at a higher level, and takes longer."
-   ui-message ;
+r| Click a piece, then the square where
+it goes: the dots show the moves.
+
+Castle by moving the king two squares.
+
+A pawn on the last rank becomes a queen,
+or the piece of the menu Promotion.
+
+The computer looks further at a higher
+level, and takes longer.| ui-message ;
+: details ( -- )
+r| RULES
+All the usual moves:
+  castling, en passant, promotion
+  to queen, rook, bishop or knight.
+
+END OF THE GAME
+  Checkmate
+  Stalemate: a draw
+  50 moves without a capture or a
+    pawn move: a draw
+  Not enough material to mate: a draw
+
+NOT DONE
+  The draw by repeating a position.
+  No clock.
+
+THE COMPUTER
+  Levels 1 to 6: how many half moves
+  it looks ahead (captures further).
+
+KEYS
+  n new game      u undo
+  f change sides  t two players
+  1-6 level       c next board
+  s other pieces  q r b k promotion| ui-message ;
+
+: website ( -- )   s" https://luginf.github.io/lugforth/" ui-browse ;
 
 : build ( -- )
    s" Chess" ui-window
@@ -201,30 +256,33 @@ defer next-think
    s" Game" ui-menu[
      s" New game" ['] new-game! ui-item
      s" Undo" ['] undo! ui-item
-     s" Play white" ['] play-white ui-item
-     s" Play black" ['] play-black ui-item
-     s" Two players" ['] two! ui-item
+     s" Play white" ['] play-white ui-check-item 19 tick-at !
+     s" Play black" ['] play-black ui-check-item 20 tick-at !
+     s" Two players" ['] two! ui-check-item 21 tick-at !
      s" Quit" ['] ui-quit ui-item
    ]ui-menu
    s" Level" ui-menu[
-     s" 1 (quick)" ['] level-1 ui-item   s" 2" ['] level-2 ui-item
-     s" 3" ['] level-3 ui-item   s" 4" ['] level-4 ui-item
-     s" 5" ['] level-5 ui-item   s" 6 (slow)" ['] level-6 ui-item
+     s" 1 (quick)" ['] level-1 ui-check-item 0 tick-at !   s" 2" ['] level-2 ui-check-item 1 tick-at !
+     s" 3" ['] level-3 ui-check-item 2 tick-at !   s" 4" ['] level-4 ui-check-item 3 tick-at !
+     s" 5" ['] level-5 ui-check-item 4 tick-at !   s" 6 (slow)" ['] level-6 ui-check-item 5 tick-at !
    ]ui-menu
    s" Promotion" ui-menu[
-     s" Queen" ['] to-queen ui-item   s" Rook" ['] to-rook ui-item
-     s" Bishop" ['] to-bishop ui-item   s" Knight" ['] to-knight ui-item
+     s" Queen" ['] to-queen ui-check-item 15 tick-at !   s" Rook" ['] to-rook ui-check-item 16 tick-at !
+     s" Bishop" ['] to-bishop ui-check-item 17 tick-at !   s" Knight" ['] to-knight ui-check-item 18 tick-at !
    ]ui-menu
    s" Pieces" ui-menu[
-     s" Vector" ['] vector-skin ui-item   s" Pixels" ['] pixel-skin ui-item
+     s" Vector" ['] vector-skin ui-check-item 13 tick-at !   s" Pixels" ['] pixel-skin ui-check-item 14 tick-at !
    ]ui-menu
    s" Board" ui-menu[
-     s" Classic" ['] classic-board ui-item   s" Green" ['] green-board ui-item
-     s" Blue" ['] blue-board ui-item   s" Slate" ['] slate-board ui-item
-     s" Walnut" ['] walnut-board ui-item   s" Marble" ['] marble-board ui-item
+     s" Classic" ['] classic-board ui-check-item 6 tick-at !   s" Green" ['] green-board ui-check-item 7 tick-at !
+     s" Blue" ['] blue-board ui-check-item 8 tick-at !   s" Slate" ['] slate-board ui-check-item 9 tick-at !
+     s" Walnut" ['] walnut-board ui-check-item 10 tick-at !   s" Marble" ['] marble-board ui-check-item 11 tick-at !
+     s" Original" ['] original-theme ui-check-item 12 tick-at !
    ]ui-menu
    s" Help" ui-menu[
      s" How to play" ['] rules ui-item
+     s" Details" ['] details ui-item
+     s" Website" ['] website ui-item
    ]ui-menu
    ['] on-key ui-onkey ;
 

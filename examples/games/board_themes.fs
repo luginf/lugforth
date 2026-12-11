@@ -12,15 +12,22 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-\ The boards of ui_chess.fs and ui_draughts.fs, and a few shapes they draw.
+\ The boards of ui_chess.fs, ui_draughts.fs and qaranta/ui_qaranta.fs, and a few
+\ shapes they draw.
 \ Load it after ui.
-\   board-theme          0 Classic 1 Green 2 Blue 3 Slate 4 Walnut 5 Marble
+\   board-theme          0 Classic 1 Green 2 Blue 3 Slate 4 Walnut 5 Marble 6 Original
+\   original? ( -- f )   the board 6: thin lines between the squares, a dark frame
+\   board-fit ( px n -- size )   the square of a board of n by n in px pixels
+\   board-cell ( size -- size' )   what a square of that size covers
+\   board-frame ( x y size n flipped named -- )   the frame, when original?;
+\                        named: a-h and 1-8 around a board of 8
 \   theme-color ( i -- rgb )   a colour of that board, see the names below
 \   board-rect ( x y w h rgb -- )    in pixels
 \   board-disc ( x y r rgb -- )      in sixteenths of a pixel, smooth
 \   board-square ( x y size light? -- )   a square of the board, in pixels
 
-6 constant board-themes
+7 constant board-themes
+6 constant original-board
 0 value board-theme
 
 \ the colours of a theme: the squares, the piece taken, the last move on a light
@@ -41,6 +48,12 @@ $e4e4e4 , $8c8c94 , $f0e070 , $d2d49a , $a9ab62 , $c87060 , $303030 ,
 $e6c595 , $8e5f3c , $f4e268 , $d6cc6c , $a89436 , $c0603c , $3a2a1c ,
 \ Marble: with veins
 $ebe9e2 , $6d877e , $f1e777 , $c9d391 , $98ac5a , $c47664 , $2c3a36 ,
+\ Original: after the board of QARANTA, the game of Steve Gardner
+$d6d0c0 , $748094 , $e8d478 , $e0cc88 , $b3a566 , $c98518 , $283048 ,
+: original? ( -- f )   board-theme original-board = ;
+: board-fit ( px n -- size )   \ the frame takes 2/5 of a square on each side
+   original? if 5 * 4 + >r 5 r> */ else / then 1 max ;
+: board-cell ( size -- size' )   original? if 1- then ;
 : theme-color ( i -- rgb )   board-theme 7 * + cells theme-table + @ ;
 
 ( ---- Shapes ---- )
@@ -109,7 +122,24 @@ create path 5 cells allot   \ across the square, in sixteenths
    loop ;
 : board-square {: x y size light | rgb :}
    light if light-color else dark-color then theme-color to rgb
-   x y size size rgb board-rect
-   board-theme 4 < if exit then
+   x y size board-cell dup rgb board-rect
+   board-theme 4 < original? or if exit then
    x 131 * y 17 * + light + 65535 and 1+ to board-seed
    board-theme 4 = if x y size rgb light 0= grain else x y size rgb light veins then ;
+
+( ---- The frame of the original board ---- )
+create board-figure 1 allot
+: board-letter {: c x y scale :}   \ 8 by 8 pixels times scale, its top left at x y
+   c board-figure c!  $8c96ac ui-ink  scale ui-print-scale
+   board-figure 1 x y ui-print  1 ui-print-scale ;
+: board-frame {: bx by size n flip named | m s h :}
+   original? 0= if exit then
+   size 2 5 */ to m   size 40 / 1 max to s   s 4 * to h   \ h: half a letter
+   bx m -  by m -  size n * m 2* +  dup  $121214 board-rect
+   named 0= if exit then
+   n 0 ?do
+     flip if n 1- i - else i then [char] a +
+     bx i size * +  size 2/ + h -   by size n * +  m 2/ + h -  s board-letter
+     flip if i 1+ else n i - then [char] 0 +
+     bx m 2/ - h -   by i size * +  size 2/ + h -  s board-letter
+   loop ;

@@ -20,7 +20,7 @@
 \ Click a piece, then the square where it ends. The menus choose the side and
 \ the level. Keys: n new, u undo, f sides, t two players, 1 to 8 the level,
 \ c the next board (the menu Board, board_themes.fs). The board follows the
-\ size of the window.
+\ size of the window. The rules are those of international draughts.
 
 ui
 
@@ -33,10 +33,15 @@ include ../board_themes.fs
 
 0 value w-status   0 value w-info
 0 value thinking
+\ the ticked lines of the menus: 0 to 3 the levels, 4 to 10 the boards, 11 play
+\ white, 12 black, 13 two players
+14 constant #ticks
+create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
+: tick-at ( i -- a )   cells w-ticks + ;
 
 ( ---- Drawing on the canvas ---- )
 : layout ( -- )   \ the largest board in the canvas, at its middle
-   ui-canvas-size  2dup min 10 / 1 max to sq-size
+   ui-canvas-size  2dup min 10 board-fit to sq-size
    sq-size 10 * - 2/ to board-y  sq-size 10 * - 2/ to board-x ;
 : tint ( n -- rgb true | false )   \ the piece taken and the last move
    dup selected = if drop chosen-color theme-color true exit then
@@ -53,13 +58,14 @@ include ../board_themes.fs
    p abs 2 = if cx cy 9 part $e0b020 board-disc then ;   \ a king: a crown
 : draw-square {: n | x y :}
    n sq-size num>screen  board-y + to y  board-x + to x
-   n tint if x y sq-size sq-size 4 roll board-rect
+   n tint if x y sq-size board-cell dup 4 roll board-rect
    else x y sq-size 0 board-square then
    n square@ ?dup if x y draw-piece then
    n target? if
      x 16 * 36 part +  y 16 * 36 part +  8 part  dot-color theme-color board-disc
    then ;
 : draw-board ( -- )
+   board-x board-y sq-size 10 flipped 0 board-frame   \ no letters: squares have numbers
    10 0 do 10 0 do
      i j + 1 and 0= if
        i sq-size * board-x +  j sq-size * board-y +  sq-size -1 board-square
@@ -84,13 +90,21 @@ create text 80 allot   0 value text#
      else side color+ s"  to play." text+ then
      0
    endcase ;
+: ticked? ( i -- f )   \ the line of the menu that says what is chosen
+   dup 4 < if 1+ 2* level = exit then
+   dup 11 < if 4 - board-theme = exit then
+   case
+     11 of computer -1 = endof   12 of computer 1 = endof
+     13 of computer 0= endof     drop 0 0
+   endcase ;
+: ticks ( -- )   #ticks 0 do i ticked? i tick-at @ ui-value! loop ;
 : status ( -- )
    status-line w-status show
    text0
    computer if s" You play " text+ computer negate color+ else s" Two players" text+ then
    s" , level " text+  [char] 0 level + text text# + c!  text# 1+ to text#
    last? if s" . Last move: " text+ last-move move>s text+ then
-   w-info show ;
+   w-info show   ticks ;
 : refresh ( -- )   layout ui-erase draw-board status ;
 
 ( ---- The computer: after the window has shown the last move ---- )
@@ -119,11 +133,12 @@ defer next-think
 : next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
 : classic-board 0 theme! ;   : green-board 1 theme! ;   : blue-board 2 theme! ;
 : slate-board 3 theme! ;   : walnut-board 4 theme! ;   : marble-board 5 theme! ;
+: original-theme original-board theme! ;
 : play-white 1 play-as ;   : play-black -1 play-as ;
 : new-game! thinking 0= if restart then ;
 : undo! thinking 0= if take-back then ;
 : sides! thinking 0= if change-sides then ;
-: two! thinking 0= if two-players then ;
+: two! thinking 0= if two-players then status ;
 : on-key ( -- )
    ui-key case
      [char] n of new-game! endof
@@ -134,8 +149,53 @@ defer next-think
      dup [char] 1 [char] 9 within if dup [char] 0 - level! then
    endcase ;
 : rules ( -- )
-   s" Click a piece, then the square where it ends: the dots show the moves. Taking is compulsory, and so is the capture that takes the most pieces; it is played whole, and the pieces taken leave at its end. A man moves forward and takes in all directions; on the last row it becomes a king, which flies along the diagonals. A side that cannot move loses."
-   ui-message ;
+r| International draughts, on 10x10.
+
+Click a piece, then the square where
+it ends: the dots show the moves.
+
+Taking is compulsory, and so is the
+capture that takes the most pieces.
+
+A side that cannot move loses.| ui-message ;
+: details ( -- )
+r| INTERNATIONAL DRAUGHTS (10x10)
+  20 men each. White begins.
+
+MOVING
+  A man: one square forward, diagonally.
+  A king: as far as it likes along a
+    diagonal.
+
+TAKING
+  Compulsory. Forward and backward.
+  The longest sequence must be played
+    (a king counts as a man).
+  A king takes from a distance and lands
+    on any free square beyond.
+  The pieces taken leave at the end,
+    and cannot be jumped twice.
+
+KING
+  A man that ends its move on the last
+  row. Passing through is not enough.
+
+END OF THE GAME
+  A side that cannot move loses.
+  Draw: 25 moves of each side with
+    kings only, nothing taken.
+  Draw: a king against a king.
+
+NOT DONE
+  The draw by repeating a position,
+  the endings of 16 and 5 moves, clock.
+
+KEYS
+  n new game      u undo
+  f change sides  t two players
+  1-8 level       c next board| ui-message ;
+
+: website ( -- )   s" https://luginf.github.io/lugforth/" ui-browse ;
 
 : build ( -- )
    s" Draughts" ui-window
@@ -151,22 +211,25 @@ defer next-think
    s" Game" ui-menu[
      s" New game" ['] new-game! ui-item
      s" Undo" ['] undo! ui-item
-     s" Play white" ['] play-white ui-item
-     s" Play black" ['] play-black ui-item
-     s" Two players" ['] two! ui-item
+     s" Play white" ['] play-white ui-check-item 11 tick-at !
+     s" Play black" ['] play-black ui-check-item 12 tick-at !
+     s" Two players" ['] two! ui-check-item 13 tick-at !
      s" Quit" ['] ui-quit ui-item
    ]ui-menu
    s" Level" ui-menu[
-     s" 2 (quick)" ['] level-2 ui-item   s" 4" ['] level-4 ui-item
-     s" 6" ['] level-6 ui-item   s" 8 (slow)" ['] level-8 ui-item
+     s" 2 (quick)" ['] level-2 ui-check-item 0 tick-at !   s" 4" ['] level-4 ui-check-item 1 tick-at !
+     s" 6" ['] level-6 ui-check-item 2 tick-at !   s" 8 (slow)" ['] level-8 ui-check-item 3 tick-at !
    ]ui-menu
    s" Board" ui-menu[
-     s" Classic" ['] classic-board ui-item   s" Green" ['] green-board ui-item
-     s" Blue" ['] blue-board ui-item   s" Slate" ['] slate-board ui-item
-     s" Walnut" ['] walnut-board ui-item   s" Marble" ['] marble-board ui-item
+     s" Classic" ['] classic-board ui-check-item 4 tick-at !   s" Green" ['] green-board ui-check-item 5 tick-at !
+     s" Blue" ['] blue-board ui-check-item 6 tick-at !   s" Slate" ['] slate-board ui-check-item 7 tick-at !
+     s" Walnut" ['] walnut-board ui-check-item 8 tick-at !   s" Marble" ['] marble-board ui-check-item 9 tick-at !
+     s" Original" ['] original-theme ui-check-item 10 tick-at !
    ]ui-menu
    s" Help" ui-menu[
      s" How to play" ['] rules ui-item
+     s" Details" ['] details ui-item
+     s" Website" ['] website ui-item
    ]ui-menu
    ['] on-key ui-onkey ;
 

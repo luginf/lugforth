@@ -1,7 +1,7 @@
 # Draughts
 
-Draughts on a board of 10x10 with the French rules (they are the
-international ones), against the computer, three times: in a terminal,
+International draughts, on a board of 10x10 (the French rules are the
+same), against the computer, three times: in a terminal,
 in an SDL2 window, and in a native window. The engine is the same,
 written with the words of the Forth 2012 standard only.
 
@@ -84,6 +84,8 @@ sides, `t` two players, `1` to `8` the level, Esc quits; a move, a
 capture, a new king and the end of the game have their sounds. The
 native window has menus and buttons for the same. Its pieces are drawn
 smooth at any size: its board follows the size of the window (in the browser, drag the corner at the bottom
-right), and its menu Board chooses among six boards: Classic, Green,
-Blue, Slate, Walnut (with the grain of the wood) and Marble; `c` takes
-the next one.
+right), and its menu Board chooses among seven boards: Classic, Green,
+Blue, Slate, Walnut (with the grain of the wood), Marble and Original
+(the colours of QARANTA, a dark frame); `c` takes the next one. The
+menus tick what is chosen; Help has the rules in detail and a link to
+the website.

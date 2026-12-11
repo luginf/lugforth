@@ -1875,6 +1875,8 @@ $10000000 constant ui-k-shift   \ with a key that is not a character
 : ui-native-file-save ( -- a n )   -1 ui-js-file ui-wait ui-copy ;
 defer ui-message   ' ui-native-message is ui-message
 defer ui-ask   ' ui-native-ask is ui-ask
+\ a web address: shown in a message, as a link (the page may not open it by itself)
+: ui-browse ( a n -- )   ui-message ;
 defer ui-file-open   ' ui-native-file-open is ui-file-open   \ n is 0 when cancelled
 defer ui-file-save   ' ui-native-file-save is ui-file-save
 \ the text of a file the user chooses (copy it to keep it), n 0 when cancelled
