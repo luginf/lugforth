@@ -5,7 +5,7 @@ This branch (`tic80`) holds only the generated files TIC-80 builds, and is the s
 [Lugforth](https://github.com/luginf/lugforth) compiled to a WebAssembly module, then translated to C by
 `wasm2c` (from [WABT](https://github.com/WebAssembly/wabt)). The Forth runs natively, but inside the module's own
 memory: every address a cartridge makes is an offset in it, each access is checked against its bounds and traps
-past them, and the module's only way out is its imports, which `src/api/lugforth.c` provides and which check
+past them, and the module's only way out is its imports, which `src/api/forth.c` provides and which check
 every address they are handed. A trap stops the cartridge with an error; the player goes on.
 
 | file | what | from |
