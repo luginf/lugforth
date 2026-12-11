@@ -11,6 +11,9 @@ cell below it, `rp` to the top of the return stack, `fp` to the top of
 the float stack, `ip` to the next word to run. `DUP` pushes a copy of
 `tos`, `DROP` pops it, `NIP` removes the cell under it.
 
+`lib-needs didactic` then `primitives-forth` runs the Forth ones (see
+the manual).
+
 This file is made by `tools/primitives_doc.fs` from
 `common/primitives.h` and the web's Forth files: do not edit it.
 

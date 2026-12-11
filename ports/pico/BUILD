@@ -86,6 +86,6 @@ PICO_FILES += [
 Importation('$dst/gen/pico_boot.h', '$src/ports/pico/pico_boot.fs', name='boot')
 
 # Main Alias.
-Alias('rpi-pico', ' '.join(PICO_FILES))
+Alias('pico', ' '.join(PICO_FILES))   # the Pico (RP2040) and the Pico 2 (RP2350)
 if not FAST:
-  Default('rpi-pico')
+  Default('pico')

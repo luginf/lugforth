@@ -2,6 +2,7 @@
 # Forth cannot list a folder: add a new library here (tools/lib_zip_test.fs checks it).
 abc.fs
 blocks_editor.fs
+didactic.fs
 gl.fs
 httpd.fs
 pthreads.fs

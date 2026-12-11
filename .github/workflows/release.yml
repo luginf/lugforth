@@ -542,6 +542,34 @@ jobs:
           name: rpi
           path: dist/*
 
+  # The Raspberry Pi Pico (RP2040) and Pico 2 (RP2350): the .uf2 in a zip with its README and
+  # the licences. The pico-sdk is the submodule (2.x: the first with the RP2350), with its tinyusb.
+  pico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build cmake gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+          git submodule update --init --depth 1 ports/pico-ice/pico-sdk
+          git -C ports/pico-ice/pico-sdk submodule update --init --depth 1 lib/tinyusb
+          python3 configure.py
+          ninja pico
+          VERSION=$(git describe --tags --always)
+          mkdir -p dist
+          cp out/pico/lugforth-pico.zip "dist/lugforth-$VERSION-pico.zip"
+          cp out/pico2/lugforth-pico2.zip "dist/lugforth-$VERSION-pico2.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pico
+          path: dist/*
+          if-no-files-found: error
+
   # The manual: every Markdown file of docs/ in one PDF (tools/make_pdf.sh). Not essential to the release.
   manual:
     runs-on: ubuntu-latest
@@ -608,7 +636,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [linux, windows, windows-mingw, macos, android, efi, rpi, manual, haiku]
+    needs: [linux, windows, windows-mingw, macos, android, efi, rpi, pico, manual, haiku]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -643,6 +671,11 @@ jobs:
         continue-on-error: true
         with:
           name: rpi
+          path: dist
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: pico
           path: dist
       - uses: actions/download-artifact@v4
         continue-on-error: true

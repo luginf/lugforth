@@ -525,7 +525,7 @@ long test stub.
 
 ## Pico 2 (RP2350) - 2026-12-05
 
-`ninja rpi-pico` also builds `out/pico2/lugforth-pico2.zip`: the same
+`ninja pico` also builds `out/pico2/lugforth-pico2.zip`: the same
 `ports/pico` sources, configured with `-DPICO_BOARD=pico2` (platform
 `rp2350-arm-s`, the Cortex-M33 cores: single-precision FPU, and
 Lugforth's floats are `float`; the Hazard3 RISC-V cores have none). It

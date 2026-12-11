@@ -3,7 +3,7 @@ name: regen-docs
 description: Regenerate the generated docs (WORDS.md, PDF, website) after adding words or editing docs; use whenever a word is added or docs/*.md changes
 ---
 
-- New or changed primitives (`common/primitives.h`): `out/posix/lugforth tools/primitives_doc.fs` (also remakes `common/primitives.fs` and the French twin).
+- New or changed primitives (`common/primitives.h`): `out/posix/lugforth tools/primitives_doc.fs` (also remakes `lib/didactic.fs` and the French twin).
 - New or changed words: `ninja posix` then `python3 tools/words_reference.py` (rewrites `docs/en/WORDS.md` from the built
   interpreters; descriptions come from `tools/words_notes.py` and `attic/oldsite/`). Add a note in `words_notes.py` for
   a word that has no description.

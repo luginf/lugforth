@@ -49,11 +49,6 @@ static inline void mix_start(int pin) {
   for (int i = 0; i < MIX_SLOTS; ++i) { mix_ph[i] = 0; mix_inc[i] = 0; mix_thr[i] = 0; mix_amp[i] = 0; }
 }
 #else
-// The pico-sdk 1.x has no hardware_alarm_get_irq_num: the alarms of its one timer
-// are the interrupts TIMER_IRQ_0 to 3.
-#if defined(PICO_SDK_VERSION_MAJOR) && PICO_SDK_VERSION_MAJOR < 2
-# define hardware_alarm_get_irq_num(n) (TIMER_IRQ_0 + (n))
-#endif
 // On the chip the samples are made by an interrupt of a hardware alarm of the
 // timer, every 32 microseconds, whatever the Forth does: a loop that makes the
 // samples in blocks stops the sound each time the Forth prepares the next

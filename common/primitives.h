@@ -42,7 +42,7 @@ typedef uintptr_t ucell_t;
 #endif
 // For tools/primitives_doc.fs only, the compiler drops them. GROUP: a title of
 // docs/en/PRIMITIVES.md and of docs/fr/PRIMITIVES_fr.md. FORTH: a line of the same word written in Forth, above
-// its C entry; the tool copies these lines to common/primitives.fs, and
+// its C entry; the tool copies these lines to lib/didactic.fs, and
 // common/primitives_tests.fs compares both. The Forth of the tier 2 words and of
 // DO and the loops runs on the web: it is in tier2a_forth.fs, tier2b_forth.fs
 // and boot.fs.

@@ -575,7 +575,7 @@ niveau supérieur) ; `?do` avec un compte négatif part dans le décor
 
 ## Pico 2 (RP2350) - 2026-12-05
 
-`ninja rpi-pico` construit aussi `out/pico2/lugforth-pico2.zip` : les
+`ninja pico` construit aussi `out/pico2/lugforth-pico2.zip` : les
 mêmes sources de `ports/pico`, configurées avec `-DPICO_BOARD=pico2`
 (plateforme `rp2350-arm-s`, les cœurs Cortex-M33 : FPU simple
 précision, et les flottants de Lugforth sont des `float` ; les cœurs

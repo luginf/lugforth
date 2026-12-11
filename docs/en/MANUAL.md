@@ -50,7 +50,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.11.3
+Lugforth v2026.12.11.4
 =:;============>>
 type 'info' for help
  ok
@@ -1175,6 +1175,26 @@ status_center = words
 status_right  = goal help_bar
 ```
 
+## Primitives in Forth
+
+Lugforth's primitives are written in C. Most of them can also be read,
+and run, as Forth, to see what they are made of:
+
+    lib-needs didactic
+    primitives-forth
+    see *
+    : square dup * ;
+    7 square .
+    primitives-c
+
+After `primitives-forth`, what you type and compile uses the Forth
+versions: `see *` shows a multiplication made of shifts and additions,
+and `square` calls it. `primitives-c` comes back to the C ones. Words
+compiled before stay as they were, `DO` and the loops stay in C, and a
+Forth version may still call the C one of a word defined after it in the
+library. It is much slower: for learning. All of them, with their C code,
+are in [PRIMITIVES.md](PRIMITIVES.md).
+
 ## Blocks
 
 Before files, Forth kept its source in **blocks**: 1024 characters,
@@ -1571,9 +1591,11 @@ sounds the voices together too. Details:
 
 ## Raspberry Pi Pico
 
-The Pico build is a firmware of its own (`ninja pico` makes
-`out/pico/lugforth-pico/lugforth-pico.uf2`): hold BOOTSEL while plugging
-the board, copy the UF2 file to the drive that appears. The prompt is on
+The Pico build is a firmware of its own: the releases carry it as
+`lugforth-<version>-pico.zip` (and `-pico2.zip` for the Pico 2, RP2350),
+and `ninja pico` makes it (`out/pico/lugforth-pico/lugforth-pico.uf2`).
+Hold BOOTSEL while plugging the board, copy the UF2 file to the drive
+that appears. The prompt is on
 the USB serial port (`/dev/ttyACM0`; minicom, picocom or screen). The
 dictionary lives in RAM, 180 KB of heap. Written for a Raspberry Pi
 Pico (RP2040) on a Cytron Maker Pi Pico V1, where the buzzer and the

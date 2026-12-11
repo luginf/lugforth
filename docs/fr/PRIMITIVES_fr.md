@@ -13,6 +13,9 @@ sur la cellule en dessous, `rp` sur le sommet de la pile de retour,
 exécuter. `DUP` empile une copie de `tos`, `DROP` le dépile, `NIP`
 retire la cellule qui est dessous.
 
+`lib-needs didactic` puis `primitives-forth` exécute celles en Forth
+(voir le manuel).
+
 Ce fichier est produit par `tools/primitives_doc.fs` à partir de
 `common/primitives.h` et des fichiers Forth du web : ne pas le modifier.
 

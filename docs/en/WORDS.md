@@ -420,7 +420,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `=` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
 | `>` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
 | `>BODY` |  | ANS. Primitive defined in C. | P W | forth |
-| `>in` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
+| `>in` | `( c -- )` | ANS. Primitive defined in C. | P W | forth |
 | `>number` | `( lo hi a n -- lo hi a n )` | ANS. | P W | forth |
 | `>R` |  | ANS. Primitive defined in C. | P W | forth |
 | `?` | `( a -- )` | ANS. | P W | forth |

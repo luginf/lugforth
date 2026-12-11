@@ -1,7 +1,16 @@
 \ Made by tools/primitives_doc.fs from common/primitives.h: do not edit.
-\ The primitives written in Forth, loaded over a running Lugforth in a
-\ vocabulary of their own (see common/primitives_tests.fs). The Forth of the
-\ words about headers is the one the web runs:
+\ The primitives written in Forth, to read them and to run them:
+\   lib-needs didactic     then
+\   primitives-forth       what is compiled from now on calls the Forth versions
+\   see *                  shows one
+\   primitives-c           back to the C primitives
+\ Words compiled before stay as they were, and DO and the loops stay in C. A Forth
+\ version may call the C one of a word that comes after it here. They are much
+\ slower than the C: for learning.
+
+also lugforth also internals also forth definitions
+vocabulary primitives-in-forth
+also primitives-in-forth definitions
 
 : nip ( a b -- b )   swap drop ;
 : rdrop ( r: n -- )   r> r> drop >r ;
@@ -93,5 +102,66 @@
 : FSQRT ( F: r -- sqrt )   \ Newton, 20 steps
    1e 20 0 do fover fover f/ f+ 0.5e f* loop fnip ;
 
-include tier2a_forth.fs
-include tier2b_forth.fs
+\ Copyright 2022 Bradley D. Nelson
+\
+\ Licensed under the Apache License, Version 2.0 (the "License");
+\ you may not use this file except in compliance with the License.
+\ You may obtain a copy of the License at
+\
+\     http://www.apache.org/licenses/LICENSE-2.0
+\
+\ Unless required by applicable law or agreed to in writing, software
+\ distributed under the License is distributed on an "AS IS" BASIS,
+\ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+\ See the License for the specific language governing permissions and
+\ limitations under the License.
+
+: aligned ( a -- a ) cell 1 - dup >r + r> invert and ;
+: align   here aligned here - allot ;
+
+( Dictionary Format )
+: >flags& ( xt -- a ) cell - ;
+: >flags ( xt -- flags ) >flags& c@ ;
+: >name-length ( xt -- n ) >flags& 1+ c@ ;
+: >params ( xt -- n ) >flags& 2 + sw@ $ffff and ;
+: >size ( xt -- n ) dup >params cells swap >name-length aligned + 3 cells + ;
+: >link& ( xt -- a ) 2 cells - ;
+: >link ( xt -- a ) >link& @ ;
+
+\ Copyright 2022 Bradley D. Nelson
+\
+\ Licensed under the Apache License, Version 2.0 (the "License");
+\ you may not use this file except in compliance with the License.
+\ You may obtain a copy of the License at
+\
+\     http://www.apache.org/licenses/LICENSE-2.0
+\
+\ Unless required by applicable law or agreed to in writing, software
+\ distributed under the License is distributed on an "AS IS" BASIS,
+\ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+\ See the License for the specific language governing permissions and
+\ limitations under the License.
+
+: >name ( xt -- a n )
+  dup >flags 8 and if
+    dup >link swap >name-length
+  else
+    dup >name-length swap >link& over aligned - swap
+  then
+;
+
+: fill32 ( a n v ) swap >r swap r> 0 ?do 2dup l! 4 + loop 2drop ;   \ 4 bytes each: l!, not !
+
+previous definitions
+\ The word list of the vocabulary above, to take it out of the search order.
+also primitives-in-forth   context @ constant primitives-wid   previous
+
+: primitives-forth ( -- )   also  ['] primitives-in-forth execute ;
+create order-kept 32 cells allot   variable #order-kept
+: primitives-c ( -- )
+   get-order  0 #order-kept !
+   0 ?do  dup primitives-wid = if drop else
+             order-kept #order-kept @ cells + !  1 #order-kept +!  then  loop
+   #order-kept @ 0 ?do  order-kept  #order-kept @ 1- i - cells + @  loop
+   #order-kept @ set-order ;
+previous previous previous

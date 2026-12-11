@@ -69,7 +69,7 @@ with `lugforth`, `lugforth-mini` and `gforth` when it is installed.
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.11.3 (2026-12-11). The release tag is
+under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.11.4 (2026-12-11). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)
@@ -88,7 +88,7 @@ tags v0.5.x.)
   Compiling the Inform 6 stories (`cave.inf`, `cave_fr.inf`: compilers and libraries are not installed or not in the repo) and their traps: `docs/en/dev/FEATURES.md`, section "Inform 6 stories".
 - The primitives are all in `common/primitives.h` (the ports' own stay in their `main.c`, the C calls in `calls.h`): a C entry per word,
   and above it, when the word can be said in Forth, `FORTH("...")` lines (no code: the reference). After a change there:
-  `lugforth tools/primitives_doc.fs` (writes `common/primitives.fs`, `docs/en/PRIMITIVES.md` and `docs/fr/PRIMITIVES_fr.md`, never edited by hand;
+  `lugforth tools/primitives_doc.fs` (writes `lib/didactic.fs` for `lib-needs didactic`, `docs/en/PRIMITIVES.md` and `docs/fr/PRIMITIVES_fr.md`, never edited by hand;
   `GROUP("English", "français")` gives the titles), then
   `common/primitives_tests.fs` (in `ninja posix`) compares both. The Forth of the header words and of `DO`/loops runs on the web:
   `common/tier2a_forth.fs`, `tier2b_forth.fs`, `boot.fs`. The order of the entries in the lists is the order of `words`: do not sort them.

@@ -13,7 +13,8 @@
 \ limitations under the License.
 
 \ From common/primitives.h, the one source of the primitives, writes:
-\   common/primitives.fs     its FORTH("...") lines, loaded by common/primitives_tests.fs
+\   lib/didactic.fs          its FORTH("...") lines (and the Forth of the header words):
+\                            lib-needs didactic, and common/primitives_tests.fs
 \   docs/en/PRIMITIVES.md    every primitive, its C code and its Forth version side by side
 \   docs/fr/PRIMITIVES_fr.md its French twin (the second title of each GROUP)
 \ The Forth of the tier 2 words and of DO and the loops runs on the web: it is read from
@@ -100,7 +101,7 @@ variable def-start
 ( ---- common/primitives.fs: the FORTH lines of the .h, one after the other ---- )
 create gen 16384 allot   variable #gen
 : gen-add ( a n -- )   \ one line, kept for forth-line too
-   dup #gen @ + 1+ 16384 < 0= abort" primitives.fs is too long"
+   dup #gen @ + 1+ 16384 < 0= abort" the Forth definitions are too long"
    dup >r  gen #gen @ +  dup >r  swap cmove  r> r>
    2dup + 10 swap c!   dup 1+ #gen +!   forth-line ;
 
@@ -274,6 +275,8 @@ create paren-name 40 allot
    s" cell below it, `rp` to the top of the return stack, `fp` to the top of" wl
    s" the float stack, `ip` to the next word to run. `DUP` pushes a copy of" wl
    s" `tos`, `DROP` pops it, `NIP` removes the cell under it." wl nl-w
+   s" `lib-needs didactic` then `primitives-forth` runs the Forth ones (see" wl
+   s" the manual)." wl nl-w
    s" This file is made by `tools/primitives_doc.fs` from" wl
    s" `common/primitives.h` and the web's Forth files: do not edit it." wl nl-w ;
 
@@ -300,8 +303,51 @@ create paren-name 40 allot
    s" `fp` sur celui de la pile flottante, `ip` sur le prochain mot à" wl
    s" exécuter. `DUP` empile une copie de `tos`, `DROP` le dépile, `NIP`" wl
    s" retire la cellule qui est dessous." wl nl-w
+   s" `lib-needs didactic` puis `primitives-forth` exécute celles en Forth" wl
+   s" (voir le manuel)." wl nl-w
    s" Ce fichier est produit par `tools/primitives_doc.fs` à partir de" wl
    s" `common/primitives.h` et des fichiers Forth du web : ne pas le modifier." wl nl-w ;
+
+( ---- lib/didactic.fs: what surrounds the definitions ---- )
+create library-text 4096 allot   variable #library
+: line, ( "text~" -- )   \ one line of the library, the text up to a ~
+   [char] ~ parse  dup >r  library-text #library @ +  swap cmove
+   r> #library +!   10 library-text #library @ + c!   1 #library +! ;
+line, \ Made by tools/primitives_doc.fs from common/primitives.h: do not edit.~
+line, \ The primitives written in Forth, to read them and to run them:~
+line, \   lib-needs didactic     then~
+line, \   primitives-forth       what is compiled from now on calls the Forth versions~
+line, \   see *                  shows one~
+line, \   primitives-c           back to the C primitives~
+line, \ Words compiled before stay as they were, and DO and the loops stay in C. A Forth~
+line, \ version may call the C one of a word that comes after it here. They are much~
+line, \ slower than the C: for learning.~
+line, ~
+line, also lugforth also internals also forth definitions~
+line, vocabulary primitives-in-forth~
+line, also primitives-in-forth definitions~
+line, ~
+#library @ constant head-length
+line, ~
+line, previous definitions~
+line, \ The word list of the vocabulary above, to take it out of the search order.~
+line, also primitives-in-forth   context @ constant primitives-wid   previous~
+line, ~
+line, : primitives-forth ( -- )   also  ['] primitives-in-forth execute ;~
+line, create order-kept 32 cells allot   variable #order-kept~
+line, : primitives-c ( -- )~
+line,    get-order  0 #order-kept !~
+line,    0 ?do  dup primitives-wid = if drop else~
+line,              order-kept #order-kept @ cells + !  1 #order-kept +!  then  loop~
+line,    #order-kept @ 0 ?do  order-kept  #order-kept @ 1- i - cells + @  loop~
+line,    #order-kept @ set-order ;~
+line, previous previous previous~
+: copy-file ( a n -- )   slurp-text w ;
+: write-library ( -- )
+   library-text head-length w
+   gen #gen @ w
+   nl-w  s" common/tier2a_forth.fs" copy-file  nl-w  s" common/tier2b_forth.fs" copy-file
+   library-text head-length +  #library @ head-length -  w ;
 
 : create-out ( a n -- )   w/o create-file abort" cannot create a file" to out ;
 
@@ -317,20 +363,13 @@ create paren-name 40 allot
    s" common/tier2b_forth.fs" forth-file
    #forth @ first-boot !
    s" common/boot.fs" forth-file
-   s" common/primitives.fs" create-out
-   s" \ Made by tools/primitives_doc.fs from common/primitives.h: do not edit." wl
-   s" \ The primitives written in Forth, loaded over a running Lugforth in a" wl
-   s" \ vocabulary of their own (see common/primitives_tests.fs). The Forth of the" wl
-   s" \ words about headers is the one the web runs:" wl
-   nl-w gen #gen @ w
-   nl-w s" include tier2a_forth.fs" wl  s" include tier2b_forth.fs" wl
-   out close-file drop
+   s" lib/didactic.fs" create-out  write-library  out close-file drop
    0 french !  s" docs/en/PRIMITIVES.md" create-out
    intro all-words
    out close-file drop
    -1 french !  s" docs/fr/PRIMITIVES_fr.md" create-out
    intro-fr all-words
    out close-file drop
-   ." wrote common/primitives.fs, docs/en/PRIMITIVES.md and its French twin: " #c @ . ." primitives" cr ;
+   ." wrote lib/didactic.fs, docs/en/PRIMITIVES.md and its French twin: " #c @ . ." primitives" cr ;
 
 document bye

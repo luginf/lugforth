@@ -12,16 +12,13 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-\ The Forth versions of common/primitives.fs against the primitives in C: the same
+\ The Forth versions of lib/didactic.fs against the primitives in C: the same
 \ results for the same values.   lugforth common/primitives_tests.fs
 
 needs testing.fs
 
+include ../lib/didactic.fs
 also lugforth also internals
-vocabulary primitives-forth
-also primitives-forth definitions
-include primitives.fs
-previous definitions
 
 vocabulary primitives-tests
 also primitives-tests definitions
@@ -72,7 +69,7 @@ variable checked   variable wrong
 : input-offset ( -- a )   'sys 12 cells + ;
 : both ( "name" -- xt-c xt-f )   \ evaluate: a vocabulary is immediate
    input-offset @ >r  '  r> input-offset !
-   s" also primitives-forth" evaluate  '  previous ;
+   s" also primitives-in-forth" evaluate  '  previous ;
 \ In a definition: the two xts as literals. The tests are compiled, because run-tests
 \ does `only forth` before each one.
 : both: ( "name" )   postpone [  both  postpone ]  swap aliteral aliteral ; immediate
@@ -123,7 +120,7 @@ create mem-c 64 allot   create mem-f 64 allot
 : mem-reset   64 0 do i mem-c i + c!  i mem-f i + c! loop ;
 : mem-same? ( -- f )   mem-c 64 mem-f 64 compare 0= ;
 
-also primitives-forth
+also primitives-in-forth
 : f-fill fill ;   : f-cmove cmove ;   : f-cmove> cmove> ;   : f-erase erase ;   : f-blank blank ;
 : f-+! +! ;   : f-2! 2! ;   : f-2@ 2@ ;   : f-fill32 fill32 ;   : f-, , ;   : f-c, c, ;
 : f-here here ;   : f-allot allot ;   : f-aligned aligned ;   : f-align align ;
@@ -160,7 +157,7 @@ previous
    ['] nip same-header?   ['] mem-reset same-header?   ['] e: same-header? ;
 
 ( ---- Floats: single precision ---- )
-also primitives-forth
+also primitives-in-forth
 : f-fnip FNIP ;   : f-f- F- ;   : f-f> F> ;   : f-f<= F<= ;   : f-f>= F>= ;   : f-f<> F<> ;
 : f-1/f 1/F ;   : f-sfloats SFLOATS ;   : f-sfloat+ SFLOAT+ ;   : f-pi PI ;   : f-fsqrt FSQRT ;
 previous
@@ -184,7 +181,7 @@ create floats 0e sf, 1e sf, -1.5e sf, 2.5e sf, 100e sf, -1000e sf,
    2e fsqrt 2e f-fsqrt close? assert
    100e fsqrt 100e f-fsqrt close? assert ;
 
-( ---- primitives.fs is made from primitives.h: every FORTH line of it is there ---- )
+( ---- lib/didactic.fs is made from primitives.h: every FORTH line of it is there ---- )
 \ From the root of the sources, as ninja runs this file.
 65536 constant text-max
 create h-text text-max allot   create fs-text text-max allot
@@ -192,7 +189,7 @@ create h-text text-max allot   create fs-text text-max allot
    a n r/o open-file throw  buf text-max 2 pick read-file throw  swap close-file throw ;
 : line-end ( a n -- i )   0 begin 2 pick over + c@ 10 <> while 1+ repeat nip nip ;
 : forth-lines-missing ( -- n )
-   s" common/primitives.h" h-text slurp   s" common/primitives.fs" fs-text slurp
+   s" common/primitives.h" h-text slurp   s" lib/didactic.fs" fs-text slurp
    {: hn fn :}
    0 0 {: seen missing :}
    h-text hn
@@ -205,5 +202,15 @@ create h-text text-max allot   create fs-text text-max allot
    repeat 2drop
    seen 80 > assert   missing ;
 : test-primitives-generated-file   forth-lines-missing 0 =assert ;
+
+( ---- Turning the Forth versions on and off ---- )
+: order-depth ( -- n )   get-order dup >r 0 ?do drop loop r> ;
+: test-primitives-on-and-off
+   order-depth >r
+   s" forth definitions  primitives-forth  : sq-forth dup * ;  primitives-c  : sq-c dup * ;" evaluate
+   order-depth r> =assert
+   s" -7 sq-forth 49 =assert   -7 sq-c 49 =assert" evaluate
+   \ the second cell of their bodies: the * each one calls
+   s" ' sq-forth >body cell+ @  ' sq-c >body cell+ @  <> assert" evaluate ;
 
 run-tests

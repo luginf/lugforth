@@ -230,7 +230,7 @@ def source_info():
             m = re.match(r'^(?::|defer|variable|create|value|\S+ value|\S+ constant|2variable)\s+(\S+)', line)
             if m and m.group(1) not in ('\\', '('):
                 c = comment_of(flines, li)
-                if c and base != 'primitives.fs':   # the Forth reference of words that run in C
+                if c and base != 'didactic.fs':   # the Forth reference of words that run in C
                     comments.setdefault(m.group(1).lower(), c)
             m = re.match(r'^:\s+(\S+)\s+\(([^)]*)\)', line)
             if m:

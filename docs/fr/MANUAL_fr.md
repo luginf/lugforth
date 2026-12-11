@@ -1228,6 +1228,27 @@ status_center = words
 status_right  = goal help_bar
 ```
 
+## Les primitives en Forth
+
+Les primitives de Lugforth sont écrites en C. La plupart peuvent aussi se
+lire, et s'exécuter, en Forth, pour voir de quoi elles sont faites :
+
+    lib-needs didactic
+    primitives-forth
+    see *
+    : carre dup * ;
+    7 carre .
+    primitives-c
+
+Après `primitives-forth`, ce que vous tapez et compilez utilise les
+versions Forth : `see *` montre une multiplication faite de décalages et
+d'additions, et `carre` l'appelle. `primitives-c` revient à celles en C.
+Les mots compilés avant ne changent pas, `DO` et les boucles restent en
+C, et une version Forth peut encore appeler la version C d'un mot défini
+après elle dans la bibliothèque. C'est beaucoup plus lent : pour
+apprendre. Toutes les primitives, avec leur code C, sont dans
+[PRIMITIVES_fr.md](PRIMITIVES_fr.md).
+
 ## Blocs
 
 Avant les fichiers, Forth gardait ses sources dans des **blocs**: 1024
@@ -1637,8 +1658,10 @@ voix ensemble. Détails :
 
 ## Raspberry Pi Pico
 
-La version Pico est un micrologiciel à part (`ninja pico` fait
-`out/pico/lugforth-pico/lugforth-pico.uf2`) : maintenir BOOTSEL en
+La version Pico est un micrologiciel à part : les releases le livrent
+dans `lugforth-<version>-pico.zip` (et `-pico2.zip` pour le Pico 2,
+RP2350), et `ninja pico` le construit
+(`out/pico/lugforth-pico/lugforth-pico.uf2`). Maintenir BOOTSEL en
 branchant la carte, puis copier le fichier UF2 sur le disque qui
 apparaît. L'invite est sur le port série USB (`/dev/ttyACM0` ; minicom,
 picocom ou screen). Le dictionnaire est en RAM, 180 Ko de tas. Écrit

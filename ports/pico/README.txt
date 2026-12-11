@@ -109,7 +109,7 @@ Conditions, to know before using it:
     tried yet.
 
 Pico 2 (RP2350):
-  The same Lugforth, built for the board pico2 (out/pico2, ninja rpi-pico; the
+  The same Lugforth, built for the board pico2 (out/pico2, ninja pico; the
   pico-sdk 2.x). The dictionary has 400 KB instead of 180 KB (520 KB of RAM).
   The ARM Cortex-M33 cores are used: they compute the floats of Lugforth in
   hardware (the RISC-V cores of the chip have no FPU).

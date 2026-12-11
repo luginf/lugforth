@@ -85,7 +85,7 @@ compilées dans le binaire sous forme d'en-têtes C.
   noyau (niveau 0), niveau 1, niveau 2, DO et les boucles, les flottants.
   Chaque mot qui peut s'écrire en Forth a des lignes `FORTH("...")`
   au-dessus de son entrée C ; `tools/primitives_doc.fs` en tire
-  `primitives.fs` et [PRIMITIVES.md](../../en/PRIMITIVES.md)
+  `lib/didactic.fs` et [PRIMITIVES_fr.md](../PRIMITIVES_fr.md)
 - `common/interp.h` — la boucle de l'interpréteur avec l'aiguillage GNU
   « computed goto » (`goto **(void **) w`)
 - `core.h` — recherche dans le dictionnaire, conversion des nombres,

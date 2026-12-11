@@ -77,7 +77,7 @@ compiled into the binary as C headers.
   PARK/UNPARK, THROWIT) and every primitive, in five lists: the kernel
   (tier 0), tier 1, tier 2, DO and the loops, the floats. Each word that
   can be said in Forth has `FORTH("...")` lines above its C entry;
-  `tools/primitives_doc.fs` makes `primitives.fs` and
+  `tools/primitives_doc.fs` makes `lib/didactic.fs` and
   [PRIMITIVES.md](../PRIMITIVES.md) from them
 - `common/interp.h` — the interpreter loop using GNU computed-goto
   dispatch (`goto **(void **) w`)

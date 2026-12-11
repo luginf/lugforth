@@ -74,6 +74,6 @@ PICO_ICE_FILES += [
 Importation('$dst/gen/pico_ice_boot.h', '$src/ports/pico-ice/pico_ice_boot.fs', name='boot')
 
 # Main Alias.
-Alias('pico', ' '.join(PICO_ICE_FILES))
+Alias('pico-ice', ' '.join(PICO_ICE_FILES))
 if not FAST:
-  Default('pico')
+  Default('pico-ice')
