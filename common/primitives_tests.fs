@@ -147,6 +147,13 @@ previous
    align here f-aligned here =assert
    13 aligned 13 f-aligned =assert ;
 
+\ words made by the Forth versions of the defining words
+also primitives-in-forth
+variable f-var   37 constant f-con
+previous
+: test-primitives-defining
+   f-var @ 0 =assert   5 f-var !  f-var @ 5 =assert   f-con 37 =assert ;
+
 : same-header? {: xt :}
    xt >name  xt f->name  rot =assert  =assert
    xt >size   xt f->size   =assert

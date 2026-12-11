@@ -12,6 +12,8 @@ also lugforth also internals also forth definitions
 vocabulary primitives-in-forth
 also primitives-in-forth definitions
 
+: variable ( name -- )   create 0 , ;
+: constant ( n name -- )   create , does> @ ;
 : nip ( a b -- b )   swap drop ;
 : rdrop ( r: n -- )   r> r> drop >r ;
 : */ ( a b c -- a*b/c )   */mod nip ;

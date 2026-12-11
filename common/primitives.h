@@ -207,9 +207,11 @@ typedef struct {
   Y(CREATE, DUP; DUP; tos = parse(32, sp); \
             create((const char *) *sp, tos, 0, ADDROF(DOCREATE)); \
             COMMA(0); DROPn(2)) \
+  FORTH(": variable ( name -- )   create 0 , ;") \
   Y(VARIABLE, DUP; DUP; tos = parse(32, sp); \
               create((const char *) *sp, tos, 0, ADDROF(DOVAR)); \
               COMMA(0); DROPn(2)) \
+  FORTH(": constant ( n name -- )   create , does> @ ;") \
   Y(CONSTANT, DUP; DUP; tos = parse(32, sp); \
               create((const char *) *sp, tos, 0, ADDROF(DOCON)); \
               DROPn(2); COMMA(tos); DROP) \

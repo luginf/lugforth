@@ -50,7 +50,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.11.6
+Lugforth v2026.12.11.10
 =:;============>>
 type 'info' for help
  ok
@@ -1194,6 +1194,81 @@ compiled before stay as they were, `DO` and the loops stay in C, and a
 Forth version may still call the C one of a word defined after it in the
 library. It is much slower: for learning. All of them, with their C code,
 are in [PRIMITIVES.md](PRIMITIVES.md).
+
+The same words before and after (`ok` lines left out):
+
+    > : square dup * ;
+    > see *
+    Primitive * written in C:
+      tos *= *sp--
+    > see nip
+    Primitive nip written in C:
+      NIP
+
+    > primitives-forth
+    > see *
+    : *
+        0 -rot BEGIN
+            DUP
+        WHILE
+            DUP 1 AND IF
+                >R SWAP OVER + SWAP R>
+            THEN
+            1 RSHIFT >R DUP + R>
+        REPEAT
+        2drop
+    ;
+    > see nip
+    : nip
+        SWAP DROP
+    ;
+    > : square2 dup * ;
+    > see square
+    : square
+        DUP *
+    ;
+    > see square2
+    : square2
+        DUP *
+    ;
+    > 7 square . 7 square2 .
+    49 49  ok
+
+    > primitives-c
+    > see *
+    Primitive * written in C:
+      tos *= *sp--
+
+`see square` and `see square2` both show `DUP *`, but they are not the
+same: `square` calls the C `*`, `square2` the Forth one. Both give 49
+for 7; a word keeps what it was compiled with.
+
+Of the 222 words in C of `lugforth`, 96 are redefined this way. These
+98 have no Forth version and stay in C:
+
+| group | words |
+|---|---|
+| Nothing | `NOP` |
+| Tests and arithmetic | `0= 0< U< + U/MOD */MOD` |
+| Bits | `AND OR XOR LSHIFT RSHIFT ARSHIFT` |
+| Data stack | `DUP SWAP OVER DROP` |
+| Memory | `@ ! C@ C! W! L! SW@ UW@ SL@ UL@` |
+| Return stack | `SP@ SP! RP@ RP! >R R> R@` |
+| Running code | `EXECUTE BRANCH 0BRANCH DONEXT DOLIT DOSET DOCOL DOCON DOVAR DOCREATE DODOES ALITERAL` |
+| Dictionary | `CELL LONG-SIZE (FIND)` |
+| Interpreter, defining words | `PARSE S>NUMBER? CREATE DOES> IMMEDIATE >BODY 'SYS YIELD : ; EXIT EVALUATE1 'builtins` |
+| Small numbers | `0 1 -1` |
+| Floats: stack and memory | `DOFLIT FP@ FP! SF@ SF! FDUP FDROP FOVER FSWAP FROT` |
+| Floats: arithmetic and tests | `FNEGATE F0< F0= F= F< F+ F* F/ S>F F>S S>FLOAT? SFLOAT` |
+| Floats: functions | `FSIN FCOS FSINCOS FATAN2 F** FLOOR FEXP FLN FABS FMIN FMAX` |
+
+28 more stay in C: 24 that belong to the system (17 to call C
+functions, 5 constants of the host, `DLSYM`, `errno`), and `(do)`
+`(?do)` `(loop)` `(+loop)`, whose Forth version only the web build
+runs. Not having a Forth version does not mean one cannot be written:
+`ports/tiny` writes `dup`, `swap`, `drop`, `and`, `or`, `c@` and `c!`
+in Forth from 8 primitives, and is much slower (see
+[dev/PERFORMANCE.md](dev/PERFORMANCE.md)).
 
 ## Blocks
 

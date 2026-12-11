@@ -1,0 +1,138 @@
+# Performances : où part le temps, ce qu'on pourrait faire
+
+Mesuré le 2026-12-11 sur un PC x86-64 sous Linux, avec clang sauf
+mention, charge inférieure à 3. Ce sont des ordres de grandeur : une
+seule machine, de petits programmes.
+
+## Ce qui est en C
+
+| lugforth, normal et mini | mots en C |
+|---|---:|
+| arithmétique, logique, piles, mémoire (tier 0) | 64 |
+| la suite, chaînes, dictionnaire (tier 1) | 76 |
+| en-têtes des mots, `DO` et les boucles (tier 2) | 14 |
+| flottants | 44 |
+| appels de fonctions C | 17 |
+| hôte et système (`dlsym`, `errno`...) | 7 |
+| **total** | **222** |
+
+Les autres mots sont en Forth. Les primitives et leurs versions Forth
+sont listées dans [PRIMITIVES_fr.md](../PRIMITIVES_fr.md).
+
+| mode | mots en C |
+|---|---|
+| `lugforth`, `lugforth-mini`, statique | 222 |
+| `lib-needs didactic` puis `primitives-forth` | 222, dont 96 redéfinis en Forth pour ce qui est compilé ensuite |
+| `ports/tiny`, `lugforth-tiny` | 10 : `exit @ ! sp@ rp@ 0= + nand`, `key emit` |
+| `lugforth-tiny9` | 11 : les mêmes et `LOOP` |
+
+Les 126 qui restent en C avec `primitives-forth` : 98 n'ont pas de
+version Forth (`dup swap over drop`, `@ !` et leurs tailles, `+ and or
+xor`, les décalages, les pointeurs de pile, sauts et littéraux,
+l'analyseur, `:` et `create`, la plupart des flottants), 24 tiennent au
+système (appels C, `dlsym`, `errno`, constantes de l'hôte), et 4,
+`(do) (?do) (loop) (+loop)`, en ont une que seule la version web
+exécute.
+
+## Les mêmes programmes dans chaque mode
+
+Millisecondes pour un travail fixe, démarrage du programme déduit :
+
+| programme | travail |
+|---|---|
+| boucle | 100 millions de tours de `do i + loop` |
+| fib | 1,66 million d'appels (`fib` récursif de 29) |
+| calcul | 1 million de tours de `i x ! x @ 7 * 3 /` et un `c!` |
+| crible | 100 cribles des nombres sous 8192 |
+
+| mode | boucle | fib | calcul | crible |
+|---|---:|---:|---:|---:|
+| C, `gcc -O2` | 36 | 2,2 | 0,35 | 3,1 |
+| JavaScript, Node 22 | 69 | 9 | 2,5 | 3,7 |
+| `lugforth` | 283 | 20 | 17 | 23 |
+| `lugforth-mini` | 285 | 20 | 18 | 23 |
+| noyau Rust (`ninja rust`) | 287 | 23 | 16 | 25 |
+| statique musl (gcc) | 332 | 24 | 24 | 26 |
+| construction g++ | 337 | 26 | 25 | 25 |
+| didactique | 292 | 60 | 85 | 32 |
+| version web, Chrome | 18750 | 279 | 352 | 963 |
+| `lugforth-tiny9` | 28000 | 17300 | 1700000 | 681000 |
+| `lugforth-tiny` | 792000 | 17600 | 1760000 | 701000 |
+
+La même chose en multiples de `lugforth` :
+
+| mode | boucle | fib | calcul | crible |
+|---|---:|---:|---:|---:|
+| C | 0,13 | 0,11 | 0,02 | 0,13 |
+| JavaScript | 0,24 | 0,45 | 0,15 | 0,16 |
+| didactique | 1 | 3 | 5 | 1,4 |
+| version web | 66 | 14 | 20 | 42 |
+| `lugforth-tiny9` | 100 | 860 | 99000 | 30000 |
+| `lugforth-tiny` | 2800 | 870 | 102000 | 31000 |
+
+* Les chiffres de `tiny` sont extrapolés de mesures plus courtes (le
+  travail entier prendrait une demi-heure). Le démarrage de `tiny`
+  prend 1,8 s (lecture de `core.fs`), celui de `lugforth` 0,06 s.
+* Didactique : `DO` et les boucles restent en C, `+` aussi : seuls les
+  programmes qui utilisent des mots redéfinis (`*`, `/`...)
+  ralentissent.
+* Les versions C et JavaScript sont les mêmes algorithmes écrits à la
+  main ; leurs compilateurs peuvent les simplifier (une division par
+  une constante).
+
+## Un programme plus gros : la recherche de QARANTA
+
+`examples/games/qaranta`, profondeur 4 depuis la position de départ,
+48870 nœuds, même coup et même score partout :
+
+| moteur | temps |
+|---|---:|
+| porté à la main en JavaScript, Chrome | 73 ms |
+| `lugforth` | 905 ms |
+| version web, Chrome | 12300 ms |
+
+Le portage JavaScript n'était qu'une mesure, il n'est pas dans le
+dépôt.
+
+## Les variables locales sont lentes
+
+| `lugforth` natif | temps |
+|---|---:|
+| `fib` de 32 | 78 ms |
+| le même avec une locale | 168 ms |
+| 100 millions de `v @ +` (variable) ou `w +` (value) | environ 300 ms |
+| 100 millions de `s a + to s` (locales) | 1524 ms |
+
+`local@`, `local!` et `local+!` (`common/locals.fs`) sont des mots
+Forth (`rp@ + @`), et chaque emploi d'un nom appelle un mot « deux-points »
+qui les appelle.
+
+## Pourquoi
+
+* Le `lugforth` natif est du code enfilé indirect : chaque mot est lu
+  puis on saute dessus. Sur ces programmes, 7 à 50 fois plus lent que le C.
+* Le compilateur C compte : avec `setjmp` dans l'interpréteur interne,
+  gcc était 2 à 3 fois plus lent que clang jusqu'au 2026-12-11 (voir
+  [PITFALLS_fr.md](PITFALLS_fr.md)).
+* La version web est cet interpréteur écrit en JavaScript : le
+  navigateur compile l'interpréteur, pas les mots Forth, qui ne sont
+  pour lui que des données. Ses `DO` et boucles sont en Forth, ce qui
+  peut expliquer que sa boucle soit le pire cas (non mesuré à part).
+
+## Ce qu'on pourrait améliorer
+
+Du plus petit travail au plus gros ; rien n'est commencé, aucun gain
+n'est mesuré.
+
+1. `local@ local! local+!` en primitives C (et dans le noyau web).
+2. `DO` et `LOOP` en primitives du noyau web.
+3. Les ports qui gèrent eux-mêmes les fautes (Windows, DOS, EFI, Pi,
+   Android, ESP32) ont encore le `setjmp` à l'intérieur : mesurer là.
+4. Traduire certains mots Forth en JavaScript ou WebAssembly, surtout
+   pour le web : le plus gros gain, et un compilateur à écrire. Ce
+   n'est pas la même chose qu'ajouter des primitives C, écrites une à
+   une.
+5. Pour `lugforth-tiny`, seulement pour apprendre : une primitive de
+   décalage à droite aiderait le calcul (voir son
+   [README](../../../ports/tiny/README.md) et le niveau intermédiaire
+   dans [IDEAS_fr.md](IDEAS_fr.md)).

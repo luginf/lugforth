@@ -400,7 +400,7 @@ COMMA(0);
 DROPn(2)
 ```
 
-### `VARIABLE`
+### `VARIABLE` `( name -- )`
 
 ```c
 DUP;
@@ -411,7 +411,13 @@ COMMA(0);
 DROPn(2)
 ```
 
-### `CONSTANT`
+Forth :
+
+```forth
+: variable ( name -- )   create 0 , ;
+```
+
+### `CONSTANT` `( n name -- )`
 
 ```c
 DUP;
@@ -421,6 +427,12 @@ create((const char *) *sp, tos, 0, ADDROF(DOCON));
 DROPn(2);
 COMMA(tos);
 DROP
+```
+
+Forth :
+
+```forth
+: constant ( n name -- )   create , does> @ ;
 ```
 
 ### `DOES>`
@@ -1685,8 +1697,7 @@ ip = (cell_t *) *ip;
 Forth :
 
 ```forth
-: LOOP   r> 1 r> 2dup r@ - 1 cells 8 * 1- 1 swap lshift + 2dup + rot over xor -rot xor and 0<
-         if 2drop rdrop cell+ >r else + >r @ >r then ;
+: LOOP   r> r> 1 + r@ over = if drop rdrop cell+ >r else >r @ >r then ;   \ a step of 1: until index = limit
 ```
 
 ### `(+LOOP)` `( n -- )`

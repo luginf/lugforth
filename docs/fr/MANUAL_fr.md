@@ -1249,6 +1249,82 @@ après elle dans la bibliothèque. C'est beaucoup plus lent : pour
 apprendre. Toutes les primitives, avec leur code C, sont dans
 [PRIMITIVES_fr.md](PRIMITIVES_fr.md).
 
+Les mêmes mots avant et après (les `ok` sont omis) :
+
+    > : square dup * ;
+    > see *
+    Primitive * written in C:
+      tos *= *sp--
+    > see nip
+    Primitive nip written in C:
+      NIP
+
+    > primitives-forth
+    > see *
+    : *
+        0 -rot BEGIN
+            DUP
+        WHILE
+            DUP 1 AND IF
+                >R SWAP OVER + SWAP R>
+            THEN
+            1 RSHIFT >R DUP + R>
+        REPEAT
+        2drop
+    ;
+    > see nip
+    : nip
+        SWAP DROP
+    ;
+    > : square2 dup * ;
+    > see square
+    : square
+        DUP *
+    ;
+    > see square2
+    : square2
+        DUP *
+    ;
+    > 7 square . 7 square2 .
+    49 49  ok
+
+    > primitives-c
+    > see *
+    Primitive * written in C:
+      tos *= *sp--
+
+`see square` et `see square2` montrent tous deux `DUP *`, mais ils ne
+sont pas pareils : `square` appelle le `*` en C, `square2` celui en
+Forth. Les deux donnent 49 pour 7 ; un mot garde ce avec quoi il a été
+compilé.
+
+Des 222 mots en C de `lugforth`, 96 sont redéfinis ainsi. Ces 98
+n'ont pas de version Forth et restent en C :
+
+| groupe | mots |
+|---|---|
+| Rien | `NOP` |
+| Tests et calcul | `0= 0< U< + U/MOD */MOD` |
+| Bits | `AND OR XOR LSHIFT RSHIFT ARSHIFT` |
+| Pile de données | `DUP SWAP OVER DROP` |
+| Mémoire | `@ ! C@ C! W! L! SW@ UW@ SL@ UL@` |
+| Pile de retour | `SP@ SP! RP@ RP! >R R> R@` |
+| Exécution | `EXECUTE BRANCH 0BRANCH DONEXT DOLIT DOSET DOCOL DOCON DOVAR DOCREATE DODOES ALITERAL` |
+| Dictionnaire | `CELL LONG-SIZE (FIND)` |
+| Interpréteur et définitions | `PARSE S>NUMBER? CREATE DOES> IMMEDIATE >BODY 'SYS YIELD : ; EXIT EVALUATE1 'builtins` |
+| Petits nombres | `0 1 -1` |
+| Flottants : pile et mémoire | `DOFLIT FP@ FP! SF@ SF! FDUP FDROP FOVER FSWAP FROT` |
+| Flottants : calcul et tests | `FNEGATE F0< F0= F= F< F+ F* F/ S>F F>S S>FLOAT? SFLOAT` |
+| Flottants : fonctions | `FSIN FCOS FSINCOS FATAN2 F** FLOOR FEXP FLN FABS FMIN FMAX` |
+
+28 autres restent en C : 24 tiennent au système (17 pour appeler des
+fonctions C, 5 constantes de l'hôte, `DLSYM`, `errno`), et `(do)`
+`(?do)` `(loop)` `(+loop)`, dont seule la version web exécute la version
+Forth. Sans version Forth ne veut pas dire impossible à écrire :
+`ports/tiny` écrit `dup`, `swap`, `drop`, `and`, `or`, `c@` et `c!` en
+Forth à partir de 8 primitives, et c'est beaucoup plus lent (voir
+[dev/PERFORMANCE_fr.md](dev/PERFORMANCE_fr.md)).
+
 ## Blocs
 
 Avant les fichiers, Forth gardait ses sources dans des **blocs**: 1024
