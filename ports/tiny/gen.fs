@@ -87,4 +87,17 @@ s" common/ansi_compat.fs" from-file 2!
 word: move
 s" ports/tiny/rest.fs" copy-file
 out @ close-file throw
+
+\ out/tiny/ans.fs: what lugforth says in Forth, then ans.fs
+s" out/tiny/ans.fs" w/o create-file throw out !
+s" common/ansi_compat.fs" from-file 2!
+word: not      word: noop     word: 2+       word: 2-       word: cell-
+word: u>       word: within   word: tuck     word: 2>r      word: 2r>
+word: 2r@      word: .r       word: u.r      word: -trailing
+word: buffer:  word: holds    word: compile, word: [compile]
+word: defer@   word: defer!   word: action-of
+s" common/io.fs" from-file 2!
+word: ?
+s" ports/tiny/ans.fs" copy-file
+out @ close-file throw
 bye

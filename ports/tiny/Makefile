@@ -1,6 +1,6 @@
 # lugforth-tiny: a Forth on 8 primitives (see README.md).
 #   make -C ports/tiny           out/tiny: the program, its image and core.fs
-#   make -C ports/tiny run       try it (it ends at the end of the input, Ctrl-D)
+#   make -C ports/tiny run       try it (bye or Ctrl-D leaves)
 #   make -C ports/tiny test      its own checks, and the Forth 2012 core tests if
 #                                out/forth2012-suite is there (ninja forth2012)
 # A word that is missing prints "name?" and drops its line, which no check sees:
@@ -26,16 +26,18 @@ $(OUT)/lugforth-tiny9: main.c | $(OUT)
 $(OUT)/tiny.img: meta.fs kernel.fs | $(OUT)
 	cd $(TOP) && $(FORTH) ports/tiny/meta.fs </dev/null
 
-$(OUT)/core.fs: gen.fs prelude.fs rest.fs $(TOP)/lib/didactic.fs $(TOP)/common/boot.fs $(TOP)/common/io.fs $(TOP)/common/ansi_compat.fs | $(OUT)
+$(OUT)/core.fs: gen.fs prelude.fs rest.fs ans.fs $(TOP)/lib/didactic.fs $(TOP)/common/boot.fs $(TOP)/common/io.fs $(TOP)/common/ansi_compat.fs | $(OUT)
 	cd $(TOP) && $(FORTH) ports/tiny/gen.fs </dev/null
 
 run: all
-	$(OUT)/lugforth-tiny $(OUT)/tiny.img $(OUT)/core.fs ok.fs
+	$(OUT)/lugforth-tiny $(OUT)/tiny.img $(OUT)/core.fs
 
 test: all
 	$(OUT)/lugforth-tiny $(OUT)/tiny.img $(OUT)/core.fs tests.fs </dev/null > $(OUT)/tests.log
 	cat $(OUT)/tests.log; grep -q "^TINY TESTS PASSED" $(OUT)/tests.log
 	! grep -a '?$$' $(OUT)/tests.log
+	$(OUT)/lugforth-tiny $(OUT)/tiny.img $(OUT)/core.fs $(OUT)/ans.fs tests_ans.fs </dev/null > $(OUT)/tests_ans.log
+	cat $(OUT)/tests_ans.log; grep -q "^ANS TESTS PASSED" $(OUT)/tests_ans.log && ! grep -a '?$$' $(OUT)/tests_ans.log
 	@if [ -d $(SUITE) ]; then cd $(SUITE) && \
 	  ../../tiny/lugforth-tiny ../../tiny/tiny.img ../../tiny/core.fs tester.fr core.fr \
 	    $(CURDIR)/core_end.fs </dev/null > ../../tiny/core.log && \
@@ -44,7 +46,7 @@ test: all
 
 # The same with LOOP as a ninth primitive, to measure what it gains.
 run9: all $(OUT)/lugforth-tiny9
-	$(OUT)/lugforth-tiny9 $(OUT)/tiny.img $(OUT)/core.fs loop9.fs ok.fs
+	$(OUT)/lugforth-tiny9 $(OUT)/tiny.img $(OUT)/core.fs loop9.fs
 
 test9: all $(OUT)/lugforth-tiny9
 	$(OUT)/lugforth-tiny9 $(OUT)/tiny.img $(OUT)/core.fs loop9.fs tests.fs </dev/null > $(OUT)/tests9.log

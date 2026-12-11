@@ -164,5 +164,5 @@ variable s0
       nip nip state @ if literal then
    else unknown then then ;
 : interpret   begin parse-name dup while handle repeat 2drop ;
-variable prompting                        \ 1: say ok after each line (ok.fs)
-: quit        begin refill interpret  prompting @ if 111 emit 107 emit 10 emit then  again ;
+\ cell 0 is set by main.c when someone types: then say ok after each line
+: quit        begin refill interpret  0 @ if 111 emit 107 emit 10 emit then  again ;

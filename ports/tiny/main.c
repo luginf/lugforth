@@ -24,7 +24,8 @@
 //
 // Memory is one array; a Forth address is an offset in it. The two stack
 // pointers are cells of that memory (8 and 16): sp@ and rp@ read them, and ! can
-// write them. key at the end of the input leaves the program.
+// write them. Cell 0 is 1 once the input is a terminal. key at the end of the input leaves the program, and so does going
+// to the address 0 (bye is  0 >r  in Forth: no primitive for it).
 //
 // lugforth-tiny image.bin [source.fs ...]    the sources are read, then stdin.
 // TINY_STEPS=1 prints the number of NEXT steps at the end.
@@ -33,6 +34,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #define SIZE (1 << 20)
 #define SP 8
@@ -69,7 +71,10 @@ static int next_char(void) {
         in = fopen(*sources, "r");
         if (!in) { perror(*sources); leave(1); }
         ++sources; --nsources;
-      } else if (nsources == 0) { in = stdin; --nsources; }
+      } else if (nsources == 0) {
+        in = stdin; --nsources;
+        if (isatty(0)) put(0, 1);   // someone types: the kernel says ok (cell 0)
+      }
       else return EOF;
     }
     int c = getc(in);
@@ -87,10 +92,12 @@ int main(int argc, char *argv[]) {
   fclose(f);
   sources = argv + 2;
   nsources = argc - 2;
+  if (isatty(0)) fprintf(stderr, "lugforth-tiny\n");
   uint64_t ip = get(START), w, a;
   int c;
   for (;;) {
     ++steps;
+    if (!ip) leave(0);   // bye: nothing of the image is at 0
     w = get(ip);
     ip += 8;
     switch (get(w)) {

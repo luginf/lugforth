@@ -11,8 +11,39 @@ code of it here), with one difference: sectorForth keeps its outer
 interpreter and `:` `;` in assembly, here reading, searching, numbers
 and compiling are in Forth.
 
-    make -C ports/tiny run      # try it; Ctrl-D leaves
+    ninja tiny                  # build out/tiny
+    make -C ports/tiny run      # try it; bye or Ctrl-D leaves
     make -C ports/tiny test     # tests.fs, and the Forth 2012 core tests
+
+By hand, from the root of the repository:
+
+    out/tiny/lugforth-tiny out/tiny/tiny.img out/tiny/core.fs
+
+`tiny.img` alone is the kernel only: `:` `;` and the primitives, without
+`.`, `if` or the loops. `core.fs` brings the other words; it is read as a
+source at each start.
+
+The other words of ANS are in `out/tiny/ans.fs`, to read after
+`core.fs`:
+
+    out/tiny/lugforth-tiny out/tiny/tiny.img out/tiny/core.fs out/tiny/ans.fs
+
+| set | words |
+|-----|-------|
+| core ext | `pick` `roll` `case` `of` `value` `to` `+to` `defer` `is` `:noname` `marker` `buffer:` `c"` `.r` `u.r` `2>r` `within`... |
+| exceptions | `catch` `throw` `abort` `abort"` |
+| strings | `compare` `search` `-trailing` `sliteral` |
+| tools | `words` `see` `.s` `?` `[if]` `[else]` `[then]` `ahead` `cs-pick` `cs-roll` |
+
+Not there: `s\"`, `save-input` `restore-input`, `substitute` and its
+words, the search order, double numbers, locals, `allocate`; files and
+floats cannot be, with these primitives. An unknown word does not
+`throw`.
+
+The Forth 2012 tests with `ans.fs` (2026-12-11, not in `make test`): core
+ext fails only on `s\"` and `save-input`, exceptions only on the unknown
+word that should `throw`; string and tools stop at the words listed above
+(and `synonym`, `n>r` `nr>`).
 
 ## How it is made
 
@@ -23,6 +54,7 @@ and compiling are in Forth.
 | `prelude.fs` | control words, shifts, double cells and division: what the common words need |
 | `gen.fs` | ANS Forth: makes `core.fs` from `prelude.fs`, the common words and `rest.fs` |
 | `rest.fs` | the rest of the ANS core |
+| `ans.fs` | the words beyond core, after those of the common sources (`out/tiny/ans.fs`) |
 
 The words that lugforth already says in Forth are not copied: `gen.fs`
 takes them from `lib/didactic.fs` (made from `common/primitives.h`),
@@ -36,6 +68,43 @@ others (`dup`, `drop`, `>r`...) are only C in lugforth.
 The same program runs on both: `out/posix/lugforth` (fast) or
 
     out/tiny/lugforth-tiny out/tiny/tiny.img out/tiny/core.fs prog.fs
+
+## The image
+
+`meta.fs` makes `tiny.img` (12 KB) because nothing can read `kernel.fs`
+before the words that read a source exist. It is a plain copy of the
+memory, without header or signature: byte N of the file is address N, in
+64-bit little-endian cells. The rest of the 1 MB of memory is zero at the
+start.
+
+| address | what |
+|---------|------|
+| 0 | 1 when the input is a terminal (set by `main.c`) |
+| 8 | data stack pointer, starts at `0xF0000`, grows down |
+| 16 | return stack pointer, starts at `0xFFFF8`, grows down |
+| 24 | where to start: the address of a cell holding `quit` |
+| 32 | the dictionary |
+
+A word of the dictionary, each part but the length and the name on a cell
+boundary:
+
+    link      8 bytes   address of the previous header (0: the first)
+    length    1 byte    + 128 if immediate, + 64 while hidden
+    name      n bytes   then zeros up to a multiple of 8
+    code      8 bytes   the number of the primitive, 0 for a colon word
+    body                a colon word: the addresses of the code fields
+
+The numbers of the primitives are `exit` 1, `@` 2, `!` 3, `sp@` 4, `rp@`
+5, `0=` 6, `+` 7, `nand` 8, `key` 9, `emit` 10 (`loop9.fs` adds 11). The
+image starts so:
+
+    32: link 0     4 "exit"   code 1
+    56: link 32    1 "@"      code 2
+
+So `: dup  sp@ @ ;` is the code 0, then the code field addresses of `sp@`,
+`@` and `exit`. In a body a number follows `lit`, and the offset of a jump
+follows `branch` or `0branch`: both are colon words, which read it through
+the return stack.
 
 ## The limits (measured 2026-12-11, x86-64 PC)
 
@@ -79,9 +148,9 @@ read `loop9.fs`, which changes `loop` for what is compiled after it.
 - `key` and `emit` only: no files, no `include` (the sources are given
   on the command line). No floats, no exceptions, no tools words, no
   `see`.
-- No `ok` unless `ok.fs` is read (`make run`). An unknown word prints
-  `name?`, empties the stack and drops the line. A stack underflow is
-  not checked.
+- `ok` is said only when the input is a terminal. An unknown word prints
+  `name?`, empties the stack and drops the line. A stack underflow is not
+  checked.
 - `0=`, `+` and `nand` give all the logic; `exit` `@` `!` `sp@` `rp@`
   give all the stacks and branches. `lit`, `branch`, `variable`,
   `constant`, `create` `does>` need no primitive.

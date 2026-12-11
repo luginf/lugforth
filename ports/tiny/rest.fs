@@ -29,8 +29,12 @@
 \ strings
 : (s")     r> dup 1+ swap c@  2dup + aligned >r ;
 : s,       dup c,  begin dup while over c@ c, 1 /string repeat 2drop  align ;
-create spad 256 allot
-: s"       34 parse  state @ if ['] (s") , s, else >r spad r@ cmove spad r> then ; immediate
+create spad 512 allot            \ two strings typed at the prompt, in turn
+variable sturn
+: spad+     256 sturn @ - sturn !  spad sturn @ + ;
+variable skept
+: (s-keep)  ( a n -- a' n )   spad+ skept !  >r  skept @ r@ cmove  skept @ r> ;
+: s"       34 parse  state @ if ['] (s") , s, else (s-keep) then ; immediate
 : ."       postpone s"  state @ if ['] type , else type then ; immediate
 
 : spaces   begin dup 0> while space 1- repeat drop ;
@@ -59,6 +63,7 @@ variable n0   variable n1
       over r@ < if >r 2dup + r> swap c! 1+ else drop then
    repeat drop nip r> drop ;
 : environment?   2drop 0 ;
+: bye      0 >r ;   \ exit goes to 0: the inner interpreter stops there
 : abort    s0 @ 8 !  0 state !  1048568 16 !  quit ;
 : (abort")   rot if type cr abort else 2drop then ;
 : abort"   postpone s"  ['] (abort") , ; immediate

@@ -40,7 +40,7 @@ leave changes in the working tree, and do not remind them that they can read the
     make -C ports/haiku test package        # Haiku only: the native `ui` library (liblughaiku.so), its tests, the .hpkg
     ninja forth2012                         # the Forth 2012 test suite (Hayes, Gerry Jackson), cloned into out/forth2012-suite or $F2012_DIR; all word sets must pass
     make -C ports/tic80 test                # out/tic80/lugforth-tic80.wasm, the module for TIC-80, tested under node
-    make -C ports/tiny test                 # out/tiny: a Forth on 8 primitives (ports/tiny/README.md), its words taken from lib/didactic.fs and boot.fs: run after changing either
+    ninja tiny; make -C ports/tiny test     # out/tiny: a Forth on 8 primitives (ports/tiny/README.md), its words taken from lib/didactic.fs and boot.fs: run after changing either
     sh ports/termux/install.sh              # inside Termux only: clang, PIE, into $PREFIX/bin (TERMUX_VERSION=x python3 configure.py imitates it here)
     ninja rust                              # out/rust/lugforth-rs[-mini,-full], the kernel in Rust (nightly, see ports/rust/local.mk); make -C ports/rust test
     make -C ports/dos test                  # out/dos/lugforth.exe, 47 checks in DOSBox and QEMU; DOSBOX=dosbox-x [DOS_LFN=1] for DOSBox-X; no Debian DJGPP: make -C ports/dos djgpp
@@ -70,7 +70,7 @@ with `lugforth`, `lugforth-mini` and `gforth` when it is installed.
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.11.5 (2026-12-11). The release tag is
+under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.11.6 (2026-12-11). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)

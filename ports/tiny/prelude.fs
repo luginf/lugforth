@@ -18,6 +18,7 @@
 : ]   -1 state ! ;
 : lit,   [ ' lit ] literal , ;
 : [']   ' lit, , ; immediate
+: aliteral   lit, , ;
 : if       ['] 0branch , here 0 , ; immediate
 : then     here over - swap ! ; immediate
 : else     ['] branch , here 0 , swap  here over - swap ! ; immediate
