@@ -15,7 +15,8 @@ MinGW, with the SDL2 DLLs, examples and docs), macOS (zip), Android
 (APK), Raspberry Pi and PC UEFI images. The zips carry
 <code>examples/</code> and <code>docs/</code>.</div>
 <div class="card"><h3>Try it</h3>
-The <a href="demo/terminal.html">web version</a>,
+The <a href="demo/terminal.html?run=ui_live.fs">live version on the web</a>,
+the <a href="demo/terminal.html">web console</a>,
 <a href="demo/gfx_breakout.html">Breakout</a>,
 <a href="demo/gfx_drums.html">drums</a>, a
 <a href="demo/gfx_roguelike.html">roguelike</a>, and

@@ -15,7 +15,8 @@ MSVC ou MinGW, avec les DLL SDL2, les exemples et la documentation),
 macOS (zip), Android (APK), images Raspberry Pi et PC UEFI. Les zips
 contiennent <code>examples/</code> et <code>docs/</code>.</div>
 <div class="card"><h3>Essayer</h3>
-La <a href="demo/terminal.html">version web</a>, le
+La <a href="demo/terminal.html?run=ui_live.fs">version live sur le web</a>,
+la <a href="demo/terminal.html">console web</a>, le
 <a href="demo/gfx_breakout.html">casse-briques</a>, la
 <a href="demo/gfx_drums.html">boîte à rythmes</a>, un
 <a href="demo/gfx_roguelike.html">roguelike</a>, et
