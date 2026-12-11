@@ -136,8 +136,7 @@ opcode-as (?DO) ?DO
                  if 2drop rdrop cell+ >r else + >r @ >r then ;
 opcode-as (+LOOP) +LOOP
 : +loop ( n -- ) postpone +LOOP , )leaving ; immediate
-: LOOP   r> 1 r> 2dup r@ - 1 cells 8 * 1- 1 swap lshift + 2dup + rot over xor -rot xor and 0<
-         if 2drop rdrop cell+ >r else + >r @ >r then ;
+: LOOP   r> r> 1 + r@ over = if drop rdrop cell+ >r else >r @ >r then ;   \ a step of 1: until index = limit
 opcode-as (LOOP) LOOP
 : loop   postpone LOOP , )leaving ; immediate
 create I ' r@ @ ' i !  ( i is same as r@ )

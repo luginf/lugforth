@@ -278,3 +278,26 @@ What weighs:
   tic80-loader` shows helper names (`ts-m`, `ts-b`, `ts-a`).
 
 Advice: consolidate before the next large addition.
+
+## A minimal kernel: how few primitives in C?
+
+Done on 2026-12-11: `ports/tiny` (see its `README.md`) boots on 8
+primitives, `exit @ ! sp@ rp@ 0= + nand`, plus `key` and `emit`, with
+the interpreter and the compiler in Forth, and passes the Forth 2012
+core tests. Its common words come from the sources of `lugforth`.
+
+The price is speed: the core tests take 14 s against 0.15 s. The common
+`LOOP` of `boot.fs` took 82000 steps a turn here: written with the test
+"index = limit" it takes 2000 (done), and as a ninth primitive 200 (see
+the `README.md`).
+
+sectorForth uses the same primitives, but its interpreter and `:` `;`
+are in assembly (checked in its source).
+
+What could come next:
+
+- A middle level of about 39 primitives (return stack, `c@ c!`, shifts,
+  the parser and `:` in C): small enough to read, far faster. Estimated
+  from the list of `common/primitives.h`, not built.
+- More words taken from the common source: give a `FORTH()` line to the
+  words that are only in C, so that `prelude.fs` and `rest.fs` shrink.

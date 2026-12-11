@@ -1,0 +1,58 @@
+# lugforth-tiny: a Forth on 8 primitives (see README.md).
+#   make -C ports/tiny           out/tiny: the program, its image and core.fs
+#   make -C ports/tiny run       try it (it ends at the end of the input, Ctrl-D)
+#   make -C ports/tiny test      its own checks, and the Forth 2012 core tests if
+#                                out/forth2012-suite is there (ninja forth2012)
+# A word that is missing prints "name?" and drops its line, which no check sees:
+# test fails on such a line.
+# FORTH=gforth makes the image with gforth instead of lugforth.
+
+TOP = ../..
+OUT = $(TOP)/out/tiny
+FORTH ?= out/posix/lugforth
+SUITE = $(TOP)/out/forth2012-suite/src
+
+all: $(OUT)/lugforth-tiny $(OUT)/tiny.img $(OUT)/core.fs
+
+$(OUT):
+	mkdir -p $@
+
+$(OUT)/lugforth-tiny: main.c | $(OUT)
+	$(CC) -O2 -Wall -o $@ $<
+
+$(OUT)/lugforth-tiny9: main.c | $(OUT)
+	$(CC) -O2 -Wall -DTINY_LOOP -o $@ $<
+
+$(OUT)/tiny.img: meta.fs kernel.fs | $(OUT)
+	cd $(TOP) && $(FORTH) ports/tiny/meta.fs </dev/null
+
+$(OUT)/core.fs: gen.fs prelude.fs rest.fs $(TOP)/lib/didactic.fs $(TOP)/common/boot.fs $(TOP)/common/io.fs $(TOP)/common/ansi_compat.fs | $(OUT)
+	cd $(TOP) && $(FORTH) ports/tiny/gen.fs </dev/null
+
+run: all
+	$(OUT)/lugforth-tiny $(OUT)/tiny.img $(OUT)/core.fs ok.fs
+
+test: all
+	$(OUT)/lugforth-tiny $(OUT)/tiny.img $(OUT)/core.fs tests.fs </dev/null > $(OUT)/tests.log
+	cat $(OUT)/tests.log; grep -q "^TINY TESTS PASSED" $(OUT)/tests.log
+	! grep -a '?$$' $(OUT)/tests.log
+	@if [ -d $(SUITE) ]; then cd $(SUITE) && \
+	  ../../tiny/lugforth-tiny ../../tiny/tiny.img ../../tiny/core.fs tester.fr core.fr \
+	    $(CURDIR)/core_end.fs </dev/null > ../../tiny/core.log && \
+	  grep "CORE ERRORS: 0" ../../tiny/core.log && ! grep -a '?$$' ../../tiny/core.log; \
+	else echo "no $(SUITE): Forth 2012 core tests not run"; fi
+
+# The same with LOOP as a ninth primitive, to measure what it gains.
+run9: all $(OUT)/lugforth-tiny9
+	$(OUT)/lugforth-tiny9 $(OUT)/tiny.img $(OUT)/core.fs loop9.fs ok.fs
+
+test9: all $(OUT)/lugforth-tiny9
+	$(OUT)/lugforth-tiny9 $(OUT)/tiny.img $(OUT)/core.fs loop9.fs tests.fs </dev/null > $(OUT)/tests9.log
+	cat $(OUT)/tests9.log; grep -q "^TINY TESTS PASSED" $(OUT)/tests9.log && ! grep -a '?$$' $(OUT)/tests9.log
+	@if [ -d $(SUITE) ]; then cd $(SUITE) && \
+	  ../../tiny/lugforth-tiny9 ../../tiny/tiny.img ../../tiny/core.fs $(CURDIR)/loop9.fs tester.fr core.fr \
+	    $(CURDIR)/core_end.fs </dev/null > ../../tiny/core9.log && \
+	  grep "CORE ERRORS: 0" ../../tiny/core9.log && ! grep -a '?$$' ../../tiny/core9.log; \
+	else echo "no $(SUITE): Forth 2012 core tests not run"; fi
+
+.PHONY: all run test run9 test9

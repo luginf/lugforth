@@ -293,3 +293,28 @@ Ce qui pèse :
   tic80-loader` montre des noms d'aides (`ts-m`, `ts-b`, `ts-a`).
 
 Conseil : consolider avant le prochain gros ajout.
+
+## Un noyau minimal : combien de primitives en C au moins ?
+
+Fait le 2026-12-11 : `ports/tiny` (voir son `README.md`) démarre sur 8
+primitives, `exit @ ! sp@ rp@ 0= + nand`, plus `key` et `emit`, avec
+l'interpréteur et le compilateur en Forth, et passe les tests core de
+Forth 2012. Ses mots communs viennent des sources de `lugforth`.
+
+Le prix est la vitesse : les tests core prennent 14 s contre 0,15 s. Le
+`LOOP` commun de `boot.fs` prenait ici 82000 pas par tour : écrit avec le
+test « index = limite » il en prend 2000 (fait), et en neuvième primitive
+200 (voir le `README.md`).
+
+sectorForth emploie les mêmes primitives, mais son interpréteur et `:`
+`;` sont en assembleur (vérifié dans son source).
+
+Ce qui pourrait suivre :
+
+- Un niveau intermédiaire d'environ 39 primitives (pile de retour, `c@
+  c!`, décalages, analyse du source et `:` en C) : assez petit pour être
+  lu, bien plus rapide. Estimé d'après la liste de
+  `common/primitives.h`, pas construit.
+- Prendre plus de mots à la source commune : donner une ligne `FORTH()`
+  aux mots qui n'existent qu'en C, pour que `prelude.fs` et `rest.fs`
+  rétrécissent.
