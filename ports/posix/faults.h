@@ -19,8 +19,27 @@
 static __thread jmp_buf g_forth_fault;
 static __thread int g_forth_signal;
 
+// A fault comes back as a throw, by longjmp. With clang, forth_run itself does the
+// setjmp. gcc then treats every register of forth_run with care and stores ip at
+// each NEXT, 2 to 3 times slower: there the setjmp is in a small function around
+// forth_run, which does what THROWIT does and enters forth_run again.
+#if defined(__GNUC__) && !defined(__clang__)
+#define FAULT_ENTRY
+#define FORTH_RUNNER forth_run_guarded
+static cell_t *forth_run_guarded(cell_t *rp) {
+  if (setjmp(g_forth_fault)) {
+    rp = *g_sys->throw_handler;
+    *g_sys->throw_handler = (cell_t *) *rp--;
+    // rp now holds a parked state (see PARK): the code goes where its top of stack is
+    **(cell_t **) rp = g_forth_signal;
+  }
+  return forth_run(rp);   // never a tail call: this function calls setjmp
+}
+#else
+#define FORTH_RUNNER forth_run
 #define FAULT_ENTRY \
   if (setjmp(g_forth_fault)) { THROWIT(g_forth_signal); }
+#endif
 
 static int g_faults_debug;
 

@@ -187,6 +187,7 @@ int main(int argc, char *argv[]) {
                 MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
   }
   forth_init(argc, argv, heap, HEAP_SIZE, boot, sizeof(boot));
-  for (;;) { g_sys->rp = forth_run(g_sys->rp); }
+  g_sys->runner = FORTH_RUNNER;   // also where a new thread starts (lib/pthreads.fs)
+  for (;;) { g_sys->rp = FORTH_RUNNER(g_sys->rp); }
   return 1;
 }

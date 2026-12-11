@@ -3,6 +3,20 @@
 Read before touching Forth sources, the loaders, the web build or a new
 platform. Part of [README.md](../../../README.md).
 
+## C kernel and build
+
+- GCC and `setjmp`: with the `setjmp` of the fault handlers inside
+  `forth_run`, gcc stores `ip` to memory at each `NEXT` (2 to 3 times
+  slower). `ports/posix/faults.h` does the `setjmp` in a function around
+  `forth_run` for gcc; clang keeps it inside, where it is faster. The
+  vectorizer of gcc has to be off too (`configure.py`). The ports with a
+  `faults` of their own (Windows, DOS, EFI, Pi, Android, ESP32) still
+  have the `setjmp` inside.
+- `out/gen/static_syms.h` (made by `tools/static_syms.py`) lists the C functions of a
+  static binary, from the `.fs` sources: a missing one is a crash at
+  boot, in a loop of faults. `ports/posix/BUILD` must name those sources
+  as dependencies.
+
 ## Forth, loaders and SDL2
 
 - Windows has a `posix` vocabulary too (`windows_sdl2.fs`, for SDL2),

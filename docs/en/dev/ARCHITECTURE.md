@@ -45,8 +45,9 @@ Set `PORT=com3` etc. to select board.
 Required packages: `sudo apt install ninja-build clang
 gcc-arm-none-eabi` (arm tools needed for pico-ice; nodejs for web). On
 Linux the posix builds use `clang++` when it is there, `g++` otherwise:
-the kernel built by g++ runs 2 to 3 times slower (measured with g++ 14
-and clang 18 on x86-64). The static builds are still made by `musl-gcc`.
+the kernel built by g++ runs 10 to 40 % slower (measured with g++ 14 and
+clang 18 on x86-64; 2 to 3 times slower before 2026-12-11, see
+`PITFALLS.md`). The static builds are still made by `musl-gcc`.
 
 ## Tests
 

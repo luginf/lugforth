@@ -31,17 +31,18 @@ Measured on 2026-12-11 on an Intel Core i5-4430 (3 GHz), Ubuntu, best of
 3 runs, in milliseconds (less is better). The C kernel is the same one
 built by clang 18 (what `ninja posix` does on Linux) and by g++ 14.
 
-| benchmark | C, clang | Rust | C, g++ |
-|-----------|----------|------|--------|
-| `DO i + LOOP`, 300 million turns | 799 | 810 | 2344 |
-| `fib` 32, recursive calls | 76 | 87 | 186 |
-| sieve below 32768, 200 runs | 166 | 187 | 468 |
-| `!` `@` `*` `/` `c!`, 3 million turns | 48 | 45 | 141 |
+| benchmark | C, clang | Rust | C, g++ | C, g++ before |
+|-----------|----------|------|--------|---------------|
+| `DO i + LOOP`, 300 million turns | 799 | 810 | 882 | 2344 |
+| `fib` 32, recursive calls | 76 | 87 | 87 | 186 |
+| sieve below 32768, 200 runs | 166 | 187 | 192 | 468 |
+| `!` `@` `*` `/` `c!`, 3 million turns | 48 | 45 | 69 | 141 |
 
 - Rust and C built by clang are close: from 7 % faster to 15 % slower,
   according to the benchmark.
-- Both are 2 to 3 times faster than C built by g++, which keeps the
-  instruction pointer in memory in the primitives.
+- C built by g++ is 10 to 40 % slower than by clang. It was 2 to 3 times
+  slower until 2026-12-11: a `setjmp` inside the inner interpreter made
+  gcc keep the instruction pointer in memory (`docs/en/dev/PITFALLS.md`).
 - The binary is larger: 685 KB against 367 KB for `lugforth` (509 KB
   against 182 KB for the mini).
 
@@ -72,7 +73,7 @@ tie the kernel to a processor, which ITC in C does not (the same sources
 build for x86-64, ARM, Xtensa and WebAssembly), and change what
 Forth code reads in a word (`see`, `>body`, saved images). The table of
 speeds above shows that the way the compiler keeps `ip` in a register
-counts for a factor of 2 to 3, with the same ITC.
+can count for a factor of 2 to 3, with the same ITC.
 
 ## What differs from the C kernel
 

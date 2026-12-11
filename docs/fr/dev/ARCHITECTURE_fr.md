@@ -50,9 +50,10 @@ Mettez `PORT=com3` etc. pour choisir la carte.
 Paquets nécessaires: `sudo apt install ninja-build clang
 gcc-arm-none-eabi` (les outils arm sont nécessaires pour pico-ice;
 nodejs pour le web). Sous Linux les builds posix prennent `clang++`
-s'il est là, `g++` sinon: le noyau compilé par g++ est 2 à 3 fois plus
-lent (mesuré avec g++ 14 et clang 18 sur x86-64). Les builds statiques
-restent faits par `musl-gcc`.
+s'il est là, `g++` sinon: le noyau compilé par g++ est 10 à 40 % plus
+lent (mesuré avec g++ 14 et clang 18 sur x86-64; 2 à 3 fois plus lent
+avant le 2026-12-11, voir `PITFALLS.md`). Les builds statiques restent
+faits par `musl-gcc`.
 
 ## Tests
 

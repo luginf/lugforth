@@ -26,7 +26,15 @@ CompileMini('$dst/posix/lugforth-mini', '$src/ports/posix/main.c',
 # No SDL2, sound or window (they are shared libraries loaded at run time): the terminal Forth, ed, writhdeck.
 # ninja posix-static; needs the package musl-dev (x86_64-linux-musl-gcc).
 if MUSL_ENABLED:
-  StaticSyms('$dst/gen/static_syms.h', implicit=['$src/tools/static_syms.py'])
+  # the .fs files static_syms.py reads: a word that looks up a new C function needs the table again,
+  # or the static binary crashes at boot
+  import glob
+  SYMS_SOURCES = ['$src/tools/static_syms.py']
+  for d in ('common', 'ports/posix', 'editors', 'lib'):
+    for f in sorted(glob.glob(d + '/*.fs')):
+      if not f.endswith('_tests.fs'):
+        SYMS_SOURCES.append('$src/' + f)
+  StaticSyms('$dst/gen/static_syms.h', implicit=SYMS_SOURCES)
   CompileStatic('$dst/posix/lugforth-static', '$src/ports/posix/main.c',
                 implicit=['$dst/gen/posix_boot.h', '$dst/gen/static_syms.h'])
   Alias('posix-static', ' '.join([
@@ -41,7 +49,7 @@ if MUSL_ENABLED:
   # lugforth-static-sdl: the same with SDL2 and X11 linked in (no sound, no TrueType: see docs/en/dev/PORTS.md).
   # ninja posix-static-sdl builds SDL2 and the X11 libraries against musl first (tools/build_musl_sdl.sh, needs curl,
   # cmake and the network the first time), then links.
-  StaticSyms('$dst/gen/static_syms_sdl.h', flags='--sdl', implicit=['$src/tools/static_syms.py'])
+  StaticSyms('$dst/gen/static_syms_sdl.h', flags='--sdl', implicit=SYMS_SOURCES)
   MuslSdl('$dst/musl-deps/sdl.stamp')
   CompileStaticSdl('$dst/posix/lugforth-static-sdl', '$src/ports/posix/main.c',
                    implicit=['$dst/gen/posix_boot.h', '$dst/gen/static_syms_sdl.h', '$dst/musl-deps/sdl.stamp'])

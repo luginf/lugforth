@@ -102,12 +102,15 @@ HAIKU = sys.platform.startswith('haiku')
 LIBS = ['-lnetwork'] if HAIKU else ['-ldl']
 
 # The C++ compiler and strip of the posix builds. Linux takes clang when it is there:
-# the same kernel runs 2 to 3 times faster than built by g++ (g++ 14 against clang 18,
-# x86-64), which stores the instruction pointer to memory in the primitives.
+# the same kernel runs 10 to 40 % faster than built by g++ (g++ 14 against clang 18,
+# x86-64). For gcc see also FAULT_ENTRY in ports/posix/faults.h and the flags below.
 # llvm-strip where binutils are missing (Termux).
 CLANG_FIRST = (LINUX or TERMUX) and shutil.which('clang++')
 CXX = 'clang++' if CLANG_FIRST or not shutil.which('g++') else 'g++'
 STRIP = 'strip' if shutil.which('strip') else 'llvm-strip'
+if CXX == 'g++':
+  # Its vectorizer packs the stack pointers of the primitives into SSE registers: slower.
+  CFLAGS += ['-fno-tree-vectorize', '-fno-tree-slp-vectorize']
 if CXX == 'clang++':
   # main.c is C++ (clang compiles a .c as C++ only with -x); the opcode tables have flat
   # initializers and interp.h keeps the registers in 'register' variables: warnings of clang only.
@@ -364,7 +367,7 @@ rule compile_static
   description = MUSL_CC $in
   depfile = $out.d
   deps = gcc
-  command = $MUSL_CC -O2 -w -DLUGFORTH_MINIMAL -DLUGFORTH_STATIC -I $src -I $dst -static -no-pie -fno-stack-protector -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--build-id=none -s $in -o $out -lm -MD -MF $depfile
+  command = $MUSL_CC -O2 -fno-tree-vectorize -fno-tree-slp-vectorize -w -DLUGFORTH_MINIMAL -DLUGFORTH_STATIC -I $src -I $dst -static -no-pie -fno-stack-protector -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--build-id=none -s $in -o $out -lm -MD -MF $depfile
 
 rule static_syms
   description = STATIC_SYMS $out
@@ -379,7 +382,7 @@ rule compile_static_sdl
   description = MUSL_CC (SDL2) $in
   depfile = $out.d
   deps = gcc
-  command = $MUSL_CC -O2 -w -DLUGFORTH_MINIMAL -DLUGFORTH_STATIC -DLUGFORTH_STATIC_SDL -I $src -I $dst -static -no-pie -fno-stack-protector -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--build-id=none -s $in -o $out -L$dst/musl-deps/stage/usr/lib/x86_64-linux-gnu -L$dst/musl-deps/stage/usr/lib -lSDL2_mixer -lSDL2_ttf -lSDL2_image -lfreetype -lSDL2 -lasound -lXext -lX11 -lxcb -lXau -lm -pthread -MD -MF $depfile
+  command = $MUSL_CC -O2 -fno-tree-vectorize -fno-tree-slp-vectorize -w -DLUGFORTH_MINIMAL -DLUGFORTH_STATIC -DLUGFORTH_STATIC_SDL -I $src -I $dst -static -no-pie -fno-stack-protector -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--build-id=none -s $in -o $out -L$dst/musl-deps/stage/usr/lib/x86_64-linux-gnu -L$dst/musl-deps/stage/usr/lib -lSDL2_mixer -lSDL2_ttf -lSDL2_image -lfreetype -lSDL2 -lasound -lXext -lX11 -lxcb -lXau -lm -pthread -MD -MF $depfile
 
 rule cc_mingw
   description = MINGW_CC $in
