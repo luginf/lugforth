@@ -124,6 +124,7 @@ z" lug_front" 1 ui-fn  lug-front             z" lug_maximize" 0 ui-fn  lug-maxim
 z" lug_visible" 2 ui-fn  lug-visible         z" lug_use" 1 ui-fn  lug-use
 z" lug_print" 4 ui-fn  lug-print             z" lug_print_scale" 1 ui-fn  lug-print-scale
 z" lug_fill" 4 ui-fn  lug-fill
+z" lug_on_hover" 1 ui-fn  lug-on-hover    z" lug_hand" 1 ui-fn  lug-hand
 z" lug_area" 0 ui-fn  lug-area               z" lug_move" 3 ui-fn  lug-move
 z" lug_area_colour" 1 ui-fn  lug-area-colour
 z" lug_area_size" 2 ui-fn  lug-area-size   z" lug_title_colour" 1 ui-fn  lug-title-colour
@@ -132,6 +133,10 @@ z" lug_on_keys" 1 ui-fn  lug-on-keys          z" lug_pixels_from" 3 ui-fn  lug-p
 z" lug_icon" 6 ui-fn  lug-icon               z" lug_picture_menu" 3 ui-fn  lug-picture-menu
 \ without lug_code: a plain box of text, the code not in colours
 ' lugiup >body @ z" lug_code" ui-has? 0= [IF] : ui-code ( -- w )   ui-textarea ; [THEN]
+\ without lug_hand (nor lug_on_hover): the pointer does not change, the program runs
+' lugiup >body @ z" lug_hand" ui-has? 0= [IF]
+: lug-on-hover ( n -- x )   drop 0 ;   : lug-hand ( f -- x )   drop 0 ;
+[THEN]
 \ without lug_this: one window, the number 0
 ' lugiup >body @ z" lug_this" ui-has? 0= [IF]
 : lug-this ( -- n )   0 ;   : lug-close ( n -- x )   drop 0 ;
@@ -228,6 +233,9 @@ $10000000 constant ui-k-shift   \ with a key that is not a character
    ui-id lug-canvas drop ;
 1 constant ui-down   2 constant ui-drag   3 constant ui-up   \ ui-mouse-kind
 4 constant ui-key-down   5 constant ui-key-up   6 constant ui-icon-moved   \ ui-mouse-kind: keys of ui-onkeys; an icon dragged (ui-mouse: its place)
+7 constant ui-hover   \ ui-mouse-kind: the mouse over the canvas, no button held (ui-onhover)
+: ui-onhover ( xt -- )   ui-id lug-on-hover drop ;   \ xt runs when it moves there: see ui-mouse
+: ui-hand ( f -- )   lug-hand drop ;   \ true: the pointer over the canvas is a hand, as on a link
 : ui-onkeys ( xt -- )   ui-id lug-on-keys drop ;   \ xt runs when a key goes down and up on the canvas: ui-key
 \ an image of w by h pixels (4 bytes each, as ui-pixels) shown in the canvas, as big as it
 \ fits with its proportions, black around it

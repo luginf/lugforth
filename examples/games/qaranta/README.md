@@ -79,7 +79,12 @@ browser).
 The menu Pieces: Colour (tokens, white in red and black in blue),
 Black and white (tokens, black shapes on white, white on black), Ink
 (the bare shapes, larger, as drawn on the paper sheet: white edged with
-black, black edged with white).
+black, black edged with white), Original (flat shapes, the moves left as
+a figure). The menu Board has, beside the boards of chess and draughts,
+Original: the colours of the game of the author, a frame with the files
+and ranks, collapsed squares in orange, a ghost of the piece on the
+square it has just left. Both are drawn by our own code, after the look
+of that game; nothing of its files is used.
 
 ## The engine
 

@@ -154,6 +154,12 @@ static void set_str(Ihandle *ih, const char *name, const char *a, intptr_t n) {
 }
 
 static void push_event(int win, intptr_t id, intptr_t mouse, intptr_t x, intptr_t y) {
+  int last = (tail + QUEUE - 1) % QUEUE;
+  if (mouse == 7 && head != tail && queue[last].mouse == 7 && queue[last].id == id && queue[last].win == win) {
+    queue[last].x = x;   // the mouse hovering: only where it is now matters
+    queue[last].y = y;
+    return;
+  }
   int next = (tail + 1) % QUEUE;
   if (next != head) {
     Event e = {id, mouse, x, y, win};
@@ -1477,8 +1483,11 @@ static int on_motion(Ihandle *ih, int x, int y, char *status) {
   int was = current, win = win_of(ih);
   use_window(win);
   intptr_t id = held ? canvas_id : 0;
+  int dragging = held;
   use_window(was);
   if (id) { push_event(win, id, 2, x, y); }
+  intptr_t hover = dragging ? 0 : IupGetInt(ih, "LUGHOVER");
+  if (hover) { push_event(win, hover, 7, x, y); }
   return IUP_DEFAULT;
 }
 
@@ -1503,6 +1512,10 @@ void lug_canvas(intptr_t w, intptr_t h, intptr_t id) {
   IupSetCallback(canvas, "MOTION_CB", (Icallback) (void *) on_motion);
   dirty = 1;
 }
+
+// the mouse over the canvas with no button held, and the pointer shown there
+void lug_on_hover(intptr_t id) { if (canvas) { IupSetInt(canvas, "LUGHOVER", (int) id); } }
+void lug_hand(intptr_t hand) { if (canvas) { IupSetAttribute(canvas, "CURSOR", hand ? "HAND" : "ARROW"); } }
 
 #include "canvas.h"
 
@@ -1641,6 +1654,8 @@ void lug_test_key(intptr_t code) {
   if (key_id) { push_event(current, key_id, 0, code, 0); }
 }
 void lug_test_mouse(intptr_t mouse, intptr_t x, intptr_t y) {
-  if (canvas) { push_event(current, canvas_id, mouse, x, y); }
+  if (!canvas) { return; }
+  intptr_t id = mouse == 7 ? IupGetInt(canvas, "LUGHOVER") : canvas_id;
+  if (id) { push_event(current, id, mouse, x, y); }
 }
 void lug_use(intptr_t win) { if (win >= 0 && win < WINDOWS && used[win]) { use_window((int) win); } }   // for the tests

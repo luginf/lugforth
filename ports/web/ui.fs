@@ -48,6 +48,10 @@ r~
   // win: the window the event comes from; its own when not said
   U.push = function(id, mouse, x, y, win) {
     if (win === undefined) { win = U.cur; }
+    var last = U.queue[U.queue.length - 1];
+    if (mouse === 7 && last && last.mouse === 7 && last.id === id && last.win === win) {
+      last.x = x; last.y = y; return;   // the mouse hovering: only where it is now matters
+    }
     if (U.queue.length < 256) { U.queue.push({id: id, mouse: mouse, x: x, y: y, win: win}); }
   };
 
@@ -1046,7 +1050,13 @@ r~
       held = true;
       at(ev, 1);
     };
-    c.onpointermove = function(ev) { if (held) { at(ev, 2); } };
+    c.onpointermove = function(ev) {
+      if (held) { at(ev, 2); return; }
+      if (!c.uiHover) { return; }
+      var r = c.getBoundingClientRect();
+      U.push(c.uiHover, 7, Math.floor((ev.clientX - r.left) * c.width / r.width),
+             Math.floor((ev.clientY - r.top) * c.height / r.height), win);
+    };
     c.onpointerup = function(ev) {
       if (!held) { return; }
       held = false;
@@ -1680,7 +1690,16 @@ JSWORD: ui-test-key { c }
 ~
 JSWORD: ui-test-mouse { x y kind }
   var U = context.ui;
-  if (U.canvas) { U.push(U.canvasId, kind, x, y); }
+  if (U.canvas) {
+    var id = kind === 7 ? U.canvas.uiHover : U.canvasId;
+    if (id) { U.push(id, kind, x, y); }
+  }
+~
+JSWORD: ui-js-on-hover { id }
+  if (context.ui.canvas) { context.ui.canvas.uiHover = id; }
+~
+JSWORD: ui-hand { f }
+  if (context.ui.canvas) { context.ui.canvas.style.cursor = f ? 'pointer' : 'crosshair'; }
 ~
 JSWORD: ui-this { -- win }
   return context.ui.cur;
@@ -1819,6 +1838,8 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 ( ---- Keys and time ---- )
 : ui-onkey ( xt -- )   ui-id ui-js-on-key ;   \ xt runs on a key, ui-key is its code
 4 constant ui-key-down   5 constant ui-key-up   6 constant ui-icon-moved   \ ui-mouse-kind: keys of ui-onkeys; an icon dragged (ui-mouse: its place)
+7 constant ui-hover   \ ui-mouse-kind: the mouse over the canvas, no button held (ui-onhover)
+: ui-onhover ( xt -- )   ui-id ui-js-on-hover ;   \ xt runs when it moves there: see ui-mouse
 : ui-onkeys ( xt -- )   ui-id ui-js-on-keys ;   \ xt runs when a key goes down and up: ui-key
 \ xt runs once, ms milliseconds later; the same action keeps its number
 : ui-after ( ms xt -- )

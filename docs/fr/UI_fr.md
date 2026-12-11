@@ -240,7 +240,9 @@ l'origine est en haut à gauche.
 |---|---|---|
 | `ui-canvas` | `( w h xt -- )` | une toile de cette taille; xt s'exécute sur la souris |
 | `ui-mouse` | `( -- x y )` | où est la souris, dans xt |
-| `ui-mouse-kind` | `( -- n )` | `ui-down`, `ui-drag` ou `ui-up` (bouton gauche) |
+| `ui-mouse-kind` | `( -- n )` | `ui-down`, `ui-drag` ou `ui-up` (bouton gauche); `ui-hover` dans l'action de `ui-onhover` |
+| `ui-onhover` | `( xt -- )` | xt s'exécute quand la souris bouge sur la toile sans bouton enfoncé : voir `ui-mouse` |
+| `ui-hand` | `( f -- )` | vrai : le pointeur sur la toile est une main, comme sur un lien ; faux : celui d'habitude |
 | `ui-ink` | `( rgb -- )` | la couleur |
 | `ui-pen` | `( n -- )` | l'épaisseur, de 1 à 64 |
 | `ui-dot` | `( x y -- )` | un point |

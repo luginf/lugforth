@@ -27,6 +27,7 @@
 #include <ColorControl.h>
 #include <math.h>
 #include <ControlLook.h>
+#include <Cursor.h>
 #include <GroupLayout.h>
 #include <String.h>
 #include <Entry.h>
@@ -86,6 +87,13 @@ static int main_win = -1;   // the first window shown
 
 static void push_event(int win, long id, long mouse, long x, long y) {
   queue_lock.Lock();
+  int last = (tail + QUEUE - 1) % QUEUE;
+  if (mouse == 7 && head != tail && queue[last].mouse == 7 && queue[last].id == id && queue[last].win == win) {
+    queue[last].x = x;   // the mouse hovering: only where it is now matters
+    queue[last].y = y;
+    queue_lock.Unlock();
+    return;
+  }
   int next = (tail + 1) % QUEUE;
   if (next != head) {
     Event e = {id, mouse, x, y, win};
@@ -388,10 +396,11 @@ static void use_window(int i) {
 class LugCanvas : public BView {
 public:
   bool held;
+  long hover_id;
   BBitmap *shown_bitmap;   // set by the thread of Forth, the window locked
   long id;
   LugCanvas(float w, float h, long id)
-      : BView("canvas", B_WILL_DRAW), held(false), shown_bitmap(0), id(id) {
+      : BView("canvas", B_WILL_DRAW), held(false), hover_id(0), shown_bitmap(0), id(id) {
     SetExplicitMinSize(BSize(w - 1, h - 1));
     SetExplicitMaxSize(BSize(w - 1, h - 1));
     SetViewColor(B_TRANSPARENT_COLOR);
@@ -414,8 +423,11 @@ public:
     SetMouseEventMask(B_POINTER_EVENTS, B_LOCK_WINDOW_FOCUS);
     at(where, 1);
   }
-  void MouseMoved(BPoint where, uint32, const BMessage *) {
+  void MouseMoved(BPoint where, uint32 transit, const BMessage *) {
     if (held) { at(where, 2); }
+    else if (hover_id && transit != B_EXITED_VIEW && transit != B_OUTSIDE_VIEW) {
+      push_event(win_of(this), hover_id, 7, (long) where.x, (long) where.y);
+    }
   }
   void MouseUp(BPoint where) {
     if (held) {
@@ -753,6 +765,20 @@ static void ask_size(LugWindow *w, long width, long height) {   // one event is 
 extern "C" {
 
 #include "../iup/canvas.h"
+
+// the mouse over the canvas with no button held, and the pointer shown there
+void lug_on_hover(long id) {
+  if (!canvas) { return; }
+  Locked locked;
+  if (locked.held) { canvas->hover_id = id; }
+}
+void lug_hand(long hand) {
+  if (!canvas) { return; }
+  Locked locked;
+  if (!locked.held) { return; }
+  BCursor cursor(hand ? B_CURSOR_ID_FOLLOW_LINK : B_CURSOR_ID_SYSTEM_DEFAULT);
+  canvas->SetViewCursor(&cursor);
+}
 
 static void take_size(void) {   // new pixels, and a new bitmap to show them
   if (!window) { return; }
@@ -1642,7 +1668,9 @@ void lug_test_key(long code) {
   if (key_id) { push_event(current, key_id, 0, code, 0); }
 }
 void lug_test_mouse(long mouse, long x, long y) {
-  if (canvas) { push_event(current, canvas_id, mouse, x, y); }
+  if (!canvas) { return; }
+  long id = mouse == 7 ? canvas->hover_id : canvas_id;
+  if (id) { push_event(current, id, mouse, x, y); }
 }
 
 }   // extern "C"

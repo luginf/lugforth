@@ -148,6 +148,17 @@ create t-points 32 cells allot
   kinds 123 =assert   last-x -2 =assert   last-y 90 =assert ;
 
 ( A button with a picture: pressed like the others. )
+0 value hovers
+: t-hover   hovers 10 * ui-mouse-kind + to hovers   ui-mouse to last-y to last-x ;
+: test-hover
+  t-canvas   ['] t-hover ui-onhover   0 to hovers   -1 ui-hand   0 ui-hand
+  \ two moves in a row: only the last one is told
+  1 2 ui-hover ui-test-mouse   8 9 ui-hover ui-test-mouse
+  s" fin" ['] ui-quit ui-button   ui-last ui-test-press
+  ui-run
+  hovers ui-hover =assert   last-x 8 =assert   last-y 9 =assert ;
+
+( A button with a picture: pressed like the others. )
 create t-pixels 8 8 * 4 * allot
 : test-picture-button
   t-pixels 8 8 * 4 * 200 fill

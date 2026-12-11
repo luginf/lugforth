@@ -230,7 +230,9 @@ the top left.
 |---|---|---|
 | `ui-canvas` | `( w h xt -- )` | a canvas of this size; xt runs on the mouse |
 | `ui-mouse` | `( -- x y )` | where the mouse is, in xt |
-| `ui-mouse-kind` | `( -- n )` | `ui-down`, `ui-drag` or `ui-up` (left button) |
+| `ui-mouse-kind` | `( -- n )` | `ui-down`, `ui-drag` or `ui-up` (left button); `ui-hover` in the action of `ui-onhover` |
+| `ui-onhover` | `( xt -- )` | xt runs when the mouse moves over the canvas with no button held: see `ui-mouse` |
+| `ui-hand` | `( f -- )` | true: the pointer over the canvas is a hand, as on a link; false: the usual one |
 | `ui-ink` | `( rgb -- )` | the colour |
 | `ui-pen` | `( n -- )` | the thickness, 1 to 64 |
 | `ui-dot` | `( x y -- )` | a dot |
