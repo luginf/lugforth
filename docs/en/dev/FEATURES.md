@@ -1362,8 +1362,10 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   Color Forth and Solarized light are our own, for a white or cream paper):
   `ui-code-theme!` (`THEMES` in ports/web/ui.fs, `CODE_THEMES` in
   ports/iup/lugiup.c; Haiku keeps the old colours until its library has
-  `lug_code_theme`). On the web the code box is not turned by dark mode
-  (class `lugkeep`). Help > Manual: in the browser the GitHub page (the
+  `lug_code_theme`). On the web dark mode turns the elements of a window one by
+  one (CSS filter); a canvas and the code box (class `lugkeep`) are never under
+  a filter: a filter over the box, turned back on the canvas, lost the vivid
+  colours (out of the range of invert + hue-rotate, seen on Color Forth). Help > Manual: in the browser the GitHub page (the
   build carries no copy of the 77 KB manual); elsewhere
   `docs/en/MANUAL.md` is looked for from the current folder up to three
   levels, read once into the dictionary and shown in a window, else the

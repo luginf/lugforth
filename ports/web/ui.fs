@@ -130,10 +130,17 @@ r~
     U.dark = saved === null ? !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) : saved === '1';
   } catch (e) { }
   (function() {
-    var flip = 'filter:invert(1) hue-rotate(180deg);';
+    // The elements of a window are turned one by one (a filter over the whole box, with the canvas
+    // and the code turned back, loses the vivid colours: they leave the range of the filter). A canvas
+    // and the code box (class lugkeep) are never under a filter, so they show their own colours.
+    var flip = '{filter:invert(1) hue-rotate(180deg);}';
+    var keep = ':not(:has(canvas,.lugkeep)):not(canvas):not(.lugkeep)';
     var st = document.createElement('style');
-    st.textContent = 'html.lugdark .lugbox{' + flip + 'box-shadow:none !important;}' +
-      'html.lugdark .lugbox canvas, html.lugdark .lugbox img, html.lugdark .lugbox .lugkeep{' + flip + '}';
+    st.textContent = 'html.lugdark .lugbox{background:#1c1c1c !important;border-color:#666 !important;box-shadow:none !important;}' +
+      'html.lugdark .lugbox>*' + keep + ':not(.lugbody),' +
+      'html.lugdark .lugbody>*' + keep + ',' +
+      'html.lugdark .lugbody>:has(canvas,.lugkeep)>*:not(canvas):not(.lugkeep)' + flip +
+      'html.lugdark .lugbox .lugnote{color:#ccc !important;}';
     document.head.appendChild(st);
     document.documentElement.classList.toggle('lugdark', U.dark);
   })();
@@ -359,7 +366,7 @@ r~
       U.root.style.pointerEvents = 'none';
     }
     var frame = el('div', BOX);
-    frame.className = 'lugbox';
+    frame.className = inner ? 'lugin' : 'lugbox';   // a window of the desktop: turned with its area
     if (inner) {
       U.root.style.position = 'absolute';
       U.root.style.zIndex = '';
@@ -389,6 +396,7 @@ r~
     U.bar = el('div', 'display:none;gap:2px;padding:2px 4px;border-bottom:1px solid #bbb;');
     U.body = el('div', COLUMN + 'padding:10px;align-items:stretch;');
     U.body.uiBody = true;
+    U.body.className = 'lugbody';
     var before = null;
     windowButtons(frame, head, close, function(styles) {
       if (styles) {
@@ -563,14 +571,14 @@ r~
     var all = el('div', 'display:flex;gap:6px;align-items:stretch;min-height:0;');
     // the list scrolls: out of the flow, it never makes the box taller than the text
     var side = el('div', 'position:relative;width:9em;flex:none;');
-    side.appendChild(el('div', 'font-size:12px;color:#444;', 'Words'));
+    var note = el('div', 'font-size:12px;color:#444;', 'Words');
+    note.className = 'lugnote';
+    side.appendChild(note);
     var list = el('div', 'position:absolute;left:0;right:0;top:18px;bottom:0;overflow:auto;' +
                          'background:#fff;border:1px solid #999;font:12px monospace;');
     list.setAttribute('data-ui', 'code-words');
     side.appendChild(list);
     var area = el('div', 'position:relative;flex:1;min-width:0;background:#fff;border:1px solid #999;');
-    area.className = 'lugkeep';   // dark mode does not turn the colours of the scheme
-    list.className = 'lugkeep';
     var pre = el('pre', MONO + 'position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;' +
                         'color:#000;pointer-events:none;');
     var ta = el('textarea', MONO + 'position:relative;display:block;width:min(46em,70vw);height:20em;' +
@@ -582,6 +590,7 @@ r~
     ta.setAttribute('data-ui', 'code');
     area.appendChild(pre);
     area.appendChild(ta);
+    all.className = 'lugkeep';   // dark mode does not turn the colours of the scheme
     all.appendChild(side);
     all.appendChild(area);
     var shown = null;
