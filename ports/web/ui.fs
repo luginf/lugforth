@@ -140,7 +140,10 @@ r~
       'html.lugdark .lugbox>*' + keep + ':not(.lugbody),' +
       'html.lugdark .lugbody>*' + keep + ',' +
       'html.lugdark .lugbody>:has(canvas,.lugkeep)>*:not(canvas):not(.lugkeep)' + flip +
-      'html.lugdark .lugbox .lugnote{color:#ccc !important;}';
+      'html.lugdark .lugbox .lugnote{color:#ccc !important;}' +
+      // a filter makes a box of its own: the menus open from the bar and from a picture button
+      // must stay above what comes after them
+      'html.lugdark .lugbar,html.lugdark .lugbody>:has([data-ui=picture-menu]){position:relative;z-index:50;}';
     document.head.appendChild(st);
     document.documentElement.classList.toggle('lugdark', U.dark);
   })();
@@ -394,6 +397,7 @@ r~
     U.front(U.stack);
     U.frame = frame;
     U.bar = el('div', 'display:none;gap:2px;padding:2px 4px;border-bottom:1px solid #bbb;');
+    U.bar.className = 'lugbar';
     U.body = el('div', COLUMN + 'padding:10px;align-items:stretch;');
     U.body.uiBody = true;
     U.body.className = 'lugbody';
