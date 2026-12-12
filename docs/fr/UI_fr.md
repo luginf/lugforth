@@ -244,6 +244,7 @@ l'origine est en haut à gauche.
 | `ui-onhover` | `( xt -- )` | xt s'exécute quand la souris bouge sur la toile sans bouton enfoncé : voir `ui-mouse` |
 | `ui-browse` | `( a n -- )` | ouvre une adresse web (`http`, `https`) dans le navigateur ; sur le web, et quand c'est impossible, l'affiche dans un message |
 | `ui-hand` | `( f -- )` | vrai : le pointeur sur la toile est une main, comme sur un lien ; faux : celui d'habitude |
+| `ui-code-theme!` | `( n -- )` | les couleurs de `ui-code` : 0 défaut, 1 colorforth, 2 light, 3 solarized (les thèmes de `writhdeck`, avec leur fond). Pas encore sur Haiku : le mot n'y fait rien |
 | `ui-dark@` | `( -- f )` | vrai en mode sombre. Sur le web il suit le bouton de chaque barre de titre (gardé par le navigateur, sinon le choix du système), et les fenêtres foncent ; ailleurs c'est seulement un état que fixe `ui-dark!`, les fenêtres gardent les couleurs du système |
 | `ui-dark!` | `( f -- )` | mode sombre ou non ; lance l'action de `ui-ondark` |
 | `ui-ondark` | `( xt -- )` | xt s'exécute quand le mode sombre change (le bouton, ou `ui-dark!`) : le programme redessine avec ses propres couleurs. La bibliothèque n'assombrit jamais une toile ni ses images |

@@ -388,6 +388,17 @@ static void code_forget(void) {
   code_win = -1;
 }
 
+// The schemes of writhdeck for ui-code (ui-code-theme!): 0 default, 1 colorforth, 2 light, 3 solarized.
+// Per scheme the paper, then the colours of the kinds FC_COMMENT to FC_NUMBER, then the text. The web
+// has the same table (THEMES in ports/web/ui.fs). The Haiku library keeps FC_COLOURS.
+static const unsigned char CODE_THEMES[4][10][3] = {
+  {{30, 30, 30}, {128, 128, 128}, {215, 175, 135}, {95, 175, 255}, {95, 175, 255}, {135, 215, 135}, {135, 215, 135}, {175, 135, 255}, {208, 208, 208}, {0, 0, 0}},
+  {{0, 0, 0}, {238, 238, 238}, {0, 255, 255}, {255, 255, 0}, {255, 255, 0}, {255, 0, 0}, {255, 0, 0}, {255, 0, 255}, {0, 255, 0}, {0, 0, 0}},
+  {{255, 255, 255}, {128, 128, 128}, {175, 95, 0}, {0, 95, 175}, {0, 95, 175}, {0, 135, 0}, {0, 135, 0}, {135, 0, 135}, {0, 0, 0}, {0, 0, 0}},
+  {{0, 43, 54}, {138, 138, 138}, {0, 175, 175}, {95, 135, 0}, {95, 135, 0}, {215, 95, 0}, {215, 95, 0}, {0, 135, 255}, {131, 148, 150}, {0, 0, 0}}
+};
+static int code_theme;
+
 typedef struct { const char *t; int byte, chars; Ihandle *bulk; char *names; int names_len; } Colouring;
 
 static int code_chars(Colouring *c, int to) {   // the character at the byte to (UTF-8)
@@ -402,7 +413,8 @@ static void code_piece(void *ctx, int start, int end, int kind) {
   int a = code_chars(c, start), b = code_chars(c, end);
   Ihandle *tag = IupUser();
   IupSetStrf(tag, "SELECTIONPOS", "%d:%d", a, b);
-  IupSetStrf(tag, "FGCOLOR", "%d %d %d", FC_COLOURS[kind][0], FC_COLOURS[kind][1], FC_COLOURS[kind][2]);
+  const unsigned char *rgb = CODE_THEMES[code_theme][kind];   // kind 1 to 7: after the paper
+  IupSetStrf(tag, "FGCOLOR", "%d %d %d", rgb[0], rgb[1], rgb[2]);
   if (fc_bold(kind)) { IupSetAttribute(tag, "WEIGHT", "BOLD"); }
   if (fc_italic(kind)) { IupSetAttribute(tag, "ITALIC", "YES"); }
   if (fc_underline(kind)) { IupSetAttribute(tag, "UNDERLINE", "SINGLE"); }
@@ -420,6 +432,14 @@ static void code_piece(void *ctx, int start, int end, int kind) {
   c->names_len += end - start;
   c->names[c->names_len++] = '\n';
   c->names[c->names_len] = 0;
+}
+
+static void code_paper(void) {   // the paper and the plain text of the scheme
+  const unsigned char (*t)[3] = CODE_THEMES[code_theme];
+  IupSetStrf(code_text, "BGCOLOR", "%d %d %d", t[0][0], t[0][1], t[0][2]);
+  IupSetStrf(code_text, "FGCOLOR", "%d %d %d", t[8][0], t[8][1], t[8][2]);
+  IupSetStrf(code_list, "BGCOLOR", "%d %d %d", t[0][0], t[0][1], t[0][2]);
+  IupSetStrf(code_list, "FGCOLOR", "%d %d %d", t[8][0], t[8][1], t[8][2]);
 }
 
 static void code_colour(void) {   // the colours and the list again, once the window is shown
@@ -508,6 +528,7 @@ Ihandle *lug_code(void) {
   IupSetAttribute(code_text, "FONT", "Monospace, 10");
 #endif
   IupSetCallback(code_text, "VALUECHANGED_CB", (Icallback) on_code_change);
+  code_paper();
   code_timer = IupTimer();
   IupSetAttribute(code_timer, "TIME", "250");
   IupSetCallback(code_timer, "ACTION_CB", (Icallback) on_code_timer);
@@ -1515,6 +1536,11 @@ void lug_canvas(intptr_t w, intptr_t h, intptr_t id) {
 
 // the mouse over the canvas with no button held, and the pointer shown there
 void lug_on_hover(intptr_t id) { if (canvas) { IupSetInt(canvas, "LUGHOVER", (int) id); } }
+void lug_code_theme(intptr_t n) {   // 0 default, 1 colorforth, 2 light, 3 solarized
+  if (n < 0 || n > 3) { return; }
+  code_theme = (int) n;
+  if (code_text) { code_paper(); code_colour(); }
+}
 void lug_hand(intptr_t hand) { if (canvas) { IupSetAttribute(canvas, "CURSOR", hand ? "HAND" : "ARROW"); } }
 
 // a web address in the browser of the system, -1 when asked: nothing else is opened

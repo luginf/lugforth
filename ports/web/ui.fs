@@ -133,7 +133,7 @@ r~
     var flip = 'filter:invert(1) hue-rotate(180deg);';
     var st = document.createElement('style');
     st.textContent = 'html.lugdark .lugbox{' + flip + 'box-shadow:none !important;}' +
-      'html.lugdark .lugbox canvas, html.lugdark .lugbox img{' + flip + '}';
+      'html.lugdark .lugbox canvas, html.lugdark .lugbox img, html.lugdark .lugbox .lugkeep{' + flip + '}';
     document.head.appendChild(st);
     document.documentElement.classList.toggle('lugdark', U.dark);
   })();
@@ -483,9 +483,28 @@ r~
   STRINGS['."'] = QUOTE; STRINGS['s"'] = QUOTE; STRINGS['z"'] = QUOTE; STRINGS['c"'] = QUOTE;
   STRINGS['abort"'] = QUOTE; STRINGS['r"'] = QUOTE; STRINGS['s' + BSL + QUOTE] = QUOTE;
   STRINGS['.('] = ')'; STRINGS['r' + BAR] = BAR; STRINGS['r' + TILDE] = TILDE;
-  var COLOURS = {comment: 'color:#6a737d;font-style:italic;', string: 'color:#22863a;',
-                 keyword: 'color:#d73a49;font-weight:bold;', maker: 'color:#d73a49;',
-                 name: 'color:#6f42c1;font-weight:bold;text-decoration:underline;', number: 'color:#005cc5;'};
+  // The colours of ui-code (ui-code-theme!), as the schemes of writhdeck: 0 default, 1 colorforth,
+  // 2 light, 3 solarized. Each: paper, text, comment, string, word, number, name.
+  var THEMES = [
+    ['#1e1e1e', '#d0d0d0', '#808080', '#d7af87', '#5fafff', '#af87ff', '#87d787'],
+    ['#000000', '#00ff00', '#eeeeee', '#00ffff', '#ffff00', '#ff00ff', '#ff0000'],
+    ['#ffffff', '#000000', '#808080', '#af5f00', '#005faf', '#870087', '#008700'],
+    ['#002b36', '#839496', '#8a8a8a', '#00afaf', '#5f8700', '#0087ff', '#d75f00']];
+  U.codeTheme = 0;
+  function codeStyle(kind) {
+    var t = THEMES[U.codeTheme];
+    if (kind === 'comment') { return 'color:' + t[2] + ';font-style:italic;'; }
+    if (kind === 'string') { return 'color:' + t[3] + ';'; }
+    if (kind === 'keyword') { return 'color:' + t[4] + ';font-weight:bold;'; }
+    if (kind === 'maker') { return 'color:' + t[4] + ';'; }
+    if (kind === 'name') { return 'color:' + t[6] + ';font-weight:bold;text-decoration:underline;'; }
+    return 'color:' + t[5] + ';';
+  }
+  U.setCodeTheme = function(n) {
+    if (!(n >= 0 && n < THEMES.length)) { return; }
+    U.codeTheme = n;
+    U.widgets.forEach(function(w) { if (w && w.uiTheme) { w.uiTheme(); } });
+  };
   function spaceCode(c) { return c <= 32; }
   function isNumber(w) {
     var i = 0, digits = '0123456789';
@@ -547,6 +566,8 @@ r~
     list.setAttribute('data-ui', 'code-words');
     side.appendChild(list);
     var area = el('div', 'position:relative;flex:1;min-width:0;background:#fff;border:1px solid #999;');
+    area.className = 'lugkeep';   // dark mode does not turn the colours of the scheme
+    list.className = 'lugkeep';
     var pre = el('pre', MONO + 'position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;' +
                         'color:#000;pointer-events:none;');
     var ta = el('textarea', MONO + 'position:relative;display:block;width:min(46em,70vw);height:20em;' +
@@ -567,7 +588,7 @@ r~
       var f = document.createDocumentFragment();
       made.pieces.forEach(function(p) {
         if (p[0] > at) { f.appendChild(document.createTextNode(t.slice(at, p[0]))); }
-        f.appendChild(el('span', COLOURS[p[2]], t.slice(p[0], p[1])));
+        f.appendChild(el('span', codeStyle(p[2]), t.slice(p[0], p[1])));
         at = p[1];
       });
       f.appendChild(document.createTextNode(t.slice(at) + NL + ' '));   // the last empty line
@@ -579,7 +600,7 @@ r~
       made.names.forEach(function(d) {
         var item = el('div', 'padding:1px 4px;cursor:pointer;white-space:nowrap;overflow:hidden;', d[1]);
         item.setAttribute('data-ui', 'code-word');
-        item.onmouseenter = function() { item.style.background = '#cdd7e3'; };
+        item.onmouseenter = function() { item.style.background = 'rgba(128,128,128,0.35)'; };
         item.onmouseleave = function() { item.style.background = ''; };
         item.onclick = function() {   // to the definition: its line at the top, the name selected
           var line = t.slice(0, d[0]).split(NL).length - 1;
@@ -592,6 +613,12 @@ r~
       });
     }
     ta.uiRefresh = draw;
+    ta.uiTheme = function() {
+      var t = THEMES[U.codeTheme];
+      area.style.background = t[0]; list.style.background = t[0]; list.style.color = t[1];
+      pre.style.color = t[1]; ta.style.caretColor = t[1];
+      draw();
+    };
     ta.addEventListener('input', function() {
       if (!shown) { shown = requestAnimationFrame(draw); }
     });
@@ -614,7 +641,7 @@ r~
     U.box[U.box.length - 1].appendChild(all);
     U.widgets.push(ta);
     ta.uiHandle = all.uiHandle = U.widgets.length;
-    draw();
+    ta.uiTheme();
     return U.widgets.length;
   };
 
@@ -1732,6 +1759,9 @@ JSWORD: ui-test-mouse { x y kind }
 ~
 JSWORD: ui-js-on-hover { id }
   if (context.ui.canvas) { context.ui.canvas.uiHover = id; }
+~
+JSWORD: ui-code-theme! { n }
+  context.ui.setCodeTheme(n);
 ~
 JSWORD: ui-dark@ { -- f }
   return context.ui.dark ? -1 : 0;

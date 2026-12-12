@@ -26,6 +26,10 @@
 \   lugforth examples/utils/ui_live.fs     (needs a ui library: docs/en/UI.md)
 \   terminal.html?run=ui_live.fs           (the web build)
 \ Each Run keeps the words it defined, as the prompt does.
+\ Menus: File (Load, Save, Clear window, Run, Quit), Settings (Color syntax: default,
+\ Color Forth, Solarized, light, the schemes of writhdeck; Dark mode) and Help (the manual:
+\ docs/en/MANUAL.md read from the repository in a window when it is found, else its page on
+\ GitHub; the words list).
 
 ui
 
@@ -94,6 +98,56 @@ previous [else]
      0 0 w-code ui-text!  0 0 w-out ui-text!
    then ;
 
+( ---- Settings: the colours of the code ---- )
+\ ui-code-theme! numbers: 0 default, 1 colorforth, 2 light, 3 solarized (the order of writhdeck);
+\ the menu lists them as default, Color Forth, Solarized, Light
+4 constant #themes
+create w-themes #themes cells allot   w-themes #themes cells 0 fill
+0 value theme
+: theme-box ( n -- a )   cells w-themes + ;
+: set-theme ( n -- )
+   dup to theme  dup ui-code-theme!
+   #themes 0 do  i over = i theme-box @ ui-value!  loop drop ;
+: theme-default ( -- )   0 set-theme ;
+: theme-colorforth ( -- )   1 set-theme ;
+: theme-light ( -- )   2 set-theme ;
+: theme-solarized ( -- )   3 set-theme ;
+0 value w-dark
+: dark-changed ( -- )   ui-dark@ w-dark ui-value! ;
+: toggle-dark ( -- )   ui-dark@ 0= ui-dark! ;
+
+( ---- Help: the manual ---- )
+\ In the browser, the page of the manual on GitHub (the build carries no copy). Elsewhere the
+\ file of the repository, when it is near enough, in a window of its own: it is read once.
+: manual-url ( -- a n )   s" https://github.com/luginf/lugforth/blob/main/docs/en/MANUAL.md" ;
+: words-url ( -- a n )   s" https://github.com/luginf/lugforth/blob/main/docs/en/WORDS.md" ;
+: site-url ( -- a n )   s" https://luginf.github.io/lugforth/" ;
+0 value manual-a   0 value manual-n
+[defined] web [if]
+: find-manual ( -- f )   0 ;
+[else]
+: read-manual ( a n -- f )   \ the file into the dictionary
+   r/o open-file if drop 0 exit then { fid }
+   fid file-size throw drop { size }
+   here to manual-a  size allot
+   manual-a size fid read-file throw to manual-n
+   fid close-file drop  manual-n 0> ;
+: find-manual ( -- f )
+   manual-n if -1 exit then
+   s" docs/en/MANUAL.md" read-manual if -1 exit then
+   s" ../docs/en/MANUAL.md" read-manual if -1 exit then
+   s" ../../docs/en/MANUAL.md" read-manual if -1 exit then
+   s" ../../../docs/en/MANUAL.md" read-manual if -1 exit then
+   s" MANUAL.md" read-manual ;
+[then]
+: manual ( -- )
+   find-manual if
+     s" Lugforth manual" ui-window
+       ui-textarea { w }  manual-a manual-n w ui-text!
+   else manual-url ui-browse then ;
+: words-page ( -- )   words-url ui-browse ;
+: website ( -- )   site-url ui-browse ;
+
 ( ---- The window ---- )
 [defined] web [if]   \ elsewhere SDL gives the screen a window of its own, with its buttons
 : windowed-box ( -- )   s" Run windowed" ui-check to w-windowed  -1 w-windowed ui-value! ;
@@ -123,6 +177,29 @@ s" 10 0 do i square . loop" line
      ]ui-row
      s" Output" ui-label
      ui-textarea to w-out
+   s" File" ui-menu[
+     s" Load" ['] load ui-item
+     s" Save" ['] save ui-item
+     s" Clear window" ['] clear-window ui-item
+     s" Run" ['] run ui-item
+     s" Quit" ['] ui-quit ui-item
+   ]ui-menu
+   s" Settings" ui-menu[
+     s" Color syntax" ui-menu[
+       s" Default" ['] theme-default ui-check-item 0 theme-box !
+       s" Color Forth" ['] theme-colorforth ui-check-item 1 theme-box !
+       s" Solarized" ['] theme-solarized ui-check-item 3 theme-box !
+       s" Light" ['] theme-light ui-check-item 2 theme-box !
+     ]ui-menu
+     s" Dark mode" ['] toggle-dark ui-check-item to w-dark
+   ]ui-menu
+   s" Help" ui-menu[
+     s" Manual" ['] manual ui-item
+     s" Forth words" ['] words-page ui-item
+     s" Website" ['] website ui-item
+   ]ui-menu
+   ['] dark-changed ui-ondark  dark-changed
+   theme set-theme
    sample sample# w-code ui-text! ;
 
 [defined] live-test [if] [else]   \ ui_live_tests.fs builds the window itself

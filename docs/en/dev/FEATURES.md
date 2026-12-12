@@ -1355,6 +1355,18 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   output, then `ok` and what the code left on the stack (dropped: each
   Run starts with an empty stack), or `error N`. Definitions stay, as at
   the prompt.
+- Menus (2026-12-12): File (Load, Save, Clear window, Run, Quit),
+  Settings (Color syntax: Default, Color Forth, Solarized, Light;
+  Dark mode) and Help (Manual, Forth words, Website). The colour schemes
+  are those of `writhdeck` (xterm codes turned into RGB, with a paper):
+  `ui-code-theme!` (`THEMES` in ports/web/ui.fs, `CODE_THEMES` in
+  ports/iup/lugiup.c; Haiku keeps the old colours until its library has
+  `lug_code_theme`). On the web the code box is not turned by dark mode
+  (class `lugkeep`). Help > Manual: in the browser the GitHub page (the
+  build carries no copy of the 77 KB manual); elsewhere
+  `docs/en/MANUAL.md` is looked for from the current folder up to three
+  levels, read once into the dictionary and shown in a window, else the
+  GitHub page too.
 - A text whose first 1024 bytes say `script: forth` is a TIC-80
   cartridge: `gfx-tic80`, the text, then `tic80-run` unless the text
   calls it (as `tic80-included`). Esc ends it and the window comes back.
