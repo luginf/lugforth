@@ -27,7 +27,7 @@
 \   terminal.html?run=ui_live.fs           (the web build)
 \ Each Run keeps the words it defined, as the prompt does.
 \ Menus: File (Load, Save, Clear window, Run, Quit), Settings (Color syntax: default,
-\ Color Forth, Solarized, Light, the schemes of writhdeck; Default is Light until Dark mode is on; Dark mode) and Help (the manual:
+\ Color Forth, Solarized: the schemes of writhdeck, each on a dark or a light paper following Dark mode; Dark mode) and Help (the manual:
 \ docs/en/MANUAL.md read from the repository in a window when it is found, else its page on
 \ GitHub; the words list).
 
@@ -99,21 +99,22 @@ previous [else]
    then ;
 
 ( ---- Settings: the colours of the code ---- )
-\ ui-code-theme! numbers: 0 default, 1 colorforth, 2 light, 3 solarized (the order of writhdeck);
-\ the menu lists them as default, Color Forth, Solarized, Light
-4 constant #themes
+\ Three schemes, each with a dark and a light paper (the numbers of ui-code-theme!: 0 default,
+\ 1 colorforth, 2 default on a light paper, 3 solarized dark, 4 colorforth light, 5 solarized
+\ light). Dark mode picks the paper.
+3 constant #themes
 create w-themes #themes cells allot   w-themes #themes cells 0 fill
-0 value theme
+0 value theme   \ 0 Default, 1 Color Forth, 2 Solarized
 : theme-box ( n -- a )   cells w-themes + ;
-: scheme ( n -- n' )   \ Default follows dark mode: the colours of writhdeck for a dark paper, Light for a white one
-   dup 0= if drop ui-dark@ if 0 else 2 then then ;
+: scheme ( n -- n' )
+   ui-dark@ if  dup 0= if drop 0 exit then  1 = if 1 else 3 then
+   else  dup 0= if drop 2 exit then  1 = if 4 else 5 then then ;
 : set-theme ( n -- )
    dup to theme  dup scheme ui-code-theme!
    #themes 0 do  i over = i theme-box @ ui-value!  loop drop ;
 : theme-default ( -- )   0 set-theme ;
 : theme-colorforth ( -- )   1 set-theme ;
-: theme-light ( -- )   2 set-theme ;
-: theme-solarized ( -- )   3 set-theme ;
+: theme-solarized ( -- )   2 set-theme ;
 0 value w-dark
 : dark-changed ( -- )   ui-dark@ w-dark ui-value!  theme set-theme ;
 : toggle-dark ( -- )   ui-dark@ 0= ui-dark! ;
@@ -190,8 +191,7 @@ s" 10 0 do i square . loop" line
      s" Color syntax" ui-menu[
        s" Default" ['] theme-default ui-check-item 0 theme-box !
        s" Color Forth" ['] theme-colorforth ui-check-item 1 theme-box !
-       s" Solarized" ['] theme-solarized ui-check-item 3 theme-box !
-       s" Light" ['] theme-light ui-check-item 2 theme-box !
+       s" Solarized" ['] theme-solarized ui-check-item 2 theme-box !
      ]ui-menu
      s" Dark mode" ['] toggle-dark ui-check-item to w-dark
    ]ui-menu

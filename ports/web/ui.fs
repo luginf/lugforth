@@ -483,13 +483,16 @@ r~
   STRINGS['."'] = QUOTE; STRINGS['s"'] = QUOTE; STRINGS['z"'] = QUOTE; STRINGS['c"'] = QUOTE;
   STRINGS['abort"'] = QUOTE; STRINGS['r"'] = QUOTE; STRINGS['s' + BSL + QUOTE] = QUOTE;
   STRINGS['.('] = ')'; STRINGS['r' + BAR] = BAR; STRINGS['r' + TILDE] = TILDE;
-  // The colours of ui-code (ui-code-theme!), as the schemes of writhdeck: 0 default, 1 colorforth,
-  // 2 light, 3 solarized. Each: paper, text, comment, string, word, number, name.
+  // The colours of ui-code (ui-code-theme!), the schemes of writhdeck: 0 default, 1 colorforth,
+  // 2 light, 3 solarized; then 4 colorforth and 5 solarized for a light paper (solarized light).
+  // Each: paper, text, comment, string, word, number, name.
   var THEMES = [
     ['#1e1e1e', '#d0d0d0', '#808080', '#d7af87', '#5fafff', '#af87ff', '#87d787'],
     ['#000000', '#00ff00', '#eeeeee', '#00ffff', '#ffff00', '#ff00ff', '#ff0000'],
     ['#ffffff', '#000000', '#808080', '#af5f00', '#005faf', '#870087', '#008700'],
-    ['#002b36', '#839496', '#8a8a8a', '#00afaf', '#5f8700', '#0087ff', '#d75f00']];
+    ['#002b36', '#839496', '#8a8a8a', '#00afaf', '#5f8700', '#0087ff', '#d75f00'],
+    ['#ffffff', '#007000', '#606060', '#008b8b', '#a67c00', '#b000b0', '#d00000'],
+    ['#fdf6e3', '#657b83', '#93a1a1', '#2aa198', '#859900', '#268bd2', '#cb4b16']];
   U.codeTheme = 0;
   function codeStyle(kind) {
     var t = THEMES[U.codeTheme];

@@ -1356,9 +1356,10 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   Run starts with an empty stack), or `error N`. Definitions stay, as at
   the prompt.
 - Menus (2026-12-12): File (Load, Save, Clear window, Run, Quit),
-  Settings (Color syntax: Default, which is Light until Dark mode is on, Color Forth, Solarized, Light;
-  Dark mode) and Help (Manual, Forth words, Website). The colour schemes
-  are those of `writhdeck` (xterm codes turned into RGB, with a paper):
+  Settings (Color syntax: Default, Color Forth, Solarized, each on a dark or a light
+  paper following Dark mode; Dark mode) and Help (Manual, Forth words, Website). The colour schemes
+  are those of `writhdeck` (xterm codes turned into RGB, with a paper;
+  Color Forth and Solarized light are our own, for a white or cream paper):
   `ui-code-theme!` (`THEMES` in ports/web/ui.fs, `CODE_THEMES` in
   ports/iup/lugiup.c; Haiku keeps the old colours until its library has
   `lug_code_theme`). On the web the code box is not turned by dark mode
