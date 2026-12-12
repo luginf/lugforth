@@ -115,11 +115,43 @@ r~
     window.removeEventListener('keypress', U.swallow, true);
     window.removeEventListener('keyup', U.onKeyUp, true);
     for (var id in U.timers) { clearTimeout(U.timers[id].t); }
-    U.widgets = []; U.timers = {}; U.queue = [];
+    U.widgets = []; U.timers = {}; U.queue = []; U.darkId = 0;
     U.wins = []; U.used = []; U.cur = 0; U.mainWin = -1; U.active = 0;
     U.areaEl = null; U.hostWin = -1;
     blank();
     U.running = false;
+  };
+  // ---- Dark mode: a filter on the boxes of the windows (canvases and pictures turned back, so
+  // that a program draws its own colours), a button at the top right of each title bar. The
+  // choice is kept in localStorage (lugui-dark), else the page follows the system. ----
+  U.dark = false; U.darkId = 0; U.darkButtons = [];
+  try {
+    var saved = localStorage.getItem('lugui-dark');
+    U.dark = saved === null ? !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) : saved === '1';
+  } catch (e) { }
+  (function() {
+    var flip = 'filter:invert(1) hue-rotate(180deg);';
+    var st = document.createElement('style');
+    st.textContent = 'html.lugdark .lugbox{' + flip + 'box-shadow:none !important;}' +
+      'html.lugdark .lugbox canvas, html.lugdark .lugbox img{' + flip + '}';
+    document.head.appendChild(st);
+    document.documentElement.classList.toggle('lugdark', U.dark);
+  })();
+  U.setDark = function(f, user) {
+    U.dark = !!f;
+    document.documentElement.classList.toggle('lugdark', U.dark);
+    try { localStorage.setItem('lugui-dark', U.dark ? '1' : '0'); } catch (e) { }
+    U.darkButtons = U.darkButtons.filter(function(b) { return b.isConnected; });
+    U.darkButtons.forEach(function(b) { b.textContent = U.dark ? '☀' : '☾'; });
+    if (user && U.darkId) { U.push(U.darkId, 0, 0, 0, U.mainWin >= 0 ? U.mainWin : 0); }
+  };
+  U.darkButton = function() {
+    var b = el('button', 'border:none;background:none;font-size:15px;cursor:pointer;color:#000;padding:0 4px;', U.dark ? '☀' : '☾');
+    b.title = 'Dark mode';
+    b.setAttribute('data-ui', 'dark');
+    b.onclick = function() { U.setDark(!U.dark, true); };
+    U.darkButtons.push(b);
+    return b;
   };
   U.frontWin = function(win) {   // above the others, and no longer minimized
     if (!U.used[win]) { return; }
@@ -185,6 +217,7 @@ r~
     max.title = 'Maximize';
     head.insertBefore(min, close);
     head.insertBefore(max, close);
+    head.insertBefore(U.darkButton(), min);
     var hidden = [], kept = null;
     function parts() {
       var all = [];
@@ -326,6 +359,7 @@ r~
       U.root.style.pointerEvents = 'none';
     }
     var frame = el('div', BOX);
+    frame.className = 'lugbox';
     if (inner) {
       U.root.style.position = 'absolute';
       U.root.style.zIndex = '';
@@ -886,6 +920,7 @@ r~
     U.answered = false;
     var back = el('div', BACK + 'z-index:2100;background:rgba(0,0,0,0.3);' + FONT);
     var box = el('div', BOX + COLUMN + 'padding:14px;min-width:220px;');
+    box.className = 'lugbox';
     box.appendChild(el('div', 'font-weight:bold;', U.title));
     var body = el('div', 'max-width:420px;white-space:pre-wrap;');
     links(body, text);
@@ -1698,6 +1733,15 @@ JSWORD: ui-test-mouse { x y kind }
 JSWORD: ui-js-on-hover { id }
   if (context.ui.canvas) { context.ui.canvas.uiHover = id; }
 ~
+JSWORD: ui-dark@ { -- f }
+  return context.ui.dark ? -1 : 0;
+~
+JSWORD: ui-js-dark { f }
+  context.ui.setDark(f !== 0, false);
+~
+JSWORD: ui-js-on-dark { id }
+  context.ui.darkId = id;
+~
 JSWORD: ui-hand { f }
   if (context.ui.canvas) { context.ui.canvas.style.cursor = f ? 'pointer' : 'crosshair'; }
 ~
@@ -1839,7 +1883,11 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 : ui-onkey ( xt -- )   ui-id ui-js-on-key ;   \ xt runs on a key, ui-key is its code
 4 constant ui-key-down   5 constant ui-key-up   6 constant ui-icon-moved   \ ui-mouse-kind: keys of ui-onkeys; an icon dragged (ui-mouse: its place)
 7 constant ui-hover   \ ui-mouse-kind: the mouse over the canvas, no button held (ui-onhover)
-: ui-onhover ( xt -- )   ui-id ui-js-on-hover ;   \ xt runs when it moves there: see ui-mouse
+: ui-onhover ( xt -- )   ui-id ui-js-on-hover ;
+0 value ui-dark-xt
+: ui-dark-run ( -- )   ui-dark-xt ?dup if execute then ;
+: ui-ondark ( xt -- )   to ui-dark-xt  ['] ui-dark-run ui-id ui-js-on-dark ;   \ xt runs when dark mode changes (the button of the title bar too)
+: ui-dark! ( f -- )   ui-js-dark ui-dark-run ;   \ dark mode on or off: the windows follow, the program draws its own colours (ui-dark@)
 : ui-onkeys ( xt -- )   ui-id ui-js-on-keys ;   \ xt runs when a key goes down and up: ui-key
 \ xt runs once, ms milliseconds later; the same action keeps its number
 : ui-after ( ms xt -- )

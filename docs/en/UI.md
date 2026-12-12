@@ -234,6 +234,9 @@ the top left.
 | `ui-onhover` | `( xt -- )` | xt runs when the mouse moves over the canvas with no button held: see `ui-mouse` |
 | `ui-browse` | `( a n -- )` | opens a web address (`http`, `https`) in the browser; on the web, and when it cannot, shows it in a message |
 | `ui-hand` | `( f -- )` | true: the pointer over the canvas is a hand, as on a link; false: the usual one |
+| `ui-dark@` | `( -- f )` | true in dark mode. On the web it follows the button of each title bar (kept in the browser, else the system's choice), and the windows turn dark; on the other platforms it is only a state that `ui-dark!` sets, the windows keep the colours of the system |
+| `ui-dark!` | `( f -- )` | dark mode on or off; runs the action of `ui-ondark` |
+| `ui-ondark` | `( xt -- )` | xt runs when dark mode changes (the button, or `ui-dark!`): the program draws again with its own colours. A canvas and its pictures are never turned dark by the library |
 | `ui-ink` | `( rgb -- )` | the colour |
 | `ui-pen` | `( n -- )` | the thickness, 1 to 64 |
 | `ui-dot` | `( x y -- )` | a dot |

@@ -25,8 +25,13 @@
 \   board-rect ( x y w h rgb -- )    in pixels
 \   board-disc ( x y r rgb -- )      in sixteenths of a pixel, smooth
 \   board-square ( x y size light? -- )   a square of the board, in pixels
+\   board-backdrop ( -- )   after ui-erase: the dark paper of the canvas when ui-dark@
+\   toggle-dark ( -- )   dark mode on, off: the menu item "Dark mode" (ui-ondark redraws)
 
 7 constant board-themes
+: board-backdrop ( -- )   \ the canvas is white after ui-erase: dark in dark mode
+   ui-dark@ if $1c1c20 ui-ink  0 0 ui-canvas-size ui-fill then ;
+: toggle-dark ( -- )   ui-dark@ 0= ui-dark! ;
 6 constant original-board
 0 value board-theme
 

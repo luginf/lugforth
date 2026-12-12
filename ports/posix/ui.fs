@@ -240,7 +240,13 @@ $10000000 constant ui-k-shift   \ with a key that is not a character
 4 constant ui-key-down   5 constant ui-key-up   6 constant ui-icon-moved   \ ui-mouse-kind: keys of ui-onkeys; an icon dragged (ui-mouse: its place)
 7 constant ui-hover   \ ui-mouse-kind: the mouse over the canvas, no button held (ui-onhover)
 : ui-onhover ( xt -- )   ui-id lug-on-hover drop ;   \ xt runs when it moves there: see ui-mouse
-: ui-hand ( f -- )   lug-hand drop ;   \ true: the pointer over the canvas is a hand, as on a link
+: ui-hand ( f -- )   lug-hand drop ;
+\ Dark mode: here only a state the program reads, the windows keep the colours of the system (a dark
+\ GTK or Windows theme does it); on the web the windows follow it too, with a button in each title bar.
+0 value ui-dark   0 value ui-dark-xt
+: ui-dark@ ( -- f )   ui-dark ;
+: ui-ondark ( xt -- )   to ui-dark-xt ;   \ xt runs when dark mode changes
+: ui-dark! ( f -- )   0<> to ui-dark  ui-dark-xt ?dup if execute then ;   \ true: the pointer over the canvas is a hand, as on a link
 : ui-onkeys ( xt -- )   ui-id lug-on-keys drop ;   \ xt runs when a key goes down and up on the canvas: ui-key
 \ an image of w by h pixels (4 bytes each, as ui-pixels) shown in the canvas, as big as it
 \ fits with its proportions, black around it

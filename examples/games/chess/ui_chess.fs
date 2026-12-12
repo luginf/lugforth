@@ -38,7 +38,7 @@ include ../board_themes.fs
 0 value board-x   0 value board-y   \ the top left of the board on the canvas
 $e02020 constant check-red
 
-0 value w-status   0 value w-info
+0 value w-status   0 value w-info   0 value w-dark   \ w-dark: the tick of Dark mode
 0 value thinking
 0 value skin           \ the pictures of the pieces: 0 vector, 1 pixels
 \ the ticked lines of the menus: 0 to 5 the levels, 6 to 12 the boards, 13 and 14
@@ -149,7 +149,7 @@ create text 80 allot   0 value text#
    s" , level " text+  [char] 0 level + text text# + c!  text# 1+ to text#
    last-move if s" . Last move: " text+ last-move move>s text+ then
    w-info show   ticks ;
-: refresh ( -- )   layout ui-erase draw-board status ;
+: refresh ( -- )   layout ui-erase board-backdrop draw-board status ;
 
 ( ---- The computer: after the window has shown the last move ---- )
 defer next-think
@@ -242,6 +242,8 @@ KEYS
 
 : website ( -- )   s" https://luginf.github.io/lugforth/" ui-browse ;
 
+: dark-changed ( -- )   ui-dark@ w-dark ui-value!  refresh ;
+
 : build ( -- )
    s" Chess" ui-window
      s" " ui-label   ui-last to w-status
@@ -259,6 +261,7 @@ KEYS
      s" Play white" ['] play-white ui-check-item 19 tick-at !
      s" Play black" ['] play-black ui-check-item 20 tick-at !
      s" Two players" ['] two! ui-check-item 21 tick-at !
+     s" Dark mode" ['] toggle-dark ui-check-item to w-dark
      s" Quit" ['] ui-quit ui-item
    ]ui-menu
    s" Level" ui-menu[
@@ -284,7 +287,8 @@ KEYS
      s" Details" ['] details ui-item
      s" Website" ['] website ui-item
    ]ui-menu
-   ['] on-key ui-onkey ;
+   ['] on-key ui-onkey
+   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value! ;
 
 [defined] chess-no-run [if] [else]
 ms-ticks chess-seed !

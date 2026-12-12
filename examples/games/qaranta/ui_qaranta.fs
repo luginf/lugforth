@@ -33,6 +33,7 @@ create w-ticks 18 cells allot   w-ticks 18 cells 0 fill
 \ pieces, 14 play white, 15 play black, 16 and 17 the original board and pieces
 : tick-at ( i -- a )   cells w-ticks + ;
 0 value thinking
+0 value w-dark   \ the tick of the item Dark mode (ui-dark@)
 
 ( ---- Drawing on the canvas ---- )
 : layout ( -- )   \ the largest board in the canvas, at its middle
@@ -213,7 +214,7 @@ create text 100 allot   0 value text#
    dup movable? if drop -1 exit then   target? ;
 : point ( -- )   over-sq pointable? ui-hand ;
 : mouse-over ( -- )   ui-mouse board-y - swap board-x - swap  sq-size screen> to over-sq ;
-: refresh ( -- )   layout ui-erase draw-board status point ;
+: refresh ( -- )   layout ui-erase board-backdrop draw-board status point ;
 
 ( ---- The computer: after the window has shown the last move ---- )
 defer next-think
@@ -294,6 +295,8 @@ This is a non-commercial port to Lugforth.| ui-message ;
 : author-page ( -- )   s" https://qarantagame.itch.io/qaranta" ui-browse ;
 : website ( -- )   s" https://luginf.github.io/lugforth/" ui-browse ;
 
+: dark-changed ( -- )   ui-dark@ w-dark ui-value!  refresh ;
+
 : build ( -- )
    s" QARANTA" ui-window
      s" " ui-label   ui-last to w-status
@@ -313,6 +316,7 @@ This is a non-commercial port to Lugforth.| ui-message ;
      s" Play white" ['] play-white ui-check-item 14 tick-at !
      s" Play black" ['] play-black ui-check-item 15 tick-at !
      s" Two players" ['] two! ui-check-item to w-two
+     s" Dark mode" ['] toggle-dark ui-check-item to w-dark
      s" Quit" ['] ui-quit ui-item
    ]ui-menu
    s" Level" ui-menu[
@@ -338,7 +342,8 @@ This is a non-commercial port to Lugforth.| ui-message ;
      s" The author's page" ['] author-page ui-item
      s" Website" ['] website ui-item
    ]ui-menu
-   ['] on-key ui-onkey ;
+   ['] on-key ui-onkey
+   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value! ;
 
 [defined] qaranta-no-run [if] [else]
 ms-ticks qaranta-seed !
