@@ -27,7 +27,7 @@
 \   terminal.html?run=ui_live.fs           (the web build)
 \ Each Run keeps the words it defined, as the prompt does.
 \ Menus: File (Load, Save, Clear window, Run, Quit), Settings (Color syntax: default,
-\ Color Forth, Solarized, light, the schemes of writhdeck; Dark mode) and Help (the manual:
+\ Color Forth, Solarized, Light, the schemes of writhdeck; Default is Light until Dark mode is on; Dark mode) and Help (the manual:
 \ docs/en/MANUAL.md read from the repository in a window when it is found, else its page on
 \ GitHub; the words list).
 
@@ -105,15 +105,17 @@ previous [else]
 create w-themes #themes cells allot   w-themes #themes cells 0 fill
 0 value theme
 : theme-box ( n -- a )   cells w-themes + ;
+: scheme ( n -- n' )   \ Default follows dark mode: the colours of writhdeck for a dark paper, Light for a white one
+   dup 0= if drop ui-dark@ if 0 else 2 then then ;
 : set-theme ( n -- )
-   dup to theme  dup ui-code-theme!
+   dup to theme  dup scheme ui-code-theme!
    #themes 0 do  i over = i theme-box @ ui-value!  loop drop ;
 : theme-default ( -- )   0 set-theme ;
 : theme-colorforth ( -- )   1 set-theme ;
 : theme-light ( -- )   2 set-theme ;
 : theme-solarized ( -- )   3 set-theme ;
 0 value w-dark
-: dark-changed ( -- )   ui-dark@ w-dark ui-value! ;
+: dark-changed ( -- )   ui-dark@ w-dark ui-value!  theme set-theme ;
 : toggle-dark ( -- )   ui-dark@ 0= ui-dark! ;
 
 ( ---- Help: the manual ---- )

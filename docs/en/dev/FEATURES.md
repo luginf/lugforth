@@ -1356,7 +1356,7 @@ fp and ip), it took the runner at `'sys 11 cells +` and looked for
   Run starts with an empty stack), or `error N`. Definitions stay, as at
   the prompt.
 - Menus (2026-12-12): File (Load, Save, Clear window, Run, Quit),
-  Settings (Color syntax: Default, Color Forth, Solarized, Light;
+  Settings (Color syntax: Default, which is Light until Dark mode is on, Color Forth, Solarized, Light;
   Dark mode) and Help (Manual, Forth words, Website). The colour schemes
   are those of `writhdeck` (xterm codes turned into RGB, with a paper):
   `ui-code-theme!` (`THEMES` in ports/web/ui.fs, `CODE_THEMES` in

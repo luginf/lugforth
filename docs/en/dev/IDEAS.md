@@ -301,3 +301,26 @@ What could come next:
   from the list of `common/primitives.h`, not built.
 - More words taken from the common source: give a `FORTH()` line to the
   words that are only in C, so that `prelude.fs` and `rest.fs` shrink.
+
+## Ideas from itch-itc-forth-js (2026-12-12)
+
+https://github.com/MrSoderman/itch-itc-forth-js (Jimmy Soderman, October
+2026): a teaching Forth in JavaScript, indirect threaded, the core in
+about 128 lines, one HTML file with an editor, a `OK>` prompt, Run
+(Ctrl+Enter) and a Clear that starts from a fresh core. No licence file
+was found: ideas only, no code taken, and not to be named in the README
+or NOTICE without the author's word. Read: its README and
+`True-ITC/itc-baremetal.html`; the folders `ITCH/` and `Forth-in-stone/`
+were not read.
+
+- A step budget around a Run (they stop after 4 million steps and reset
+  the stacks and the state): `ui_live` freezes the page on an endless
+  loop. Cheapest to do, if the wasm core can count steps cheaply.
+- An EXPLORE panel: the `NEXT` loop one step at a time (1 to 1000 a
+  second), the current word and the pointer lit, both stacks with the
+  changed cells flashing, the dictionary with the new words marked. Fits
+  `ports/tiny` and `lib/didactic.fs` better than the ueForth core.
+- A Reset in `ui_live` that forgets the words of the earlier Runs (Clear
+  window empties the two boxes only).
+- Not needed here: a word run at each animation frame (`ui-after`),
+  inline JavaScript (`JSWORD:`), a small screen in memory (canvases).
