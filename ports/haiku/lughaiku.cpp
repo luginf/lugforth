@@ -256,9 +256,10 @@ public:
   BView *owner;   // the handle
   bool quiet;
   LugWords *words;   // ui-code: the list of the names, 0 for a plain text area
+  BView *side;   // ui-code: the label and the list (ui-visible! on the box hides only these)
   std::vector<int32> names;   // start and end of each name, in bytes
   std::string listed;   // the names in the list, one per line
-  LugText() : BTextView("textarea"), owner(0), quiet(false), words(0) {}
+  LugText() : BTextView("textarea"), owner(0), quiet(false), words(0), side(0) {}
   void Colour();
 protected:
   void InsertText(const char *text, int32 length, int32 offset, const text_run_array *runs) {
@@ -1034,6 +1035,7 @@ long lug_code(void) {
   BGroupView *side = new BGroupView(B_VERTICAL, 2);
   side->GetLayout()->AddView(new BStringView("wordslabel", "Words"));
   side->GetLayout()->AddView(listed);
+  text->side = side;
   BGroupView *row = new BGroupView(B_HORIZONTAL, B_USE_SMALL_SPACING);
   row->GetLayout()->AddView(side);
   row->GetLayout()->AddView(scroll);
@@ -1530,6 +1532,10 @@ void lug_front(long win) {   // that window above the others, and no longer mini
 
 void lug_visible(BView *view, long f) {   // hidden, it takes no room
   if (!view) { return; }
+  if (areas.count(view)) {   // ui-code: only the list of the words goes
+    LugText *code = (LugText *) areas[view];
+    if (code->side) { view = code->side; }
+  }
   Locked locked(view);
   if (f && view->IsHidden(view)) { view->Show(); }
   if (!f && !view->IsHidden(view)) { view->Hide(); }

@@ -18,8 +18,8 @@
 \   lugforth examples/games/draughts/ui_draughts.fs
 \ Needs a ui library (make -C ports/iup, docs/en/UI.md).
 \ Click a piece, then the square where it ends. The menus choose the side and
-\ the level. Keys: n new, u undo, f sides, t two players, 1 to 8 the level,
-\ c the next board (the menu Board, board_themes.fs). The board follows the
+\ the level. Keys: n new, u undo, f sides, t two players, v face to face (a king wears
+\ a crown, turned for the top side), 1 to 8 the level, c the next board (the menu Board, board_themes.fs). The board follows the
 \ size of the window. The rules are those of international draughts.
 
 ui
@@ -27,15 +27,17 @@ ui
 include draughts.fs
 include draughts_play.fs
 include ../board_themes.fs
+include ../ui_prefs.fs
 
 44 value sq-size      \ a square: it follows the size of the window
 0 value board-x   0 value board-y   \ the top left of the board on the canvas
 
 0 value w-status   0 value w-info   0 value w-dark   \ w-dark: the tick of Dark mode
 0 value thinking
+0 value face2face      \ two players face to face: the crown of a king is turned for the top side
 \ the ticked lines of the menus: 0 to 3 the levels, 4 to 10 the boards, 11 play
-\ white, 12 black, 13 two players
-14 constant #ticks
+\ white, 12 black, 13 two players, 14 face to face
+15 constant #ticks
 create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
 : tick-at ( i -- a )   cells w-ticks + ;
 
@@ -49,13 +51,23 @@ create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
    last-move m-from over = last-move m-to rot = or
    if last-dark-color else taken-color then theme-color true ;
 : part ( n -- r )   sq-size 16 * * 72 / ;   \ n 72nds of a square, in sixteenths
+: top-side? ( p -- f )   0> flipped 0<> = ;   \ white is at the top when the board is turned
+: top-side? ( p -- f )   0> flipped 0<> = ;   \ white is at the top when the board is turned
+0 value kx   0 value ky   0 value ks
+: kpt ( dx dy -- )   ks * part ky + swap ks * part kx + swap board-point ;   \ in 72nds of a square
+: crown ( cx cy p -- )   \ a king: a gold disc, or in face to face a crown, turned for the top side
+   face2face 0= if drop 9 part $e0b020 board-disc exit then
+   top-side? if -1 else 1 then to ks   to ky to kx
+   $e0b020 ui-ink  0 to board-count
+   -12 7 kpt  -12 -6 kpt  -6 0 kpt  0 -11 kpt  6 0 kpt  12 -6 kpt  12 7 kpt
+   board-fill ;
 : draw-piece {: p x y | cx cy rim body ring :}
    x 16 * 36 part + to cx   y 16 * 36 part + to cy
    p 0> if $6a6a6a $f4efe2 $c8c0b0 else $9a9a9a $2a2a2a $606060 then
    to ring to body to rim
    cx cy 28 part rim board-disc    cx cy 24 part body board-disc
    cx cy 16 part ring board-disc   cx cy 13 part body board-disc
-   p abs 2 = if cx cy 9 part $e0b020 board-disc then ;   \ a king: a crown
+   p abs 2 = if cx cy p crown then ;   \ a king: a crown
 : draw-square {: n | x y :}
    n sq-size num>screen  board-y + to y  board-x + to x
    n tint if x y sq-size board-cell dup 4 roll board-rect
@@ -95,7 +107,8 @@ create text 80 allot   0 value text#
    dup 11 < if 4 - board-theme = exit then
    case
      11 of computer -1 = endof   12 of computer 1 = endof
-     13 of computer 0= endof     drop 0 0
+     13 of computer 0= endof     14 of face2face 0<> endof
+     drop 0 0
    endcase ;
 : ticks ( -- )   #ticks 0 do i ticked? i tick-at @ ui-value! loop ;
 : status ( -- )
@@ -127,9 +140,12 @@ defer next-think
      thinking if exit then
      ui-mouse board-y - swap board-x - swap  sq-size screen> click
    then ;
-: level! ( n -- )   to level status ;
+: keep ( n a n -- )   pref! ;
+: level! ( n -- )   dup to level  s" level" keep  status ;
+: face! ( f -- )   dup to face2face  s" face" keep  refresh ;
+: face-to-face ( -- )   face2face 0= face! ;
 : level-2 2 level! ;   : level-4 4 level! ;   : level-6 6 level! ;   : level-8 8 level! ;
-: theme! ( n -- )   to board-theme refresh ;
+: theme! ( n -- )   dup to board-theme  s" board" keep  refresh ;
 : next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
 : classic-board 0 theme! ;   : green-board 1 theme! ;   : blue-board 2 theme! ;
 : slate-board 3 theme! ;   : walnut-board 4 theme! ;   : marble-board 5 theme! ;
@@ -146,6 +162,7 @@ defer next-think
      [char] f of sides! endof
      [char] t of two! endof
      [char] c of next-theme endof
+     [char] v of face-to-face endof
      dup [char] 1 [char] 9 within if dup [char] 0 - level! then
    endcase ;
 : rules ( -- )
@@ -197,7 +214,14 @@ KEYS
 
 : website ( -- )   s" https://luginf.github.io/lugforth/" ui-browse ;
 
-: dark-changed ( -- )   ui-dark@ w-dark ui-value!  refresh ;
+: dark-01 ( -- n )   ui-dark@ if 1 else 0 then ;
+: dark-changed ( -- )   ui-dark@ w-dark ui-value!  dark-01 s" dark" keep  refresh ;
+: load-prefs ( -- )   \ what the last run kept; checked, the file may say anything
+   s" draughts" prefs-app
+   board-theme s" board" pref@  dup 0 board-themes within if to board-theme else drop then
+   0 s" face" pref@  0<> to face2face
+   level s" level" pref@  dup 1 10 within if to level else drop then
+   dark-01 s" dark" pref@  dup dark-01 <> if 0<> ui-dark! else drop then ;
 
 : build ( -- )
    s" Draughts" ui-window
@@ -216,6 +240,7 @@ KEYS
      s" Play white" ['] play-white ui-check-item 11 tick-at !
      s" Play black" ['] play-black ui-check-item 12 tick-at !
      s" Two players" ['] two! ui-check-item 13 tick-at !
+     s" Face to face" ['] face-to-face ui-check-item 14 tick-at !
      s" Dark mode" ['] toggle-dark ui-check-item to w-dark
      s" Quit" ['] ui-quit ui-item
    ]ui-menu
@@ -235,7 +260,7 @@ KEYS
      s" Website" ['] website ui-item
    ]ui-menu
    ['] on-key ui-onkey
-   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value! ;
+   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value!   load-prefs ;
 
 [defined] draughts-no-run [if] [else]
 ms-ticks draughts-seed !

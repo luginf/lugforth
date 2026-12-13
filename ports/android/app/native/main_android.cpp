@@ -123,6 +123,11 @@ void IupEntryPoint(void) {
     char lib[512];
     snprintf(lib, sizeof(lib), "%s/lib", dir);
     setenv("LUGFORTH_LIB", lib, 1);
+    // the settings of the ui programs (examples/games/ui_prefs.fs): beside the resources, which IUP
+    // copies again at each update
+    char home[512];
+    snprintf(home, sizeof(home), "%s/../settings", dir);
+    setenv("LUGFORTH_HOME", home, 1);
   }
   setenv("LUGFORTH_UI", "libiupapp.so", 1);
   static char name[] = "lugforth", file[] = "start.fs";

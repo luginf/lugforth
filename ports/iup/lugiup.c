@@ -417,7 +417,8 @@ Ihandle *lug_textarea(void) {
 
 // ---- ui-code: a text box for Forth, in colours, beside the list of the words it defines ----
 // One per window. A change waits a little (a timer) before the colours are made again.
-static Ihandle *code_text, *code_list, *code_timer, *code_focus;
+static Ihandle *code_text, *code_list, *code_timer, *code_focus, *code_left;   // code_left: "Words" and the list
+static int code_size = 10;   // the size of the font of the box and the list, in points (ui-code-size!)
 static int *code_names;   // start and end of each name defined by :, in characters
 static int code_count, code_size;
 static char *code_listed;   // the names shown in the list, one per line, to see a change
@@ -426,7 +427,7 @@ static intptr_t code_change_id;   // the action of ui-onchange on it, 0 for none
 static void code_forget(void) {
   if (code_timer) { IupDestroy(code_timer); }
   if (code_focus) { IupDestroy(code_focus); }
-  code_text = code_list = code_timer = code_focus = 0;
+  code_text = code_list = code_timer = code_focus = code_left = 0;
   free(code_names);
   free(code_listed);
   code_names = 0;
@@ -557,6 +558,14 @@ static int on_code_word(Ihandle *ih, char *text, int item, int state) {
   return IUP_DEFAULT;
 }
 
+static void code_font(void) {   // the font of the box (the list keeps the one of the dialog, smaller)
+#ifdef _WIN32
+  IupSetStrf(code_text, "FONT", "Courier New, %d", code_size);
+#else
+  IupSetStrf(code_text, "FONT", "Monospace, %d", code_size);
+#endif
+}
+
 Ihandle *lug_code(void) {
   if (code_text) { return lug_textarea(); }   // one at a time
   code_win = current;
@@ -573,11 +582,7 @@ Ihandle *lug_code(void) {
   IupSetAttribute(code_text, "VISIBLELINES", "16");
   IupSetAttribute(code_text, "VISIBLECOLUMNS", "60");
   IupSetAttribute(code_text, "WORDWRAP", "NO");
-#ifdef _WIN32
-  IupSetAttribute(code_text, "FONT", "Courier New, 10");
-#else
-  IupSetAttribute(code_text, "FONT", "Monospace, 10");
-#endif
+  code_font();
   IupSetCallback(code_text, "VALUECHANGED_CB", (Icallback) on_code_change);
   code_paper();
   code_timer = IupTimer();
@@ -588,6 +593,7 @@ Ihandle *lug_code(void) {
   IupSetCallback(code_focus, "ACTION_CB", (Icallback) on_code_focus);
   Ihandle *side[3] = {label, code_list, 0};
   Ihandle *left = IupVboxv(side);
+  code_left = left;
   IupSetAttribute(left, "GAP", "2");
   Ihandle *both[3] = {left, code_text, 0};
   Ihandle *row = IupHboxv(both);
@@ -746,11 +752,19 @@ void lug_menu_end(void) { if (menu_top > 0) { --menu_top; } }
 
 
 // The widget shown or hidden; hidden, it takes no room.
+// For ui-code it is the list of the words that goes (the box stays): more room for the code.
 void lug_visible(Ihandle *ih, intptr_t f) {
   if (!ih) { return; }
+  int code = ih == code_text && code_left;
+  if (code) { ih = code_left; }
   IupSetAttribute(ih, "VISIBLE", f ? "YES" : "NO");
   IupSetAttribute(ih, "FLOATING", f ? "NO" : "IGNORE");
   if (IupGetAttribute(ih, "WID")) { IupRefresh(ih); }
+  if (code) {   // the list filled while it was hidden may not be there: made again, and the colours
+    free(code_listed);
+    code_listed = 0;
+    code_colour();
+  }
 }
 
 static void frame_place(void);
@@ -1647,6 +1661,15 @@ void lug_code_theme(intptr_t n) {   // 0 default, 1 colorforth, 2 light, 3 solar
   if (n < 0 || n > 5) { return; }
   code_theme = (int) n;
   if (code_text) { code_paper(); code_colour(); }
+}
+void lug_code_size(intptr_t n) {   // the size of the text of the box, in points (6 to 48)
+  if (n < 6 || n > 48) { return; }
+  code_size = (int) n;
+  if (code_text) {
+    code_font();
+    if (IupGetAttribute(code_text, "WID")) { IupRefresh(code_text); }
+    code_colour();
+  }
 }
 void lug_hand(intptr_t hand) { if (canvas) { IupSetAttribute(canvas, "CURSOR", hand ? "HAND" : "ARROW"); } }
 

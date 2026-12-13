@@ -51,8 +51,11 @@ func main() {
 	iconFile := flag.String("icon", "", "the icon, a square PNG")
 	files := flag.String("files", "", "a folder: its files go under assets/resources")
 	sign := flag.String("sign", "", "a PEM file with the key and the certificate")
+	manifest := flag.String("manifest", "", "a compiled manifest used as it is (merged APK: see build_all_apk.sh)")
+	dex := flag.String("dex", "", "a dex file added as classes2.dex (the Java of the classic app)")
+	assets := flag.String("assets", "", "a folder: its files go under assets/ as they are")
 	flag.Parse()
-	if err := pack(*template, *out, *id, *label, *version, *iconFile, *files, *sign, flag.Args()); err != nil {
+	if err := pack(*template, *out, *id, *label, *version, *iconFile, *files, *sign, *manifest, *dex, *assets, flag.Args()); err != nil {
 		fmt.Fprintln(os.Stderr, "lugpack:", err)
 		os.Exit(1)
 	}
@@ -76,7 +79,7 @@ func versionCode(v string) int {
 	return n
 }
 
-func pack(template, out, id, label, version, iconFile, files, sign string, libs []string) error {
+func pack(template, out, id, label, version, iconFile, files, sign, manifestFile, dexFile, assets string, libs []string) error {
 	entries, err := apk.ReadTemplate(template)
 	if err != nil {
 		return err
@@ -94,7 +97,12 @@ func pack(template, out, id, label, version, iconFile, files, sign string, libs 
 	}
 	values := apk.ManifestValues{Package: id, Label: label, Version: version,
 		Build: versionCode(version), Library: "libiupapp.so"}
-	if data, err = apk.PatchManifest(data, values); err != nil {
+	if manifestFile != "" {
+		// a manifest made by aapt2 (package, version and entry library already in it)
+		if data, err = os.ReadFile(manifestFile); err != nil {
+			return err
+		}
+	} else if data, err = apk.PatchManifest(data, values); err != nil {
 		return err
 	}
 	if err := manifest.SetContent(data); err != nil {
@@ -126,19 +134,34 @@ func pack(template, out, id, label, version, iconFile, files, sign string, libs 
 		if err != nil {
 			return err
 		}
-		e, err := apk.NewEntry("lib/"+abi+"/libiupapp.so", so, zip.Store, apk.AlignLib)
+		e, err := apk.NewEntry("lib/"+abi+"/"+filepath.Base(path), so, zip.Store, apk.AlignLib)
 		if err != nil {
 			return err
 		}
 		entries = append(entries, e)
 	}
 
-	if files != "" {
-		err := filepath.WalkDir(files, func(path string, d fs.DirEntry, err error) error {
+	if dexFile != "" {
+		b, err := os.ReadFile(dexFile)
+		if err != nil {
+			return err
+		}
+		e, err := apk.NewEntry("classes2.dex", b, zip.Deflate, 0)
+		if err != nil {
+			return err
+		}
+		entries = append(entries, e)
+	}
+
+	for _, src := range []struct{ dir, prefix string }{{files, "assets/resources/"}, {assets, "assets/"}} {
+		if src.dir == "" {
+			continue
+		}
+		err := filepath.WalkDir(src.dir, func(path string, d fs.DirEntry, err error) error {
 			if err != nil || d.IsDir() {
 				return err
 			}
-			rel, err := filepath.Rel(files, path)
+			rel, err := filepath.Rel(src.dir, path)
 			if err != nil {
 				return err
 			}
@@ -146,7 +169,7 @@ func pack(template, out, id, label, version, iconFile, files, sign string, libs 
 			if err != nil {
 				return err
 			}
-			e, err := apk.NewEntry("assets/resources/"+filepath.ToSlash(rel), b, zip.Deflate, 0)
+			e, err := apk.NewEntry(src.prefix+filepath.ToSlash(rel), b, zip.Deflate, 0)
 			if err != nil {
 				return err
 			}

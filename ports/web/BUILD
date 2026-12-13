@@ -95,6 +95,8 @@ for _name in ['qaranta', 'qaranta_play', 'ui_qaranta']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/qaranta/%s.fs' % _name)]
 # The boards of the windows above, included as ../board_themes.fs.
 WEB_ITEMS += [Copy('$dst/web/board_themes.fs', '$src/examples/games/board_themes.fs')]
+# The settings they keep (localStorage on the web), included as ../ui_prefs.fs; Lugforth live too.
+WEB_ITEMS += [Copy('$dst/web/ui_prefs.fs', '$src/examples/games/ui_prefs.fs')]
 
 # Other games and demos: no page of their own, they run with
 # terminal.html?run=<file>.fs (the pages of the site link them like that).

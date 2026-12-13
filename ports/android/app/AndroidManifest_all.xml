@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The manifest of the APK that holds the three versions (build_all_apk.sh): the start
+     screen, the web version, the SDL2 version (ports/android/app/AndroidManifest.xml) and the
+     IUP version (the template APK of iup-go: its activities, AndroidX providers, resources).
+     The resources are the template's: they are looked up in it (aapt2 link -I). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+   
+    package="org.lugforth.app">
+  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+  <uses-feature android:glEsVersion="0x00020000" />
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <queries>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="http" /></intent>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="mailto" /></intent>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="tel" /></intent>
+  </queries>
+  <permission android:name="org.lugforth.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      android:protectionLevel="signature" />
+  <uses-permission android:name="org.lugforth.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+
+  <application android:label="lugforth"
+      android:theme="@*io.github.gen2brain.iupgo.template:style/AppTheme" android:icon="@*io.github.gen2brain.iupgo.template:mipmap/ic_launcher"
+      android:name="io.github.gen2brain.iupgo.IupApplication"
+      android:allowBackup="false" android:hardwareAccelerated="true" android:largeHeap="true"
+      android:supportsRtl="true" android:extractNativeLibs="false"
+      android:networkSecurityConfig="@*io.github.gen2brain.iupgo.template:xml/iup_network_security"
+      android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+      android:enableOnBackInvokedCallback="false">
+
+    <!-- The start screen -->
+    <activity android:name="org.lugforth.app.LauncherActivity" android:exported="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+
+    <!-- The web build in a WebView -->
+    <activity android:name="org.lugforth.app.WebActivity" android:exported="false"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+        android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+        android:windowSoftInputMode="adjustResize" />
+
+    <!-- Lugforth as libmain.so inside SDLActivity, in a process of its own -->
+    <activity android:name="org.lugforth.app.SdlActivity" android:exported="false"
+        android:process=":sdl"
+        android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+        android:screenOrientation="unspecified"
+        android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+
+    <!-- The IUP version: started from the start screen, no launcher icon of its own -->
+    <activity android:name="io.github.gen2brain.iupgo.IupLaunchActivity"
+        android:theme="@*io.github.gen2brain.iupgo.template:style/IupLaunchTheme" android:exported="false"
+        android:configChanges="orientation|screenSize|keyboardHidden" android:noHistory="true" />
+    <meta-data android:name="ENTRY_LIBRARY" android:value="libiupapp.so" />
+    <provider android:name="androidx.core.content.FileProvider" android:exported="false"
+        android:authorities="org.lugforth.app.iupclipboard" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+          android:resource="@*io.github.gen2brain.iupgo.template:xml/iup_clipboard_paths" />
+    </provider>
+    <activity android:name="io.github.gen2brain.iupgo.IupActivity" android:exported="false"
+        android:theme="@*io.github.gen2brain.iupgo.template:style/IupActivityTheme" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+    <receiver android:name="io.github.gen2brain.iupgo.IupNotifyReceiver" android:exported="false" />
+    <provider android:name="androidx.startup.InitializationProvider" android:exported="false"
+        android:authorities="org.lugforth.app.androidx-startup">
+      <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer"
+          android:value="androidx.startup" />
+      <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+          android:value="androidx.startup" />
+      <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+          android:value="androidx.startup" />
+    </provider>
+    <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver"
+        android:permission="android.permission.DUMP" android:enabled="true"
+        android:exported="true" android:directBootAware="false">
+      <intent-filter><action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" /></intent-filter>
+      <intent-filter><action android:name="androidx.profileinstaller.action.SKIP_FILE" /></intent-filter>
+      <intent-filter><action android:name="androidx.profileinstaller.action.SAVE_PROFILE" /></intent-filter>
+      <intent-filter><action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" /></intent-filter>
+    </receiver>
+  </application>
+</manifest>

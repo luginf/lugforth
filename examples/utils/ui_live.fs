@@ -33,6 +33,8 @@
 
 ui
 
+include ../games/ui_prefs.fs
+
 0 value w-code   0 value w-out
 
 ( ---- What the code prints: kept here, and still sent where it went before ---- )
@@ -110,14 +112,33 @@ create w-themes #themes cells allot   w-themes #themes cells 0 fill
    ui-dark@ if  dup 0= if drop 0 exit then  1 = if 1 else 3 then
    else  dup 0= if drop 2 exit then  1 = if 4 else 5 then then ;
 : set-theme ( n -- )
-   dup to theme  dup scheme ui-code-theme!
+   dup to theme  dup s" theme" pref!  dup scheme ui-code-theme!
    #themes 0 do  i over = i theme-box @ ui-value!  loop drop ;
 : theme-default ( -- )   0 set-theme ;
 : theme-colorforth ( -- )   1 set-theme ;
 : theme-solarized ( -- )   2 set-theme ;
 0 value w-dark
-: dark-changed ( -- )   ui-dark@ w-dark ui-value!  theme set-theme ;
+: dark-01 ( -- n )   ui-dark@ if 1 else 0 then ;
+: dark-changed ( -- )   ui-dark@ w-dark ui-value!  dark-01 s" dark" pref!  theme set-theme ;
 : toggle-dark ( -- )   ui-dark@ 0= ui-dark! ;
+
+( ---- Settings: the word list and the size of the code ---- )
+\ The list of the words ui-code shows beside the code can be folded (ui-visible! on the box):
+\ more room for the code on a small screen. The Android app (ports/android/iup/start.fs
+\ defines android?) starts with it folded and the text bigger.
+0 value w-words
+-1 value words-shown
+10 value code-size
+: show-words ( f -- )   dup to words-shown  dup 1 and s" words" pref!  w-code ui-visible!
+   w-words if words-shown w-words ui-value! then ;
+: toggle-words ( -- )   words-shown 0= show-words ;
+: size! ( n -- )   6 max 40 min dup to code-size  dup s" size" pref!  ui-code-size! ;
+\ on the phone: once the window is shown (the colours and the list are made by then)
+[defined] android? [if] 0 14 [else] -1 10 [then] 2constant view-defaults
+: apply-view ( -- )   \ the list and the size kept by the last run, else the defaults of the system
+   view-defaults swap s" words" pref@ 0<> show-words  s" size" pref@ size! ;
+: bigger ( -- )   code-size 2 + size! ;
+: smaller ( -- )   code-size 2 - size! ;
 
 ( ---- Help: the manual ---- )
 \ In the browser, the page of the manual on GitHub (the build carries no copy). Elsewhere the
@@ -194,15 +215,21 @@ s" 10 0 do i square . loop" line
        s" Solarized" ['] theme-solarized ui-check-item 2 theme-box !
      ]ui-menu
      s" Dark mode" ['] toggle-dark ui-check-item to w-dark
+     s" Word list" ['] toggle-words ui-check-item to w-words
+     s" Bigger text" ['] bigger ui-item
+     s" Smaller text" ['] smaller ui-item
    ]ui-menu
    s" Help" ui-menu[
      s" Manual" ['] manual ui-item
      s" Forth words" ['] words-page ui-item
      s" Website" ['] website ui-item
    ]ui-menu
+   s" live" prefs-app   \ what the last run kept (the file may say anything: checked)
+   dark-01 s" dark" pref@  dup dark-01 <> if 0<> ui-dark! else drop then
+   0 s" theme" pref@  dup 0 #themes within if to theme else drop then
    ['] dark-changed ui-ondark  dark-changed
-   theme set-theme
-   sample sample# w-code ui-text! ;
+   sample sample# w-code ui-text!
+   [defined] android? [if]  300 ['] apply-view ui-after  [else]  apply-view  [then] ;
 
 [defined] live-test [if] [else]   \ ui_live_tests.fs builds the window itself
 build

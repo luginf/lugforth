@@ -18,6 +18,7 @@
 \ In the browser: terminal.html?run=ui_live.fs, driven over CDP (docs/en/dev/FEATURES.md).
 
 0 value live-test
+include ../games/ui_prefs.fs   -1 to pf-off   \ the tests keep nothing
 include ui_live.fs
 build
 
@@ -47,6 +48,13 @@ s" ui_live_test.tmp" w/o create-file throw value tmp
 s" : x 1 ;" tmp write-file throw  tmp close-file throw
 s" ui_live_test.tmp" ui-tf-read  s" : x 1 ;" str=  s" a file is read" check
 s" ui_live_test.tmp" delete-file drop
+words-shown s" the word list is shown at first" check
+toggle-words  words-shown 0= s" the word list folded" check
+toggle-words  words-shown s" and shown again" check
+10 size! bigger code-size 12 = s" bigger text" check
+smaller smaller code-size 8 = s" smaller text" check
+2 size! code-size 6 = s" the size stops at 6" check
+10 size!
 sample sample# s" square" has?  s" the first text" check
 
 passed . ." passed, " failed . ." failed" cr

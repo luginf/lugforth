@@ -97,3 +97,22 @@ fetched by `go` itself): no SDK, gradle or javac.
   dialogs): the list, Converter (the row wraps), QARANTA (board, buttons on two
   lines), Back to the list. The first build ran on the maintainer's phone (arm64),
   where the rows went past the edge of the screen: the wrapping came from that.
+
+**One APK with the three versions** (2026-12-13)
+
+    SDL_SRC=... ANDROID_NDK_HOME=... ports/android/build_all_apk.sh [abi]
+    adb install -r out/android/lugforth-all.apk
+
+`build_all_apk.sh` runs `build_apk.sh` and `build_iup_apk.sh`, then puts them in one package
+(`org.lugforth.app`, signed with the key of `out/android/debug.keystore`, so it updates the
+classic APK in place). The base is the template APK of iup-go (IUP's Java, AndroidX, resources);
+`pack.go` adds the Java of the classic app as `classes2.dex`, its assets (`web`, `examples`,
+`lib`, `forth`, `logo.png`) and its libraries (`libSDL2`, `libSDL2_ttf`, `libmain`). The manifest
+is `app/AndroidManifest_all.xml`, compiled by `aapt2 link -I template.apk` so that the resource
+ids stay those of the template's `resources.arsc`. The start screen has a third card, "Native
+windows (UI)", shown when `io.github.gen2brain.iupgo.IupLaunchActivity` is in the package; it
+starts the IUP version, whose own launcher entry is removed. The examples exist twice in the
+APK (`assets/examples` for web and SDL2, `assets/resources/examples` for IUP): about 8 MB for
+armeabi-v7a. The separate IUP APK (`org.lugforth.iup`) stays buildable; uninstall it once this
+one is installed. Built for armeabi-v7a (Nexus 7); the start screen and the three versions were
+not opened from here.

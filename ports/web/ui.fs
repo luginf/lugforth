@@ -515,6 +515,12 @@ r~
     if (kind === 'name') { return 'color:' + t[6] + ';font-weight:bold;text-decoration:underline;'; }
     return 'color:' + t[5] + ';';
   }
+  U.codeSize = 10;   // points, ui-code-size!
+  U.setCodeSize = function(n) {
+    if (!(n >= 6 && n <= 48)) { return; }
+    U.codeSize = n;
+    U.widgets.forEach(function(w) { if (w && w.uiSize) { w.uiSize(); } });
+  };
   U.setCodeTheme = function(n) {
     if (!(n >= 0 && n < THEMES.length)) { return; }
     U.codeTheme = n;
@@ -629,6 +635,13 @@ r~
       });
     }
     ta.uiRefresh = draw;
+    ta.uiList = function(f) { side.style.display = f ? '' : 'none'; };   // ui-visible! on the box
+    ta.uiSize = function() {   // 13px, 1.4 high is 10 points
+      var px = Math.round(U.codeSize * 1.3) + 'px/1.4 monospace';
+      ta.style.font = px; pre.style.font = px;
+      pre.scrollTop = ta.scrollTop;
+    };
+    ta.uiSize();
     ta.uiTheme = function() {
       var t = THEMES[U.codeTheme];
       area.style.background = t[0]; list.style.background = t[0]; list.style.color = t[1];
@@ -1543,6 +1556,7 @@ r~
   U.visible = function(w, f) {   // hidden, it takes no room
     var e = U.get(w);
     if (!e) { return; }
+    if (e.uiList) { e.uiList(f); return; }   // ui-code: only its list of words
     if (f) { e.style.display = e.uiDisplay !== undefined ? e.uiDisplay : ''; return; }
     if (e.style.display !== 'none') { e.uiDisplay = e.style.display; }
     e.style.display = 'none';
@@ -1775,6 +1789,9 @@ JSWORD: ui-test-mouse { x y kind }
 ~
 JSWORD: ui-js-on-hover { id }
   if (context.ui.canvas) { context.ui.canvas.uiHover = id; }
+~
+JSWORD: ui-code-size! { n }
+  context.ui.setCodeSize(n);
 ~
 JSWORD: ui-code-theme! { n }
   context.ui.setCodeTheme(n);

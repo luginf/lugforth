@@ -24,6 +24,9 @@ ui
 \ the programs end with `ui-run bye`: here bye goes back to the list, not out of the app
 : bye ( -- ) ;
 
+\ the programs that look at it (Lugforth live) fold what takes room on a phone
+: android? ( -- f )   true ;
+
 create failed 256 allot   0 value failed#   \ what went wrong last, shown on the list
 0 value why   \ the label of the list that shows it
 : failed+ ( a n -- )   255 failed# - min 0 max >r  failed failed# + r@ cmove  r> +to failed# ;

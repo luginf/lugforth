@@ -242,7 +242,7 @@ def main():
                  'ui_convert.fs', 'ui_draw.fs', 'ui_pig.fs', 'ui_live.fs',
                  'ui_desktop.fs', 'desk_icons.fs', 'term_grid.fs',
                  'chess.html', 'gfx_chess.fs', 'chess.fs', 'chess_art.fs', 'chess_art_vec.fs', 'chess_play.fs',
-                 'chess_console.fs', 'ui_chess.fs', 'board_themes.fs',
+                 'chess_console.fs', 'ui_chess.fs', 'board_themes.fs', 'ui_prefs.fs',
                  'draughts.html', 'gfx_draughts.fs', 'draughts.fs', 'draughts_play.fs',
                  'draughts_console.fs', 'ui_draughts.fs',
                  'qaranta.fs', 'qaranta_play.fs', 'ui_qaranta.fs'):

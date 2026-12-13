@@ -2153,3 +2153,27 @@ used. Details in `examples/games/qaranta/README.md`.
   ink, edged with the other colour; on a phone the built-in keyboard no
   longer comes up over the window. Tried in headless Chromium, desktop
   and Pixel 5 profile.
+
+## Settings, face to face, figures (ui_qaranta, ui_chess, ui_draughts, ui_live) - 2026-12-13
+
+- `examples/games/ui_prefs.fs`: `s" name" prefs-app`, `default s" key" pref@`, `n s" key" pref!`.
+  Numbers only, kept as lines `program.key=n`. PC and Android: the file `ui-settings.ini` in
+  the folder of `lugforth.ini` (`LUGFORTH_HOME`, else `$XDG_CONFIG_HOME/lugforth`, else
+  `~/.config/lugforth`); the IUP app for Android sets `LUGFORTH_HOME` to `<resources>/../settings`
+  (`main_android.cpp`), because IUP copies the resources again at each update. Web:
+  `localStorage` key `lugui-prefs` (a JSWORD in the same file, no change to the ui library).
+  Tested: PC (lugforth and lugforth-mini), web (headless Chrome: a value kept from one load of the
+  page to the next). Not tried: the file on a real Android. A test sets `-1 to pf-off` before
+  the program loads: nothing is read or written (`ui_live_tests.fs` does).
+- Kept: QARANTA board, pieces, figures or dots, face to face, level, dark mode; Chess board,
+  pieces, promotion, face to face, level, dark mode; Draughts board, face to face, level, dark
+  mode; Lugforth live colour scheme, dark mode, word list shown, text size.
+- Face to face (menu Game, key `v`): two players on both sides of a flat tablet. QARANTA: under
+  the pieces of the top side the dots (from the other end) or the figures (drawn from 3 by 5
+  squares of our own, ui-print cannot turn) are upside down and at the top of the square. Chess:
+  the pieces of the top side are turned by a half turn (the vector polygons round the middle of
+  the piece, the pixel rows read backwards). Draughts: the pieces are round; a king shows a
+  crown (turned for the top side) instead of the gold disc while it is on.
+- QARANTA, menu Pieces: "Moves left as dots" or "as figures" for all four looks of pieces (key `d`);
+  the Original pieces start with figures, the others with dots, until the menu says otherwise.
+  The figures are small on a small window (one pixel a square under 66 px): made for a tablet.

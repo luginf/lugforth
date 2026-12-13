@@ -13,7 +13,8 @@
 \   lugforth examples/games/qaranta/ui_qaranta.fs
 \   terminal.html?run=ui_qaranta.fs   (the web build)
 \ Click a piece, then the square where it goes. The dots under a piece are
-\ the moves it has left. Keys: n new, u undo, f sides, t two players,
+\ the moves it has left. Keys: n new, u undo, f sides, t two players, v face to face (what is under the
+\ pieces of the top side is turned upside down), d dots or figures for the moves left,
 \ 1 to 5 the level, c the next board (the menu Board: board_themes.fs, and
 \ Original, the look of the game of the author), p the next pieces (the menu
 \ Pieces: colour, black and white, ink, original).
@@ -23,16 +24,20 @@ ui
 include qaranta.fs
 include qaranta_play.fs
 include ../board_themes.fs
+include ../ui_prefs.fs
 
 56 value sq-size      \ a square: it follows the size of the window
 0 value board-x   0 value board-y   \ the top left of the board on the canvas
 
 0 value w-status   0 value w-info   0 value w-stamina   0 value w-two
-create w-ticks 18 cells allot   w-ticks 18 cells 0 fill
+create w-ticks 21 cells allot   w-ticks 21 cells 0 fill
 \ the ticked lines of the menus: 0 to 4 the levels, 5 to 10 the boards, 11 to 13 the
-\ pieces, 14 play white, 15 play black, 16 and 17 the original board and pieces
+\ pieces, 14 play white, 15 play black, 16 and 17 the original board and pieces, 18 the
+\ moves left as dots, 19 as figures, 20 face to face
 : tick-at ( i -- a )   cells w-ticks + ;
 0 value thinking
+0 value face2face      \ two players face to face: what is under the pieces of the top side is turned
+0 value count-numbers  \ the moves left: dots (0) or figures (1), whatever the pieces
 0 value w-dark   \ the tick of the item Dark mode (ui-dark@)
 
 ( ---- Drawing on the canvas ---- )
@@ -72,15 +77,46 @@ create w-ticks 18 cells allot   w-ticks 18 cells 0 fill
      3 of cx cy h o + ink board-disc  cx cy h t - o - paper board-disc endof   \ Circle: o
    endcase ;
 
+( ---- The moves left as figures: 3 by 5 squares, which a turned digit needs ---- )
+create digit-font
+  7 c, 5 c, 5 c, 5 c, 7 c,   2 c, 6 c, 2 c, 2 c, 7 c,   7 c, 1 c, 7 c, 4 c, 7 c,   7 c, 1 c, 7 c, 1 c, 7 c,
+  5 c, 5 c, 7 c, 1 c, 1 c,   7 c, 4 c, 7 c, 1 c, 7 c,   7 c, 4 c, 7 c, 5 c, 7 c,   7 c, 1 c, 1 c, 1 c, 1 c,
+: figure-cell ( -- n )   sq-size 11 * 360 / piece-style 3 = if 2 else 1 then max ;   \ a square of the figure, in pixels
+: draw-figure {: n x y turned rgb | c :}   \ x y: the top left of the 3 by 5 cells; turned: upside down
+   figure-cell to c
+   5 0 do
+     digit-font n 5 * + i + c@
+     3 0 do
+       dup 4 i rshift and if
+         turned if 2 i - 4 j - else i j then
+         c * y + swap c * x + swap  c c rgb board-rect
+       then
+     loop drop
+   loop ;
+: figure-under {: n turned x y rgb | c rel :}   \ at the foot of a square, at its top when turned
+   figure-cell to c   sq-size 60 * 72 / to rel
+   n  x sq-size c 3 * - 2/ +
+   y turned if sq-size rel - c 5 * - else rel then +
+   turned rgb draw-figure ;
+
 : piece-colours ( p -- rim body ink )
    piece-style if
      piece-side if $f0f0f0 $141414 $ffffff else $141414 $ffffff $000000 then exit
    then
    piece-side if $9a9a9a $26262e $78b4ff else $6a6a6a $f4efe2 $c02828 then ;
-: pips {: p x y | n rim body ink :}   \ the moves left: a dot each, under the piece
+: turned? ( up -- f )   face2face if 0= else drop 0 then ;   \ the pieces of the top side, face to face
+: pips {: p x y turned | n rim body ink dx dy :}   \ the moves left: a dot each, under the piece
    p stamina-left to n   p piece-colours to ink to body to rim
+   count-numbers if
+     piece-style if
+       n turned x 1+ y 1+ rim figure-under   n turned x y body figure-under
+     else n turned x y ink figure-under then
+     exit
+   then
    7 0 do
-     x 16 * 15 i 7 * + part +  y 16 * 66 part +
+     15 i 7 * +  turned if negate 72 + then to dx    \ in 72nds, from the right when turned
+     66  turned if negate 72 + then to dy
+     x 16 * dx part +  y 16 * dy part +
      i n < if
        piece-style if
          2dup 3 part rim board-disc  2 part body board-disc
@@ -97,20 +133,23 @@ create w-ticks 18 cells allot   w-ticks 18 cells 0 fill
      2 of h 13 16 */ to h  h negate h negate pt  h h negate pt  h h pt  h negate h pt  board-fill endof
      3 of cx cy h 15 16 */ rgb board-disc endof
    endcase ;
-create figure 1 allot
-: print-char {: c x y scale rgb :}
-   c figure c!  rgb ui-ink  scale ui-print-scale  figure 1 x y ui-print  1 ui-print-scale ;
-: original-piece {: p x y paper up | scale k :}
-   p piece-kind to k   sq-size 32 / 1 max to scale
+: original-piece {: p x y paper up | scale k turned ink bx by :}
+   p piece-kind to k   sq-size 32 / 1 max to scale   up turned? to turned
    cx 2 part + to cx   cy 2 part + to cy
    k up 23 part paper -40 shade flat-shape
    cx 2 part - to cx   cy 2 part - to cy
    k up 23 part  p piece-side if $50525e else $8890a0 then  flat-shape
    k up 21 part  p piece-side if $1c1c22 else $eef2f8 then  flat-shape
-   p stamina-left [char] 0 +
-   x sq-size + scale 9 * -
-   p piece-side if y sq-size + scale 9 * - else y scale 2* + then
-   scale   paper $748094 = if $ffffff else $20242c then   print-char ;
+   count-numbers if   \ the figure in a corner: top right for white, bottom right for black
+     paper $748094 = if $ffffff else $20242c then to ink
+     x sq-size + figure-cell 3 * - scale - to bx
+     p piece-side if y sq-size + figure-cell 5 * - scale - else y scale + then to by
+     turned if
+       x 2* sq-size + bx - figure-cell 3 * - to bx
+       y 2* sq-size + by - figure-cell 5 * - to by
+     then
+     p stamina-left bx by turned ink draw-figure
+   else p x y turned pips then ;
 : draw-piece {: p x y paper | rim body ink up :}   \ paper: the colour of the square
    p piece-colours to ink to body to rim
    x 16 * 36 part + to cx   y 16 * 32 part + to cy
@@ -126,7 +165,7 @@ create figure 1 allot
        cx cy 28 part rim board-disc   cx cy 26 part body board-disc
        p piece-kind up ink body 0 symbol
      then
-     p x y pips
+     p x y up turned? pips
    then ;
 : draw-void {: sq x y :}   \ a square that has collapsed
    x y sq-size sq-size  sq last-square? if $5a4a30 else $1e1e22 then board-rect
@@ -192,11 +231,14 @@ create text 100 allot   0 value text#
 : ticked? ( i -- f )   \ the line of the menu that says what is chosen
    dup 16 = if drop original? exit then
    dup 17 = if drop piece-style 3 = exit then
+   dup 18 = if drop count-numbers 0= exit then
+   dup 19 = if drop count-numbers 0<> exit then
+   dup 20 = if drop face2face 0<> exit then
    dup 5 < if 1+ level = exit then
    dup 11 < if 5 - board-theme = exit then
    dup 14 < if 11 - piece-style = exit then
    14 = if computer 1 = else computer 0= then ;
-: ticks ( -- )   18 0 do i ticked? i tick-at @ ui-value! loop ;
+: ticks ( -- )   21 0 do i ticked? i tick-at @ ui-value! loop ;
 : status ( -- )
    status-line w-status show
    text0
@@ -237,12 +279,19 @@ defer next-think
      mouse-over
      ui-mouse board-y - swap board-x - swap  sq-size screen> click
    then ;
-: level! ( n -- )   to level status ;
+: keep ( n a n -- )   pref! ;
+: level! ( n -- )   dup to level  s" level" keep  status ;
 : level-1 1 level! ;   : level-2 2 level! ;   : level-3 3 level! ;   : level-4 4 level! ;
 : level-5 5 level! ;
-: theme! ( n -- )   to board-theme refresh ;
+: theme! ( n -- )   dup to board-theme  s" board" keep  refresh ;
 : next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
-: pieces! ( n -- )   to piece-style refresh ;
+: counts! ( n -- )   dup to count-numbers  s" figures" keep  refresh ;
+: dots 0 counts! ;   : figures 1 counts! ;
+: pieces! ( n -- )   \ the original pieces show figures, the others dots, until the menu says otherwise
+   dup 3 = if 1 to count-numbers else piece-style 3 = if 0 to count-numbers then then
+   dup to piece-style  s" pieces" keep  count-numbers s" figures" keep  refresh ;
+: face! ( f -- )   dup to face2face  s" face" keep  refresh ;
+: face-to-face ( -- )   face2face 0= face! ;
 : colour-pieces 0 pieces! ;   : bw-pieces 1 pieces! ;   : ink-pieces 2 pieces! ;
 : original-pieces 3 pieces! ;
 : original-theme original-board theme! ;
@@ -263,6 +312,8 @@ defer next-think
      [char] t of two! endof
      [char] c of next-theme endof
      [char] p of next-pieces endof
+     [char] d of count-numbers 0= counts! endof
+     [char] v of face-to-face endof
      dup [char] 1 [char] 6 within if dup [char] 0 - level! then
    endcase ;
 : rules ( -- )
@@ -295,7 +346,16 @@ This is a non-commercial port to Lugforth.| ui-message ;
 : author-page ( -- )   s" https://qarantagame.itch.io/qaranta" ui-browse ;
 : website ( -- )   s" https://luginf.github.io/lugforth/" ui-browse ;
 
-: dark-changed ( -- )   ui-dark@ w-dark ui-value!  refresh ;
+: dark-01 ( -- n )   ui-dark@ if 1 else 0 then ;
+: dark-changed ( -- )   ui-dark@ w-dark ui-value!  dark-01 s" dark" keep  refresh ;
+: load-prefs ( -- )   \ what the last run kept; checked, the file may say anything
+   s" qaranta" prefs-app
+   board-theme s" board" pref@  dup 0 board-themes within if to board-theme else drop then
+   piece-style s" pieces" pref@  dup 0 4 within if to piece-style else drop then
+   count-numbers s" figures" pref@  0<> to count-numbers
+   0 s" face" pref@  0<> to face2face
+   level s" level" pref@  dup 1 6 within if to level else drop then
+   dark-01 s" dark" pref@  dup dark-01 <> if 0<> ui-dark! else drop then ;
 
 : build ( -- )
    s" QARANTA" ui-window
@@ -316,6 +376,7 @@ This is a non-commercial port to Lugforth.| ui-message ;
      s" Play white" ['] play-white ui-check-item 14 tick-at !
      s" Play black" ['] play-black ui-check-item 15 tick-at !
      s" Two players" ['] two! ui-check-item to w-two
+     s" Face to face" ['] face-to-face ui-check-item 20 tick-at !
      s" Dark mode" ['] toggle-dark ui-check-item to w-dark
      s" Quit" ['] ui-quit ui-item
    ]ui-menu
@@ -335,6 +396,8 @@ This is a non-commercial port to Lugforth.| ui-message ;
      s" Black and white" ['] bw-pieces ui-check-item 12 tick-at !
      s" Ink" ['] ink-pieces ui-check-item 13 tick-at !
      s" Original" ['] original-pieces ui-check-item 17 tick-at !
+     s" Moves left as dots" ['] dots ui-check-item 18 tick-at !
+     s" Moves left as figures" ['] figures ui-check-item 19 tick-at !
    ]ui-menu
    s" Help" ui-menu[
      s" How to play" ['] rules ui-item
@@ -343,7 +406,7 @@ This is a non-commercial port to Lugforth.| ui-message ;
      s" Website" ['] website ui-item
    ]ui-menu
    ['] on-key ui-onkey
-   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value! ;
+   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value!   load-prefs ;
 
 [defined] qaranta-no-run [if] [else]
 ms-ticks qaranta-seed !

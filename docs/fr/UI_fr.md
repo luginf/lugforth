@@ -201,7 +201,7 @@ elle.
 | `ui-front` | `( win -- )` | au-dessus des autres, plus réduite |
 | `ui-use` | `( win -- )` | le dessin va à cette fenêtre, jusqu'au prochain événement |
 | `ui-maximize` | `( -- )` | la fenêtre en construction prend tout l'écran |
-| `ui-visible!` | `( f w -- )` | montre ou cache un élément; caché, il ne prend pas de place |
+| `ui-visible!` | `( f w -- )` | montre ou cache un élément; caché, il ne prend pas de place ; sur la poignée de `ui-code`, montre ou cache la liste des mots (la zone reste) |
 
 `ui-quit` dans une seconde fenêtre ne ferme qu'elle. Jusqu'à 16
 fenêtres.
@@ -249,6 +249,7 @@ l'origine est en haut à gauche.
 | `ui-onhover` | `( xt -- )` | xt s'exécute quand la souris bouge sur la toile sans bouton enfoncé : voir `ui-mouse` |
 | `ui-browse` | `( a n -- )` | ouvre une adresse web (`http`, `https`) dans le navigateur ; sur le web, et quand c'est impossible, l'affiche dans un message |
 | `ui-hand` | `( f -- )` | vrai : le pointeur sur la toile est une main, comme sur un lien ; faux : celui d'habitude |
+| `ui-code-size!` | `( n -- )` | la taille du texte de `ui-code`, en points, de 6 à 48 (10 au départ). Pas encore sur Haiku : le mot ne fait rien |
 | `ui-code-theme!` | `( n -- )` | les couleurs de `ui-code` : 0 défaut, 1 colorforth, 2 défaut sur fond clair, 3 solarized, 4 colorforth et 5 solarized sur fond clair (les thèmes de `writhdeck`, avec leur fond). Pas encore sur Haiku : le mot n'y fait rien |
 | `ui-dark@` | `( -- f )` | vrai en mode sombre. Sur le web il suit le bouton de chaque barre de titre (gardé par le navigateur, sinon le choix du système), et les fenêtres foncent ; ailleurs c'est seulement un état que fixe `ui-dark!`, les fenêtres gardent les couleurs du système |
 | `ui-dark!` | `( f -- )` | mode sombre ou non ; lance l'action de `ui-ondark` |

@@ -23,7 +23,8 @@
 \ (the 12x12 of chess_art.fs, a whole number of times as large). The board
 \ follows the size of the window; a red frame shows a king in check.
 \ Keys: n new, u undo,
-\ f sides, t two players, 1 to 6 the level, q r b k the promotion, s the
+\ f sides, t two players, v face to face (the pieces of the top side upside down),
+\ 1 to 6 the level, q r b k the promotion, s the
 \ other pictures, c the next board (the menu Board, board_themes.fs).
 
 ui
@@ -33,6 +34,7 @@ include chess_art.fs
 include chess_art_vec.fs
 include chess_play.fs
 include ../board_themes.fs
+include ../ui_prefs.fs
 
 56 value sq-size      \ a square: it follows the size of the window
 0 value board-x   0 value board-y   \ the top left of the board on the canvas
@@ -41,9 +43,11 @@ $e02020 constant check-red
 0 value w-status   0 value w-info   0 value w-dark   \ w-dark: the tick of Dark mode
 0 value thinking
 0 value skin           \ the pictures of the pieces: 0 vector, 1 pixels
+0 value face2face      \ two players face to face: the pieces of the top side are upside down
+0 value turned         \ the piece being drawn is upside down
 \ the ticked lines of the menus: 0 to 5 the levels, 6 to 12 the boards, 13 and 14
-\ the pictures, 15 to 18 the promotion, 19 play white, 20 black, 21 two players
-22 constant #ticks
+\ the pictures, 15 to 18 the promotion, 19 play white, 20 black, 21 two players, 22 face to face
+23 constant #ticks
 create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
 : tick-at ( i -- a )   cells w-ticks + ;
 
@@ -67,11 +71,15 @@ create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
 : outline-of ( p -- rgb )   0> if $202020 else $000000 then ;
 : fill-of ( p -- rgb )   0> if $f8f8f8 else $3a3a3a then ;
 : line-of ( p -- rgb )   0> if $202020 else $b0b0b0 then ;
+create turned-row 12 allot
+: piece-row ( kind row -- a )   \ a row of the picture, from the other side when it is upside down
+   turned 0= if art-row exit then
+   11 swap - art-row   12 0 do dup 11 i - + c@ turned-row i + c! loop drop   turned-row ;
 : pixel-piece {: p x y | a start ox oy scale :}   \ a rectangle for each run of a row
    sq-size 14 / 1 max to scale
    x sq-size 12 scale * - 2/ + to ox  y sq-size 12 scale * - 2/ + to oy
    12 0 do
-     p abs i art-row to a  0 to start
+     p abs i piece-row to a  0 to start
      13 1 do
        i 12 = if -1 else a i + c@ a start + c@ <> then if
          a start + c@ dup [char] . <> if
@@ -87,8 +95,17 @@ create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
 : ui-vink ( class -- )
    case 0 of v-piece outline-of endof  1 of v-piece fill-of endof
         2 of v-piece line-of endof  0 swap endcase ui-ink ;
-' ui-polygon is vpolygon   ' ui-vink is vink
+: turn-polygon {: a n | mx my :}   \ a half turn round the middle of the piece
+   v-x v-size 8 * + 2* to mx   v-y v-size 8 * + 2* to my
+   n 0 do
+     a i 2* cells + dup @ mx swap - swap !
+     a i 2* 1+ cells + dup @ my swap - swap !
+   loop ;
+: polygon ( a n -- )   turned if 2dup turn-polygon then ui-polygon ;
+' polygon is vpolygon   ' ui-vink is vink
+: top-side? ( p -- f )   0> flipped 0<> = ;   \ white is at the top when the board is turned
 : draw-piece ( p x y -- )
+   2 pick top-side? face2face and to turned
    skin if pixel-piece exit then
    rot dup to v-piece abs -rot
    sq-size 16 / + swap sq-size 16 / + swap  sq-size dup 16 / 2* -  vector-piece ;
@@ -138,7 +155,7 @@ create text 80 allot   0 value text#
      15 of promote-to queen = endof    16 of promote-to rook = endof
      17 of promote-to bishop = endof   18 of promote-to knight = endof
      19 of computer -1 = endof         20 of computer 1 = endof
-     21 of computer 0= endof
+     21 of computer 0= endof           22 of face2face 0<> endof
      drop 0 0
    endcase ;
 : ticks ( -- )   #ticks 0 do i ticked? i tick-at @ ui-value! loop ;
@@ -171,13 +188,16 @@ defer next-think
      thinking if exit then
      ui-mouse board-y - swap board-x - swap  sq-size screen> if click then
    then ;
-: level! ( n -- )   to level status ;
+: keep ( n a n -- )   pref! ;
+: level! ( n -- )   dup to level  s" level" keep  status ;
 : level-1 1 level! ;   : level-2 2 level! ;   : level-3 3 level! ;
 : level-4 4 level! ;   : level-5 5 level! ;   : level-6 6 level! ;
-: promote! ( kind -- )   to promote-to  status ;
-: skin! ( n -- )   to skin refresh ;
+: promote! ( kind -- )   dup to promote-to  s" promotion" keep  status ;
+: skin! ( n -- )   dup to skin  s" pieces" keep  refresh ;
+: face! ( f -- )   dup to face2face  s" face" keep  refresh ;
+: face-to-face ( -- )   face2face 0= face! ;
 : vector-skin 0 skin! ;   : pixel-skin 1 skin! ;
-: theme! ( n -- )   to board-theme refresh ;
+: theme! ( n -- )   dup to board-theme  s" board" keep  refresh ;
 : next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
 : classic-board 0 theme! ;   : green-board 1 theme! ;   : blue-board 2 theme! ;
 : slate-board 3 theme! ;   : walnut-board 4 theme! ;   : marble-board 5 theme! ;
@@ -200,6 +220,7 @@ defer next-think
      [char] b of to-bishop endof  [char] k of to-knight endof
      [char] s of 1 skin - skin! endof
      [char] c of next-theme endof
+     [char] v of face-to-face endof
      dup [char] 1 [char] 7 within if dup [char] 0 - level! then
    endcase ;
 : rules ( -- )
@@ -242,7 +263,17 @@ KEYS
 
 : website ( -- )   s" https://luginf.github.io/lugforth/" ui-browse ;
 
-: dark-changed ( -- )   ui-dark@ w-dark ui-value!  refresh ;
+: dark-01 ( -- n )   ui-dark@ if 1 else 0 then ;
+: dark-changed ( -- )   ui-dark@ w-dark ui-value!  dark-01 s" dark" keep  refresh ;
+: load-prefs ( -- )   \ what the last run kept; checked, the file may say anything
+   s" chess" prefs-app
+   board-theme s" board" pref@  dup 0 board-themes within if to board-theme else drop then
+   skin s" pieces" pref@  dup 0 2 within if to skin else drop then
+   0 s" face" pref@  0<> to face2face
+   level s" level" pref@  dup 1 7 within if to level else drop then
+   promote-to s" promotion" pref@  dup queen = over rook = or over bishop = or over knight = or
+   if to promote-to else drop then
+   dark-01 s" dark" pref@  dup dark-01 <> if 0<> ui-dark! else drop then ;
 
 : build ( -- )
    s" Chess" ui-window
@@ -261,6 +292,7 @@ KEYS
      s" Play white" ['] play-white ui-check-item 19 tick-at !
      s" Play black" ['] play-black ui-check-item 20 tick-at !
      s" Two players" ['] two! ui-check-item 21 tick-at !
+     s" Face to face" ['] face-to-face ui-check-item 22 tick-at !
      s" Dark mode" ['] toggle-dark ui-check-item to w-dark
      s" Quit" ['] ui-quit ui-item
    ]ui-menu
@@ -288,7 +320,7 @@ KEYS
      s" Website" ['] website ui-item
    ]ui-menu
    ['] on-key ui-onkey
-   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value! ;
+   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value!   load-prefs ;
 
 [defined] chess-no-run [if] [else]
 ms-ticks chess-seed !
