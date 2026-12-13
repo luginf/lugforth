@@ -36,6 +36,7 @@ leave changes in the working tree, and do not remind them that they can read the
     ninja windows-mingw                     # out/windows-mingw/lugforth.exe with MinGW, tested under wine (see docs/en/dev/PORTS.md)
     ninja web                               # out/web: pages and lugforth.js; serve from there (python3 -m http.server)
     make -C ports/iup test                  # out/iup/liblugiup.so (IUP fetched at a fixed commit) and the tests of the `ui` window words; needs a display or xvfb-run
+    ANDROID_NDK_HOME=... ports/android/build_iup_apk.sh   # out/android/lugforth-iup.apk: the `ui` words in native Android widgets (IUP's Android driver, NDK and Go only; ports/android/README.md)
     make -C ports/iup windows               # out/iup/liblugiup.dll (MinGW); copy it beside out/windows-mingw/lugforth.exe, or LUGFORTH_UI, to test under wine
     xvfb-run -a out/posix/lugforth ports/posix/gl_tests.fs </dev/null   # the `opengl` words (OpenGL ES 3.0 / WebGL 2): lib/gl.fs and ports/web/gl.fs say the same words
     make -C ports/haiku test package        # Haiku only: the native `ui` library (liblughaiku.so), its tests, the .hpkg
@@ -71,7 +72,7 @@ with `lugforth`, `lugforth-mini` and `gforth` when it is installed.
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.12.6 (2026-12-12). The release tag is
+under the revision), and the banner of `docs/en/MANUAL.md` (`Lugforth vYYYY.MM.DD.N`). Now 2026.12.13.1 (2026-12-13). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)

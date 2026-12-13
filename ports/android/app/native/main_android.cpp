@@ -2,6 +2,8 @@
 // Same as ports/posix/main.c except that: the entry point is SDL_main, stdout and
 // stderr go to logcat (tag "lugforth"), and dlopen of "libFoo-2.0.so.0" falls
 // back to "libFoo.so", the name under which SDL2 libraries ship in an APK.
+// With LUG_ANDROID_IUP (ports/android/build_iup_apk.sh) the entry point is IupEntryPoint
+// instead: lugforth is linked with IUP and its Android driver, and runs on the main thread.
 
 #include <android/log.h>
 #include <dlfcn.h>
@@ -91,6 +93,46 @@ static void redirect_output(void) {
   pthread_detach(t);
 }
 
+static void *forth_heap(void) {
+  void *heap = mmap(
+      (void *) 0x8000000, HEAP_SIZE,
+      PROT_EXEC | PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+  if (heap == MAP_FAILED) {
+    __android_log_print(ANDROID_LOG_ERROR, "lugforth", "mmap heap failed: %d", errno);
+    return 0;
+  }
+  __android_log_print(ANDROID_LOG_INFO, "lugforth", "heap at %p", heap);
+  return heap;
+}
+
+#ifdef LUG_ANDROID_IUP
+extern "C" char *IupGetGlobal(const char *name);
+
+// Called by IupLaunchActivity of IUP, on the main thread, once IUP is open. The files of
+// the APK (assets/resources: start.fs, examples/, lib/) are copied to RESOURCEDIR, where
+// lugforth runs start.fs. The window words find their library in this one (LUGFORTH_UI),
+// and their wait lets Java handle its messages (ports/iup/lugiup.c), so the main thread
+// stays alive. The end of start.fs and of the input (none) is bye: the process ends.
+extern "C" __attribute__((visibility("default")))
+void IupEntryPoint(void) {
+  redirect_output();
+  const char *dir = IupGetGlobal("RESOURCEDIR");
+  __android_log_print(ANDROID_LOG_INFO, "lugforth", "IupEntryPoint in %s", dir ? dir : "-");
+  if (dir && chdir(dir)) { }
+  if (dir) {
+    char lib[512];
+    snprintf(lib, sizeof(lib), "%s/lib", dir);
+    setenv("LUGFORTH_LIB", lib, 1);
+  }
+  setenv("LUGFORTH_UI", "libiupapp.so", 1);
+  static char name[] = "lugforth", file[] = "start.fs";
+  static char *argv[] = { name, file, 0 };
+  void *heap = forth_heap();
+  if (!heap) { return; }
+  forth_init(2, argv, heap, HEAP_SIZE, boot, sizeof(boot));
+  for (;;) { g_sys->rp = forth_run(g_sys->rp); }
+}
+#else
 extern "C" __attribute__((visibility("default")))
 int SDL_main(int argc, char *argv[]) {
   __android_log_print(ANDROID_LOG_INFO, "lugforth", "SDL_main argc=%d argv1=%s", argc, argc > 1 ? argv[1] : "-");
@@ -104,16 +146,11 @@ int SDL_main(int argc, char *argv[]) {
   }
   const char *cwd = getenv("LUGFORTH_CWD");  // set by SdlActivity: the examples folder
   if (cwd && chdir(cwd)) { }
-  void *heap = mmap(
-      (void *) 0x8000000, HEAP_SIZE,
-      PROT_EXEC | PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-  if (heap == MAP_FAILED) {
-    __android_log_print(ANDROID_LOG_ERROR, "lugforth", "mmap heap failed: %d", errno);
-    return 1;
-  }
-  __android_log_print(ANDROID_LOG_INFO, "lugforth", "heap at %p", heap);
+  void *heap = forth_heap();
+  if (!heap) { return 1; }
   forth_init(argc, argv, heap, HEAP_SIZE, boot, sizeof(boot));
   __android_log_print(ANDROID_LOG_INFO, "lugforth", "forth_init done");
   for (;;) { g_sys->rp = forth_run(g_sys->rp); }
   return 1;
 }
+#endif

@@ -18,6 +18,20 @@ peuvent arriver comme des événements de touche plutôt que comme saisie
 de texte), et que rien n'indique que Ctrl est armé (un indicateur
 aiderait).
 
+## Android, version IUP (ports/android/build_iup_apk.sh) - 2026-12-13
+
+Un second APK, `org.lugforth.iup`: les mots `ui` en widgets Android
+natifs, par le pilote Android d'IUP (iup-go, le commit de
+ports/iup/Makefile). Une `libiupapp.so` par ABI contient lugforth
+(`main_android.cpp` avec `LUG_ANDROID_IUP`, entrée `IupEntryPoint`),
+IUP et le relais; la partie Java vient compilée dans l'APK modèle
+d'iup-go, réempaqueté par `ports/android/iup/pack.go` (NDK et Go
+seulement). Forth tourne sur le fil principal: `lug_wait` fait tourner
+les messages Java avec `IupMainLoop` jusqu'à ce qu'un rappel mette un
+événement en file. Les rangées passent à la ligne (`IupMultiBox`, avec
+deux pièges: EXPAND perdu au map, et RESIZE_CB avant la nouvelle
+largeur). Détails et ce qui a été testé: ports/android/README.md.
+
 ## Termux (ports/termux) - 2026-11-03
 
 Le Lugforth du terminal compilé dans Termux avec

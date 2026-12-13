@@ -22,11 +22,17 @@
 #ifdef LUG_GTK
 #include <gtk/gtk.h>
 #endif
+#ifdef __ANDROID__
+#include <jni.h>
+#include "iupandroid_jnimacros.h"
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+// from iup_attrib.h: an attribute written without its set function
+void iupAttribSet(Ihandle *ih, const char *name, const char *value);
 // from iup_image.h: the drivers read the picture files
 void *iupdrvImageLoad(const char *name, int type);
 int iupdrvImageGetInfo(void *handle, int *w, int *h, int *bpp);
@@ -153,6 +159,9 @@ static void set_str(Ihandle *ih, const char *name, const char *a, intptr_t n) {
   free(z);
 }
 
+#ifdef __ANDROID__
+static void wake(void);
+#endif
 static void push_event(int win, intptr_t id, intptr_t mouse, intptr_t x, intptr_t y) {
   int last = (tail + QUEUE - 1) % QUEUE;
   if (mouse == 7 && head != tail && queue[last].mouse == 7 && queue[last].id == id && queue[last].win == win) {
@@ -166,8 +175,42 @@ static void push_event(int win, intptr_t id, intptr_t mouse, intptr_t x, intptr_
     queue[tail] = e;
     tail = next;
   }
+#ifdef __ANDROID__
+  wake();
+#endif
 }
 static void push(int win, intptr_t id) { push_event(win, id, 0, 0, 0); }
+
+#ifdef __ANDROID__
+// Android: Java owns the loop of the main thread, where Forth runs too. To wait, IupMainLoop
+// handles its messages (IupCommon.modalPumpRun, as a modal IupPopup does) until a callback
+// of ours puts an event in the queue: it then ends that pump, not one stacked above it.
+JNIEnv *iupAndroid_GetEnvThreadSafe(void);
+IUPJNI_DECLARE_CLASS_EXTERN(IupCommon);
+static int pump_level = -1;   // the level of IupMainLoop that waits for an event, or -1
+static void wake(void) {
+  if (pump_level < 0 || IupMainLoopLevel() != pump_level) { return; }
+  JNIEnv *env = iupAndroid_GetEnvThreadSafe();
+  jclass cls = IUPJNI_FindClass(IupCommon, env, "io/github/gen2brain/iupgo/IupCommon");
+  jmethodID m = (*env)->GetStaticMethodID(env, cls, "modalPumpExitTopmost", "()V");
+  (*env)->CallStaticVoidMethod(env, cls, m);
+  if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); }
+  (*env)->DeleteLocalRef(env, cls);
+  pump_level = -1;
+}
+static void wait_event(void) {
+  static int started = 0;
+  int was = pump_level;
+  pump_level = IupMainLoopLevel() + 1;
+  if (!started) {   // the first call ends the entry at once, unless a modal dialog is open
+    started = 1;
+    IupMainLoop();
+    if (pump_level < 0 || head != tail) { pump_level = was; return; }
+  }
+  IupMainLoop();
+  pump_level = was;
+}
+#endif
 
 static int on_event(Ihandle *ih) { push(win_of(ih), IupGetInt(ih, "LUGID")); return IUP_DEFAULT; }
 static int on_close(Ihandle *ih) { push(win_of(ih), CLOSE_ID); return IUP_IGNORE; }
@@ -195,6 +238,11 @@ static void forget_window(void) {   // the current one, shown or not
     area = area_box = 0;
     host_win = -1;
   }
+#ifdef __ANDROID__
+  if (dialog && IupGetAttribute(dialog, "LUGRELAYOUT")) {
+    IupDestroy((Ihandle *) IupGetAttribute(dialog, "LUGRELAYOUT"));
+  }
+#endif
   if (dialog) { IupDestroy(dialog); }
   else if (frame) {
     Ihandle *parent = IupGetParent(frame);
@@ -603,13 +651,33 @@ void lug_on_change(Ihandle *ih, intptr_t id) {
   if (ih) { watch(ih, "VALUECHANGED_CB", id); }
 }
 
-static void open_box(Ihandle *(*make)(Ihandle **)) {
+static Ihandle *open_box(Ihandle *(*make)(Ihandle **)) {
   Ihandle *box = add(empty(make));
   IupSetAttribute(box, "GAP", "6");
   if (box_top + 1 < DEPTH) { boxes[++box_top] = box; }
+  return box;
 }
 
+#if defined(__ANDROID__) || defined(LUG_ROWS_WRAP)
+// on a phone a row goes on the next line where the screen ends: a multibox, as wide as
+// the window, its height from the lines it had at the last layout
+void lug_row(void) {
+  Ihandle *box = open_box(IupMultiBoxv);
+  IupSetAttribute(box, "GAPHORIZ", "6");
+  IupSetAttribute(box, "GAPVERT", "6");
+  IupSetAttribute(box, "EXPAND", "HORIZONTAL");
+  IupSetAttribute(box, "LUGROW", "1");   // for rows_expand, once mapped
+}
+// The layout reads EXPAND of a container in its attributes, but the multibox keeps it
+// elsewhere, as a control does, and the map drops it from them: written there again
+// after the map, or the row takes all the height left in the window.
+static void rows_expand(Ihandle *ih) {
+  if (IupGetAttribute(ih, "LUGROW")) { iupAttribSet(ih, "EXPAND", "HORIZONTAL"); }
+  for (Ihandle *c = IupGetNextChild(ih, 0); c; c = IupGetNextChild(ih, c)) { rows_expand(c); }
+}
+#else
 void lug_row(void) { open_box(IupHboxv); }
+#endif
 void lug_col(void) { open_box(IupVboxv); }
 void lug_end(void) { if (box_top > 0) { --box_top; } }
 
@@ -898,6 +966,30 @@ static int on_host_resize(Ihandle *ih, int w, int h) {   // the size it has now,
   return IUP_DEFAULT;
 }
 
+#ifdef __ANDROID__
+// RESIZE_CB comes before the driver takes the new width: the second layout waits a little
+static int on_relayout(Ihandle *timer) {
+  Ihandle *dlg = (Ihandle *) IupGetAttribute(timer, "LUGDIALOG");
+  IupSetAttribute(timer, "RUN", "NO");
+  if (dlg) { IupRefresh(dlg); }
+  return IUP_DEFAULT;
+}
+static int on_android_resize(Ihandle *ih, int w, int h) {
+  (void) w; (void) h;
+  Ihandle *timer = (Ihandle *) IupGetAttribute(ih, "LUGRELAYOUT");
+  if (!timer) {
+    timer = IupTimer();
+    IupSetAttribute(timer, "TIME", "30");
+    IupSetCallback(timer, "ACTION_CB", (Icallback) on_relayout);
+    IupSetAttribute(timer, "LUGDIALOG", (char *) ih);
+    IupSetAttribute(ih, "LUGRELAYOUT", (char *) timer);
+  }
+  IupSetAttribute(timer, "RUN", "NO");
+  IupSetAttribute(timer, "RUN", "YES");
+  return IUP_DEFAULT;
+}
+#endif
+
 intptr_t lug_show(void) {   // 0 when there is nothing to show
   if (inner) { return frame_show(); }
   if (!column || dialog) { return 0; }
@@ -912,7 +1004,19 @@ intptr_t lug_show(void) {   // 0 when there is nothing to show
   if (bar) { IupSetAttributeHandle(dialog, "MENU", bar); }
   IupSetCallback(dialog, "CLOSE_CB", (Icallback) on_close);
   if (key_id) { IupSetCallback(dialog, "K_ANY", (Icallback) (void *) on_key); }
+#ifdef __ANDROID__
+  // the rows (multiboxes) know how many lines they take only after a layout at the width
+  // Android gave: a second one at each new size
+  IupSetCallback(dialog, "RESIZE_CB", (Icallback) (void *) on_android_resize);
+#endif
+#if defined(__ANDROID__) || defined(LUG_ROWS_WRAP)
+  IupMap(dialog);
+  rows_expand(dialog);
+#endif
   IupShowXY(dialog, IUP_CENTER, IUP_CENTER);
+#ifdef __ANDROID__
+  IupRefresh(dialog);
+#endif
   code_colour();
   // the first size was asked for: from now on the window may be made smaller
   if (canvas && resize_id) { IupSetAttribute(canvas, "RASTERSIZE", 0); }
@@ -1642,7 +1746,11 @@ static intptr_t next_event(int block) {
       if (dirty && canvas && (dialog || frame)) { show_pixels(); IupUpdate(canvas); }
     }
     use_window(was);
+#ifdef __ANDROID__
+    if (block) { wait_event(); } else { IupLoopStep(); }
+#else
     if (block) { IupLoopStepWait(); } else { IupLoopStep(); }
+#endif
   }
   while (head != tail && !used[queue[head].win]) { head = (head + 1) % QUEUE; }
   if (head == tail) { return 0; }

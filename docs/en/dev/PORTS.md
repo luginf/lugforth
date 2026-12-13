@@ -14,6 +14,20 @@ Ctrl button on a real soft keyboard (letters may arrive as key events
 rather than text input), and that nothing shows that Ctrl is armed (an
 indicator would help).
 
+## Android, IUP version (ports/android/build_iup_apk.sh) - 2026-12-13
+
+A second APK, `org.lugforth.iup`: the `ui` words in native Android
+widgets, through the Android driver of IUP (iup-go, the commit of
+ports/iup/Makefile). One `libiupapp.so` per ABI holds lugforth
+(`main_android.cpp` with `LUG_ANDROID_IUP`, entry `IupEntryPoint`), IUP
+and the relay; the Java part comes compiled in iup-go's template APK,
+repackaged by `ports/android/iup/pack.go` (NDK and Go only). Forth runs
+on the main thread: `lug_wait` pumps the Java messages with
+`IupMainLoop` until a callback queues an event. Rows wrap
+(`IupMultiBox`, with two traps: EXPAND lost at the map, and RESIZE_CB
+before the new width). Details and what was tested:
+ports/android/README.md.
+
 ## Termux (ports/termux) - 2026-11-03
 
 The terminal Lugforth built inside Termux with `ports/termux/install.sh`

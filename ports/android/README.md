@@ -53,3 +53,47 @@ files as the SDL version (`assets/examples`, one copy for both; the WebView serv
 from there) and a tap types `include examples/...` through `lugrun` (platform.fs). The SDL version
 copies the folder to its own files, which you can edit; the web one reads the APK's copy. Some
 examples use words that only the SDL version has and stop with an error on the web.
+
+**IUP version: the `ui` windows in native widgets** (2026-12-13)
+
+    ANDROID_NDK_HOME=... ports/android/build_iup_apk.sh [arm64-v8a x86_64 armeabi-v7a]
+    adb install -r out/android/lugforth-iup.apk
+
+A second APK, `org.lugforth.iup` ("Lugforth UI"), beside the one above. The `ui` words
+(docs/en/UI.md) draw with the Android driver of IUP, in the iup-go tree that
+`ports/iup/Makefile` fetches (same commit): real Android buttons, menus, dialogs
+and a canvas, not a WebView. The script needs only the NDK and Go (Go 1.26 is
+fetched by `go` itself): no SDK, gradle or javac.
+
+* `libiupapp.so`, one per ABI: lugforth (`main_android.cpp` with `LUG_ANDROID_IUP`,
+  entry point `IupEntryPoint`), IUP and its driver, the relay `ports/iup/lugiup.c`.
+  `ui` finds the relay in that same library (`LUGFORTH_UI=libiupapp.so`).
+* The Java part of IUP and AndroidX come compiled in `iup/libs/android/template.apk`
+  of iup-go; `ports/android/iup/pack.go` (run inside `cmd/iupkg` of that tree, whose
+  packages it uses) renames the package, puts our icon, adds the libraries and the
+  files under `assets/resources`, and signs (`KEY_PEM=key.pem`, else the debug key
+  of iupkg in `~/.cache/iupkg/debug.pem`).
+* At start IUP copies `assets/resources` to the files of the app (again after each
+  update, so the files there are not to be edited) and lugforth runs `start.fs`
+  there (`ports/android/iup/start.fs`): a list of the ui programs (QARANTA, Chess,
+  Draughts, Pig, Draw, Converter, Lugforth live, Desktop). The chosen one opens its
+  window above the list, which stays (when the last window closes, IUP sends the
+  app to the background, and a window opened then stays behind); `bye` does
+  nothing there, so `ui-run bye` at the end of a program returns. Back on the
+  program comes back to the list, Back on the list ends the app. What Forth prints
+  goes to logcat (`adb logcat -s lugforth`).
+* A `ui-row[` is an `IupMultiBox` on Android: what does not fit goes to the next
+  line. The layout reads the EXPAND of a container in its attributes, which the
+  map takes away from a multibox: `rows_expand` writes it again after `IupMap`,
+  or the row takes all the height left. The driver calls `RESIZE_CB` before it
+  takes the new width, so a second layout follows 30 ms later (a multibox knows
+  its height from the previous layout).
+* Forth runs on the main thread of Android. To wait for an event, `lug_wait`
+  calls `IupMainLoop`, which handles the messages of Java (as a modal `IupPopup`
+  does) until a callback puts an event in the queue (`wake` in lugiup.c). A long
+  computation without waiting (QARANTA level 5) freezes the screen and can bring
+  the "app not responding" dialog after 5 s.
+* Tested in the emulator (Android 11 x86_64, without KVM: slow, with its own ANR
+  dialogs): the list, Converter (the row wraps), QARANTA (board, buttons on two
+  lines), Back to the list. The first build ran on the maintainer's phone (arm64),
+  where the rows went past the edge of the screen: the wrapping came from that.

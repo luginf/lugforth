@@ -18,6 +18,11 @@ mots:
 * `out/haiku/liblughaiku.so`, Haiku seulement: écrite avec l'Interface
   Kit (`ports/haiku/lughaiku.cpp`), rien à télécharger.
 
+Sous Android, `ports/android/build_iup_apk.sh` construit un APK à part
+où lugforth, IUP avec son pilote Android et le relais forment une seule
+bibliothèque: les programmes `ui` tournent dans des widgets Android
+natifs, choisis dans une liste (voir ports/android/README.md).
+
 ## Compiler la bibliothèque
 
 La version web n'en a pas besoin: ses mots sont dans `lugforth.js`.

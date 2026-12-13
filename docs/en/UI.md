@@ -14,6 +14,11 @@ is in `lugforth`. There are two, with the same words:
 * `out/haiku/liblughaiku.so`, Haiku only: written on the Interface Kit
   (`ports/haiku/lughaiku.cpp`), nothing to fetch.
 
+On Android, `ports/android/build_iup_apk.sh` builds a separate APK
+where lugforth, IUP with its Android driver and the relay are one
+library: the `ui` programs run in native Android widgets, chosen from
+a list (see ports/android/README.md).
+
 ## Building the library
 
 The web version needs nothing: its words are in `lugforth.js`.

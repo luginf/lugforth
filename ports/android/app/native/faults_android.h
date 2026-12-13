@@ -2,7 +2,6 @@
 #include <setjmp.h>
 #include <signal.h>
 
-extern "C" int SDL_main(int, char **);
 static jmp_buf g_forth_fault;
 static int g_forth_signal;
 
@@ -25,8 +24,8 @@ static int g_forth_signal;
 static void forth_signal_handler(int sig, siginfo_t *si, void *ctx) {
   static int logged = 0;
   if (logged++ < 20) {
-    __android_log_print(ANDROID_LOG_ERROR, "lugforth", "signal %d addr %p pc-SDL_main %lx", sig,
-        si->si_addr, (long) (FAULT_PC((ucontext_t *) ctx) - (unsigned long) SDL_main));
+    __android_log_print(ANDROID_LOG_ERROR, "lugforth", "signal %d addr %p pc-handler %lx", sig,
+        si->si_addr, (long) (FAULT_PC((ucontext_t *) ctx) - (unsigned long) forth_signal_handler));
   }
   switch (sig) {
     case SIGSEGV: g_forth_signal = -9; break;
