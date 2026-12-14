@@ -28,7 +28,7 @@ out/posix/lugforth
 At the prompt, `info` (or `help`) shows the revision, the memory and a few starting words.
 
 Binaries (Linux tarball and AppImage, Android APK) are attached to each release. Builds for the other
-targets are in the [manual](docs/en/MANUAL.md#building).
+targets are in the [build notes](docs/en/dev/ARCHITECTURE.md#build-system).
 
 ## What is in it
 

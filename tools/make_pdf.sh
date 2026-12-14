@@ -13,8 +13,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# docs/lugforth_manual.pdf: every Markdown file of docs/en (not docs/pages, which is the
-# website) in one PDF, with pandoc and xelatex. --fr: docs/lugforth_manuel.pdf from docs/fr,
+# docs/lugforth_manual.pdf: the manual, the word references (without the C bindings and the primitives: GitHub) and a short "Under the hood" appendix
+# (INTERNALS.md), from docs/en (not docs/pages, the website; not docs/en/dev, the working notes,
+# which stay on GitHub) in one PDF, with pandoc and xelatex. --fr: docs/lugforth_manuel.pdf from docs/fr,
 # with the list of the words of docs/en/WORDS.md under French titles.
 # Usage: sh tools/make_pdf.sh [--fr] [output.pdf]
 set -eu
@@ -30,8 +31,7 @@ version=$(sed -n "s/.*version='\([0-9.]*\)'.*/\1/p" "$root/BUILD" | head -n 1)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-order='MANUAL GFX GFX-words GFX-web UI GL WORDS PRIMITIVES'
-dev='README ARCHITECTURE FEATURES PORTS ABC PITFALLS IDEAS'   # ABC: French only
+order='MANUAL CORE GFX-words UI GL WORDS INTERNALS'
 
 # The list of the words in French: the titles and a short introduction. The tables stay as
 # they are, their descriptions come from English sources (as on the French website).
@@ -63,21 +63,14 @@ if [ -n "$fr" ]; then
     if [ $f = WORDS ]; then add "$tmp/WORDS_fr.md"; else add "$docs/fr/${f}_fr.md"; fi
     [ -z "$set_add" ] || set -- "$@" "$set_add"
   done
-  for f in $dev; do add "$docs/fr/dev/${f}_fr.md"; [ -z "$set_add" ] || set -- "$@" "$set_add"; done
 else
   for f in $order; do add "$docs/en/$f.md"; [ -z "$set_add" ] || set -- "$@" "$set_add"; done
-  for f in $dev; do add "$docs/en/dev/$f.md"; [ -z "$set_add" ] || set -- "$@" "$set_add"; done
-  # then the other notes
-  for p in "$docs"/en/dev/*.md; do
-    f=$(basename "$p" .md)
-    case " $dev " in *" $f "*) ;; *) set -- "$@" "$p" ;; esac
-  done
 fi
 
 cd "$docs"
 pandoc -f gfm --pdf-engine=xelatex --toc --toc-depth=2 -V geometry:margin=2cm \
   -V fontsize=10pt -V 'mainfont=DejaVu Sans' -V 'monofont=DejaVu Sans Mono' \
   -V colorlinks=true -M "title=$title" -M "subtitle=version $version" -M "date=$(date +%Y-%m-%d)" \
-  --resource-path="$docs:$docs/en:$docs/fr" --lua-filter="$root/tools/pdf_tables.lua" \
+  --resource-path="$docs:$docs/en:$docs/fr" --lua-filter="$root/tools/pdf_tables.lua" --lua-filter="$root/tools/pdf_hide.lua" \
   -H "$root/tools/pdf_header.tex" -o "$out" "$@"
 echo "wrote $out"

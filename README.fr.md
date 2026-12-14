@@ -29,7 +29,7 @@ out/posix/lugforth
 À l'invite, `info` (ou `help`) montre la révision, la mémoire et quelques mots pour commencer.
 
 Les binaires (archive Linux et AppImage, APK Android) sont joints à chaque publication. Les compilations pour les
-autres cibles sont dans le [manuel](docs/fr/MANUAL_fr.md#compilation).
+autres cibles sont dans les [notes de construction](docs/fr/dev/ARCHITECTURE_fr.md#système-de-compilation).
 
 ## Ce qu'il contient
 

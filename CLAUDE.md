@@ -105,7 +105,7 @@ tags v0.5.x.)
   in the demo list of `tools/make_pages.py` and in the `ninja` targets of `.github/workflows/pages.yml`.
 - The French site (published under `fr/`) is built from `docs/fr/index_fr.md`, `demos_fr.md`, `ports_fr.md`, `GFX*_fr.md`, and its
   words page from `docs/en/WORDS.md` (`french_words` in make_pages.py): a change to `docs/pages/*.md` goes in its French twin too.
-- `sh tools/make_pdf.sh` builds `docs/lugforth_manual.pdf` (pandoc + xelatex) from every `.md` of `docs/en/` (`--fr`: `docs/fr/`); run it again after editing the docs.
+- `sh tools/make_pdf.sh` builds `docs/lugforth_manual.pdf` (pandoc + xelatex) from the manual, the references and `INTERNALS.md` (a very short "Under the hood" summary for the public; `--fr`: `docs/fr/`, `INTERNALS_fr.md`). The working notes of `docs/*/dev/` stay on GitHub and are not in the PDF: keep them detailed there, and keep `INTERNALS.md` to the essentials (a reader of a published book, not a maintainer). Run it again after editing the docs.
 - The bare-metal disk and the USB stick keep the folders of `examples/` and carry `MANUAL.md` and `WORDS.md`.
 - The game pages `ports/web/gfx_<game>.html` (Lode Runner, Corridor, Pac-Man, Digger, Space Invaders, Snake, Tetris, Dungeon, Minesweeper,
   Raycaster, and the pinball with its own code) draw touch controls through `ports/web/gfx_touch.js` (buttons, a floating stick, "Play again");

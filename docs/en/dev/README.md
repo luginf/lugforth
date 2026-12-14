@@ -12,7 +12,12 @@ touching the code. The rules of work (branches, commits, version) are in
 | [C64.md](C64.md) | study of a C64 port from DurexForth: limits, what it has, how to test in VICE, next steps |
 | [PITFALLS.md](PITFALLS.md) | traps met: Forth, loaders, SDL2, web, new platform boot chains, testing tricks |
 | [PERFORMANCE.md](PERFORMANCE.md) | words in C, speed of each mode (native, web, `tiny`...), what could be improved |
+| [MANUAL-FULL.md](MANUAL-FULL.md) | the whole manual as it was before the rewrite for the public (binaries, layers, threads, ports, build...): details moved out of `MANUAL.md` |
 | [IDEAS.md](IDEAS.md) | open questions (ideas left), ideas left, other Forths |
+
+The manual carries only a short summary of these notes,
+[INTERNALS.md](../INTERNALS.md) (the PDF too): keep both in step
+from time to time.
 
 For users: [MANUAL.md](../MANUAL.md) (tutorial and reference),
 [WORDS.md](../WORDS.md) (every word), [docs/pages](../../pages) (the
