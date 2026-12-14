@@ -62,6 +62,8 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 * [Draughts](demo/terminal.html?run=ui_draughts.fs), with menus and buttons
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), the game of Steve
   Gardner: every step leaves a void behind (rules CC BY-NC 4.0)
+* [RPN calculator](demo/terminal.html?run=ui_rpn.fs): a stack, a list of
+  functions and the history of the operations
 
 ## Music
 

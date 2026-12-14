@@ -2199,3 +2199,60 @@ JavaScript de son jeu. Aucun code n'en est repris. Détails dans
   blanc et des formes nues à l'encre, bordées de l'autre couleur ; sur
   un téléphone le clavier intégré ne monte plus par-dessus la fenêtre.
   Essayé dans Chromium sans écran, bureau et profil Pixel 5.
+
+## Une calculatrice RPN (examples/utils/rpn) - 2026-12-14
+
+Portée de `rpn_minos.fs` (MINOS2, forth-is-fun) comme les jeux : un
+moteur en Forth standard (`rpn.fs`) et trois fronts, le terminal
+(`rpn_console.fs`), SDL2 (`gfx_rpn.fs`) et les mots `ui`
+(`ui_rpn.fs`). Détails dans `examples/utils/rpn/README.md`.
+
+- Les fonctions sont une table remplie par `rpn-op!` (nom, xt, genre) ;
+  une nouvelle apparaît dans la liste de la console, dans les pages
+  `fn` de la fenêtre SDL2 et dans la liste déroulante de la fenêtre
+  `ui`. L'historique garde une ligne par opération (`3 4 + = 7`),
+  `hist-max` lignes (200) dans `rpn.fs`.
+- Nombres : les flottants de Lugforth sont en simple précision, six
+  chiffres sont donc montrés (`fnum$`, formatage maison : pas de
+  `represent` ici) ; une opération qui donne un infini ou un NaN est
+  annulée, avec « math error ».
+- Testé : `rpn_tests.fs` (99 vérifications, dans `make -C examples
+  test-ports`), le moteur et la console lus avec `layers-base`.
+  `gfx_rpn.fs` (dans `make -C examples smoke`) joué sous Xvfb avec des
+  clics xdotool (un calcul, les pages `fn`, l'historique) ; `ui_rpn.fs`
+  sous Xvfb avec IUP (boutons, liste de l'historique, liste
+  déroulante). Pas essayé : le clavier des deux fenêtres (xdotool ne
+  donne pas le focus sans gestionnaire de fenêtres), le web (pas de
+  page), gforth pour les tests (boucles `do` hors définition).
+- Pièges rencontrés : `>=` et `<=` ne sont pas des mots de Forth 2012,
+  `f=` non plus (un NaN se repère par `fabs 3e38 f<`) ; un mot nommé
+  `depth` cache le standard (ici `rpn-depth`) ; `[char]` à l'invite
+  d'un fichier de test ne fait rien d'utile : `char` ; un `case` dont
+  le défaut laisse une valeur se voit à une pile qui grandit.
+- `ui-button-focus ( f -- )` (2026-12-14, `lugiup.c`, `lughaiku.cpp`,
+  `ports/posix/ui.fs`, `ports/web/ui.fs`) : dans `ui_rpn.fs`, Entrée
+  poussait le nombre et appuyait aussi sur le premier bouton qui avait
+  le focus (`clear`). Avec `0 ui-button-focus`, les boutons faits
+  ensuite ne prennent pas le focus. Essayé avec IUP sous Xvfb (clics,
+  puis Entrée une fois : la pile reste) ; les versions Haiku et web sont
+  écrites, pas lancées. La liste déroulante des fonctions prend encore
+  le focus.
+- Focus et Entrée dans `ui_rpn.fs` (2026-12-14) : `ui-button-focus`
+  couvre aussi les listes déroulantes (IUP, Haiku), la liste des
+  fonctions prenait le focus et Entrée l'ouvrait. Entrée et l'espace ne
+  sont lus que par `ui-onkey` (`rpn-return` : envoie ce qui est tapé,
+  sinon duplique le dessus, comme une HP 48) ; aucun widget ne prend le
+  focus. Essayé sous Xvfb avec IUP : 3, Entrée, Entrée, 4, Entrée donne
+  3 3 4.
+
+- QARANTA en SDL2 (2026-12-15, `gfx_qaranta.fs`) : le même moteur et le
+  même jeu au pointeur que `ui_qaranta.fs`, cases de 28 pixels, jetons
+  blancs en rouge et noirs en bleu, les points des coups restants sous
+  chaque pièce, un vide dessiné en trou sombre, le dernier coup encadré
+  d'ambre, un panneau et les sons de `gfx`. Touches n, u, f, t, 1 à 5,
+  Échap. Pas de version console (le plateau s'y joue mal) ; ni les
+  thèmes, pièces et chiffres de la fenêtre `ui`. Dans `make -C examples
+  smoke` ; joué sous Xvfb avec des clics xdotool (un coup, la réponse de
+  l'ordinateur, des vides). La pièce choisie est un numéro de pièce et
+  non une case (la première version éclairait toutes les cases vides :
+  `-1 = -1`).

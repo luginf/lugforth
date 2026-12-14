@@ -687,6 +687,10 @@ r~
   U.button = function(text, id) {
     var e = el('button', 'font:inherit;padding:4px 12px;cursor:pointer;align-self:flex-start;', text);
     e.setAttribute('data-ui', 'button');
+    if (U.noFocus) {   // ui-button-focus false: a click does not give the focus, Tab skips it
+      e.tabIndex = -1;
+      e.addEventListener('mousedown', function(ev) { ev.preventDefault(); });
+    }
     U.watch(e, 'click', id);
     U.add(e);
   };
@@ -1804,6 +1808,9 @@ JSWORD: ui-js-dark { f }
 ~
 JSWORD: ui-js-on-dark { id }
   context.ui.darkId = id;
+~
+JSWORD: ui-button-focus { f }
+  context.ui.noFocus = !f;
 ~
 JSWORD: ui-hand { f }
   if (context.ui.canvas) { context.ui.canvas.style.cursor = f ? 'pointer' : 'crosshair'; }

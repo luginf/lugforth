@@ -245,3 +245,7 @@ conformance test by Devine Lu Linvega, copied unchanged, ISC license:
   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+examples/utils/rpn/ (an RPN calculator) takes the idea and the layout of its keys from rpn_minos.fs of forth-is-fun
+(https://gitlab.com/garvalf/forth-is-fun, Eric Forgeot, MIT license, text above); the code is new and under the
+Apache License 2.0 like the rest.

@@ -318,3 +318,20 @@ Ce qui pourrait suivre :
 - Prendre plus de mots à la source commune : donner une ligne `FORTH()`
   aux mots qui n'existent qu'en C, pour que `prelude.fs` et `rest.fs`
   rétrécissent.
+
+## minos2, l'interface graphique de Gforth 1.0: ne vaut pas un portage (2026-12-14)
+
+Compté avec Gforth 1.0.2 (`require minos2/widgets.fs`, mots avant et
+après): environ 1 090 mots en propre (vocabulaires `minos` 1 076 et
+`m2c` 12), 190 de plus dans `forth`, et les liaisons qu'il charge:
+`opengl` 2 379 mots, `freetype-gl` 215. Environ 3 870 en tout, trop
+pour Lugforth.
+
+- Les liaisons sont inutiles: Lugforth a ses propres mots `opengl`
+  (`lib/gl.fs`) et le texte SDL2.
+- Les widgets reposent sur le système d'objets de Gforth
+  (`objects`/`oof`), et Lugforth a déjà les mots `ui` (IUP, web,
+  Haiku).
+- Si une idée est voulue, la prendre seule, au-dessus de `ui`: des
+  boîtes qui s'étirent (`hbox`/`vbox` avec ressorts), en quelques
+  dizaines de mots.

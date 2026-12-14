@@ -239,6 +239,7 @@ the top left.
 | `ui-onhover` | `( xt -- )` | xt runs when the mouse moves over the canvas with no button held: see `ui-mouse` |
 | `ui-browse` | `( a n -- )` | opens a web address (`http`, `https`) in the browser; on the web, and when it cannot, shows it in a message |
 | `ui-hand` | `( f -- )` | true: the pointer over the canvas is a hand, as on a link; false: the usual one |
+| `ui-button-focus` | `( f -- )` | false: the buttons and drop down lists made after it cannot take the keyboard focus (a click or Tab leaves it where it was), so a key such as Enter that the program reads with `ui-onkey` does not also press a button; true brings the usual back. A library older than this word ignores it |
 | `ui-code-size!` | `( n -- )` | the size of the text of `ui-code`, in points, 6 to 48 (10 at first). Not on Haiku yet: the word does nothing there |
 | `ui-code-theme!` | `( n -- )` | the colours of `ui-code`: 0 default, 1 colorforth, 2 default on a light paper, 3 solarized, 4 colorforth and 5 solarized on a light paper (the schemes of `writhdeck`, with their paper). Not on Haiku yet: the word does nothing there |
 | `ui-dark@` | `( -- f )` | true in dark mode. On the web it follows the button of each title bar (kept in the browser, else the system's choice), and the windows turn dark; on the other platforms it is only a state that `ui-dark!` sets, the windows keep the colours of the system |

@@ -324,3 +324,18 @@ were not read.
   window empties the two boxes only).
 - Not needed here: a word run at each animation frame (`ui-after`),
   inline JavaScript (`JSWORD:`), a small screen in memory (canvases).
+
+## minos2, the GUI of Gforth 1.0: not worth porting (2026-12-14)
+
+Counted with Gforth 1.0.2 (`require minos2/widgets.fs`, words before
+and after): about 1,090 words of its own (vocabularies `minos` 1,076
+and `m2c` 12), 190 more in `forth`, and the bindings it pulls in:
+`opengl` 2,379 words, `freetype-gl` 215. About 3,870 in all, too big
+for Lugforth.
+
+- The bindings are not needed: Lugforth has its own `opengl` words
+  (`lib/gl.fs`) and SDL2 text.
+- The widgets rest on the object system of Gforth (`objects`/`oof`),
+  and Lugforth already has the `ui` words (IUP, web, Haiku).
+- If one idea is wanted, take it alone, above `ui`: boxes that stretch
+  (`hbox`/`vbox` with glue), in a few dozen words.

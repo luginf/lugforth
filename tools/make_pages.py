@@ -245,7 +245,8 @@ def main():
                  'chess_console.fs', 'ui_chess.fs', 'board_themes.fs', 'ui_prefs.fs',
                  'draughts.html', 'gfx_draughts.fs', 'draughts.fs', 'draughts_play.fs',
                  'draughts_console.fs', 'ui_draughts.fs',
-                 'qaranta.fs', 'qaranta_play.fs', 'ui_qaranta.fs'):
+                 'qaranta.fs', 'qaranta_play.fs', 'ui_qaranta.fs',
+                 'rpn.fs', 'rpn_console.fs', 'ui_rpn.fs'):
       if os.path.exists(demo + name):
         shutil.copy(demo + name, OUT + 'demo/' + name)
     if os.path.isdir(demo + 'media'):   # the pictures of Pig

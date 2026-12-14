@@ -66,6 +66,8 @@ Haiku.
 * [Les dames](demo/terminal.html?run=ui_draughts.fs), avec menus et boutons
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), le jeu de Steve
   Gardner : chaque pas laisse un vide derrière lui (règles CC BY-NC 4.0)
+* [Calculatrice RPN](demo/terminal.html?run=ui_rpn.fs) : une pile, une liste
+  de fonctions et l'historique des opérations
 
 ## Musique
 

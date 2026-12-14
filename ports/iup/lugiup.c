@@ -382,8 +382,12 @@ Ihandle *lug_last(void) {
   return count ? IupGetChild(box, count - 1) : 0;
 }
 
+static int button_focus = 1;   // 0: the buttons made next cannot take the keyboard focus
+void lug_button_focus(intptr_t f) { button_focus = f ? 1 : 0; }
+
 void lug_button(const char *a, intptr_t n, intptr_t id) {
   Ihandle *ih = add(IupButton(0));
+  if (!button_focus) { IupSetAttribute(ih, "CANFOCUS", "NO"); }
   titled(ih, a, n);
   watch(ih, "ACTION", id);
 }
@@ -614,6 +618,7 @@ Ihandle *lug_list(void) {
 Ihandle *lug_choice(void) {
   Ihandle *ih = add(field(IupList()));
   IupSetAttribute(ih, "DROPDOWN", "YES");
+  if (!button_focus) { IupSetAttribute(ih, "CANFOCUS", "NO"); }   // as the buttons: ui-button-focus
   return ih;
 }
 

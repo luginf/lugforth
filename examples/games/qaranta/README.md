@@ -3,7 +3,8 @@
 QARANTA is a game for two players invented by Steve Gardner
 (explaya): <https://qarantagame.itch.io/qaranta>. This is a
 non-commercial port to Lugforth, against the computer, in a window of
-the `ui` words (in the browser, and with IUP or Haiku on the desktop).
+the `ui` words (in the browser, and with IUP or Haiku on the desktop), or
+in an SDL2 window.
 
 > Qaranta Game Rules & Pen-and-Paper Sheet (c) 2026 Steve Gardner
 > (explaya) - Licensed under CC BY-NC 4.0 (Non-commercial fan ports &
@@ -17,6 +18,7 @@ attribution, never for a commercial purpose (see `NOTICE`).
 
 ```sh
 lugforth examples/games/qaranta/ui_qaranta.fs      # a window (make -C ports/iup first)
+lugforth examples/games/qaranta/gfx_qaranta.fs     # SDL2: n new, u undo, f sides, t two players, 1-5 level
 lugforth examples/games/qaranta/qaranta_tests.fs   # the tests, PASS at the end
 ```
 
@@ -28,6 +30,7 @@ after `ninja web` (on the site: Try it, more demos).
 | `qaranta.fs` | the engine: rules, moves, search; draws nothing | standard |
 | `qaranta_play.fs` | the game played by pointing at squares: the piece taken, the last move, taking back, sides, squares on the screen | standard |
 | `ui_qaranta.fs` | the window: menus, buttons, a canvas; only draws and listens | `ui` |
+| `gfx_qaranta.fs` | an SDL2 window: tokens in colour, the dots of the moves left under each piece, the voids, the last move framed; keys and mouse | `gfx` |
 | `../board_themes.fs` | the boards, shared with chess and draughts | `ui` |
 | `qaranta_tests.fs` | rules, the end of a game, the computer, the pointing game | |
 

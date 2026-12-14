@@ -2177,3 +2177,55 @@ used. Details in `examples/games/qaranta/README.md`.
 - QARANTA, menu Pieces: "Moves left as dots" or "as figures" for all four looks of pieces (key `d`);
   the Original pieces start with figures, the others with dots, until the menu says otherwise.
   The figures are small on a small window (one pixel a square under 66 px): made for a tablet.
+
+## An RPN calculator (examples/utils/rpn) - 2026-12-14
+
+Ported from `rpn_minos.fs` (MINOS2, forth-is-fun) as the games were: one
+engine in standard Forth (`rpn.fs`) and three front ends, the terminal
+(`rpn_console.fs`), SDL2 (`gfx_rpn.fs`) and the `ui` words
+(`ui_rpn.fs`). Details in `examples/utils/rpn/README.md`.
+
+- The functions are a table filled by `rpn-op!` (name, xt, kind); a new
+  one shows in the console list, in the `fn` pages of the SDL2 window
+  and in the drop down list of the `ui` window. The history keeps one
+  line per operation (`3 4 + = 7`), `hist-max` lines (200) in `rpn.fs`.
+- Numbers: Lugforth floats are single precision, so six digits are
+  shown (`fnum$`, own formatting: no `represent` here); an operation
+  that gives an infinity or a NaN is undone, with "math error".
+- Tested: `rpn_tests.fs` (99 checks, in `make -C examples test-ports`),
+  the engine and the console read with `layers-base`. `gfx_rpn.fs`
+  (in `make -C examples smoke`) was played under Xvfb with xdotool
+  mouse clicks (a calculation, the `fn` pages, the history); `ui_rpn.fs`
+  under Xvfb with IUP (buttons, history list, drop down list). Not
+  tried: the keyboard of the two windows (xdotool gives no focus
+  without a window manager), the web build (no page yet), gforth for
+  the tests (they use `do` loops outside a definition).
+- Traps met: `>=` and `<=` are not Forth 2012 words; `f=` is not
+  either (a NaN is caught with `fabs 3e38 f<`); a word named `depth`
+  hides the standard one (here `rpn-depth`); `[char]` at the prompt
+  of a test file does nothing useful: use `char`; a `case` default
+  that leaves a value shows up as a stack that grows.
+- `ui-button-focus ( f -- )` (2026-12-14, `lugiup.c`, `lughaiku.cpp`,
+  `ports/posix/ui.fs`, `ports/web/ui.fs`): in `ui_rpn.fs` Enter pushed
+  the number and also pressed the focused first button (`clear`). With
+  `0 ui-button-focus` the buttons made next take no focus. Tried with
+  IUP under Xvfb (clicks, then Enter once: the stack is kept); the
+  Haiku and web versions are written, not run. The drop down list of
+  functions still takes the focus.
+- Focus and Enter in `ui_rpn.fs` (2026-12-14): `ui-button-focus` also
+  covers the drop down lists (IUP, Haiku), the lists of functions took
+  the focus and Enter opened them. Enter and the space are read by
+  `ui-onkey` only (`rpn-return`: pushes what is typed, else duplicates
+  the top, as an HP 48); no widget takes the focus. Tried under Xvfb
+  with IUP: 3, Enter, Enter, 4, Enter gives 3 3 4.
+
+- QARANTA with SDL2 (2026-12-15, `gfx_qaranta.fs`): the same engine and
+  pointing game as `ui_qaranta.fs`, 28 pixel squares, white tokens in
+  red and black in blue, the dots of the moves left under each piece, a
+  void drawn as a dark hole, the last move framed in amber, a panel and
+  the sounds of `gfx`. Keys n, u, f, t, 1 to 5, Esc. No console version
+  (the board is too hard to play there); not the themes, pieces and
+  figures of the `ui` window. In `make -C examples smoke`; played under
+  Xvfb with xdotool clicks (a move, the answer of the computer, voids).
+  The selected piece is a number of piece, not a square (the first
+  version lit every empty square: `-1 = -1`).

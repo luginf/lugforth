@@ -125,6 +125,7 @@ z" lug_visible" 2 ui-fn  lug-visible         z" lug_use" 1 ui-fn  lug-use
 z" lug_print" 4 ui-fn  lug-print             z" lug_print_scale" 1 ui-fn  lug-print-scale
 z" lug_fill" 4 ui-fn  lug-fill
 z" lug_on_hover" 1 ui-fn  lug-on-hover    z" lug_hand" 1 ui-fn  lug-hand
+z" lug_button_focus" 1 ui-fn  lug-button-focus
 z" lug_browse" 2 ui-fn  lug-browse   z" lug_code_theme" 1 ui-fn  lug-code-theme   z" lug_code_size" 1 ui-fn  lug-code-size
 z" lug_area" 0 ui-fn  lug-area               z" lug_move" 3 ui-fn  lug-move
 z" lug_area_colour" 1 ui-fn  lug-area-colour
@@ -137,6 +138,10 @@ z" lug_icon" 6 ui-fn  lug-icon               z" lug_picture_menu" 3 ui-fn  lug-p
 \ without lug_hand (nor lug_on_hover): the pointer does not change, the program runs
 ' lugiup >body @ z" lug_hand" ui-has? 0= [IF]
 : lug-on-hover ( n -- x )   drop 0 ;   : lug-hand ( f -- x )   drop 0 ;
+[THEN]
+\ without lug_button_focus: the buttons keep the focus, the program runs
+' lugiup >body @ z" lug_button_focus" ui-has? 0= [IF]
+: lug-button-focus ( f -- x )   drop 0 ;
 [THEN]
 \ without lug_code_theme (Haiku): the colours of the code box stay as they are
 ' lugiup >body @ z" lug_code_theme" ui-has? 0= [IF]
@@ -249,6 +254,7 @@ $10000000 constant ui-k-shift   \ with a key that is not a character
 7 constant ui-hover   \ ui-mouse-kind: the mouse over the canvas, no button held (ui-onhover)
 : ui-onhover ( xt -- )   ui-id lug-on-hover drop ;   \ xt runs when it moves there: see ui-mouse
 : ui-hand ( f -- )   lug-hand drop ;
+: ui-button-focus ( f -- )   lug-button-focus drop ;
 : ui-code-size! ( n -- )   lug-code-size drop ;   \ the size of the text of ui-code, in points (10 at first)
 : ui-code-theme! ( n -- )   lug-code-theme drop ;   \ the colours of ui-code: 0 default, 1 colorforth, 2 light, 3 solarized (the schemes of writhdeck)
 \ Dark mode: here only a state the program reads, the windows keep the colours of the system (a dark

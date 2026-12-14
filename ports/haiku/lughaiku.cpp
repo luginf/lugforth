@@ -977,9 +977,14 @@ void lug_label(const char *a, long n) {
 
 long lug_last(void) { return (long) last; }
 
+static int button_focus = 1;   // 0: the buttons made next cannot take the keyboard focus
+void lug_button_focus(long f) { button_focus = f ? 1 : 0; }
+
 void lug_button(const char *a, long n, long id) {
   need_window();
-  add(left(new BButton("button", text_of(a, n).c_str(), action(id))));
+  BButton *button = new BButton("button", text_of(a, n).c_str(), action(id));
+  if (!button_focus) { button->SetFlags(button->Flags() & ~B_NAVIGABLE); }
+  add(left(button));
 }
 
 // A button showing w by h pixels (red, green, blue, opacity), copied.
@@ -1060,7 +1065,9 @@ long lug_list(void) {
 }
 
 long lug_choice(void) {
-  return add(new BMenuField("choice", 0, new BPopUpMenu("")));
+  BMenuField *choice = new BMenuField("choice", 0, new BPopUpMenu(""));
+  if (!button_focus) { choice->SetFlags(choice->Flags() & ~B_NAVIGABLE); }   // as the buttons: ui-button-focus
+  return add(choice);
 }
 
 long lug_slider(void) {   // 0 to 100
