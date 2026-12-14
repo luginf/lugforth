@@ -1671,6 +1671,15 @@ void lug_code_size(intptr_t n) {   // the size of the text of the box, in points
     code_colour();
   }
 }
+// Dark mode of the windows: IUP's APPEARANCE (Android: the native widgets, the menu, the bar and
+// the dialogs follow it, whatever the theme of the phone); the other systems keep their theme
+void lug_appearance(intptr_t dark) {
+#ifdef __ANDROID__
+  IupSetGlobal("APPEARANCE", dark ? "DARK" : "LIGHT");
+#else
+  (void) dark;
+#endif
+}
 void lug_hand(intptr_t hand) { if (canvas) { IupSetAttribute(canvas, "CURSOR", hand ? "HAND" : "ARROW"); } }
 
 // a web address in the browser of the system, -1 when asked: nothing else is opened

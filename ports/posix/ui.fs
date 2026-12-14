@@ -253,10 +253,14 @@ $10000000 constant ui-k-shift   \ with a key that is not a character
 : ui-code-theme! ( n -- )   lug-code-theme drop ;   \ the colours of ui-code: 0 default, 1 colorforth, 2 light, 3 solarized (the schemes of writhdeck)
 \ Dark mode: here only a state the program reads, the windows keep the colours of the system (a dark
 \ GTK or Windows theme does it); on the web the windows follow it too, with a button in each title bar.
+\ (Android, native: ui-dark! also sets IUP's APPEARANCE, so the menu and the windows turn dark too)
 0 value ui-dark   0 value ui-dark-xt
+\ a library without lug_appearance (older): the windows keep the theme of the phone
+' lugiup >body @ z" lug_appearance" ui-has? [IF] z" lug_appearance" 1 ui-fn  lug-appearance
+[ELSE] : lug-appearance ( f -- x )   drop 0 ; [THEN]
 : ui-dark@ ( -- f )   ui-dark ;
 : ui-ondark ( xt -- )   to ui-dark-xt ;   \ xt runs when dark mode changes
-: ui-dark! ( f -- )   0<> to ui-dark  ui-dark-xt ?dup if execute then ;   \ true: the pointer over the canvas is a hand, as on a link
+: ui-dark! ( f -- )   0<> dup to ui-dark  lug-appearance drop  ui-dark-xt ?dup if execute then ;   \ true: the pointer over the canvas is a hand, as on a link
 : ui-onkeys ( xt -- )   ui-id lug-on-keys drop ;   \ xt runs when a key goes down and up on the canvas: ui-key
 \ an image of w by h pixels (4 bytes each, as ui-pixels) shown in the canvas, as big as it
 \ fits with its proportions, black around it

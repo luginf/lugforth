@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon of the IUP and merged APKs (Android 8 and later): white ground, the logo
+     drawn by the launcher in its own shape. The foreground is a PNG with the logo in the middle
+     two thirds (ic_launcher_foreground.png, tools/make_logos.fs), put by pack.go in place of
+     a drawable of the template (it cannot be the launcher icon itself: that would loop). Compiled by
+     make_adaptive_icon.sh, put in the APK by pack.go (-adaptive). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@android:color/white" />
+    <foreground android:drawable="@*io.github.gen2brain.iupgo.template:drawable/abc_scrubber_control_to_pressed_mtrl_005" />
+</adaptive-icon>

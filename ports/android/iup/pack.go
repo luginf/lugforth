@@ -28,6 +28,8 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/binary"
+	"errors"
 	"flag"
 	"fmt"
 	"image/png"
@@ -54,6 +56,8 @@ func main() {
 	manifest := flag.String("manifest", "", "a compiled manifest used as it is (merged APK: see build_all_apk.sh)")
 	dex := flag.String("dex", "", "a dex file added as classes2.dex (the Java of the classic app)")
 	assets := flag.String("assets", "", "a folder: its files go under assets/ as they are")
+	flag.StringVar(&foregroundFile, "foreground", "", "the PNG drawn in the adaptive icon (with -adaptive)")
+	flag.StringVar(&adaptiveFile, "adaptive", "", "a compiled adaptive-icon XML (make_adaptive_icon.sh): the launcher draws -icon in it")
 	flag.Parse()
 	if err := pack(*template, *out, *id, *label, *version, *iconFile, *files, *sign, *manifest, *dex, *assets, flag.Args()); err != nil {
 		fmt.Fprintln(os.Stderr, "lugpack:", err)
@@ -122,6 +126,14 @@ func pack(template, out, id, label, version, iconFile, files, sign, manifestFile
 	if iconFile != "" {
 		if err := setIcon(entries, table, iconFile); err != nil {
 			return err
+		}
+		if adaptiveFile != "" && foregroundFile != "" {
+			if table, err = setAdaptive(entries, table, adaptiveFile); err != nil {
+				return err
+			}
+			if err := arsc.SetContent(table); err != nil {
+				return err
+			}
 		}
 	}
 
@@ -234,4 +246,194 @@ func setIcon(entries []*apk.Entry, table []byte, iconFile string) error {
 		}
 	}
 	return nil
+}
+
+var adaptiveFile, foregroundFile string
+
+// the template has no resource of ours for the foreground of the adaptive icon (its table
+// cannot grow), so the files of a drawable the app does not need are replaced by it: a frame
+// of the animation of a SeekBar thumb. adaptive_icon.xml says the same name.
+const foregroundResource = "abc_scrubber_control_to_pressed_mtrl_005"
+
+// poolString: the byte range of string i of a string pool (of resources.arsc), in the table
+func poolString(t []byte, pool, i int) (start, n int, utf8 bool) {
+	count := int(binary.LittleEndian.Uint32(t[pool+8:]))
+	flags := binary.LittleEndian.Uint32(t[pool+16:])
+	base := pool + int(binary.LittleEndian.Uint32(t[pool+20:]))
+	hs := int(binary.LittleEndian.Uint16(t[pool+2:]))
+	if i < 0 || i >= count {
+		return 0, 0, false
+	}
+	p := base + int(binary.LittleEndian.Uint32(t[pool+hs+4*i:]))
+	if flags&0x100 != 0 {
+		l := int(t[p]) // characters, then bytes (one or two bytes each)
+		if l&0x80 != 0 {
+			p++
+		}
+		p++
+		l = int(t[p])
+		if l&0x80 != 0 {
+			l = (l&0x7f)<<8 | int(t[p+1])
+			p++
+		}
+		return p + 1, l, true
+	}
+	l := int(binary.LittleEndian.Uint16(t[p:]))
+	if l&0x8000 != 0 {
+		l = (l&0x7fff)<<16 | int(binary.LittleEndian.Uint16(t[p+2:]))
+		p += 2
+	}
+	return p + 2, 2 * l, false
+}
+
+// setAdaptive: the mdpi file of mipmap/ic_launcher becomes the compiled adaptive-icon XML,
+// for "anydpi-v26" (the launcher of Android 8 and later draws the foreground, which is the
+// other densities' PNG, in its own shape on a white ground, at the size it wants: a plain
+// PNG is shrunk). The table is patched in place (the same length): the density and the
+// SDK of that configuration, and its path, res/xx.png -> res/xx.xml. The APK is
+// the template's, whose resources.arsc cannot be rebuilt here.
+func setAdaptive(entries []*apk.Entry, table []byte, xmlFile string) ([]byte, error) {
+	xml, err := os.ReadFile(xmlFile)
+	if err != nil {
+		return nil, err
+	}
+	paths, err := apk.ResourcePaths(table, "mipmap", "ic_launcher")
+	if err != nil {
+		return nil, err
+	}
+	fg, err := os.ReadFile(foregroundFile)
+	if err != nil {
+		return nil, err
+	}
+	fgPaths, err := apk.ResourcePaths(table, "drawable", foregroundResource)
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range fgPaths {
+		e := apk.Find(entries, p)
+		if e == nil || !strings.HasSuffix(p, ".png") {
+			return nil, fmt.Errorf("%s: not a PNG of the template", p)
+		}
+		if err := e.SetContent(fg); err != nil {
+			return nil, err
+		}
+	}
+	var path string
+	// the smallest PNG is the mdpi one
+	best := 1 << 30
+	for _, p := range paths {
+		e := apk.Find(entries, p)
+		if e == nil || !strings.HasSuffix(p, ".png") {
+			continue
+		}
+		old, _ := e.Content()
+		if cfg, err := png.DecodeConfig(bytes.NewReader(old)); err == nil && cfg.Width < best {
+			best, path = cfg.Width, p
+		}
+	}
+	if path == "" {
+		return nil, errors.New("no launcher PNG in the template")
+	}
+
+	out := append([]byte(nil), table...)
+	hs := int(binary.LittleEndian.Uint16(out[2:]))
+	global := hs // the global string pool follows the table header
+	// the index of the path in the global pool
+	index := -1
+	count := int(binary.LittleEndian.Uint32(out[global+8:]))
+	for i := 0; i < count; i++ {
+		st, n, u8 := poolString(out, global, i)
+		if u8 && n == len(path) && string(out[st:st+n]) == path {
+			index = i
+			break
+		}
+	}
+	if index < 0 {
+		return nil, fmt.Errorf("%s not in the string pool of resources.arsc", path)
+	}
+	st, n, _ := poolString(out, global, index)
+
+	// the type chunk (of the packages) that has an entry whose value is that string
+	patched := 0
+	off := hs + int(binary.LittleEndian.Uint32(out[global+4:]))
+	for off+8 <= len(out) {
+		typ := binary.LittleEndian.Uint16(out[off:])
+		csize := int(binary.LittleEndian.Uint32(out[off+4:]))
+		if csize < 8 || off+csize > len(out) {
+			return nil, errors.New("bad chunk in resources.arsc")
+		}
+		if typ == 0x0200 { // package
+			pkg := out[off : off+csize]
+			phs := int(binary.LittleEndian.Uint16(pkg[2:]))
+			for o := phs; o+8 <= len(pkg); {
+				ct := binary.LittleEndian.Uint16(pkg[o:])
+				cs := int(binary.LittleEndian.Uint32(pkg[o+4:]))
+				if cs < 8 || o+cs > len(pkg) {
+					return nil, errors.New("bad chunk in resources.arsc package")
+				}
+				if ct == 0x0201 && refersTo(pkg[o:o+cs], index) {
+					c := pkg[o : o+cs]
+					if binary.LittleEndian.Uint32(c[20:]) < 28 {
+						return nil, errors.New("configuration too short in resources.arsc")
+					}
+					binary.LittleEndian.PutUint16(c[20+14:], 0xfffe) // density: any
+					binary.LittleEndian.PutUint16(c[20+24:], 26)     // SDK 26 and later
+					patched++
+				}
+				o += cs
+			}
+		}
+		off += csize
+	}
+	if patched != 1 {
+		return nil, fmt.Errorf("%s: %d configurations use it, one expected", path, patched)
+	}
+	copy(out[st+n-3:], "xml") // the path: .png -> .xml (the same length: the last letters)
+	e := apk.Find(entries, path)
+	e.Name = path[:len(path)-3] + "xml"
+	if err := e.SetContent(xml); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// refersTo: has the type chunk an entry whose value is the global string number index
+func refersTo(c []byte, index int) bool {
+	hs := int(binary.LittleEndian.Uint16(c[2:]))
+	flags := c[9]
+	count := int(binary.LittleEndian.Uint32(c[12:]))
+	start := int(binary.LittleEndian.Uint32(c[16:]))
+	if flags&0x01 != 0 { // sparse
+		return false
+	}
+	found := false
+	for i := 0; i < count; i++ {
+		var eoff int
+		if flags&0x02 != 0 {
+			v := binary.LittleEndian.Uint16(c[hs+2*i:])
+			if v == 0xffff {
+				continue
+			}
+			eoff = int(v) * 4
+		} else {
+			v := binary.LittleEndian.Uint32(c[hs+4*i:])
+			if v == 0xffffffff {
+				continue
+			}
+			eoff = int(v)
+		}
+		e := start + eoff
+		if e+16 > len(c) {
+			continue
+		}
+		esize := int(binary.LittleEndian.Uint16(c[e:]))
+		if binary.LittleEndian.Uint16(c[e+2:])&1 != 0 {
+			continue
+		}
+		val := c[e+esize:]
+		if len(val) >= 8 && val[3] == 0x03 && int(binary.LittleEndian.Uint32(val[4:])) == index {
+			found = true
+		}
+	}
+	return found
 }

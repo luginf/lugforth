@@ -70,7 +70,7 @@ fetched by `go` itself): no SDK, gradle or javac.
   `ui` finds the relay in that same library (`LUGFORTH_UI=libiupapp.so`).
 * The Java part of IUP and AndroidX come compiled in `iup/libs/android/template.apk`
   of iup-go; `ports/android/iup/pack.go` (run inside `cmd/iupkg` of that tree, whose
-  packages it uses) renames the package, puts our icon, adds the libraries and the
+  packages it uses) renames the package, puts our icon (as an adaptive icon: `-adaptive`, the mdpi entry of the template's `mipmap/ic_launcher` patched in `resources.arsc` into an `anydpi-v26` XML made by `make_adaptive_icon.sh`; a plain PNG is shrunk by the launcher; its foreground replaces the files of an unneeded drawable of the template, `-foreground`), adds the libraries and the
   files under `assets/resources`, and signs (`KEY_PEM=key.pem`, else the debug key
   of iupkg in `~/.cache/iupkg/debug.pem`).
 * At start IUP copies `assets/resources` to the files of the app (again after each

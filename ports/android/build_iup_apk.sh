@@ -65,11 +65,14 @@ cp -R examples $R/examples
 sh tools/release_lib.sh $R/lib >/dev/null
 
 # The APK, by the packager of iup-go with our pack.go
+bash ports/android/make_adaptive_icon.sh $PWD/$IUP/iup/libs/android/template.apk out/android/adaptive.xml
 mkdir -p $IUP/cmd/iupkg/lugpack
 cp ports/android/iup/pack.go $IUP/cmd/iupkg/lugpack/main.go
 LUGVER=$(sed -n "s/.*version='\([0-9.]*\)'.*/\1/p" BUILD | head -1)
 (cd $IUP/cmd/iupkg && go run ./lugpack -template ../../iup/libs/android/template.apk \
   -out "$OLDPWD/out/android/lugforth-iup.apk" -version "$LUGVER" \
   -icon "$OLDPWD/ports/android/app/res/drawable-xxxhdpi/ic_launcher.png" \
+  -foreground "$OLDPWD/ports/android/app/res/drawable-xxxhdpi/ic_launcher_foreground.png" \
+  -adaptive "$OLDPWD/out/android/adaptive.xml" \
   -files "$OLDPWD/$R" ${KEY_PEM:+-sign "$KEY_PEM"} $LIBS)
 ls -l out/android/lugforth-iup.apk

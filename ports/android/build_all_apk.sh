@@ -37,6 +37,9 @@ rm -rf $O/all/assets; mkdir -p $O/all/assets
 cp -R $W/assets/. $O/all/assets/
 cp ports/android/app/res/drawable-xxxhdpi/ic_launcher.png $O/all/assets/logo.png
 
+# the adaptive launcher icon (the launcher shrinks a plain PNG: the logo looked tiny)
+bash ports/android/make_adaptive_icon.sh $TEMPLATE $O/all/adaptive.xml
+
 # the key of the classic APK, as a PEM for the packager (KEY_PEM=file.pem picks another)
 if [ -z "$KEY_PEM" ]; then
   KS=${KEYSTORE:-$O/debug.keystore}
@@ -58,5 +61,5 @@ for l in libSDL2.so libSDL2_ttf.so libmain.so; do LIBS="$LIBS $ABI=$HERE/$W/pack
 (cd $IUP/cmd/iupkg && go run ./lugpack -template $TEMPLATE -out "$HERE/$O/lugforth-all.apk" \
   -id org.lugforth.app -version "$LUGVER" -manifest "$HERE/$O/all/AndroidManifest.xml" \
   -dex "$HERE/$W/classes.dex" -assets "$HERE/$O/all/assets" -files "$HERE/$O/iup/resources" \
-  -icon "$HERE/ports/android/app/res/drawable-xxxhdpi/ic_launcher.png" -sign "$KEY_PEM" $LIBS)
+  -icon "$HERE/ports/android/app/res/drawable-xxxhdpi/ic_launcher.png" -foreground "$HERE/ports/android/app/res/drawable-xxxhdpi/ic_launcher_foreground.png" -adaptive "$HERE/$O/all/adaptive.xml" -sign "$KEY_PEM" $LIBS)
 ls -l $O/lugforth-all.apk
