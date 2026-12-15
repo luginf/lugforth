@@ -37,9 +37,12 @@ create hnd max-pages per-grid * cells allot   hnd max-pages per-grid * cells 0 f
 create rowh max-pages 6 * cells allot   rowh max-pages 6 * cells 0 fill   \ the rows too: hidden, they take no room
 : layout-for ( p -- )   dup 0= if drop layout-main else 1- to fn-page layout-fn then ;
 : current-page ( -- p )   on-fn if fn-page 1+ else 0 then ;
+: filled ( a n -- a' n' )   \ never an empty text: on Haiku an empty label has no height, and the keys move down when it is filled
+   dup 0= if 2drop s"  " then ;
 : show-levels ( -- )
-   5 level$ w-l5 ui-text!   4 level$ w-l4 ui-text!   3 level$ w-l3 ui-text!   2 level$ w-l2 ui-text!   1 level$ w-l1 ui-text!
-   entry$ w-entry ui-text!   msg$ w-msg ui-text! ;
+   5 level$ filled w-l5 ui-text!   4 level$ filled w-l4 ui-text!   3 level$ filled w-l3 ui-text!
+   2 level$ filled w-l2 ui-text!   1 level$ filled w-l1 ui-text!
+   entry$ w-entry ui-text!   msg$ filled w-msg ui-text! ;
 : show-history ( -- )
    hist# @ last-hist = if exit then
    hist# @ to last-hist
