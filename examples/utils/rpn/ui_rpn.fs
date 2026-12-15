@@ -29,7 +29,7 @@ ui
 include rpn_pad.fs
 
 ( ---- The actions: one word for each button, made when the window is built ---- )
-0 value w-l3   0 value w-l2   0 value w-l1   0 value w-entry   0 value w-msg
+0 value w-l5   0 value w-l4   0 value w-l3   0 value w-l2   0 value w-l1   0 value w-entry   0 value w-msg
 0 value w-hist   0 value w-hist-title   0 value last-hist
 -1 value shown-page   -1 value shown-hist
 4 constant max-pages   24 constant per-grid
@@ -38,7 +38,7 @@ create rowh max-pages 6 * cells allot   rowh max-pages 6 * cells 0 fill   \ the 
 : layout-for ( p -- )   dup 0= if drop layout-main else 1- to fn-page layout-fn then ;
 : current-page ( -- p )   on-fn if fn-page 1+ else 0 then ;
 : show-levels ( -- )
-   3 level$ w-l3 ui-text!   2 level$ w-l2 ui-text!   1 level$ w-l1 ui-text!
+   5 level$ w-l5 ui-text!   4 level$ w-l4 ui-text!   3 level$ w-l3 ui-text!   2 level$ w-l2 ui-text!   1 level$ w-l1 ui-text!
    entry$ w-entry ui-text!   msg$ w-msg ui-text! ;
 : show-history ( -- )
    hist# @ last-hist = if exit then
@@ -123,10 +123,13 @@ back.| ui-message ;
    s" RPN calculator" ui-window
      ui-row[
        ui-col[
+         s" " ui-label ui-last dup to w-l5 ui-right!
+         s" " ui-label ui-last dup to w-l4 ui-right!
          s" " ui-label ui-last dup to w-l3 ui-right!
          s" " ui-label ui-last dup to w-l2 ui-right!
          s" " ui-label ui-last dup to w-l1 ui-right!
          s" _" ui-label ui-last dup to w-entry ui-right!
+         14 w-l5 ui-font!  14 w-l4 ui-font!  16 w-l3 ui-font!  18 w-l2 ui-font!  20 w-l1 ui-font!  22 w-entry ui-font!
          s" " ui-label ui-last to w-msg
          78 ui-button-width   0 ui-button-focus      \ a click or Tab leaves the focus: Enter is not pressed on a button too
          1 pages + 0 do i grid loop

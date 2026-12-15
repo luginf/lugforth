@@ -171,6 +171,13 @@ int main(int argc, char *argv[]) {
     signal(SIGTTOU, SIG_IGN);
     signal(SIGTTIN, SIG_IGN);
   }
+  // lugforth file.fs & : a background job is stopped by SIGTTOU (the raw mode of the terminal) or
+  // SIGTTIN (a read) before its window opens, and it would change the modes of the shell in front.
+  // It cannot read the terminal anyway: its input is /dev/null (a script that ends quits).
+  if (isatty(0) && tcgetpgrp(0) != getpgrp()) {
+    int nul = open("/dev/null", O_RDONLY);
+    if (nul >= 0) { dup2(nul, 0); close(nul); }
+  }
   if (isatty(0) && tcgetattr(0, &g_saved_termios) == 0) {
     g_have_termios = 1;
     atexit(restore_terminal);

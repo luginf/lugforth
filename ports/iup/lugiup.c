@@ -382,6 +382,19 @@ void lug_right(Ihandle *ih) {
   IupSetAttribute(ih, "EXPAND", "HORIZONTAL");
 }
 
+// The text of a label or button in pt points, bold: the result of a calculator (the family stays).
+void lug_font(Ihandle *ih, intptr_t pt) {
+  if (!ih || pt < 6 || pt > 72) { return; }
+  const char *old = IupGetAttribute(ih, "FONT");
+  char family[96] = "Sans";
+  if (old) {
+    const char *comma = strchr(old, ',');
+    size_t n = comma ? (size_t) (comma - old) : strlen(old);
+    if (n > 0 && n < sizeof(family)) { memcpy(family, old, n); family[n] = 0; }
+  }
+  IupSetStrf(ih, "FONT", "%s, Bold %d", family, (int) pt);
+}
+
 Ihandle *lug_last(void) {
   if (!column) { return 0; }
   Ihandle *box = boxes[box_top];
@@ -401,10 +414,25 @@ void lug_button_color(intptr_t bg, intptr_t fg) { button_bg = bg < 0 ? -1 : (lon
 void lug_button(const char *a, intptr_t n, intptr_t id) {
   Ihandle *ih = add(IupButton(0));
   if (button_width) { IupSetStrf(ih, "RASTERSIZE", "%dx", button_width); }
-  if (button_bg >= 0) {
-    IupSetStrf(ih, "BGCOLOR", "%d %d %d", (int) (button_bg >> 16) & 255, (int) (button_bg >> 8) & 255, (int) button_bg & 255);
-    if (button_fg >= 0) {
-      IupSetStrf(ih, "FGCOLOR", "%d %d %d", (int) (button_fg >> 16) & 255, (int) (button_fg >> 8) & 255, (int) button_fg & 255);
+  long bg = button_bg, fg = button_fg;
+#ifdef __HAIKU__
+  // the button of IUP on Haiku draws its text in the colour of the system, whatever FGCOLOR says:
+  // letters lighter than the background (white on blue) would be black on dark. Lighter ground then.
+  if (bg >= 0 && fg >= 0) {
+    int lb = (int) ((bg >> 16) & 255) + (int) ((bg >> 8) & 255) + (int) (bg & 255);
+    int lf = (int) ((fg >> 16) & 255) + (int) ((fg >> 8) & 255) + (int) (fg & 255);
+    if (lf > lb) {
+      long r = ((bg >> 16) & 255), g = ((bg >> 8) & 255), b = (bg & 255);
+      r += (255 - r) * 6 / 10;  g += (255 - g) * 6 / 10;  b += (255 - b) * 6 / 10;
+      bg = (r << 16) | (g << 8) | b;
+      fg = -1;
+    }
+  }
+#endif
+  if (bg >= 0) {
+    IupSetStrf(ih, "BGCOLOR", "%d %d %d", (int) (bg >> 16) & 255, (int) (bg >> 8) & 255, (int) bg & 255);
+    if (fg >= 0) {
+      IupSetStrf(ih, "FGCOLOR", "%d %d %d", (int) (fg >> 16) & 255, (int) (fg >> 8) & 255, (int) fg & 255);
     }
   }
   if (!button_focus) { IupSetAttribute(ih, "CANFOCUS", "NO"); }

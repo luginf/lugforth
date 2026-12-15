@@ -2292,3 +2292,22 @@ engine in standard Forth (`rpn.fs`) and three front ends, the terminal
     SDL2 window, in both desktops); the menu of the logo of the ui
     desktop has "Calculator" (`ui_rpn.fs`, kind 5) when no icon runs
     `rpn/`. `program-5` is the code `live` had, for both.
+
+- RPN on Haiku, five levels, `&` (2026-12-15, `lugiup.c`, `main.c`, `ui.fs`):
+  - `ui-font! ( pt w -- )`: the text of a label or button in pt points,
+    bold, same family (IUP `FONT`, web `fontSize`). `ui_rpn.fs` shows the
+    stack in 14 to 20 points, the entry in 22.
+  - The IUP button of Haiku draws its text in the colour of the system and
+    ignores `FGCOLOR` (`iuphaiku_button.cpp`): white letters on a dark
+    ground came out black. Under `__HAIKU__`, `lug_button` lightens the
+    ground (60 % toward white) when the letters are lighter than it, and
+    leaves `FGCOLOR` alone. Not tried on Haiku.
+  - The stack shows 5 levels in `ui_rpn.fs` and `gfx_rpn.fs` (the SDL2
+    window is 240 high, the history panel 232).
+  - `lugforth file.fs &` : the job was stopped by SIGTTOU (raw mode of the
+    terminal) before its window opened. `main.c`: when stdin is a terminal
+    and the process is not in its foreground group, stdin is /dev/null (a
+    script that ends quits). A try with `tcgetpgrp` through `sysfunc` in
+    `termios.fs` crashed the boot (the symbol is not there): in C.
+  - `rpn_minos.fs` of forth-is-fun now draws the same calculator with
+    MINOS2 (the engine and pad copied in `gforth/rpn/`).

@@ -1862,6 +1862,10 @@ JSWORD: ui-js-on-keys { id }
 JSWORD: ui-maximize { }
   context.ui.maximize();
 ~
+JSWORD: ui-font! { pt w }
+  var e = context.ui.get(w);
+  if (e) { e.style.fontSize = pt + 'pt'; e.style.fontWeight = 'bold'; }
+~
 JSWORD: ui-right! { w }
   var e = context.ui.get(w);
   if (e) { e.style.textAlign = 'right'; e.style.display = 'block'; }

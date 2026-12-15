@@ -28,10 +28,10 @@ include rpn_font.fs
 include rpn_pad.fs
 gfx
 
-208 constant h
+240 constant h
 0 value w            \ 196 with the history folded, 340 unfolded
 0 value shown-hist   \ what the window shows of the history panel
-8 constant bx0   86 constant by0       \ the first button; the next is 46 by 20 away
+8 constant bx0   118 constant by0       \ the first button; the next is 46 by 20 away
 $202028 constant paper   $101018 constant screen-bg   $303040 constant panel
 
 ( ---- Text: the font of rpn_font.fs, 3 by 5 pixels ---- )
@@ -60,24 +60,24 @@ $202028 constant paper   $101018 constant screen-bg   $303040 constant panel
    16 tscale 5 * - 2/ r@ b-y@ + by0 +
    say  r> drop ;
 : draw-display ( -- )
-   screen-bg color  bx0 4 4 46 * 4 - 78 box
+   screen-bg color  bx0 4 4 46 * 4 - 110 box
    2 to tscale  $e0e0e0 color
-   4 1 do
-      i level$  bx0 4 46 * + 8 - 3 i - 16 * 8 +  say-right
+   6 1 do
+      i level$  bx0 4 46 * + 8 - 5 i - 16 * 8 +  say-right
    loop
    1 to tscale  $808090 color
-   4 1 do  [char] 0 i + here c!  here 1 bx0 4 + 3 i - 16 * 12 + say
-           [char] : here c!  here 1 bx0 12 + 3 i - 16 * 12 + say  loop
+   6 1 do  [char] 0 i + here c!  here 1 bx0 4 + 5 i - 16 * 12 + say
+           [char] : here c!  here 1 bx0 12 + 5 i - 16 * 12 + say  loop
    3 to tscale  $f0e070 color
-   entry$  bx0 4 46 * + 8 -  58  say-right
+   entry$  bx0 4 46 * + 8 -  90  say-right
    1 to tscale  $ff8080 color
-   msg$ bx0 4 + 76 say ;
+   msg$ bx0 4 + 108 say ;
 0 value hscroll       \ lines hidden at the bottom of the history
-26 constant hlines
+30 constant hlines
 : clamp-scroll ( -- )
    hscroll hist# @ hlines - 0 max min  0 max to hscroll ;
 : draw-history ( -- )
-   panel color  198 4 138 200 box
+   panel color  198 4 138 232 box
    1 to tscale  $a0a0c0 color  s" HISTORY" 202 8 say
    $e0e0e0 color
    hist# @ hscroll - hlines - 0 max    ( first )
