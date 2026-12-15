@@ -251,6 +251,10 @@ l'origine est en haut à gauche.
 | `ui-hand` | `( f -- )` | vrai : le pointeur sur la toile est une main, comme sur un lien ; faux : celui d'habitude |
 | `ui-button-width` | `( n -- )` | les boutons faits après font n pixels de large, pour aligner des touches de textes différents ; 0 : la largeur du texte. Une bibliothèque plus ancienne l'ignore |
 | `ui-button-color` | `( bg fg -- )` | les boutons faits après ont le fond bg et les lettres fg, en `$rrggbb` (`$d07818 $101010 ui-button-color`) ; un bg négatif rend les couleurs du système. Les couleurs ne suivent pas le mode sombre. Une bibliothèque plus ancienne, et Haiku, l'ignorent |
+| `ui-stretch` | `( w -- )` | le widget w prend la place que la fenêtre lui laisse ; sa taille propre est le minimum (les touches d'une calculatrice). Aussi dans le navigateur. Une bibliothèque plus ancienne l'ignore |
+| `ui-zoom` | `( -- )` | la fenêtre montrée ensuite : ses textes grandissent avec elle (selon le rapport de sa taille à la première) et elle n'est jamais plus petite qu'au début. Bibliothèques natives seulement (le navigateur ne fait rien) |
+| `ui-width!` | `( n w -- )` | une largeur de n pixels pour le widget w (une liste) ; 0 rend la largeur de son contenu. Une bibliothèque plus ancienne l'ignore |
+| `ui-recolor!` | `( bg fg w -- )` | le bouton w, déjà fait, prend le fond bg et les lettres fg (`$rrggbb`) ; un bg négatif rend les couleurs du système. Une bibliothèque plus ancienne l'ignore |
 | `ui-font!` | `( pt w -- )` | le texte de l'étiquette ou du bouton w en pt points, en gras, même famille (le résultat d'une calculatrice). Une bibliothèque plus ancienne l'ignore |
 | `ui-right!` | `( w -- )` | le texte d'une étiquette à droite (des nombres). Une bibliothèque plus ancienne l'ignore |
 | `ui-button-focus` | `( f -- )` | faux : les boutons et listes déroulantes faits ensuite ne prennent pas le focus du clavier (un clic ou Tab le laisse où il était), si bien qu'une touche comme Entrée lue par `ui-onkey` n'appuie pas aussi sur un bouton ; vrai rétablit l'usage. Une bibliothèque plus ancienne que ce mot l'ignore |

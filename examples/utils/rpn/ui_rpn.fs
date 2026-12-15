@@ -32,10 +32,9 @@ include rpn_pad.fs
 0 value w-l5   0 value w-l4   0 value w-l3   0 value w-l2   0 value w-l1   0 value w-entry   0 value w-msg
 0 value w-hist   0 value w-hist-title   0 value last-hist
 -1 value shown-page   -1 value shown-hist
-4 constant max-pages   24 constant per-grid
-create hnd max-pages per-grid * cells allot   hnd max-pages per-grid * cells 0 fill
-create rowh max-pages 6 * cells allot   rowh max-pages 6 * cells 0 fill   \ the rows too: hidden, they take no room
-: layout-for ( p -- )   dup 0= if drop layout-main else 1- to fn-page layout-fn then ;
+24 constant slots   \ the keys of the window: 4 columns, 6 rows, always the same buttons
+create hnd slots cells allot   hnd slots cells 0 fill
+-1 value shown-key   \ what the buttons show (the page, the colour of HIST): they are changed only then
 : current-page ( -- p )   on-fn if fn-page 1+ else 0 then ;
 : filled ( a n -- a' n' )   \ never an empty text: on Haiku an empty label has no height, and the keys move down when it is filled
    dup 0= if 2drop s"  " then ;
@@ -49,52 +48,44 @@ create rowh max-pages 6 * cells allot   rowh max-pages 6 * cells 0 fill   \ the 
    w-hist ui-clear
    hist# @ 0 ?do i hist@ w-hist ui-add loop
    hist# @ w-hist ui-value! ;
-: show-page ( p -- )   \ only the buttons of that page
-   dup shown-page = if drop exit then
-   dup to shown-page
-   max-pages 0 do
-      per-grid 0 do
-         j per-grid * i + cells hnd + @ ?dup if over j = swap ui-visible! then
-      loop
-      6 0 do   j 6 * i + cells rowh + @ ?dup if over j = swap ui-visible! then   loop
-   loop drop ;
+: key-at ( col row -- i | -1 )   \ the key of the pad at that cell
+   nbtn @ 0 ?do
+      2dup 20 * i b-y@ =  swap 46 * i b-x@ =  and if 2drop i unloop exit then
+   loop 2drop -1 ;
+: slot-key ( slot -- i | -1 )   4 /mod swap swap key-at ;
+: slot-look ( slot -- bg fg a n )   \ what a button shows: its colours, its text
+   slot-key dup 0< if drop -1 -1 s"  " exit then
+   b-label 2dup key-rgb >r  2dup key-ink r> swap 2swap ;
+: show-keys ( -- )   \ the text and the colours of the buttons follow the page: no button is hidden or shown, nothing is redrawn
+   current-page 2 * hist-open abs + dup shown-key = if drop exit then
+   to shown-key
+   slots 0 do
+      i slot-look  i cells hnd + @ >r  r@ ui-text!  r> ui-recolor!
+   loop ;
 : show-hist-panel ( -- )
    hist-open shown-hist = if exit then
    hist-open to shown-hist
    hist-open w-hist ui-visible!  hist-open w-hist-title ui-visible! ;
-: refresh ( -- )   show-levels show-history  current-page show-page  show-hist-panel ;
-: key-act ( code -- )   \ page * 100 + the key
-   100 /mod layout-for  pad-press  refresh ;
+: refresh ( -- )   show-levels show-history  show-keys  show-hist-panel ;
+: key-act ( slot -- )   \ the key of the pad that the button shows now
+   slot-key dup 0< if drop else pad-press then refresh ;
 : key-word ( n "name" -- )   create ,  does> @ key-act ;
 create sb 100 allot   variable sl
 : s+ ( a n -- )   dup >r sb sl @ + swap move  r> sl +! ;
 : n+ ( n -- )   s>d <# #s #> s+ ;
-: action-for ( code -- xt )   \ a word of its own, k<code>, that runs key-act with the code
+: action-for ( slot -- xt )   \ a word of its own, k<slot>, that runs key-act with the slot
    0 sl !  dup n+ s"  key-word k" s+ dup n+ s"  ' k" s+ n+
    sb sl @ evaluate ;
 : nokey ( -- )   ;
 
 ( ---- The window ---- )
-: key-at ( col row -- i | -1 )   \ the key of the pad at that cell
-   nbtn @ 0 ?do
-      2dup 20 * i b-y@ =  swap 46 * i b-x@ =  and if 2drop i unloop exit then
-   loop 2drop -1 ;
-: key-button ( page i -- )   \ a button with the system font, the colours of the SDL2 window; its handle is kept by the caller
-   2dup swap 100 * + action-for >r  nip b-label
-   2dup key-rgb >r  2dup key-ink r> swap ui-button-color
-   r> ui-button ;
-: blank-button ( -- )   -1 -1 ui-button-color  s"  " ['] nokey ui-button ;
-: grid ( page -- )   \ the six rows of the page, each button hidden or shown later
-   dup layout-for
+: key-button ( slot -- )   \ a button with the system font, the colours of the SDL2 window; its handle goes to hnd
+   dup action-for >r
+   dup slot-look 2>r  ui-button-color  2r> r> ui-button  ui-last dup ui-stretch swap cells hnd + ! ;
+: keys ( -- )   \ the six rows of 4 buttons, the same ones for every page
    6 0 do
-      ui-row[
-         4 0 do
-            i j key-at dup 0< if drop blank-button else over swap key-button then
-            ui-last  over per-grid * j 4 * + i + cells hnd + !
-         loop
-      ]ui-row
-      ui-last  over 6 * i + cells rowh + !
-   loop drop ;
+      ui-row[  4 0 do  j 4 * i + key-button  loop  ]ui-row
+   loop ;
 : help ( -- )
 r| RPN calculator
 
@@ -136,11 +127,11 @@ back.| ui-message ;
          14 w-l5 ui-font!  14 w-l4 ui-font!  16 w-l3 ui-font!  18 w-l2 ui-font!  20 w-l1 ui-font!  22 w-entry ui-font!
          s" 0" ui-label ui-last to w-msg   \ not empty: the window takes its height from the texts (Haiku)
          78 ui-button-width   0 ui-button-focus      \ a click or Tab leaves the focus: Enter is not pressed on a button too
-         1 pages + 0 do i grid loop
+         keys
        ]ui-col
        ui-col[
          s" History" ui-label ui-last to w-hist-title
-         ui-list to w-hist
+         ui-list to w-hist   260 w-hist ui-width!
        ]ui-col
      ]ui-row
    s" Calculator" ui-menu[
@@ -156,8 +147,9 @@ back.| ui-message ;
 
 [defined] rpn-no-run 0= [if]
 rpn-reset
-build
 layout-main
+build
+ui-zoom   \ the window may be made bigger: the keys stretch and the texts grow with it
 refresh
 ui-run
 bye

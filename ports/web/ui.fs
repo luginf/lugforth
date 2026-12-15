@@ -1862,6 +1862,22 @@ JSWORD: ui-js-on-keys { id }
 JSWORD: ui-maximize { }
   context.ui.maximize();
 ~
+JSWORD: ui-stretch { w }
+  var e = context.ui.get(w);
+  if (e) { e.style.flex = '1 1 auto'; }
+~
+: ui-zoom ( -- )   ;   \ the texts of the window follow its size: only with the native libraries for now
+JSWORD: ui-width! { n w }
+  var e = context.ui.get(w);
+  if (e) { e.style.minWidth = n > 0 ? n + 'px' : ''; }
+~
+JSWORD: ui-recolor! { bg fg w }
+  var e = context.ui.get(w);
+  if (e) {
+    e.style.background = bg < 0 ? '' : context.ui.rgb(bg);
+    e.style.color = bg < 0 || fg < 0 ? '' : context.ui.rgb(fg);
+  }
+~
 JSWORD: ui-font! { pt w }
   var e = context.ui.get(w);
   if (e) { e.style.fontSize = pt + 'pt'; e.style.fontWeight = 'bold'; }

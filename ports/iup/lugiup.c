@@ -375,6 +375,12 @@ void lug_label(const char *a, intptr_t n) {
   IupSetAttribute(ih, "EXPAND", "HORIZONTAL");   // room for a longer text later
 }
 
+// A width in pixels for a widget (the list of a history); 0: the width its content asks.
+void lug_width(Ihandle *ih, intptr_t w) {
+  if (!ih) { return; }
+  if (w > 0) { IupSetStrf(ih, "RASTERSIZE", "%dx", (int) w); } else { IupSetAttribute(ih, "RASTERSIZE", NULL); }
+}
+
 // A label with its text on the right (the numbers of a calculator).
 void lug_right(Ihandle *ih) {
   if (!ih) { return; }
@@ -395,6 +401,95 @@ void lug_font(Ihandle *ih, intptr_t pt) {
   IupSetStrf(ih, "FONT", "%s, Bold %d", family, (int) pt);
 }
 
+// The widget takes the room the window gives it (the buttons of a calculator): its own size is the least.
+void lug_stretch(Ihandle *ih) {
+  if (ih) { IupSetAttribute(ih, "EXPAND", "YES"); }
+}
+
+// ---- The window zoom: the texts follow the size of the window ----
+// lug_zoom asks it for the next window shown. At each resize the fonts of the widgets are the
+// ones they had at first, times the smaller of the two ratios of the window to its first size
+// (kept a bit lower, so that the new natural size always fits); never smaller than at first.
+
+static int zoom_next = 0;
+static int zooming = 0;
+void lug_zoom(void) { zoom_next = 1; }
+
+static void zoom_font(Ihandle *ih, double scale) {
+  int pt = IupGetInt(ih, "LUGPT");
+  if (pt <= 0) {
+    pt = IupGetInt(ih, "FONTSIZE");
+    if (pt < 4 || pt > 96) { return; }
+    IupSetInt(ih, "LUGPT", pt);
+  }
+  int now = (int) (pt * scale + 0.5);
+  if (now < pt) { now = pt; }
+  if (now != IupGetInt(ih, "FONTSIZE")) {
+    IupSetInt(ih, "FONTSIZE", now);
+#ifdef LUG_GTK
+    // IUP does not change the font of a button once it is shown: its label, then
+    GtkWidget *w = (GtkWidget *) IupGetAttribute(ih, "WID");
+    if (w && GTK_IS_BIN(w) && !strcmp(IupGetClassName(ih), "button")) {
+      GtkWidget *label = gtk_bin_get_child(GTK_BIN(w));
+      if (label && GTK_IS_LABEL(label)) {
+        PangoFontDescription *d = pango_font_description_new();
+        pango_font_description_set_size(d, now * PANGO_SCALE);
+        gtk_widget_override_font(label, d);
+        pango_font_description_free(d);
+      }
+    }
+#endif
+  }
+}
+
+static void zoom_tree(Ihandle *ih, double scale) {
+  if (!IupGetChildCount(ih) && strcmp(IupGetClassName(ih), "menu")) { zoom_font(ih, scale); }
+  for (Ihandle *c = IupGetNextChild(ih, 0); c; c = IupGetNextChild(ih, c)) { zoom_tree(c, scale); }
+}
+
+static int zoom_layout(Ihandle *timer) {
+  Ihandle *dlg = (Ihandle *) IupGetAttribute(timer, "LUGDIALOG");
+  IupSetAttribute(timer, "RUN", "NO");
+  if (dlg) { IupRefresh(dlg); }
+  return IUP_DEFAULT;
+}
+
+static int on_zoom(Ihandle *dlg, int w, int h) {
+  if (zooming) { return IUP_DEFAULT; }
+  int cw = w, ch = h, w0 = IupGetInt(dlg, "LUGW0"), h0 = IupGetInt(dlg, "LUGH0");   // the size given: the driver has not taken it yet
+  if (w0 <= 0 || h0 <= 0 || cw <= 0 || ch <= 0) { return IUP_DEFAULT; }
+  double s = (double) cw / w0, t = (double) ch / h0;
+  s = (s < t ? s : t) * 0.94;
+  if (s < 1.0) { s = 1.0; }
+  zooming = 1;
+  zoom_tree(IupGetChild(dlg, 0), s);
+  zooming = 0;
+  // the layout waits a little: RESIZE_CB comes before the driver has taken the new size
+  Ihandle *timer = (Ihandle *) IupGetAttribute(dlg, "LUGZOOMTIMER");
+  if (!timer) {
+    timer = IupTimer();
+    IupSetAttribute(timer, "TIME", "30");
+    IupSetCallback(timer, "ACTION_CB", (Icallback) zoom_layout);
+    IupSetAttribute(timer, "LUGDIALOG", (char *) dlg);
+    IupSetAttribute(dlg, "LUGZOOMTIMER", (char *) timer);
+  }
+  IupSetAttribute(timer, "RUN", "NO");
+  IupSetAttribute(timer, "RUN", "YES");
+  return IUP_DEFAULT;
+}
+
+// once the window is shown: its size is the least, and the one the ratios start from
+static void zoom_start(Ihandle *dlg) {
+  int rw = 0, rh = 0, cw = 0, ch = 0;
+  IupGetIntInt(dlg, "RASTERSIZE", &rw, &rh);
+  IupGetIntInt(dlg, "CLIENTSIZE", &cw, &ch);
+  if (rw <= 0 || cw <= 0) { return; }
+  IupSetStrf(dlg, "MINSIZE", "%dx%d", rw, rh);
+  IupSetInt(dlg, "LUGW0", cw);
+  IupSetInt(dlg, "LUGH0", ch);
+  IupSetCallback(dlg, "RESIZE_CB", (Icallback) (void *) on_zoom);
+}
+
 Ihandle *lug_last(void) {
   if (!column) { return 0; }
   Ihandle *box = boxes[box_top];
@@ -411,10 +506,8 @@ void lug_button_width(intptr_t w) { button_width = w > 0 ? (int) w : 0; }
 static long button_bg = -1, button_fg = -1;   // $rrggbb of the buttons made next; bg < 0: the colours of the system
 void lug_button_color(intptr_t bg, intptr_t fg) { button_bg = bg < 0 ? -1 : (long) (bg & 0xffffff); button_fg = fg < 0 ? -1 : (long) (fg & 0xffffff); }
 
-void lug_button(const char *a, intptr_t n, intptr_t id) {
-  Ihandle *ih = add(IupButton(0));
-  if (button_width) { IupSetStrf(ih, "RASTERSIZE", "%dx", button_width); }
-  long bg = button_bg, fg = button_fg;
+// The colours of a button: background and letters ($rrggbb), bg < 0 for those of the system.
+static void button_colours(Ihandle *ih, long bg, long fg) {
 #ifdef __HAIKU__
   // the button of IUP on Haiku draws its text in the colour of the system, whatever FGCOLOR says:
   // letters lighter than the background (white on blue) would be black on dark. Lighter ground then.
@@ -433,8 +526,26 @@ void lug_button(const char *a, intptr_t n, intptr_t id) {
     IupSetStrf(ih, "BGCOLOR", "%d %d %d", (int) (bg >> 16) & 255, (int) (bg >> 8) & 255, (int) bg & 255);
     if (fg >= 0) {
       IupSetStrf(ih, "FGCOLOR", "%d %d %d", (int) (fg >> 16) & 255, (int) (fg >> 8) & 255, (int) fg & 255);
+    } else {
+      IupSetAttribute(ih, "FGCOLOR", NULL);
     }
+  } else {
+    IupSetAttribute(ih, "BGCOLOR", NULL);
+    IupSetAttribute(ih, "FGCOLOR", NULL);
   }
+}
+
+// A button that exists already takes other colours (the keys of a calculator change with its page).
+void lug_recolor(Ihandle *ih, intptr_t bg, intptr_t fg) {
+  if (!ih) { return; }
+  button_colours(ih, bg < 0 ? -1 : (long) (bg & 0xffffff), fg < 0 ? -1 : (long) (fg & 0xffffff));
+  if (IupGetAttribute(ih, "WID")) { IupRedraw(ih, 0); }
+}
+
+void lug_button(const char *a, intptr_t n, intptr_t id) {
+  Ihandle *ih = add(IupButton(0));
+  if (button_width) { IupSetStrf(ih, "RASTERSIZE", "%dx", button_width); }
+  if (button_bg >= 0) { button_colours(ih, button_bg, button_fg); }
   if (!button_focus) { IupSetAttribute(ih, "CANFOCUS", "NO"); }
   titled(ih, a, n);
   watch(ih, "ACTION", id);
@@ -1105,6 +1216,7 @@ intptr_t lug_show(void) {   // 0 when there is nothing to show
   IupRefresh(dialog);
 #endif
   code_colour();
+  if (zoom_next) { zoom_next = 0; zoom_start(dialog); }
   // the first size was asked for: from now on the window may be made smaller
   if (canvas && resize_id) { IupSetAttribute(canvas, "RASTERSIZE", 0); }
   if (area_box && current == host_win) {

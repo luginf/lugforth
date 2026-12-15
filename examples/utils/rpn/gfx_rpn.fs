@@ -104,9 +104,19 @@ create was 256 allot   was 256 erase
    rpn-key ;
 -1 value dirty
 0 value last-mx   0 value last-my   0 value last-hist
+[defined] SDL_SetWindowSize 0= [if] [defined] sdl [if]
+z" SDL_SetWindowSize" 3 sdl SDL_SetWindowSize ( a n n -- n )
+[then] [then]
 : reopen ( -- )   \ the window is 196 wide, or 340 with the history unfolded
    hist-open to shown-hist
    hist-open if 340 else 196 then to w
+   [defined] SDL_SetWindowSize [if]
+      window-handle if   \ the same window grows: nothing is closed, nothing flashes
+         w to width
+         window-handle w zoom * h zoom * SDL_SetWindowSize drop
+         renderer w h SDL_RenderSetLogicalSize drop  -1 to dirty exit
+      then
+   [then]
    3 to zoom  w h screen  s" RPN calculator" title  -1 to dirty ;
 : check-window ( -- )   hist-open shown-hist <> if reopen then ;
 : step ( -- )

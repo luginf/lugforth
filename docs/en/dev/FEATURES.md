@@ -2293,6 +2293,40 @@ engine in standard Forth (`rpn.fs`) and three front ends, the terminal
     desktop has "Calculator" (`ui_rpn.fs`, kind 5) when no icon runs
     `rpn/`. `program-5` is the code `live` had, for both.
 
+- Window zoom (2026-12-15, `lugiup.c`, `ui.fs`, `web/ui.fs`; version .9):
+  - `ui-stretch ( w -- )` (EXPAND=YES; the own size, e.g. `ui-button-width`,
+    stays the least) and `ui-zoom ( -- )` (the window shown next): at each
+    RESIZE_CB of the dialog the fonts of the leaf widgets are their first
+    size times min(w/w0, h/h0) * 0.94, never below the first size; the
+    layout is redone 30 ms later by a timer (RESIZE_CB comes before the
+    driver takes the new size; the size given in the callback is used, not
+    CLIENTSIZE, which is still the old one). The window may not be smaller
+    than at first (MINSIZE). `ui_rpn.fs` stretches its 24 keys and calls
+    `ui-zoom`.
+  - Trap (GTK): IUP does not apply a new FONT to a button that is mapped
+    (a label yes; tried FONTSIZE, FONT, SIZE reset, IupShowXY: nothing).
+    `zoom_font` sets the font of the GtkLabel inside the button
+    (`gtk_widget_override_font`, `LUG_GTK` only). Windows, Haiku, Android
+    untried. The browser: `ui-stretch` works, `ui-zoom` does nothing.
+
+- RPN without flash, `rot` (2026-12-15, `lugiup.c`, `ui.fs`, `web/ui.fs`):
+  - `ui-recolor! ( bg fg w -- )`: a button that exists takes other colours
+    (`lug_recolor`, `button_colours` shared with `lug_button`, Haiku
+    workaround included). `ui-width! ( n w -- )`: a width in pixels
+    (`lug_width`, RASTERSIZE `Nx`; web `minWidth`). Both fall back to a
+    no-op on an older library (`ui-has?`).
+  - `ui_rpn.fs`: FN and MAIN hid and showed 4 sets of buttons, which
+    redrew the whole window (flash on Linux and Haiku). Now 24 buttons made
+    once; `show-keys` changes their text (`ui-text!`) and colours only when
+    the page or the HIST colour changes. The history list is 260 px wide.
+  - `gfx_rpn.fs`: unfolding the history closed and opened the SDL window
+    (`screen`); now `SDL_SetWindowSize` and `SDL_RenderSetLogicalSize` on
+    the same window (falls back to `screen` where `SDL_SetWindowSize` does
+    not exist, e.g. the web).
+  - `rot` ( a b c -- b c a ) in `rpn.fs`, after `over` on the FN pages: 17
+    functions with the test's `cube`, so two pages. `forth-is-fun`
+    `gforth/rpn/rpn.fs` is a copy: copied again.
+
 - RPN on Haiku, five levels, `&` (2026-12-15, `lugiup.c`, `main.c`, `ui.fs`):
   - `ui-font! ( pt w -- )`: the text of a label or button in pt points,
     bold, same family (IUP `FONT`, web `fontSize`). `ui_rpn.fs` shows the

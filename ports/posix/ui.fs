@@ -121,7 +121,7 @@ z" lug_canvas_height" 0 ui-fn  lug-canvas-height
 z" lug_test_resize" 2 ui-fn  lug-test-resize
 z" lug_this" 0 ui-fn  lug-this               z" lug_close" 1 ui-fn  lug-close
 z" lug_front" 1 ui-fn  lug-front             z" lug_maximize" 0 ui-fn  lug-maximize
-z" lug_font" 2 ui-fn  lug-font   z" lug_right" 1 ui-fn  lug-right   z" lug_button_width" 1 ui-fn  lug-button-width   z" lug_visible" 2 ui-fn  lug-visible         z" lug_use" 1 ui-fn  lug-use
+z" lug_font" 2 ui-fn  lug-font   z" lug_recolor" 3 ui-fn  lug-recolor   z" lug_width" 2 ui-fn  lug-width   z" lug_stretch" 1 ui-fn  lug-stretch   z" lug_zoom" 0 ui-fn  lug-zoom   z" lug_right" 1 ui-fn  lug-right   z" lug_button_width" 1 ui-fn  lug-button-width   z" lug_visible" 2 ui-fn  lug-visible         z" lug_use" 1 ui-fn  lug-use
 z" lug_print" 4 ui-fn  lug-print             z" lug_print_scale" 1 ui-fn  lug-print-scale
 z" lug_fill" 4 ui-fn  lug-fill
 z" lug_on_hover" 1 ui-fn  lug-on-hover    z" lug_hand" 1 ui-fn  lug-hand
@@ -146,6 +146,21 @@ z" lug_icon" 6 ui-fn  lug-icon               z" lug_picture_menu" 3 ui-fn  lug-p
 \ without lug_button_color: the buttons keep the colours of the system
 ' lugiup >body @ z" lug_button_color" ui-has? 0= [IF]
 : lug-button-color ( bg fg -- x )   2drop 0 ;
+[THEN]
+\ without lug_stretch, lug_zoom: the widgets keep their size
+' lugiup >body @ z" lug_stretch" ui-has? 0= [IF]
+: lug-stretch ( w -- x )   drop 0 ;
+[THEN]
+' lugiup >body @ z" lug_zoom" ui-has? 0= [IF]
+: lug-zoom ( -- x )   0 ;
+[THEN]
+\ without lug_width: the widgets keep the width of their content
+' lugiup >body @ z" lug_width" ui-has? 0= [IF]
+: lug-width ( w n -- x )   2drop 0 ;
+[THEN]
+\ without lug_recolor: the buttons keep their colours
+' lugiup >body @ z" lug_recolor" ui-has? 0= [IF]
+: lug-recolor ( w bg fg -- x )   2drop drop 0 ;
 [THEN]
 \ without lug_font: the text keeps its size
 ' lugiup >body @ z" lug_font" ui-has? 0= [IF]
@@ -214,6 +229,10 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 : ui-maximize ( -- )   lug-maximize drop ;   \ the window being built takes the whole screen
 : ui-button-width ( n -- )   lug-button-width drop ;   \ the buttons made after it are n pixels wide; 0: the width of their text
 : ui-button-color ( bg fg -- )   lug-button-color drop ;   \ the buttons made after it: background and letters as $rrggbb; a negative bg: the colours of the system
+: ui-stretch ( w -- )   lug-stretch drop ;   \ the widget takes the room the window gives it (its own size is the least)
+: ui-zoom ( -- )   lug-zoom drop ;   \ the window shown next: its texts grow with it, it is never smaller than at first
+: ui-width! ( n w -- )   swap lug-width drop ;   \ a width in pixels (a list); 0: the width of its content
+: ui-recolor! ( bg fg w -- )   -rot lug-recolor drop ;   \ the colours of a button that exists ($rrggbb; a negative bg: those of the system)
 : ui-font! ( pt w -- )   swap lug-font drop ;   \ the text of a label or button in pt points, bold (the result of a calculator)
 : ui-right! ( w -- )   lug-right drop ;   \ the text of a label on the right
 : ui-visible! ( f w -- )   swap lug-visible drop ;   \ hidden, a widget takes no room

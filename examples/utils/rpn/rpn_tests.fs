@@ -73,6 +73,8 @@ s" swap" ev  top$ s" 2" t$  2 level$ s" 3" t$
 s" drop" ev  rpn-depth @ 2 t=  top$ s" 3" t$
 s" dup" ev  rpn-depth @ 3 t=
 s" over" ev  rpn-depth @ 4 t=  top$ s" 3" t$
+s" clear 1 2 3" ev  s" rot" ev  rpn-depth @ 3 t=  top$ s" 1" t$   1 level$ s" 1" t$   2 level$ s" 3" t$   3 level$ s" 2" t$
+s" clear 1 2" ev  s" rot" ev  rpn-depth @ 2 t=
 s" clear" ev  rpn-depth @ 0 t=
 s" drop" ev  s" empty" msg?  rpn-depth @ 0 t=
 s" 1 swap" ev  s" not enough numbers" msg?  rpn-depth @ 1 t=
@@ -151,14 +153,14 @@ s" NEG" btn-of pad-press  top$ s" -14" t$
 s" 2" btn-of pad-press  s" ENTER" btn-of pad-press  s" SWP" btn-of pad-press  top$ s" -14" t$
 s" <-" btn-of pad-press  s" 3" btn-of pad-press  s" <-" btn-of pad-press  entry$ s" _" t$
 s" FN" btn-of pad-press
-fn-count 16 t=   pages 1 t=             \ the 15 functions of the table with no key, and cube
-s" C" btn-of 0< 0= -1 t=   s" DRP" btn-of 0< 0= -1 t=   s" CUBE" btn-of 0< 0= -1 t=   s" HIST" btn-of 2 t=   s" SWP" btn-of -1 t=   \ HIST takes the place of SWP
+fn-count 17 t=   pages 2 t=             \ the 16 functions of the table with no key, and cube: cube is on the second page
+s" C" btn-of 0< 0= -1 t=   s" DRP" btn-of 0< 0= -1 t=   s" ROT" btn-of 0< 0= -1 t=   s" CUBE" btn-of -1 t=   s" HIST" btn-of 2 t=   s" SWP" btn-of -1 t=   \ HIST takes the place of SWP
 s" SIN" btn-of 0< 0= -1 t=   s" SQRT" btn-of -1 t=   s" FN" btn-of -1 t=   \ no key of the main pad again
 s" C" btn-of b-y@ 20 t=   s" C" btn-of b-x@ 92 t=      \ C under SWP
 s" DRP" btn-of b-x@ 138 t=                              \ DRP under <-
 s" DRP" btn-of pad-press  rpn-depth @ 1 t=
 s" C" btn-of pad-press  rpn-depth @ 0 t=
-s" NEXT" btn-of pad-press  fn-page 0 t=   \ one page: it comes back
+s" NEXT" btn-of pad-press  fn-page 1 t=   s" CUBE" btn-of 0< 0= -1 t=   s" NEXT" btn-of pad-press  fn-page 0 t=   \ two pages: it comes back
 s" HIST" btn-of pad-press  hist-open -1 t=   s" HIST" btn-of pad-press  hist-open 0 t=
 s" MAIN" btn-of pad-press  s" FN" btn-of 0< 0= -1 t=   nbtn @ 24 t=   on-fn 0 t=
 

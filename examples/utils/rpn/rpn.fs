@@ -200,6 +200,9 @@ variable kd                 \ the kind of the function running
    stk> stk> fswap >stk drop >stk drop ;
 : w-drop ( -- )   rpn-depth @ 0= if s" empty" msg! exit then   stk> fdrop ;
 : w-dup ( -- )   rpn-depth @ 0= if s" empty" msg! exit then   stk> fdup >stk drop >stk drop ;
+: w-rot ( -- )   \ ( a b c -- b c a ), as in Forth
+   rpn-depth @ 3 < if s" not enough numbers" msg! exit then
+   stk> stk> stk> fswap >stk drop fswap >stk drop >stk drop ;
 : w-over ( -- )   rpn-depth @ 2 < if s" not enough numbers" msg! exit then
    2 level >stk drop ;
 
@@ -228,6 +231,7 @@ variable kd                 \ the kind of the function running
    s" pi" ['] f-pi 0 rpn-op!
    s" swap" ['] w-swap 3 rpn-op! s" drop" ['] w-drop 3 rpn-op!
    s" dup" ['] w-dup 3 rpn-op!   s" over" ['] w-over 3 rpn-op!
+   s" rot" ['] w-rot 3 rpn-op!
    s" clear" ['] w-clear 3 rpn-op! ;
 init-ops
 
