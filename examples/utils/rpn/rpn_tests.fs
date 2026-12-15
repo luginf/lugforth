@@ -42,9 +42,11 @@ create path-buf 80 allot
 [defined] layers-base [if] layers-base [then]
 : rpn-no-run ;   \ rpn_console.fs loads without running
 s" rpn.fs" ' load-standard catch
+s" rpn_font.fs" ' load-standard catch
+s" rpn_pad.fs" ' load-standard catch
 s" rpn_console.fs" ' load-standard catch
 [defined] layers-all [if] layers-all [then]
-0 t=  0 t=   \ 1, 2: the engine and the console loaded with the standard words only
+0 t=  0 t=  0 t=  0 t=   \ 1 to 4: the engine, the font, the keys and the console loaded with the standard words only
 
 : ev ( a n -- )   rpn-eval ;
 : top$ ( -- a n )   1 level$ ;
@@ -134,6 +136,31 @@ s" cube" ' f-cube 1 rpn-op!  ops @ swap - 1 t=
 rpn-reset  s" 3 cube" ev  top$ s" 27" t$  0 hist@ s" 3 cube = 27" t$
 ops @ 1- op-name s" cube" t$
 s" CUBE" op-find -1 t=  ops @ 1- t=
+
+( ---- The keys of the pad ---- )
+rpn-reset  layout-main
+nbtn @ 24 t=   0 b-label s" ENTER" t$   1 b-label s" NEG" t$   2 b-label s" SWP" t$   3 b-label s" <-" t$
+10 28 hit b-label s" 7" t$     \ the pointer at x 10 y 28 of the pad
+44 28 hit -1 t=   200 28 hit -1 t=   10 200 hit -1 t=    \ between two keys, off the pad
+s" sqrt" base? -1 t=   s" sin" base? 0 t=   s" SWAP" base? -1 t=
+s" 7" btn-of pad-press  entry$ s" 7" t$
+s" ENTER" btn-of pad-press  rpn-depth @ 1 t=
+s" ENTER" btn-of pad-press  rpn-depth @ 2 t=   top$ s" 7" t$     \ nothing typed: a copy
+s" +" btn-of pad-press  top$ s" 14" t$
+s" NEG" btn-of pad-press  top$ s" -14" t$
+s" 2" btn-of pad-press  s" ENTER" btn-of pad-press  s" SWP" btn-of pad-press  top$ s" -14" t$
+s" <-" btn-of pad-press  s" 3" btn-of pad-press  s" <-" btn-of pad-press  entry$ s" _" t$
+s" FN" btn-of pad-press
+fn-count 16 t=   pages 1 t=             \ the 15 functions of the table with no key, and cube
+s" C" btn-of 0< 0= -1 t=   s" DRP" btn-of 0< 0= -1 t=   s" CUBE" btn-of 0< 0= -1 t=   s" HIST" btn-of 2 t=   s" SWP" btn-of -1 t=   \ HIST takes the place of SWP
+s" SIN" btn-of 0< 0= -1 t=   s" SQRT" btn-of -1 t=   s" FN" btn-of -1 t=   \ no key of the main pad again
+s" C" btn-of b-y@ 20 t=   s" C" btn-of b-x@ 92 t=      \ C under SWP
+s" DRP" btn-of b-x@ 138 t=                              \ DRP under <-
+s" DRP" btn-of pad-press  rpn-depth @ 1 t=
+s" C" btn-of pad-press  rpn-depth @ 0 t=
+s" NEXT" btn-of pad-press  fn-page 0 t=   \ one page: it comes back
+s" HIST" btn-of pad-press  hist-open -1 t=   s" HIST" btn-of pad-press  hist-open 0 t=
+s" MAIN" btn-of pad-press  s" FN" btn-of 0< 0= -1 t=   nbtn @ 24 t=   on-fn 0 t=
 
 ( ---- The terminal ---- )
 rpn-reset

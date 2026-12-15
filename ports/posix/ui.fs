@@ -121,7 +121,7 @@ z" lug_canvas_height" 0 ui-fn  lug-canvas-height
 z" lug_test_resize" 2 ui-fn  lug-test-resize
 z" lug_this" 0 ui-fn  lug-this               z" lug_close" 1 ui-fn  lug-close
 z" lug_front" 1 ui-fn  lug-front             z" lug_maximize" 0 ui-fn  lug-maximize
-z" lug_visible" 2 ui-fn  lug-visible         z" lug_use" 1 ui-fn  lug-use
+z" lug_right" 1 ui-fn  lug-right   z" lug_button_width" 1 ui-fn  lug-button-width   z" lug_visible" 2 ui-fn  lug-visible         z" lug_use" 1 ui-fn  lug-use
 z" lug_print" 4 ui-fn  lug-print             z" lug_print_scale" 1 ui-fn  lug-print-scale
 z" lug_fill" 4 ui-fn  lug-fill
 z" lug_on_hover" 1 ui-fn  lug-on-hover    z" lug_hand" 1 ui-fn  lug-hand
@@ -138,6 +138,14 @@ z" lug_icon" 6 ui-fn  lug-icon               z" lug_picture_menu" 3 ui-fn  lug-p
 \ without lug_hand (nor lug_on_hover): the pointer does not change, the program runs
 ' lugiup >body @ z" lug_hand" ui-has? 0= [IF]
 : lug-on-hover ( n -- x )   drop 0 ;   : lug-hand ( f -- x )   drop 0 ;
+[THEN]
+\ without lug_button_width: the buttons keep the width of their text
+' lugiup >body @ z" lug_button_width" ui-has? 0= [IF]
+: lug-button-width ( n -- x )   drop 0 ;
+[THEN]
+\ without lug_right: the text stays on the left
+' lugiup >body @ z" lug_right" ui-has? 0= [IF]
+: lug-right ( w -- x )   drop 0 ;
 [THEN]
 \ without lug_button_focus: the buttons keep the focus, the program runs
 ' lugiup >body @ z" lug_button_focus" ui-has? 0= [IF]
@@ -196,6 +204,8 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 \ the drawing words and the widgets made next go to that window, until the next event
 : ui-use ( win -- )   lug-use drop ;
 : ui-maximize ( -- )   lug-maximize drop ;   \ the window being built takes the whole screen
+: ui-button-width ( n -- )   lug-button-width drop ;   \ the buttons made after it are n pixels wide; 0: the width of their text
+: ui-right! ( w -- )   lug-right drop ;   \ the text of a label on the right
 : ui-visible! ( f w -- )   swap lug-visible drop ;   \ hidden, a widget takes no room
 
 ( ---- The window and what it holds, from top to bottom ---- )

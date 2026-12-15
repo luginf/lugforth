@@ -375,6 +375,13 @@ void lug_label(const char *a, intptr_t n) {
   IupSetAttribute(ih, "EXPAND", "HORIZONTAL");   // room for a longer text later
 }
 
+// A label with its text on the right (the numbers of a calculator).
+void lug_right(Ihandle *ih) {
+  if (!ih) { return; }
+  IupSetAttribute(ih, "ALIGNMENT", "ARIGHT:ACENTER");
+  IupSetAttribute(ih, "EXPAND", "HORIZONTAL");
+}
+
 Ihandle *lug_last(void) {
   if (!column) { return 0; }
   Ihandle *box = boxes[box_top];
@@ -385,8 +392,12 @@ Ihandle *lug_last(void) {
 static int button_focus = 1;   // 0: the buttons made next cannot take the keyboard focus
 void lug_button_focus(intptr_t f) { button_focus = f ? 1 : 0; }
 
+static int button_width = 0;   // pixels of the buttons made next; 0: as wide as the text
+void lug_button_width(intptr_t w) { button_width = w > 0 ? (int) w : 0; }
+
 void lug_button(const char *a, intptr_t n, intptr_t id) {
   Ihandle *ih = add(IupButton(0));
+  if (button_width) { IupSetStrf(ih, "RASTERSIZE", "%dx", button_width); }
   if (!button_focus) { IupSetAttribute(ih, "CANFOCUS", "NO"); }
   titled(ih, a, n);
   watch(ih, "ACTION", id);
@@ -397,6 +408,7 @@ void lug_picture_button(const unsigned char *rgba, intptr_t w, intptr_t h, intpt
   if (!rgba || w < 1 || h < 1 || w > 256 || h > 256 || picture_count >= PICTURES) { return; }
   Ihandle *ih = add(IupButton(0));
   if (!column) { return; }
+  if (!button_focus) { IupSetAttribute(ih, "CANFOCUS", "NO"); }
   Ihandle *picture = IupImageRGBA((int) w, (int) h, rgba);
   picture_win[picture_count] = current;
   pictures[picture_count++] = picture;
@@ -764,7 +776,12 @@ void lug_visible(Ihandle *ih, intptr_t f) {
   if (code) { ih = code_left; }
   IupSetAttribute(ih, "VISIBLE", f ? "YES" : "NO");
   IupSetAttribute(ih, "FLOATING", f ? "NO" : "IGNORE");
-  if (IupGetAttribute(ih, "WID")) { IupRefresh(ih); }
+  if (IupGetAttribute(ih, "WID")) {
+    Ihandle *dlg = IupGetDialog(ih);   // the window grows or shrinks with what it shows
+    if (dlg && dlg != ih && IupGetAttribute(dlg, "WID") && !IupGetInt(dlg, "MAXIMIZED")) { IupSetAttribute(dlg, "SIZE", NULL); IupSetAttribute(dlg, "RASTERSIZE", NULL); }
+    IupRefresh(ih);
+    if (dlg && dlg != ih && IupGetAttribute(dlg, "WID") && !IupGetInt(dlg, "MAXIMIZED")) { IupShowXY(dlg, IUP_CURRENT, IUP_CURRENT); }
+  }
   if (code) {   // the list filled while it was hidden may not be there: made again, and the colours
     free(code_listed);
     code_listed = 0;

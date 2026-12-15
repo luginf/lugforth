@@ -19,7 +19,7 @@
 \   lugforth examples/utils/rpn/rpn_console.fs
 \ Standard words of Forth 2012 only (the engine is rpn.fs).
 
-include rpn.fs
+[defined] rpn-depth 0= [if] include rpn.fs [then]   \ the tests load the engine first
 
 variable shown   \ the levels shown above the prompt
 4 shown !

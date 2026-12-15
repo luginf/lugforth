@@ -94,7 +94,7 @@ for _name in ['gfx_draughts', 'draughts', 'draughts_play', 'draughts_console', '
 for _name in ['qaranta', 'qaranta_play', 'ui_qaranta']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/qaranta/%s.fs' % _name)]
 # The RPN calculator: terminal.html?run=ui_rpn.fs (or rpn_console.fs), the engine included as rpn.fs.
-for _name in ['rpn', 'rpn_console', 'ui_rpn']:
+for _name in ['rpn', 'rpn_font', 'rpn_pad', 'rpn_console', 'ui_rpn']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/utils/rpn/%s.fs' % _name)]
 # The boards of the windows above, included as ../board_themes.fs.
 WEB_ITEMS += [Copy('$dst/web/board_themes.fs', '$src/examples/games/board_themes.fs')]

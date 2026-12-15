@@ -201,7 +201,7 @@ elle.
 | `ui-front` | `( win -- )` | au-dessus des autres, plus réduite |
 | `ui-use` | `( win -- )` | le dessin va à cette fenêtre, jusqu'au prochain événement |
 | `ui-maximize` | `( -- )` | la fenêtre en construction prend tout l'écran |
-| `ui-visible!` | `( f w -- )` | montre ou cache un élément; caché, il ne prend pas de place ; sur la poignée de `ui-code`, montre ou cache la liste des mots (la zone reste) |
+| `ui-visible!` | `( f w -- )` | montre ou cache un élément; caché, il ne prend pas de place, et la fenêtre s'agrandit ou se réduit avec ce qu'elle montre ; sur la poignée de `ui-code`, montre ou cache la liste des mots (la zone reste) |
 
 `ui-quit` dans une seconde fenêtre ne ferme qu'elle. Jusqu'à 16
 fenêtres.
@@ -249,6 +249,8 @@ l'origine est en haut à gauche.
 | `ui-onhover` | `( xt -- )` | xt s'exécute quand la souris bouge sur la toile sans bouton enfoncé : voir `ui-mouse` |
 | `ui-browse` | `( a n -- )` | ouvre une adresse web (`http`, `https`) dans le navigateur ; sur le web, et quand c'est impossible, l'affiche dans un message |
 | `ui-hand` | `( f -- )` | vrai : le pointeur sur la toile est une main, comme sur un lien ; faux : celui d'habitude |
+| `ui-button-width` | `( n -- )` | les boutons faits après font n pixels de large, pour aligner des touches de textes différents ; 0 : la largeur du texte. Une bibliothèque plus ancienne l'ignore |
+| `ui-right!` | `( w -- )` | le texte d'une étiquette à droite (des nombres). Une bibliothèque plus ancienne l'ignore |
 | `ui-button-focus` | `( f -- )` | faux : les boutons et listes déroulantes faits ensuite ne prennent pas le focus du clavier (un clic ou Tab le laisse où il était), si bien qu'une touche comme Entrée lue par `ui-onkey` n'appuie pas aussi sur un bouton ; vrai rétablit l'usage. Une bibliothèque plus ancienne que ce mot l'ignore |
 | `ui-code-size!` | `( n -- )` | la taille du texte de `ui-code`, en points, de 6 à 48 (10 au départ). Pas encore sur Haiku : le mot ne fait rien |
 | `ui-code-theme!` | `( n -- )` | les couleurs de `ui-code` : 0 défaut, 1 colorforth, 2 défaut sur fond clair, 3 solarized, 4 colorforth et 5 solarized sur fond clair (les thèmes de `writhdeck`, avec leur fond). Pas encore sur Haiku : le mot n'y fait rien |

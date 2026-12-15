@@ -2256,3 +2256,42 @@ moteur en Forth standard (`rpn.fs`) et trois fronts, le terminal
   l'ordinateur, des vides). La pièce choisie est un numéro de pièce et
   non une case (la première version éclairait toutes les cases vides :
   `-1 = -1`).
+
+- Pavé RPN (2026-12-15) : les touches sont dans `rpn_pad.fs`, partagé
+  par `gfx_rpn.fs` et `ui_rpn.fs`, qui dessine maintenant le même pavé
+  sur un canvas (touches alignées, aucun widget ne prend le focus, plus
+  besoin de `ui-button-focus` ici). ENTER, NEG, SWP, `<-` sur la
+  première ligne ; C et DRP sont sous SWP et `<-` dans les pages de FN,
+  qui ne listent que les fonctions sans touche sur le pavé principal.
+  Le `*` de la police 3x5 a perdu son pixel de trop. QARANTA SDL2 : le
+  Triangle était dessiné avec `r@` dans une boucle `do` (l'indice, pas
+  mon drapeau) : les deux camps pointaient en haut, avec une barre sur
+  la première ligne ; le noir pointe maintenant en bas. `rpn_tests.fs` :
+  147 vérifications. Pièges : deux fichiers qui font `include rpn.fs`
+  sous les tests définissent le moteur deux fois, les mots du premier
+  gardent les premières variables ; un mot nommé `press` est caché par
+  une des couches complètes.
+
+- Pavé RPN, plus tard le même jour : `ui_rpn.fs` revient à de vrais
+  boutons (le problème de focus est réglé par `ui-button-focus`) :
+  chaque touche est un `ui-picture-button` dont la face (84x32, la
+  couleur de la touche, la police 3x5 de `rpn_font.fs` partagée avec
+  gfx) est dessinée au départ ; les pages (principale, pages de FN) sont
+  des rangées de boutons montrées ou cachées par `ui-visible!`.
+  L'historique est un panneau replié au départ (HIST, jaune, à la place
+  de SWP dans les pages de FN ; `h`) : gfx refait sa fenêtre à 196 ou
+  340 de large, ui montre ou cache la liste, et `lug_visible` de
+  `lugiup.c` laisse maintenant la fenêtre s'agrandir (avant, elle gardait
+  sa taille). ENTER est orange. INV est sur le pavé principal, les
+  pages de FN ont 16 touches. Web et Haiku non testés.
+
+- Pavé RPN, même jour, troisième passe : `ui_rpn.fs` utilise des
+  `ui-button` ordinaires dans la police du système (un bouton image ne
+  pouvait pas), tous larges de 78 pixels par le nouveau
+  `ui-button-width` ; la pile est alignée à droite par le nouveau
+  `ui-right!` ; `ui-picture-button` obéit maintenant à
+  `ui-button-focus` (il ne le faisait pas : Tab déplaçait le focus sur
+  les touches). Coût : les couleurs d'ENTER (orange) et de HIST (jaune)
+  ont disparu dans la fenêtre ui : un bouton natif n'a pas de mot de
+  couleur. Mots nouveaux dans IUP, posix, web et Haiku (Haiku et web non
+  testés).

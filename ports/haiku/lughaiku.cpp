@@ -975,14 +975,25 @@ void lug_label(const char *a, long n) {
   add(view);
 }
 
+void lug_right(BView *view) {   // the text of a label on the right
+  BStringView *label = dynamic_cast<BStringView *>(view);
+  if (!label) { return; }
+  Locked locked(view);
+  label->SetAlignment(B_ALIGN_RIGHT);
+}
+
 long lug_last(void) { return (long) last; }
 
 static int button_focus = 1;   // 0: the buttons made next cannot take the keyboard focus
 void lug_button_focus(long f) { button_focus = f ? 1 : 0; }
 
+static int button_width = 0;   // pixels of the buttons made next; 0: the width of the text
+void lug_button_width(long w) { button_width = w > 0 ? (int) w : 0; }
+
 void lug_button(const char *a, long n, long id) {
   need_window();
   BButton *button = new BButton("button", text_of(a, n).c_str(), action(id));
+  if (button_width) { button->SetExplicitMinSize(BSize(button_width, B_SIZE_UNSET)); button->SetExplicitMaxSize(BSize(button_width, B_SIZE_UNSET)); }
   if (!button_focus) { button->SetFlags(button->Flags() & ~B_NAVIGABLE); }
   add(left(button));
 }

@@ -65,13 +65,13 @@ create font35 0 , 9346 , 0 , 0 , 0 , 0 , 0 , 0 , 5265 , 17556 , 0 , 0 ,
 : rim-of ( p -- rgb )   piece-side if $9a9a9a else $6a6a6a then ;
 : fat-line {: a b c d :}   \ a stroke 2 pixels thick
    a b c d line  a 1+ b c 1+ d line ;
-0 value tcx   0 value tcy
+0 value tcx   0 value tcy   0 value tup
 : tri ( cx cy up -- )   \ a filled triangle of 9 rows, centred on cx cy
-   >r to tcy to tcx
+   to tup  to tcy to tcx
    9 0 do
-      r@ if i else 8 i - then 2/
+      tup if i else 8 i - then 2/
       tcx over -  tcy 4 - i +  rot 2* 1+ hline
-   loop r> drop ;
+   loop ;
 : symbol {: k up cx cy :}   \ the shape of a piece, in the ink already chosen
    k case
      0 of cx 6 - cy 1- 13 3 box  cx 1- cy 6 - 3 13 box endof          \ Diamond: +

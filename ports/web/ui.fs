@@ -685,7 +685,7 @@ r~
   };
 
   U.button = function(text, id) {
-    var e = el('button', 'font:inherit;padding:4px 12px;cursor:pointer;align-self:flex-start;', text);
+    var e = el('button', 'font:inherit;padding:4px 12px;cursor:pointer;align-self:flex-start;' + (U.btnWidth ? 'width:' + U.btnWidth + 'px;box-sizing:border-box;' : ''), text);
     e.setAttribute('data-ui', 'button');
     if (U.noFocus) {   // ui-button-focus false: a click does not give the focus, Tab skips it
       e.tabIndex = -1;
@@ -1809,6 +1809,9 @@ JSWORD: ui-js-dark { f }
 JSWORD: ui-js-on-dark { id }
   context.ui.darkId = id;
 ~
+JSWORD: ui-button-width { n }
+  context.ui.btnWidth = n > 0 ? n : 0;
+~
 JSWORD: ui-button-focus { f }
   context.ui.noFocus = !f;
 ~
@@ -1850,6 +1853,10 @@ JSWORD: ui-js-on-keys { id }
 ~
 JSWORD: ui-maximize { }
   context.ui.maximize();
+~
+JSWORD: ui-right! { w }
+  var e = context.ui.get(w);
+  if (e) { e.style.textAlign = 'right'; e.style.display = 'block'; }
 ~
 JSWORD: ui-js-visible { w f }
   context.ui.visible(w, f);

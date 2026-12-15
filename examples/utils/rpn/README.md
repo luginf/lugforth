@@ -16,8 +16,10 @@ lugforth examples/utils/rpn/rpn_tests.fs     # the tests, PASS at the end
 |---|---|---|
 | `rpn.fs` | the engine: stack, number being typed, table of functions, history; prints and draws nothing | standard |
 | `rpn_console.fs` | the terminal: a line of numbers and functions, `help`, `ops`, `hist`, `quit` | standard |
-| `gfx_rpn.fs` | SDL2: buttons by the mouse, the keys, the history on the right, a page per 20 functions | `gfx` |
-| `ui_rpn.fs` | a window: buttons, a drop down list of every function, the history in a list | `ui` |
+| `rpn_font.fs` | the 3x5 font of the two windows | standard |
+| `rpn_pad.fs` | the keys of the windows: which, where, what a press does; draws nothing | standard |
+| `gfx_rpn.fs` | SDL2: the keys by the mouse, the keyboard, the history on the right | `gfx` |
+| `ui_rpn.fs` | a window: buttons of the system (its font, all of one width), the result on the right, the history in a list that unfolds; no key takes the focus: Enter, Tab, space act on the calculator only | `ui` |
 | `rpn_tests.fs` | numbers as text, the stack, each function, errors, typing, history, a new function | |
 
 ## Using it
@@ -26,9 +28,15 @@ Type a number, `ENTER` (or a space) pushes it; with nothing typed,
 `ENTER` duplicates the top of the stack, as on an HP 48. A function works on the
 stack and first pushes the number being typed: `3 ENTER 4 +` gives 7.
 Keys of the windows: digits and `.`, `+ - * / ^`, `s` swap, `d` drop,
-`u` dup, `n` neg, `c` clear, Backspace, Esc to quit. In the SDL2 window
-the button `fn` shows all the functions (`next` turns the pages) and the
-mouse wheel or Up and Down scroll the history.
+`u` dup, `n` neg, `c` clear, Backspace, Esc to quit.
+
+The two windows have the same pad (`rpn_pad.fs`): ENTER, NEG, SWP and
+`<-` on the top row, the digits and the four operations, DUP, `^` and
+SQRT, INV. FN shows the other functions on a page of their own, with C (clear)
+under SWP and DRP (drop) under `<-`; NEXT turns the pages, MAIN comes
+back. The history is folded at first: on the pages of FN the yellow key
+HIST (in place of SWP; the key `h` anywhere) unfolds it, and the window
+grows. In the SDL2 window the mouse wheel or Up and Down scroll it.
 
 Floats are those of the system: single precision on Lugforth, so seven
 digits, six of them shown. A result that is not a number (`5 0 /`,
@@ -39,8 +47,8 @@ digits, six of them shown. A result that is not a number (`5 0 /`,
 The functions are a table, filled by `rpn-op!` ( name xt kind ): kind 0
 is a constant, 1 a function of one number, 2 of two numbers, 3 a word
 that works on the calculator's stack (swap, dup...). Once added, a
-function is in the console (`ops`), in the pages of `fn`, in the list of
-the `ui` window, and its operations are in the history:
+function is in the console (`ops`), in the pages of FN of both windows, and
+its operations are in the history:
 
 ```forth
 : f-cube ( f: x -- x^3 )   fdup fdup f* f* ;
@@ -57,3 +65,14 @@ windows show it in a list (`ui`) or on the right (SDL2).
 
 `rpn.fs` and `rpn_console.fs` are read with the layers of Lugforth off
 (`layers-base`) by the tests: standard Forth 2012 words only.
+
+## To do
+
+- `ui-button-color` for the `ui` window: a word `( bg fg -- )` for the
+  buttons made after it, in IUP (`BGCOLOR`/`FGCOLOR`), the web
+  (`background`/`color`) and Haiku, with a fallback in `ports/posix/ui.fs`
+  for an older library. It would give back the orange ENTER and the yellow
+  HIST (and the colours of the keys: digits blue, operations green,
+  `<-` FN C DRP red) that the SDL2 window has, now lost in `ui_rpn.fs`
+  since the keys are native buttons. The colours are already in
+  `key-rgb` / `key-ink` of `rpn_pad.fs`.

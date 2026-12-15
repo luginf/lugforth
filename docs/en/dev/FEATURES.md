@@ -2229,3 +2229,37 @@ engine in standard Forth (`rpn.fs`) and three front ends, the terminal
   Xvfb with xdotool clicks (a move, the answer of the computer, voids).
   The selected piece is a number of piece, not a square (the first
   version lit every empty square: `-1 = -1`).
+
+- RPN pad (2026-12-15): the keys moved to `rpn_pad.fs`, shared by
+  `gfx_rpn.fs` and `ui_rpn.fs`, which now draws the same pad on a
+  canvas (aligned keys, no widget takes the focus, no more `ui-button-focus`
+  needed there). ENTER, NEG, SWP, `<-` on the top row; C and DRP sit
+  under SWP and `<-` on the pages of FN, which list only the functions
+  without a key on the main pad. The `*` of the 3x5 font lost its extra
+  pixel. QARANTA SDL2: the Triangle was drawn with `r@` inside a `do`
+  loop (the loop index, not my flag): both sides pointed up, with a bar
+  on the first row; now black points down. `rpn_tests.fs`: 147 checks.
+  Traps: two files that both `include rpn.fs` under the tests define the
+  engine twice, the first one's words keep the first variables; a word
+  named `press` is hidden by one of the full layers.
+
+- RPN pad, later the same day: `ui_rpn.fs` is back to real buttons (the
+  focus problem is solved by `ui-button-focus`): each key is a
+  `ui-picture-button` whose face (84x32, the colour of the key, the 3x5
+  font of `rpn_font.fs` shared with gfx) is drawn at start; the pages
+  (main, FN pages) are rows of buttons shown or hidden with
+  `ui-visible!`. The history is a panel folded at first (HIST, yellow,
+  in place of SWP on the pages of FN; `h`): gfx re-makes its window
+  196 or 340 wide, ui shows or hides the list, and `lug_visible` of
+  `lugiup.c` now lets the dialog grow (it cleared nothing before: the
+  window kept its size). ENTER is orange. INV is on the main pad, so
+  the FN pages hold 16 keys a page. Web and Haiku not tested.
+
+- RPN pad, same day, third pass: `ui_rpn.fs` uses ordinary `ui-button`s
+  in the system font (a picture button could not use it), all 78 pixels
+  wide through the new `ui-button-width`; the stack is right aligned with
+  the new `ui-right!`; `ui-picture-button` now obeys `ui-button-focus`
+  (it did not: Tab moved the focus over the keys). Cost: the colours of
+  ENTER (orange) and HIST (yellow) are gone in the ui window: a native
+  button has no colour word. New words in IUP, posix, web and Haiku
+  (Haiku and web untested).
