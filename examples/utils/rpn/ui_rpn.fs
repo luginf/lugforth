@@ -123,14 +123,15 @@ back.| ui-message ;
    s" RPN calculator" ui-window
      ui-row[
        ui-col[
-         s" " ui-label ui-last dup to w-l5 ui-right!
-         s" " ui-label ui-last dup to w-l4 ui-right!
-         s" " ui-label ui-last dup to w-l3 ui-right!
-         s" " ui-label ui-last dup to w-l2 ui-right!
-         s" " ui-label ui-last dup to w-l1 ui-right!
+         s" 0" ui-label ui-last dup to w-l5 ui-right!
+         s" 0" ui-label ui-last dup to w-l4 ui-right!
+         s" 0" ui-label ui-last dup to w-l3 ui-right!
+         s" 0" ui-label ui-last dup to w-l2 ui-right!
+         s" 0" ui-label ui-last dup to w-l1 ui-right!
          s" _" ui-label ui-last dup to w-entry ui-right!
+         \ the texts have their size before the window is made: it is as high as they need
          14 w-l5 ui-font!  14 w-l4 ui-font!  16 w-l3 ui-font!  18 w-l2 ui-font!  20 w-l1 ui-font!  22 w-entry ui-font!
-         s" " ui-label ui-last to w-msg
+         s" 0" ui-label ui-last to w-msg   \ not empty: the window takes its height from the texts (Haiku)
          78 ui-button-width   0 ui-button-focus      \ a click or Tab leaves the focus: Enter is not pressed on a button too
          1 pages + 0 do i grid loop
        ]ui-col
