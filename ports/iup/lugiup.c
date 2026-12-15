@@ -395,9 +395,18 @@ void lug_button_focus(intptr_t f) { button_focus = f ? 1 : 0; }
 static int button_width = 0;   // pixels of the buttons made next; 0: as wide as the text
 void lug_button_width(intptr_t w) { button_width = w > 0 ? (int) w : 0; }
 
+static long button_bg = -1, button_fg = -1;   // $rrggbb of the buttons made next; bg < 0: the colours of the system
+void lug_button_color(intptr_t bg, intptr_t fg) { button_bg = bg < 0 ? -1 : (long) (bg & 0xffffff); button_fg = fg < 0 ? -1 : (long) (fg & 0xffffff); }
+
 void lug_button(const char *a, intptr_t n, intptr_t id) {
   Ihandle *ih = add(IupButton(0));
   if (button_width) { IupSetStrf(ih, "RASTERSIZE", "%dx", button_width); }
+  if (button_bg >= 0) {
+    IupSetStrf(ih, "BGCOLOR", "%d %d %d", (int) (button_bg >> 16) & 255, (int) (button_bg >> 8) & 255, (int) button_bg & 255);
+    if (button_fg >= 0) {
+      IupSetStrf(ih, "FGCOLOR", "%d %d %d", (int) (button_fg >> 16) & 255, (int) (button_fg >> 8) & 255, (int) button_fg & 255);
+    }
+  }
   if (!button_focus) { IupSetAttribute(ih, "CANFOCUS", "NO"); }
   titled(ih, a, n);
   watch(ih, "ACTION", id);
@@ -436,7 +445,7 @@ Ihandle *lug_textarea(void) {
 static Ihandle *code_text, *code_list, *code_timer, *code_focus, *code_left;   // code_left: "Words" and the list
 static int code_size = 10;   // the size of the font of the box and the list, in points (ui-code-size!)
 static int *code_names;   // start and end of each name defined by :, in characters
-static int code_count, code_size;
+static int code_count, code_cap;   // the names found, and room for them (code_size is the font)
 static char *code_listed;   // the names shown in the list, one per line, to see a change
 static intptr_t code_change_id;   // the action of ui-onchange on it, 0 for none
 
@@ -448,7 +457,7 @@ static void code_forget(void) {
   free(code_listed);
   code_names = 0;
   code_listed = 0;
-  code_count = code_size = 0;
+  code_count = code_cap = 0;
   code_change_id = 0;
   code_win = -1;
 }
@@ -488,9 +497,9 @@ static void code_piece(void *ctx, int start, int end, int kind) {
   if (fc_underline(kind)) { IupSetAttribute(tag, "UNDERLINE", "SINGLE"); }
   IupAppend(c->bulk, tag);
   if (kind != FC_DEFINED) { return; }
-  if (code_count == code_size) {
-    code_size = code_size ? 2 * code_size : 64;
-    code_names = (int *) realloc(code_names, 2 * sizeof(int) * code_size);
+  if (code_count == code_cap) {
+    code_cap = code_cap ? 2 * code_cap : 64;
+    code_names = (int *) realloc(code_names, 2 * sizeof(int) * code_cap);
   }
   code_names[2 * code_count] = a;
   code_names[2 * code_count + 1] = b;
@@ -938,8 +947,22 @@ intptr_t lug_colour(intptr_t rgb) {   // the colour chosen as $RRGGBB, -1 when c
   return chosen;
 }
 
-static int same_key(int code) {   // Esc is 27, as on the web and Haiku (IUP: K_ESC, $FF1B)
-  return (code & 0xffff) == K_ESC ? (code & ~0xffff) | 27 : code;
+// Esc is 27, as on the web and Haiku (IUP: K_ESC, $FF1B); the numeric keypad gives the characters
+// of the main keys (digits, + - * / . , and its Enter, 13), as in the browser
+static int same_key(int code) {
+  int key = code & 0xffff, mods = code & ~0xffff;
+  if (key == K_ESC) { return mods | 27; }
+  if (key >= K_KP_0 && key <= K_KP_9) { return mods | ('0' + key - K_KP_0); }
+  switch (key) {
+    case K_KP_MULT: return mods | '*';
+    case K_KP_PLUS: return mods | '+';
+    case K_KP_MINUS: return mods | '-';
+    case K_KP_DIV: return mods | '/';
+    case K_KP_DECIMAL: return mods | '.';
+    case K_KP_SEP: return mods | ',';
+    case K_KP_CR: return mods | 13;
+    default: return code;
+  }
 }
 
 static int on_key(Ihandle *ih, int code) {
@@ -1075,6 +1098,9 @@ intptr_t lug_show(void) {   // 0 when there is nothing to show
 Ihandle *lug_area(void) {
   if (!column) { lug_window("Lugforth", 8); }
   if (!column || area || box_top + 1 >= DEPTH) { return 0; }
+  // a desktop: the bar above is as high as its buttons, the area touches the edges of the window
+  IupSetAttribute(boxes[0], "MARGIN", "0x0");
+  IupSetAttribute(boxes[0], "GAP", "0");
   area = empty(IupCboxv);
   IupSetAttribute(area, "EXPAND", "YES");
   // a container of IUP grows only when one of its children may: icons may not, so an empty

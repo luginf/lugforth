@@ -125,7 +125,7 @@ z" lug_right" 1 ui-fn  lug-right   z" lug_button_width" 1 ui-fn  lug-button-widt
 z" lug_print" 4 ui-fn  lug-print             z" lug_print_scale" 1 ui-fn  lug-print-scale
 z" lug_fill" 4 ui-fn  lug-fill
 z" lug_on_hover" 1 ui-fn  lug-on-hover    z" lug_hand" 1 ui-fn  lug-hand
-z" lug_button_focus" 1 ui-fn  lug-button-focus
+z" lug_button_focus" 1 ui-fn  lug-button-focus   z" lug_button_color" 2 ui-fn  lug-button-color
 z" lug_browse" 2 ui-fn  lug-browse   z" lug_code_theme" 1 ui-fn  lug-code-theme   z" lug_code_size" 1 ui-fn  lug-code-size
 z" lug_area" 0 ui-fn  lug-area               z" lug_move" 3 ui-fn  lug-move
 z" lug_area_colour" 1 ui-fn  lug-area-colour
@@ -142,6 +142,10 @@ z" lug_icon" 6 ui-fn  lug-icon               z" lug_picture_menu" 3 ui-fn  lug-p
 \ without lug_button_width: the buttons keep the width of their text
 ' lugiup >body @ z" lug_button_width" ui-has? 0= [IF]
 : lug-button-width ( n -- x )   drop 0 ;
+[THEN]
+\ without lug_button_color: the buttons keep the colours of the system
+' lugiup >body @ z" lug_button_color" ui-has? 0= [IF]
+: lug-button-color ( bg fg -- x )   2drop 0 ;
 [THEN]
 \ without lug_right: the text stays on the left
 ' lugiup >body @ z" lug_right" ui-has? 0= [IF]
@@ -205,6 +209,7 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 : ui-use ( win -- )   lug-use drop ;
 : ui-maximize ( -- )   lug-maximize drop ;   \ the window being built takes the whole screen
 : ui-button-width ( n -- )   lug-button-width drop ;   \ the buttons made after it are n pixels wide; 0: the width of their text
+: ui-button-color ( bg fg -- )   lug-button-color drop ;   \ the buttons made after it: background and letters as $rrggbb; a negative bg: the colours of the system
 : ui-right! ( w -- )   lug-right drop ;   \ the text of a label on the right
 : ui-visible! ( f w -- )   swap lug-visible drop ;   \ hidden, a widget takes no room
 

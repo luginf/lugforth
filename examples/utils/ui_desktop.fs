@@ -178,6 +178,7 @@ create deco-bufs 4 64 * allot   0 value deco#   0 value deco-n
    dup s" 2048" cmd-has? if drop s" 🔢" exit then
    dup s" mine" cmd-has? if drop s" 💣" exit then
    dup s" demo" cmd-has? if drop s" ✨" exit then
+   dup s" rpn" cmd-has? if drop s" 🧮" exit then
    dup s" pinball" cmd-has? if drop s" 🎯" exit then
    dup s" invader" cmd-has? if drop s" 👾" exit then
    dup s" pacman" cmd-has? if drop s" 👻" exit then
@@ -191,7 +192,8 @@ create deco-bufs 4 64 * allot   0 value deco#   0 value deco-n
                     s" ed" cmd-has? if s" ✏️" else s" 📝" then exit then
    dup 3 = if 2drop s" ⚙️" exit then
    dup 4 = if 2drop s" 🖥️" exit then
-   dup 5 = if drop  s" ui_live" cmd-has? if s" ⚡" else s" 🪟" then exit then
+   dup 5 = if drop  dup s" ui_live" cmd-has? if drop s" ⚡" exit then
+                    s" ui_rpn" cmd-has? if s" 🧮" else s" 🪟" then exit then
    drop game-emoji ;
 : icon-title ( i -- a n )   dup icon-label rot icon-emoji with-emoji ;
 : icon-shown? ( i -- f )   \ not ed here (lugforth.ini keeps it for desktop.fs): writhdeck
@@ -205,13 +207,16 @@ create icon-w max-icon cells allot   \ the widget of each icon on the desktop, 0
 \ the menu of the logo: the icons, Lugforth live, the Forth terminal, Files and Settings
 \ when no icon gives them, Quit. An entry is an icon, or one of these:
 -1 constant e-live   -2 constant e-term   -3 constant e-files   -4 constant e-settings   -5 constant e-quit
-create menu-list max-icon 5 + cells allot   0 value entries
+-6 constant e-calc
+create menu-list max-icon 6 + cells allot   0 value entries
 : entry+ ( n -- )   menu-list entries cells + !  1 +to entries ;
 : icon-is? ( a n kind -- f )   \ an icon of that kind, whose command holds a n
    { a n k }  0  nicon 0 ?do  i icon-kind k = if  i icon-cmd a n search nip nip or  then  loop ;
 : make-entries ( -- )
    0 to entries  nicon 0 ?do i icon-shown? if i entry+ then loop
    s" ui_live" 5 icon-is? 0= if e-live entry+ then
+   0  nicon 0 ?do  i icon-cmd s" rpn/" search nip nip or  loop   \ an icon of the calculator, of any kind
+   0= if e-calc entry+ then
    s" repl" 1 icon-is?  s" " 4 icon-is? or 0= if e-term entry+ then
    [defined] open-dir [if] s" " 0 icon-is? 0= if e-files entry+ then [then]   \ none in the browser
    s" " 3 icon-is? 0= if e-settings entry+ then
@@ -220,6 +225,7 @@ create menu-list max-icon 5 + cells allot   0 value entries
 : entry-name ( k -- a n )
    entry
    dup e-live = if drop s" Lugforth live" s" ⚡" with-emoji exit then
+   dup e-calc = if drop s" Calculator" s" 🧮" with-emoji exit then
    dup e-term = if drop s" Forth terminal" s" 💻" with-emoji exit then
    dup e-files = if drop s" Files" s" 📁" with-emoji exit then
    dup e-settings = if drop s" Settings" s" ⚙️" with-emoji exit then
@@ -949,9 +955,12 @@ previous
    i icon-kind 4 = if sdl-console exit then
    i icon-kind 5 = if i run-ui-program exit then
    i icon-title 31 min gfx-name place  i icon-cmd run-file ;
-: live ( -- )   \ Lugforth live, from its icon when there is one
-   nicon 0 ?do  i icon-kind 5 = if i icon-cmd s" ui_live.fs" search nip nip if i launch unloop exit then then  loop
-   5 s" Live" s" examples/utils/ui_live.fs" icon  nicon 1- launch ;
+: program-5 ( a n ca cn la ln -- )   \ a ui program: the icon that runs file a n, else a new icon (command ca cn)
+   { a n ca cn la ln }
+   nicon 0 ?do  i icon-kind 5 = if i icon-cmd a n search nip nip if i launch unloop exit then then  loop
+   5 la ln ca cn icon  nicon 1- launch ;
+: live ( -- )   s" ui_live.fs" s" examples/utils/ui_live.fs" s" Live" program-5 ;   \ Lugforth live
+: calculator ( -- )   s" ui_rpn.fs" s" examples/utils/rpn/ui_rpn.fs" s" RPN" program-5 ;
 
 ( ---- The menu of the logo ---- )
 : forth-terminal ( -- )   s" repl" s" Forth" s" 💻" with-emoji run-terminal ;
@@ -959,6 +968,7 @@ previous
 : run-entry ( k -- )
    entry
    dup e-live = if drop live exit then
+   dup e-calc = if drop calculator exit then
    dup e-term = if drop forth-terminal exit then
    dup e-files = if drop open-files exit then
    dup e-settings = if drop open-settings exit then

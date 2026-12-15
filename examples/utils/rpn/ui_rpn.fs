@@ -21,7 +21,7 @@
 \ Needs a ui library (make -C ports/iup, docs/en/UI.md).
 \ Keys: digits and . type a number, space or Enter pushes it (with nothing typed,
 \ Enter duplicates the top), + - * / ^ work on the stack, s swap, d drop, u dup, n neg,
-\ c clear, Backspace erases, h the history, Esc quits. FN shows the other functions;
+\ c clear, Backspace erases, h the history, Esc quits (the numeric keypad too). FN shows the other functions;
 \ there the yellow key HIST unfolds the history, NEXT turns the pages, MAIN comes back.
 
 ui
@@ -76,9 +76,11 @@ create sb 100 allot   variable sl
    nbtn @ 0 ?do
       2dup 20 * i b-y@ =  swap 46 * i b-x@ =  and if 2drop i unloop exit then
    loop 2drop -1 ;
-: key-button ( page i -- )   \ a button with the system font; its handle is kept by the caller
-   2dup swap 100 * + action-for >r  nip b-label r> ui-button ;
-: blank-button ( -- )   s"  " ['] nokey ui-button ;
+: key-button ( page i -- )   \ a button with the system font, the colours of the SDL2 window; its handle is kept by the caller
+   2dup swap 100 * + action-for >r  nip b-label
+   2dup key-rgb >r  2dup key-ink r> swap ui-button-color
+   r> ui-button ;
+: blank-button ( -- )   -1 -1 ui-button-color  s"  " ['] nokey ui-button ;
 : grid ( page -- )   \ the six rows of the page, each button hidden or shown later
    dup layout-for
    6 0 do

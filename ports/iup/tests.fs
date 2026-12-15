@@ -33,7 +33,9 @@ ui
     s" avant" ui-label   ui-last to t-label
     ui-entry to t-entry
     ui-row[
+      $c04020 $ffffff ui-button-color   \ coloured buttons: must still work
       s" un" ['] t-hit ui-button   ui-last to t-b1
+      -1 -1 ui-button-color
       s" faux" ['] t-boom ui-button   ui-last to t-b2
       s" fin" ['] ui-quit ui-button   ui-last to t-b3
     ]ui-row

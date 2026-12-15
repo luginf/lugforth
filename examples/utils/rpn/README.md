@@ -19,7 +19,7 @@ lugforth examples/utils/rpn/rpn_tests.fs     # the tests, PASS at the end
 | `rpn_font.fs` | the 3x5 font of the two windows | standard |
 | `rpn_pad.fs` | the keys of the windows: which, where, what a press does; draws nothing | standard |
 | `gfx_rpn.fs` | SDL2: the keys by the mouse, the keyboard, the history on the right | `gfx` |
-| `ui_rpn.fs` | a window: buttons of the system (its font, all of one width), the result on the right, the history in a list that unfolds; no key takes the focus: Enter, Tab, space act on the calculator only | `ui` |
+| `ui_rpn.fs` | a window: buttons of the system (its font, all of one width, the colours of the SDL2 window), the result on the right, the history in a list that unfolds; no key takes the focus: Enter, Tab, space act on the calculator only | `ui` |
 | `rpn_tests.fs` | numbers as text, the stack, each function, errors, typing, history, a new function | |
 
 ## Using it
@@ -68,11 +68,8 @@ windows show it in a list (`ui`) or on the right (SDL2).
 
 ## To do
 
-- `ui-button-color` for the `ui` window: a word `( bg fg -- )` for the
-  buttons made after it, in IUP (`BGCOLOR`/`FGCOLOR`), the web
-  (`background`/`color`) and Haiku, with a fallback in `ports/posix/ui.fs`
-  for an older library. It would give back the orange ENTER and the yellow
-  HIST (and the colours of the keys: digits blue, operations green,
-  `<-` FN C DRP red) that the SDL2 window has, now lost in `ui_rpn.fs`
-  since the keys are native buttons. The colours are already in
-  `key-rgb` / `key-ink` of `rpn_pad.fs`.
+- HIST (yellow) is a plain coloured key in the `ui` window: its colour is
+  fixed when the button is made, so it does not turn darker when the
+  history is folded (the SDL2 window does).
+- Colours of the keys in the `ui` window: done with `ui-button-color`
+  (IUP and web; Haiku draws its own).

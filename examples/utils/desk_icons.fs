@@ -215,4 +215,5 @@ defer ini-each   ( a n -- )
   2 s" Tetris" s" examples/games/gfx_tetris.fs" icon
   2 s" Minesweeper" s" examples/games/gfx_minesweeper.fs" icon
   2 s" Demo" s" examples/graphics/gfx_demo.fs" icon
+  2 s" RPN" s" examples/utils/rpn/gfx_rpn.fs" icon
   5 s" Live" s" examples/utils/ui_live.fs" icon ;

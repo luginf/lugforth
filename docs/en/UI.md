@@ -155,7 +155,7 @@ is copied: the same buffer serves for the next button.
 | `ui-run` | `( -- )` | shows the window and obeys it |
 | `ui-quit` | `( -- )` | ends `ui-run` |
 | `ui-onclose` | `( xt -- )` | the close box runs xt, which calls `ui-quit` or not |
-| `ui-onkey` | `( xt -- )` | xt runs on a key |
+| `ui-onkey` | `( xt -- )` | xt runs on a key; the keys of the numeric keypad come as the characters of the main keys (`0`-`9`, `+ - * / . ,`, and Enter as 13) on IUP as in the browser |
 | `ui-key` | `( -- c )` | its code |
 | `ui-after` | `( ms xt -- )` | xt runs once, ms milliseconds later |
 | `ui-step` | `( -- )` | waits for one event and runs its action |
@@ -240,6 +240,7 @@ the top left.
 | `ui-browse` | `( a n -- )` | opens a web address (`http`, `https`) in the browser; on the web, and when it cannot, shows it in a message |
 | `ui-hand` | `( f -- )` | true: the pointer over the canvas is a hand, as on a link; false: the usual one |
 | `ui-button-width` | `( n -- )` | the buttons made after it are n pixels wide, to line up keys of different texts; 0: the width of the text. A library older than this word ignores it |
+| `ui-button-color` | `( bg fg -- )` | the buttons made after it have the background bg and the letters fg, as `$rrggbb` (`$d07818 $101010 ui-button-color`); a negative bg gives back the colours of the system. The colours do not follow dark mode. A library older than this word, and Haiku, ignore it |
 | `ui-right!` | `( w -- )` | the text of a label on the right (numbers). A library older than this word ignores it |
 | `ui-button-focus` | `( f -- )` | false: the buttons and drop down lists made after it cannot take the keyboard focus (a click or Tab leaves it where it was), so a key such as Enter that the program reads with `ui-onkey` does not also press a button; true brings the usual back. A library older than this word ignores it |
 | `ui-code-size!` | `( n -- )` | the size of the text of `ui-code`, in points, 6 to 48 (10 at first). Not on Haiku yet: the word does nothing there |

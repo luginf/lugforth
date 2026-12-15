@@ -2263,3 +2263,32 @@ engine in standard Forth (`rpn.fs`) and three front ends, the terminal
   ENTER (orange) and HIST (yellow) are gone in the ui window: a native
   button has no colour word. New words in IUP, posix, web and Haiku
   (Haiku and web untested).
+
+- `ui-button-color ( bg fg -- )` (2026-12-15, `lugiup.c`, `ports/posix/ui.fs`,
+  `ports/web/ui.fs`): the buttons made after it get a background and
+  letters, `$rrggbb`; a negative bg gives the system colours back. IUP:
+  `BGCOLOR` / `FGCOLOR` on the `IupButton` (GTK3: flat colour, the shape
+  of the button stays). Web: `background` / `color` plus a border. posix
+  has a fallback for an older library (ignored). Haiku: nothing yet
+  (BButton draws with the system colours). `ui_rpn.fs` gives each key its
+  `key-rgb` / `key-ink` of `rpn_pad.fs`: orange ENTER, blue digits, green
+  operations, red `<-` FN C DRP, as in the SDL2 window; HIST stays yellow
+  only in SDL2 (colour fixed at the build of the button). Tried under
+  Xvfb (screenshot); web untested.
+
+- Desktop and calculator (2026-12-15, `lugiup.c`, `ui_desktop.fs`,
+  `desk_icons.fs`):
+  - Lugforth live from the ui desktop ended with "error -9": a real
+    crash in `code_piece` of `lugiup.c`. `code_size` was declared twice
+    (the font of `ui-code-size!`, 10, and the room of the list of names,
+    which must start at 0): the first name defined by `:` wrote through a
+    null pointer. The list is now `code_cap`. Found with gdb on an
+    unstripped lib (a `strip` that does nothing in the PATH).
+  - A window with a `ui-area` (the desktop) has no margin and no gap: the
+    bar is as high as the logo button, the area touches the window.
+  - The keys of the numeric keypad reach `ui-onkey` as the characters of
+    the main keys (`same_key`), as in the browser.
+  - The calculator: `default-icons` has `RPN` (kind 2, `gfx_rpn.fs`, the
+    SDL2 window, in both desktops); the menu of the logo of the ui
+    desktop has "Calculator" (`ui_rpn.fs`, kind 5) when no icon runs
+    `rpn/`. `program-5` is the code `live` had, for both.
