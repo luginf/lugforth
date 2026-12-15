@@ -2293,6 +2293,12 @@ engine in standard Forth (`rpn.fs`) and three front ends, the terminal
     desktop has "Calculator" (`ui_rpn.fs`, kind 5) when no icon runs
     `rpn/`. `program-5` is the code `live` had, for both.
 
+- SDL desktop fonts (2026-12-15, version .10): `desktop.fs` and `filer.fs` asked
+  for `/usr/share/fonts/truetype/dejavu/DejaVuSans*.ttf` only ("no such file"
+  on Haiku). `font-file` and `term-font-file` now keep the first file that
+  exists (`font-try`): DejaVu, then Noto (`/boot/system/data/fonts/ttfonts/`
+  on Haiku), Liberation, Windows fonts. Not tried on Haiku.
+
 - Window zoom (2026-12-15, `lugiup.c`, `ui.fs`, `web/ui.fs`; version .9):
   - `ui-stretch ( w -- )` (EXPAND=YES; the own size, e.g. `ui-button-width`,
     stays the least) and `ui-zoom ( -- )` (the window shown next): at each

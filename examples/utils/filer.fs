@@ -26,7 +26,26 @@ gfx-font
 
 vocabulary fm   also fm definitions   ( the words of the file manager and of the desktop, out of the way of the programs they start )
 
-: font-file ( -- a n ) s" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf" ;
+\ The first TrueType file that exists among the usual places (Linux, Haiku, Windows); the
+\ first one asked for when none is there, so that the error names a file.
+create font-found 300 allot   variable font-n
+: font-try ( a n -- )   \ keeps the first file that exists
+   font-n @ if 2drop exit then
+   2dup file-status nip if 2drop exit then
+   dup font-n !  font-found swap move ;
+: font-file ( -- a n )
+   0 font-n !
+   s" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf" font-try
+   s" /usr/share/fonts/dejavu/DejaVuSans.ttf" font-try
+   s" /usr/share/fonts/TTF/DejaVuSans.ttf" font-try
+   s" /boot/system/data/fonts/ttfonts/NotoSans-Regular.ttf" font-try      \ Haiku
+   s" /system/data/fonts/ttfonts/NotoSans-Regular.ttf" font-try
+   s" /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf" font-try
+   s" /usr/share/fonts/truetype/noto/NotoSans-Regular.ttf" font-try
+   s" /usr/share/fonts/noto/NotoSans-Regular.ttf" font-try
+   s" C:/Windows/Fonts/segoeui.ttf" font-try
+   s" C:/Windows/Fonts/arial.ttf" font-try
+   font-n @ if font-found font-n @ else s" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf" then ;
 
 also posix
 z" chdir" 1 sysfunc fl-chdir

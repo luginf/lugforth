@@ -42,8 +42,18 @@ include desktop_bm.fs
 include filer.fs
 also gfx also fm definitions
 
-: ui-font-file ( -- a n ) s" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf" ;
-: term-font-file ( -- a n ) s" /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf" ;
+: ui-font-file ( -- a n ) font-file ;
+: term-font-file ( -- a n )   \ a fixed width font: the first of the usual places
+   0 font-n !
+   s" /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf" font-try
+   s" /usr/share/fonts/dejavu/DejaVuSansMono.ttf" font-try
+   s" /usr/share/fonts/TTF/DejaVuSansMono.ttf" font-try
+   s" /boot/system/data/fonts/ttfonts/NotoSansMono-Regular.ttf" font-try      \ Haiku
+   s" /system/data/fonts/ttfonts/NotoSansMono-Regular.ttf" font-try
+   s" /usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf" font-try
+   s" /usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf" font-try
+   s" C:/Windows/Fonts/consola.ttf" font-try
+   font-n @ if font-found font-n @ else s" /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf" then ;
 
 z" SDL_RenderSetViewport" 2 sdl SDL_RenderSetViewport ( a a -- n )
 z" SDL_StartTextInput" 0 sdl SDL_StartTextInput ( -- void )
