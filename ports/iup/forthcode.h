@@ -128,10 +128,16 @@ static void forth_pieces(const char *t, int n, fc_piece_fn piece, void *ctx) {
   }
 }
 
-// the colours, as the web: red, green, blue
-static const unsigned char FC_COLOURS[8][3] = {
-  {0, 0, 0}, {0x6a, 0x73, 0x7d}, {0x22, 0x86, 0x3a}, {0xd7, 0x3a, 0x49},
-  {0xd7, 0x3a, 0x49}, {0x6f, 0x42, 0xc1}, {0x6f, 0x42, 0xc1}, {0x00, 0x5c, 0xc5}
+// The colour schemes of ui-code (ui-code-theme!), shared by lugiup.c and lughaiku.cpp; the web
+// has the same table (THEMES in ports/web/ui.fs). Red, green, blue: the paper, then the kinds
+// above (1 to 7), the plain text (8) and an unused black.
+static const unsigned char CODE_THEMES[6][10][3] = {
+  {{30, 30, 30}, {128, 128, 128}, {215, 175, 135}, {95, 175, 255}, {95, 175, 255}, {135, 215, 135}, {135, 215, 135}, {175, 135, 255}, {208, 208, 208}, {0, 0, 0}},
+  {{0, 0, 0}, {238, 238, 238}, {0, 255, 255}, {255, 255, 0}, {255, 255, 0}, {255, 0, 0}, {255, 0, 0}, {255, 0, 255}, {0, 255, 0}, {0, 0, 0}},
+  {{255, 255, 255}, {128, 128, 128}, {175, 95, 0}, {0, 95, 175}, {0, 95, 175}, {0, 135, 0}, {0, 135, 0}, {135, 0, 135}, {0, 0, 0}, {0, 0, 0}},
+  {{0, 43, 54}, {138, 138, 138}, {0, 175, 175}, {95, 135, 0}, {95, 135, 0}, {215, 95, 0}, {215, 95, 0}, {0, 135, 255}, {131, 148, 150}, {0, 0, 0}},
+  {{255, 255, 255}, {96, 96, 96}, {0, 139, 139}, {166, 124, 0}, {166, 124, 0}, {208, 0, 0}, {208, 0, 0}, {176, 0, 176}, {0, 112, 0}, {0, 0, 0}},
+  {{253, 246, 227}, {147, 161, 161}, {42, 161, 152}, {133, 153, 0}, {133, 153, 0}, {203, 75, 22}, {203, 75, 22}, {38, 139, 210}, {101, 123, 131}, {0, 0, 0}}
 };
 static int fc_bold(int kind) { return kind == FC_KEYWORD || kind == FC_NAME || kind == FC_DEFINED; }
 static int fc_italic(int kind) { return kind == FC_COMMENT; }

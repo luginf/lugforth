@@ -248,8 +248,8 @@ the top left.
 | `ui-font!` | `( pt w -- )` | the text of the label or button w in pt points, bold, same family (the result of a calculator). A library older than this word ignores it |
 | `ui-right!` | `( w -- )` | the text of a label on the right (numbers). A library older than this word ignores it |
 | `ui-button-focus` | `( f -- )` | false: the buttons and drop down lists made after it cannot take the keyboard focus (a click or Tab leaves it where it was), so a key such as Enter that the program reads with `ui-onkey` does not also press a button; true brings the usual back. A library older than this word ignores it |
-| `ui-code-size!` | `( n -- )` | the size of the text of `ui-code`, in points, 6 to 48 (10 at first). Not on Haiku yet: the word does nothing there |
-| `ui-code-theme!` | `( n -- )` | the colours of `ui-code`: 0 default, 1 colorforth, 2 default on a light paper, 3 solarized, 4 colorforth and 5 solarized on a light paper (the schemes of `writhdeck`, with their paper). Not on Haiku yet: the word does nothing there |
+| `ui-code-size!` | `( n -- )` | the size of the text of `ui-code`, in points, 6 to 48 (10 at first) |
+| `ui-code-theme!` | `( n -- )` | the colours of `ui-code`: 0 default, 1 colorforth, 2 default on a light paper, 3 solarized, 4 colorforth and 5 solarized on a light paper (the schemes of `writhdeck`, with their paper) |
 | `ui-dark@` | `( -- f )` | true in dark mode. On the web it follows the button of each title bar (kept in the browser, else the system's choice), and the windows turn dark; on the other platforms it is only a state that `ui-dark!` sets, the windows keep the colours of the system |
 | `ui-dark!` | `( f -- )` | dark mode on or off; runs the action of `ui-ondark` |
 | `ui-ondark` | `( xt -- )` | xt runs when dark mode changes (the button, or `ui-dark!`): the program draws again with its own colours. A canvas and its pictures are never turned dark by the library |

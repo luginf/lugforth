@@ -291,17 +291,44 @@ public:
   }
 };
 
+static int code_theme;       // ui-code-theme!
+static int code_size = 10;   // ui-code-size!, in points as IUP gives them
+
+static rgb_color code_rgb(int kind) {
+  const unsigned char *c = CODE_THEMES[code_theme][kind];
+  return make_color(c[0], c[1], c[2], 255);
+}
+static BFont code_face(void) {   // the fixed font at the size asked (a 10 of IUP is a 12 of Haiku)
+  BFont font(be_fixed_font);
+  font.SetSize(floorf(code_size * be_plain_font->Size() / 10 + 0.5f));
+  return font;
+}
+
+// a name of the list of words, in the colours of the scheme
+class WordItem : public BStringItem {
+public:
+  WordItem(const char *name) : BStringItem(name) {}
+  void DrawItem(BView *view, BRect frame, bool) {
+    view->SetHighColor(code_rgb(IsSelected() ? 8 : 0));   // selected: the colours swapped
+    view->FillRect(frame);
+    view->SetHighColor(code_rgb(IsSelected() ? 0 : 8));
+    view->SetLowColor(code_rgb(IsSelected() ? 8 : 0));
+    view->DrawString(Text(), BPoint(frame.left + be_control_look->DefaultLabelSpacing(),
+                                    frame.top + BaselineOffset()));
+  }
+};
+
 struct Colouring { LugText *text; std::string names; };
 
 static void colour_piece(void *ctx, int start, int end, int kind) {
   Colouring *c = (Colouring *) ctx;
-  BFont font(be_fixed_font);
+  BFont font = code_face();
   uint16 face = 0;
   if (fc_bold(kind)) { face |= B_BOLD_FACE; }
   if (fc_italic(kind)) { face |= B_ITALIC_FACE; }
   if (fc_underline(kind)) { face |= B_UNDERSCORE_FACE; }
   font.SetFace(face ? face : (uint16) B_REGULAR_FACE);
-  rgb_color colour = {FC_COLOURS[kind][0], FC_COLOURS[kind][1], FC_COLOURS[kind][2], 255};
+  rgb_color colour = code_rgb(kind);
   c->text->SetFontAndColor(start, end, &font, B_FONT_ALL, &colour);
   if (kind != FC_DEFINED) { return; }
   c->text->names.push_back(start);
@@ -312,9 +339,16 @@ static void colour_piece(void *ctx, int start, int end, int kind) {
 
 void LugText::Colour() {
   if (!words) { return; }
-  BFont plain(be_fixed_font);
-  rgb_color black = {0, 0, 0, 255};
-  SetFontAndColor(0, TextLength(), &plain, B_FONT_ALL, &black);
+  BFont plain = code_face();
+  rgb_color ink = code_rgb(8), paper = code_rgb(0);
+  SetViewColor(paper);
+  SetLowColor(paper);
+  words->SetViewColor(paper);
+  words->SetLowColor(paper);
+  SetFontAndColor(0, TextLength(), &plain, B_FONT_ALL, &ink);
+  SetFontAndColor(&plain, B_FONT_ALL, &ink);   // what is typed next, and into an empty box
+  Invalidate();
+  words->Invalidate();
   Colouring c = {this, ""};
   names.clear();
   forth_pieces(Text(), TextLength(), colour_piece, &c);
@@ -324,7 +358,7 @@ void LugText::Colour() {
   size_t at = 0;
   while (at < listed.size()) {
     size_t line = listed.find('\n', at);
-    words->AddItem(new BStringItem(listed.substr(at, line - at).c_str()));
+    words->AddItem(new WordItem(listed.substr(at, line - at).c_str()));
     at = line + 1;
   }
 }
@@ -1100,6 +1134,28 @@ void lug_stretch(BView *view) {
   if (view->Parent()) { view->Parent()->SetName("stretch"); }
 }
 
+// The colours and the size of every code box, those made already too.
+static void code_again(void) {
+  for (std::map<BView *, BTextView *>::iterator i = areas.begin(); i != areas.end(); ++i) {
+    LugText *text = dynamic_cast<LugText *>(i->second);
+    if (!text || !text->words) { continue; }
+    Locked locked(i->first);
+    text->listed.clear();   // the list too: its names are drawn again
+    while (text->words->CountItems()) { delete text->words->RemoveItem((int32) 0); }
+    text->Colour();
+  }
+}
+void lug_code_theme(long n) {   // 0 default, 1 colorforth, 2 light, 3 solarized, 4 colorforth and 5 solarized, light
+  if (n < 0 || n > 5) { return; }
+  code_theme = (int) n;
+  code_again();
+}
+void lug_code_size(long n) {   // in points, 6 to 48
+  if (n < 6 || n > 48) { return; }
+  code_size = (int) n;
+  code_again();
+}
+
 static bool zoom_next = false;   // lug_zoom: asked for the next window shown
 void lug_zoom(void) { zoom_next = true; }
 
@@ -1150,8 +1206,6 @@ long lug_code(void) {
   LugText *text = new LugText();
   text->SetStylable(true);
   text->SetWordWrap(false);
-  BFont plain(be_fixed_font);
-  text->SetFontAndColor(&plain);
   text->SetExplicitMinSize(BSize(460, 260));
   BScrollView *scroll = new BScrollView("codescroll", text, 0, true, true);
   text->owner = scroll;
@@ -1161,6 +1215,7 @@ long lug_code(void) {
   BScrollView *listed = new BScrollView("wordsscroll", words, 0, false, true);
   listed->SetExplicitMaxSize(BSize(150, B_SIZE_UNLIMITED));
   text->words = words;
+  text->Colour();   // the paper of the scheme, before anything is typed
   BGroupView *side = new BGroupView(B_VERTICAL, 2);
   side->GetLayout()->AddView(new BStringView("wordslabel", "Words"));
   side->GetLayout()->AddView(listed);

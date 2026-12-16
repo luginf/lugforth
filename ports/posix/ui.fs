@@ -174,7 +174,7 @@ z" lug_icon" 6 ui-fn  lug-icon               z" lug_picture_menu" 3 ui-fn  lug-p
 ' lugiup >body @ z" lug_button_focus" ui-has? 0= [IF]
 : lug-button-focus ( f -- x )   drop 0 ;
 [THEN]
-\ without lug_code_theme (Haiku): the colours of the code box stay as they are
+\ without lug_code_theme: the colours of the code box stay as they are
 ' lugiup >body @ z" lug_code_theme" ui-has? 0= [IF]
 : lug-code-theme ( n -- x )   drop 0 ;
 [THEN]

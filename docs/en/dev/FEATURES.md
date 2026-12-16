@@ -2278,8 +2278,9 @@ engine in standard Forth (`rpn.fs`) and three front ends, the terminal
   shrinks again; the unfolded history (`ui-width!`) and the FN page
   (`ui-recolor!`) are right. A box beside a stretched one gets no share
   of the room (`SetItemWeight` 0 in `lug_end`), else the hidden history
-  kept the keys narrow. A VM short of memory makes `g++` crash. Still missing:
-  `ui-code-theme!`, `ui-code-size!`, `ui-dark!`. `ui_rpn.fs` gives each key its
+  kept the keys narrow. A VM short of memory makes `g++` crash. `ui-code-theme!` and
+  `ui-code-size!` then (.8, `CODE_THEMES` moved to `forthcode.h`).
+  `ui-dark!` is only a state on a desktop with IUP too: nothing to add. `ui_rpn.fs` gives each key its
   `key-rgb` / `key-ink` of `rpn_pad.fs`: orange ENTER, blue digits, green
   operations, red `<-` FN C DRP, as in the SDL2 window; HIST stays yellow
   only in SDL2 (colour fixed at the build of the button). Tried under

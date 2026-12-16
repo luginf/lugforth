@@ -601,18 +601,6 @@ static void code_forget(void) {
   code_win = -1;
 }
 
-// The schemes of writhdeck for ui-code (ui-code-theme!): 0 default, 1 colorforth, 2 light, 3 solarized,
-// then 4 colorforth and 5 solarized (light) for a light paper.
-// Per scheme the paper, then the colours of the kinds FC_COMMENT to FC_NUMBER, then the text. The web
-// has the same table (THEMES in ports/web/ui.fs). The Haiku library keeps FC_COLOURS.
-static const unsigned char CODE_THEMES[6][10][3] = {
-  {{30, 30, 30}, {128, 128, 128}, {215, 175, 135}, {95, 175, 255}, {95, 175, 255}, {135, 215, 135}, {135, 215, 135}, {175, 135, 255}, {208, 208, 208}, {0, 0, 0}},
-  {{0, 0, 0}, {238, 238, 238}, {0, 255, 255}, {255, 255, 0}, {255, 255, 0}, {255, 0, 0}, {255, 0, 0}, {255, 0, 255}, {0, 255, 0}, {0, 0, 0}},
-  {{255, 255, 255}, {128, 128, 128}, {175, 95, 0}, {0, 95, 175}, {0, 95, 175}, {0, 135, 0}, {0, 135, 0}, {135, 0, 135}, {0, 0, 0}, {0, 0, 0}},
-  {{0, 43, 54}, {138, 138, 138}, {0, 175, 175}, {95, 135, 0}, {95, 135, 0}, {215, 95, 0}, {215, 95, 0}, {0, 135, 255}, {131, 148, 150}, {0, 0, 0}},
-  {{255, 255, 255}, {96, 96, 96}, {0, 139, 139}, {166, 124, 0}, {166, 124, 0}, {208, 0, 0}, {208, 0, 0}, {176, 0, 176}, {0, 112, 0}, {0, 0, 0}},
-  {{253, 246, 227}, {147, 161, 161}, {42, 161, 152}, {133, 153, 0}, {133, 153, 0}, {203, 75, 22}, {203, 75, 22}, {38, 139, 210}, {101, 123, 131}, {0, 0, 0}}
-};
 static int code_theme;
 
 typedef struct { const char *t; int byte, chars; Ihandle *bulk; char *names; int names_len; } Colouring;
