@@ -2273,8 +2273,13 @@ engine in standard Forth (`rpn.fs`) and three front ends, the terminal
   (2026-12-16, `lughaiku.cpp`): `ColourButton`, a `BButton` that draws
   its face and letters itself (`lug_button_color`, `lug_recolor`), black
   or white letters when none are asked; tested in the VM (tests 16/16,
-  `ui_rpn.fs` seen). Still missing there: `ui-font!`, `ui-width!`,
-  `ui-stretch`, `ui-zoom`. `ui_rpn.fs` gives each key its
+  `ui_rpn.fs` seen). `ui-font!`, `ui-width!`, `ui-stretch`, `ui-zoom` added the same day
+  (.7), seen in the VM: the keys and fonts follow the window, which
+  shrinks again; the unfolded history (`ui-width!`) and the FN page
+  (`ui-recolor!`) are right. A box beside a stretched one gets no share
+  of the room (`SetItemWeight` 0 in `lug_end`), else the hidden history
+  kept the keys narrow. A VM short of memory makes `g++` crash. Still missing:
+  `ui-code-theme!`, `ui-code-size!`, `ui-dark!`. `ui_rpn.fs` gives each key its
   `key-rgb` / `key-ink` of `rpn_pad.fs`: orange ENTER, blue digits, green
   operations, red `<-` FN C DRP, as in the SDL2 window; HIST stays yellow
   only in SDL2 (colour fixed at the build of the button). Tried under

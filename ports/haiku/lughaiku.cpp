@@ -149,13 +149,16 @@ public:
   bool inner;
   BView *title_view, *frame_view;
   BPoint last_place;   // where it was: the desktop moves its windows by as much
+  bool zoom;   // ui-zoom: the texts follow the size of the window
+  float zoom_w, zoom_h;   // the size it was shown at
+  std::map<BView *, float> base_size;   // the font size each view had at that size
   LugWindow(const char *title, int win, bool inner = false)
       : BWindow(BRect(100, 100, 300, 200), title,
                 inner ? B_NO_BORDER_WINDOW_LOOK : B_TITLED_WINDOW_LOOK,
                 inner ? B_FLOATING_SUBSET_WINDOW_FEEL : B_NORMAL_WINDOW_FEEL,
                 B_AUTO_UPDATE_SIZE_LIMITS | B_ASYNCHRONOUS_CONTROLS),
         win(win), key_id(0), resize_id(0), wanted_width(0), wanted_height(0), keys_id(0),
-        inner(inner), title_view(0), frame_view(0), last_place(100, 100) {}
+        inner(inner), title_view(0), frame_view(0), last_place(100, 100), zoom(false), zoom_w(0), zoom_h(0) {}
   bool QuitRequested() {
     push(win, CLOSE_ID);
     return false;
@@ -499,7 +502,38 @@ void LugWindow::FrameMoved(BPoint where) {
   }
   area_lock.Unlock();
 }
-void LugWindow::FrameResized(float, float) { if (!inner && win == host_win) { area_measure(); } }
+// ui-zoom, as lugiup.c: the fonts are those of the first size times the smaller of the two
+// ratios of the window to that size, kept a bit lower so that the new natural size fits (the
+// window could not be made smaller again otherwise); never smaller than at first
+static void zoom_views(LugWindow *window, BView *view, float scale) {
+  for (int32 i = 0; BView *child = view->ChildAt(i); ++i) {
+    if (dynamic_cast<BMenuBar *>(child)) { continue; }
+    BFont font;
+    child->GetFont(&font);
+    if (!window->base_size.count(child)) { window->base_size[child] = font.Size(); }
+    float base = window->base_size[child], size = floorf(base * scale + 0.5f);
+    if (size != font.Size()) {
+      child->SetFontSize(size);
+      if (BListView *list = dynamic_cast<BListView *>(child)) {
+        BFont bigger;
+        list->GetFont(&bigger);
+        for (int32 k = 0; k < list->CountItems(); ++k) { list->ItemAt(k)->Update(list, &bigger); }
+      }
+      child->InvalidateLayout();
+      child->Invalidate();
+    }
+    zoom_views(window, child, scale);
+  }
+}
+
+void LugWindow::FrameResized(float width, float height) {
+  if (zoom && zoom_w > 0 && zoom_h > 0) {
+    float x = width / zoom_w, y = height / zoom_h, scale = (x < y ? x : y) * 0.95f;
+    if (scale < 1) { scale = 1; }
+    for (int32 i = 0; BView *child = ChildAt(i); ++i) { zoom_views(this, child, scale); }
+  }
+  if (!inner && win == host_win) { area_measure(); }
+}
 
 class AreaView : public BView {
 public:
@@ -1034,6 +1068,41 @@ void lug_recolor(BView *view, long bg, long fg) {
   button->Invalidate();
 }
 
+// A width in pixels for a widget (the list of a history); 0: the width its content asks.
+void lug_width(BView *view, long w) {
+  if (!view) { return; }
+  Locked locked(view);
+  float wanted = w > 0 ? (float) w : B_SIZE_UNSET;
+  view->SetExplicitMinSize(BSize(wanted, B_SIZE_UNSET));
+  view->SetExplicitMaxSize(BSize(wanted, B_SIZE_UNSET));
+}
+
+// The text of a label or button in pt points, bold (the family stays that of the system). A
+// point of IUP is a bit larger than a size of Haiku, whose 12 is IUP's 10.
+void lug_font(BView *view, long pt) {
+  if (!view || pt < 6 || pt > 72) { return; }
+  Locked locked(view);
+  BFont font(be_bold_font);
+  font.SetSize(floorf(pt * be_plain_font->Size() / 10 + 0.5f));
+  view->SetFont(&font);
+  if (LugWindow *w = dynamic_cast<LugWindow *>(view->Window())) { w->base_size.erase(view); }
+  view->InvalidateLayout();
+  view->Invalidate();
+}
+
+// The widget takes the room the window gives it (the keys of a calculator): its own size is
+// the least. The box that holds it is named, so that lug_end puts no glue beside it.
+void lug_stretch(BView *view) {
+  if (!view) { return; }
+  Locked locked(view);
+  view->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
+  view->SetExplicitAlignment(BAlignment(B_ALIGN_USE_FULL_WIDTH, B_ALIGN_USE_FULL_HEIGHT));
+  if (view->Parent()) { view->Parent()->SetName("stretch"); }
+}
+
+static bool zoom_next = false;   // lug_zoom: asked for the next window shown
+void lug_zoom(void) { zoom_next = true; }
+
 void lug_button(const char *a, long n, long id) {
   need_window();
   BButton *button = new ColourButton(text_of(a, n).c_str(), action(id), button_bg, button_fg);
@@ -1171,7 +1240,20 @@ void lug_end(void) {
   if (box_top <= 0) { return; }
   // what is in a row stays together on the left, what is in a column at the top
   Locked locked;
-  if (boxes[box_top] != area_view) { boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue()); }
+  const char *name = boxes[box_top]->Name();   // 0 for a box that was not named
+  bool stretched = name && !strcmp(name, "stretch");
+  if (stretched) {   // beside a box that stretches, the others keep their own width
+    boxes[box_top - 1]->SetName("stretch");
+    BGroupLayout *layout = dynamic_cast<BGroupLayout *>(boxes[box_top]->GetLayout());
+    for (int32 i = 0; layout && layout->Orientation() == B_HORIZONTAL && i < layout->CountItems(); ++i) {
+      BView *child = layout->ItemAt(i)->View();
+      const char *other = child ? child->Name() : 0;
+      if (dynamic_cast<BGroupView *>(child) && !(other && !strcmp(other, "stretch"))) {
+        layout->SetItemWeight(i, 0);   // none of the room to share
+      }
+    }
+  }
+  else if (boxes[box_top] != area_view) { boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue()); }
   --box_top;
 }
 
@@ -1563,6 +1645,12 @@ long lug_show(void) {   // 0 when there is nothing to show
     window->CenterOnScreen();
     if (maximized) { fill_screen(); }
     window->last_place = window->Frame().LeftTop();
+    if (zoom_next) {
+      window->zoom = true;
+      window->zoom_w = window->Bounds().Width();
+      window->zoom_h = window->Bounds().Height();
+      zoom_next = false;
+    }
     if (current == host_win) { area_measure(); }
     window->Unlock();
   }
