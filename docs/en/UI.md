@@ -240,7 +240,7 @@ the top left.
 | `ui-browse` | `( a n -- )` | opens a web address (`http`, `https`) in the browser; on the web, and when it cannot, shows it in a message |
 | `ui-hand` | `( f -- )` | true: the pointer over the canvas is a hand, as on a link; false: the usual one |
 | `ui-button-width` | `( n -- )` | the buttons made after it are n pixels wide, to line up keys of different texts; 0: the width of the text. A library older than this word ignores it |
-| `ui-button-color` | `( bg fg -- )` | the buttons made after it have the background bg and the letters fg, as `$rrggbb` (`$d07818 $101010 ui-button-color`); a negative bg gives back the colours of the system. The colours do not follow dark mode. A library older than this word, and Haiku, ignore it |
+| `ui-button-color` | `( bg fg -- )` | the buttons made after it have the background bg and the letters fg, as `$rrggbb` (`$d07818 $101010 ui-button-color`); a negative bg gives back the colours of the system. The colours do not follow dark mode. A library older than this word ignores it |
 | `ui-stretch` | `( w -- )` | the widget w takes the room the window gives it; its own size is the least (the keys of a calculator). In the browser too. A library older than this word ignores it |
 | `ui-zoom` | `( -- )` | the window shown next: its texts grow with it (by the ratio of its size to the first one) and it is never smaller than at first. Native libraries only (the browser does nothing) |
 | `ui-width!` | `( n w -- )` | a width of n pixels for the widget w (a list); 0 gives back the width of its content. A library older than this word ignores it |

@@ -596,6 +596,36 @@ public:
   }
 };
 
+// A button that can take colours of its own ($rrggbb; bg < 0: those of the system).
+// BButton draws with the colours of the system, so the face and the letters are drawn here.
+class ColourButton : public BButton {
+public:
+  long bg, fg;
+  ColourButton(const char *label, BMessage *message, long bg, long fg)
+      : BButton("button", label, message), bg(bg), fg(fg) {}
+  static rgb_color rgb(long c) { return make_color(c >> 16 & 255, c >> 8 & 255, c & 255, 255); }
+  void Draw(BRect update) {
+    if (bg < 0) { BButton::Draw(update); return; }
+    BRect rect = Bounds();
+    rgb_color around = ui_color(B_PANEL_BACKGROUND_COLOR);
+    rgb_color base = rgb(bg);
+    uint32 flags = be_control_look->Flags(this);
+    be_control_look->DrawButtonFrame(this, rect, update, base, around, flags);
+    be_control_look->DrawButtonBackground(this, rect, update, base, flags);
+    // no letters asked: black or white, whichever shows on this ground
+    bool light = 3 * (bg >> 16 & 255) + 6 * (bg >> 8 & 255) + (bg & 255) > 1400;
+    rgb_color ink = fg >= 0 ? rgb(fg) : light ? make_color(0, 0, 0, 255) : make_color(255, 255, 255, 255);
+    if (!IsEnabled()) { ink = mix_color(ink, base, 128); }
+    font_height height;
+    GetFontHeight(&height);
+    SetHighColor(ink);
+    SetDrawingMode(B_OP_OVER);
+    DrawString(Label(), BPoint((Bounds().Width() - StringWidth(Label())) / 2,
+                               (Bounds().Height() + height.ascent - height.descent) / 2));
+    SetDrawingMode(B_OP_COPY);
+  }
+};
+
 // a picture button that opens its menu below it
 class MenuButton : public BButton {
 public:
@@ -990,9 +1020,23 @@ void lug_button_focus(long f) { button_focus = f ? 1 : 0; }
 static int button_width = 0;   // pixels of the buttons made next; 0: the width of the text
 void lug_button_width(long w) { button_width = w > 0 ? (int) w : 0; }
 
+static long button_bg = -1, button_fg = -1;   // $rrggbb of the buttons made next; bg < 0: the colours of the system
+void lug_button_color(long bg, long fg) { button_bg = bg < 0 ? -1 : bg & 0xffffff; button_fg = fg < 0 ? -1 : fg & 0xffffff; }
+
+// A button that exists already takes other colours (the keys of a calculator change with its page).
+void lug_recolor(BView *view, long bg, long fg) {
+  if (!view) { return; }
+  Locked locked(view);
+  ColourButton *button = dynamic_cast<ColourButton *>(view);
+  if (!button) { return; }
+  button->bg = bg < 0 ? -1 : bg & 0xffffff;
+  button->fg = fg < 0 ? -1 : fg & 0xffffff;
+  button->Invalidate();
+}
+
 void lug_button(const char *a, long n, long id) {
   need_window();
-  BButton *button = new BButton("button", text_of(a, n).c_str(), action(id));
+  BButton *button = new ColourButton(text_of(a, n).c_str(), action(id), button_bg, button_fg);
   if (button_width) { button->SetExplicitMinSize(BSize(button_width, B_SIZE_UNSET)); button->SetExplicitMaxSize(BSize(button_width, B_SIZE_UNSET)); }
   if (!button_focus) { button->SetFlags(button->Flags() & ~B_NAVIGABLE); }
   add(left(button));

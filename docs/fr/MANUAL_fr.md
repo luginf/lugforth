@@ -95,7 +95,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.16.4
+Lugforth v2026.12.16.6
 =:;============>>
 type 'info' for help
  ok
@@ -806,7 +806,7 @@ emploient.
 ### Dessiner à l'invite
 
 Tapez `graphic` une fois, puis dessinez comme sur un micro 8 bits: le
-dessin apparaît aussitôt, sous le texte.
+dessin apparaît aussitôt, sous le texte. `gfx` tapé à l'invite le fait aussi.
 
     graphic
     red color 200 100 50 30 box

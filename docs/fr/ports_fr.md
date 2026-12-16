@@ -17,5 +17,12 @@
 | Raspberry Pi 3/4, QEMU | `ports/rpi` | AArch64 en matériel nu, console UART, mots `sdl2` (écran, texte, images, clavier/souris, son) ; testé sous QEMU `virt` et `raspi3b` |
 | PC x86-64 (UEFI) | `ports/efi` | matériel nu sous UEFI (clé USB), partage avec le Pi le code d'écran, de console, d'entrées et de `sdl2` de `ports/baremetal` ; pas de son, pas de souris sous QEMU ; testé sous QEMU + OVMF |
 
+Sous Haiku, les mots de fenêtres `ui` ont deux bibliothèques : la native,
+la seule du paquet, et IUP (`make -C ports/iup`). La native est prise en
+premier. Depuis le dossier des sources,
+`export LUGFORTH_UI=$PWD/out/iup/liblugiup.so` choisit IUP,
+`export LUGFORTH_UI=$PWD/out/haiku/liblughaiku.so` la native, et
+`unset LUGFORTH_UI` revient à l'ordre habituel.
+
 Les notes propres au portage Android et au portage Game Boy Advance sont
 sur la [page anglaise](../ports.html).

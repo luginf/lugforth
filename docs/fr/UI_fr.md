@@ -250,7 +250,7 @@ l'origine est en haut à gauche.
 | `ui-browse` | `( a n -- )` | ouvre une adresse web (`http`, `https`) dans le navigateur ; sur le web, et quand c'est impossible, l'affiche dans un message |
 | `ui-hand` | `( f -- )` | vrai : le pointeur sur la toile est une main, comme sur un lien ; faux : celui d'habitude |
 | `ui-button-width` | `( n -- )` | les boutons faits après font n pixels de large, pour aligner des touches de textes différents ; 0 : la largeur du texte. Une bibliothèque plus ancienne l'ignore |
-| `ui-button-color` | `( bg fg -- )` | les boutons faits après ont le fond bg et les lettres fg, en `$rrggbb` (`$d07818 $101010 ui-button-color`) ; un bg négatif rend les couleurs du système. Les couleurs ne suivent pas le mode sombre. Une bibliothèque plus ancienne, et Haiku, l'ignorent |
+| `ui-button-color` | `( bg fg -- )` | les boutons faits après ont le fond bg et les lettres fg, en `$rrggbb` (`$d07818 $101010 ui-button-color`) ; un bg négatif rend les couleurs du système. Les couleurs ne suivent pas le mode sombre. Une bibliothèque plus ancienne l'ignore |
 | `ui-stretch` | `( w -- )` | le widget w prend la place que la fenêtre lui laisse ; sa taille propre est le minimum (les touches d'une calculatrice). Aussi dans le navigateur. Une bibliothèque plus ancienne l'ignore |
 | `ui-zoom` | `( -- )` | la fenêtre montrée ensuite : ses textes grandissent avec elle (selon le rapport de sa taille à la première) et elle n'est jamais plus petite qu'au début. Bibliothèques natives seulement (le navigateur ne fait rien) |
 | `ui-width!` | `( n w -- )` | une largeur de n pixels pour le widget w (une liste) ; 0 rend la largeur de son contenu. Une bibliothèque plus ancienne l'ignore |

@@ -91,7 +91,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.16.4
+Lugforth v2026.12.16.6
 =:;============>>
 type 'info' for help
  ok
@@ -773,7 +773,7 @@ words, so what you learn at the prompt is what the games use.
 ### Drawing at the prompt
 
 Type `graphic` once, then draw as on an 8-bit micro: the drawing shows
-at once, under the text.
+at once, under the text. `gfx` typed at the prompt does it too.
 
     graphic
     red color 200 100 50 30 box

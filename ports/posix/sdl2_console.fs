@@ -1558,6 +1558,8 @@ also forth definitions
 [defined] apps [if]   also apps definitions previous   [then]
 : graphic ( -- )   \ the drawing words at the prompt, in the console window (sdl2 is loaded too)
   sdl2  s" graphic-on" ['] evaluate with-layers ;
+: gfx ( -- )   \ typed at the prompt, the drawing layer too: else the console hides what is drawn
+  gfx  source-id 0= if s" graphic-on" ['] evaluate with-layers then ;
 : console-colors ( fg bg -- )   \ text and background of the console window: 7 4 console-colors
   console-colors ;
 : sound ( -- )   \ the sound words at the prompt: 440 300 beep, s" c d e" play (sdl2 is loaded too)

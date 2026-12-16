@@ -16,3 +16,10 @@
 | Game Boy Advance | `ports/gba` | prototype, with a roguelike |
 | Raspberry Pi 3/4, QEMU | `ports/rpi` | bare-metal AArch64, UART console, `sdl2` words (screen, text, images, keyboard/mouse, sound); tested under QEMU `virt` and `raspi3b` |
 | PC x86-64 (UEFI) | `ports/efi` | bare-metal under UEFI (USB stick), shares the screen, console, input and `sdl2` code of `ports/baremetal` with the Pi; no sound, no mouse under QEMU; tested under QEMU + OVMF |
+
+On Haiku the `ui` window words have two libraries: the native one, the
+only one in the package, and IUP (`make -C ports/iup`). The native one is
+taken first. From the source folder,
+`export LUGFORTH_UI=$PWD/out/iup/liblugiup.so` chooses IUP,
+`export LUGFORTH_UI=$PWD/out/haiku/liblughaiku.so` the native one, and
+`unset LUGFORTH_UI` goes back to the usual order.

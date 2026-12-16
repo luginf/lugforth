@@ -2269,8 +2269,12 @@ engine in standard Forth (`rpn.fs`) and three front ends, the terminal
   letters, `$rrggbb`; a negative bg gives the system colours back. IUP:
   `BGCOLOR` / `FGCOLOR` on the `IupButton` (GTK3: flat colour, the shape
   of the button stays). Web: `background` / `color` plus a border. posix
-  has a fallback for an older library (ignored). Haiku: nothing yet
-  (BButton draws with the system colours). `ui_rpn.fs` gives each key its
+  has a fallback for an older library (ignored). Haiku native
+  (2026-12-16, `lughaiku.cpp`): `ColourButton`, a `BButton` that draws
+  its face and letters itself (`lug_button_color`, `lug_recolor`), black
+  or white letters when none are asked; tested in the VM (tests 16/16,
+  `ui_rpn.fs` seen). Still missing there: `ui-font!`, `ui-width!`,
+  `ui-stretch`, `ui-zoom`. `ui_rpn.fs` gives each key its
   `key-rgb` / `key-ink` of `rpn_pad.fs`: orange ENTER, blue digits, green
   operations, red `<-` FN C DRP, as in the SDL2 window; HIST stays yellow
   only in SDL2 (colour fixed at the build of the button). Tried under
