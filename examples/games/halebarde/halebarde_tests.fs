@@ -221,6 +221,7 @@ side 0 t=
 2 players!   restart   computer-turn? -1 t=   computer-thinks run-steps
 side 1 t=   computer-turn? -1 t=   computer-thinks run-steps   side 0 t=
 
+0 4 arrive  new-game  0 4 arrived? 0 t=     \ a new game forgets the watchmen entered
 : report   tfail @ 0= if ." PASS " tn @ . ." tests" else ." FAILED " tfail @ . then cr ;
 report
 bye

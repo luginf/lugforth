@@ -24,7 +24,8 @@
 \ Keys: space end of turn, u take back, n new game, f sides, p pause,
 \ 1 to 3 the level of the computer.
 
-ui
+\ gfx_halebarde.fs says these ui words with SDL2, then loads this file.
+[defined] halebarde-gfx 0= [if] ui [then]
 
 include halebarde.fs
 include halebarde_play.fs
@@ -34,8 +35,9 @@ include ../ui_prefs.fs
 44 value cell-size
 0 value board-x   0 value board-y     \ the top left of the field on the canvas
 0 value w-status   0 value w-info
-create w-ticks 21 cells allot   \ levels of white 0-2, of black 3-5, the four games 6-9,
-   \ pause 10, twin 11, rules 12-15, pieces 16-17, board 18-19, numbers 20
+create w-ticks 22 cells allot   \ levels of white 0-2, of black 3-5, the four games 6-9,
+   \ pause 10, rules 12-15 (2 and 3 pieces of any corps: 11 and 21), pieces 16-17,
+   \ board 18-19, numbers 20
 0 value hide-coords   \ true: no row numbers, no column letters
 0 value piece-style   \ 0 pictures, 1 the symbols of the first board
 0 value full-board    \ true: the whole board with both camps, as first drawn
@@ -149,7 +151,8 @@ $1d5fd0 constant dot-colour-h    $d02818 constant attack-colour
    board-fill ;
 : draw-ground {: sq x y :}
    full-board if
-     x y cell-size cell-size  sq hill-sq? if $727070 else $ffffff then board-rect exit
+     x 1+ y 1+ cell-size 1- cell-size 1-  \ the lines of the grid stay
+     sq hill-sq? if $727070 else $ffffff then board-rect exit
    then
    sq hill-sq? if x y draw-hill exit then
    x y cell-size cell-size  sq 15 /mod + 1 and if plain-dark else plain-light then board-rect ;
@@ -258,17 +261,14 @@ create text 100 allot   0 value text#
 : letter ( a n col row -- )   \ written in the middle of that square
    >px  cell-size 2/ + 4 print-scale * - >r  cell-size 2/ + 4 print-scale * - >r
    text0 text+  r> r> $404040 write ;
-: row-number {: a n col row :}   \ none where an entered watchman stands
-   col 0< 1 and row arrived? if exit then
-   a n col row letter ;
 : coordinates ( -- )
    15 0 do
      s" ABCDEFGHIJKLMNO" drop i + 1  i -1 letter
      s" ABCDEFGHIJKLMNO" drop i + 1  i 6 letter
    loop
    6 0 do
-     s" 654321" drop i + 1  -1 i row-number
-     s" 654321" drop i + 1  15 i row-number
+     s" 654321" drop i + 1  -1 i letter
+     s" 654321" drop i + 1  15 i letter
    loop ;
 : draw-board ( -- )
    full-board if -7 -1 29 8 grid else -1 -1 17 8 grid then
@@ -298,6 +298,9 @@ create text 100 allot   0 value text#
      turn-rule 3 = kinds-used 2 < and if s"  (encore un au choix)" text+ then
    then ;
 : rule-name+ ( -- )
+   twin-rule turn-rule 2 < and if
+     turn-rule if s" trois pions au choix" else s" deux pions au choix" then text+ exit
+   then
    turn-rule case
      0 of s" deux pions" text+ endof  1 of s" trois pions" text+ endof
      2 of s" un corps entier" text+ endof  3 of s" deux corps entiers" text+ endof
@@ -326,13 +329,16 @@ create text 100 allot   0 value text#
 : ticked? ( i -- f )
    dup 3 < if 1+ 0 side-level@ = exit then
    dup 6 < if 2 - 1 side-level@ = exit then
-   dup 12 16 within if 12 - turn-rule = exit then
+   dup 12 16 within if   \ with twin-rule, rules 0 and 1 are the other two lines
+     12 - dup turn-rule =  swap 2 < twin-rule 0<> and 0= and exit then
+   dup 11 = if drop turn-rule 0= twin-rule 0<> and exit then
+   dup 21 = if drop turn-rule 1 = twin-rule 0<> and exit then
    case 6 of computer 1 = endof  7 of computer 0= endof  8 of computer 0< endof
         9 of computer both-sides = endof  10 of paused 0<> endof
-        11 of twin-rule 0<> endof  20 of hide-coords 0= endof
+        20 of hide-coords 0= endof
         16 of piece-style 0= endof  17 of piece-style 1 = endof
         18 of full-board 0= endof  19 of full-board 0<> endof  0 swap endcase ;
-: ticks ( -- )   21 0 do i ticked? i tick-at @ ui-value! loop ;
+: ticks ( -- )   22 0 do i ticked? i tick-at @ ui-value! loop ;
 : refresh ( -- )   layout ui-erase board-backdrop draw-board status ;
 
 ( ---- The computer: one action after the other, to be seen ---- )
@@ -397,11 +403,13 @@ defer next-tick
 : board! ( n -- )   dup to full-board  s" view" pref!  refresh ticks ;
 : battlefield 0 board! ;   : whole-board 1 board! ;
 : coords! ( -- )   hide-coords 0= to hide-coords  hide-coords 0<> 1 and s" nocoords" pref!  refresh ticks ;
-: twin! ( -- )   twin-rule 0= to twin-rule  twin-rule 0<> 1 and s" twin" pref!  refresh ticks ;
+: no-action ( -- ) ;
 : sides! ( -- )   computer 0= if play-white else computer 1 = if play-black then then ;
-: rule! ( n -- )   \ a new game with that rule
+: rule! ( rule twin -- )   \ a new game with that rule
+   dup to twin-rule  1 and s" twin" pref!
    dup to turn-rule  s" rule" pref!  new-game! ;
-: rule-0 0 rule! ;   : rule-1 1 rule! ;   : rule-2 2 rule! ;   : rule-3 3 rule! ;
+: rule-0 0 0 rule! ;   : rule-1 1 0 rule! ;   : rule-2 2 0 rule! ;   : rule-3 3 0 rule! ;
+: any-2 0 -1 rule! ;   : any-3 1 -1 rule! ;
 : on-key ( -- )
    ui-key case
      32 of end-turn! endof
@@ -417,7 +425,8 @@ du bout, en face).
 
 Premier tour : jusqu'à 6 pions entrent sur votre colonne.
 Ensuite, au choix dans le menu Variantes : 2 pions de deux corps, 3 pions
-(un par corps), tous les pions d'un corps, ou tous ceux de deux corps.
+(un par corps), les mêmes au choix (corps libres), tous les pions d'un
+corps, ou tous ceux de deux corps.
 Un pion agit une fois par tour au plus : entrer, avancer ou attaquer.
 Un soldat ne blesse un guetteur que si une autre pièce de son camp, quelle
 qu'elle soit, touche ce guetteur.
@@ -466,11 +475,13 @@ On traverse ses pions, pas ceux de l'adversaire.| ui-message ;
      s" Ordinateur noir : 3 (fort)" ['] black-3 ui-check-item 5 tick-at !
    ]ui-menu
    s" Variantes" ui-menu[
+     s" Tout un corps (règle actuelle)" ['] rule-2 ui-check-item 14 tick-at !
+     s" ────────────────" ['] no-action ui-item   \ a separating line: ui has none
      s" 2 pions, de deux corps" ['] rule-0 ui-check-item 12 tick-at !
+     s" 2 pions, au choix" ['] any-2 ui-check-item 11 tick-at !
      s" 3 pions, un par corps" ['] rule-1 ui-check-item 13 tick-at !
-     s" Tout un corps" ['] rule-2 ui-check-item 14 tick-at !
+     s" 3 pions, au choix" ['] any-3 ui-check-item 21 tick-at !
      s" Deux corps entiers (règle d'origine)" ['] rule-3 ui-check-item 15 tick-at !
-     s" Permettre deux pions d'un même corps" ['] twin! ui-check-item 11 tick-at !
    ]ui-menu
    s" Affichage" ui-menu[
      s" Pions illustrés" ['] pictures ui-check-item 16 tick-at !

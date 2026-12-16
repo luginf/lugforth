@@ -2373,10 +2373,15 @@ disagreed, levels and the self play tool: its `README.md`.
 
 - The search works by turns (pairs of actions), not by actions as the
   Python AI did, which never saw the reply.
-- Tested: `halebarde_tests.fs` (93 checks, in `make -C examples
+- Tested: `halebarde_tests.fs` (94 checks, in `make -C examples
   test-ports`), the window under Xvfb with xdotool clicks (IUP, Linux).
   On the site: `terminal.html?run=ui_halebarde.fs`. Not tried: Windows,
   Haiku.
+- `gfx_halebarde.fs`: the same game with SDL2. It defines the `ui` words
+  that `ui_halebarde.fs` and `board_themes.fs` use (menu bar, buttons,
+  labels, canvas, polygon fill, a 3 by 5 font) and then loads that file,
+  so a change to the window is a change to both. Trap met: `?do` with a
+  start above its limit overwrote memory. Tried under Xvfb (Linux).
 - Since the same day: whole corps (rule 2) is the default; any piece
   supports an attack on a watchman; random openings (2 watchmen at most);
   threatened watchmen seen; computer against computer; menu Affichage

@@ -29,6 +29,14 @@ Soldiers and archers removed for good are shown in grey: beside the
 reserve with their number, or on the whole board on their squares of the
 camp, where they cannot be taken.
 
+With SDL2 alone (no `ui` library), the same game, menus, keys and
+settings:
+
+    lugforth examples/games/halebarde/gfx_halebarde.fs
+
+Its font has no accents and only capitals. Esc closes a menu or the
+rules, then quits.
+
 ## Rules, as played here
 
 The field is 15 columns (A to O) by 6 rows. Each side has 4 soldiers,
@@ -48,7 +56,8 @@ most:
 | 3 | every piece of two kinds: the rules as first written |
 
 For rules 0 and 1, a side that has lost all its soldiers or all its
-archers may use two pieces of one kind (the menu can allow it always).
+archers may use two pieces of one kind. The menu also gives both rules
+"au choix": the same numbers of pieces, of any kinds, from the start.
 An action is an entry, a move or an attack. A turn may end early.
 
 | piece | moves | attacks |
@@ -76,6 +85,7 @@ does).
 | `halebarde.fs` | the rules and the computer player, standard Forth |
 | `halebarde_play.fs` | a game by pointing: selection, take back, the computer's turn |
 | `ui_halebarde.fs` | the window |
+| `gfx_halebarde.fs` | the same with SDL2: the few `ui` words the window uses, said with `gfx` |
 | `halebarde_tests.fs` | `lugforth halebarde_tests.fs` ends with PASS |
 | `halebarde_selfplay.fs` | the computer against itself: levels, variants |
 

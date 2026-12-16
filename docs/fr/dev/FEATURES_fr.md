@@ -2308,10 +2308,16 @@ ordinateurs : son `README.md`.
 
 - La recherche porte sur des tours (paires d'actions), pas sur des
   actions comme l'IA en Python, qui ne voyait jamais la réponse.
-- Testé : `halebarde_tests.fs` (93 contrôles, dans
+- Testé : `halebarde_tests.fs` (94 contrôles, dans
   `make -C examples test-ports`), la fenêtre sous Xvfb avec des clics
   xdotool (IUP, Linux). Sur le site : `terminal.html?run=ui_halebarde.fs`.
   Pas essayé : Windows, Haiku.
+- `gfx_halebarde.fs` : le même jeu avec SDL2. Il définit les mots `ui`
+  dont `ui_halebarde.fs` et `board_themes.fs` se servent (barre de menus,
+  boutons, textes, zone de dessin, remplissage de polygones, police de 3
+  sur 5) puis charge ce fichier : changer la fenêtre change les deux.
+  Piège rencontré : un `?do` qui part au-delà de sa limite écrasait la
+  mémoire. Essayé sous Xvfb (Linux).
 - Depuis, le même jour : un corps entier (règle 2) par défaut ; toute
   pièce appuie une attaque sur un guetteur ; ouvertures au hasard (2
   guetteurs au plus) ; guetteurs menacés vus ; menu Affichage (symboles
