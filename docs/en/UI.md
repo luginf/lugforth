@@ -36,6 +36,9 @@ Linux needs `g++`, `git`, `pkg-config` and the headers of GTK3 (Debian,
 Ubuntu: `libgtk-3-dev`). Haiku needs nothing more than its compiler and
 `git`.
 
+On Haiku `ninja posix` builds the native library itself, and `ninja
+haiku-iup` the IUP one.
+
 `ui` takes the library named by `LUGFORTH_UI` (the full name of the
 file). Without it, it looks in `../haiku/` and `../iup/` beside
 `lugforth`, in the folder of `lugforth`, then in the folders of the

@@ -69,8 +69,20 @@ Command('$dst/posix/lugforth-full', '$dst/posix/lugforth',
         '$dst/posix/lugforth -e include tools/pack_lib.fs -e pack-append $dst/posix/lugforth-full bye '
         '< /dev/null > /dev/null', implicit=LIB_FILES)
 
+# On Haiku `ninja posix` also builds the native library of the `ui` words (make does the work,
+# ports/haiku/Makefile). The IUP one fetches its sources: only on request, `ninja haiku-iup`.
+HAIKU_UI = []
+if HAIKU:
+  HAIKU_UI.append(Command(
+      '$dst/haiku/liblughaiku.so', '$src/ports/haiku/lughaiku.cpp', 'make -s -C $src/ports/haiku',
+      implicit=['$src/ports/haiku/Makefile', '$src/ports/iup/canvas.h', '$src/ports/iup/pixels.h',
+                '$src/ports/iup/forthcode.h', '$src/ports/baremetal/font8x8.h']))
+  # its output is never written: make runs each time it is asked for, and finds what changed
+  Alias('haiku-iup', Command('$dst/haiku/iup.always', '$src/ports/iup/lugiup.c',
+                             'make -C $src/ports/iup'))
+
 Alias('posix', ' '.join([
-  '$dst/posix/lugforth-lib.zip', '$dst/posix/lugforth-full',
+  '$dst/posix/lugforth-lib.zip', '$dst/posix/lugforth-full', *HAIKU_UI,
   ForthTest('$dst/tests/posix_all_tests.out',
             '$dst/posix/lugforth', '$src/common/all_tests.fs'),
   ForthTest('$dst/tests/posix_primitives_tests.out',

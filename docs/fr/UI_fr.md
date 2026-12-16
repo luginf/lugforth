@@ -39,6 +39,9 @@ make -C ports/haiku package   # Haiku : un .hpkg avec lugforth dedans
 Linux demande `g++`, `git`, `pkg-config` et les en-têtes de GTK3 (Debian,
 Ubuntu: `libgtk-3-dev`). Haiku ne demande que son compilateur et `git`.
 
+Sous Haiku, `ninja posix` construit lui-même la bibliothèque native, et
+`ninja haiku-iup` celle d'IUP.
+
 `ui` prend la bibliothèque nommée par `LUGFORTH_UI` (le nom complet du
 fichier). Sans cela, il cherche dans `../haiku/` et `../iup/` à côté de
 `lugforth`, dans le dossier de `lugforth`, puis dans les dossiers du
