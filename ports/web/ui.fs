@@ -1875,7 +1875,7 @@ JSWORD: ui-recolor! { bg fg w }
   var e = context.ui.get(w);
   if (e) {
     e.style.background = bg < 0 ? '' : context.ui.rgb(bg);
-    e.style.color = bg < 0 || fg < 0 ? '' : context.ui.rgb(fg);
+    e.style.color = bg < 0 ? '' : fg < 0 ? '' : context.ui.rgb(fg);   // no vertical bar in this file: it ends the Forth string
   }
 ~
 JSWORD: ui-font! { pt w }
