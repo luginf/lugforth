@@ -246,6 +246,7 @@ def main():
                  'draughts.html', 'gfx_draughts.fs', 'draughts.fs', 'draughts_play.fs',
                  'draughts_console.fs', 'ui_draughts.fs',
                  'qaranta.fs', 'qaranta_play.fs', 'ui_qaranta.fs',
+                 'halebarde.fs', 'halebarde_play.fs', 'ui_halebarde.fs',
                  'rpn.fs', 'rpn_font.fs', 'rpn_pad.fs', 'rpn_console.fs', 'ui_rpn.fs'):
       if os.path.exists(demo + name):
         shutil.copy(demo + name, OUT + 'demo/' + name)

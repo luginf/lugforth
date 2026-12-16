@@ -2361,3 +2361,30 @@ engine in standard Forth (`rpn.fs`) and three front ends, the terminal
     `termios.fs` crashed the boot (the symbol is not there): in C.
   - `rpn_minos.fs` of forth-is-fun now draws the same calculator with
     MINOS2 (the engine and pad copied in `gforth/rpn/`).
+
+## Halebarde et Gonfanon (examples/games/halebarde) - 2026-12-16
+
+The board game of Éric Forgeot, rewritten from scratch from the Python
+pyhalebarde (rules in its README): engine and computer
+in `halebarde.fs` (standard Forth, state in one block of 160 bytes copied
+to search and to take back), `halebarde_play.fs`, `ui_halebarde.fs`
+(French texts). Rules as played, the choices made where the sources
+disagreed, levels and the self play tool: its `README.md`.
+
+- The search works by turns (pairs of actions), not by actions as the
+  Python AI did, which never saw the reply.
+- Tested: `halebarde_tests.fs` (93 checks, in `make -C examples
+  test-ports`), the window under Xvfb with xdotool clicks (IUP, Linux).
+  On the site: `terminal.html?run=ui_halebarde.fs`. Not tried: Windows,
+  Haiku.
+- Since the same day: whole corps (rule 2) is the default; any piece
+  supports an attack on a watchman; random openings (2 watchmen at most);
+  threatened watchmen seen; computer against computer; menu Affichage
+  (symbols of the first board, whole board with the camps). Rule 2 then: 44 to
+  54 at level 2, 15 to 23 at level 3 (white to black), README.
+- Four turn rules (menu Variantes, `turn-rule`): the first written one
+  (every piece of two corps) gave white 40 wins of 40 at level 3; one
+  whole corps was short, even at level 3 (20 to 18) but not at level 2
+  (75 to 24). Table in the README.
+  Turns over 2 actions use a beam search (`beam`); on rule 0 it gave the
+  same results as trying every pair (100 games each).

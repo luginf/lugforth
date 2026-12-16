@@ -2295,3 +2295,33 @@ moteur en Forth standard (`rpn.fs`) et trois fronts, le terminal
   ont disparu dans la fenêtre ui : un bouton natif n'a pas de mot de
   couleur. Mots nouveaux dans IUP, posix, web et Haiku (Haiku et web non
   testés).
+
+## Halebarde et Gonfanon (examples/games/halebarde) - 2026-12-16
+
+Le jeu de plateau d'Éric Forgeot, récrit de zéro d'après le
+pyhalebarde en Python : règles et ordinateur dans `halebarde.fs` (Forth
+standard, l'état dans un bloc de 160 octets qu'on copie pour chercher et
+pour reprendre un coup), `halebarde_play.fs`, `ui_halebarde.fs` (textes
+en français). Les règles telles que jouées, les choix faits là où les
+sources divergeaient, les niveaux et l'outil de parties entre
+ordinateurs : son `README.md`.
+
+- La recherche porte sur des tours (paires d'actions), pas sur des
+  actions comme l'IA en Python, qui ne voyait jamais la réponse.
+- Testé : `halebarde_tests.fs` (93 contrôles, dans
+  `make -C examples test-ports`), la fenêtre sous Xvfb avec des clics
+  xdotool (IUP, Linux). Sur le site : `terminal.html?run=ui_halebarde.fs`.
+  Pas essayé : Windows, Haiku.
+- Depuis, le même jour : un corps entier (règle 2) par défaut ; toute
+  pièce appuie une attaque sur un guetteur ; ouvertures au hasard (2
+  guetteurs au plus) ; guetteurs menacés vus ; menu Affichage (symboles
+  du premier plateau, plateau complet avec les camps) ; ordinateur contre
+  ordinateur. La règle 2 donne alors : 44 à 54 au niveau 2, 15 à 23 au
+  niveau 3 (Blancs contre Noirs), voir le README.
+- Quatre règles de tour (menu Variantes, `turn-rule`) : celle d'origine
+  (tous les pions de deux corps) a donné 40 victoires sur 40 aux Blancs
+  au niveau 3 ; un corps entier donne des parties courtes, équilibrées au
+  niveau 3 (20 à 18) mais pas au niveau 2 (75 à 24). Tableau dans le README.
+  Les tours de plus de 2 actions se cherchent en faisceau (`beam`) ; sur
+  la règle 0 il a donné les mêmes résultats qu'essayer toutes les paires
+  (100 parties chacun).
