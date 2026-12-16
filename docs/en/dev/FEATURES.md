@@ -2410,3 +2410,18 @@ above to 36 from below, through flat), `p` shows
 the depth (the back smaller and darker, drawn first). Tried under Xvfb
 (Mesa llvmpipe): screenshots, `gl-error` 0; the keys, a real GPU and
 the web build not tried (no web page).
+
+## The board "wobbly" of chess and draughts - 2026-12-16
+
+After a picture given by the maintainer: straight squares, a cross on
+each corner, black or white, the colour set by the diagonal `(i - j)`
+mod 8 (read from the pixels of the picture, then inverted because our
+top left square is light). `board-wobble` in `games/board_themes.fs`
+(board 7, `wobbly-board`, not counted in `board-themes`: draughts,
+QARANTA and Halebarde do not cycle into it) for `ui_chess.fs`;
+`gfx_chess.fs` has its own few lines and the key `w`. The crosses are
+drawn after the squares and before the pieces. Only 7 x 7 corners, and
+pieces over the board: the ripple is weaker than on the 13 x 13 picture.
+Draughts has it too (`ui_draughts.fs`, `gfx_draughts.fs`, `w`): 9 x 9
+corners.
+Seen under Xvfb; the web page not tried.

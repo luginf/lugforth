@@ -80,12 +80,15 @@ squares), `undo`, `new`, `white`, `black`, `two`, `go`, `level N`,
 Windows: click a piece, then the square where it ends; the dots show
 them, and a capture is played whole. The last move is tinted, and the
 squares of the pieces it took. SDL2: `n` new game, `u` undo, `f` change
-sides, `t` two players, `1` to `8` the level, Esc quits; a move, a
+sides, `t` two players, `1` to `8` the level, `w` the board "wobbly", Esc quits; a move, a
 capture, a new king and the end of the game have their sounds. The
 native window has menus and buttons for the same. Its pieces are drawn
 smooth at any size: its board follows the size of the window (in the browser, drag the corner at the bottom
 right), and its menu Board chooses among seven boards: Classic, Green,
 Blue, Slate, Walnut (with the grain of the wood), Marble and Original
-(the colours of QARANTA, a dark frame); `c` takes the next one. The
+(the colours of QARANTA, a dark frame); `c` takes the next one. An eighth
+board, "Wobbly" (also `w` in the SDL2 window), is wood with a small
+cross, dark or white, on each corner: every line is straight, yet the
+board seems to ripple. The
 menus tick what is chosen; Help has the rules in detail and a link to
 the website.

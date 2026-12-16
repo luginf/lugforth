@@ -2350,3 +2350,18 @@ plat), `p` montre la profondeur (le fond plus petit et plus
 sombre, dessiné en premier). Essayé sous Xvfb (Mesa llvmpipe) :
 captures, `gl-error` 0 ; les touches, une vraie carte graphique et le
 web non essayés (pas de page web).
+
+## Le plateau « wobbly » des échecs et des dames - 2026-12-16
+
+D'après une image fournie par le mainteneur : des cases droites, une
+croix à chaque coin, noire ou blanche, la couleur donnée par la
+diagonale `(i - j)` modulo 8 (lue dans les pixels de l'image, puis
+inversée car notre case en haut à gauche est claire). `board-wobble`
+dans `games/board_themes.fs` (plateau 7, `wobbly-board`, non compté dans
+`board-themes` : les dames, QARANTA et Halebarde ne tombent pas dessus)
+pour `ui_chess.fs` ; `gfx_chess.fs` a ses quelques lignes à lui et la
+touche `w`. Les croix sont dessinées après les cases et avant les
+pièces. Seulement 7 x 7 coins, et des pièces sur le plateau :
+l'ondulation est plus faible que sur l'image de 13 x 13. Les dames
+l'ont aussi (`ui_draughts.fs`, `gfx_draughts.fs`, `w`) : 9 x 9 coins. Vu sous Xvfb ;
+la page web non essayée.

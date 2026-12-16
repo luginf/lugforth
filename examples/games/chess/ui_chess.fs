@@ -47,7 +47,7 @@ $e02020 constant check-red
 0 value turned         \ the piece being drawn is upside down
 \ the ticked lines of the menus: 0 to 5 the levels, 6 to 12 the boards, 13 and 14
 \ the pictures, 15 to 18 the promotion, 19 play white, 20 black, 21 two players, 22 face to face
-23 constant #ticks
+24 constant #ticks
 create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
 : tick-at ( i -- a )   cells w-ticks + ;
 
@@ -109,9 +109,10 @@ create turned-row 12 allot
    skin if pixel-piece exit then
    rot dup to v-piece abs -rot
    sq-size 16 / + swap sq-size 16 / + swap  sq-size dup 16 / 2* -  vector-piece ;
-: draw-square {: s | x y :}
+: draw-empty {: s | x y :}
+   s sq-corner to y to x   s x y draw-ground ;
+: draw-square {: s | x y :}   \ what stands on the square
    s sq-corner to y to x
-   s x y draw-ground
    s sq@ ?dup if x y draw-piece then
    s target? if
      x 16 * sq-size 8 * +  y 16 * sq-size 8 * +  sq-size 16 * 12 /
@@ -125,6 +126,8 @@ create turned-row 12 allot
    x sq-size + t -  y t sq-size check-red board-rect ;
 : draw-board ( -- )
    board-x board-y sq-size 8 flipped -1 board-frame
+   99 21 do i sq@ off-board <> if i draw-empty then loop
+   board-theme wobbly-board = if board-x board-y sq-size 8 board-wobble then
    99 21 do i sq@ off-board <> if i draw-square then loop
    in-check? if side king-sq draw-check then ;
 
@@ -150,6 +153,7 @@ create text 80 allot   0 value text#
 : ticked? ( i -- f )   \ the line of the menu that says what is chosen
    dup 6 < if 1+ level = exit then
    dup 13 < if 6 - board-theme = exit then
+   dup 23 = if drop board-theme wobbly-board = exit then
    dup 15 < if 13 - skin = exit then
    case
      15 of promote-to queen = endof    16 of promote-to rook = endof
@@ -198,10 +202,11 @@ defer next-think
 : face-to-face ( -- )   face2face 0= face! ;
 : vector-skin 0 skin! ;   : pixel-skin 1 skin! ;
 : theme! ( n -- )   dup to board-theme  s" board" keep  refresh ;
-: next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
+: next-theme ( -- )   board-theme 1+ wobbly-board 1+ mod theme! ;
 : classic-board 0 theme! ;   : green-board 1 theme! ;   : blue-board 2 theme! ;
 : slate-board 3 theme! ;   : walnut-board 4 theme! ;   : marble-board 5 theme! ;
 : original-theme original-board theme! ;
+: wobbly-theme wobbly-board theme! ;
 : to-queen queen promote! ;   : to-rook rook promote! ;
 : to-bishop bishop promote! ;   : to-knight knight promote! ;
 : play-white 1 play-as ;   : play-black -1 play-as ;   \ status puts the ticks right
@@ -267,7 +272,7 @@ KEYS
 : dark-changed ( -- )   ui-dark@ w-dark ui-value!  dark-01 s" dark" keep  refresh ;
 : load-prefs ( -- )   \ what the last run kept; checked, the file may say anything
    s" chess" prefs-app
-   board-theme s" board" pref@  dup 0 board-themes within if to board-theme else drop then
+   board-theme s" board" pref@  dup 0 wobbly-board 1+ within if to board-theme else drop then
    skin s" pieces" pref@  dup 0 2 within if to skin else drop then
    0 s" face" pref@  0<> to face2face
    level s" level" pref@  dup 1 7 within if to level else drop then
@@ -313,6 +318,7 @@ KEYS
      s" Blue" ['] blue-board ui-check-item 8 tick-at !   s" Slate" ['] slate-board ui-check-item 9 tick-at !
      s" Walnut" ['] walnut-board ui-check-item 10 tick-at !   s" Marble" ['] marble-board ui-check-item 11 tick-at !
      s" Original" ['] original-theme ui-check-item 12 tick-at !
+     s" Wobbly" ['] wobbly-theme ui-check-item 23 tick-at !
    ]ui-menu
    s" Help" ui-menu[
      s" How to play" ['] rules ui-item

@@ -19,7 +19,7 @@
 \ Needs a ui library (make -C ports/iup, docs/en/UI.md).
 \ Click a piece, then the square where it ends. The menus choose the side and
 \ the level. Keys: n new, u undo, f sides, t two players, v face to face (a king wears
-\ a crown, turned for the top side), 1 to 8 the level, c the next board (the menu Board, board_themes.fs). The board follows the
+\ a crown, turned for the top side), 1 to 8 the level, c the next board (the menu Board, board_themes.fs, and "Wobbly", an illusion). The board follows the
 \ size of the window. The rules are those of international draughts.
 
 ui
@@ -37,7 +37,7 @@ include ../ui_prefs.fs
 0 value face2face      \ two players face to face: the crown of a king is turned for the top side
 \ the ticked lines of the menus: 0 to 3 the levels, 4 to 10 the boards, 11 play
 \ white, 12 black, 13 two players, 14 face to face
-15 constant #ticks
+16 constant #ticks
 create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
 : tick-at ( i -- a )   cells w-ticks + ;
 
@@ -68,10 +68,12 @@ create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
    cx cy 28 part rim board-disc    cx cy 24 part body board-disc
    cx cy 16 part ring board-disc   cx cy 13 part body board-disc
    p abs 2 = if cx cy p crown then ;   \ a king: a crown
-: draw-square {: n | x y :}
+: draw-empty {: n | x y :}
    n sq-size num>screen  board-y + to y  board-x + to x
    n tint if x y sq-size board-cell dup 4 roll board-rect
-   else x y sq-size 0 board-square then
+   else x y sq-size 0 board-square then ;
+: draw-square {: n | x y :}   \ what stands on the square
+   n sq-size num>screen  board-y + to y  board-x + to x
    n square@ ?dup if x y draw-piece then
    n target? if
      x 16 * 36 part +  y 16 * 36 part +  8 part  dot-color theme-color board-disc
@@ -83,6 +85,8 @@ create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
        i sq-size * board-x +  j sq-size * board-y +  sq-size -1 board-square
      then
    loop loop
+   51 1 do i draw-empty loop
+   board-theme wobbly-board = if board-x board-y sq-size 10 board-wobble then
    51 1 do i draw-square loop ;
 
 ( ---- What the labels say ---- )
@@ -105,6 +109,7 @@ create text 80 allot   0 value text#
 : ticked? ( i -- f )   \ the line of the menu that says what is chosen
    dup 4 < if 1+ 2* level = exit then
    dup 11 < if 4 - board-theme = exit then
+   dup 15 = if drop board-theme wobbly-board = exit then
    case
      11 of computer -1 = endof   12 of computer 1 = endof
      13 of computer 0= endof     14 of face2face 0<> endof
@@ -146,10 +151,11 @@ defer next-think
 : face-to-face ( -- )   face2face 0= face! ;
 : level-2 2 level! ;   : level-4 4 level! ;   : level-6 6 level! ;   : level-8 8 level! ;
 : theme! ( n -- )   dup to board-theme  s" board" keep  refresh ;
-: next-theme ( -- )   board-theme 1+ board-themes mod theme! ;
+: next-theme ( -- )   board-theme 1+ wobbly-board 1+ mod theme! ;
 : classic-board 0 theme! ;   : green-board 1 theme! ;   : blue-board 2 theme! ;
 : slate-board 3 theme! ;   : walnut-board 4 theme! ;   : marble-board 5 theme! ;
 : original-theme original-board theme! ;
+: wobbly-theme wobbly-board theme! ;
 : play-white 1 play-as ;   : play-black -1 play-as ;
 : new-game! thinking 0= if restart then ;
 : undo! thinking 0= if take-back then ;
@@ -218,7 +224,7 @@ KEYS
 : dark-changed ( -- )   ui-dark@ w-dark ui-value!  dark-01 s" dark" keep  refresh ;
 : load-prefs ( -- )   \ what the last run kept; checked, the file may say anything
    s" draughts" prefs-app
-   board-theme s" board" pref@  dup 0 board-themes within if to board-theme else drop then
+   board-theme s" board" pref@  dup 0 wobbly-board 1+ within if to board-theme else drop then
    0 s" face" pref@  0<> to face2face
    level s" level" pref@  dup 1 10 within if to level else drop then
    dark-01 s" dark" pref@  dup dark-01 <> if 0<> ui-dark! else drop then ;
@@ -253,6 +259,7 @@ KEYS
      s" Blue" ['] blue-board ui-check-item 6 tick-at !   s" Slate" ['] slate-board ui-check-item 7 tick-at !
      s" Walnut" ['] walnut-board ui-check-item 8 tick-at !   s" Marble" ['] marble-board ui-check-item 9 tick-at !
      s" Original" ['] original-theme ui-check-item 10 tick-at !
+     s" Wobbly" ['] wobbly-theme ui-check-item 15 tick-at !
    ]ui-menu
    s" Help" ui-menu[
      s" How to play" ['] rules ui-item

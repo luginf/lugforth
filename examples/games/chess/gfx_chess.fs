@@ -22,6 +22,7 @@
 \ with q r b k (k for a knight).
 \   n  a new game        u  take back your move     f  change sides
 \   1 to 6  the level    t  two players, or against the computer again
+\   w  the board "wobbly" (an illusion: it seems to ripple)
 \   esc  quit
 
 include chess.fs
@@ -37,6 +38,7 @@ $f0d9b5 constant light   $b58863 constant dark
 $f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dark
 
 -1 value dirty         \ something to draw again
+0 value wobbly         \ the board of wood with crosses, which seems to ripple
 0 value thinking       \ the computer is about to think: the screen says so first
 
 ( ---- Text: the font of 3x5 of chess_art.fs ---- )
@@ -65,7 +67,7 @@ $f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dar
    dup selected = if drop chosen exit then
    dup sq-file over sq-rank + 1 and   ( sq light? )
    swap last? if if last-light else last-dark then exit then
-   if light else dark then ;
+   wobbly if if $deac73 else $7d4b2d then else if light else dark then then ;
 : draw-piece {: p x y | kind a c :}   \ 12x12, each pixel drawn as 2x2
    p abs to kind
    12 0 do
@@ -79,8 +81,8 @@ $f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dar
        then
      loop
    loop ;
-: draw-square ( sq -- )
-   dup square-color color  dup sq-corner sq-size sq-size box
+: draw-empty ( sq -- )   dup square-color color  sq-corner sq-size sq-size box ;
+: draw-square ( sq -- )   \ what stands on the square
    dup sq@ ?dup if over sq-corner draw-piece then
    dup target? if $505050 color  sq-corner swap sq-size 2/ + swap sq-size 2/ + 3 disc
    else drop then ;
@@ -88,6 +90,14 @@ $f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dar
    $e02020 color  sq-corner
    2dup sq-size 2 box   2dup sq-size 2 - + sq-size 2 box
    2dup 2 sq-size box   swap sq-size 2 - + swap 2 sq-size box ;
+\ Wobbly: an illusion of Kitaoka's kind. The lines are straight; a small cross on
+\ each corner, dark or white by the diagonal (round every 8), makes them ripple.
+: draw-crosses {: | x y :}
+   8 1 do 8 1 do
+     board-x i sq-size * + to x   board-y j sq-size * + to y
+     i j - 7 and $2d swap rshift 1 and if $100804 else $fff0d0 then color
+     x 5 - y 1-  10 2 box   x 1- y 5 -  2 10 box
+   loop loop ;
 : draw-labels ( -- )
    1 to tscale  $c0c0c0 color
    8 0 do
@@ -120,10 +130,12 @@ create level-text 8 allot
    last-move if gap $a0c0ff color last-move move>s pline then
    1 to tscale  $9090a0 color
    s" N NEW  U UNDO" panel-x 176 say  s" F SIDES  T TWO" panel-x 184 say
-   s" 1-6 LEVEL" panel-x 192 say  s" Q R B K PROMOTE" panel-x 200 say
+   s" 1-6 LEVEL  W WOBBLY" panel-x 192 say  s" Q R B K PROMOTE" panel-x 200 say
    2 to tscale ;
 : draw-all ( -- )
    $202028 color cls
+   99 21 do i sq@ off-board <> if i draw-empty then loop
+   wobbly if draw-crosses then
    99 21 do i sq@ off-board <> if i draw-square then loop
    in-check? if side king-sq draw-check then
    draw-labels draw-panel flip  0 to dirty ;
@@ -151,6 +163,7 @@ create was 256 allot   was 256 erase
 : just ( k -- f )   \ pressed now, not at the last look
    dup pressed? swap 255 and was + 2dup c@ 0= and >r c! r> ;
 : handle-keys ( -- )
+   [char] w just if wobbly 0= to wobbly -1 to dirty then
    [char] n just if restart then
    [char] u just if take-back then
    [char] f just if change-sides then

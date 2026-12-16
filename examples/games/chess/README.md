@@ -75,7 +75,7 @@ commands: `moves`, `undo`, `new`, `white`, `black`, `two` (two players),
 Click a piece, then the square where it goes: dots show the moves, the
 last move is tinted. SDL2: `n` new game, `u` undo, `f` change sides,
 `t` two players, `1` to `6` the level, `q r b k` the piece a pawn
-becomes, Esc quits; a move, a capture, a check and the end of the game
+becomes, `w` the board "wobbly", Esc quits; a move, a capture, a check and the end of the game
 have their sounds. A red frame shows a king in check, in both windows.
 The native window has the same as menus and buttons (the keys too), and
 plays its move just after showing yours. Its board follows the size of
@@ -85,7 +85,11 @@ menu Pieces chooses the pictures: "Vector", the default, or "Pixels"
 switches. Its menu Board chooses among seven boards: Classic, Green,
 Blue, Slate, Walnut (with the grain of the wood), Marble and Original
 (the colours of QARANTA, a dark frame with a-h and 1-8); `c` takes the
-next one. The menus tick what is chosen; Help has the rules in detail
+next one. An eighth board, "Wobbly" (also `w` in the SDL2 window), is
+wood with a small cross, dark or white, on each corner: every line is
+straight, yet the board seems to ripple (an illusion of the kind of
+Kitaoka's; the colour of a cross goes by the diagonal, round every 8
+corners). The menus tick what is chosen; Help has the rules in detail
 and a link to the website.
 
 The vector pieces of `chess_art_vec.fs` are lists of circles,

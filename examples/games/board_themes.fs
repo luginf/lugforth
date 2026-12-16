@@ -33,6 +33,7 @@
    ui-dark@ if $1c1c20 ui-ink  0 0 ui-canvas-size ui-fill then ;
 : toggle-dark ( -- )   ui-dark@ 0= ui-dark! ;
 6 constant original-board
+7 constant wobbly-board   \ of the chess window only, not counted in board-themes
 0 value board-theme
 
 \ the colours of a theme: the squares, the piece taken, the last move on a light
@@ -55,6 +56,8 @@ $e6c595 , $8e5f3c , $f4e268 , $d6cc6c , $a89436 , $c0603c , $3a2a1c ,
 $ebe9e2 , $6d877e , $f1e777 , $c9d391 , $98ac5a , $c47664 , $2c3a36 ,
 \ Original: after the board of QARANTA, the game of Steve Gardner
 $d6d0c0 , $748094 , $e8d478 , $e0cc88 , $b3a566 , $c98518 , $283048 ,
+\ Wobbly: wood, under the crosses of board-wobble
+$deac73 , $7d4b2d , $f4e268 , $d6cc6c , $a89436 , $c0603c , $3a2a1c ,
 : original? ( -- f )   board-theme original-board = ;
 : board-fit ( px n -- size )   \ the frame takes 2/5 of a square on each side
    original? if 5 * 4 + >r 5 r> */ else / then 1 max ;
@@ -130,7 +133,23 @@ create path 5 cells allot   \ across the square, in sixteenths
    x y size board-cell dup rgb board-rect
    board-theme 4 < original? or if exit then
    x 131 * y 17 * + light + 65535 and 1+ to board-seed
-   board-theme 4 = if x y size rgb light 0= grain else x y size rgb light veins then ;
+   board-theme 4 = board-theme wobbly-board = or if x y size rgb light 0= grain else x y size rgb light veins then ;
+
+( ---- Wobbly: an illusion of Kitaoka's kind ---- )
+\ Every line of the board is straight. A small cross on each corner, dark or
+\ white, makes it seem to ripple: the colour goes by the diagonal, round every
+\ 8 corners. For a board whose top left square is light.
+: wobble-dark? ( i j -- f )   - 7 and  $2d swap rshift 1 and 0<> ;
+: board-wobble {: bx by size n | arm thick x y rgb :}
+   size 2 9 */ 2 max to arm   size 14 / 2 max to thick
+   n 1 do
+     n 1 do
+       bx i size * + to x   by j size * + to y
+       i j wobble-dark? if $100804 else $fff0d0 then to rgb
+       x arm -  y thick 2/ -  arm 2*  thick  rgb board-rect
+       x thick 2/ -  y arm -  thick  arm 2*  rgb board-rect
+     loop
+   loop ;
 
 ( ---- The frame of the original board ---- )
 create board-figure 1 allot
