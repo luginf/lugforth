@@ -151,6 +151,14 @@ un flottant par valeur : aucune fonction GL qui en prend un n'est liée
 (`glClearColor`, `glUniform1f`...). Les matrices sont calculées en
 Forth : voir `examples/graphics/gl_demo.fs`.
 
+## Une illusion : le carrousel
+
+`lugforth examples/graphics/gl_carousel.fs` dessine un carrousel sans
+indice de profondeur : il tourne dans un sens ou dans l'autre, selon ce
+que l'oeil décide. Gauche et
+droite poussent la rotation de ce côté (en passant par le point mort,
+elle repart dans l'autre sens), Espace l'inverse, haut et bas l'inclinaison, `p` montre la profondeur.
+
 ## Tests
 
 ```

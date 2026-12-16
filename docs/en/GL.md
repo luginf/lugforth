@@ -149,6 +149,14 @@ by value, so no GL function taking one is bound (`glClearColor`,
 `glUniform1f`...). Matrices are made in Forth: see
 `examples/graphics/gl_demo.fs`.
 
+## An illusion: the carousel
+
+`lugforth examples/graphics/gl_carousel.fs` draws a carousel with no
+depth cue: it turns one way or the other, as the eye decides. Left and
+Right push the spin that way (through the stop, it turns the other
+way), Space reverses it, Up and Down the tilt,
+`p` shows the depth.
+
 ## Tests
 
 ```

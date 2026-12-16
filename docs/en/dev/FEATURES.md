@@ -2393,3 +2393,20 @@ disagreed, levels and the self play tool: its `README.md`.
   (75 to 24). Table in the README.
   Turns over 2 actions use a beam search (`beam`); on rule 0 it gave the
   same results as trying every pair (100 games each).
+
+## The carousel illusion (examples/graphics/gl_carousel.fs) - 2026-12-16
+
+A carousel that seems to turn one way or the other, after a video
+("Reverse the spin", FlipSight; seen from its still images only). The
+`opengl` words draw it flat: the places are computed on the CPU
+(orthographic, seen 18 degrees from above), sent as 2D corners to a
+tiny shader, no depth test, no light, white lines over everything. The
+speckle is made of real points of the floor, the roof and the balls
+(static buffer, `GL_POINTS`, turned by a second shader), so it goes
+round with them. Nothing says what is in front, so the eye
+chooses. Keys: space reverses, Left/Right push the spin that way (signed speed, it
+crosses over to the other direction), Up/Down tilt (36 degrees from
+above to 36 from below, through flat), `p` shows
+the depth (the back smaller and darker, drawn first). Tried under Xvfb
+(Mesa llvmpipe): screenshots, `gl-error` 0; the keys, a real GPU and
+the web build not tried (no web page).

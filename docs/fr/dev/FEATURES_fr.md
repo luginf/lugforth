@@ -2331,3 +2331,22 @@ ordinateurs : son `README.md`.
   Les tours de plus de 2 actions se cherchent en faisceau (`beam`) ; sur
   la règle 0 il a donné les mêmes résultats qu'essayer toutes les paires
   (100 parties chacun).
+
+## L'illusion du carrousel (examples/graphics/gl_carousel.fs) - 2026-12-16
+
+Un carrousel qui semble tourner dans un sens ou dans l'autre, d'après
+une vidéo (« Reverse the spin », FlipSight ; vue seulement par ses
+images fixes). Les mots `opengl` le dessinent à plat : les positions
+sont calculées par le processeur (projection orthographique, vue de 18
+degrés au-dessus), envoyées comme des sommets 2D à un petit shader, sans
+test de profondeur ni lumière, avec des traits blancs par-dessus tout.
+Le moucheté est fait de vrais points du plancher, du toit et des boules
+(tampon fixe, `GL_POINTS`, tournés par un second shader) : il tourne
+avec eux. Rien ne dit ce qui est devant : l'oeil
+choisit. Touches : espace inverse, gauche/droite poussent la rotation de ce côté
+(vitesse signée, qui passe dans l'autre sens), haut/bas
+l'inclinaison (de 36 degrés au-dessus à 36 au-dessous, en passant à
+plat), `p` montre la profondeur (le fond plus petit et plus
+sombre, dessiné en premier). Essayé sous Xvfb (Mesa llvmpipe) :
+captures, `gl-error` 0 ; les touches, une vraie carte graphique et le
+web non essayés (pas de page web).
