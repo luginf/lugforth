@@ -157,4 +157,4 @@ create prev 128 allot
    begin step quit? until
    close-screen ;
 
-magnoquill
+magnoquill script-bye
