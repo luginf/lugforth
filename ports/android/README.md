@@ -114,5 +114,6 @@ windows (UI)", shown when `io.github.gen2brain.iupgo.IupLaunchActivity` is in th
 starts the IUP version, whose own launcher entry is removed. The examples exist twice in the
 APK (`assets/examples` for web and SDL2, `assets/resources/examples` for IUP): about 8 MB for
 armeabi-v7a. The separate IUP APK (`org.lugforth.iup`) stays buildable; uninstall it once this
-one is installed. Built for armeabi-v7a (Nexus 7); the start screen and the three versions were
+one is installed. The release workflow publishes this APK (arm64-v8a) since 2026.12.16.2.
+Built for armeabi-v7a (Nexus 7); the start screen and the three versions were
 not opened from here.

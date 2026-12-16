@@ -14,8 +14,9 @@ program, and a house read from an OBJ model. Drag to turn, space or a
 click for the next scene, Esc to leave. On the web it
 is the page `gl_demo.html`, with the same Forth file.
 
-Needs: on Linux, libSDL2 and a driver with OpenGL ES 3.0; in a browser,
-WebGL 2. Not on Windows (no loader there), nor in the static binaries.
+Needs: on Linux, libSDL2 and a driver with OpenGL ES 3.0; on Windows, a
+driver with OpenGL ES 3.0 or OpenGL 3.3 (the SDL2 DLL is in the zip); in
+a browser, WebGL 2. Not in the static binaries.
 It will not work as it is on macOS, which has no OpenGL ES. Not tried on
 Haiku or Termux.
 

@@ -9,7 +9,7 @@
 | DOS | `ports/dos` | 386 et plus, cellules de 32 bits, DJGPP ; invite en mode texte, fichiers, `ed`, `writhdeck`, mots `gfx` (VESA, clavier, souris, Sound Blaster 16) ; testé sous DOSBox et QEMU, pas sur un vrai PC |
 | TIC-80 | `ports/tic80` | un module wasm pour la console imaginaire TIC-80, cellules de 32 bits, avec les mots de son API ; testé sous node |
 | Web | `ports/web` | navigateur, mots SDL2 sur un canevas |
-| Android | `ports/android` | un APK : version web ou version native SDL2 ; ligne de commande |
+| Android | `ports/android` | un APK : version web, version native SDL2 ou fenêtres natives `ui` ; ligne de commande |
 | ESP32 | `ports/esp32` | sketch Arduino |
 | Raspberry Pi Pico, Pico 2 | `ports/pico` | série USB, `tools/pico_evaluate.py` charge un programme |
 | pico-ice | `ports/pico-ice` | RP2040 avec un FPGA |

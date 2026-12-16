@@ -23,6 +23,7 @@ only forth also internals definitions
 DEFINED? posix [IF] also posix [THEN]
 
 variable le-force   ( a console whose key and type are not the tty sets it )
+variable le-reading   ( -1 while the line editor waits for a key: such a console scrolls on PageUp )
 DEFINED? posix [IF]
   : le-tty? ( -- f )   le-force @ stdin isatty stdout isatty and or ;
 [ELSE]
@@ -400,7 +401,7 @@ variable lp   variable lf
   en !  ea !   0 el !  0 ep !  0 hist-i !  0 fmode !
   ?arrow. le-start
   begin
-    *key dup 13 = if
+    -1 le-reading !  *key  0 le-reading !  dup 13 = if
       drop le-wid @ if le-end then   ( on rows, the end first: the next line goes below it )
       le-cr le-line hist-add el @ exit
     then

@@ -101,16 +101,25 @@ create gl-int 4 allot   create gl-int2 4 allot
   z" Lugforth" SDL_WINDOWPOS_CENTERED SDL_WINDOWPOS_CENTERED width height
   SDL_WINDOW_SHOWN SDL_WINDOW_RESIZABLE or 2 ( OPENGL ) or SDL_CreateWindow ;
 
+0 value gl-desktop   ( -1: no OpenGL ES here, the desktop OpenGL 3.3 core is used )
+: gl-profile ( -- )   ( what the next window and context are asked to be )
+  gl-desktop if 21 1 gl-attr  17 3 gl-attr  18 3 gl-attr
+  else 21 4 gl-attr  17 3 gl-attr  18 0 gl-attr then ;
+: gl-try ( -- f )   ( a window and its context, or nothing )
+  gl-profile  4 gl-window ?dup 0= if 0 gl-window then
+  dup 0= if exit then to window-handle
+  window-handle SDL_GL_CreateContext to gl-context
+  gl-context if -1 else window-handle SDL_DestroyWindow drop  0 to window-handle  0 then ;
 : gl-screen ( w h -- )
   gl-context if gl-close then   screen-open? if close-screen then
   to height to width
   SDL_INIT_VIDEO SDL_INIT_EVENTS or SDL_Init ?sdl
-  21 4 gl-attr   17 3 gl-attr   18 0 gl-attr   ( an ES profile, version 3.0 )
   6 24 gl-attr   ( bits of depth )
-  4 gl-window ?dup 0= if 0 gl-window then
-  dup 0= if drop sdl-error type cr -1 throw then to window-handle
-  window-handle SDL_GL_CreateContext to gl-context
-  gl-context 0= if sdl-error type cr close-screen -1 throw then
+  0 to gl-desktop
+  gl-try 0= if   ( Windows without ANGLE and with a driver that has no ES )
+    -1 to gl-desktop
+    gl-try 0= if sdl-error type cr -1 throw then
+  then
   1 SDL_GL_SetSwapInterval drop
   1 gl-int glGenVertexArrays drop   gl-int@ glBindVertexArray drop
   $0B71 glEnable drop   ( the depth test )
@@ -143,11 +152,15 @@ create gl-one 4 allot   1e gl-one sf!
 ( ---- Shaders: GLSL ES 3.00, the two first lines are added here ---- )
 create gl-head 80 allot   0 value gl-head#
 : gl-head+ ( a n -- ) dup >r gl-head gl-head# + swap cmove  r> +to gl-head# ;
-s" #version 300 es" gl-head+   10 gl-head gl-head# + c!  1 +to gl-head#
-s" precision highp float;" gl-head+   10 gl-head gl-head# + c!  1 +to gl-head#
+: gl-line+ ( a n -- ) gl-head+   10 gl-head gl-head# + c!  1 +to gl-head# ;
+: gl-head! ( -- )
+  0 to gl-head#
+  gl-desktop if s" #version 330 core" gl-line+ else s" #version 300 es" gl-line+ then
+  s" precision highp float;" gl-line+ ;
 create gl-sources 2 cells allot   create gl-lengths 8 allot
 create gl-log 1024 allot
 : gl-compile { a n type }
+  gl-head!
   type glCreateShader gl-uint { s }
   gl-head gl-sources !   a gl-sources cell+ !
   gl-head# gl-lengths l!   n gl-lengths 4 + l!
@@ -203,7 +216,7 @@ create gl-pixel 4 allot
   gl-size nip 1- swap - 1 1 $1908 $1401 gl-pixel glReadPixels drop
   gl-pixel c@ 16 lshift  gl-pixel 1+ c@ 8 lshift or  gl-pixel 2 + c@ or ;
 
-previous previous previous
+only forth   \ not previous: on Windows the order is shorter here (lib-include puts it back)
 forth definitions
 [defined] apps [if]   also apps definitions previous   [then]
 : opengl ( -- ) gfx also opengl ;   \ loads the 3D words (OpenGL ES 3.0, WebGL 2) and gfx

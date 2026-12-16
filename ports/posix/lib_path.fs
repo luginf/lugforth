@@ -252,9 +252,10 @@ create lib-name 80 allot
 also forth definitions previous   ( internals stays in the order )
 : lib-path ( a n -- a2 n2 )   \ the file a n of lib/, from any folder
    lib-wanted 2!  lib-find if lib-found exit then  lib-missing ;
-: lib-include ( a n -- )   \ once: the file of lib/, else the entry of the zip; the search order and the current vocabulary are kept
+: lib-include ( a n -- )   \ once: the file of lib/, else the entry of the zip; forth definitions while it loads; the search order and the current vocabulary are kept
    lib-wanted 2!
-   get-current lib-current !
+   get-current lib-current !   \ lib/ is written for forth definitions (--gui has gfx)
+   [ also forth context @ previous ] literal set-current
    get-order dup lib-order !  0 ?do lib-order i 1+ cells + ! loop
    lib-load
    lib-order @ 0 ?do lib-order lib-order @ i - cells + @ loop  lib-order @ set-order

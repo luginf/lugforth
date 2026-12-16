@@ -18,6 +18,7 @@ needs ../posix/eval_copy.fs
 needs windows_sdl2.fs
 needs ../posix/ui.fs
 needs windows_term.fs
+needs windows_vt.fs
 needs windows_user.fs
 needs windows_gdi.fs
 needs windows_messages.fs

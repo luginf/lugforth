@@ -203,12 +203,12 @@ create optab $100 cells allot
 
 create obuf $1000 allot
 variable olen
-[defined] posix [if]
+[defined] posix [defined] windows 0= and [if]
 also posix
 : flush-out ( -- ) olen @ if stdout obuf olen @ write drop 0 olen ! then ;
 : err-byte ( b -- ) flush-out pad c! stderr pad 1 write drop ;
 previous
-[else]   ( the bare-metal board: the console, no stderr )
+[else]   ( the bare-metal board and Windows: the console, no stderr )
 : flush-out ( -- ) olen @ if obuf olen @ type 0 olen ! then ;
 : err-byte ( b -- ) flush-out emit ;
 [then]
@@ -281,9 +281,13 @@ create arg-pool 2048 allot
   args-clear
   argc over > if argc swap ?do i argv arg-add loop else drop then ;
 
+[defined] posix [defined] windows 0= and [if]
 also posix
 : stdin-byte ( -- c t | -1 ) pad 1 stdin -rot read 1 = if pad c@ 1 else -1 then ;
 previous
+[else]   ( Windows: no terminal to read )
+: stdin-byte ( -- -1 ) -1 ;
+[then]
 [then]
 
 : run-args ( -- )   ( the ROM arguments, then a last one flagged as the end )

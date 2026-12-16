@@ -101,6 +101,17 @@ create ev-order 2048 cells allot   0 value n-ev   0 value sx   0 value sj
   tune-music if tune-music free-music 0 to tune-music then ;
 \ The MIDI file goes to a temporary file of its own (made by mkstemps, so it
 \ cannot clash with another user or another run), and is deleted once loaded.
+[defined] windows [if]   ( no mkstemps: a file of the temporary folder, named after the time )
+z" getenv" 1 sysfunc tune-getenv ( z -- a )
+create tmpl 300 allot   0 value tmpl-n
+0 value tune-code
+: tmpl+ ( a n -- ) 280 tmpl-n - min 0 max  dup >r tmpl tmpl-n + swap cmove  r> +to tmpl-n ;
+: tune-path ( -- a n )
+  0 to tmpl-n
+  z" TEMP" tune-getenv ?dup if z>s tmpl+ s" /" tmpl+ then
+  s" lugforth-tune-" tmpl+  ms-ticks 0 <# #s #> tmpl+  s" .mid" tmpl+
+  tmpl tmpl-n ;
+[else]
 z" mkstemps" 2 sysfunc c-mkstemps ( z n -- n )
 z" close" 1 sysfunc c-close ( n -- n )
 create tmpl 64 allot
@@ -112,6 +123,7 @@ create tmpl 64 allot
   then
   c-close drop
   tmpl 28 ;
+[then]
 : tune-load ( -- )
   tune-stop
   tune-path { a n }

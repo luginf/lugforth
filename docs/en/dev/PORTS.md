@@ -761,7 +761,18 @@ folders). On Windows `ports/windows/windows_sdl2.fs` makes a small
 That job downloads the official SDL2 and SDL2_ttf DLLs and runs
 `ports/windows/sdl2_test.fs` (dummy drivers). Tested: Windows (window,
 pixel, TTF) and macOS (`sdl2_tests.fs`, 38) in CI on 2026-10-23, version
-2026.10.23.2. Not bundled: SDL2_image, SDL2_mixer. The console window
+2026.10.23.2. Not bundled: SDL2_image.
+Since 2026.12.16.4 SDL2_mixer.dll is, and `sdl2-mixer`, `sdl2-abc` and
+`opengl` are loaders of `windows_sdl2.fs` too. `lib/gl.fs` falls back to
+an OpenGL 3.3 core context when there is no ES one (wine, some drivers).
+Tried under wine only; the sound of `sdl2-abc` was not heard.
+The official SDL2_mixer zip has no FluidSynth: MIDI, so `sdl2-abc`, plays
+through the synth of Windows, and `soundfont` should have no effect.
+
+The old console (and wine's) takes the VT flag or refuses it, and prints
+the sequences as text: `ports/windows/windows_vt.fs` writes `ESC [ m` at
+start, and if the cursor moved, `type` reads the sequences itself. Test
+with `wineconsole cmd` on Xvfb, then `lugforth.exe` typed in it. The console window
 (`--gui`, `gui`) is the posix `sdl2_console.fs` and
 `sdl2_console_ttf.fs`, copied in `lib/`, with more words in the `posix`
 shim (`sysfunc` through msvcrt.dll, `dlsym`, `readdir`, `.d_name`,

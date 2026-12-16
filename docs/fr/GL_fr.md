@@ -15,9 +15,9 @@ Glisser pour tourner, espace ou un clic pour la scène suivante, Échap
 pour quitter. Sur le web, c'est la page `gl_demo.html`, avec le même
 fichier Forth.
 
-Il faut : sous Linux, libSDL2 et un pilote OpenGL ES 3.0 ; dans un
-navigateur, WebGL 2. Pas sous Windows (pas de chargeur), ni dans les
-binaires statiques. Cela ne marchera pas tel quel sous macOS, qui n'a
+Il faut : sous Linux, libSDL2 et un pilote OpenGL ES 3.0 ; sous Windows,
+un pilote OpenGL ES 3.0 ou OpenGL 3.3 (la DLL SDL2 est dans le zip) ;
+dans un navigateur, WebGL 2. Pas dans les binaires statiques. Cela ne marchera pas tel quel sous macOS, qui n'a
 pas OpenGL ES. Pas essayé sous Haiku ni Termux.
 
 ## Fenêtre et images

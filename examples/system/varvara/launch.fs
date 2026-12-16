@@ -30,10 +30,17 @@ also uxn
 
 also posix
 z" chdir" 1 sysfunc libc-chdir
+previous
+
+[defined] posix [defined] windows 0= and [if]
+also posix
 z" cfmakeraw" 1 sysfunc libc-cfmakeraw
 z" tcgetattr" 2 sysfunc libc-tcgetattr
 z" tcsetattr" 3 sysfunc libc-tcsetattr
 previous
+[else]   ( Windows: the console stays as it is, paths stay as typed )
+: libc-realpath ( z buf -- 0 ) 2drop 0 ;
+[then]
 
 ( ---- what the options chose ---- )
 0 value o-console    ( -c : run in the terminal )
@@ -225,6 +232,7 @@ create abs-out 4400 allot
   abs-in abs-out libc-realpath if abs-out dup zlen else a n then ;
 
 ( ---- terminal mode ---- )
+[defined] posix [defined] windows 0= and [if]
 create tio-old 128 allot
 create tio-new 128 allot
 0 value raw?
@@ -235,6 +243,10 @@ create tio-new 128 allot
     0 0 tio-new libc-tcsetattr drop  -1 to raw?
   then ;
 : raw-off ( -- ) raw? if 0 0 tio-old libc-tcsetattr drop then ;
+[else]
+: raw-on ( -- ) ;
+: raw-off ( -- ) ;
+[then]
 
 : run-console ( a n -- code )
   raw-on

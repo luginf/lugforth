@@ -29,7 +29,7 @@
 needs uxn.fs
 also uxn definitions
 
-[defined] posix [if]
+[defined] posix [defined] windows 0= and [if]
 also posix
 z" fopen" 2 sysfunc libc-fopen
 z" fclose" 1 sysfunc libc-fclose
@@ -66,7 +66,7 @@ create ebuf 4400 allot
 
 : zlen ( z -- n ) 0 begin 2dup + c@ while 1+ repeat nip ;
 : zeq ( z1 z2 -- f ) { a b } begin a c@ b c@ = a c@ 0<> and while 1 +to a 1 +to b repeat a c@ b c@ = ;
-[defined] posix [if]
+[defined] posix [defined] windows 0= and [if]
 also posix
 : err-z ( z -- )
   dup zlen { n } stderr swap n write drop ;
@@ -83,7 +83,7 @@ previous
 
 0 value rd-p   0 value rd-n   0 value rd-c
 
-[defined] posix [if]
+[defined] posix [defined] windows 0= and [if]
 : cwd ( -- ) cwdbuf 4096 libc-getcwd drop ;
 
 : build-path ( z -- )   ( the absolute path of z in pbuf )
@@ -132,9 +132,13 @@ previous
 : libc-fflush ( h -- n ) flush-file ;
 : file-length ( h -- n ) file-size drop d>s ;
 : libc-opendir ( z -- d ) dup zlen open-dir if drop 0 then ;
+[defined] windows [if]   ( read-dir gives the name, 0 0 at the end )
+: libc-readdir ( d -- de ) read-dir 0= if drop 0 then ;
+[else]
 also internals
 : libc-readdir ( d -- de ) readdir ;
 previous
+[then]
 : libc-closedir ( d -- n ) close-dir ;
 : libc-unlink ( z -- n ) dup zlen delete-file ;
 : dirent-name ( de -- z )   ( the board's readdir ends a directory with a slash: entry adds its own )

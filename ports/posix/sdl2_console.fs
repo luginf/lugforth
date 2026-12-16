@@ -728,7 +728,9 @@ create ent-pool pool-size allot
     repeat drop
   loop ;
 
-: ex-dir ( -- a n ) z" LUGFORTH_EXAMPLES" c-getenv ?dup if z>s exit then s" ." ;
+: ex-dir ( -- a n )   \ LUGFORTH_EXAMPLES, else the folder examples of the current one, else the current one
+  z" LUGFORTH_EXAMPLES" c-getenv ?dup if z>s exit then
+  s" examples" open-dir if drop s" ." exit then closedir drop s" examples" ;
 create ex-pbuf 1200 allot   ( the folder path of each depth )
 create ex-fbuf 300 allot    ( the name shown, folder/name.fs )
 create ex-sbuf 900 allot    ( the prefix of each depth )
@@ -817,9 +819,11 @@ defer font-pick ( k -- )   ' drop is font-pick
 
 : ex-prefix ( -- )   \ the examples folder, when it is not the current one
   ex-dir s" ." compare if ex-dir q-str s" /" q-str then ;
+: button-wait ( -- )   \ SDL holds the pointer until it sees the button go up: a ui window would freeze the desktop
+  begin SDL_PumpEvents drop 0 0 SDL_GetMouseState while 10 SDL_Delay drop repeat ;
 : run-entry ( k -- )
   dup cells ent-id + @
-  dup -1 = if drop s" include " q-str ex-prefix ent-str q-str 13 q-push exit then
+  dup -1 = if drop button-wait s" include " q-str ex-prefix ent-str q-str 13 q-push exit then
   nip
   dup 1 = if drop 1 font-step exit then
   dup 2 = if drop -1 font-step exit then
@@ -1375,6 +1379,9 @@ hex-row FFFFFFFFFFFFFFFFFFFFFFFF
   dup [char] a >= over [char] z <= and shift? 0= and if 96 - q-push -1 exit then
   drop 0 ;
 0 value ctrl-cmd   \ a Ctrl key was taken as a command: the text event that follows is dropped
+also internals
+: at-prompt? ( -- f ) le-reading @ ;
+previous
 : con-key-event ( sym -- )
   help-open if drop 0 to help-open -1 to dirty exit then
   pick-on if drop pick-close exit then
@@ -1389,8 +1396,9 @@ hex-row FFFFFFFFFFFFFFFFFFFFFFFF
   dup $40000050 = if drop [char] D q-csi exit then
   dup $4000004a = if drop [char] H q-csi exit then
   dup $4000004d = if drop [char] F q-csi exit then
-  dup $4000004b = if drop con-rows 1- scroll-by exit then   ( PageUp )
-  dup $4000004e = if drop con-rows 1- negate scroll-by exit then   ( PageDown )
+  ( PageUp and PageDown scroll back at the prompt; a program reading keys, such as ed, gets them )
+  dup $4000004b = if drop at-prompt? if con-rows 1- scroll-by else [char] 5 q-csi [char] ~ q-push then exit then
+  dup $4000004e = if drop at-prompt? if con-rows 1- negate scroll-by else [char] 6 q-csi [char] ~ q-push then exit then
   dup $40000043 = if drop menu-on if bar-toggle then exit then   ( F10 )
   dup $40000044 = if drop -1 font-step exit then   ( F11 )
   dup $40000045 = if drop 1 font-step exit then    ( F12 )
@@ -1480,6 +1488,7 @@ previous
   menu-on if 1024 640 else 960 540 then screen
   renderer 0= if -1 throw then
   menu-on if s" Lugforth" title then
+  window-handle SDL_RestoreWindow drop   ( lugforth-gui.bat starts minimized on Windows )
   renderer 0 0 SDL_RenderSetLogicalSize drop
   renderer osize osize 4 + SDL_GetRendererOutputSize drop
   con-cols 0= if con-clear then

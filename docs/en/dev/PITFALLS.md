@@ -596,3 +596,13 @@ stale if it is only updated where the keys are read: a key released in
 another state is then missed at the next press. Take the snapshot of
 all the keys at the end of every frame (`lr-snap`), and use a flag read
 once a step (`cr-tap`) for a click that may have begun in another state.
+
+## SDL2 keeps the X pointer while a button is down
+
+A menu that runs a program on the button *press* must first pump events
+until the button is up (`button-wait` in `sdl2_console.fs`). Else a `ui`
+window, whose loop never pumps SDL, leaves the pointer grabbed: the whole
+X session stops answering the mouse.
+
+A C call bound with `sysfunc` or `sdl` always leaves a value, even a
+`void` one: `SDL_PumpEvents drop`.

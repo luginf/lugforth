@@ -208,6 +208,7 @@ create title-buf 256 allot
   renderer init-w init-h SDL_RenderSetLogicalSize drop ;
 
 ( ---- Console input: the arguments of the command line, then stdin ---- )
+[defined] posix [defined] windows 0= and [if]
 also posix
 z" poll" 3 sysfunc libc-poll
 previous
@@ -221,6 +222,9 @@ create pfd 8 allot
     stdin-byte dup 0< if drop -1 to stdin-eof leave then
     console-input
   loop ;
+[else]
+: stdin-pump ( -- ) ;   ( Windows: no poll, the Console vector gets the arguments only )
+[then]
 
 : boot ( -- )
   rom-path rom-len load-rom  setup-devices  setup-files

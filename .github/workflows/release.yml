@@ -276,11 +276,15 @@ jobs:
           curl -sL -o sdl2dl/sdl2.zip https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10-win32-x64.zip
           curl -sL -o sdl2dl/ttf.zip https://github.com/libsdl-org/SDL_ttf/releases/download/release-2.24.0/SDL2_ttf-2.24.0-win32-x64.zip
           (cd sdl2dl && 7z x -y sdl2.zip > /dev/null && 7z x -y ttf.zip > /dev/null)
+          curl -sL -o sdl2dl/mixer.zip https://github.com/libsdl-org/SDL_mixer/releases/download/release-2.8.1/SDL2_mixer-2.8.1-win32-x64.zip
+          (cd sdl2dl && 7z x -y -omixer mixer.zip > /dev/null)
+          cp sdl2dl/mixer/SDL2_mixer.dll pkg/
+          cp sdl2dl/mixer/README.txt pkg/SDL2_mixer-README.txt
           cp sdl2dl/SDL2.dll sdl2dl/SDL2_ttf.dll pkg/
           cp sdl2dl/LICENSE.txt pkg/SDL2-LICENSE.txt 2>/dev/null || true
           cp sdl2dl/README-SDL.txt pkg/ 2>/dev/null || true
           cp sdl2dl/LICENSE.*.txt pkg/ 2>/dev/null || true
-          cp ports/posix/sdl2.fs ports/posix/sdl2_ttf.fs ports/posix/sdl2_console.fs ports/posix/sdl2_console_ttf.fs ports/posix/eval_copy.fs editors/editor.fs lib/writhdeck.fs pkg/lib/
+          cp ports/posix/sdl2.fs ports/posix/sdl2_ttf.fs ports/posix/sdl2_mixer.fs lib/gl.fs lib/abc.fs lib/sdl2_abc.fs ports/posix/sdl2_console.fs ports/posix/sdl2_console_ttf.fs ports/posix/eval_copy.fs editors/editor.fs lib/writhdeck.fs pkg/lib/
           ls -R pkg
 
       - name: Test the SDL2 words
@@ -386,11 +390,15 @@ jobs:
           curl -sL -o sdl2dl/sdl2.zip https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10-win32-x64.zip
           curl -sL -o sdl2dl/ttf.zip https://github.com/libsdl-org/SDL_ttf/releases/download/release-2.24.0/SDL2_ttf-2.24.0-win32-x64.zip
           (cd sdl2dl && 7z x -y sdl2.zip > /dev/null && 7z x -y ttf.zip > /dev/null)
+          curl -sL -o sdl2dl/mixer.zip https://github.com/libsdl-org/SDL_mixer/releases/download/release-2.8.1/SDL2_mixer-2.8.1-win32-x64.zip
+          (cd sdl2dl && 7z x -y -omixer mixer.zip > /dev/null)
+          cp sdl2dl/mixer/SDL2_mixer.dll pkg/
+          cp sdl2dl/mixer/README.txt pkg/SDL2_mixer-README.txt
           cp sdl2dl/SDL2.dll sdl2dl/SDL2_ttf.dll pkg/
           cp sdl2dl/LICENSE.txt pkg/SDL2-LICENSE.txt 2>/dev/null || true
           cp sdl2dl/README-SDL.txt pkg/ 2>/dev/null || true
           cp sdl2dl/LICENSE.*.txt pkg/ 2>/dev/null || true
-          cp ports/posix/sdl2.fs ports/posix/sdl2_ttf.fs ports/posix/sdl2_console.fs ports/posix/sdl2_console_ttf.fs ports/posix/eval_copy.fs editors/editor.fs lib/writhdeck.fs pkg/lib/
+          cp ports/posix/sdl2.fs ports/posix/sdl2_ttf.fs ports/posix/sdl2_mixer.fs lib/gl.fs lib/abc.fs lib/sdl2_abc.fs ports/posix/sdl2_console.fs ports/posix/sdl2_console_ttf.fs ports/posix/eval_copy.fs editors/editor.fs lib/writhdeck.fs pkg/lib/
           ls -R pkg
 
       - name: Test the SDL2 words
@@ -444,7 +452,8 @@ jobs:
           name: windows-mingw
           path: dist/*
 
-  # The APK is built with the SDK and NDK of the runner and the SDL2 sources. It is signed
+  # One APK with the web, SDL2 and ui (IUP) versions, built with the SDK and NDK of the
+  # runner, the SDL2 sources and Go (the IUP packager). It is signed
   # with the key of the repository secrets ANDROID_KEYSTORE_B64 (the keystore in base64),
   # ANDROID_KEYSTORE_PASS and ANDROID_KEY_ALIAS when they exist, else with a new debug key:
   # an APK signed with another key cannot update an installed one, so set the secrets.
@@ -466,6 +475,12 @@ jobs:
           ./configure.py
           ninja out/gen/posix_boot.h web
 
+      # build_iup_apk.sh and build_all_apk.sh pack the APK with the Go packager of iup-go
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache: false
+
       - name: SDL2 sources
         run: |
           curl -sL -o "$RUNNER_TEMP/sdl2.tar.gz" https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz
@@ -483,10 +498,10 @@ jobs:
           else
             echo "No release key in the secrets: signing with a new debug key"
           fi
-          SDL_SRC="$RUNNER_TEMP/SDL2-2.32.10" bash ports/android/build_apk.sh
+          SDL_SRC="$RUNNER_TEMP/SDL2-2.32.10" bash ports/android/build_all_apk.sh
           VERSION=$(git describe --tags --always)
           mkdir -p dist
-          cp out/android/lugforth.apk "dist/lugforth-$VERSION-android.apk"
+          cp out/android/lugforth-all.apk "dist/lugforth-$VERSION-android.apk"
 
       - uses: actions/upload-artifact@v4
         with:

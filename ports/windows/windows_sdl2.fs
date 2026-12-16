@@ -24,6 +24,9 @@ posix definitions also windows
 : sdl2-lib ( -- z ) z" SDL2.dll" ;
 : sdl2-ttf-lib ( -- z ) z" SDL2_ttf.dll" ;
 : sdl2-image-lib ( -- z ) z" SDL2_image.dll" ;
+: sdl2-mixer-lib ( -- z ) z" SDL2_mixer.dll" ;
+0 constant on-haiku?
+: calls ( -- a ) calls ;   \ the table of the C calls (windows_core.fs): lib/gl.fs reads it here
 
 
 ( What the console window asks for: the C library, directories, no terminal )
@@ -52,7 +55,11 @@ previous forth definitions
 ( the window drops from the search order. The search order and current are kept. )
 : lib-place ( -- )
    s" only forth definitions [defined] apps [if] also apps definitions previous [then]" evaluate ;
-: lib-included ( a n -- )   lib-place required ;
+also internals
+: lib-included ( a n -- )   \ lib/ is found from the current folder, not from the file that asks
+   lib-place  sourcefilename >r >r  0 0 sourcefilename!
+   ['] required catch  r> r> sourcefilename!  throw ;
+previous
 \ Includes the file a n of lib/ if it is not yet; the search order and current of the caller stay.
 : lib-include ( a n -- )   ['] lib-included order-keep ;
 \ Runs the line a n, with every layer.
@@ -69,6 +76,12 @@ create lazy-buf 320 allot
 : gfx ( -- ) sdl2 ;   \ the same: gfx is the name of the drawing words, sdl2 their first one
 : sdl2-ttf ( -- ) s" lib/sdl2_ttf.fs" lib-include s" sdl2-ttf" lib-run ;
 : gfx-font ( -- ) sdl2-ttf ;   \ the same, under the name of gfx
+: sdl2-mixer ( -- ) s" lib/sdl2_mixer.fs" lib-include s" sdl2-mixer" lib-run ;
+: gfx-sound ( -- ) sdl2-mixer ;
+: opengl ( -- ) s" sdl2" lib-run  s" lib/gl.fs" lib-include s" opengl" lib-run ;   \ OpenGL ES 3.0, through SDL2
+: sdl2-abc ( -- )   \ the reader of ABC notation and the player, over SDL2_mixer
+   s" lib/abc.fs" lib-include  s" lib/sdl2_abc.fs" lib-include  s" sdl2-abc" lib-run ;
+: gfx-abc ( -- ) sdl2-abc ;
 : gui-tty? ( -- f ) 0 ;
 \ lugforth --gui, or gui at the prompt: the console window (lib/sdl2_console.fs). The body
 \ of its gui-load, not the name: layers.fs puts this gui-load in lugforth, found before apps.
