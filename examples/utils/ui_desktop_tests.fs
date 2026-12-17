@@ -88,19 +88,9 @@ previous
    [then]
    i hide-line# hide-list ui-value!  toggle-hide
    i icon-hidden? 0=  s" Show puts it back" check ;
-[defined] delete-picked [if]
-: tmp-name ( -- a n )   s" desk_delete_test.tmp" ;
-: delete-test ( -- )   \ Delete in the files, its question answered Yes by a timer
-   tmp-name w/o create-file throw close-file throw
-   open-files  -1  nnames 0 ?do  i name tmp-name compare 0= if drop i then  loop
-   dup 0< if drop s" the file is in the list" 0 check exit then
-   1+ w-files ui-value!
-   200 ['] answer ui-after  delete-picked
-   tmp-name r/o open-file nip 0<>  s" Delete takes the file away, after its question" check
-   files-closed ;
-[else]
-: delete-test ( -- ) ;
-[then]
+: delete-test ( -- )   \ Files opens the file manager in a window of the desktop, and closes
+   open-files  s" Files" task-named?  s" Files opens the file manager" check
+   files-win ui-close  files-win 0=  s" its window closes" check ;
 : finish ( -- )
    seen s" the Forth terminal printed 6 7 * ." check
    s" Forth" task-named? 0= s" its button went with it" check

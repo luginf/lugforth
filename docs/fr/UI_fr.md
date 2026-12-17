@@ -114,6 +114,7 @@ côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
 | `ui-check-item` | `( a n xt -- w )` | une ligne du menu avec une coche : un clic la met ou l'enlève, puis exécute xt ; `ui-value@` et `ui-value!` la lisent et la posent |
 | `ui-last` | `( -- w )` | l'élément qui vient d'être ajouté |
 | `ui-onchange` | `( xt -- )` | xt s'exécute quand le dernier élément change |
+| `ui-ondouble` | `( xt -- )` | xt s'exécute sur un double clic sur une ligne de la dernière liste (`ui-value@` est cette ligne). Une bibliothèque plus ancienne l'ignore |
 
 ## Lire et changer
 

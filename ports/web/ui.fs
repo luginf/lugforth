@@ -1631,6 +1631,10 @@ JSWORD: ui-js-watch { w id }
     context.ui.watch(e, name, id);
   }
 ~
+JSWORD: ui-js-double { w id }
+  var e = context.ui.get(w);
+  if (e) { context.ui.watch(e, 'dblclick', id); }
+~
 JSWORD: ui-js-row { row }
   context.ui.open(row);
 ~
@@ -1983,6 +1987,7 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 \ a line of the menu with a tick: a click ticks or unticks it, then runs xt; ui-value@ ui-value!
 : ui-check-item ( a n xt -- w )   ui-id ui-js-check-item ;
 : ui-onchange ( xt -- )   ui-id ui-last swap ui-js-watch ;
+: ui-ondouble ( xt -- )   ui-id ui-last swap ui-js-double ;   \ xt runs on a double click on a line of the last list
 
 ( ---- Keys and time ---- )
 : ui-onkey ( xt -- )   ui-id ui-js-on-key ;   \ xt runs on a key, ui-key is its code

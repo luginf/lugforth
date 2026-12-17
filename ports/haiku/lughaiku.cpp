@@ -74,7 +74,7 @@
 #define DEPTH 8
 #define SIGNATURE "application/x-vnd.Lugforth"
 
-enum { MSG_ACTION = 'lugA', MSG_CHANGE = 'lugC', MSG_TIMER = 'lugT', MSG_MOVE_BY = 'lugM' };
+enum { MSG_ACTION = 'lugA', MSG_CHANGE = 'lugC', MSG_TIMER = 'lugT', MSG_MOVE_BY = 'lugM', MSG_DOUBLE = 'lugD' };
 
 // ---- The queue of events ----
 
@@ -136,6 +136,7 @@ static void start(void) {
 // ---- The window and what it holds ----
 
 static std::map<BView *, long> changes;   // widget -> action of ui-onchange
+static std::map<BView *, long> doubles;   // widget -> action of ui-ondouble
 static std::set<BMenuItem *> ticks;   // the lines of ui-check-item: their handles are not views
 
 // A window knows its number, and what its thread needs without the globals of Forth:
@@ -194,6 +195,12 @@ void LugWindow::MessageReceived(BMessage *message) {
       }
       case MSG_CHANGE:
         if (message->FindPointer("view", &view) == B_OK) { changed((BView *) view); }
+        break;
+      case MSG_DOUBLE:   // a double click on a line of a list
+        if (message->FindPointer("view", &view) == B_OK) {
+          std::map<BView *, long>::iterator found = doubles.find((BView *) view);
+          if (found != doubles.end()) { push(win, found->second); }
+        }
         break;
       case MSG_MOVE_BY: {   // the desktop moved: its windows with it
         BPoint by;
@@ -489,6 +496,11 @@ struct Locked {   // the window of the view (or the current one), while the thre
 static BMessage *action(long id) {
   BMessage *m = new BMessage(MSG_ACTION);
   m->AddInt32("id", id);
+  return m;
+}
+static BMessage *double_click(BView *view) {
+  BMessage *m = new BMessage(MSG_DOUBLE);
+  m->AddPointer("view", view);
   return m;
 }
 static BMessage *change(BView *view) {
@@ -948,6 +960,9 @@ static void forget_window(void) {   // the current one, shown or not
     for (std::map<BView *, long>::iterator i = changes.begin(); i != changes.end();) {
       if (i->first->Window() == window) { changes.erase(i++); } else { ++i; }
     }
+    for (std::map<BView *, long>::iterator i = doubles.begin(); i != doubles.end();) {
+      if (i->first->Window() == window) { doubles.erase(i++); } else { ++i; }
+    }
     for (std::map<BView *, BTextView *>::iterator i = areas.begin(); i != areas.end();) {
       if (i->first->Window() == window) { areas.erase(i++); } else { ++i; }
     }
@@ -1280,6 +1295,13 @@ void lug_clear(BView *view) {
 
 void lug_on_change(BView *view, long id) {
   if (view) { changes[view] = id; }
+}
+
+void lug_on_double(BView *view, long id) {   // a double click on a line of a list
+  if (!view || !lists.count(view)) { return; }
+  doubles[view] = id;
+  Locked locked(view);
+  lists[view]->SetInvocationMessage(double_click(view));
 }
 
 static void open_box(orientation direction) {

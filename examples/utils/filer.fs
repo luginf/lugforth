@@ -16,8 +16,13 @@
 
 \ A small file manager in an SDL2 window: `filer` at the prompt.
 \   click / up / down   select          wheel   scroll
-\   double click, Enter open a folder, or run a .fs, or edit another file (ed)
-\   Backspace           parent folder   D then Y   delete the selected file
+\   double click, Enter open a folder, or a text (its content is looked at, not its name) in
+\                       writhdeck; any other file asks with what to open it
+\   O                   "open with" for the selected file: W writhdeck, R run as Forth,
+\                       A the default application of the system, E ed, other key cancels
+\   Backspace           parent folder   D then Y   delete the selected file or folder
+\   Tab, click          the other panel (alone in its window there are two panels)
+\   C, M                copy, move the selected one into the folder of the other panel
 \   Esc                 quit
 \ Needs libSDL2 and libSDL2_ttf, and a TrueType font (see font-file below).
 
@@ -47,10 +52,13 @@ create font-found 300 allot   variable font-n
    s" C:/Windows/Fonts/arial.ttf" font-try
    font-n @ if font-found font-n @ else s" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf" then ;
 
+[defined] fo-copy 0= [if] include filer_ops.fs [then]
+
 also posix
 z" chdir" 1 sysfunc fl-chdir
 z" getcwd" 2 sysfunc fl-getcwd
 z" remove" 1 sysfunc fl-remove
+z" system" 1 sysfunc fl-system
 
 ( ---- The list: records of 64 bytes, byte 0 = 1 for a folder, then the name, zero-ended ---- )
 512 constant max-ent
@@ -103,74 +111,176 @@ create cwd 300 allot
   dh closedir drop
   ent-sort ;
 
+0 value panels   ( 1 one panel, 2 two: the host that places the list in its own window keeps one )
+0 value px   0 value pw   ( the left edge and the width of the panel being drawn )
+0 value side-on   ( the panel being drawn is the one with the keyboard )
+0 value side   ( 0 left, 1 right: the panel the globals describe )
+0 value fl-top     ( first row shown )
+0 value fl-sel
+
+\ The other panel: the words above work on the panel of the globals; the other one sleeps in o-ents,
+\ o-cwd... and exch swaps them (a switch is a swap and a chdir)
+create o-ents max-ent ent-size * allot   create tmp-ents max-ent ent-size * allot
+create o-cwd 300 allot   create tmp-cwd 300 allot
+0 value o-nent   0 value o-top   0 value o-sel
+: exch ( -- )
+  ents tmp-ents max-ent ent-size * cmove   o-ents ents max-ent ent-size * cmove   tmp-ents o-ents max-ent ent-size * cmove
+  cwd tmp-cwd 300 cmove   o-cwd cwd 300 cmove   tmp-cwd o-cwd 300 cmove
+  nent o-nent to nent to o-nent   fl-top o-top to fl-top to o-top   fl-sel o-sel to fl-sel to o-sel
+  side 1 xor to side ;
+: switch ( -- )   panels 2 = if exch cwd fl-chdir drop then ;
+
 ( ---- The list in a rectangle: the origin is the corner of the area, so a desktop can place it in a window ---- )
 640 value fl-w   480 value fl-h
 24 constant row-h
 44 constant top-h
-0 value fl-top     ( first row shown )
-0 value fl-sel
 0 value pending     ( 0 nothing, 1 asks to delete )
 0 value last-click   0 value last-sel
 0 value fl-quit     ( Esc was pressed )
-create picked 300 allot   0 value picked?
+create picked 300 allot   0 value picked?   0 value picked-how
 create msg 80 allot   0 value msg-n
 defer fl-open ( a n -- )   ( a file was opened: its name )
+defer fl-launch ( a n how -- )   ( how: 0 text in writhdeck, 1 run as Forth, 2 default application, 3 ed )
+:noname ( a n how -- ) drop fl-open ; is fl-launch   ( a host that only knows fl-open gets every file there )
+0 value ow-on     ( the "open with" choice is shown )
+create ow-name 80 allot   0 value ow-n
+
+create sniff 512 allot
+: odd? ( c -- f )   dup 9 < if drop -1 exit then   dup 13 > over 27 <> and swap 32 < and ;
+: text-file? ( a n -- f )   \ the first 512 bytes: no zero, no control character
+  r/o open-file if drop 0 exit then
+  dup >r sniff 512 rot read-file r> close-file drop
+  if drop 0 exit then
+  -1 swap 0 ?do sniff i + c@ odd? if drop 0 leave then loop ;
 
 : rows-shown ( -- n ) fl-h top-h - row-h 2* - row-h / ;
 : say ( a n -- ) 79 min dup to msg-n msg swap cmove ;
+create fl-cmd 200 allot   0 value cmd-n
+: cmd+ ( a n -- )   fl-cmd cmd-n + swap dup +to cmd-n cmove ;
+: default-open ( a n -- )   \ xdg-open in the background; a name with a quote is refused
+  2dup [char] ' scan nip if 2drop s" No quote in the name" say exit then
+  0 to cmd-n  s" xdg-open '" cmd+  cmd+  s" ' >/dev/null 2>&1 &" cmd+
+  0 fl-cmd cmd-n + c!  fl-cmd fl-system drop
+  s" Opened by the system" say ;
+: launch-sel ( how -- )   \ the selected file, opened that way
+  0 to ow-on
+  dup 2 = if drop ow-name ow-n default-open exit then
+  >r ow-name ow-n r> fl-launch ;
+: ask-with ( -- )   \ the file is remembered, the choice shown
+  fl-sel ent-name z>s 79 min dup to ow-n ow-name swap cmove  -1 to ow-on ;
 : go-dir ( z -- ) fl-chdir drop get-cwd 0 to fl-top 0 to fl-sel fl-scan ;
 : fl-clamp ( -- )
   fl-sel 0 max nent 1- min to fl-sel
   fl-sel fl-top < if fl-sel to fl-top then
   fl-sel fl-top rows-shown + >= if fl-sel rows-shown - 1+ to fl-top then
   fl-top 0 max to fl-top ;
-: fl-init ( -- ) get-cwd fl-scan 0 to fl-top 0 to fl-sel 0 to msg-n 0 to pending 0 to fl-quit ;
+: fl-init ( -- )
+  get-cwd fl-scan 0 to fl-top 0 to fl-sel 0 to msg-n 0 to pending 0 to fl-quit  0 to side
+  panels 2 = if   \ the other panel starts in the same folder
+    ents o-ents max-ent ent-size * cmove   cwd o-cwd 300 cmove   nent to o-nent  0 to o-top  0 to o-sel
+  then ;
 
 : draw-row ( i y -- )
   { i y }
   i fl-top - 0< if exit then
-  i fl-sel = if $3060a0 color 0 y fl-w row-h box then
+  i fl-sel = if side-on if $3060a0 else $404860 then color px y pw row-h box then
   i ent-dir? if $ffd060 color else white color then
-  8 y 2 + i ent-name z>s text ;
-: fl-draw ( -- )
-  fl-clamp
-  $202030 color 0 0 fl-w fl-h box
-  $303050 color 0 0 fl-w top-h box
-  white color  8 6 cwd z>s text
-  gray color   8 26 s" click: select, twice: open   BackSpace: up   D: delete" text
+  px 8 + y 2 + i ent-name z>s text ;
+: draw-panel ( active? -- )   \ the panel of the globals, at px, pw wide
+  to side-on  fl-clamp
+  side-on if white else gray then color  px 8 + 6 cwd z>s text
   nent fl-top - rows-shown min 0 max 0 ?do
     fl-top i + top-h i row-h * + draw-row
-  loop
+  loop ;
+: fl-draw ( -- )
+  panels 2 = if fl-w 2/ else fl-w then to pw
+  $202030 color 0 0 fl-w fl-h box
+  $303050 color 0 0 fl-w top-h box
+  gray color   8 26 panels 2 = if
+    s" Tab: other panel  C: copy  M: move  D: delete  O: open with  BackSpace: up" else
+    s" click: select, twice: open   O: open with   BackSpace: up   D: delete" then text
+  panels 2 = if
+    side 0= if
+      0 to px -1 draw-panel   exch pw to px 0 draw-panel exch
+    else
+      exch 0 to px 0 draw-panel exch  pw to px -1 draw-panel
+    then
+    $101020 color pw 1- 0 2 fl-h row-h 2* - box
+  else 0 to px -1 draw-panel then
+  ow-on if
+    $101020 color 20 top-h 20 + fl-w 40 - row-h 5 * box
+    white color 30 top-h 26 + ow-name ow-n text
+    $ffd060 color 30 top-h 26 + row-h + s" W  writhdeck        R  run as Forth" text
+    30 top-h 26 + row-h 2* + s" A  default application of the system" text
+    30 top-h 26 + row-h 3 * + s" E  ed          any other key: cancel" text
+  then
   $303050 color 0 fl-h row-h 2* - fl-w row-h 2* box
-  pending if red color 8 fl-h row-h 2* - 4 + s" Delete this file? Y to confirm, any other key cancels" text
+  pending if red color 8 fl-h row-h 2* - 4 + s" Delete the selected one (a folder with all it holds)? Y to confirm, any other key cancels" text
   else
     white color 8 fl-h row-h 2* - 4 + msg msg-n text
   then ;
 
 : open-sel ( -- )
   fl-sel ent-dir? if fl-sel ent-name go-dir exit then
-  fl-sel ent-name z>s fl-open ;
+  fl-sel ent-name z>s 80 min dup to ow-n ow-name swap cmove
+  ow-name ow-n text-file? if 0 launch-sel else ask-with then ;
+: open-with ( -- )
+  fl-sel ent-dir? if s" Open with is for a file, not a folder" say else ask-with then ;
 
+create src-buf 800 allot   0 value src-n   create dst-buf 800 allot   0 value dst-n
+: sel-name ( -- a n )   fl-sel ent-name z>s ;
+: set-paths ( -- )   \ the selected one, and the same name in the folder of the other panel
+  cwd z>s sel-name fo-join 799 min dup to src-n src-buf swap cmove
+  panels 2 = if o-cwd z>s sel-name fo-join 799 min dup to dst-n dst-buf swap cmove then ;
+: rescan-both ( -- )
+  fl-scan fl-clamp
+  panels 2 = if exch cwd fl-chdir drop fl-scan fl-clamp exch cwd fl-chdir drop then ;
+: op-ok? ( -- f )   \ something chosen, and for a copy or a move the other panel
+  fl-sel 0> 0= if s" Choose a file or a folder first" say 0 exit then -1 ;
+: pair-ok? ( -- f )
+  op-ok? 0= if 0 exit then
+  panels 2 = 0= if s" Copy and move need the two panels" say 0 exit then
+  cwd z>s o-cwd z>s compare 0= if s" Both panels show the same folder" say 0 exit then
+  set-paths
+  dst-buf dst-n fo-exists? if s" It is there already in the other folder" say 0 exit then
+  src-buf src-n dst-buf dst-n fo-inside? if s" A folder cannot go inside itself" say 0 exit then
+  -1 ;
+: copy-sel ( -- )
+  pair-ok? 0= if exit then
+  src-buf src-n dst-buf dst-n fo-copy if s" Copied" else s" Copy failed" then say  rescan-both ;
+: move-sel ( -- )
+  pair-ok? 0= if exit then
+  src-buf src-n dst-buf dst-n fo-move if s" Moved" else s" Move failed" then say  rescan-both ;
 : delete-sel ( -- )
-  fl-sel ent-dir? if s" Only files can be deleted here" say exit then
-  fl-sel ent-name fl-remove 0= if s" Deleted" say else s" Delete failed" say then
-  fl-scan fl-clamp ;
+  set-paths
+  src-buf src-n fo-delete if s" Deleted" else s" Delete failed" then say  rescan-both ;
 
 : fl-key ( k -- )   \ k as key-index gives it: letters in lower case, key-up, key-enter...
+  ow-on if
+    dup [char] w = if drop 0 launch-sel exit then
+    dup [char] r = if drop 1 launch-sel exit then
+    dup [char] a = if drop 2 launch-sel exit then
+    dup [char] e = if drop 3 launch-sel exit then
+    drop 0 to ow-on exit then
   pending if
     0 to pending
     dup [char] y = swap [char] Y = or if delete-sel else s" Cancelled" say then
     exit then
+  dup [char] o = if drop open-with exit then
   dup key-esc = if drop -1 to fl-quit exit then
   dup key-enter = if drop open-sel exit then
   dup key-backspace = if drop z" .." go-dir exit then
   dup key-up = if drop -1 +to fl-sel exit then
   dup key-down = if drop 1 +to fl-sel exit then
-  dup [char] d = over [char] D = or if drop
-    fl-sel 0> fl-sel ent-dir? 0= and if 1 to pending then exit then
+  dup [char] d = if drop  op-ok? if 1 to pending then exit then
+  dup [char] c = if drop copy-sel exit then
+  dup [char] m = if drop move-sel exit then
+  dup key-tab = if drop switch exit then
   drop ;
 
 : fl-click ( x y -- )   \ a press at x y of the area
+  ow-on if 2drop 0 to ow-on exit then
+  panels 2 = if over fl-w 2/ >= 1 and side <> if switch then then
   nip top-h - dup 0< if drop exit then
   row-h / fl-top + dup nent >= if drop exit then
   dup fl-sel = ticks last-click - 600 < and if drop open-sel 0 to last-click exit then
@@ -180,10 +290,10 @@ defer fl-open ( a n -- )   ( a file was opened: its name )
 
 ( ---- Alone in its window ---- )
 0 value was-down
-: (pick-file) ( a n -- )
-  { na nn }
+: (pick-file) ( a n how -- )   \ the window ends, then file-open-now does it
+  { na nn how }
   na picked nn cmove  0 picked nn + c!
-  -1 to picked?  quit! ;
+  how to picked-how  -1 to picked?  quit! ;
 : fl-step ( -- )
   events
   last-key ?dup if 0 to last-key fl-key then
@@ -196,8 +306,8 @@ defer fl-open ( a n -- )   ( a file was opened: its name )
   30 delay ;
 
 : filer-run ( -- )
-  1 to zoom
-  640 to fl-w  480 to fl-h
+  1 to zoom  2 to panels
+  900 to fl-w  480 to fl-h
   fl-w fl-h screen
   s" Lugforth files" title
   font-file 15 load-font font
@@ -205,21 +315,20 @@ defer fl-open ( a n -- )   ( a file was opened: its name )
   begin fl-step quit? until
   close-screen ;
 
-: file-open-now ( a n -- )   \ a .fs is loaded, any other file goes to ed
-  { na nn }
-  nn 3 >= if na nn + 3 - 3 s" .fs" compare 0= else 0 then if
-    na nn included
-  else
-    s" ed " pad swap cmove  na pad 3 + nn cmove
-    pad nn 3 + evaluate
-  then ;
+: file-open-now ( a n how -- )   \ 0 writhdeck, 1 run as Forth, 3 ed
+  { na nn how }
+  how 1 = if na nn included exit then
+  how 3 = if s" ed " else s" writhdeck " then
+  { ca cn }
+  ca pad cn cmove  na pad cn + nn cmove
+  pad cn nn + evaluate ;
 
 : filer-go ( -- )
   0 to picked?
-  ['] (pick-file) is fl-open
+  ['] (pick-file) is fl-launch
   filer-run
   picked? 0= if exit then
-  picked z>s file-open-now ;
+  picked z>s picked-how file-open-now ;
 
 previous also forth definitions previous
 also fm ' filer-go previous constant filer-xt

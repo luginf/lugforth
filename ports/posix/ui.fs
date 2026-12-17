@@ -94,6 +94,7 @@ z" lug_check" 2 ui-fn  ui-check            z" lug_list" 0 ui-fn  ui-list
 z" lug_choice" 0 ui-fn  ui-choice          z" lug_slider" 0 ui-fn  ui-slider
 z" lug_last" 0 ui-fn  ui-last              z" lug_add" 3 ui-fn  lug-add
 z" lug_clear" 1 ui-fn  lug-clear           z" lug_on_change" 2 ui-fn  lug-on-change
+z" lug_on_double" 2 ui-fn  lug-on-double
 z" lug_row" 0 ui-fn  lug-row               z" lug_col" 0 ui-fn  lug-col
 z" lug_end" 0 ui-fn  lug-end               z" lug_menu" 2 ui-fn  lug-menu
 z" lug_menu_end" 0 ui-fn  lug-menu-end     z" lug_item" 3 ui-fn  lug-item
@@ -173,6 +174,10 @@ z" lug_icon" 6 ui-fn  lug-icon               z" lug_picture_menu" 3 ui-fn  lug-p
 \ without lug_button_focus: the buttons keep the focus, the program runs
 ' lugiup >body @ z" lug_button_focus" ui-has? 0= [IF]
 : lug-button-focus ( f -- x )   drop 0 ;
+[THEN]
+\ without lug_on_double: no double click, the program has its buttons
+' lugiup >body @ z" lug_on_double" ui-has? 0= [IF]
+: lug-on-double ( id w -- x )   2drop 0 ;
 [THEN]
 \ without lug_code_theme: the colours of the code box stay as they are
 ' lugiup >body @ z" lug_code_theme" ui-has? 0= [IF]
@@ -270,6 +275,7 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 \ a line of the menu with a tick: a click ticks or unticks it, then runs xt; ui-value@ ui-value!
 : ui-check-item ( a n xt -- w )   ui-id lug-check-item ;
 : ui-onchange ( xt -- )   ui-id ui-last swap lug-on-change drop ;
+: ui-ondouble ( xt -- )   ui-id ui-last swap lug-on-double drop ;   \ xt runs on a double click on a line of the last list
 
 ( ---- Keys and time ---- )
 : ui-onkey ( xt -- )   ui-id lug-on-key drop ;   \ xt runs on a key, ui-key is its code

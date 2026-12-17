@@ -109,6 +109,7 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 | `ui-check-item` | `( a n xt -- w )` | a line of the menu with a tick: a click ticks or unticks it, then runs xt; `ui-value@` and `ui-value!` read and set it |
 | `ui-last` | `( -- w )` | the widget just added |
 | `ui-onchange` | `( xt -- )` | xt runs when the last widget changes |
+| `ui-ondouble` | `( xt -- )` | xt runs on a double click on a line of the last list (`ui-value@` is that line). A library older than this word ignores it |
 
 ## Reading and changing
 

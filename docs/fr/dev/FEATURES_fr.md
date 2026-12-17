@@ -993,6 +993,39 @@ suivantes: renommer, copier, nouveau dossier dans le gestionnaire de
 fichiers (demande un champ de texte), sélection à la souris dans les
 fenêtres de terminal.
 
+Double clic et ouverture des fichiers (2026-12-17) : les listes
+appellent `ui-ondouble` (nouveau mot de la bibliothèque `ui` : IUP
+`DBLCLICK_CB`, message d'invocation sous Haiku, `dblclick` sur le
+web ; une bibliothèque plus ancienne l'ignore, Ouvrir et Entrée
+marchent donc toujours). Un dossier est ouvert. Un fichier est
+regardé (512 premiers octets : ni zéro ni caractère de contrôle =
+texte) : un texte va à `fx-open-text` (bureau : writhdeck dans une
+fenêtre terminal ; hors bureau : un terminal à part, `x-terminal-emulator -e lugforth -e "writhdeck chemin"`, `lugforth` doit être dans le PATH), le reste demande «
+Open with » : Writhdeck, Run (Forth) (`fx-open-forth`, le `run-file`
+du bureau), l'application par défaut, ou une commande tapée dans la
+case. Les `.fs` sont des textes, donc ouverts dans writhdeck.
+Essayé sur IUP/GTK sous Xvfb seulement ; le code Haiku n'est pas
+compilé. La fenêtre terminal ouverte par le bureau peut rester sous
+le gestionnaire jusqu'au clic sur son bouton de la barre.
+
+Le `examples/utils/filer.fs` SDL2 ouvre de la même façon (2026-12-17) :
+un texte (regardé par son contenu) va dans writhdeck, un dossier est
+ouvert, tout autre fichier montre un choix, que `O` donne aussi sur le
+fichier choisi : W writhdeck, R lancer en Forth, A application par
+défaut (`xdg-open`), E ed. `fl-launch ( a n how -- )` est le nouveau
+defer ; un hôte qui ne fixe que `fl-open` (le bureau SDL2) reçoit
+toujours tous les fichiers là.
+
+Le même fichier a deux panneaux quand il est seul dans sa fenêtre
+(`2 to panels` ; un hôte qui place la liste dans sa propre fenêtre, le
+bureau SDL2, en garde un) : Tab ou un clic passe à l'autre panneau, `C`
+copie et `M` déplace le fichier ou le dossier choisi dans le dossier de
+l'autre panneau (refusé si le nom y est déjà), `D` puis `Y` efface un
+fichier ou un dossier avec tout son contenu. Le travail est fait par
+`filer_ops.fs`. L'autre panneau dort dans `o-ents`/`o-cwd` et `exch`
+l'échange avec le panneau des globales. Essayé sous Xvfb : une copie,
+un déplacement, une copie de dossier et deux suppressions.
+
 ## Unicode dans la fenêtre console (`lugforth --gui`)
 
 Une cellule de la grille contient un point de code Unicode (4 octets:
@@ -2365,3 +2398,35 @@ pièces. Seulement 7 x 7 coins, et des pièces sur le plateau :
 l'ondulation est plus faible que sur l'image de 13 x 13. Les dames
 l'ont aussi (`ui_draughts.fs`, `gfx_draughts.fs`, `w`) : 9 x 9 coins. Vu sous Xvfb ;
 la page web non essayée.
+
+## Un gestionnaire de fichiers à deux panneaux (examples/utils/ui_filer.fs) - 2026-12-17
+
+Midnight Commander dans une fenêtre `ui`, avec les boutons de xfe :
+deux listes, chacune sous son dossier ; la dernière cliquée est le
+panneau actif (un `>` devant son chemin), et Copier et Déplacer envoient
+la ligne choisie vers le dossier de l'autre. Les dossiers sont
+`[entre crochets]` et viennent d'abord, triés sans tenir compte de la
+casse ; `[..]` remonte. Boutons : Open (Entrée), Up (Retour arrière),
+Copy, Move, Delete (il demande ; un dossier part avec tout son contenu),
+et une case pour le nom de New folder et de Rename, ou le chemin de Go.
+Un nom déjà là est demandé avant d'être remplacé ; un dossier ne peut
+pas aller dans lui-même. Une seule ligne est choisie à la fois.
+
+- `filer_ops.fs` fait le travail sans fenêtre (`fo-copy`, `fo-move`,
+  `fo-delete`, `fo-mkdir` : les dossiers descendent de 14 niveaux, un
+  lien est retiré et jamais ce qu'il désigne). `filer_ops_tests.fs` (32
+  contrôles, dans `make -C examples test-ports`) travaille dans un
+  dossier de `/tmp/claude`.
+- L'icône Files du bureau l'ouvre maintenant (l'ancienne fenêtre à une
+  liste a disparu). Ses mots sont dans le vocabulaire `filer-ui`, et il
+  n'est inclus qu'une fois, même si la fenêtre s'ouvre souvent.
+- Pièges rencontrés : `fo-join` répond dans un seul tampon, il faut donc
+  copier deux chemins ; `r@` dans une boucle `do` est l'indice de la
+  boucle, pas le fichier gardé avant.
+- Les listes montrent 5 lignes tant que la fenêtre n'est pas agrandie (la
+  bibliothèque n'a pas de hauteur pour une liste : le bouton d'agrandir
+  du bureau le fait). Essayé sous Xvfb avec IUP : copie, déplacement et
+  suppression de fichiers et de dossiers, nouveau dossier, renommer,
+  Entrée, Retour arrière, dans le bureau aussi (`ui_desktop_tests.fs`).
+  Pas essayé : Haiku, Windows, le navigateur (il n'a pas de dossiers : le
+  bureau y garde son message).

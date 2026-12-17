@@ -440,80 +440,28 @@ create ver-buf 120 allot   0 value ver-n
    term-win ui-close  ini-save ;   \ its size kept
 
 defer desk-run-file   ( a n -- )   \ run-file, below
-( ---- The files: a list of the folder, Open runs a .fs, opens a folder, edits the rest ---- )
+( ---- The files: the file manager with two panels, ui_filer.fs, in a window of the desktop ---- )
+0 value files-win
 [defined] open-dir [if]
-0 value w-files   0 value w-place   0 value files-win
-create here-dir 400 allot   0 value here#
-\ the names of the list, one after the other, and where each starts
-create names 16384 allot   0 value names#   512 constant max-names
-create name-at max-names 1+ cells allot   0 value nnames
-: name+ ( a n -- )
-   nnames max-names >= if 2drop exit then
-   dup names# + 16384 > if 2drop exit then
-   2dup w-files ui-add
-   names# nnames cells name-at + !
-   tuck names names# + swap cmove  +to names#  1 +to nnames
-   names# nnames cells name-at + ! ;
-: name ( k -- a n )   cells name-at + 2@ swap  over -  swap names + swap ;
-: files-from ( dh -- )
-   { dh }
-   begin dh read-dir dup while
-     2dup s" ." compare 0= if 2drop else name+ then
-   repeat 2drop  dh close-dir drop ;
-: fill-files ( -- )
-   w-files ui-clear  0 to names#  0 to nnames
-   here-dir here# w-place ui-text!
-   here-dir here# open-dir if drop exit then  files-from ;
-: picked-name ( -- a n )   \ the line chosen in the list
-   w-files ui-value@ dup 0= if 0 exit then  1- name ;
-: dir+ ( a n -- a' n' )   \ the folder, a /, the name
-   0 to path#  here-dir here# path+  s" /" path+  path+  path path# ;
 : folder? ( a n -- f )   open-dir if drop 0 else close-dir drop -1 then ;
-: ends-fs? ( a n -- f )   dup 3 < if 2drop 0 exit then + 3 - 3 s" .fs" compare 0= ;
-: go-up ( -- )
-   here# 1 > if
-     begin here# 1 > if here-dir here# + 1- c@ [char] / <> else 0 then while -1 +to here# repeat
-     here# 1 > if -1 +to here# then
-   then fill-files ;
+\ what the file manager opens: a text in writhdeck, in a terminal of the desktop; a Forth file runs
+\ in forth, where ui_filer.fs looks for them (the words of the desktop are in desk-ui)
+get-current  also forth definitions previous
+defer fx-open-text   defer fx-open-forth
+set-current
 create edit-cmd 420 allot
-: open-path ( a n -- )   \ a folder is shown, a .fs runs, the rest is edited
-   { a n }
-   a n folder? if  a here-dir n cmove  n to here#  fill-files exit then
-   a n ends-fs? if a n desk-run-file exit then
-   0 to msg#  s" writhdeck " msg+  a n msg+
+: desk-edit ( a n -- )
+   0 to msg#  s" writhdeck " msg+  msg+
    msg msg# edit-cmd swap dup >r cmove
    edit-cmd r> s" Writhdeck" s" 📝" with-emoji run-terminal ;
-: open-picked ( -- )
-   picked-name dup 0= if 2drop exit then
-   2dup s" .." compare 0= if 2drop go-up exit then
-   dir+ open-path ;
-also posix z" rmdir" 1 sysfunc dk-rmdir previous
-create del-path 420 allot   0 value del#
-: delete-picked ( -- )   \ the line chosen, after a question; a folder only when empty
-   picked-name dup 0= if 2drop exit then
-   2dup s" .." compare 0= if 2drop exit then
-   2dup  0 to msg#  s" Delete " msg+  msg+  s" ?" msg+
-   dir+ 410 min dup to del#  del-path swap cmove  0 del-path del# + c!
-   msg msg# ui-ask 0= if exit then
-   del-path del# folder? if  del-path dk-rmdir  else  del-path del# delete-file  then
-   if s" It could not be deleted (a folder must be empty)" ui-message then
-   fill-files ;
-: files-closed ( -- )   files-win ui-close  0 to w-files ;
+' desk-edit is fx-open-text   ' desk-run-file is fx-open-forth
 : open-files ( -- )
-   w-files if files-win ui-front exit then
-   here-dir 390 dk-getcwd drop  here-dir z>s nip to here#
-   s" Files" s" 📁" with-emoji ui-window
-     s" " ui-label  ui-last to w-place
-     ui-list to w-files
-     ui-row[
-       s" Open" ['] open-picked ui-button
-       s" Up" ['] go-up ui-button
-       s" Delete" ['] delete-picked ui-button
-     ]ui-row
-     ['] files-closed ui-onclose
-   ui-this to files-win
-   files-win -1 s" Files" s" 📁" with-emoji task-add
-   fill-files  ui-run ;
+   files-win if files-win ui-front exit then
+   -1 to ui-newest
+   s" examples/utils/ui_filer.fs" file-path ['] quiet-included run-guarded
+   ui-newest dup 0< if drop exit then
+   dup w-desk = if drop exit then
+   dup to files-win  files-win -1 s" Files" s" 📁" with-emoji task-add ;
 [else]
 : open-files ( -- )   s" The browser has no folders to show" ui-message ;
 [then]
@@ -975,6 +923,7 @@ previous
    dup e-quit = if drop desk-quit exit then
    launch ;
 : window-gone ( win -- )   \ a window of the desktop closed: its button goes
+   dup files-win = if 0 to files-win then
    dup dlg-win = if  0 to dlg-win  dlg-done 0= if dlg-cancel then  then
    task-remove ;   \ a window of the desktop closed: its button goes
 

@@ -2425,3 +2425,63 @@ pieces over the board: the ripple is weaker than on the 13 x 13 picture.
 Draughts has it too (`ui_draughts.fs`, `gfx_draughts.fs`, `w`): 9 x 9
 corners.
 Seen under Xvfb; the web page not tried.
+
+## A file manager with two panels (examples/utils/ui_filer.fs) - 2026-12-17
+
+Midnight Commander in a `ui` window, with the buttons of xfe: two lists,
+each under its folder; the last one clicked is the active panel (a `>`
+before its path), and Copy and Move send the chosen line to the folder
+of the other. Folders are `[in brackets]` and come first, sorted without
+regard to case; `[..]` goes up. Buttons: Open (Enter), Up (Backspace),
+Copy, Move, Delete (it asks; a folder goes with all it holds), and a box
+for the name of New folder and Rename, or the path of Go. A name already
+there is asked about before it is replaced; a folder cannot go into
+itself. One line is chosen at a time.
+
+- `filer_ops.fs` does the work with no window (`fo-copy`, `fo-move`,
+  `fo-delete`, `fo-mkdir`: folders go down 14 levels, a link is taken
+  away and never what it points to). `filer_ops_tests.fs` (32 checks, in
+  `make -C examples test-ports`) runs in a folder of `/tmp/claude`.
+- The desktop's Files icon now opens it (the old one-list window is
+  gone). Its words are in the vocabulary `filer-ui`, and it is included
+  once however often the window opens.
+- Traps met: `fo-join` answers in one buffer, so two paths must be
+  copied; `r@` inside a `do` loop is the loop index, not the file kept
+  before it.
+- The lists show 5 lines until the window is made bigger (the library
+  has no height for a list: the maximize button of the desktop does it).
+  Tried under Xvfb with IUP: copy, move and delete of files and folders,
+  new folder, rename, Enter, Backspace, in the desktop too
+  (`ui_desktop_tests.fs`). Not tried: Haiku, Windows, the browser (it
+  has no folders: the desktop keeps its message there).
+
+Double click and opening files (2026-12-17): the lists call
+`ui-ondouble` (new word of the `ui` library: IUP `DBLCLICK_CB`,
+Haiku invocation message, web `dblclick`; a library older than the
+word ignores it, so Open and Enter still work). A folder is entered.
+A file is looked at (first 512 bytes: no zero, no control character
+means text): a text goes to `fx-open-text` (the desktop: writhdeck in
+a terminal window; outside it: a terminal of its own, `x-terminal-emulator -e lugforth -e "writhdeck path"`, `lugforth` must be in the PATH), anything else asks "Open
+with": Writhdeck, Run (Forth) (`fx-open-forth`, the desktop's
+`run-file`), the default application, or a command typed in the box.
+`.fs` files are texts, so they open in writhdeck. Tried on IUP/GTK
+under Xvfb only; the new Haiku code is not compiled. The terminal
+window opened by the desktop may stay under the manager until its
+taskbar button is clicked.
+
+The SDL2 `examples/utils/filer.fs` has the same opening (2026-12-17):
+a text (looked at by content) goes to writhdeck, a folder is entered,
+any other file shows a choice, also given by `O` on the selected file:
+W writhdeck, R run as Forth, A default application (`xdg-open`),
+E ed. `fl-launch ( a n how -- )` is the new defer; a host that only
+sets `fl-open` (the SDL2 desktop) still gets every file there.
+
+The same file now has two panels when it is alone in its window
+(`2 to panels`; a host that places the list in its own window, the SDL2
+desktop, keeps one): Tab or a click goes to the other panel, `C` copies
+and `M` moves the selected file or folder into the folder of the other
+panel (refused when the name is there already), `D` then `Y` deletes a
+file or a folder with all it holds. The work is done by `filer_ops.fs`.
+The other panel sleeps in `o-ents`/`o-cwd` and `exch` swaps it with the
+panel of the globals. Tried under Xvfb on a copy, a move, a folder copy
+and two deletions.

@@ -805,6 +805,13 @@ void lug_clear(Ihandle *ih) {
   IupSetInt(ih, "LUGCOUNT", 0);
 }
 
+static int on_double(Ihandle *ih) { push(win_of(ih), IupGetInt(ih, "LUGDBL")); return IUP_DEFAULT; }
+void lug_on_double(Ihandle *ih, intptr_t id) {   // a double click on a line of a list
+  if (!ih) { return; }
+  tag(ih);
+  IupSetInt(ih, "LUGDBL", (int) id);
+  IupSetCallback(ih, "DBLCLICK_CB", (Icallback) on_double);
+}
 void lug_on_change(Ihandle *ih, intptr_t id) {
   if (ih && ih == code_text) { code_change_id = id; return; }
   if (ih) { watch(ih, "VALUECHANGED_CB", id); }
