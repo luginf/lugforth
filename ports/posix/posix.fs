@@ -69,9 +69,13 @@ z" chdir" 1 sysfunc chdir
 z" mkdir" 2 sysfunc mkdir
 z" rmdir" 1 sysfunc rmdir
 z" getcwd" 2 sysfunc getcwd
-z" opendir" 1 sysfunc opendir
+\ macOS on Intel keeps an old readdir under the plain name, whose dirent is not the one
+\ the C compiler describes, d_name and d_type of host.h: its $INODE64 functions agree with
+\ it. Apple silicon, Linux and Haiku have only the plain name.
+: inode64 ( z64 z -- z ) over 0 swap dlsym if drop else nip then ;
+z" opendir$INODE64" z" opendir" inode64 1 sysfunc opendir
 z" closedir" 1 sysfunc closedir
-z" readdir" 1 sysfunc readdir
+z" readdir$INODE64" z" readdir" inode64 1 sysfunc readdir
 
 ( Errno )
 also internals

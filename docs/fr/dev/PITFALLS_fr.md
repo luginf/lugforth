@@ -603,6 +603,19 @@ Sur un PC récent tout passait. Charger d'abord la bibliothèque (`dlopen`
 avec `RTLD_GLOBAL`), et lancer le workflow de release à la main (il ne
 publie rien sans tag) avant de poser un tag.
 
+## readdir sur un Mac Intel : dlsym donne l'ancien (2026-12-18)
+
+Sous macOS x86-64, `dlsym("readdir")` donne le readdir de l'ancien
+dirent à inode de 32 bits, alors que le compilateur C (`offsetof` dans
+`ports/posix/host.h`) décrit celui à inode de 64 bits, lu par
+`readdir$INODE64` : `d_name` était lu au mauvais endroit, la complétion
+des fichiers et les menus de la console ne trouvaient rien (cinq tests
+de `lineedit_tests.fs` échouaient sur un iMac Intel). Le CI tourne sur
+Apple silicon, qui n'a que le nouveau. `posix.fs` prend
+`opendir$INODE64` et `readdir$INODE64` quand ils existent (`inode64`).
+Toute autre fonction d'une structure qui a changé (`stat`, `fstat`)
+demandera la même chose si elle est un jour liée avec `dlsym`.
+
 ## Tactile sur le web: le pointeur reste, une table de touches se périme (2026-12-04)
 
 Un doigt qui quitte la vitre laisse le pointeur à sa dernière place

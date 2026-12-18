@@ -582,6 +582,18 @@ passed. Load the library first (`dlopen` with `RTLD_GLOBAL`), and run
 the release workflow by hand (it publishes nothing without a tag) before
 tagging.
 
+## readdir on an Intel Mac: dlsym gives the old one (2026-12-18)
+
+On macOS x86-64, `dlsym("readdir")` gives the readdir of the old 32-bit
+inode dirent, while the C compiler (`offsetof` in `ports/posix/host.h`)
+describes the 64-bit inode one, read by `readdir$INODE64`: `d_name` was
+read at the wrong place, file completion and the menus of the console
+found nothing (five `lineedit_tests.fs` failed on an Intel iMac). The CI
+runs on Apple silicon, which has only the new one. `posix.fs` takes
+`opendir$INODE64` and `readdir$INODE64` when they exist (`inode64`).
+Any other function of a structure that changed (`stat`, `fstat`) needs
+the same if it is ever bound with `dlsym`.
+
 ## Touch on the web: the pointer stays, a key table goes stale (2026-12-04)
 
 A finger that leaves the glass keeps the last place of the pointer
