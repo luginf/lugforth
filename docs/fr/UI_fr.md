@@ -64,6 +64,11 @@ Sous Windows les versions publiées ont `liblugiup.dll` à côté de
 ou `liblugiup.dll` là où Windows cherche: le dossier de `lugforth.exe`
 d'abord.
 
+Sous Linux l'archive publiée et l'AppImage (depuis 2026.12.18.11) ont
+`liblugiup.so` à côté de `lugforth`, compilée avec le GTK3 3.24 de
+Debian 10. GTK3 lui-même n'y est pas : c'est celui du bureau, présent
+sur presque tous les bureaux Linux.
+
 ## Une première fenêtre
 
 ```forth

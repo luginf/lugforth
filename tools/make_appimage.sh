@@ -3,7 +3,7 @@
 # Packs a built Standalone binary into an AppImage.
 #
 #   tools/make_appimage.sh --name lugforth --binary path/to/lugforth --icon docs/images/lugforth_256.png \
-#       --comment "..." [--terminal] [--categories "Development;"] [--version 0.9.5] [--out dir] [--update-info "gh-releases-zsync|user|repo|latest|Name-*x86_64.AppImage.zsync"] [--bundle libjack.so.0 --bundle libdb-5.3.so] [--file name.AppImage]
+#       --comment "..." [--terminal] [--categories "Development;"] [--version 0.9.5] [--out dir] [--update-info "gh-releases-zsync|user|repo|latest|Name-*x86_64.AppImage.zsync"] [--bundle libjack.so.0 --bundle libdb-5.3.so] [--beside liblugiup.so] [--doc LICENSE.txt] [--file name.AppImage]
 #
 # Run it on an OLD system (the CI job uses a debian:10 container, see
 # .github/workflows/release.yml): an AppImage uses the host's C library, so what it needs is
@@ -29,11 +29,15 @@
 # libSDL2 needs libsndio, which Ubuntu does not install). Left to the host (ALSA, X11, freetype, fontconfig...):
 # tools/appimage_excludelist, and below, the libraries of the desktop's sound server and services.
 #
+# --beside FILE puts FILE in usr/bin, beside the program, as is: a library the program opens itself from its own
+# folder (Lugforth: liblugiup.so, the windows of the `ui` words). Nothing it needs is bundled: GTK3 for that one is
+# the host's, as the desktop's own toolkit. --doc FILE copies FILE (a licence) into usr/share/doc/ID.
+#
 # --file NAME is the name of the AppImage written (NAME-x86_64.AppImage by default). Give the published name here:
 # the .zsync of --update-info points at it, so the file cannot be renamed afterwards.
 set -euo pipefail
 
-NAME="" FILE="" BINARY="" ICON="" COMMENT="" VERSION="" OUT="." UPDATE_INFO="" BUNDLE=() EXAMPLES="" LIBDIR="" GUI=false FONT="" FONT_LICENSE="" LOGO="" TERMINAL=false CATEGORIES="Utility;"
+BESIDE=() DOCS=() NAME="" FILE="" BINARY="" ICON="" COMMENT="" VERSION="" OUT="." UPDATE_INFO="" BUNDLE=() EXAMPLES="" LIBDIR="" GUI=false FONT="" FONT_LICENSE="" LOGO="" TERMINAL=false CATEGORIES="Utility;"
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--name) NAME="$2"; shift 2 ;;
@@ -47,6 +51,8 @@ while [ $# -gt 0 ]; do
 	--examples) EXAMPLES="$2"; shift 2 ;;
 	--lib) LIBDIR="$2"; shift 2 ;;
 	--bundle) BUNDLE+=("$2"); shift 2 ;;
+	--beside) BESIDE+=("$2"); shift 2 ;;
+	--doc) DOCS+=("$2"); shift 2 ;;
 	--terminal) TERMINAL=true; shift ;;
 	--gui) GUI=true; shift ;;
 	--font) FONT="$2"; shift 2 ;;
@@ -69,6 +75,15 @@ mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib" "$APPDIR/usr/share/applications" "$
 
 install -m755 "$BINARY" "$APPDIR/usr/bin/$NAME"
 strip "$APPDIR/usr/bin/$NAME" 2>/dev/null || true
+for f in ${BESIDE[@]+"${BESIDE[@]}"}; do
+	[ -f "$f" ] || { echo "--beside: $f is not a file" >&2; exit 2; }
+	install -m755 "$f" "$APPDIR/usr/bin/"
+done
+for f in ${DOCS[@]+"${DOCS[@]}"}; do
+	[ -f "$f" ] || { echo "--doc: $f is not a file" >&2; exit 2; }
+	mkdir -p "$APPDIR/usr/share/doc/$ID"
+	cp "$f" "$APPDIR/usr/share/doc/$ID/"
+done
 
 # The path of a library by its name, as the binary or the system finds it
 lib_path() {

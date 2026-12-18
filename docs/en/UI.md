@@ -59,6 +59,11 @@ and there is nothing to build. `ui` takes `LUGFORTH_UI`, or
 `liblugiup.dll` where Windows looks: the folder of `lugforth.exe`
 first.
 
+On Linux the release archive and the AppImage (from 2026.12.18.11)
+carry `liblugiup.so` beside `lugforth`, built against GTK3 3.24 of
+Debian 10. GTK3 itself is not inside: it is the one of the desktop,
+present on nearly every Linux desktop.
+
 ## A first window
 
 ```forth

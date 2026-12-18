@@ -33,7 +33,8 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             build-essential clang python3 ninja-build git curl ca-certificates file binutils zip zsync \
-            libsdl2-2.0-0 libsdl2-image-2.0-0 libsdl2-ttf-2.0-0 libsdl2-mixer-2.0-0 fonts-dejavu-core
+            libsdl2-2.0-0 libsdl2-image-2.0-0 libsdl2-ttf-2.0-0 libsdl2-mixer-2.0-0 fonts-dejavu-core \
+            pkg-config libgtk-3-dev xvfb xauth
 
       - name: Checkout
         uses: actions/checkout@v4
@@ -86,6 +87,20 @@ jobs:
           LUGFORTH_LIB: ${{ github.workspace }}/lib   # writhdeck is in lib/, dist/ is not beside it
         run: python3 tools/editors_pty_test.py dist/lugforth
 
+      # the windows of the `ui` words: IUP (MIT) with the relay of ports/iup, built against the
+      # GTK3 of this old system (3.24.5; the IUP driver asks for 3.22 at most), which then is the
+      # host's: beside lugforth in the archive and in the AppImage, where ui looks first
+      - name: Build liblugiup.so
+        timeout-minutes: 10
+        continue-on-error: true   # without it, the packages as before (no windows of ui)
+        run: |
+          make -C ports/iup -j4
+          mkdir -p iup-licenses
+          cp out/iup/src/LICENSE iup-licenses/IUP-GO-LICENSE.txt
+          cp out/iup/src/iup/external/COPYRIGHT iup-licenses/IUP-LICENSE.txt
+          make -C ports/iup test LUGFORTH="$GITHUB_WORKSPACE/dist/lugforth" ||
+            echo "::warning::the tests of liblugiup.so failed under xvfb"
+
       - name: Package
         run: |
           VERSION=$(git describe --tags --always)
@@ -94,6 +109,14 @@ jobs:
           # the licenses and notices in one folder, not among the programs
           mkdir -p "release/lugforth-$VERSION-linux-x86_64/licenses"
           cp LICENSE NOTICE "release/lugforth-$VERSION-linux-x86_64/licenses/"
+          IUP=""
+          if [ -f out/iup/liblugiup.so ] && [ -f iup-licenses/IUP-LICENSE.txt ]; then
+            cp out/iup/liblugiup.so "release/lugforth-$VERSION-linux-x86_64/"
+            cp iup-licenses/* "release/lugforth-$VERSION-linux-x86_64/licenses/"
+            IUP="--beside out/iup/liblugiup.so --doc iup-licenses/IUP-LICENSE.txt --doc iup-licenses/IUP-GO-LICENSE.txt"
+          else
+            echo "::warning::no liblugiup.so: the Linux packages have no windows of ui"
+          fi
           sh tools/release_examples.sh "release/lugforth-$VERSION-linux-x86_64/examples"
           sh tools/release_lib.sh "release/lugforth-$VERSION-linux-x86_64/lib"
           tar -C release -czf "dist/lugforth-$VERSION-linux-x86_64.tar.gz" "lugforth-$VERSION-linux-x86_64"
@@ -117,6 +140,7 @@ jobs:
             --version "$VERSION" \
             --bundle libSDL2-2.0.so.0 --bundle libSDL2_image-2.0.so.0 \
             --bundle libSDL2_ttf-2.0.so.0 --bundle libSDL2_mixer-2.0.so.0 \
+            $IUP \
             --file "lugforth-$VERSION-x86_64.AppImage" \
             --update-info "gh-releases-zsync|luginf|lugforth|latest|lugforth-*x86_64.AppImage.zsync" \
             --out dist
