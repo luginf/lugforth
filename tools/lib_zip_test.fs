@@ -46,7 +46,9 @@ variable zfail
 
 2variable zscript   2variable zwho
 : try ( a n -- )   \ runs the copy of lugforth T/a n on the script, far from any lib/
-   s" cd /tmp && env -u LUGFORTH_LIB -u LUGFORTH_EXAMPLES timeout 30 " +c  +t s" /" +c  +c
+   \ timeout is of GNU: macOS has none (MacPorts and Homebrew call theirs gtimeout)
+   s" cd /tmp && T=; command -v timeout > /dev/null && T='timeout 30'; " +c
+   s" env -u LUGFORTH_LIB -u LUGFORTH_EXAMPLES $T " +c  +t s" /" +c  +c
    s"  " +c  +t s" /" +c  zscript 2@ +c  s"  </dev/null > " +c  +t s" /out.txt 2>&1" +c  run ;
 : check ( sa sn ka kn -- )   \ the copy ran: its output has the key
    2>r  2dup zwho 2!  try

@@ -2349,7 +2349,7 @@ Le jeu de plateau d'Éric Forgeot, récrit de zéro d'après le
 pyhalebarde en Python : règles et ordinateur dans `halebarde.fs` (Forth
 standard, l'état dans un bloc de 160 octets qu'on copie pour chercher et
 pour reprendre un coup), `halebarde_play.fs`, `ui_halebarde.fs` (textes
-en français). Les règles telles que jouées, les choix faits là où les
+en français ou en anglais). Les règles telles que jouées, les choix faits là où les
 sources divergeaient, les niveaux et l'outil de parties entre
 ordinateurs : son `README.md`.
 
@@ -2378,6 +2378,17 @@ ordinateurs : son `README.md`.
   Les tours de plus de 2 actions se cherchent en faisceau (`beam`) ; sur
   la règle 0 il a donné les mêmes résultats qu'essayer toutes les paires
   (100 parties chacun).
+- 2026-12-18 : une traduction anglaise, par défaut, le français se
+  choisit au bas du menu Affichage (préférence `lang`). `ui` ne sait pas
+  renommer un élément de menu : un changement refait la fenêtre.
+  L'action appelle `ui-quit`, et `again`, après `ui-run`, la reconstruit
+  dans l'autre langue (`rebuild`) ; la partie continue où elle en était.
+  `gfx_halebarde.fs` règle le mot différé `relabel` pour refaire ses
+  menus dans la même fenêtre SDL. Testé : IUP sous Xvfb avec xdotool
+  (clics de menu, un coup gardé, l'ordinateur qui joue ensuite,
+  Quitter), SDL sous Xvfb (les règles en anglais tiennent dans le
+  cadre), la page web dans Chromium sans écran. Pas essayé : Haiku,
+  Windows.
 
 ## L'illusion du carrousel (examples/graphics/gl_carousel.fs) - 2026-12-16
 

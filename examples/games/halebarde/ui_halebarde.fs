@@ -14,9 +14,9 @@
 
 \ Halebarde et Gonfanon in a window of the ui words, against the computer:
 \ the rules of halebarde.fs, the game of halebarde_play.fs. This file only
-\ draws and listens. The texts of the window are in French, as the game.
+\ draws and listens. Its texts are in English or in French (menu View).
 \   lugforth examples/games/halebarde/ui_halebarde.fs
-\ The menu Affichage gives the symbols of the first board for the pieces, and
+\ The menu View gives the symbols of the first board for the pieces, and
 \ the whole board with both camps (the camps are only drawn: the rules are
 \ those of the field alone).
 \ Click a piece (on the field, or in your reserve at the side), then where
@@ -35,9 +35,9 @@ include ../ui_prefs.fs
 44 value cell-size
 0 value board-x   0 value board-y     \ the top left of the field on the canvas
 0 value w-status   0 value w-info
-create w-ticks 22 cells allot   \ levels of white 0-2, of black 3-5, the four games 6-9,
+create w-ticks 24 cells allot   \ levels of white 0-2, of black 3-5, the four games 6-9,
    \ pause 10, rules 12-15 (2 and 3 pieces of any corps: 11 and 21), pieces 16-17,
-   \ board 18-19, numbers 20
+   \ board 18-19, numbers 20, languages 22-23
 0 value hide-coords   \ true: no row numbers, no column letters
 0 value piece-style   \ 0 pictures, 1 the symbols of the first board
 0 value full-board    \ true: the whole board with both camps, as first drawn
@@ -279,52 +279,61 @@ create text 100 allot   0 value text#
    hide-coords 0= if coordinates then
    0 draw-reserve  1 draw-reserve  0 draw-entered  1 draw-entered ;
 
-( ---- What the labels say ---- )
-: side+ ( s -- )   if s" Les Noirs" else s" Les Blancs" then text+ ;
+( ---- What the labels say, in French or in English ---- )
+1 value lang   \ 0 French, 1 English (at first): chosen in the menu View, kept in the prefs
+: tr ( fr-a fr-n en-a en-n -- a n )   lang if 2swap then 2drop ;
+: tr+ ( fr-a fr-n en-a en-n -- )   tr text+ ;
+: side+ ( s -- )   if s" Les Noirs" s" Black" else s" Les Blancs" s" White" then tr+ ;
 : corps+ ( kind -- )
-   case soldier of s" soldats" text+ endof  archer of s" archers" text+ endof
-        watchman of s" guetteurs" text+ endof endcase ;
+   case soldier of s" soldats" s" soldiers" tr+ endof  archer of s" archers" text+ endof
+        watchman of s" guetteurs" s" watchmen" tr+ endof endcase ;
 : used+ ( -- )   \ the corps already chosen this turn
    4 1 do i kind-used? if bl-text i corps+ then loop ;
 : left+ ( -- )   \ what the side to play may still do
    st-turns c@ 2 < turn-rule 2 < or if
      actions-left num+  actions-left 1 > if s"  actions" else s"  action" then text+
-     st-turns c@ 2 < if s"  (mise en place)" text+ then exit
+     st-turns c@ 2 < if s"  (mise en place)" s"  (setting up)" tr+ then exit
    then
    st-kinds c@ 0= if
-     turn-rule 2 = if s" choisissez un corps" else s" choisissez deux corps" then text+
+     turn-rule 2 = if s" choisissez un corps" s" choose one kind"
+     else s" choisissez deux corps" s" choose two kinds" then tr+
    else
-     s" corps joués :" text+ used+
-     turn-rule 3 = kinds-used 2 < and if s"  (encore un au choix)" text+ then
+     s" corps joués :" s" kinds played:" tr+ used+
+     turn-rule 3 = kinds-used 2 < and if s"  (encore un au choix)" s"  (one more, any)" tr+ then
    then ;
 : rule-name+ ( -- )
    twin-rule turn-rule 2 < and if
-     turn-rule if s" trois pions au choix" else s" deux pions au choix" then text+ exit
+     turn-rule if s" trois pions au choix" s" three pieces, any"
+     else s" deux pions au choix" s" two pieces, any" then tr+ exit
    then
    turn-rule case
-     0 of s" deux pions" text+ endof  1 of s" trois pions" text+ endof
-     2 of s" un corps entier" text+ endof  3 of s" deux corps entiers" text+ endof
+     0 of s" deux pions" s" two pieces" tr+ endof
+     1 of s" trois pions" s" three pieces" tr+ endof
+     2 of s" un corps entier" s" a whole kind" tr+ endof
+     3 of s" deux corps entiers" s" two whole kinds" tr+ endof
    endcase ;
 : status ( -- )
    text0
-   over? if winner side+ s"  gagnent !" text+
-   else computer both-sides = paused 0<> and thinking 0= and if s" En pause" text+
-   else thinking computer both-sides = or if side side+ s"  jouent..." text+
+   over? if winner side+ s"  gagnent !" s"  wins!" tr+
+   else computer both-sides = paused 0<> and thinking 0= and if s" En pause" s" Paused" tr+
+   else thinking computer both-sides = or if side side+ s"  jouent..." s"  is playing..." tr+
    else
-     computer 0< if side side+ s"  : " text+ else s" À vous : " text+ then
+     computer 0< if side side+ s"  : " s" : " tr+ else s" À vous : " s" Your turn: " tr+ then
      left+
    then then then
    w-status show
    text0
    computer case
-     -1 of s" Deux joueurs" text+ endof
+     -1 of s" Deux joueurs" s" Two players" tr+ endof
      both-sides of
-       s" Ordinateur contre ordinateur (Blancs niveau " text+ 0 side-level@ num+
-       s" , Noirs niveau " text+ 1 side-level@ num+ s" )" text+ endof
-     s" Vous avez " text+ dup if s" les Blancs (à gauche)" else s" les Noirs (à droite)" then text+
-     s" , niveau " text+ dup side-level@ num+
+       s" Ordinateur contre ordinateur (Blancs niveau " s" Computer against computer (White level " tr+
+       0 side-level@ num+
+       s" , Noirs niveau " s" , Black level " tr+ 1 side-level@ num+ s" )" text+ endof
+     s" Vous avez " s" You have " tr+
+     dup if s" les Blancs (à gauche)" s" White (left)" else s" les Noirs (à droite)" s" Black (right)" then tr+
+     s" , niveau " s" , level " tr+ dup side-level@ num+
    endcase
-   s" . Par tour : " text+ rule-name+
+   s" . Par tour : " s" . Each turn: " tr+ rule-name+
    w-info show ;
 : ticked? ( i -- f )
    dup 3 < if 1+ 0 side-level@ = exit then
@@ -337,8 +346,9 @@ create text 100 allot   0 value text#
         9 of computer both-sides = endof  10 of paused 0<> endof
         20 of hide-coords 0= endof
         16 of piece-style 0= endof  17 of piece-style 1 = endof
-        18 of full-board 0= endof  19 of full-board 0<> endof  0 swap endcase ;
-: ticks ( -- )   22 0 do i ticked? i tick-at @ ui-value! loop ;
+        18 of full-board 0= endof  19 of full-board 0<> endof
+        22 of lang 0= endof  23 of lang 0<> endof  0 swap endcase ;
+: ticks ( -- )   24 0 do i ticked? i tick-at @ ui-value! loop ;
 : refresh ( -- )   layout ui-erase board-backdrop draw-board status ;
 
 ( ---- The computer: one action after the other, to be seen ---- )
@@ -419,7 +429,42 @@ defer next-tick
      [char] p of pause! endof
      dup [char] 1 [char] 4 within if dup [char] 0 - both-levels then
    endcase ;
+\ The menus cannot be renamed: another language makes the window again.
+\ Here ui-run ends and the end of this file builds the window again;
+\ gfx_halebarde.fs makes its menus again in the window it has.
+0 value rebuild
+: relaunch ( -- )   -1 to rebuild  ui-quit ;
+defer relabel   ' relaunch is relabel
+: lang! ( n -- )
+   dup lang = if drop ticks exit then
+   dup to lang  s" lang" pref!  halt  relabel ;
+: french 0 lang! ;   : english 1 lang! ;
 : rules ( -- )
+   lang if
+r| Aim: bring your 4 watchmen into the enemy camp (the column at the far
+end, opposite).
+
+First turn: up to 6 pieces enter on your column.
+Then, as chosen in the menu Variants: 2 pieces of two kinds, 3 pieces
+(one of each kind), the same of any kinds, every piece of one kind, or
+every piece of two kinds.
+A piece acts once a turn at most: it enters, moves or attacks.
+A soldier wounds a watchman only if another piece of its side, of any
+kind, touches that watchman.
+A turn may end early.
+
+Soldier (halberd): 3 movement points, climbing a hill costs 2. Attacks
+by taking the place of a soldier or an archer; of a watchman only with
+a support (see above).
+
+Archer (bow): 2 squares in a straight line or 1 diagonally. From a
+hill, it shoots at the same range without moving.
+
+Watchman (eye): 2 steps, on the plain only, does not attack. Wounded,
+it goes back to the reserve.
+
+One goes through one's own pieces, not through those of the enemy.|
+   else
 r| But : faire entrer vos 4 guetteurs dans le camp adverse (la colonne
 du bout, en face).
 
@@ -442,7 +487,8 @@ colline, il tire à la même portée sans bouger.
 Guetteur (oeil) : 2 pas, en plaine seulement, n'attaque pas. Blessé, il
 retourne en réserve.
 
-On traverse ses pions, pas ceux de l'adversaire.| ui-message ;
+On traverse ses pions, pas ceux de l'adversaire.|
+   then ui-message ;
 
 : build ( -- )
    s" Halebarde et Gonfanon" ui-window
@@ -450,48 +496,60 @@ On traverse ses pions, pas ceux de l'adversaire.| ui-message ;
      cell-size 248 * 10 /  cell-size 8 *  ['] on-mouse ui-canvas
      ['] refresh ui-onresize
      ui-row[
-       s" Fin du tour" ['] end-turn! ui-button
-       s" Annuler" ['] undo! ui-button
-       s" Nouvelle partie" ['] new-game! ui-button
+       s" Fin du tour" s" End turn" tr ['] end-turn! ui-button
+       s" Annuler" s" Undo" tr ['] undo! ui-button
+       s" Nouvelle partie" s" New game" tr ['] new-game! ui-button
      ]ui-row
      s" " ui-label   ui-last to w-info
-   s" Jeu" ui-menu[
-     s" Nouvelle partie" ['] new-game! ui-item
-     s" Fin du tour" ['] end-turn! ui-item
-     s" Annuler" ['] undo! ui-item
-     s" Vous (Blancs) contre l'ordinateur" ['] play-white ui-check-item 6 tick-at !
-     s" Vous (Noirs) contre l'ordinateur" ['] play-black ui-check-item 7 tick-at !
-     s" Deux joueurs" ['] two! ui-check-item 8 tick-at !
-     s" Ordinateur contre ordinateur" ['] computers! ui-check-item 9 tick-at !
-     s" Pause de l'ordinateur" ['] pause! ui-check-item 10 tick-at !
-     s" Quitter" ['] ui-quit ui-item
+   s" Jeu" s" Game" tr ui-menu[
+     s" Nouvelle partie" s" New game" tr ['] new-game! ui-item
+     s" Fin du tour" s" End turn" tr ['] end-turn! ui-item
+     s" Annuler" s" Undo" tr ['] undo! ui-item
+     s" Vous (Blancs) contre l'ordinateur" s" You (White) against the computer" tr
+       ['] play-white ui-check-item 6 tick-at !
+     s" Vous (Noirs) contre l'ordinateur" s" You (Black) against the computer" tr
+       ['] play-black ui-check-item 7 tick-at !
+     s" Deux joueurs" s" Two players" tr ['] two! ui-check-item 8 tick-at !
+     s" Ordinateur contre ordinateur" s" Computer against computer" tr
+       ['] computers! ui-check-item 9 tick-at !
+     s" Pause de l'ordinateur" s" Computer paused" tr ['] pause! ui-check-item 10 tick-at !
+     s" Quitter" s" Quit" tr ['] ui-quit ui-item
    ]ui-menu
-   s" Niveau" ui-menu[
-     s" Ordinateur blanc : 1 (facile)" ['] white-1 ui-check-item 0 tick-at !
-     s" Ordinateur blanc : 2" ['] white-2 ui-check-item 1 tick-at !
-     s" Ordinateur blanc : 3 (fort)" ['] white-3 ui-check-item 2 tick-at !
-     s" Ordinateur noir : 1 (facile)" ['] black-1 ui-check-item 3 tick-at !
-     s" Ordinateur noir : 2" ['] black-2 ui-check-item 4 tick-at !
-     s" Ordinateur noir : 3 (fort)" ['] black-3 ui-check-item 5 tick-at !
+   s" Niveau" s" Level" tr ui-menu[
+     s" Ordinateur blanc : 1 (facile)" s" White computer: 1 (easy)" tr
+       ['] white-1 ui-check-item 0 tick-at !
+     s" Ordinateur blanc : 2" s" White computer: 2" tr ['] white-2 ui-check-item 1 tick-at !
+     s" Ordinateur blanc : 3 (fort)" s" White computer: 3 (strong)" tr
+       ['] white-3 ui-check-item 2 tick-at !
+     s" Ordinateur noir : 1 (facile)" s" Black computer: 1 (easy)" tr
+       ['] black-1 ui-check-item 3 tick-at !
+     s" Ordinateur noir : 2" s" Black computer: 2" tr ['] black-2 ui-check-item 4 tick-at !
+     s" Ordinateur noir : 3 (fort)" s" Black computer: 3 (strong)" tr
+       ['] black-3 ui-check-item 5 tick-at !
    ]ui-menu
-   s" Variantes" ui-menu[
-     s" Tout un corps (règle actuelle)" ['] rule-2 ui-check-item 14 tick-at !
+   s" Variantes" s" Variants" tr ui-menu[
+     s" Tout un corps (règle actuelle)" s" A whole kind (current rule)" tr
+       ['] rule-2 ui-check-item 14 tick-at !
      s" ────────────────" ['] no-action ui-item   \ a separating line: ui has none
-     s" 2 pions, de deux corps" ['] rule-0 ui-check-item 12 tick-at !
-     s" 2 pions, au choix" ['] any-2 ui-check-item 11 tick-at !
-     s" 3 pions, un par corps" ['] rule-1 ui-check-item 13 tick-at !
-     s" 3 pions, au choix" ['] any-3 ui-check-item 21 tick-at !
-     s" Deux corps entiers (règle d'origine)" ['] rule-3 ui-check-item 15 tick-at !
+     s" 2 pions, de deux corps" s" 2 pieces, of two kinds" tr ['] rule-0 ui-check-item 12 tick-at !
+     s" 2 pions, au choix" s" 2 pieces, any" tr ['] any-2 ui-check-item 11 tick-at !
+     s" 3 pions, un par corps" s" 3 pieces, one of each kind" tr ['] rule-1 ui-check-item 13 tick-at !
+     s" 3 pions, au choix" s" 3 pieces, any" tr ['] any-3 ui-check-item 21 tick-at !
+     s" Deux corps entiers (règle d'origine)" s" Two whole kinds (first rule)" tr
+       ['] rule-3 ui-check-item 15 tick-at !
    ]ui-menu
-   s" Affichage" ui-menu[
-     s" Pions illustrés" ['] pictures ui-check-item 16 tick-at !
-     s" Pions d'origine" ['] symbols ui-check-item 17 tick-at !
-     s" Champ de bataille" ['] battlefield ui-check-item 18 tick-at !
-     s" Plateau complet" ['] whole-board ui-check-item 19 tick-at !
-     s" Numéros et lettres" ['] coords! ui-check-item 20 tick-at !
+   s" Affichage" s" View" tr ui-menu[
+     s" Pions illustrés" s" Pictured pieces" tr ['] pictures ui-check-item 16 tick-at !
+     s" Pions d'origine" s" Pieces of the first board" tr ['] symbols ui-check-item 17 tick-at !
+     s" Champ de bataille" s" Battlefield" tr ['] battlefield ui-check-item 18 tick-at !
+     s" Plateau complet" s" Whole board" tr ['] whole-board ui-check-item 19 tick-at !
+     s" Numéros et lettres" s" Numbers and letters" tr ['] coords! ui-check-item 20 tick-at !
+     s" ────────────────" ['] no-action ui-item
+     s" Français" ['] french ui-check-item 22 tick-at !   \ each in its own language
+     s" English" ['] english ui-check-item 23 tick-at !
    ]ui-menu
-   s" Aide" ui-menu[
-     s" Les règles" ['] rules ui-item
+   s" Aide" s" Help" tr ui-menu[
+     s" Les règles" s" The rules" tr ['] rules ui-item
    ]ui-menu
    ['] on-key ui-onkey ;
 
@@ -503,7 +561,10 @@ On traverse ses pions, pas ceux de l'adversaire.| ui-message ;
    0 s" pieces" pref@  0<> 1 and to piece-style
    0 s" view" pref@  0<> to full-board
    0 s" nocoords" pref@  0<> to hide-coords
+   1 s" lang" pref@  0<> 1 and to lang
    turn-rule s" rule" pref@  dup 0 4 within if to turn-rule else drop then ;
+\ the window again, in the other language: the game goes on where it was
+: again ( -- )   begin rebuild while  0 to rebuild  build refresh ticks tick ui-run  repeat ;
 
 [defined] halebarde-no-run [if] [else]
 ms-ticks halebarde-seed !
@@ -513,5 +574,6 @@ restart
 ticks
 tick
 ui-run
+again
 bye
 [then]

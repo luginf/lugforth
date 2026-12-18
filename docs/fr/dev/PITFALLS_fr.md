@@ -616,6 +616,16 @@ Apple silicon, qui n'a que le nouveau. `posix.fs` prend
 Toute autre fonction d'une structure qui a changé (`stat`, `fstat`)
 demandera la même chose si elle est un jour liée avec `dlsym`.
 
+Les autres tests de `ninja posix` qui échouaient sur ce Mac : tout
+binaire de macOS est indépendant de sa position, donc `restore` refuse
+l'image d'un autre lancement, comme sous Termux (`ports/posix/BUILD`
+l'attend là aussi) ; macOS n'a pas `timeout` (GNU), que
+`tools/lib_zip_test.fs` n'emploie plus que s'il existe ; et `lugforth`
+et `lugforth-mini` lancent `ansi_compat_tests.fs` en même temps dans le
+même dossier, donc ses fichiers temporaires portent le nom de `here`
+(`tmp-name`), qui diffère de l'un à l'autre : une VM lente a montré la
+course.
+
 ## Tactile sur le web: le pointeur reste, une table de touches se périme (2026-12-04)
 
 Un doigt qui quitte la vitre laisse le pointeur à sa dernière place

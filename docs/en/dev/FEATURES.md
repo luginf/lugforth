@@ -2381,7 +2381,7 @@ The board game of Éric Forgeot, rewritten from scratch from the Python
 pyhalebarde (rules in its README): engine and computer
 in `halebarde.fs` (standard Forth, state in one block of 160 bytes copied
 to search and to take back), `halebarde_play.fs`, `ui_halebarde.fs`
-(French texts). Rules as played, the choices made where the sources
+(texts in French or English). Rules as played, the choices made where the sources
 disagreed, levels and the self play tool: its `README.md`.
 
 - The search works by turns (pairs of actions), not by actions as the
@@ -2406,6 +2406,15 @@ disagreed, levels and the self play tool: its `README.md`.
   (75 to 24). Table in the README.
   Turns over 2 actions use a beam search (`beam`); on rule 0 it gave the
   same results as trying every pair (100 games each).
+- 2026-12-18: an English translation, the default, French chosen at the
+  end of the menu View (pref `lang`). `ui` cannot rename a menu item, so
+  a change makes the window again: the action calls `ui-quit`, and
+  `again`, after `ui-run`, builds it in the other language (`rebuild`);
+  the game goes on where it was. `gfx_halebarde.fs` sets the deferred
+  `relabel` to make its menus again in the same SDL window. Tested: IUP
+  under Xvfb with xdotool (menu clicks, a move kept, the computer
+  playing after, Quitter), SDL under Xvfb (English rules fit the box),
+  the web page in headless Chromium. Not tried: Haiku, Windows.
 
 ## The carousel illusion (examples/graphics/gl_carousel.fs) - 2026-12-16
 

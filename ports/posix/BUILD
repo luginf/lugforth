@@ -107,8 +107,9 @@ Alias('posix', ' '.join([
               '$dst/posix/lugforth -e include tools/lib_zip_test.fs -e lib-zip-test $dst/posix/lugforth bye '
               '< /dev/null > $dst/tests/posix_lib_zip_test.out 2>&1 && '
               'grep -q "lib_zip_test: all ok" $dst/tests/posix_lib_zip_test.out'),
-  # A position independent binary (Termux: Android wants one) is loaded elsewhere at each
-  # run: restore must then refuse the image of another run instead of jumping into it.
+  # A position independent binary (Termux: Android wants one; macOS: all its binaries) is
+  # loaded elsewhere at each run: restore must then refuse the image of another run
+  # instead of jumping into it.
   TestCommand(' '.join(['$dst/tests/posix_save_restore_test.out',
                         '$dst/tests/posix_save_restore.bin']),
               '$dst/posix/lugforth',
@@ -117,7 +118,7 @@ Alias('posix', ' '.join([
               ('echo "layers-all restore $dst/tests/posix_save_restore.bin bye" | '
                '$dst/posix/lugforth >> $dst/tests/posix_save_restore_test.out 2>&1 && '
                'grep -q "saved by another run" $dst/tests/posix_save_restore_test.out'
-               if TERMUX else
+               if TERMUX or sys.platform == 'darwin' else
                'echo "layers-all restore $dst/tests/posix_save_restore.bin 4 foosquare 16 <> posix sysexit" | '
                '$dst/posix/lugforth >> $dst/tests/posix_save_restore_test.out')),
 ]))

@@ -7,12 +7,13 @@ Python (pyhalebarde): no code and no picture of it is reused.
     lugforth examples/games/halebarde/ui_halebarde.fs
 
 A window of the `ui` words (IUP on Linux and Windows, or the native
-library on Haiku). Its texts are in French. At first you play white
-against the computer. The menu Jeu gives you either side, two players,
-or the computer against itself (with a pause); Niveau gives each side of
-the computer its level, Variantes the rule of a turn.
+library on Haiku). Its texts are in English, or in French, chosen at
+the end of the menu View (Affichage), kept for the next time. At first
+you play white against the computer. The menu Game gives you either
+side, two players, or the computer against itself (with a pause); Level
+gives each side of the computer its level, Variants the rule of a turn.
 
-The menu Affichage draws the pieces as pictures or with the symbols of
+The menu View draws the pieces as pictures or with the symbols of
 the first board (soldier a cross, archer a cross between two bars,
 watchman a square with a double mark), and the battlefield alone, in its
 corridor of one square that no piece enters, or the whole board with both
@@ -45,7 +46,7 @@ column A, black on column O. The aim: 4 watchmen onto the other side's
 column, where they enter its camp.
 
 First turn of a side: up to 6 entries. Then, as chosen in the menu
-Variantes (`turn-rule` in the engine), a piece acting once a turn at
+Variants (`turn-rule` in the engine), a piece acting once a turn at
 most:
 
 | rule | a turn |
@@ -57,7 +58,7 @@ most:
 
 For rules 0 and 1, a side that has lost all its soldiers or all its
 archers may use two pieces of one kind. The menu also gives both rules
-"au choix": the same numbers of pieces, of any kinds, from the start.
+"any": the same numbers of pieces, of any kinds, from the start.
 An action is an entry, a move or an attack. A turn may end early.
 
 | piece | moves | attacks |

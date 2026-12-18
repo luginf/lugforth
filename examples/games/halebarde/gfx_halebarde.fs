@@ -109,7 +109,9 @@ create crossings 64 cells allot   0 value #crossings
 
 ( ---- The window: two lines of text, the canvas, buttons, menus ---- )
 0 value canvas-w   0 value canvas-h   0 value mouse-xt   0 value key-xt
-: ui-window ( a n -- )   win-w win-h screen  title ;
+0 value screen-open
+: ui-window ( a n -- )   \ the second time (another language), the same window
+   screen-open 0= if win-w win-h screen  -1 to screen-open then  title ;
 create label-text 3 128 * allot   create label-len 3 cells allot
 label-len 3 cells erase   0 value #labels
 : ui-text! ( a n w -- )
@@ -287,6 +289,12 @@ previous
 [defined] halebarde-no-run [if] [else] 1 constant halebarde-no-run [then]
 include ui_halebarde.fs
 ' refresh to paint-xt
+\ another language: the labels, buttons and menus made again, in this window
+: relabel-here ( -- )
+   0 to #labels  0 to #buttons  0 to #menus  0 to #items  item-on #items-max cells erase
+   -1 to open-menu  0 to help-n
+   build ticks  -1 to dirty ;   \ its one timer goes on
+' relabel-here is relabel
 
 halebarde-gfx-test [if] [else]
 ms-ticks halebarde-seed !

@@ -381,34 +381,40 @@ s" -1 throw" ' evaluate catch nip nip constant eval-caught
 : test-refill-evaluate   rf-eval 0 =assert ;
 ( The files are not emulated on the ESP32 simulator. )
 DEFINED? esp 0= [IF]
+( ninja runs these tests with lugforth and lugforth-mini at once, in the same folder: )
+( each takes its own file names, made from here, which differs from one to the other )
+here constant tmp-id
+create tmp-buf 64 allot   0 value tmp-n
+: tmp+ ( a n -- ) tmp-buf tmp-n + swap dup +to tmp-n cmove ;
+: tmp-name ( a n -- a' n' ) 0 to tmp-n  tmp+  tmp-id 0 <# #s #> tmp+  s" .tmp" tmp+  tmp-buf tmp-n ;
 : test-file-ud   ( the file size and position are double cell numbers )
-   s" fileud.tmp" w/o create-file throw >r
+   s" fileud" tmp-name w/o create-file throw >r
    s" 0123456789" r@ write-file throw
    r@ file-size throw 10 0 d= assert
    r> close-file throw
-   s" fileud.tmp" r/w open-file throw >r
+   s" fileud" tmp-name r/w open-file throw >r
    4 0 r@ reposition-file throw
    r@ file-position throw 4 0 d= assert
    3 0 r@ resize-file throw
    r@ file-size throw 3 0 d= assert
    r> close-file throw
-   s" fileud.tmp" delete-file throw ;
+   s" fileud" tmp-name delete-file throw ;
 create rl-buf 16 allot
 : test-read-line
-   s" readline.tmp" w/o create-file throw >r
+   s" readline" tmp-name w/o create-file throw >r
    s" ab" r@ write-line throw   s" " r@ write-line throw   s" cde" r@ write-file throw
    r> close-file throw
-   s" readline.tmp" r/o open-file throw >r
+   s" readline" tmp-name r/o open-file throw >r
    rl-buf 16 r@ read-line throw -1 =assert 2 =assert
    rl-buf 16 r@ read-line throw -1 =assert 0 =assert
    rl-buf 2 r@ read-line throw -1 =assert 2 =assert
    rl-buf 16 r@ read-line throw -1 =assert 1 =assert
    rl-buf 16 r@ read-line throw 0 =assert 0 =assert
    r> close-file throw
-   s" readline.tmp" delete-file throw ;
+   s" readline" tmp-name delete-file throw ;
 : test-file-status
-   s" fileud.tmp" file-status nip 0<> assert
-   s" fileud.tmp" w/o create-file throw close-file throw
-   s" fileud.tmp" file-status nip 0= assert
-   s" fileud.tmp" delete-file throw ;
+   s" fileud" tmp-name file-status nip 0<> assert
+   s" fileud" tmp-name w/o create-file throw close-file throw
+   s" fileud" tmp-name file-status nip 0= assert
+   s" fileud" tmp-name delete-file throw ;
 [THEN]

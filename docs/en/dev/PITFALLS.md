@@ -594,6 +594,15 @@ runs on Apple silicon, which has only the new one. `posix.fs` takes
 Any other function of a structure that changed (`stat`, `fstat`) needs
 the same if it is ever bound with `dlsym`.
 
+The other tests of `ninja posix` that failed on that Mac: every binary
+of macOS is position independent, so `restore` refuses the image of
+another run, as on Termux (`ports/posix/BUILD` expects it there too);
+macOS has no `timeout` (GNU), which `tools/lib_zip_test.fs` now uses only
+when it is there; and `lugforth` and `lugforth-mini` run
+`ansi_compat_tests.fs` at once in the same folder, so its temporary
+files are named after `here` (`tmp-name`), which differs between them:
+a slow VM made the race show.
+
 ## Touch on the web: the pointer stays, a key table goes stale (2026-12-04)
 
 A finger that leaves the glass keeps the last place of the pointer
