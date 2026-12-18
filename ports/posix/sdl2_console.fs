@@ -21,8 +21,8 @@
 \ Needs only libSDL2. Keys come from SDL text input, so the native keyboard of
 \ Android shows up. When a program opens its own screen (screen), the console
 \ window is replaced; it comes back at the next key.
-\ The font is a bitmap of 8x16, derived from DejaVu Sans Mono (Bitstream Vera
-\ license), drawn at a whole multiple.
+\ The built-in font is Spleen (Frederic Cambus, BSD license, spleen_font.fs) in
+\ 8x16, 12x24 and 16x32, drawn at a whole multiple: the biggest that fits the size.
 \
 \ `smooth-font` before `console` uses a TrueType font if SDL_ttf and a font file are
 \ found (LUGFORTH_FONT, or DejaVu Sans Mono of the system).
@@ -62,104 +62,6 @@ z" getenv" 1 sysfunc c-getenv ( z -- z )
 : win? ( -- f )   \ Windows sets OS=Windows_NT
   z" OS" c-getenv ?dup if z>s s" Windows_NT" compare 0= else 0 then ;
 $0303 constant SDL_TEXTINPUT
-
-( ---- Font: 95 glyphs, from space to tilde, 16 rows of 8 bits each ---- )
-create font-data
-  $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ space
-  $00 c, $00 c, $00 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $00 c, $18 c, $18 c, $00 c, $00 c, $00 c, $00 c,   \ !
-  $00 c, $00 c, $00 c, $2c c, $2c c, $2c c, $2c c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ "
-  $00 c, $00 c, $12 c, $16 c, $16 c, $7f c, $24 c, $2c c, $fe c, $68 c, $48 c, $48 c, $00 c, $00 c, $00 c, $00 c,   \ #
-  $00 c, $00 c, $00 c, $08 c, $3c c, $6e c, $68 c, $38 c, $1e c, $0a c, $4e c, $3c c, $08 c, $08 c, $00 c, $00 c,   \ $
-  $00 c, $00 c, $00 c, $70 c, $90 c, $90 c, $76 c, $18 c, $6e c, $0b c, $0b c, $0e c, $00 c, $00 c, $00 c, $00 c,   \ %
-  $00 c, $00 c, $00 c, $3c c, $60 c, $20 c, $30 c, $5b c, $cb c, $c6 c, $66 c, $3f c, $00 c, $00 c, $00 c, $00 c,   \ &
-  $00 c, $00 c, $00 c, $18 c, $18 c, $18 c, $18 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ '
-  $00 c, $0c c, $08 c, $18 c, $10 c, $10 c, $10 c, $10 c, $10 c, $10 c, $18 c, $08 c, $0c c, $00 c, $00 c, $00 c,   \ (
-  $00 c, $30 c, $10 c, $18 c, $18 c, $08 c, $08 c, $08 c, $08 c, $18 c, $18 c, $10 c, $30 c, $00 c, $00 c, $00 c,   \ )
-  $00 c, $00 c, $00 c, $10 c, $56 c, $3c c, $3c c, $56 c, $10 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ *
-  $00 c, $00 c, $00 c, $00 c, $18 c, $18 c, $18 c, $fe c, $18 c, $18 c, $18 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ +
-  $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $18 c, $18 c, $10 c, $10 c, $00 c, $00 c,   \ ,
-  $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $3c c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ -
-  $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $18 c, $18 c, $00 c, $00 c, $00 c, $00 c,   \ .
-  $00 c, $00 c, $00 c, $06 c, $04 c, $0c c, $08 c, $18 c, $10 c, $10 c, $30 c, $20 c, $60 c, $40 c, $00 c, $00 c,   \ /
-  $00 c, $00 c, $00 c, $3c c, $66 c, $66 c, $46 c, $5a c, $46 c, $66 c, $66 c, $3c c, $00 c, $00 c, $00 c, $00 c,   \ 0
-  $00 c, $00 c, $00 c, $78 c, $08 c, $08 c, $08 c, $08 c, $08 c, $08 c, $08 c, $3e c, $00 c, $00 c, $00 c, $00 c,   \ 1
-  $00 c, $00 c, $00 c, $3c c, $46 c, $06 c, $06 c, $0c c, $18 c, $30 c, $60 c, $7e c, $00 c, $00 c, $00 c, $00 c,   \ 2
-  $00 c, $00 c, $00 c, $3c c, $44 c, $06 c, $04 c, $3c c, $06 c, $06 c, $46 c, $7c c, $00 c, $00 c, $00 c, $00 c,   \ 3
-  $00 c, $00 c, $00 c, $0c c, $1c c, $14 c, $24 c, $64 c, $44 c, $fe c, $04 c, $04 c, $00 c, $00 c, $00 c, $00 c,   \ 4
-  $00 c, $00 c, $00 c, $7c c, $60 c, $60 c, $7c c, $06 c, $06 c, $06 c, $46 c, $7c c, $00 c, $00 c, $00 c, $00 c,   \ 5
-  $00 c, $00 c, $00 c, $3c c, $64 c, $40 c, $7c c, $66 c, $42 c, $42 c, $66 c, $3c c, $00 c, $00 c, $00 c, $00 c,   \ 6
-  $00 c, $00 c, $00 c, $7e c, $06 c, $04 c, $0c c, $08 c, $18 c, $18 c, $10 c, $30 c, $00 c, $00 c, $00 c, $00 c,   \ 7
-  $00 c, $00 c, $00 c, $3c c, $66 c, $66 c, $66 c, $3c c, $66 c, $42 c, $66 c, $3c c, $00 c, $00 c, $00 c, $00 c,   \ 8
-  $00 c, $00 c, $00 c, $3c c, $66 c, $46 c, $46 c, $66 c, $3e c, $06 c, $4c c, $38 c, $00 c, $00 c, $00 c, $00 c,   \ 9
-  $00 c, $00 c, $00 c, $00 c, $00 c, $18 c, $18 c, $00 c, $00 c, $00 c, $18 c, $18 c, $00 c, $00 c, $00 c, $00 c,   \ :
-  $00 c, $00 c, $00 c, $00 c, $00 c, $18 c, $18 c, $00 c, $00 c, $00 c, $18 c, $18 c, $10 c, $10 c, $00 c, $00 c,   \ ;
-  $00 c, $00 c, $00 c, $00 c, $00 c, $02 c, $1e c, $70 c, $70 c, $1e c, $02 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ <
-  $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $fe c, $00 c, $00 c, $fe c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ =
-  $00 c, $00 c, $00 c, $00 c, $00 c, $c0 c, $78 c, $0e c, $0e c, $78 c, $c0 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ >
-  $00 c, $00 c, $00 c, $3c c, $66 c, $06 c, $0c c, $18 c, $10 c, $00 c, $18 c, $18 c, $00 c, $00 c, $00 c, $00 c,   \ ?
-  $00 c, $00 c, $00 c, $3c c, $62 c, $42 c, $df c, $93 c, $93 c, $93 c, $df c, $40 c, $60 c, $1e c, $00 c, $00 c,   \ @
-  $00 c, $00 c, $00 c, $18 c, $18 c, $3c c, $2c c, $24 c, $66 c, $7e c, $42 c, $c3 c, $00 c, $00 c, $00 c, $00 c,   \ A
-  $00 c, $00 c, $00 c, $7c c, $46 c, $46 c, $46 c, $7c c, $46 c, $42 c, $46 c, $7c c, $00 c, $00 c, $00 c, $00 c,   \ B
-  $00 c, $00 c, $00 c, $1c c, $32 c, $60 c, $40 c, $40 c, $40 c, $60 c, $32 c, $1c c, $00 c, $00 c, $00 c, $00 c,   \ C
-  $00 c, $00 c, $00 c, $78 c, $4c c, $46 c, $46 c, $42 c, $46 c, $46 c, $4c c, $78 c, $00 c, $00 c, $00 c, $00 c,   \ D
-  $00 c, $00 c, $00 c, $7e c, $60 c, $60 c, $60 c, $7e c, $60 c, $60 c, $60 c, $7e c, $00 c, $00 c, $00 c, $00 c,   \ E
-  $00 c, $00 c, $00 c, $7e c, $60 c, $60 c, $60 c, $7e c, $60 c, $60 c, $60 c, $60 c, $00 c, $00 c, $00 c, $00 c,   \ F
-  $00 c, $00 c, $00 c, $3c c, $62 c, $40 c, $40 c, $4e c, $42 c, $42 c, $66 c, $3e c, $00 c, $00 c, $00 c, $00 c,   \ G
-  $00 c, $00 c, $00 c, $42 c, $42 c, $42 c, $42 c, $7e c, $42 c, $42 c, $42 c, $42 c, $00 c, $00 c, $00 c, $00 c,   \ H
-  $00 c, $00 c, $00 c, $7e c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $7e c, $00 c, $00 c, $00 c, $00 c,   \ I
-  $00 c, $00 c, $00 c, $3c c, $04 c, $04 c, $04 c, $04 c, $04 c, $04 c, $4c c, $78 c, $00 c, $00 c, $00 c, $00 c,   \ J
-  $00 c, $00 c, $00 c, $42 c, $44 c, $48 c, $70 c, $78 c, $48 c, $4c c, $46 c, $43 c, $00 c, $00 c, $00 c, $00 c,   \ K
-  $00 c, $00 c, $00 c, $60 c, $60 c, $60 c, $60 c, $60 c, $60 c, $60 c, $60 c, $7e c, $00 c, $00 c, $00 c, $00 c,   \ L
-  $00 c, $00 c, $00 c, $e6 c, $e6 c, $e6 c, $fa c, $da c, $da c, $c2 c, $c2 c, $c2 c, $00 c, $00 c, $00 c, $00 c,   \ M
-  $00 c, $00 c, $00 c, $62 c, $62 c, $72 c, $52 c, $5a c, $4a c, $4e c, $46 c, $46 c, $00 c, $00 c, $00 c, $00 c,   \ N
-  $00 c, $00 c, $00 c, $3c c, $66 c, $46 c, $42 c, $42 c, $42 c, $46 c, $66 c, $3c c, $00 c, $00 c, $00 c, $00 c,   \ O
-  $00 c, $00 c, $00 c, $7c c, $66 c, $62 c, $62 c, $66 c, $7c c, $60 c, $60 c, $60 c, $00 c, $00 c, $00 c, $00 c,   \ P
-  $00 c, $00 c, $00 c, $3c c, $66 c, $46 c, $42 c, $42 c, $42 c, $46 c, $66 c, $3c c, $0c c, $04 c, $00 c, $00 c,   \ Q
-  $00 c, $00 c, $00 c, $7c c, $46 c, $46 c, $46 c, $7c c, $4c c, $46 c, $42 c, $43 c, $00 c, $00 c, $00 c, $00 c,   \ R
-  $00 c, $00 c, $00 c, $3c c, $66 c, $40 c, $60 c, $3c c, $06 c, $02 c, $46 c, $3c c, $00 c, $00 c, $00 c, $00 c,   \ S
-  $00 c, $00 c, $00 c, $ff c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $00 c, $00 c, $00 c, $00 c,   \ T
-  $00 c, $00 c, $00 c, $46 c, $46 c, $46 c, $46 c, $46 c, $46 c, $46 c, $66 c, $3c c, $00 c, $00 c, $00 c, $00 c,   \ U
-  $00 c, $00 c, $00 c, $c2 c, $42 c, $66 c, $66 c, $24 c, $2c c, $3c c, $18 c, $18 c, $00 c, $00 c, $00 c, $00 c,   \ V
-  $00 c, $00 c, $00 c, $83 c, $c3 c, $c3 c, $da c, $5a c, $7a c, $6e c, $66 c, $66 c, $00 c, $00 c, $00 c, $00 c,   \ W
-  $00 c, $00 c, $00 c, $42 c, $66 c, $3c c, $18 c, $18 c, $3c c, $24 c, $66 c, $c3 c, $00 c, $00 c, $00 c, $00 c,   \ X
-  $00 c, $00 c, $00 c, $c2 c, $66 c, $24 c, $3c c, $18 c, $18 c, $18 c, $18 c, $18 c, $00 c, $00 c, $00 c, $00 c,   \ Y
-  $00 c, $00 c, $00 c, $7e c, $06 c, $04 c, $0c c, $18 c, $10 c, $30 c, $60 c, $7f c, $00 c, $00 c, $00 c, $00 c,   \ Z
-  $00 c, $1c c, $10 c, $10 c, $10 c, $10 c, $10 c, $10 c, $10 c, $10 c, $10 c, $10 c, $1c c, $00 c, $00 c, $00 c,   \ [
-  $00 c, $00 c, $00 c, $40 c, $60 c, $20 c, $30 c, $10 c, $10 c, $18 c, $08 c, $0c c, $04 c, $06 c, $00 c, $00 c,   \ backslash
-  $00 c, $38 c, $08 c, $08 c, $08 c, $08 c, $08 c, $08 c, $08 c, $08 c, $08 c, $08 c, $38 c, $00 c, $00 c, $00 c,   \ ]
-  $00 c, $00 c, $00 c, $18 c, $3c c, $64 c, $42 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ ^
-  $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $ff c, $00 c,   \ _
-  $00 c, $00 c, $30 c, $18 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ `
-  $00 c, $00 c, $00 c, $00 c, $00 c, $3c c, $46 c, $06 c, $3e c, $66 c, $46 c, $7e c, $00 c, $00 c, $00 c, $00 c,   \ a
-  $00 c, $60 c, $60 c, $60 c, $60 c, $7c c, $66 c, $62 c, $62 c, $62 c, $66 c, $7c c, $00 c, $00 c, $00 c, $00 c,   \ b
-  $00 c, $00 c, $00 c, $00 c, $00 c, $1c c, $32 c, $60 c, $60 c, $60 c, $32 c, $1c c, $00 c, $00 c, $00 c, $00 c,   \ c
-  $00 c, $06 c, $06 c, $06 c, $06 c, $3e c, $66 c, $46 c, $46 c, $46 c, $66 c, $3e c, $00 c, $00 c, $00 c, $00 c,   \ d
-  $00 c, $00 c, $00 c, $00 c, $00 c, $3c c, $66 c, $42 c, $7e c, $40 c, $62 c, $3c c, $00 c, $00 c, $00 c, $00 c,   \ e
-  $00 c, $0e c, $18 c, $10 c, $10 c, $7e c, $10 c, $10 c, $10 c, $10 c, $10 c, $10 c, $00 c, $00 c, $00 c, $00 c,   \ f
-  $00 c, $00 c, $00 c, $00 c, $00 c, $3e c, $66 c, $46 c, $46 c, $46 c, $66 c, $3e c, $06 c, $24 c, $38 c, $00 c,   \ g
-  $00 c, $60 c, $60 c, $60 c, $60 c, $7c c, $66 c, $66 c, $66 c, $66 c, $66 c, $66 c, $00 c, $00 c, $00 c, $00 c,   \ h
-  $00 c, $18 c, $00 c, $00 c, $00 c, $78 c, $18 c, $18 c, $18 c, $18 c, $18 c, $7e c, $00 c, $00 c, $00 c, $00 c,   \ i
-  $00 c, $08 c, $00 c, $00 c, $00 c, $38 c, $08 c, $08 c, $08 c, $08 c, $08 c, $08 c, $08 c, $18 c, $70 c, $00 c,   \ j
-  $00 c, $60 c, $60 c, $60 c, $60 c, $66 c, $6c c, $78 c, $78 c, $6c c, $66 c, $62 c, $00 c, $00 c, $00 c, $00 c,   \ k
-  $00 c, $70 c, $10 c, $10 c, $10 c, $10 c, $10 c, $10 c, $10 c, $10 c, $18 c, $0e c, $00 c, $00 c, $00 c, $00 c,   \ l
-  $00 c, $00 c, $00 c, $00 c, $00 c, $7e c, $5a c, $5a c, $5a c, $5a c, $5a c, $5a c, $00 c, $00 c, $00 c, $00 c,   \ m
-  $00 c, $00 c, $00 c, $00 c, $00 c, $7c c, $66 c, $66 c, $66 c, $66 c, $66 c, $66 c, $00 c, $00 c, $00 c, $00 c,   \ n
-  $00 c, $00 c, $00 c, $00 c, $00 c, $3c c, $66 c, $46 c, $42 c, $46 c, $66 c, $3c c, $00 c, $00 c, $00 c, $00 c,   \ o
-  $00 c, $00 c, $00 c, $00 c, $00 c, $7c c, $66 c, $62 c, $62 c, $62 c, $66 c, $7c c, $60 c, $60 c, $60 c, $00 c,   \ p
-  $00 c, $00 c, $00 c, $00 c, $00 c, $3e c, $66 c, $46 c, $46 c, $46 c, $66 c, $3e c, $06 c, $06 c, $06 c, $00 c,   \ q
-  $00 c, $00 c, $00 c, $00 c, $00 c, $3e c, $30 c, $30 c, $30 c, $30 c, $30 c, $30 c, $00 c, $00 c, $00 c, $00 c,   \ r
-  $00 c, $00 c, $00 c, $00 c, $00 c, $3c c, $64 c, $60 c, $3c c, $06 c, $46 c, $3c c, $00 c, $00 c, $00 c, $00 c,   \ s
-  $00 c, $00 c, $00 c, $10 c, $10 c, $7e c, $10 c, $10 c, $10 c, $10 c, $10 c, $1e c, $00 c, $00 c, $00 c, $00 c,   \ t
-  $00 c, $00 c, $00 c, $00 c, $00 c, $66 c, $66 c, $66 c, $66 c, $66 c, $66 c, $3e c, $00 c, $00 c, $00 c, $00 c,   \ u
-  $00 c, $00 c, $00 c, $00 c, $00 c, $42 c, $66 c, $64 c, $24 c, $3c c, $38 c, $18 c, $00 c, $00 c, $00 c, $00 c,   \ v
-  $00 c, $00 c, $00 c, $00 c, $00 c, $83 c, $c3 c, $da c, $5a c, $7e c, $6e c, $64 c, $00 c, $00 c, $00 c, $00 c,   \ w
-  $00 c, $00 c, $00 c, $00 c, $00 c, $66 c, $24 c, $38 c, $18 c, $3c c, $64 c, $46 c, $00 c, $00 c, $00 c, $00 c,   \ x
-  $00 c, $00 c, $00 c, $00 c, $00 c, $42 c, $66 c, $66 c, $24 c, $3c c, $18 c, $18 c, $18 c, $10 c, $70 c, $00 c,   \ y
-  $00 c, $00 c, $00 c, $00 c, $00 c, $7e c, $04 c, $0c c, $18 c, $30 c, $20 c, $7e c, $00 c, $00 c, $00 c, $00 c,   \ z
-  $00 c, $0e c, $18 c, $18 c, $18 c, $18 c, $70 c, $18 c, $18 c, $18 c, $18 c, $18 c, $0e c, $00 c, $00 c, $00 c,   \ {
-  $00 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $18 c, $00 c, $00 c,   \ vbar
-  $00 c, $70 c, $10 c, $18 c, $18 c, $18 c, $0e c, $18 c, $18 c, $18 c, $18 c, $10 c, $70 c, $00 c, $00 c, $00 c,   \ }
-  $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $72 c, $0e c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c, $00 c,   \ ~
 
 ( ---- The text grid: 1000 lines of up to 300 columns, a cell holds a Unicode code point of 4 bytes ---- )
 1000 constant con-lines
@@ -356,36 +258,84 @@ create base-map   ( the plain letter for each byte 128 to 255, for the bitmap fo
   put-char ;
 : con-type ( a n -- ) 0 ?do dup i + c@ con-putc loop drop ;
 
-( ---- The font: a bitmap, or TrueType when a desktop finds one ---- )
-( The glyphs as a texture: white where the bit is set )
-760 constant atlas-w
-create atlas-px atlas-w 16 * 4 * allot
-0 value atlas
-
-: atlas-row! ( g y bits -- )
-  { g y bits }
-  8 0 do
-    bits 7 i - rshift 1 and if $ffffffff else 0 then
-    y atlas-w * g 8 * + i + 4 * atlas-px + l!
-  loop
-;
-: build-atlas ( -- )
-  95 0 do  16 0 do  j i  font-data j 16 * + i + c@  atlas-row!  loop  loop ;
-: make-atlas ( -- )
-  build-atlas
-  renderer SDL_PIXELFORMAT_ARGB8888 0 atlas-w 16 SDL_CreateTexture to atlas
-  atlas 0 atlas-px atlas-w 4 * SDL_UpdateTexture drop
-  atlas SDL_BLENDMODE_BLEND SDL_SetTextureBlendMode drop
-;
-
+( ---- The font: Spleen built in, or TrueType when a desktop finds one ---- )
+0 value con-gen   ( counts the windows, a texture belongs to one )
+0 value hsize     ( the size of the text: half scales of 8x16, or points with TrueType )
+( The glyphs of spleen_font.fs, decoded once: base b 0 1 2 is 8x16, 12x24, 16x32 )
+211 constant sp-glyphs
+create sp-bits 27008 allot   0 value sp-ready
+0 value bacc   0 value bbits   0 value bout
+: b64v ( c -- n )   \ the value of a base64 letter, -1 for the others (the ends of lines)
+  dup [char] A [char] Z 1+ within if [char] A - exit then
+  dup [char] a [char] z 1+ within if [char] a - 26 + exit then
+  dup [char] 0 [char] 9 1+ within if [char] 0 - 52 + exit then
+  dup [char] + = if drop 62 exit then
+  [char] / = if 63 else -1 then ;
+: sp-decode ( -- )
+  sp-ready if exit then
+  0 to bacc   0 to bbits   0 to bout
+  spleen-b64 0 ?do
+    dup i + c@ b64v dup 0< if drop else
+      bacc 6 lshift or $ffffff and to bacc   6 +to bbits
+      bbits 8 >= if
+        -8 +to bbits   bout 27008 < if bacc bbits rshift 255 and sp-bits bout + c! then   1 +to bout
+      then
+    then
+  loop drop  -1 to sp-ready ;
+: sp-w ( b -- w ) 4 * 8 + ;
+: sp-bpr ( b -- n ) if 2 else 1 then ;   ( bytes in a row )
+: sp-gsize ( b -- n ) dup sp-w 2* swap sp-bpr * ;
+: sp-off ( b -- a ) sp-bits swap 0 ?do i sp-gsize sp-glyphs * + loop ;
+: sp-index ( cp -- k )   \ the glyph of any code point: else the plain letter, or ?
+  dup 32 127 within if 32 - exit then
+  dup 160 256 within if 65 - exit then
+  dup extras-find dup extras < if nip 191 + exit then drop
+  bm-base ;
+( The texture of a base: 32 glyphs a row, 7 rows, white where the bit is set )
+0 value sp-px   0 value sb   0 value sw   0 value sh   0 value sbpr   0 value stw
+0 value sga   0 value sgx   0 value sgy
+: sp-row ( y -- )
+  sw 0 do
+    dup sbpr * sga + i 3 rshift + c@  7 i 7 and - rshift 1 and if
+      $ffffffff  over sgy + stw * sgx + i + 4 * sp-px + l!
+    then
+  loop drop ;
+: sp-glyph ( k -- )
+  dup 31 and sw * to sgx   dup 5 rshift sh * to sgy
+  sb sp-gsize * sb sp-off + to sga
+  sh 0 do i sp-row loop ;
+: sp-make ( b -- texture )
+  dup to sb  sp-w dup to sw  2* to sh   sb sp-bpr to sbpr   sw 32 * to stw
+  sp-px 0= if 16 32 * 32 * 7 * 4 * allocate throw to sp-px then
+  sp-px stw sh 7 * * 4 * erase
+  sp-glyphs 0 do i sp-glyph loop
+  renderer SDL_PIXELFORMAT_ARGB8888 0 stw sh 7 * SDL_CreateTexture
+  dup 0 sp-px stw 4 * SDL_UpdateTexture drop
+  dup SDL_BLENDMODE_BLEND SDL_SetTextureBlendMode drop ;
+create sp-tex 3 cells allot   -1 value sp-gen
+: sp-tex@ ( b -- texture )   \ made once for each window
+  sp-gen con-gen <> if sp-tex 3 cells erase  con-gen to sp-gen then
+  dup cells sp-tex + @ ?dup if nip exit then
+  sp-decode  dup sp-make  dup rot cells sp-tex + ! ;
+( A size n is a cell of about 4n x 8n: the base and whole scale that fill most of it, )
+( a bigger base when it loses no more than 4 pixels )
+0 value fpx   0 value fbest
+: sp-span ( b -- px ) sp-w fpx over / * ;
+: sp-fit ( n -- b k )
+  4 * to fpx
+  0  3 0 do i sp-span max loop  4 - to fbest
+  0  3 0 do i sp-span fbest >= if drop i then loop
+  dup sp-w fpx swap / 1 max ;
+: bm-w ( n -- px ) sp-fit swap sp-w * ;   ( the width of a cell at that size )
+0 value atlas   0 value cur-b   1 value cur-k
 create gsrc 16 allot
 create gdst 16 allot
-: bm-cell ( size -- cw ch ) dup 4 * swap 8 * ;
-: bm-build ( -- ) make-atlas ;
-: bm-glyph ( g x y -- )
+: bm-cell ( size -- cw ch ) sp-fit swap sp-w * dup 2* ;
+: bm-build ( -- ) hsize sp-fit to cur-k dup to cur-b sp-tex@ to atlas ;
+: bm-glyph ( cp x y -- )
   { g x y }
-  g bm-base to g
-  g 8 * 0 8 16 gsrc rect-at!
+  g sp-index to g
+  g 31 and cur-b sp-w *  g 5 rshift cur-b sp-w 2* *  cur-b sp-w  dup 2*  gsrc rect-at!
   x y con-cw con-ch gdst rect-at!
   renderer atlas gsrc gdst SDL_RenderCopy drop ;
 : bm-tint ( r g b -- ) { r g b } atlas r g b SDL_SetTextureColorMod drop ;
@@ -395,9 +345,12 @@ defer atlas-build ( -- )            ' bm-build is atlas-build
 defer glyph-at ( code-point x y -- )         ' bm-glyph is glyph-at
 defer glyph-tint ( r g b -- )       ' bm-tint is glyph-tint
 2 value hmin   24 value hmax   1 value hstep   180 value hdiv   0 value hrel
-( the size is counted in half scales of the bitmap, in points with TrueType, where a step is hrel percent )
+: bm-use ( -- )   ( back to the built-in font, as the console starts )
+  ['] bm-cell is font-cell   ['] bm-build is atlas-build
+  ['] bm-glyph is glyph-at   ['] bm-tint is glyph-tint
+  2 to hmin   24 to hmax   1 to hstep   180 to hdiv   0 to hrel ;
+( the size is counted in half scales of 8x16, in points with TrueType, where a step is hrel percent )
 
-0 value con-gen   ( counts the windows, a TrueType atlas belongs to one )
 
 : draw-text ( a n x y -- )
   { a n x y }
@@ -409,7 +362,7 @@ defer glyph-tint ( r g b -- )       ' bm-tint is glyph-tint
 
 ( ---- The window ---- )
 0 value con-renderer
-0 value user-size   0 value ow   0 value oh   0 value hsize   0 value cols
+0 value user-size   0 value ow   0 value oh   0 value cols
 0 value last-built
 0 value auto-size   ( the automatic size, fixed when the window opens: resizing or full screen adds columns, not a bigger font )
 create osize 8 allot
@@ -431,9 +384,11 @@ create osize 8 allot
 : relayout ( -- )   renderer con-renderer = if con-layout then ;
 : font-size ( n -- )   ( 1 small, 2, 3, 4... ; 0 is automatic )
   2* to user-size relayout ;
+: bm-next ( d -- n )   ( the next size of the built-in font whose cell is not the same )
+  hsize begin over + dup hmin hmax 1+ within 0= over bm-w hsize bm-w <> or until nip ;
 : font-step ( d -- )   ( one step bigger or smaller, as a pinch or the wheel does )
-  hrel if dup hsize hrel * 100 / 1 max * else hstep * then
-  hsize + hmin max hmax min to user-size relayout save-ini ;
+  hrel if dup hsize hrel * 100 / 1 max * hsize + else bm-next then
+  hmin max hmax min to user-size relayout save-ini ;
 : font-auto ( -- )   0 to user-size 0 to auto-size relayout save-ini ;
 
 ( ---- Selection, with the mouse ---- )
@@ -509,7 +464,8 @@ create text-queue q-size allot
 ( ---- Settings, kept in lugforth.ini ---- )
 : mkdir-z ( -- z ) win? if z" _mkdir" else z" mkdir" then ;
 mkdir-z 2 sysfunc c-mkdir
-create fpath 300 allot      ( the TrueType font file, empty for the bitmap font )
+create fpath 300 allot      ( the TrueType font file, empty or builtin for the built-in font )
+: builtin? ( -- f ) fpath z>s s" builtin" compare 0= ;   ( the built-in font was chosen in the Font menu )
 create inipath 400 allot   0 value inin
 create ibuf 4000 allot   0 value ibn
 create obuf 4000 allot   0 value obn
@@ -622,8 +578,8 @@ defer each-ini   ( a n -- )   \ one line of the file
 : ini-save ( -- )
   menu-on 0= if exit then
   0 to obn
-  s" # Lugforth window. Colors are hexadecimal RRGGBB, font is a TrueType file." ob+ ob-nl
-  hrel if user-size to ini-size then
+  s" # Lugforth window. Colors are hexadecimal RRGGBB, font is a TrueType file or builtin." ob+ ob-nl
+  hrel builtin? or if user-size to ini-size then
   s" size=" ob+  ini-size str ob+ ob-nl
   s" fg=" ob+  fg-col hex6 ob+ ob-nl
   s" bg=" ob+  bg-col hex6 ob+ ob-nl
@@ -642,12 +598,16 @@ create theme-bg $000000 , $f4f4f0 , $001a08 , $1a1000 , $002b36 , $10205a ,
   dup cells theme-fg + @ to fg-col   cells theme-bg + @ to bg-col   -1 to dirty save-ini ;
 
 ( System fonts to choose from: their names are kept here, TrueType loads them )
-create fcand 24 cells allot
+create fcand 32 cells allot
 : c+ ( a z -- a' ) over ! cell+ ;
 : cands ( -- )
   fcand
   z" C:/Windows/Fonts/consola.ttf" c+
   z" /boot/system/data/fonts/ttfonts/NotoSansMono-Regular.ttf" c+   ( Haiku )
+  z" /System/Library/Fonts/Menlo.ttc" c+   ( macOS; SDL_ttf opens the first face of a .ttc )
+  z" /System/Library/Fonts/SFNSMono.ttf" c+
+  z" /System/Library/Fonts/Monaco.ttf" c+
+  z" /opt/local/share/fonts/dejavu-fonts/DejaVuSansMono.ttf" c+   ( MacPorts )
   z" /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf" c+
   z" /usr/share/fonts/dejavu/DejaVuSansMono.ttf" c+
   z" /usr/share/fonts/TTF/DejaVuSansMono.ttf" c+
@@ -771,7 +731,17 @@ defer ex-walk ( dpa dpn pa pn depth -- )
 : ex-check ( -- )   \ looked at again each time the bar opens: the folder may have changed
   0 to ent-count   0 to ent-used   ex-list   ent-count 0<> to ex-have   0 to ent-count   0 to ent-used ;
 
-: no-fonts ( -- ) s" (no system font found)" 0 ent-add ;
+: builtin-entry ( -- ) s" Spleen (built in)" 99 ent-add ;
+: builtin-first ( -- )   ( the built-in font at the top of the Font menu )
+  builtin-entry  ent-count 1- begin dup 0> while dup dup 1- ent-xchg 1- repeat drop ;
+: no-fonts ( -- ) builtin-entry  s" (no system font found)" 0 ent-add ;
+: builtin-pick ( -- )   ( the Font menu: the built-in font, at about the same size )
+  s" builtin" fpath swap cmove   0 fpath 7 + c!
+  hrel if
+    user-size if con-ch 4 + 8 / to user-size then
+    0 to auto-size  bm-use
+  then
+  0 to last-built   con-layout   save-ini ;
 defer font-fill ( -- )   ' no-fonts is font-fill
 defer font-pick ( k -- )   ' drop is font-pick
 : menu-fill ( i -- )
@@ -838,6 +808,7 @@ defer font-pick ( k -- )   ' drop is font-pick
   dup 8 = if drop fs-toggle exit then
   dup 9 = if drop 4 margin-step exit then
   dup 10 = if drop -4 margin-step exit then
+  dup 99 = if drop builtin-pick exit then
   dup 100 >= if 100 - font-pick exit then
   drop ;
 
@@ -1548,7 +1519,7 @@ previous
 
 : smooth-font ( -- )   ( TrueType if SDL_ttf and a font are there, else the bitmap stays )
   ['] ttf-code catch if sdl-error 2drop then ;
-: ini-apply ( -- )   hrel if ini-size to user-size then ;
+: ini-apply ( -- )   hrel builtin? or if ini-size to user-size then ;
 : desktop ( -- )   -1 to menu-on  0 to bar-open  ini-load  smooth-font  ini-apply ;
 \ info and help show the logo above their text, in the console window
 : info ( -- ) pic-place info ;

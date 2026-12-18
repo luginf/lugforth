@@ -31,7 +31,7 @@ gfx-font
 
 vocabulary fm   also fm definitions   ( the words of the file manager and of the desktop, out of the way of the programs they start )
 
-\ The first TrueType file that exists among the usual places (Linux, Haiku, Windows); the
+\ The first TrueType file that exists among the usual places (Linux, Haiku, Windows, macOS); the
 \ first one asked for when none is there, so that the error names a file.
 create font-found 300 allot   variable font-n
 : font-try ( a n -- )   \ keeps the first file that exists
@@ -50,6 +50,10 @@ create font-found 300 allot   variable font-n
    s" /usr/share/fonts/noto/NotoSans-Regular.ttf" font-try
    s" C:/Windows/Fonts/segoeui.ttf" font-try
    s" C:/Windows/Fonts/arial.ttf" font-try
+   s" /System/Library/Fonts/Supplemental/Arial.ttf" font-try      \ macOS
+   s" /Library/Fonts/Arial.ttf" font-try
+   s" /System/Library/Fonts/Geneva.ttf" font-try
+   s" /opt/local/share/fonts/dejavu-fonts/DejaVuSans.ttf" font-try      \ MacPorts
    font-n @ if font-found font-n @ else s" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf" then ;
 
 [defined] fo-copy 0= [if] include filer_ops.fs [then]

@@ -91,6 +91,9 @@ jobs:
           VERSION=$(git describe --tags --always)
           mkdir -p "release/lugforth-$VERSION-linux-x86_64"
           cp dist/lugforth dist/lugforth-mini README.md "release/lugforth-$VERSION-linux-x86_64/"
+          # the licenses and notices in one folder, not among the programs
+          mkdir -p "release/lugforth-$VERSION-linux-x86_64/licenses"
+          cp LICENSE NOTICE "release/lugforth-$VERSION-linux-x86_64/licenses/"
           sh tools/release_examples.sh "release/lugforth-$VERSION-linux-x86_64/examples"
           sh tools/release_lib.sh "release/lugforth-$VERSION-linux-x86_64/lib"
           tar -C release -czf "dist/lugforth-$VERSION-linux-x86_64.tar.gz" "lugforth-$VERSION-linux-x86_64"
@@ -207,6 +210,8 @@ jobs:
           D="lugforth-$VERSION-macos-universal"
           mkdir -p "release/$D"
           cp dist/lugforth README.md "release/$D/"
+          mkdir -p "release/$D/licenses"
+          cp LICENSE NOTICE "release/$D/licenses/"
           sh tools/release_examples.sh "release/$D/examples"
           sh tools/release_lib.sh "release/$D/lib"
           sh tools/release_docs.sh "release/$D/docs"
@@ -284,7 +289,7 @@ jobs:
           cp sdl2dl/LICENSE.txt pkg/SDL2-LICENSE.txt 2>/dev/null || true
           cp sdl2dl/README-SDL.txt pkg/ 2>/dev/null || true
           cp sdl2dl/LICENSE.*.txt pkg/ 2>/dev/null || true
-          cp ports/posix/sdl2.fs ports/posix/sdl2_ttf.fs ports/posix/sdl2_mixer.fs lib/gl.fs lib/abc.fs lib/sdl2_abc.fs ports/posix/sdl2_console.fs ports/posix/sdl2_console_ttf.fs ports/posix/eval_copy.fs editors/editor.fs lib/writhdeck.fs pkg/lib/
+          cp ports/posix/sdl2.fs ports/posix/sdl2_ttf.fs ports/posix/sdl2_mixer.fs lib/gl.fs lib/abc.fs lib/sdl2_abc.fs ports/posix/sdl2_console.fs ports/posix/sdl2_console_ttf.fs ports/posix/spleen_font.fs ports/posix/eval_copy.fs editors/editor.fs lib/writhdeck.fs pkg/lib/
           ls -R pkg
 
       - name: Test the SDL2 words
@@ -324,7 +329,11 @@ jobs:
           D="lugforth-$VERSION-windows-x64"
           mkdir -p "release/$D"
           cp dist/lugforth.exe README.md "release/$D/"
-          cp -R pkg/lib pkg/*.dll pkg/*.txt "release/$D/" 2>/dev/null || true
+          cp -R pkg/lib pkg/*.dll "release/$D/" 2>/dev/null || true
+          # the licenses and notices in one folder: those of Lugforth, and the .txt of pkg (SDL2,
+          # SDL2_ttf with FreeType, SDL2_mixer, IUP), not loose beside lugforth.exe
+          mkdir -p "release/$D/licenses"
+          cp LICENSE NOTICE pkg/*.txt "release/$D/licenses/"
           test -f "release/$D/liblugiup.dll"
           cp ports/windows/lugforth-gui.bat "release/$D/"
           rm -f "release/$D/sdl2_test.fs"
@@ -398,7 +407,7 @@ jobs:
           cp sdl2dl/LICENSE.txt pkg/SDL2-LICENSE.txt 2>/dev/null || true
           cp sdl2dl/README-SDL.txt pkg/ 2>/dev/null || true
           cp sdl2dl/LICENSE.*.txt pkg/ 2>/dev/null || true
-          cp ports/posix/sdl2.fs ports/posix/sdl2_ttf.fs ports/posix/sdl2_mixer.fs lib/gl.fs lib/abc.fs lib/sdl2_abc.fs ports/posix/sdl2_console.fs ports/posix/sdl2_console_ttf.fs ports/posix/eval_copy.fs editors/editor.fs lib/writhdeck.fs pkg/lib/
+          cp ports/posix/sdl2.fs ports/posix/sdl2_ttf.fs ports/posix/sdl2_mixer.fs lib/gl.fs lib/abc.fs lib/sdl2_abc.fs ports/posix/sdl2_console.fs ports/posix/sdl2_console_ttf.fs ports/posix/spleen_font.fs ports/posix/eval_copy.fs editors/editor.fs lib/writhdeck.fs pkg/lib/
           ls -R pkg
 
       - name: Test the SDL2 words
@@ -438,7 +447,11 @@ jobs:
           D="lugforth-$VERSION-windows-x64-mingw"
           mkdir -p "release/$D"
           cp dist/lugforth.exe README.md "release/$D/"
-          cp -R pkg/lib pkg/*.dll pkg/*.txt "release/$D/" 2>/dev/null || true
+          cp -R pkg/lib pkg/*.dll "release/$D/" 2>/dev/null || true
+          # the licenses and notices in one folder: those of Lugforth, and the .txt of pkg (SDL2,
+          # SDL2_ttf with FreeType, SDL2_mixer, IUP), not loose beside lugforth.exe
+          mkdir -p "release/$D/licenses"
+          cp LICENSE NOTICE pkg/*.txt "release/$D/licenses/"
           test -f "release/$D/liblugiup.dll"
           cp ports/windows/lugforth-gui.bat "release/$D/"
           rm -f "release/$D/sdl2_test.fs"
@@ -551,6 +564,8 @@ jobs:
           mkdir -p dist "rpi-$VERSION"
           cp -r out/rpi/pi3 out/rpi/pi4 "rpi-$VERSION/"
           cp ports/rpi/README.md "rpi-$VERSION/"
+          mkdir -p "rpi-$VERSION/licenses"
+          cp LICENSE NOTICE "rpi-$VERSION/licenses/"
           tar czf "dist/lugforth-$VERSION-rpi.tar.gz" "rpi-$VERSION"
       - uses: actions/upload-artifact@v4
         with:

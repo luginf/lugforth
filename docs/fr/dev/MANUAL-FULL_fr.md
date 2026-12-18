@@ -693,6 +693,9 @@ attic/       anciennes expériences
 
 Pousser une étiquette comme `v7.0.8.1` (ou lancer
 `.github/workflows/release.yml` à la main) les compile et les publie.
+Dans chaque archive, les licences et notices sont dans un dossier
+`licenses/`: celles de Lugforth (`LICENSE`, `NOTICE`) et, sous Windows,
+celles de SDL2, SDL2_ttf, SDL2_mixer et IUP.
 
 | Plateforme | Notes |
 |---|---|
@@ -700,7 +703,7 @@ Pousser une étiquette comme `v7.0.8.1` (ou lancer
 | Android | `lugforth-VERSION-android.apk` (arm64), compilé à la main avec `ports/android/build_apk.sh` et joint à la publication. Signé avec une clé de débogage gardée dans `out/android/debug.keystore`: conservez ce fichier pour pouvoir mettre à jour une copie installée. |
 | Termux (Android) | Pas de binaire: `sh ports/termux/install.sh` compile le Lugforth du terminal dans Termux depuis un clone git et le met dans `$PREFIX/bin` (voir `ports/termux/README.md`). `restore` refuse une image sauvée par une autre exécution: Android charge le binaire à une autre adresse chaque fois. |
 | Windows x64 | `lugforth-<version>-windows-x64.zip`: `lugforth.exe`, `SDL2.dll` et `SDL2_ttf.dll` (licences zlib et FreeType), les liaisons Forth dans `lib/` et `examples/`. `gfx` et `gfx-font` les chargent, et `lugforth.exe --gui`, le `lugforth-gui.bat` du zip (un double clic) ou `gui` à l'invite ouvrent la même fenêtre console que sous Linux, avec son menu, ses couleurs, ses polices (Consolas) et le menu Examples; ses réglages sont dans `%APPDATA%\lugforth`. Testé en CI avec le pilote vidéo factice, pas encore par le mainteneur sur un vrai écran. Lancez lugforth depuis son dossier. `ls`, `dir`, `cd`, `pwd`, l'éditeur de ligne et `/` ou `\` dans les chemins fonctionnent. `ed`, `writhdeck` et le son (`play`) ne sont que sous POSIX. |
-| macOS | `lugforth-<version>-macos-universal.zip` (Apple silicon et Intel, macOS 11 ou plus récent). Non signé: clic droit, Ouvrir, ou `xattr -d com.apple.quarantine lugforth`. Testé en CI sur Apple silicon: l'invite, les tests, la complétion par Tab et les mots SDL2 (38 tests, sans écran) après `brew install sdl2 sdl2_ttf` (les bibliothèques sont cherchées dans le système et dans `/opt/homebrew/lib`, `/usr/local/lib`); la fenêtre console, les éditeurs et les sockets n'ont pas été essayés. |
+| macOS | `lugforth-<version>-macos-universal.zip` (Apple silicon et Intel, macOS 11 ou plus récent). Non signé: clic droit, Ouvrir, ou `xattr -d com.apple.quarantine lugforth`. Testé en CI sur Apple silicon: l'invite, les tests, la complétion par Tab et les mots SDL2 (38 tests, sans écran) après `brew install sdl2 sdl2_ttf` (les bibliothèques sont cherchées dans le système et dans `/opt/homebrew/lib`, `/usr/local/lib`, et `/opt/local/lib` pour MacPorts). La fenêtre console a servi sur Intel avec MacPorts. `smooth-font` prend Menlo, SF Mono ou Monaco dans `/System/Library/Fonts`. Les éditeurs et les sockets n'ont pas été essayés. |
 | Haiku, RenkuOS | Pas de binaire: compiler depuis un clone git avec `./configure.py && ninja posix` (`pkgman install python3.12 ninja`, et une commande `python3`; 64 bits seulement). Testé sur RenkuOS seulement, un fork de Haiku: l'invite, les tests, les éditeurs et la plupart des exemples SDL2. Les fichiers MIDI et les airs ABC y sont refusés; les sockets ne sont pas testés (voir `docs/en/dev/PORTS.md`). |
 
 Les binaires statiques ne sont pas possibles: Lugforth atteint libc,

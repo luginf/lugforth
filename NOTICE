@@ -133,6 +133,35 @@ send, recv, lock) follow the multitasking words of that eForth; their code is ne
 ports/baremetal/font8x8.h is font8x8 by Daniel Hepper (https://github.com/dhepper/font8x8), after
 Marcel Sondaar and the IBM VGA fonts, in the public domain. ports/esp32/cardputer.fs holds the same font
 (96 characters of it, as Forth data).
+
+ports/posix/spleen_font.fs, the built-in font of the console window (ports/posix/sdl2_console.fs), holds
+211 glyphs of Spleen 2.3.0 by Frederic Cambus (https://github.com/fcambus/spleen) in 8x16, 12x24 and
+16x32, as data, under the BSD 2-Clause License below (U+2260 is made of its = and /).
+
+  Copyright (c) 2018-2026, Frederic Cambus
+  All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS
+  BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+  POSSIBILITY OF SUCH DAMAGE.
 The key layout and the pins of the Cardputer keyboard in ports/esp32/cardputer.fs follow the M5Cardputer library
 (https://github.com/m5stack/M5Cardputer, MIT, copyright M5Stack Technology CO LTD); only the layout was taken, as data.
 

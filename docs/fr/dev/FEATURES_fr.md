@@ -1038,13 +1038,27 @@ textures indexées par point de code modulo 1021, un conflit remplace);
 la couleur du texte est donnée à un glyphe quand il est dessiné
 (`ttf-tint` ne fait que la ranger). Une lettre absente de la police
 montre la boîte vide de la police (DejaVu Sans Mono n'a ni CJK ni
-emoji); les lettres larges prennent encore une cellule. La police bitmap
-n'a que l'ASCII et dessine la lettre simple pour le Latin-1 et 20 signes
-courants (`bm-base`, `base-map`, `extra-cp`), sinon `?`. Une sélection
-est copiée en UTF-8 (`sel-cell`). Les lettres tapées arrivent en octets
-UTF-8 (saisie de texte SDL). Testé dans `sdl2_console_tests.fs` (sans
-écran) et par capture sous Xvfb (latin, grec, cyrillique, symboles; avec
-la police bitmap par `gui-load sdl2 console`).
+emoji); les lettres larges prennent encore une cellule. La police
+intégrée est Spleen (Frederic Cambus, BSD, voir NOTICE):
+`ports/posix/spleen_font.fs` contient 211 glyphes (ASCII, Latin-1 et les
+20 signes de `extra-cp`; U+2260 est son = et son / superposés) en 8x16,
+12x24 et 16x32, en base64, décodés à la première ouverture de la fenêtre
+(`sp-decode`) en une texture par taille et par fenêtre (`sp-tex@`). Une
+taille n est une cellule d'environ 4n x 8n pixels: `sp-fit` prend la
+taille et l'échelle entière qui la remplissent le mieux, une taille plus
+grande quand elle perd au plus 4 pixels, pour un texte toujours net
+(`bm-next` saute les tailles qui donneraient la même cellule). Toute
+autre lettre est dessinée en lettre simple (`bm-base`, `base-map`),
+sinon `?`. Spleen est en tête du menu Font (`builtin-first`); la choisir
+écrit `font=builtin` dans `lugforth.ini`, et le démarrage suivant la
+garde (`builtin?`, lu par `ttf-install`). Passer d'une police à l'autre
+garde à peu près la hauteur de ligne. Testé dans `sdl2_console_tests.fs`
+(`test-spleen-*`) et sous Xvfb (le menu, dans les deux sens, Ctrl + et
+Ctrl -). Une sélection est copiée en UTF-8 (`sel-cell`). Les lettres
+tapées arrivent en octets UTF-8 (saisie de texte SDL). Testé dans
+`sdl2_console_tests.fs` (sans écran) et par capture sous Xvfb (latin,
+grec, cyrillique, symboles; avec l'ancienne police bitmap 8x16 par
+`gui-load sdl2 console`).
 
 Éditeur de ligne à l'invite (`common/lineedit.fs`): les déplacements,
 retour arrière et suppression agissent sur une lettre, pas un octet

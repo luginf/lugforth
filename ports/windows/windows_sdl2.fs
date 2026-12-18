@@ -86,6 +86,6 @@ create lazy-buf 320 allot
 \ lugforth --gui, or gui at the prompt: the console window (lib/sdl2_console.fs). The body
 \ of its gui-load, not the name: layers.fs puts this gui-load in lugforth, found before apps.
 : gui-load ( -- )
-   s" lib/sdl2_console_ttf.fs" lib-include  s" lib/sdl2_console.fs" lib-include
+   s" lib/spleen_font.fs" lib-include  s" lib/sdl2_console_ttf.fs" lib-include  s" lib/sdl2_console.fs" lib-include
    s" sdl2 gui-src eval-copy" lib-run ;
 : gui ( -- ) s" gui-load sdl2 desktop console" eval-copy ;

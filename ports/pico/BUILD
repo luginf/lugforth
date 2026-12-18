@@ -29,8 +29,9 @@ PICO_ZIP_FILES += [
               '$src/ports/pico/README.txt'),
   Copy('$dst/pico/lugforth-pico/lugforth-pico.uf2',
        '$dst/pico/lugforth_pico.uf2'),
-  Copy('$dst/pico/lugforth-pico/LICENSE', '$src/LICENSE'),
-  Copy('$dst/pico/lugforth-pico/pico-sdk-LICENSE.TXT',
+  Copy('$dst/pico/lugforth-pico/licenses/LICENSE', '$src/LICENSE'),
+  Copy('$dst/pico/lugforth-pico/licenses/NOTICE', '$src/NOTICE'),
+  Copy('$dst/pico/lugforth-pico/licenses/pico-sdk-LICENSE.TXT',
        '$src/ports/pico-ice/pico-sdk/LICENSE.TXT'),
 ]
 
@@ -59,8 +60,9 @@ PICO2_ZIP_FILES = [
               '$src/ports/pico/README.txt'),
   Copy('$dst/pico2/lugforth-pico2/lugforth-pico2.uf2',
        '$dst/pico2/lugforth_pico.uf2'),
-  Copy('$dst/pico2/lugforth-pico2/LICENSE', '$src/LICENSE'),
-  Copy('$dst/pico2/lugforth-pico2/pico-sdk-LICENSE.TXT',
+  Copy('$dst/pico2/lugforth-pico2/licenses/LICENSE', '$src/LICENSE'),
+  Copy('$dst/pico2/lugforth-pico2/licenses/NOTICE', '$src/NOTICE'),
+  Copy('$dst/pico2/lugforth-pico2/licenses/pico-sdk-LICENSE.TXT',
        '$src/ports/pico-ice/pico-sdk/LICENSE.TXT'),
 ]
 Command(' '.join(['$dst/pico2/lugforth_pico.uf2',

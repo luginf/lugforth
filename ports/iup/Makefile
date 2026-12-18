@@ -5,6 +5,7 @@
 #   make -C ports/iup clean
 # IUP_SRC=folder uses a copy of https://github.com/gen2brain/iup-go already there.
 # Linux needs g++, git, pkg-config and the headers of GTK3 (Debian: libgtk-3-dev).
+# macOS: the same, from MacPorts (gtk3, pkgconfig) or Homebrew (gtk+3, pkg-config).
 
 REPO = https://github.com/gen2brain/iup-go
 COMMIT = e9f69fbb44ee442d9ae8f323267f625967b20b12
@@ -27,6 +28,14 @@ UNIX = notify singleinstance keepawake sharedlg location sensor info help portal
 FLAGS = -DIUP_USE_GTK3 -DLUG_GTK -DGDK_DISABLE_DEPRECATED -DGTK_DISABLE_DEPRECATED \
         -DIUPDBUS_USE_DLOPEN -DIUPX11_USE_DLOPEN -I$(E)/src/gtk -I$(E)/src/unix $(shell pkg-config --cflags gtk+-3.0)
 LIBS = $(shell pkg-config --libs gtk+-3.0) -lz -ldl -lm
+endif
+
+# macOS (GTK3 of MacPorts or Homebrew): iupunix_info.c asks CoreFoundation for the
+# languages, and a plain strip takes out the symbols that lugforth looks up
+STRIP = strip
+ifeq ($(shell uname -s),Darwin)
+LIBS += -framework CoreFoundation
+STRIP = strip -x
 endif
 
 CFLAGS_IUP = -Os -fPIC -DIUP_BUILD_LIBRARY -I$(E)/include -I$(E)/src $(FLAGS)
@@ -56,7 +65,7 @@ OBJECTS = $(patsubst $(E)/src/%,$(OUT)/obj/%.o,$(filter-out $(SKIP),$(SOURCES)))
 
 objects: $(OBJECTS)
 	g++ -shared $(OBJECTS) $(LIBS) -o $(LIB)
-	strip $(LIB)
+	$(STRIP) $(LIB)
 
 $(OUT)/obj/%.c.o: $(E)/src/%.c
 	@mkdir -p $(dir $@)

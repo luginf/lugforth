@@ -82,7 +82,7 @@ lugforth definitions
 layer{
   lugforth-builtins
   sockets wd-src wd-go wd-loaded ed-src ed-go ed-arg-n ed-arg ed-loaded
-  gui-tty? gui-load gui-src eval-copy gui-ttf-src pager-on pager-off form
+  gui-tty? gui-load gui-src eval-copy gui-ttf-src spleen-b64 pager-on pager-off form
   termios argv argc set-title normal bg fg ansi copy default-use use block-id
   block-fid file-exists? included? reset revive startup: remember restore
   save streams start-task task pause? pause tasks random rand-seed anew skip

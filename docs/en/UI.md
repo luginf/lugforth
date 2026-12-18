@@ -34,7 +34,9 @@ make -C ports/haiku package   # Haiku: a .hpkg with lugforth in it
 
 Linux needs `g++`, `git`, `pkg-config` and the headers of GTK3 (Debian,
 Ubuntu: `libgtk-3-dev`). Haiku needs nothing more than its compiler and
-`git`.
+`git`. macOS takes GTK3 from MacPorts (`gtk3`, `pkgconfig`) or Homebrew
+(`gtk+3`, `pkg-config`); the Makefile adds `-framework CoreFoundation`
+there (written for macOS, not built here).
 
 On Haiku `ninja posix` builds the native library itself, and `ninja
 haiku-iup` the IUP one.

@@ -1021,12 +1021,25 @@ table of 1024 textures keyed by code point mod 1021, a clash replaces);
 the color of the text is given to a glyph when it is drawn (`ttf-tint`
 only stores it). A letter the font lacks shows the font's empty box
 (DejaVu Sans Mono has no CJK or emoji); wide letters still take one
-cell. The bitmap font has only ASCII and draws the plain letter for
-Latin-1 and 20 common signs (`bm-base`, `base-map`, `extra-cp`), else
-`?`. A selection is copied as UTF-8 (`sel-cell`). Typed letters arrive
-as UTF-8 bytes (SDL text input). Tested in `sdl2_console_tests.fs`
-(headless) and by screenshot under Xvfb (Latin, Greek, Cyrillic,
-symbols; with the bitmap font through `gui-load sdl2 console`).
+cell. The built-in font is Spleen (Frederic Cambus, BSD, see NOTICE):
+`ports/posix/spleen_font.fs` holds 211 glyphs (ASCII, Latin-1 and the 20
+signs of `extra-cp`; U+2260 is its = and / over each other) in 8x16,
+12x24 and 16x32, in base64, decoded the first time the window opens
+(`sp-decode`) into one texture per size and window (`sp-tex@`). A size n
+is a cell of about 4n x 8n pixels: `sp-fit` takes the size and whole
+scale that fill most of it, a bigger size when it loses at most 4
+pixels, so the text stays sharp (`bm-next` skips the sizes that would
+give the same cell). Any other letter is drawn as its plain letter
+(`bm-base`, `base-map`), else `?`. Spleen is at the top of the Font menu
+(`builtin-first`); picking it writes `font=builtin` in `lugforth.ini`,
+and the next start keeps it (`builtin?`, read by `ttf-install`). Going
+from one font to the other keeps about the same line height. Tested in
+`sdl2_console_tests.fs` (`test-spleen-*`) and under Xvfb (the menu, both
+ways, Ctrl + and Ctrl -). A selection is copied as UTF-8 (`sel-cell`).
+Typed letters arrive as UTF-8 bytes (SDL text input). Tested in
+`sdl2_console_tests.fs` (headless) and by screenshot under Xvfb (Latin,
+Greek, Cyrillic, symbols; with the former 8x16 bitmap font through
+`gui-load sdl2 console`).
 
 Line editor at the prompt (`common/lineedit.fs`): moves, backspace and
 delete work on a letter, not a byte (`le-prev`, `le-next`), and the

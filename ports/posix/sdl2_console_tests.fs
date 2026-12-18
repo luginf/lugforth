@@ -128,5 +128,22 @@ z" SDL_SetWindowSize" 3 sdl SDL_SetWindowSize ( a n n -- n )
   -1 graphic-paper  gpaper -1 =assert
   gfx-off ;
 
+\ The built-in font, Spleen: every letter has its glyph, a size takes the base that fills it
+: test-spleen-index
+  32 sp-index 0 =assert   [char] A sp-index 33 =assert   126 sp-index 94 =assert
+  160 sp-index 95 =assert   233 sp-index 168 =assert   255 sp-index 190 =assert
+  $20ac sp-index 191 =assert   $2260 sp-index 210 =assert
+  $4e2d sp-index [char] ? 32 - =assert   127 sp-index [char] ? 32 - =assert ;
+: test-spleen-fit
+  2 sp-fit 1 =assert 0 =assert   3 sp-fit 1 =assert 1 =assert   4 sp-fit 1 =assert 2 =assert
+  6 sp-fit 2 =assert 1 =assert   8 sp-fit 2 =assert 2 =assert   10 sp-fit 3 =assert 1 =assert
+  5 bm-w 16 =assert   7 bm-w 24 =assert   24 bm-w 96 =assert
+  3 bm-cell 24 =assert 12 =assert ;
+: test-spleen-data
+  sp-decode   bout 27008 =assert
+  0 sp-off 33 16 * +  0  16 0 ?do over i + c@ or loop  nip 0<> assert   \ A has pixels
+  0 sp-off 16 0 ?do dup i + c@ 0 =assert loop drop                       \ space has none
+  1 sp-off 0 sp-off - 211 16 * =assert   2 sp-off 1 sp-off - 211 48 * =assert ;
+
 run-tests
 bye

@@ -49,7 +49,7 @@ create gz 8 allot
   dup 4 < if 2drop 0 exit then
   + 4 - { p }
   p c@ 46 = p 1+ c@ lower dup 116 = swap 111 = or and
-  p 2 + c@ lower 116 = and   p 3 + c@ lower 102 = and ;
+  p 2 + c@ lower 116 = and   p 3 + c@ lower dup 102 = swap 99 = or and ;   ( .ttf .otf .ttc )
 : plain-name? ( a n -- f )   ( a regular face: no Bold, Italic... in its name )
   2dup s" Emoji" has? if 2drop 0 exit then
   2dup s" Bold" has? if 2drop 0 exit then
@@ -116,23 +116,31 @@ create gz 8 allot
   s" /usr/local/share/fonts" scan-root
   s" /boot/system/data/fonts" scan-root   ( Haiku )
   s" /boot/system/non-packaged/data/fonts" scan-root
+  s" /System/Library/Fonts" scan-root   ( macOS )
+  s" /Library/Fonts" scan-root
+  s" /opt/local/share/fonts" scan-root   ( MacPorts )
   z" HOME" c-getenv ?dup if
     z>s 100 min 2dup s" /.local/share/fonts" scan-home
     2dup s" /.fonts" scan-home
+    2dup s" /Library/Fonts" scan-home   ( macOS )
     2dup s" /config/data/fonts" scan-home
     s" /config/non-packaged/data/fonts" scan-home
   then
   -1 to fscanned ;
-: ttf-fill ( -- )
-  hrel 0= if no-fonts exit then
+: ttf-fill ( -- )   ( the built-in font first, then the fixed width fonts of the system )
   fscanned 0= if scan-fonts then
+  fcount 0= if no-fonts exit then
   fcount 0 ?do
     flist i cells + @ bname  i 100 + ent-add
   loop
-  ent-count 0= if no-fonts exit then
-  ent-sort ;
-: ttf-pick ( k -- )
+  ent-sort  builtin-first ;
+defer ttf-use ( -- )
+: ttf-pick ( k -- )   ( from the built-in font, at about the same size )
   cells flist + @ font-try 0= if exit then
+  hrel 0= if
+    user-size if con-ch 6 * 7 / to user-size then
+    0 to auto-size  ttf-use
+  then
   0 to last-built   con-layout   save-ini ;
 : ttf-cell ( pt -- cw ch )
   tfont ?dup if TTF_CloseFont drop then
@@ -182,14 +190,16 @@ create gz 8 allot
     renderer swap 0 gdst SDL_RenderCopy drop
   then ;
 : ttf-tint ( r g b -- )   to tb to tg to tr ;
-: ttf-install ( -- )
+: ttf-use1 ( -- )
+  ['] ttf-cell is font-cell   ['] ttf-build is atlas-build
+  ['] ttf-glyph is glyph-at   ['] ttf-tint is glyph-tint
+  8 to hmin   72 to hmax   2 to hstep   28 to hdiv   8 to hrel ;
+' ttf-use1 is ttf-use
+: ttf-install ( -- )   ( the Font menu lists the system fonts even when the built-in one was chosen )
   TTF_Init drop
-  font-find if
-    ['] ttf-cell is font-cell   ['] ttf-build is atlas-build
-    ['] ttf-glyph is glyph-at   ['] ttf-tint is glyph-tint
-    ['] ttf-fill is font-fill   ['] ttf-pick is font-pick
-    8 to hmin   72 to hmax   2 to hstep   28 to hdiv   8 to hrel
-  then ;
+  ['] ttf-fill is font-fill   ['] ttf-pick is font-pick
+  builtin? if exit then
+  font-find if ttf-use then ;
 ttf-install
 previous
 | ;

@@ -92,10 +92,11 @@ also internals host-haiku? previous constant on-haiku?
   swap here r@ + rot dup >r cmove        ( the file name after the prefix )
   0 here r> r> + + c!
   here dup RTLD_NOW dlopen 0= if drop 0 then ;
-: mac-lib ( a n -- z )   ( a library of macOS: in the system, else in the Homebrew folders )
+: mac-lib ( a n -- z )   ( a library of macOS: in the system, else in the Homebrew or MacPorts folders )
   2dup s" " lib-try ?dup if nip nip exit then
   2dup s" /opt/homebrew/lib/" lib-try ?dup if nip nip exit then
   2dup s" /usr/local/lib/" lib-try ?dup if nip nip exit then
+  2dup s" /opt/local/lib/" lib-try ?dup if nip nip exit then
   s>z ;
 : lib-name ( z-linux a-mac n-mac -- z ) on-mac? if mac-lib nip else 2drop then ;   \ the file name of a shared library on this system
 : sdl2-lib ( -- z ) z" libSDL2-2.0.so.0" s" libSDL2-2.0.0.dylib" lib-name ;   \ the file name of libSDL2 on this system

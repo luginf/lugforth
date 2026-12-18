@@ -53,6 +53,9 @@ also gfx also fm definitions
    s" /usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf" font-try
    s" /usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf" font-try
    s" C:/Windows/Fonts/consola.ttf" font-try
+   s" /System/Library/Fonts/Menlo.ttc" font-try      \ macOS
+   s" /System/Library/Fonts/Monaco.ttf" font-try
+   s" /opt/local/share/fonts/dejavu-fonts/DejaVuSansMono.ttf" font-try      \ MacPorts
    font-n @ if font-found font-n @ else s" /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf" then ;
 
 z" SDL_RenderSetViewport" 2 sdl SDL_RenderSetViewport ( a a -- n )

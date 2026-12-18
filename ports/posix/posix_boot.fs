@@ -31,6 +31,7 @@ needs sdl2_ttf.fs
 needs sdl2_mixer.fs
 needs lib_stubs.fs
 needs ../../common/tic80.fs
+needs spleen_font.fs
 needs sdl2_console_ttf.fs
 needs sdl2_console.fs
 needs ui.fs

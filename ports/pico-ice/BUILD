@@ -25,10 +25,11 @@ PICO_ICE_ZIP_FILES += [
               '$src/ports/pico-ice/README.txt'),
   Copy('$dst/pico-ice/lugforth-pico-ice/lugforth-pico-ice.uf2',
        '$dst/pico-ice/lugforth_pico_ice.uf2'),
-  Copy('$dst/pico-ice/lugforth-pico-ice/LICENSE', '$src/LICENSE'),
-  Copy('$dst/pico-ice/lugforth-pico-ice/pico-ice-sdk-LICENSE.md',
+  Copy('$dst/pico-ice/lugforth-pico-ice/licenses/LICENSE', '$src/LICENSE'),
+  Copy('$dst/pico-ice/lugforth-pico-ice/licenses/NOTICE', '$src/NOTICE'),
+  Copy('$dst/pico-ice/lugforth-pico-ice/licenses/pico-ice-sdk-LICENSE.md',
        '$src/ports/pico-ice/pico-ice-sdk/LICENSE.md'),
-  Copy('$dst/pico-ice/lugforth-pico-ice/pico-sdk-LICENSE.TXT',
+  Copy('$dst/pico-ice/lugforth-pico-ice/licenses/pico-sdk-LICENSE.TXT',
        '$src/ports/pico-ice/pico-sdk/LICENSE.TXT'),
 ]
 
