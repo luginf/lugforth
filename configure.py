@@ -70,7 +70,9 @@ CFLAGS = CFLAGS_COMMON + CFLAGS_MINIMIZE + [
 ]
 
 if sys.platform == 'darwin':
-  CFLAGS += [
+  # The linker of Apple knows neither --gc-sections (-dead_strip does it) nor -s, and
+  # warns at -no-pie; the release build of the CI (release.yml) does without them.
+  CFLAGS = [f for f in CFLAGS if f not in ('-Wl,--gc-sections', '-no-pie', '-s')] + [
     '-Wl,-dead_strip',
     '-D_GNU_SOURCE',
   ]
@@ -104,8 +106,9 @@ LIBS = ['-lnetwork'] if HAIKU else ['-ldl']
 # The C++ compiler and strip of the posix builds. Linux takes clang when it is there:
 # the same kernel runs 10 to 40 % faster than built by g++ (g++ 14 against clang 18,
 # x86-64). For gcc see also FAULT_ENTRY in ports/posix/faults.h and the flags below.
+# macOS too: its g++ is clang under another name, which wants -x c++ for main.c.
 # llvm-strip where binutils are missing (Termux).
-CLANG_FIRST = (LINUX or TERMUX) and shutil.which('clang++')
+CLANG_FIRST = (LINUX or TERMUX or sys.platform == 'darwin') and shutil.which('clang++')
 CXX = 'clang++' if CLANG_FIRST or not shutil.which('g++') else 'g++'
 STRIP = 'strip' if shutil.which('strip') else 'llvm-strip'
 if CXX == 'g++':

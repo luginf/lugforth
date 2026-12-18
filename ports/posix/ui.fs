@@ -68,7 +68,11 @@ create ui-exe 800 allot
    s" liblugiup.so" ui-beside? if ui-path exit then
    s" liblughaiku.so" ui-system? if ui-path exit then
    s" liblugiup.so" ui-system? if ui-path exit then
-   ." ui: no library. Build it: make -C ports/iup, or ports/haiku (docs/en/UI.md)" cr
+   ." ui: no library: liblugiup.so (or liblughaiku.so on Haiku) was looked for in" cr
+   ."   LUGFORTH_UI (not set), in the folder of lugforth" ui-exe-dir dup if ."  (" type ." )" else 2drop then cr
+   ."   and its ../iup and ../haiku, then in the folders of the system." cr
+   ."   Build it with make -C ports/iup (or ports/haiku), then put it beside lugforth" cr
+   ."   or give its path: LUGFORTH_UI=/path/to/liblugiup.so (docs/en/UI.md)" cr
    -1 throw ;
 [THEN]
 also forth definitions previous
