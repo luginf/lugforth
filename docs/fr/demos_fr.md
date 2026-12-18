@@ -67,7 +67,8 @@ Haiku.
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), le jeu de Steve
   Gardner : chaque pas laisse un vide derrière lui (règles CC BY-NC 4.0)
 * [Halebarde et Gonfanon](demo/terminal.html?run=ui_halebarde.fs),
-  d'après le jeu de plateau d'Éric Forgeot, contre l'ordinateur
+  d'après le jeu de plateau d'Éric Forgeot, contre l'ordinateur (en
+  anglais ou en français)
 * [Calculatrice RPN](demo/terminal.html?run=ui_rpn.fs) : une pile, une liste
   de fonctions et l'historique des opérations
 

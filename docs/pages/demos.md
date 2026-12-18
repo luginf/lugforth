@@ -63,7 +63,8 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), the game of Steve
   Gardner: every step leaves a void behind (rules CC BY-NC 4.0)
 * [Halebarde et Gonfanon](demo/terminal.html?run=ui_halebarde.fs), after
-  the board game of Éric Forgeot, against the computer (texts in French)
+  the board game of Éric Forgeot, against the computer (in English or
+  French)
 * [RPN calculator](demo/terminal.html?run=ui_rpn.fs): a stack, a list of
   functions and the history of the operations
 

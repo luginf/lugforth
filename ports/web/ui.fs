@@ -189,6 +189,15 @@ r~
       try { head.setPointerCapture(ev.pointerId); } catch (e) {}
       ev.preventDefault();
     };
+    // the title bar never goes above the page (or the desktop): it could not be taken again
+    function topLimit() {
+      return frame.uiInner && frame.parentNode ? frame.parentNode.getBoundingClientRect().top : 0;
+    }
+    function keepTop() {
+      var over = topLimit() - frame.getBoundingClientRect().top;
+      if (over > 0) { dy += over; frame.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+    }
+    frame.uiKeepTop = function() { if (!frame.uiBig) { keepTop(); if (frame.uiMoved) { frame.uiMoved(dx, dy); } } };
     head.onpointermove = function(ev) {
       if (!from) { return; }
       var width = document.documentElement.clientWidth, height = document.documentElement.clientHeight;
@@ -196,6 +205,8 @@ r~
       dx = from.dx + x - from.x;
       dy = from.dy + y - from.y;
       frame.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      frame.uiBack = null;   // moved by hand: no place to go back to after a restore
+      keepTop();
       if (frame.uiMoved) { frame.uiMoved(dx, dy); }
     };
     // after a change of size: moves the window so that its top left stays at left, top
@@ -205,6 +216,7 @@ r~
       dx += left - r.left;
       dy += top - r.top;
       frame.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      keepTop();
       if (frame.uiMoved) { frame.uiMoved(dx, dy); }
     };
     frame.uiShift = function(x, y) {
@@ -253,6 +265,7 @@ r~
         min.title = 'Minimize';
         return;
       }
+      frame.uiBack = null;
       var r = frame.getBoundingClientRect();
       kept = {left: r.left, top: r.top};
       var all = parts();
@@ -280,6 +293,10 @@ r~
         max.title = 'Maximize';
       } else {
         frame.uiBig = true;
+        // where it was: the canvas, still big when restored, shrinks later (U.resize) and
+        // would keep the top left of the restored window too tall for the page, out of it
+        var was = frame.getBoundingClientRect();
+        frame.uiBack = {left: was.left, top: was.top};
         styles = [{e: frame, css: frame.style.cssText}];
         frame.style.position = frame.uiInner ? 'absolute' : 'fixed';   // inner: the whole desktop
         frame.style.left = '0';
@@ -305,6 +322,10 @@ r~
         max.title = 'Restore';
       }
       if (sized) { sized(null); }
+      if (!frame.uiBig) {
+        if (frame.uiBack) { frame.uiPlace(frame.uiBack.left, frame.uiBack.top); }
+        frame.uiKeepTop();
+      }
     };
     min.onclick = function() { frame.uiMinimize(); };
     max.onclick = function() { frame.uiMaximize(); };
@@ -1178,6 +1199,7 @@ r~
       saved.set(U.kept.subarray(4 * y * U.width, 4 * y * U.width + bytes), 4 * y * w);
     }
     var r = U.frame.getBoundingClientRect();
+    if (U.frame.uiBack && !U.frame.uiBig) { r = U.frame.uiBack; U.frame.uiBack = null; }   // just restored
     U.canvas.width = w;
     U.canvas.height = h;
     U.canvas.style.width = w + 'px';
