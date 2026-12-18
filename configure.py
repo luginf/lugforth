@@ -437,11 +437,12 @@ rule oneshot
   description = ONESHOT
   command = echo oneshot
 
+# a failed test shows its failing lines: the output file is not always easy to read (a VM)
 rule forth_test
   description = FORTH_TEST $test
   depfile = $out.d
   deps = gcc
-  command = $src/tools/importation.py -i $test -o $out --depsout $depfile --no-out && $interp $forth $test >$out 2>&1
+  command = $src/tools/importation.py -i $test -o $out --depsout $depfile --no-out && ( $interp $forth $test >$out 2>&1 || ( grep -n -i -e fail -e error $out | head -20; tail -n 5 $out; exit 1 ) )
 
 rule publish
   description = PUBLISH $pubpath

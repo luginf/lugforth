@@ -1,11 +1,12 @@
 # Builds out/iup/liblugiup.so: IUP at a fixed version, with the relay lugiup.c, for the
-# window words of Lugforth (ui-window, ui-button...). Linux with GTK3 and Haiku.
+# window words of Lugforth (ui-window, ui-button...). Linux with GTK3, Haiku, and macOS
+# with Cocoa (its own windows; make GTK=1 takes GTK3 there instead).
 #   make -C ports/iup          fetch (git, network, once) and build
 #   make -C ports/iup test     the tests, on the display (Linux without one: under xvfb-run)
 #   make -C ports/iup clean
 # IUP_SRC=folder uses a copy of https://github.com/gen2brain/iup-go already there.
 # Linux needs g++, git, pkg-config and the headers of GTK3 (Debian: libgtk-3-dev).
-# macOS: the same, from MacPorts (gtk3, pkgconfig) or Homebrew (gtk+3, pkg-config).
+# macOS needs the compiler of Xcode (xcode-select --install) and git, nothing else.
 
 REPO = https://github.com/gen2brain/iup-go
 COMMIT = e9f69fbb44ee442d9ae8f323267f625967b20b12
@@ -16,12 +17,22 @@ IUP_SRC ?= $(OUT)/src
 E = $(IUP_SRC)/iup/external
 LIB = $(OUT)/liblugiup.so
 
-ifeq ($(shell uname -s),Haiku)
+UNAME := $(shell uname -s)
+ifeq ($(UNAME),Haiku)
 PRIVATE = /boot/system/develop/headers/private
 DRIVER = $(E)/src/haiku/iuphaiku_*.cpp
 UNIX = fdwatch
 FLAGS = -DIUP_USE_HAIKU -I$(E)/src/haiku -I$(PRIVATE)/shared -I$(PRIVATE)/interface
 LIBS = -lbe -ltracker -ltranslation -lshared -lcolumnlistview -lgame
+else ifeq ($(UNAME)$(GTK),Darwin)
+# the Cocoa driver of IUP, as iup-go builds it on macOS (bind_cgo.go): the core in C, the
+# driver in Objective-C with retain and release (no ARC), the frameworks it imports
+DRIVER = $(E)/src/cocoa/*.m
+UNIX =
+FLAGS = -I$(E)/src/cocoa
+LIBS = -framework Cocoa -framework QuartzCore -framework ImageIO -framework CoreServices \
+       -framework ApplicationServices -framework UserNotifications -framework SystemConfiguration \
+       -framework CoreLocation -framework CoreFoundation
 else
 DRIVER = $(E)/src/gtk/iupgtk_*.c
 UNIX = notify singleinstance keepawake sharedlg location sensor info help portal sni
@@ -30,12 +41,15 @@ FLAGS = -DIUP_USE_GTK3 -DLUG_GTK -DGDK_DISABLE_DEPRECATED -DGTK_DISABLE_DEPRECAT
 LIBS = $(shell pkg-config --libs gtk+-3.0) -lz -ldl -lm
 endif
 
-# macOS (GTK3 of MacPorts or Homebrew): iupunix_info.c asks CoreFoundation for the
-# languages, and a plain strip takes out the symbols that lugforth looks up
+# macOS with GTK=1 (GTK3 of MacPorts or Homebrew, which wants an X server there: XQuartz
+# and DISPLAY): iupunix_info.c asks CoreFoundation for the languages.
+# On macOS a plain strip takes out the symbols that lugforth looks up.
 STRIP = strip
-ifeq ($(shell uname -s),Darwin)
-LIBS += -framework CoreFoundation
+ifeq ($(UNAME),Darwin)
 STRIP = strip -x
+ifneq ($(GTK),)
+LIBS += -framework CoreFoundation
+endif
 endif
 
 CFLAGS_IUP = -Os -fPIC -DIUP_BUILD_LIBRARY -I$(E)/include -I$(E)/src $(FLAGS)
@@ -71,11 +85,15 @@ $(OUT)/obj/%.c.o: $(E)/src/%.c
 	@mkdir -p $(dir $@)
 	gcc $(CFLAGS_IUP) -w -c $< -o $@
 
+$(OUT)/obj/%.m.o: $(E)/src/%.m
+	@mkdir -p $(dir $@)
+	clang $(CFLAGS_IUP) -w -c $< -o $@
+
 $(OUT)/obj/%.cpp.o: $(E)/src/%.cpp
 	@mkdir -p $(dir $@)
 	g++ $(CFLAGS_IUP) -w -c $< -o $@
 
-$(OUT)/obj/lugiup.c.o: lugiup.c canvas.h pixels.h forthcode.h ../baremetal/font8x8.h
+$(OUT)/obj/lugiup.c.o: lugiup.c canvas.h pixels.h forthcode.h ../baremetal/font8x8.h Makefile
 	@mkdir -p $(dir $@)
 	gcc $(CFLAGS_IUP) -Wall -Wextra -c $< -o $@
 
