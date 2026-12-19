@@ -95,7 +95,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.19.4
+Lugforth v2026.12.19.5
 =:;============>>
 type 'info' for help
  ok
@@ -554,6 +554,24 @@ les littéraux:
 > 1.5e 2.5e f+ f.
 4.000000  ok
 ```
+
+Les tableaux de flottants (4 octets chacun, `sfloats` pour l'indice) ont
+des mots en C qui parcourent tout un tableau d'un coup, bien plus vite
+qu'une boucle en Forth : `vfill v+ v- v* v/ vscale vaxpy vsqrt vclamp
+vdot vgather vscatter+` (la liste est dans
+[PRIMITIVES_fr.md](PRIMITIVES_fr.md)). L'adresse de chaque tableau vient
+d'abord, le nombre d'éléments en dernier :
+
+```
+create a 3 sfloats allot   create b 3 sfloats allot
+> a 3 2e vfill   b 3 0.5e vfill
+> a b 3 vdot f.
+3.000000  ok
+> a b a 3 v+   a sf@ f.                  \ a = a + b
+2.500000  ok
+```
+
+Le tissu de `examples/graphics/cloth.fs` est calculé avec eux.
 
 Nombres aléatoires: `n random` donne un nombre de 0 à n-1. Initialisez
 d'abord la graine, sinon vous obtenez la même suite à chaque exécution:

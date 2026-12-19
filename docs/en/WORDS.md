@@ -39,7 +39,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 
 ## The `forth` vocabulary
 
-630 words. 61 are described by the reference pages, 183 by the notes, 208 are standard words the project leaves to the standard, 172 have only a stack comment or binding, 6 have no description yet.
+643 words. 61 are described by the reference pages, 183 by the notes, 207 are standard words the project leaves to the standard, 186 have only a stack comment or binding, 6 have no description yet.
 
 
 ### Arguments
@@ -468,7 +468,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `cmove>` | `( from to n -- )` | ANS. Primitive defined in C. | P W | forth |
 | `compare` | `( a1 n1 a2 n2 -- -1\|0\|1 )` | ANS. | P W | forth |
 | `compile,` | `( xt -- )` | ANS. | P W | forth |
-| `CONSTANT` |  | ANS. Primitive defined in C. | P W | forth |
+| `CONSTANT` | `( n name -- )` | ANS. Primitive defined in C. | P W | forth |
 | `count` | `( a -- a n )` | ANS. | P W | forth |
 | `cr` |  | ANS. | P W | forth |
 | `d+` | `( lo1 hi1 lo2 hi2 -- lo hi )` | ANS. | P W | forth |
@@ -574,7 +574,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `leave` |  | ANS. | P W | forth |
 | `literal` | `( n -- )` | ANS. Primitive defined in C. | P W | forth |
 | `locals\|` | `( "names \|" -- )` | ANS. The first name takes the top of the stack. | P W | forth |
-| `loop` |  | ANS. | P W | forth |
+| `loop` |  | ANS. a step of 1: until index = limit | P W | forth |
 | `LSHIFT` |  | ANS. Primitive defined in C. | P W | forth |
 | `m*` | `( n n -- d )` | ANS. | P W | forth |
 | `m*/` | `( d1 n1 +n2 -- d2 )` | ANS. d1 * n1 / n2 through a triple-cell product, floored as / is. | P W | forth |
@@ -651,7 +651,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `until` |  | ANS. | P W | forth |
 | `unused` | `( -- u )` | ANS. | P W | forth |
 | `value` | `( n -- )` | ANS. | P W | forth |
-| `VARIABLE` |  | ANS. Primitive defined in C. | P W | forth |
+| `VARIABLE` | `( name -- )` | ANS. Primitive defined in C. | P W | forth |
 | `while` |  | ANS. | P W | forth |
 | `within` | `( n lo hi -- f )` | ANS. | P W | forth |
 | `word` | `( ch -- a )` | ANS. | P W | forth |
@@ -776,12 +776,25 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `shell` | `( -- )` | The layer of the shell commands, `ls cd pwd cat cp mv rm mkdir rmdir touch dump-file` (vocabulary): `also shell` adds it. | P W | forth |
 | `skip` | `( a n ch -- a n )` | Skips the leading characters ch of the string a n. Leaves the rest, starting at the first character that is not ch. | P W | lugforth |
 | `sockets` | `( -- )` | Lazy loaded BSD sockets. | P - | lugforth |
+| `spleen-b64` | `( -- a n )` | The glyphs of Spleen in base64: 27008 bytes once decoded (8x16, then 12x24, then 16x32). | P - | lugforth |
 | `system` | `( a n -- )` | runs a shell command: the SYSTEM of Forth 2012 (its status is lost) | P - | forth |
 | `termios` | `( -- )` | Vocabulary of terminal handling. | P - | lugforth |
 | `tic80-loader` | `( -- )` | The vocabulary of what finds and loads the words and the cartridges of TIC-80 (`tic80-cart?`, `tic80-included`, `tic80-source`...): `also tic80-loader`. | P W | lugforth |
 | `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
 | `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W | lugforth |
 | `ui` | `( -- )` | Lazy loaded words for windows (the web version; Linux and Haiku after `make -C ports/iup`); then the vocabulary they are in. See `docs/en/UI.md`. | P W | apps |
+| `V*` | `( a b c n -- )` |  | P W | lugforth |
+| `V+` | `( a b c n -- )` |  | P W | lugforth |
+| `V-` | `( a b c n -- )` |  | P W | lugforth |
+| `V/` | `( a b c n -- )` |  | P W | lugforth |
+| `VAXPY` | `( a b c n F: r -- )` |  | P W | lugforth |
+| `VCLAMP` | `( a c n F: lo hi -- )` |  | P W | lugforth |
+| `VDOT` | `( a b n -- F: r )` |  | P W | lugforth |
+| `VFILL` | `( a n F: r -- )` |  | P W | lugforth |
+| `VGATHER` | `( src idx dst n -- )` |  | P W | lugforth |
+| `VSCALE` | `( a c n F: m k -- )` |  | P W | lugforth |
+| `VSCATTER+` | `( src idx dst n -- )` |  | P W | lugforth |
+| `VSQRT` | `( a c n -- )` |  | P W | lugforth |
 | `web` | `( -- )` | Web build: the vocabulary of the words specific to the browser (the JS interpreter, `JSWORD:`...). | - W |  |
 | `which` | `( "name" -- )` | The vocabularies that hold a word of this name, and how to reach those not searched. | P W | forth |
 | `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
@@ -1193,6 +1206,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `le-prevword` | `( -- a n )` | the word before it | P |
 | `le-print` | `( a n -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-quoter?` | `( a n -- f )` | s" z" r\| r~ | P |
+| `le-reading` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-redraw` | `( oldcols -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-right` | `( n -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-rows` | `( n c -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
@@ -1510,11 +1524,12 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `ftruncate` |  | C function `ftruncate`, 2 arguments. | P |
 | `getcwd` |  | C function `getcwd`, 2 arguments. | P |
 | `host:` | `( "name" -- n )` | The value of that constant or structure offset in the C headers of this system; throws if the table does not have it. | P |
+| `inode64` | `( z64 z -- z )` | macOS on Intel keeps an old readdir under the plain name, whose dirent is not the one the C compiler describes, d_name and d_type of host.h: its $INODE64 functions agree with it. Apple silicon, Linux and Haiku have only the plain name. | P |
 | `isatty` |  | C function `isatty`, 1 argument. | P |
 | `lib-name` | `( z-linux a-mac n-mac -- z )` | the file name of a shared library on this system | P |
 | `lib-try` | `( file-a file-n prefix-a prefix-n -- z or 0 )` | the name made at here, when that library opens | P |
 | `lseek` |  | C function `lseek`, 3 arguments. | P |
-| `mac-lib` | `( a n -- z )` | a library of macOS: in the system, else in the Homebrew folders | P |
+| `mac-lib` | `( a n -- z )` | a library of macOS: in the system, else in the Homebrew or MacPorts folders | P |
 | `malloc` | `( n -- a \| 0 )` | System malloc | P |
 | `MAP_ANONYMOUS` |  | Constant of the system, as the C compiler gives it. | P |
 | `MAP_FIXED` |  | Constant of the system, as the C compiler gives it. | P |
@@ -1533,14 +1548,14 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `on-haiku?` | `( -- f )` | True when Lugforth runs on Haiku, for its differences of behaviour. | P |
 | `on-mac?` | `( -- f )` | True when Lugforth runs on macOS: the library names and some behaviours follow it. | P |
 | `open` |  | C function `open`, 3 arguments. | P |
-| `opendir` |  | C function `opendir`, 1 argument. | P |
+| `opendir` |  |  | P |
 | `pipe` |  | C function `pipe`, 1 argument. | P |
 | `PROT_EXEC` |  | Constant, 4. | P |
 | `PROT_NONE` |  | Constant, 0. | P |
 | `PROT_READ` |  | Constant, 1. | P |
 | `PROT_WRITE` |  | Constant, 2. | P |
 | `read` |  | C function `read`, 3 arguments. | P |
-| `readdir` | `( dh -- ent )` | C function `readdir`, 1 argument. | P |
+| `readdir` | `( dh -- ent )` |  | P |
 | `realloc` | `( a n -- a \| 0 )` | System realloc | P |
 | `rename` |  | C function `rename`, 2 arguments. | P |
 | `RTLD_LAZY` |  | Constant, 1. | P |

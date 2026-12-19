@@ -103,6 +103,23 @@ also primitives-in-forth definitions
 : PI ( F: -- pi )   3.14159265359e ;
 : FSQRT ( F: r -- sqrt )   \ Newton, 20 steps
    1e 20 0 do fover fover f/ f+ 0.5e f* loop fnip ;
+: VFILL ( a n F: r -- )   0 ?do fdup dup i sfloats + sf! loop drop fdrop ;
+: V+ ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f+ dup i sfloats + sf! loop drop 2drop ;
+: V- ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f- dup i sfloats + sf! loop drop 2drop ;
+: V* ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f* dup i sfloats + sf! loop drop 2drop ;
+: V/ ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f/ dup i sfloats + sf! loop drop 2drop ;
+: VSCALE ( a c n F: m k -- )   \ c = a m + k
+   0 ?do over i sfloats + sf@ frot fdup frot f* frot fswap fover f+ dup i sfloats + sf! loop 2drop fdrop fdrop ;
+: VAXPY ( a b c n F: r -- )   \ c = a + r b
+   0 ?do over i sfloats + sf@ fover f* 2 pick i sfloats + sf@ f+ dup i sfloats + sf! loop drop 2drop fdrop ;
+: VSQRT ( a c n -- )   0 ?do over i sfloats + sf@ fsqrt dup i sfloats + sf! loop 2drop ;
+: VCLAMP ( a c n F: lo hi -- )
+   0 ?do over i sfloats + sf@ frot fswap fover fmax frot fswap fover fmin dup i sfloats + sf! loop 2drop fdrop fdrop ;
+: VDOT ( a b n -- F: r )   0e 0 ?do over i sfloats + sf@ dup i sfloats + sf@ f* f+ loop 2drop ;
+: VGATHER ( src idx dst n -- )   \ dst[i] = src[idx[i]], idx: cells
+   0 ?do 2 pick 2 pick i cells + @ sfloats + sf@ dup i sfloats + sf! loop drop 2drop ;
+: VSCATTER+ ( src idx dst n -- )   \ dst[idx[i]] += src[i]
+   0 ?do 2 pick i sfloats + sf@ dup 2 pick i cells + @ sfloats + dup sf@ f+ sf! loop drop 2drop ;
 
 \ Copyright 2022 Bradley D. Nelson
 \

@@ -10,18 +10,18 @@ under 3. They give orders of magnitude: one machine, small programs.
 | arithmetic, logic, stacks, memory (tier 0) | 64 |
 | more of the same, strings, dictionary (tier 1) | 76 |
 | headers of words, `DO` and the loops (tier 2) | 14 |
-| floats | 44 |
+| floats | 56 |
 | calls of C functions | 17 |
 | host and system (`dlsym`, `errno`...) | 7 |
-| **total** | **222** |
+| **total** | **234** |
 
 The other words are in Forth. The primitives and their Forth versions
 are listed in [PRIMITIVES.md](../PRIMITIVES.md).
 
 | mode | words in C |
 |---|---|
-| `lugforth`, `lugforth-mini`, static | 222 |
-| `lib-needs didactic` then `primitives-forth` | 222, of which 96 are redefined in Forth for what is compiled after |
+| `lugforth`, `lugforth-mini`, static | 234 |
+| `lib-needs didactic` then `primitives-forth` | 234, of which 108 are redefined in Forth for what is compiled after |
 | `ports/tiny`, `lugforth-tiny` | 10: `exit @ ! sp@ rp@ 0= + nand`, `key emit` |
 | `lugforth-tiny9` | 11: the same and `LOOP` |
 
@@ -100,6 +100,32 @@ The JavaScript port was a measure only, it is not in the repository.
 
 `local@`, `local!` and `local+!` (`common/locals.fs`) are Forth words
 (`rp@ + @`), and each use of a name calls a colon word which calls them.
+
+## Words on arrays of floats
+
+Added on 2026-12-19 for the cloth of `examples/graphics/cloth.fs`: 12
+words that run over whole arrays of floats, `vfill v+ v- v* v/ vscale
+vaxpy vsqrt vclamp vdot vgather vscatter+`, in the manner of NumPy. In
+C, one function `farray()` of `common/core.h` holds the loops; the web
+has its twin `Farray` in JavaScript (`ports/web/web.template.js`), which
+`fuse_web.js` calls in place of `FARRAY(k)`. Each one also has its
+Forth version (`lib/didactic.fs`), checked against the C by
+`common/primitives_tests.fs`. Not in the Rust kernel: `cloth.fs` then
+computes one spring at a time in Forth.
+
+A frame of the cloth (1/60 s), one spring at a time in Forth against
+whole arrays at once, same results (`cloth_tests.fs`):
+
+| masses | springs | Forth | arrays | web, Forth | web, arrays |
+|---|---:|---:|---:|---:|---:|
+| 20 x 20 | 2202 | 18 ms | 1 ms | about 150 ms | |
+| 40 x 40 | 9202 | 100 ms | 9 ms | 550 to 650 ms | 30 to 43 ms |
+| 64 x 64 | 23938 | | 22 ms | | |
+| 100 x 100 | 59002 | | 68 ms | | |
+
+About 10 times faster natively, 15 on the web (headless Chromium):
+the arrays are walked several times (some 40 passes a step) but each
+pass is a loop of C, not a word of Forth for each value.
 
 ## Why
 

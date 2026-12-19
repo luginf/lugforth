@@ -11,6 +11,11 @@ Everything runs in your browser, no install. See also the
 * [3D](demo/gl_demo.html): the letters `: LugForth ;` and two small
   houses (one from an OBJ model by Kenney, CC0), with the graphics card
   (WebGL 2)
+* [A cloth on a shape](demo/gl_cloth.html): masses and springs on a
+  ball, a cube, a cone, a pyramid or a hopper (button `shp`), with
+  words in C on arrays of floats or in plain Forth (button `c`/`fth`),
+  a finer mesh at each fall (WebGL 2), also
+  [drawn with lines](demo/gfx_cloth.html)
 * [Raycaster](demo/gfx_raycaster.html) (touch controls on phones): a
   3D maze, steered with the mouse
 * [Chess](demo/chess.html) against the computer, also

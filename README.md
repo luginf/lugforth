@@ -64,6 +64,8 @@ Details of each are in the [manual](docs/en/MANUAL.md).
   are rewritten after his games.
 * [eForth](https://github.com/chochain/eforth) of chochain, after Dr. C. H. Ting: the messages between
   threads (`threads`: `send recv`) and the lessons of Dr. Ting (`examples/lessons/`).
+* [Taichi](https://github.com/taichi-dev/taichi): the cloth falling on a ball (`examples/graphics/gl_cloth.fs`) follows its
+  example `mass_spring_3d_ggui.py`, written again in Forth.
 * [WrithDeck](https://github.com/luginf/writhdeck): the model of `writhdeck`.
 
 Credits and licenses of the added code: [NOTICE](NOTICE).

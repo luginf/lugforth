@@ -2548,3 +2548,92 @@ file or a folder with all it holds. The work is done by `filer_ops.fs`.
 The other panel sleeps in `o-ents`/`o-cwd` and `exch` swaps it with the
 panel of the globals. Tried under Xvfb on a copy, a move, a folder copy
 and two deletions.
+
+## A cloth on a ball and other shapes (examples/graphics/cloth.fs) - 2026-12-19
+
+After a post in the Forth2020 group: a cloth of masses and springs
+falling on a ball, done in pforth (slow in pure Forth, faster with
+NumPy), itself after the example `mass_spring_3d_ggui.py` of
+[Taichi](https://github.com/taichi-dev/taichi) (Apache 2.0; nothing
+copied, the same model written again). `cloth.fs` computes, without any
+drawing: n x n masses of 1 kg on a square of 1 m, each tied to its 12
+nearest neighbours (4 beside, 4 on the diagonals, 4 at two steps), a
+spring pulling by its strain (`young` 1000) and braking along itself,
+gravity, a drag, the ball (radius 0.3: the speed toward its center is
+taken off, the rest rubs) and a floor. Semi-implicit Euler; the step
+shrinks with the mesh (0.25 over the square root of 4 k) so that it
+stays stable, and `cloth-frame` always computes 1/60 s. Each spring is
+computed once and pushes both its masses. No self-collision.
+
+`gfx_cloth.fs` draws it with lines (SDL2 and the page `gfx_cloth.html`):
+its own perspective, the lines behind the ball drawn before it. Text by
+`tiny_font.fs` (3 x 5 squares, since the web has no `gfx-font`).
+`gl_cloth.fs` draws it in 3D (`opengl`, page `gl_cloth.html`): the
+triangles built again at each frame (a new buffer, drawn, then deleted),
+the normal of each mass from its neighbours, light on both faces, the
+checker of Taichi; legend and buttons are the squares of `tiny_font.fs`
+turned into triangles (`tiny-box` is deferred). Both share
+`cloth_controls.fs`: they start at 6 x 6 and take the next size at each
+fall (5 s); + and - or the buttons choose by hand.
+
+Two ways to compute a step, giving the same cloth (`cloth_tests.fs`
+compares them): one spring at a time in Forth (`cloth-step-forth`), or
+whole arrays at once with the words in C `vgather v- v* vsqrt
+vscatter+...` (`cloth-step-arrays`, see PERFORMANCE.md). The contacts
+with the ball and the floor become masks of 0 and 1 made by `vscale` and
+`vclamp`. The arrays are used when the system has the words (not the
+Rust kernel); the button `c`/`fth` or the key `f` switches. Up to 100 x
+100 masses natively (sizes 6 10 14 20 26 32 40 50 64 80 100), 40 x 40 on
+the web (32-bit cells, 4 MB of memory). The legend shows the time of the
+cloth and of the whole frame; the mesh grows while a whole frame takes
+under 45 ms. Time of a frame of cloth, this PC: 20 x 20 18 ms in Forth,
+1 ms with the arrays; 40 x 40 100 ms and 9 ms; 100 x 100 68 ms (59002
+springs, 42 steps), the whole frame about 110 ms (drawing in Forth).
+Web, headless Chromium, 40 x 40: 550 to 650 ms in Forth, 30 to 43 ms
+with the arrays. Taichi runs 128 x 128 on a GPU. Tried: `cloth_tests.fs`
+(20 checks), both programs under Xvfb (the keys, clicks on the buttons,
+100 x 100, the switch to Forth), both pages in headless Chromium (40 x
+40, the switch). Not tried: a phone, a real GPU.
+
+Five shapes (2026-12-19): the ball, a cube, a cone and a pyramid on the
+floor, a hopper (a funnel of four sides, open at the bottom: the cloth
+falls in and hangs through the hole). Each is told by its distance
+(`shape-dist`: `sh-d` how far out, less 1 cm, and the way out): a flat
+side is a plane, a solid with flat sides the largest of its planes (a
+mask from `vscale vclamp` keeps the larger, plane by plane), the cone a
+plane and its round side, the hopper the walls around its inner
+pyramid (`shell`: the absolute value with the sign of a mask) and two
+caps. The same shape words compute one mass in Forth or all of them on
+arrays: six defers (`plane0 plane cone-side ball-dist shell margin`)
+take one way or the other. A mass in contact is pushed back to the
+surface (the ball was not, before: only its speed), loses its speed
+inward and rubs, within a band of 2 mm (else the push lost the contact
+at once, and the friction). Only the masses touch: on a coarse mesh
+the springs cut through an edge (6 x 6 on the cube), not from 20 x 20.
+The drawings take the triangles of `shape-triangles`
+(`cloth_controls.fs`, deferred `triangle`): `gl_cloth.fs` puts them on
+the card when the shape changes, `gfx_cloth.fs` fills them line by line
+(`hline`), the far ones first, without the back of the closed shapes,
+lit as the shader does. Key `s`, button `shp`; in auto mode the next
+shape at each fall. A frame of 100 x 100 on the arrays: 66 ms on the
+ball, 71 the cone, 79 the pyramid, 82 the cube or the hopper (one
+plane is about 20 passes over the arrays). Tried: `cloth_tests.fs` (45 checks: points in and
+out of each shape, both ways agree on each, falls of 5 s), both
+programs under Xvfb on each shape (6 x 6 and 32 x 32), both pages in
+headless Chromium (26 x 26, no error).
+
+The shape moves on the floor with the arrows (1 cm a frame, away from
+the eye or to its right, within 0.9 m of the middle; a drag now turns
+the view all around, every way, over the top and under the floor: the
+arrows turned it before and the tilt had bounds; seen upside down, up
+still goes toward the top of the screen). It costs two passes a step
+(`rx rz`: the places from the center of the shape, which the shape
+words read instead of `xs zs`; in Forth `shape-at` takes it off);
+`gl_cloth.fs` draws the shape with a matrix moved by the place, the
+mesh is not made again, `gfx_cloth.fs` puts its corners there (`at-x
+at-z`). The cloth is pushed by the surface only, it does not take the
+speed of the shape: a quick move cuts through a coarse mesh. Tried:
+`cloth_tests.fs` (49 checks: both ways agree with the cube moved, the
+cube 0.9 m away lets the cloth fall, the edge of the floor), both
+programs under Xvfb (a cube pushed with the arrows), the directions
+checked against `seen` in `gfx_cloth.fs` at three angles.

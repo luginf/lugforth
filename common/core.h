@@ -120,6 +120,61 @@ static cell_t fconvert(const char *pos, cell_t n, float *ret) {
   return -1;
 }
 
+// The words on arrays of floats (vfill v+ v- v* v/ vscale vaxpy vsqrt vclamp
+// vdot vgather vscatter+): the loops in C, one case a word, numbered as in
+// FARRAY of primitives.h. sp holds their cells (n on top), fp their floats.
+// Gives sp once the cells are taken; the floats are moved by the entry.
+// The web has the same in JavaScript (Farray, ports/web/web.template.js).
+static cell_t *farray(cell_t k, cell_t *sp, float *fp) {
+  cell_t n = sp[0], i;
+  float *a, *b, *c, s;
+  cell_t *idx;
+  switch (k) {
+  case 0:  // vfill ( a n F: r -- )
+    a = (float *) sp[-1];
+    for (i = 0; i < n; ++i) { a[i] = *fp; }
+    return sp - 2;
+  case 1: case 2: case 3: case 4:  // v+ v- v* v/ ( a b c n -- )
+    a = (float *) sp[-3]; b = (float *) sp[-2]; c = (float *) sp[-1];
+    if (k == 1) { for (i = 0; i < n; ++i) { c[i] = a[i] + b[i]; } }
+    if (k == 2) { for (i = 0; i < n; ++i) { c[i] = a[i] - b[i]; } }
+    if (k == 3) { for (i = 0; i < n; ++i) { c[i] = a[i] * b[i]; } }
+    if (k == 4) { for (i = 0; i < n; ++i) { c[i] = a[i] / b[i]; } }
+    return sp - 4;
+  case 5:  // vscale ( a c n F: m k -- )   c = a m + k
+    a = (float *) sp[-2]; c = (float *) sp[-1];
+    for (i = 0; i < n; ++i) { c[i] = a[i] * fp[-1] + fp[0]; }
+    return sp - 3;
+  case 6:  // vaxpy ( a b c n F: r -- )   c = a + r b
+    a = (float *) sp[-3]; b = (float *) sp[-2]; c = (float *) sp[-1];
+    for (i = 0; i < n; ++i) { c[i] = a[i] + *fp * b[i]; }
+    return sp - 4;
+  case 7:  // vsqrt ( a c n -- )
+    a = (float *) sp[-2]; c = (float *) sp[-1];
+    for (i = 0; i < n; ++i) { c[i] = sqrt(a[i]); }
+    return sp - 3;
+  case 8:  // vclamp ( a c n F: lo hi -- )
+    a = (float *) sp[-2]; c = (float *) sp[-1];
+    for (i = 0; i < n; ++i) {
+      s = a[i] < fp[-1] ? fp[-1] : a[i];
+      c[i] = s > fp[0] ? fp[0] : s;
+    }
+    return sp - 3;
+  case 9:  // vdot ( a b n -- F: r )
+    a = (float *) sp[-2]; b = (float *) sp[-1];
+    s = 0;
+    for (i = 0; i < n; ++i) { s += a[i] * b[i]; }
+    *fp = s;
+    return sp - 3;
+  case 10: case 11:  // vgather vscatter+ ( src idx dst n -- )
+    a = (float *) sp[-3]; idx = (cell_t *) sp[-2]; c = (float *) sp[-1];
+    if (k == 10) { for (i = 0; i < n; ++i) { c[i] = a[idx[i]]; } }
+    if (k == 11) { for (i = 0; i < n; ++i) { c[idx[i]] += a[i]; } }
+    return sp - 4;
+  }
+  return sp;
+}
+
 static cell_t same(const char *a, const char *b, cell_t len) {
   for (;len && UPPER(*a) == UPPER(*b); --len, ++a, ++b);
   return len == 0;

@@ -188,6 +188,37 @@ create floats 0e sf, 1e sf, -1.5e sf, 2.5e sf, 100e sf, -1000e sf,
    2e fsqrt 2e f-fsqrt close? assert
    100e fsqrt 100e f-fsqrt close? assert ;
 
+( ---- Floats: arrays, the same work on two sets of buffers ---- )
+also primitives-in-forth
+: f-vfill VFILL ;   : f-v+ V+ ;   : f-v- V- ;   : f-v* V* ;   : f-v/ V/ ;
+: f-vscale VSCALE ;   : f-vaxpy VAXPY ;   : f-vsqrt VSQRT ;   : f-vclamp VCLAMP ;
+: f-vdot VDOT ;   : f-vgather VGATHER ;   : f-vscatter+ VSCATTER+ ;
+previous
+
+8 constant vn
+create va vn sfloats allot   create vb vn sfloats allot
+create vc vn sfloats allot   create vd vn sfloats allot
+create vidx 3 , 0 , 7 , 7 , 1 , 2 , 5 , 4 ,
+: v-reset ( -- )   \ va and vb: values of floats, vc and vd: the same
+   vn 0 do  i 1+ float@ va i sfloats + sf!  i 2 + #floats mod float@ fabs 0.5e f+ vb i sfloats + sf!
+            i s>f vc i sfloats + sf!  i s>f vd i sfloats + sf!  loop ;
+: v-same? ( -- f )   vc vn sfloats vd vn sfloats compare 0= ;
+: v-close? ( -- f )   -1 vn 0 do vc i sfloats + sf@ vd i sfloats + sf@ close? and loop ;
+: test-primitives-float-arrays
+   v-reset  vc 5 3e vfill  vd 5 3e f-vfill  v-same? assert
+   v-reset  va vb vc vn v+  va vb vd vn f-v+  v-same? assert
+   v-reset  va vb vc vn v-  va vb vd vn f-v-  v-same? assert
+   v-reset  va vb vc vn v*  va vb vd vn f-v*  v-same? assert
+   v-reset  va vb vc vn v/  va vb vd vn f-v/  v-same? assert
+   v-reset  va vc vn 2e -1e vscale  va vd vn 2e -1e f-vscale  v-same? assert
+   v-reset  va vb vc vn 0.5e vaxpy  va vb vd vn 0.5e f-vaxpy  v-same? assert
+   v-reset  vb vc vn vsqrt  vb vd vn f-vsqrt  v-close? assert
+   v-reset  va vc vn -1e 2e vclamp  va vd vn -1e 2e f-vclamp  v-same? assert
+   v-reset  va vb vn vdot  va vb vn f-vdot  close? assert
+   v-reset  va vidx vc vn vgather  va vidx vd vn f-vgather  v-same? assert
+   v-reset  va vidx vc vn vscatter+  va vidx vd vn f-vscatter+  v-same? assert
+   v-reset  vc 0 7e vfill  vd 0 7e f-vfill  v-same? assert ;   \ nothing for n = 0
+
 ( ---- lib/didactic.fs is made from primitives.h: every FORTH line of it is there ---- )
 \ From the root of the sources, as ninja runs this file.
 65536 constant text-max

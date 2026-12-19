@@ -196,6 +196,56 @@ function SSMOD(sp) {
   i32[sp>>2] = x;
 }
 
+// The words on arrays of floats, as farray() of common/core.h: k the word,
+// sp its cells (n on top), fp its floats; gives sp once the cells are taken.
+function Farray(k, sp, fp) {
+  var n = i32[sp>>2], i, a, b, c, x, s;
+  var lo = f32[(fp - 4)>>2], hi = f32[fp>>2];
+  switch (k) {
+  case 0:  // vfill
+    a = i32[(sp - 4)>>2] >> 2;
+    for (i = 0; i < n; ++i) { f32[a + i] = hi; }
+    return sp - 8;
+  case 1: case 2: case 3: case 4:  // v+ v- v* v/
+    a = i32[(sp - 12)>>2] >> 2; b = i32[(sp - 8)>>2] >> 2; c = i32[(sp - 4)>>2] >> 2;
+    if (k == 1) { for (i = 0; i < n; ++i) { f32[c + i] = f32[a + i] + f32[b + i]; } }
+    if (k == 2) { for (i = 0; i < n; ++i) { f32[c + i] = f32[a + i] - f32[b + i]; } }
+    if (k == 3) { for (i = 0; i < n; ++i) { f32[c + i] = f32[a + i] * f32[b + i]; } }
+    if (k == 4) { for (i = 0; i < n; ++i) { f32[c + i] = f32[a + i] / f32[b + i]; } }
+    return sp - 16;
+  case 5:  // vscale: c = a m + k
+    a = i32[(sp - 8)>>2] >> 2; c = i32[(sp - 4)>>2] >> 2;
+    for (i = 0; i < n; ++i) { f32[c + i] = f32[a + i] * lo + hi; }
+    return sp - 12;
+  case 6:  // vaxpy: c = a + r b
+    a = i32[(sp - 12)>>2] >> 2; b = i32[(sp - 8)>>2] >> 2; c = i32[(sp - 4)>>2] >> 2;
+    for (i = 0; i < n; ++i) { f32[c + i] = f32[a + i] + hi * f32[b + i]; }
+    return sp - 16;
+  case 7:  // vsqrt
+    a = i32[(sp - 8)>>2] >> 2; c = i32[(sp - 4)>>2] >> 2;
+    for (i = 0; i < n; ++i) { f32[c + i] = Math.sqrt(f32[a + i]); }
+    return sp - 12;
+  case 8:  // vclamp
+    a = i32[(sp - 8)>>2] >> 2; c = i32[(sp - 4)>>2] >> 2;
+    for (i = 0; i < n; ++i) {
+      x = f32[a + i];  x = x < lo ? lo : x;  f32[c + i] = x > hi ? hi : x;
+    }
+    return sp - 12;
+  case 9:  // vdot
+    a = i32[(sp - 8)>>2] >> 2; b = i32[(sp - 4)>>2] >> 2;
+    s = 0;
+    for (i = 0; i < n; ++i) { s = Math.fround(s + Math.fround(f32[a + i] * f32[b + i])); }
+    f32[fp>>2] = s;
+    return sp - 12;
+  case 10: case 11:  // vgather vscatter+ (the indices are cells)
+    a = i32[(sp - 12)>>2] >> 2; b = i32[(sp - 8)>>2] >> 2; c = i32[(sp - 4)>>2] >> 2;
+    if (k == 10) { for (i = 0; i < n; ++i) { f32[c + i] = f32[a + i32[b + i]]; } }
+    if (k == 11) { for (i = 0; i < n; ++i) { x = c + i32[b + i]; f32[x] = f32[x] + f32[a + i]; } }
+    return sp - 16;
+  }
+  return sp;
+}
+
 function Finish() {
   if (i32[g_sys_latestxt>>2] && !u16[TOPARAMS(i32[g_sys_latestxt>>2])>>1]) {
     var sz = i32[g_sys_heap>>2] - (i32[g_sys_latestxt>>2] + 4);
@@ -551,6 +601,7 @@ function VM(stdlib, foreign, heap) {
   var evaluate1 = foreign.evaluate1;
   var emitlog = foreign.log;
   var trace = foreign.trace;
+  var Farray = foreign.Farray;
 
   var u8 = new stdlib.Uint8Array(heap);
   var i16 = new stdlib.Int16Array(heap);
@@ -662,6 +713,7 @@ var ffi = {
   'COMMA': function(n) { COMMA(n); },
   'CCOMMA': function(n) { CCOMMA(n); },
   'SSMOD': function(sp) { SSMOD(sp); },
+  'Farray': function(k, sp, fp) { return Farray(k, sp, fp); },
   'TOBODY': function(tos) { return TOBODY(tos); },
   'DOES': function(ip) { DOES(ip); },
   'DOIMMEDIATE': function() { DOIMMEDIATE(); },

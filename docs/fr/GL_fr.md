@@ -164,6 +164,19 @@ flèche en 3D: un contour lumineux et un pointillé, rien ne dit quel
 bout vient vers vous. Mêmes touches, sauf `p` (pas de profondeur à
 montrer).
 
+## Un tissu sur une forme
+
+`lugforth examples/graphics/gl_cloth.fs` fait tomber un tissu de masses
+et de ressorts sur une boule, un cube, un cône, une pyramide ou une
+trémie (touche `s` ou bouton `shp` ; la forme suivante à chaque chute),
+calculé avec les mots sur des tableaux
+de flottants (ou un ressort à la fois en Forth : touche `f`), les
+triangles refaits à chaque image (page `gl_cloth.html`). Il prend un
+maillage plus fin à chaque chute tant qu'il suit, jusqu'à 100 x 100 ;
++ et - le choisissent. Les flèches déplacent la forme sur le sol, un
+glissé de la souris tourne la vue à 360°, dans tous les sens.
+`gfx_cloth.fs` dessine le même tissu en lignes, sans carte graphique.
+
 ## Tests
 
 ```
