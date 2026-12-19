@@ -2660,18 +2660,36 @@ l'entrée est lue dans un tampon à l'ouverture, et un fichier écrit
 retourne dans le zip à `close-file` ou `flush-file`. Le zip est lu et
 écrit par trois mots différés que `ports/posix/lib_path.fs` fixe :
 `lug-get` (le lecteur de `lib-needs` : stocké ou décompressé),
-`lug-put` et `lug-del`. Une écriture met la nouvelle entrée (stockée,
-CRC-32 calculé ici) là où était le répertoire central et réécrit le
-répertoire après elle ; l'ancienne entrée de ce nom sort du répertoire,
-ses octets restent comme espace mort (pas de compactage). `unzip -t`
-accepte le résultat. Les dossiers sont implicites, comme dans un zip :
+`lug-put` et `lug-del`. Une écriture refait tout le fichier, en
+mémoire puis sur le disque : ce qui précédait le zip, les entrées
+gardées, la nouvelle (stockée, CRC-32 calculé ici), le répertoire, la
+fin. Aucun espace mort ne reste : une première version ajoutait
+seulement la nouvelle entrée et sortait l'ancienne du répertoire, et un
+lecteur qui parcourt les en-têtes locaux l'un après l'autre (un
+gestionnaire de fichiers) montrait un fichier deux fois, avec deux
+tailles. Le prix est un passage sur tout le conteneur à chaque
+fermeture d'un fichier écrit, sans souci pour des sources. `unzip -t`
+accepte le résultat ; les entrées écrites avec un descripteur de données
+(un zip fait sur un tube) ne sont pas gérées par la copie. Les dossiers sont implicites, comme dans un zip :
 un dossier existe tant qu'une entrée est dedans. `open-dir` sur
 `name.lug` ou `name.lug/dossier` liste les entrées d'un niveau, avec `.`
 et `..`.
 
+`cd name.lug` entre dans le conteneur : `cd`, `pwd` et `mkdir`
+(`common/vfs.fs`) tiennent un dossier courant à eux (`vfs-cwd`), et tout
+mot de fichier complète un chemin relatif avec lui avant de s'en servir,
+donc `ls`, `include x.fs`, `ed lib/x.fs` et `create-file` marchent
+depuis là ; `cd ..` à la racine du conteneur ressort vers le dossier qui
+le contient (le `chdir` du système). Le vrai dossier courant ne change
+pas tant qu'on est dedans. `mkdir` écrit une entrée de dossier (`dir/`,
+comme `zip`), donc un dossier vide reste. La complétion par Tab
+(`lineedit.fs`) liste un conteneur comme un dossier (`le-virtual`) et
+termine un nom en `.lug` par `/`, aussi après `cd`. Pas fait : `rmdir`
+dans un conteneur (effacer l'entrée `dir/` avec `delete-file`).
+
 Test : `ports/posix/lug_tests.fs` (dans `ninja posix`) : un conteneur
 fait avec les seuls mots de fichiers, lancé par une copie de lugforth,
-des entrées réécrites, `rename-file` dedans et vers le disque, un
+des entrées réécrites (et chaque entrée une seule fois dans le fichier), `rename-file` dedans et vers le disque, un
 fichier qui grandit jusqu'à 4000 octets, la liste des dossiers, et
 `unzip -t` sur le résultat. Pièges rencontrés : un mot compilé avant le
 nouveau `open-file` garde l'ancien (la boucle de copie de `rename-file`
@@ -2682,9 +2700,22 @@ l'indice, pas le descripteur ; `/main.fs` fait 8 caractères, pas 9 ;
 appelants bruts (`lineedit.fs`, la console SDL2) utilisent : sur un
 dossier de conteneur `readdir` ne donne aucune entrée plutôt qu'un
 mauvais descripteur, donc la complétion par Tab ne liste pas encore un
-conteneur. Pas fait : le compactage de l'espace mort, `mkdir` d'un
+conteneur. Pas fait : `mkdir` d'un
 dossier vide, un lecteur pour le web (son `included` est le sien),
 Windows et macOS (non essayés ici), une seconde ouverture d'un fichier
 en cours d'écriture (chaque ouverture a son tampon, la dernière
 fermeture gagne), `ed` et `writhdeck` non essayés dans un conteneur
 (ils n'emploient que les mots ci-dessus).
+
+### Pas de bannière après un script (2026-12-19)
+
+La bannière (version, logo, aide) est affichée par `ok`/`raw-ok` une
+fois le programme de la ligne de commande exécuté : un script ne peut
+donc pas l'éviter en affichant seulement. Le mot `banner-off`
+(`common/io.fs`, dans la couche `lugforth`) met un drapeau que `raw-ok`
+et le `ok` POSIX lisent. Le programme peut le dire, ou la ligne de
+commande avec `lugforth -e banner-off ...` (les lignes `-e` passent
+avant la bannière) ; `lugforth --no-banner fichier`, `-q` et
+`LUGFORTH_NO_BANNER=1` l'appellent d'abord (`autoexec` dans
+`ports/posix/autoboot.fs`, l'option elle-même dans `main.c`). L'invite
+reste. POSIX seulement : les autres ports ont leur propre `ok`.

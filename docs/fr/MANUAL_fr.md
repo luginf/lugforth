@@ -95,7 +95,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.19.14
+Lugforth v2026.12.19.15
 =:;============>>
 type 'info' for help
  ok
@@ -631,7 +631,13 @@ include demo.lug/main.fs
 ```
 
 `lugforth demo.lug` exécute `main.fs` du conteneur, et un `include`
-relatif à l'intérieur reste dans le conteneur. Tout le projet tient en un
+relatif à l'intérieur reste dans le conteneur. Après un programme lancé
+ainsi Lugforth affiche sa bannière et donne l'invite ; `banner-off` dans
+le programme (ou `lugforth -e banner-off -e "include x.fs"`), l'option
+`--no-banner` (`-q`) ou la variable `LUGFORTH_NO_BANNER=1` la supprime.
+`cd demo.lug` y entre : `ls`, `include`, `ed` et `mkdir` travaillent
+alors sur ses fichiers avec des noms courts, et `cd ..` en ressort. Tab
+complète ses noms. Tout le projet tient en un
 fichier à copier ou à envoyer ; `unzip -l demo.lug` le lit aussi. Les
 fichiers se lisent et s'écrivent avec `open-file`, `read-line`,
 `write-file`, `delete-file`, `rename-file` (aussi depuis ou vers le

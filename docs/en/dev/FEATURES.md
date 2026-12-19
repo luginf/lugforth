@@ -2695,17 +2695,34 @@ a record in memory: the whole entry is read into a buffer at open, and
 a file written goes back into the zip at `close-file` or `flush-file`.
 The zip is read and written by three deferred words that
 `ports/posix/lib_path.fs` sets: `lug-get` (the reader of `lib-needs`:
-stored or inflated), `lug-put` and `lug-del`. A write puts the new entry (stored, CRC-32
-made here) where the central directory was and writes the directory
-again after it; the old entry of that name drops out of the directory,
-its bytes stay as dead space (no compaction). `unzip -t` accepts the
-result. Folders are implicit, as in a zip: one is there while an entry
+stored or inflated), `lug-put` and `lug-del`. A write makes the whole
+file again, in memory then on the disk: what lay before the zip, the
+entries kept, the new one (stored, CRC-32 made here), the directory, the
+end record. No dead space is left: a first version only appended the new
+entry and dropped the old one from the directory, and a reader that goes
+through the local headers one after the other (a file manager) showed a
+file twice, with two sizes. The cost is a pass over the whole container
+at each close of a written file, fine for sources. `unzip -t` accepts
+the result; entries written with a data descriptor (a zip made on a
+pipe) are not handled by the copy. Folders are implicit, as in a zip: one is there while an entry
 is inside it. `open-dir` on `name.lug` or `name.lug/folder` lists the
 entries one level down, with `.` and `..`.
 
+`cd name.lug` enters the container: `cd`, `pwd` and `mkdir`
+(`common/vfs.fs`) keep a current folder of their own (`vfs-cwd`), and
+every file word makes a relative path whole with it before use, so
+`ls`, `include x.fs`, `ed lib/x.fs` and `create-file` work from there;
+`cd ..` at the root of the container goes back out to the folder that
+holds it (the system's `chdir`). The real current folder is not changed
+while inside. `mkdir` writes a folder entry (`dir/`, as `zip` does), so
+an empty folder stays. Completion with Tab (`lineedit.fs`) lists a
+container like a folder (`le-virtual`) and ends a `.lug` name with `/`,
+also after `cd`. Not done: `rmdir` in a container (delete the `dir/`
+entry with `delete-file`).
+
 Test: `ports/posix/lug_tests.fs` (in `ninja posix`): a container made
 with the file words only, run by a copy of lugforth, entries written
-again, `rename-file` inside it and to the disk, a file that grows to
+again (and each entry once in the file, no dead space), `rename-file` inside it and to the disk, a file that grows to
 4000 bytes, the listing of folders, and `unzip -t` on the result.
 Traps met: a word compiled before the new `open-file` keeps the old
 one (the copy loop of `rename-file` first ran on the system words and
@@ -2715,8 +2732,20 @@ loop is the index, not the handle; `/main.fs` is 8 characters, not 9;
 callers (`lineedit.fs`, the SDL2 console) use: on a container folder
 `readdir` gives no entry rather than a wrong handle, so completion with
 Tab does not list a container yet.
-Not done: compaction of the dead space, `mkdir` of an empty folder,
+Not done: `mkdir` of an empty folder,
 a reader in the web build (its `included` is its own), Windows and
 macOS (untried here), a second open of a file being written (each open
 has its own buffer, the last close wins), `ed` and `writhdeck` not
 tried inside a container (they only use the words above).
+
+### No banner after a script (2026-12-19)
+
+The banner (version, logo, hint) is printed by `ok`/`raw-ok` once the
+program given on the command line has run, so a script cannot keep it
+off by printing alone. The word `banner-off` (`common/io.fs`, in the
+layer `lugforth`) sets a flag that `raw-ok` and the POSIX `ok` read.
+It can be said by the program, or on the command line with
+`lugforth -e banner-off ...` (the `-e` lines run before the banner), and
+`lugforth --no-banner file`, `-q` and `LUGFORTH_NO_BANNER=1` call it
+first (`autoexec` in `ports/posix/autoboot.fs`, the option itself in
+`main.c`). The prompt stays. POSIX only: other ports have their own `ok`.

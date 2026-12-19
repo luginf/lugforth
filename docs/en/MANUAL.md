@@ -91,7 +91,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.19.14
+Lugforth v2026.12.19.15
 =:;============>>
 type 'info' for help
  ok
@@ -605,7 +605,13 @@ include demo.lug/main.fs
 ```
 
 `lugforth demo.lug` runs `main.fs` of the container, and a relative
-`include` inside it stays in the container. The whole project is one
+`include` inside it stays in the container. After a program started this
+way Lugforth prints its banner and gives the prompt; `banner-off` in the
+program (or `lugforth -e banner-off -e "include x.fs"`), the option
+`--no-banner` (`-q`) or the variable `LUGFORTH_NO_BANNER=1` leaves it
+out. `cd demo.lug` enters it: then `ls`, `include`, `ed` and `mkdir` work
+on its files with short names, and `cd ..` comes back out. Tab completes
+its names. The whole project is one
 file to copy or send; `unzip -l demo.lug` reads it too. Files are read
 and written with `open-file`, `read-line`, `write-file`, `delete-file`,
 `rename-file` (also to or from the disk) and the folders with

@@ -98,6 +98,7 @@ NOTES = {
   'context': ('( -- a )', 'The address of the top of the search order.'),
   'current': ('( -- a )', 'The address of the variable that says which vocabulary `definitions` go to.'),
   'copy': ('( from to -- )', 'Copies a block to another block.'),
+  'banner-off': ('( -- )', 'A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only.'),
   'default-key': ('( -- c )', 'The standard input `key` of the platform, what `key` does by default.'),
   'default-type': ('( a n -- )', 'The standard output `type` of the platform, what `type` does by default.'),
   'default-use': ('( -- )', 'Deferred word run to open the default block file, `blocks.fb`.'),

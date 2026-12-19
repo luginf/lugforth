@@ -93,6 +93,28 @@ s" /tmp/lugforth-lug-test.lug/sub" lt-list 0=  s" x.fs " lt-in? and  s" y.fs " l
 s" a folder lists what is in it" lt-say
 s" /tmp/lugforth-lug-test.lug/nope" lt-list 0<> s" a folder that is not there cannot be opened" lt-say
 s" /tmp/lugforth-lug-test.lug/lib.fs" lt-list 0<> s" a file is not a folder" lt-say
+\ cd into the container: relative names, mkdir, cd .. back out
+create lt-home 300 allot   variable lt-home#
+vfs-here dup lt-home# !  lt-home swap cmove
+s" cd /tmp/lugforth-lug-test.lug/sub" evaluate
+vfs-cwd vfs-cwd# @ s" /tmp/lugforth-lug-test.lug/sub" compare 0= s" cd into a folder of the container" lt-say
+s" x.fs" file-status nip 0= s" a relative name is looked for in the current folder of the container" lt-say
+s" newfile.txt" w/o create-file throw dup s" hi" rot write-file throw close-file throw
+s" /tmp/lugforth-lug-test.lug/sub/newfile.txt" file-status nip 0= s" a file made with a relative name is in the container" lt-say
+s" deeper" vfs-mkdir   \ (the word mkdir: the vocabulary posix, first here, has the system call of that name)
+s" ." lt-list 0=  s" deeper " lt-in? and  s" newfile.txt " lt-in? and  s" x.fs " lt-in? and s" ls of . lists the current folder of the container" lt-say
+s" cd deeper" evaluate  s" cd .." evaluate  s" cd .." evaluate  s" cd .." evaluate
+vfs-cwd# @ 0= s" cd .. out of the container root leaves it" lt-say
+s" /tmp/lugforth-lug-test.lug/sub/newfile.txt" delete-file drop
+s" /tmp/lugforth-lug-test.lug/sub/deeper/" delete-file drop
+lt-home lt-home# @ vfs-sys-chdir
+\ no dead space: a file seen by a reader that goes through the entries one after the other (a file manager) must show each entry once
+create lt-raw 20000 allot
+: lt-locals ( -- n )   \ the local headers (PK 3 4) in the container file
+   s" /tmp/lugforth-lug-test.lug" r/o open-file throw >r
+   lt-raw 20000 r@ read-file throw  r> close-file throw
+   0 swap 0 ?do lt-raw i + dup c@ $50 = over 1+ c@ $4b = and over 2 + c@ 3 = and swap 3 + c@ 4 = and if 1+ then loop ;
+lt-locals 4 = s" every entry is in the file once (4 files: lib.fs, main.fs, sub/x.fs, sub/y.fs, no dead space)" lt-say
 s" rm -f /tmp/lugforth-lug-test.disk" lt+ lt-run
 s" unzip -tq /tmp/lugforth-lug-test.lug > /tmp/lugforth-lug-test.chk 2>&1; grep -q 'No errors' /tmp/lugforth-lug-test.chk || echo FAIL unzip finds errors" lt+ lt-run
 lt-fail @ 0= [IF] .( lug_tests: all ok) cr [THEN]

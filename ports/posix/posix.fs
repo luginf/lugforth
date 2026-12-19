@@ -256,4 +256,4 @@ O_RDWR constant R/W
 forth
 
 ( Setup entry )
-internals : ok   ." Lugforth" raw-ok ; forth
+internals : ok   banner-hidden @ 0= if ." Lugforth" then raw-ok ; forth

@@ -232,16 +232,27 @@ z" getenv" 1 sysfunc le-getenv
     then
   then
   da @ dpath dn @ cmove   dn @ dl ! ;
-: le-entry ( ent -- )
-  dup .d_type 4 = fdir !   .d_name z>s
+: le-name ( a n -- )   \ a name of the folder, fdir says whether it is a folder itself
   dup 62 > if 2drop exit then
+  dup 4 > if 2dup + 4 - 4 s" .lug" compare 0= if -1 fdir ! then then   \ a project container is a folder
   over c@ [char] . = over 1 = and if 2drop exit then
   2dup le-hidden? if 2drop exit then
   dup fl !  fname swap cmove
   fdir @ if [char] / fname fl @ + c! 1 fl +! then
   fname fl @ sink @ execute ;
+: le-entry ( ent -- )   dup .d_type 4 = fdir !   .d_name z>s le-name ;
+DEFINED? vfs-dir? [IF]   ( a project container, name.lug, is a folder: its names come from read-dir )
+: le-virtual? ( dh -- f )   vfs-dir? ;
+: le-virtual ( dh -- )
+  >r  begin r@ read-dir dup while  r@ vfs-last-dir? fdir !  le-name  repeat 2drop
+  r> close-dir drop ;
+[ELSE]
+: le-virtual? ( dh -- f )   drop 0 ;
+: le-virtual ( dh -- )   drop ;
+[THEN]
 : le-files ( dir-a dir-n -- )
   le-dpath  dpath dl @ open-dir if drop exit then
+  dup le-virtual? if le-virtual exit then
   begin dup readdir dup while le-entry repeat drop
   closedir drop ;
 [ELSE] DEFINED? read-dir [IF]

@@ -78,6 +78,7 @@ create lug-main 4200 allot
    included ;
 previous
 : autoexec
+   z" LUGFORTH_NO_BANNER" lib-env nip if banner-off then   ( --no-banner, -q )
    ( lugforth or lugforth --gui, with no program: the prompt starts with forth, shell and apps, common/layers.fs )
    argc 1 =  argc 2 = if 1 argv s" --gui" compare 0= else 0 then  or mark-bare
    ( Open passed file if any. )

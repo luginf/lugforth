@@ -65,7 +65,7 @@ transfer{
   leaving( )leaving leaving leaving, opcode-as
   parse-quote digit $@ raw.s src-ref r-lit r-copy
   tib-setup input-limit sp-limit ?stack edit-accept
-  [SKIP] [SKIP]' raw-ok boot-prompt free.
+  [SKIP] [SKIP]' raw-ok boot-prompt banner-hidden free.
   $place zplace BUILTIN_MARK
   nest-depth handler thrown +evaluate1 do-notfound interpret0
   'with-layers

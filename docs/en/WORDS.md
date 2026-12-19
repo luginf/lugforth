@@ -39,7 +39,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 
 ## The `forth` vocabulary
 
-643 words. 61 are described by the reference pages, 183 by the notes, 207 are standard words the project leaves to the standard, 186 have only a stack comment or binding, 6 have no description yet.
+644 words. 61 are described by the reference pages, 184 by the notes, 207 are standard words the project leaves to the standard, 186 have only a stack comment or binding, 6 have no description yet.
 
 
 ### Arguments
@@ -144,28 +144,28 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 |------|-------|--------------|-----|-------|
 | `BIN` | `( fh -- fh )` | ANS. | P - | forth |
 | `blocks-editor` | `( "n" -- )` | Full screen editor of block n (or of the block last listed) of the file chosen with use; compiled on first use. | P - | apps |
-| `CLOSE-DIR` | `( dh -- ior )` | Closes a directory opened with `open-dir`. | P - | lugforth |
-| `CLOSE-FILE` | `( fh -- ior )` | ANS. | P - | forth |
-| `CREATE-FILE` | `( a n fam -- fh ior )` | ANS. | P - | forth |
-| `DELETE-FILE` | `( a n -- ior )` | ANS. | P - | forth |
+| `close-dir` | `( dh -- ior )` | Closes a directory opened with `open-dir`. | P - | lugforth |
+| `close-file` | `( fh -- ior )` | ANS. | P - | forth |
+| `create-file` | `( a n fam -- fh ior )` | ANS. | P - | forth |
+| `delete-file` | `( a n -- ior )` | ANS. | P - | forth |
 | `file-exists?` | `( a n -- f )` | True if the named file can be opened. | P - | lugforth |
 | `file-position` | `( fh -- ud ior )` | ANS. | P - | forth |
 | `file-size` | `( fh -- ud ior )` | ANS. | P - | forth |
 | `included?` | `( a n -- f )` | True if the file was already included. | P - | lugforth |
 | `needs` | `( "name" -- )` | Includes a file unless it was already included. | P - | forth |
 | `NON-BLOCK` | `( fh -- ior )` | Puts an open file or socket in non-blocking mode. | P - | lugforth |
-| `OPEN-DIR` | `( a n -- dh ior )` | Opens a directory by name. | P - | lugforth |
-| `OPEN-FILE` | `( a n fam -- fh ior )` | ANS. | P - | forth |
+| `open-dir` | `( a n -- dh ior )` | Opens a directory by name. | P - | lugforth |
+| `open-file` | `( a n fam -- fh ior )` | ANS. | P - | forth |
 | `R/O` | `( -- mode )` | ANS. | P - | forth |
 | `R/W` | `( -- mode )` | ANS. | P - | forth |
-| `READ-DIR` | `( dh -- a n )` | The name of the next entry of an open directory, or 0 at the end. | P - | lugforth |
-| `READ-FILE` | `( a n fh -- n ior )` | ANS. | P - | forth |
+| `read-dir` | `( dh -- a n )` | The name of the next entry of an open directory, or 0 at the end. | P - | lugforth |
+| `read-file` | `( a n fh -- n ior )` | ANS. | P - | forth |
 | `reposition-file` | `( ud fh -- ior )` | ANS. | P - | forth |
 | `require` | `( "name" -- )` |  | P - | forth |
 | `streams` | `( -- )` | Vocabulary of byte streams (ring buffers). | P - | lugforth |
 | `visual` | `( -- )` | Lazy loaded visual (full screen) editor. | P - | apps |
 | `W/O` | `( -- mode )` | ANS. | P - | forth |
-| `WRITE-FILE` | `( a n fh -- ior )` | ANS. | P - | forth |
+| `write-file` | `( a n fh -- ior )` | ANS. | P - | forth |
 
 ### Floating-Point
 
@@ -538,7 +538,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `floats` | `( n -- n' )` | ANS. | P W | forth |
 | `flog` | `( r -- r' )` | ANS. | P W | forth |
 | `FLOOR` |  | ANS. Primitive defined in C. | P W | forth |
-| `FLUSH-FILE` | `( fh -- ior )` | ANS. | P - | forth |
+| `flush-file` | `( fh -- ior )` | ANS. | P - | forth |
 | `fm/mod` | `( lo hi n -- rem quot )` | ANS. | P W | forth |
 | `FMAX` |  | ANS. Primitive defined in C. | P W | forth |
 | `FMIN` |  | ANS. Primitive defined in C. | P W | forth |
@@ -602,7 +602,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `read-line` | `( a u fh -- n f ior )` | ANS. | P - | forth |
 | `recurse` |  | ANS. | P W | forth |
 | `refill` | `( -- f )` | ANS. REFILL: the next line of the file being read, the next line typed at the keyboard, and false for the text of EVALUATE (or the end of the file). | P W | forth |
-| `RENAME-FILE` | `( a n a n -- ior )` | ANS. | P - | forth |
+| `rename-file` | `( a n b m -- ior )` | ANS. | P - | forth |
 | `repeat` |  | ANS. | P W | forth |
 | `replaces` | `( a1 n1 a2 n2 -- )` | ANS. Gives the name a2 n2 the text a1 n1, for SUBSTITUTE. | P W | forth |
 | `required` | `( a n -- )` | ANS. | P - | forth |
@@ -674,6 +674,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `alpha` | `( a -- )` | Sets the opacity of the drawing color, 0 to 255 (after `color`, which resets it). | - W |  |
 | `anew` | `( "name" -- )` | Like marker, but first forgets the word of that name and everything after it if it exists, so a file can be loaded again without piling up its words. | P W | lugforth |
 | `apps` | `( -- )` | The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm lib-needs`... (vocabulary): `also apps` adds it. | P W | forth |
+| `banner-off` | `( -- )` | A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only. | P - | lugforth |
 | `begin-structure` | `( "name" -- addr 0 )` |  | P W | forth |
 | `black` | `( -- $rrggbb )` | The color black, $000000: `black color`. | - W |  |
 | `blue` | `( -- $rrggbb )` | The color blue, $0000ff: `blue color`. | - W |  |
@@ -876,6 +877,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `ARGS_MARK` |  | Constant, 128. | P |
 | `arrow` |  |  | P |
 | `autoexec` |  |  | P |
+| `banner-hidden` |  |  | P |
 | `block-data` |  |  | P |
 | `block-dirty` |  |  | P |
 | `boot-prompt` |  |  | P |
@@ -1198,6 +1200,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `le-match?` | `( a n -- f )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-move` | `( from to -- )` | the cursor, from a column of the line to another | P |
 | `le-n.` | `( n -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-name` | `( a n -- )` | a name of the folder, fdir says whether it is a folder itself | P |
 | `le-next` | `( -- p )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-pathy?` | `( -- f )` | looks like a path: starts with . or ~, or has a / | P |
 | `le-place` |  | Lines longer than a row: a console that knows its width and where the line starts puts the xt of ( -- cols col ) in le-place; the cursor then goes up and down the rows. | P |
@@ -1221,6 +1224,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `le-up` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-upper?` | `( a n -- f )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-vins` | `( voc -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-virtual` | `( dh -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-virtual?` | `( dh -- f )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-wid` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-word-cb` | `( xt -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `le-wstart` | `( -- n )` | start of the word before the cursor | P |
@@ -1277,6 +1282,13 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lp-p#` |  |  | P |
 | `lq` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `ls-loop` | `( dh -- )` | Helper of `ls`: prints the entries of the open directory dh. | P |
+| `lug-del` | `( e en c cn -- f )` | takes the entry out of the container: true when it was there | P |
+| `lug-get` | `( c cn e en -- a n f )` | the bytes of the entry in a buffer of its own (one more byte after them), true when it is there | P |
+| `lug-included` | `( a n -- )` | a project container: its main.fs runs, the other files are name.lug/x.fs | P |
+| `lug-list` | `( c cn d dn -- a n f )` |  | P |
+| `lug-main` |  |  | P |
+| `lug-put` | `( d dn  e en  c cn -- )` | the text d dn becomes the entry e en of the container c cn | P |
+| `lug?` | `( a n -- f )` | the name ends with .lug | P |
 | `lup` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `m-neg` |  |  | P |
 | `m-rem` |  |  | P |
@@ -1423,6 +1435,101 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `upc` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `use?!` |  |  | P |
 | `value-bind` | `( xt-val xt )` |  | P |
+| `vfs-abs` | `( a n -- a2 n2 )` | a relative path while the current folder is in a container: made whole | P |
+| `vfs-bb` |  |  | P |
+| `vfs-blk` |  |  | P |
+| `vfs-buf` | `( r -- a )` |  | P |
+| `vfs-cap` | `( r -- a )` |  | P |
+| `vfs-cd` | `( a n -- )` |  | P |
+| `vfs-close` | `( r -- ior )` |  | P |
+| `vfs-close-dir` | `( dh -- ior )` |  | P |
+| `vfs-close-file` | `( fh -- ior )` |  | P |
+| `vfs-closedir` | `( dh -- n )` |  | P |
+| `vfs-closedir-virtual` | `( r -- )` |  | P |
+| `vfs-cn` | `( r -- a )` |  | P |
+| `vfs-comp-end` | `( -- j )` |  | P |
+| `vfs-component` | `( a n -- )` |  | P |
+| `vfs-copy-fids` | `( from to -- ior )` |  | P |
+| `vfs-create` | `( c cn e en -- fh ior )` |  | P |
+| `vfs-create-file` | `( a n fam -- fh ior )` |  | P |
+| `vfs-cwd` |  | the current folder inside a container (cd name.lug): a relative path is then made whole before it is used | P |
+| `vfs-cwd#` |  |  | P |
+| `vfs-del` |  |  | P |
+| `vfs-delete-file` | `( a n -- ior )` |  | P |
+| `vfs-dir?` | `( dh -- f )` |  | P |
+| `vfs-dirs` |  | folders: open-dir on name.lug or name.lug/folder lists the entries one level down (and . and ..) cells of a folder handle: 0 next, 1 the names (one per line), 2 their size, 3 the place of the next one, 4 the last one was a folder | P |
+| `vfs-en` | `( r -- a )` |  | P |
+| `vfs-f` |  |  | P |
+| `vfs-file-position` | `( fh -- ud ior )` |  | P |
+| `vfs-file-size` | `( fh -- ud ior )` |  | P |
+| `vfs-fill` | `( r -- )` |  | P |
+| `vfs-flags` | `( r -- a )` |  | P |
+| `vfs-flip` |  |  | P |
+| `vfs-flush` | `( r -- ior )` |  | P |
+| `vfs-flush-file` | `( fh -- ior )` |  | P |
+| `vfs-get` |  |  | P |
+| `vfs-grow` | `( want r -- )` | the buffer gets want bytes | P |
+| `vfs-head` |  | an open file: a record, which is its handle cells: 0 next, 1 buffer, 2 size, 3 capacity, 4 position, 5 flags (1 may write, 2 changed), 6 names, 7 length of the container name, 8 of the entry name | P |
+| `vfs-here` | `( -- a n )` | the current folder of the system | P |
+| `vfs-i` |  |  | P |
+| `vfs-in?` | `( a n -- f )` |  | P |
+| `vfs-j` |  |  | P |
+| `vfs-jn` |  |  | P |
+| `vfs-join` | `( a n b bn -- a2 n2 )` | the path a n under the folder b bn, whole and normal | P |
+| `vfs-keep` | `( a n -- a2 n2 )` | a copy that two calls in a row do not overwrite | P |
+| `vfs-last-dir?` | `( dh -- f )` | the last name read-dir gave is a folder | P |
+| `vfs-list` |  |  | P |
+| `vfs-lug?` | `( a n -- f )` |  | P |
+| `vfs-mkdir` | `( a n -- )` |  | P |
+| `vfs-names` | `( r -- a )` |  | P |
+| `vfs-new` | `( buf size cap flags c cn e en -- r )` |  | P |
+| `vfs-newdir` | `( a n -- dh )` | the names a n | P |
+| `vfs-no-del` | `( e en c cn -- f )` |  | P |
+| `vfs-no-get` | `( c cn e en -- a n f )` |  | P |
+| `vfs-no-list` | `( c cn d dn -- a n f )` |  | P |
+| `vfs-no-put` | `( d dn e en c cn -- )` |  | P |
+| `vfs-normalize` | `( a n -- a2 n2 )` | an absolute path without . .. and doubled slashes, in vfs-out | P |
+| `vfs-old` |  |  | P |
+| `vfs-open` | `( c cn e en fam -- fh ior )` |  | P |
+| `vfs-open-dir` | `( a n -- dh ior )` |  | P |
+| `vfs-open-file` | `( a n fam -- fh ior )` | the files of the system, taken before they are redefined below (the code that comes later binds to the new ones) | P |
+| `vfs-opendir` | `( c cn d dn -- dh ior )` |  | P |
+| `vfs-out` |  |  | P |
+| `vfs-out#` |  |  | P |
+| `vfs-path?` | `( a n -- f )` |  | P |
+| `vfs-pop` | `( -- )` | the last component of vfs-out goes, with its slash | P |
+| `vfs-pos` | `( r -- a )` |  | P |
+| `vfs-push` | `( a n -- )` | a component, after a slash, at the end of vfs-out | P |
+| `vfs-put` |  |  | P |
+| `vfs-put-rec` | `( r -- )` |  | P |
+| `vfs-pwd` | `( -- )` |  | P |
+| `vfs-read` | `( a n r -- n ior )` |  | P |
+| `vfs-read-dir` | `( dh -- a n )` |  | P |
+| `vfs-read-file` | `( a n fh -- n ior )` |  | P |
+| `vfs-readdir` | `( dh -- ent )` |  | P |
+| `vfs-readdir-virtual` | `( r -- a n )` |  | P |
+| `vfs-rec` | `( fh -- r\|0 )` |  | P |
+| `vfs-rename` | `( a n b m -- ior )` | copy, then delete the old one: the two paths may be in other places; made after the new words, which it calls | P |
+| `vfs-rename-file` | `( a n b m -- ior )` |  | P |
+| `vfs-reposition-file` | `( ud fh -- ior )` |  | P |
+| `vfs-resize-file` | `( ud fh -- ior )` |  | P |
+| `vfs-room` | `( n r -- )` |  | P |
+| `vfs-set-size` | `( n r -- )` |  | P |
+| `vfs-size` | `( r -- a )` |  | P |
+| `vfs-sl` |  |  | P |
+| `vfs-slash` | `( a n -- a2 n2 )` | the folder entry of a zip ends with a slash | P |
+| `vfs-split` | `( a n -- c cn e en true \| false )` | the container and the entry of a path, as name.lug/entry | P |
+| `vfs-src` |  |  | P |
+| `vfs-sys-chdir` | `( a n -- )` |  | P |
+| `vfs-sys-mkdir` | `( a n -- )` |  | P |
+| `vfs-t` |  |  | P |
+| `vfs-tmp-a` |  |  | P |
+| `vfs-tmp-b` |  |  | P |
+| `vfs-unlink` | `( r -- )` |  | P |
+| `vfs-unlink-dir` | `( r -- )` |  | P |
+| `vfs-write` | `( a n r -- ior )` |  | P |
+| `vfs-write-file` | `( a n fh -- ior )` |  | P |
+| `vfs?` | `( fh -- f )` |  | P |
 | `vins.` | `( fork -- )` | the builtins of the fork, but those that a word of the list hides | P |
 | `voc-size` | `( xt -- n )` | the words of this vocabulary, not those of the one it chains to | P |
 | `voc-stack-end` | `( -- a )` |  | P |
@@ -1451,6 +1558,19 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `xt-hide` | `( xt -- )` |  | P |
 | `xt-transfer` | `( xt -- )` |  | P |
 | `YIELD` |  | Primitive defined in C. | P |
+| `zl-add` | `( a n -- )` |  | P |
+| `zl-buf` |  |  | P |
+| `zl-c` |  |  | P |
+| `zl-child` | `( ra rl -- )` | the first part of what follows the folder name | P |
+| `zl-eol` | `( a -- n )` |  | P |
+| `zl-found` |  |  | P |
+| `zl-has?` | `( a n -- f )` | the name is already a line of the buffer | P |
+| `zl-n` |  |  | P |
+| `zl-nm` |  |  | P |
+| `zl-p` |  |  | P |
+| `zl-pbuf` |  |  | P |
+| `zl-pre` |  | the names of a folder: one level down, each once, a line each; . and .. first | P |
+| `zl-rec` | `( rec -- )` |  | P |
 | `zp-base` |  |  | P |
 | `zp-cd` |  |  | P |
 | `zp-cd#` |  |  | P |
@@ -1459,6 +1579,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `zp-data` | `( -- a n )` | the text of the entry (stored or deflated), 0 0 for another method | P |
 | `zp-ent` |  |  | P |
 | `zp-eocd` | `( -- i )` | where the end record sits in zp-tail, -1 when there is none | P |
+| `zp-exact` |  | true: the entry must be named exactly lib-wanted (a project container), no folder before it allowed | P |
 | `zp-fid` |  | ---- a zip: glued to lugforth (lugforth-full) or lugforth-lib.zip beside it | P |
 | `zp-find` | `( -- f )` | the entry named lib-wanted: zp-ent holds it | P |
 | `zp-get` | `( a n -- a2 n2 )` | the entry lib-wanted of the zip file a n, 0 0 when it is not there | P |
@@ -1471,12 +1592,44 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `zp-off` |  |  | P |
 | `zp-open` | `( a n -- f )` |  | P |
 | `zp-read` | `( a n -- )` |  | P |
+| `zp-same?` | `( e -- f )` | the entry is named exactly lib-wanted | P |
 | `zp-seek` | `( n -- )` |  | P |
 | `zp-size` |  |  | P |
 | `zp-tail` |  |  | P |
 | `zp-u16` | `( a -- n )` |  | P |
 | `zp-u32` | `( a -- n )` |  | P |
 | `zplace` | `( a n -- )` |  | P |
+| `zw-buf` |  |  | P |
+| `zw-c` |  |  | P |
+| `zw-cdn` |  |  | P |
+| `zw-clean` | `( -- )` |  | P |
+| `zw-compact` | `( -- )` | the new file begins with what lay before the zip, then the entries kept one after the other: no dead space | P |
+| `zw-copy-cd` | `( -- )` | the records of the old directory but the one of the new name | P |
+| `zw-copy-entry` | `( rec -- )` | the local header, the name and the data of an entry kept, to the new file; its place in the directory follows | P |
+| `zw-crc` |  |  | P |
+| `zw-crc32` | `( a n -- crc )` | the CRC-32 of a zip, bit by bit | P |
+| `zw-d` |  | lug-put writes a file into a container: the new entry goes where the central directory was (stored, not deflated), the directory is written again after it, the old entry of that name (if any) just drops out of the directory, its bytes stay as dead space. A container that is not there is made. | P |
+| `zw-del` |  | true: no new entry, the directory is only written again without one | P |
+| `zw-e` |  |  | P |
+| `zw-empty` | `( a n -- )` | a zip with no entry | P |
+| `zw-eocd` |  |  | P |
+| `zw-h` |  |  | P |
+| `zw-img` |  |  | P |
+| `zw-ip` |  |  | P |
+| `zw-local` | `( -- )` | the local header, the name and the data, in zw-out | P |
+| `zw-n` |  |  | P |
+| `zw-old` |  |  | P |
+| `zw-out` |  |  | P |
+| `zw-outn` | `( -- n )` |  | P |
+| `zw-pos` |  |  | P |
+| `zw-r` |  |  | P |
+| `zw-rec-len` | `( rec -- n )` |  | P |
+| `zw-record` | `( -- )` | the directory record of the new entry, after the old ones | P |
+| `zw-slurp` | `( -- )` | the whole old file, in memory | P |
+| `zw-t` |  |  | P |
+| `zw-u16!` | `( n a -- )` |  | P |
+| `zw-u32!` | `( n a -- )` |  | P |
+| `zw-write` | `( -- )` | the new file: the kept entries, the new one, the directory, the end record | P |
 | `{:uninit` | `( "names" -- )` |  | P |
 | `}?` | `( a n -- )` |  | P |
 
@@ -1506,7 +1659,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `CLOCK_REALTIME_COARSE` |  | Constant, 5. | P |
 | `CLOCK_THREAD_CPUTIME_ID` |  | Constant of the system, as the C compiler gives it. | P |
 | `close` |  | C function `close`, 1 argument. | P |
-| `closedir` |  | C function `closedir`, 1 argument. | P |
+| `closedir` | `( dh -- n )` | C function `closedir`, 1 argument. | P |
 | `creat` |  | C function `creat`, 2 arguments. | P |
 | `d0<ior` | `( n -- n ior )` |  | P |
 | `d0=ior` | `( n -- n ior )` |  | P |

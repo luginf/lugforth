@@ -180,17 +180,25 @@ int main(int argc, char *argv[]) {
         "  lugforth --gui [file.fs]    the console window with a menu (SDL2; lugforth-mini has none)\n"
         "  lugforth --help, -h         this list\n"
         "\n"
-        "option, to give first:\n"
+        "options, to give first:\n"
+        "  --no-banner, -q             no banner (version, logo, hint) before the prompt, only the prompt;\n"
+        "                              a program can say it with the word banner-off\n"
         "  --zoom PERCENT              the SDL2 windows PERCENT of their size (50 to 400, 100 is none);\n"
         "                              the menu View of --gui sets the size of the text\n"
         "\n"
         "environment:\n"
         "  LUGFORTH_ZOOM=PERCENT       the same as --zoom\n"
+        "  LUGFORTH_NO_BANNER=1        the same as --no-banner\n"
         "  LUGFORTH_FONT=file.ttf      the TrueType font of the console window\n"
         "  LUGFORTH_HOME=folder        where lugforth.ini is kept (else ~/.config/lugforth)\n"
         "\n"
         "type 'info' at the prompt for help, 'words' for the list of the words\n");
       return 0;
+    }
+    if (strcmp(argv[1], "--no-banner") == 0 || strcmp(argv[1], "-q") == 0) {
+      setenv("LUGFORTH_NO_BANNER", "1", 1);
+      argv[1] = argv[0]; argv += 1; argc -= 1;
+      continue;
     }
     if (strcmp(argv[1], "--zoom") == 0) {
       if (argc < 3) { lug_say(2, "--zoom needs a percentage: lugforth --zoom 150 --gui\n"); return 1; }

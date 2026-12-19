@@ -193,8 +193,10 @@ variable boot-prompt
              ." words: list the words   see NAME: decompile   include FILE: load a file" cr
              ." bye: quit   docs: luginf.github.io/lugforth" cr ;
 : help info ;
-: raw-ok   ."  v{{VERSION}}" cr
+variable banner-hidden
+: banner-off ( -- )   -1 banner-hidden ! ;   ( a script that runs from the command line: no banner after it )
+: raw-ok   banner-hidden @ 0= if ."  v{{VERSION}}" cr
            ." =:;============>>" cr
-           ." type 'info' for help" cr
+           ." type 'info' for help" cr then
            boot-prompt @ if boot-prompt @ execute then
            quit ;

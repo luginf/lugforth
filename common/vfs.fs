@@ -135,12 +135,57 @@ previous
    n r vfs-size @ > if r vfs-buf @ r vfs-size @ +  n r vfs-size @ -  0 fill then
    n r vfs-size !  0 r vfs-buf @ n + c!
    r vfs-flags @ 2 or r vfs-flags ! ;
+\ the current folder inside a container (cd name.lug): a relative path is then made whole before it is used
+create vfs-cwd 4200 allot   variable vfs-cwd#
+create vfs-tmp-a 4200 allot   create vfs-tmp-b 4200 allot   variable vfs-flip
+create vfs-out 4200 allot   variable vfs-out#
+create vfs-j 8500 allot   variable vfs-jn
+create vfs-bb 4200 allot
+create vfs-sl 4200 allot
+variable vfs-i   2variable vfs-src
+: vfs-push ( a n -- )   ( a component, after a slash, at the end of vfs-out )
+   [char] / vfs-out vfs-out# @ + c!  1 vfs-out# +!
+   dup >r  vfs-out vfs-out# @ + swap cmove  r> vfs-out# +! ;
+: vfs-pop ( -- )   ( the last component of vfs-out goes, with its slash )
+   begin vfs-out# @ 0> if -1 vfs-out# +! vfs-out vfs-out# @ + c@ [char] / = else -1 then until ;
+: vfs-comp-end ( -- j )   vfs-i @ begin dup vfs-src 2@ nip < if vfs-src 2@ drop over + c@ [char] / <> else 0 then while 1+ repeat ;
+: vfs-component ( a n -- )
+   2dup s" ." compare 0= if 2drop exit then
+   2dup s" .." compare 0= if 2drop vfs-pop exit then
+   vfs-push ;
+: vfs-normalize ( a n -- a2 n2 )   ( an absolute path without . .. and doubled slashes, in vfs-out )
+   vfs-src 2!  0 vfs-i !  0 vfs-out# !
+   begin vfs-i @ vfs-src 2@ nip < while
+      vfs-src 2@ drop vfs-i @ + c@ [char] / = if 1 vfs-i +! else
+         vfs-comp-end  vfs-src 2@ drop vfs-i @ +  over vfs-i @ -  vfs-component  vfs-i !
+      then
+   repeat
+   vfs-out# @ 0= if [char] / vfs-out c! 1 vfs-out# ! then
+   vfs-out vfs-out# @ ;
+: vfs-keep ( a n -- a2 n2 )   ( a copy that two calls in a row do not overwrite )
+   vfs-flip @ 0= dup vfs-flip !  if vfs-tmp-a else vfs-tmp-b then swap 2dup 2>r cmove 2r> ;
+: vfs-join ( a n b bn -- a2 n2 )   ( the path a n under the folder b bn, whole and normal )
+   dup vfs-jn !  vfs-j swap cmove
+   [char] / vfs-j vfs-jn @ + c!  1 vfs-jn +!
+   dup >r  vfs-j vfs-jn @ + swap cmove  r> vfs-jn +!
+   vfs-j vfs-jn @ vfs-normalize vfs-keep ;
+: vfs-abs ( a n -- a2 n2 )   ( a relative path while the current folder is in a container: made whole )
+   vfs-cwd# @ 0= if exit then
+   dup 0= if exit then  over c@ [char] / = if exit then
+   vfs-cwd vfs-cwd# @ vfs-join ;
+also posix
+: vfs-here ( -- a n )   ( the current folder of the system )
+   vfs-bb 4000 getcwd drop vfs-bb z>s ;
+: vfs-sys-chdir ( a n -- )   s>z chdir throw ;
+: vfs-sys-mkdir ( a n -- )   s>z 0777 mkdir throw ;
+previous
+: vfs-pwd ( -- )   pwd ;
 forth definitions internals
 
 : open-file ( a n fam -- fh ior )
-   >r 2dup vfs-split if 2>r 2>r 2drop 2r> 2r> r> vfs-open exit then r> vfs-open-file ;
+   >r vfs-abs 2dup vfs-split if 2>r 2>r 2drop 2r> 2r> r> vfs-open exit then r> vfs-open-file ;
 : create-file ( a n fam -- fh ior )
-   >r 2dup vfs-split if 2>r 2>r 2drop 2r> 2r> r> drop vfs-create exit then r> vfs-create-file ;
+   >r vfs-abs 2dup vfs-split if 2>r 2>r 2drop 2r> 2r> r> drop vfs-create exit then r> vfs-create-file ;
 : close-file ( fh -- ior )   dup vfs? if vfs-close else vfs-close-file then ;
 : read-file ( a n fh -- n ior )   dup vfs? if vfs-read else vfs-read-file then ;
 : write-file ( a n fh -- ior )   dup vfs? if vfs-write else vfs-write-file then ;
@@ -150,23 +195,27 @@ forth definitions internals
 : resize-file ( ud fh -- ior )   dup vfs? if >r d>s r> vfs-set-size 0 else vfs-resize-file then ;
 : flush-file ( fh -- ior )   dup vfs? if vfs-flush else vfs-flush-file then ;
 : delete-file ( a n -- ior )
-   2dup vfs-split if 2>r 2>r 2drop 2r> 2r> 2swap vfs-del if 0 else -37 then exit then vfs-delete-file ;
+   vfs-abs 2dup vfs-split if 2>r 2>r 2drop 2r> 2r> 2swap vfs-del if 0 else -37 then exit then vfs-delete-file ;
 internals definitions
 
 \ folders: open-dir on name.lug or name.lug/folder lists the entries one level down (and . and ..)
-\ cells of a folder handle: 0 next, 1 the names (one per line), 2 their size, 3 the place of the next one
+\ cells of a folder handle: 0 next, 1 the names (one per line), 2 their size, 3 the place of the next one, 4 the last one was a folder
 0 value vfs-dirs
 : vfs-dir? ( dh -- f )   vfs-dirs if vfs-dirs begin 2dup <> over and while @ repeat nip 0<> else drop 0 then ;
 : vfs-lug? ( a n -- f )   dup 4 < if 2drop 0 exit then  + 4 - 4 s" .lug" compare 0= ;
 : vfs-newdir ( a n -- dh )   ( the names a n )
-   4 cells allocate throw >r
-   vfs-dirs r@ !  r@ to vfs-dirs   r@ 2 cells + !  r@ cell+ !  0 r@ 3 cells + !  r> ;
+   5 cells allocate throw >r
+   vfs-dirs r@ !  r@ to vfs-dirs   r@ 2 cells + !  r@ cell+ !  0 r@ 3 cells + !  0 r@ 4 cells + !  r> ;
 : vfs-opendir ( c cn d dn -- dh ior )
    vfs-list if vfs-newdir 0 else 2drop 0 -37 then ;
 : vfs-readdir-virtual { r -- a n }
    r 3 cells + @  r 2 cells + @ >= if 0 0 exit then
    r cell+ @ r 3 cells + @ +  dup 0 begin 2dup + c@ 10 <> while 1+ repeat nip
-   dup 1+ r 3 cells + +! ;
+   dup 1+ r 3 cells + +!
+   2dup + 1- c@ [char] / = dup r 4 cells + !   ( a folder is listed as name/ inside: the slash goes, the flag stays )
+   if 1- then ;
+: vfs-last-dir? ( dh -- f )   ( the last name read-dir gave is a folder )
+   dup vfs-dir? if 4 cells + @ else drop 0 then ;
 : vfs-unlink-dir { r -- }
    vfs-dirs r = if r @ to vfs-dirs exit then
    vfs-dirs begin dup @ r <> while @ repeat  r @ swap ! ;
@@ -190,10 +239,11 @@ create vfs-blk 4096 allot
 
 forth definitions internals
 : rename-file ( a n b m -- ior )
+   2>r vfs-abs 2r> vfs-abs
    2over vfs-path? >r 2dup vfs-path? r> or if vfs-rename else vfs-rename-file then ;
 
 : open-dir ( a n -- dh ior )
-   2dup vfs-split if 2>r 2>r 2drop 2r> 2r> vfs-opendir exit then
+   vfs-abs 2dup vfs-split if 2>r 2>r 2drop 2r> 2r> vfs-opendir exit then
    2dup vfs-open-dir dup 0= if 2swap 2drop exit then
    >r drop  2dup vfs-lug? if 0 0 vfs-opendir r> drop exit then  2drop 0 r> ;
 : read-dir ( dh -- a n )   dup vfs-dir? if vfs-readdir-virtual else vfs-read-dir then ;
@@ -202,3 +252,30 @@ also posix definitions
 : readdir ( dh -- ent )   dup vfs-dir? if drop 0 else vfs-readdir then ;
 : closedir ( dh -- n )   dup vfs-dir? if vfs-closedir-virtual 0 else vfs-closedir then ;
 previous forth definitions internals
+
+internals definitions
+: vfs-in? ( a n -- f )   2dup vfs-lug? if 2drop -1 exit then vfs-path? ;
+: vfs-cd ( a n -- )
+   2dup 2>r
+   over c@ [char] / = if vfs-normalize vfs-keep
+   else vfs-cwd# @ if vfs-cwd vfs-cwd# @ else vfs-here then vfs-join then
+   2dup vfs-in? if
+      2dup open-dir if drop -37 throw then close-dir drop
+      vfs-cwd swap dup vfs-cwd# ! cmove  2r> 2drop
+   else
+      vfs-cwd# @ if 0 vfs-cwd# !  vfs-sys-chdir 2r> 2drop
+      else 2drop 2r> vfs-sys-chdir then
+   then ;
+: vfs-slash ( a n -- a2 n2 )   ( the folder entry of a zip ends with a slash )
+   dup >r vfs-sl swap cmove
+   r> dup vfs-sl + 1- c@ [char] / <> if [char] / over vfs-sl + c! 1+ then
+   vfs-sl swap ;
+: vfs-mkdir ( a n -- )
+   vfs-abs 2dup vfs-split 0= if vfs-sys-mkdir exit then
+   2>r 2>r 2drop 2r> 2r>
+   dup 0= if 2drop 2drop exit then
+   vfs-slash 2swap  2>r 0 0 2swap 2r> vfs-put ;
+forth definitions internals
+: cd ( "path" -- )   bl parse vfs-cd ;
+: pwd ( -- )   vfs-cwd# @ if vfs-cwd vfs-cwd# @ type cr else vfs-pwd then ;
+: mkdir ( "path" -- )   bl parse vfs-mkdir ;

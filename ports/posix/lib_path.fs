@@ -244,6 +244,7 @@ variable zp-exact   \ true: the entry must be named exactly lib-wanted (a projec
 \ drops out of the directory, its bytes stay as dead space. A container that is not there is made.
 2variable zw-d   2variable zw-e   2variable zw-c
 variable zw-del   \ true: no new entry, the directory is only written again without one
+variable zw-old   variable zw-img   variable zw-ip   variable zw-r   variable zw-h   variable zw-t
 variable zw-buf   variable zw-cdn   variable zw-n   variable zw-out   variable zw-pos   variable zw-crc
 create zw-eocd 22 allot
 : zw-outn ( -- n )   zw-del @ if 0 else zw-e 2@ nip zw-d 2@ nip + 30 + then ;
@@ -282,36 +283,56 @@ create zw-eocd 22 allot
    0 r@ 30 + zw-u16!  0 r@ 32 + zw-u16!  0 r@ 34 + zw-u16!  0 r@ 36 + zw-u16!  0 r@ 38 + zw-u32!
    zw-pos @ zp-base @ - r@ 42 + zw-u32!   zw-e 2@ r@ 46 + swap cmove
    46 zw-e 2@ nip + zw-cdn +!  1 zw-n +!  r> drop ;
-: zw-write ( -- )   \ the new tail of the container
-   zw-c 2@ r/w open-file throw >r
-   zw-pos @ s>d r@ reposition-file throw
-   zw-out @ zw-outn r@ write-file throw
-   zw-buf @ zw-cdn @ r@ write-file throw
+: zw-slurp ( -- )   \ the whole old file, in memory
+   zp-size @ 1+ allocate throw zw-old !
+   0 0 zp-fid @ reposition-file throw
+   zw-old @ zp-size @ zp-fid @ read-file throw drop ;
+: zw-copy-entry ( rec -- )   \ the local header, the name and the data of an entry kept, to the new file; its place in the directory follows
+   zw-r !
+   zw-r @ 42 + zp-u32 zp-base @ + zw-old @ + zw-h !
+   zw-h @ 26 + zp-u16 zw-h @ 28 + zp-u16 + 30 +  zw-r @ 20 + zp-u32 +  zw-t !
+   zw-h @ zw-img @ zw-ip @ + zw-t @ cmove
+   zw-ip @ zp-base @ - zw-r @ 42 + zw-u32!
+   zw-t @ zw-ip +! ;
+: zw-compact ( -- )   \ the new file begins with what lay before the zip, then the entries kept one after the other: no dead space
+   zp-size @ zw-outn + zw-cdn @ + 22 + 64 + zw-e 2@ nip + allocate throw zw-img !
+   zw-old @ zw-img @ zp-base @ cmove   zp-base @ zw-ip !
+   zw-buf @ begin dup zw-buf @ zw-cdn @ + < while
+      dup zw-copy-entry  dup zw-rec-len +
+   repeat drop ;
+: zw-write ( -- )   \ the new file: the kept entries, the new one, the directory, the end record
+   zw-ip @ zw-pos !
+   zw-del @ 0= if zw-local zw-record then
+   zw-out @ zw-img @ zw-ip @ + zw-outn cmove   zw-outn zw-ip +!
+   zw-buf @ zw-img @ zw-ip @ + zw-cdn @ cmove
    $06054b50 zw-eocd zw-u32!   zw-n @ zw-eocd 8 + zw-u16!  zw-n @ zw-eocd 10 + zw-u16!
-   zw-cdn @ zw-eocd 12 + zw-u32!   zw-pos @ zp-base @ - zw-outn + zw-eocd 16 + zw-u32!
+   zw-cdn @ zw-eocd 12 + zw-u32!   zw-ip @ zp-base @ - zw-eocd 16 + zw-u32!
    0 zw-eocd 4 + zw-u16!  0 zw-eocd 6 + zw-u16!  0 zw-eocd 20 + zw-u16!
-   zw-eocd 22 r@ write-file throw
-   zw-pos @ zw-outn + zw-cdn @ + 22 + s>d r@ resize-file throw
+   zw-cdn @ zw-ip +!
+   zw-eocd zw-img @ zw-ip @ + 22 cmove   22 zw-ip +!
+   zw-c 2@ w/o create-file throw >r
+   zw-img @ zw-ip @ r@ write-file throw
    r> close-file throw ;
+: zw-clean ( -- )   zw-old @ free drop  zw-img @ free drop  zw-buf @ free drop ;
 : lug-put ( d dn  e en  c cn -- )   \ the text d dn becomes the entry e en of the container c cn
    zw-c 2!  zw-e 2!  zw-d 2!  0 zw-del !
    zw-c 2@ r/o open-file if drop zw-c 2@ zw-empty else close-file drop then
    zw-c 2@ zp-open 0= if -1 throw then
    zw-e 2@ lib-wanted 2!
    zp-cd# @ 46 + zw-e 2@ nip + allocate throw zw-buf !
-   zp-base @ zp-off @ + zw-pos !   zw-copy-cd
+   zw-slurp  zw-copy-cd  zw-compact
    zp-close
-   zw-local zw-record zw-write
-   zw-out @ free drop  zw-buf @ free drop ;
+   zw-write  zw-out @ free drop  zw-clean ;
 ' lug-put is vfs-put
-: lug-del ( e en c cn -- f )   \ takes the entry out of the directory of the container: true when it was there
+: lug-del ( e en c cn -- f )   \ takes the entry out of the container: true when it was there
    zw-c 2!  zw-e 2!
    zw-c 2@ zp-open 0= if 0 exit then
    zw-e 2@ lib-wanted 2!  -1 zp-exact !  zp-find 0 zp-exact !
    0= if zp-close 0 exit then
-   zp-cd# @ allocate throw zw-buf !  zw-buf @ zw-out !  -1 zw-del !
-   zp-base @ zp-off @ + zw-pos !   zw-copy-cd
-   zp-close  zw-write  zw-buf @ free drop  -1 ;
+   zp-cd# @ allocate throw zw-buf !  -1 zw-del !  0 0 zw-d 2!
+   zw-slurp  zw-copy-cd  zw-compact
+   zp-close
+   zw-buf @ zw-out !  zw-write  zw-clean  -1 ;
 ' lug-del is vfs-del
 \ the names of a folder: one level down, each once, a line each; . and .. first
 2variable zl-pre   2variable zl-nm   2variable zl-c
@@ -331,6 +352,7 @@ create zl-pbuf 300 allot
 : zl-child { ra rl -- }   \ the first part of what follows the folder name
    rl 0= if exit then
    0 begin dup rl < if ra over + c@ [char] / <> else 0 then while 1+ repeat
+   dup rl < if 1+ then   ( a folder: its name and a slash )
    ra swap zl-add ;
 : zl-rec ( rec -- )
    dup 46 + swap 28 + zp-u16 zl-nm 2!

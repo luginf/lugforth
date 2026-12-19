@@ -87,7 +87,7 @@ layer{
   block-fid file-exists? included? reset revive startup: remember restore
   save streams start-task task pause? pause tasks random rand-seed anew skip
   scan place ud. d> cell- 2- 2+ noop not +to { vlist startswith? str= assert
-  ok ms-ticks READ-DIR CLOSE-DIR OPEN-DIR NON-BLOCK default-key default-type
+  ok banner-off ms-ticks READ-DIR CLOSE-DIR OPEN-DIR NON-BLOCK default-key default-type
   posix structures f.s #fs afliteral sf, recognizers internals sealed
   vocabulary DEFINED? tib echo z>s s>zt s>z r~
   r| r" z" parse-name-more parse-more extend-line n. binary octal str extract
