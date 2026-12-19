@@ -159,12 +159,16 @@ que l'oeil décide. Gauche et
 droite poussent la rotation de ce côté (en passant par le point mort,
 elle repart dans l'autre sens), Espace l'inverse, haut et bas l'inclinaison, `p` montre la profondeur.
 
-## Un tissu sur une boule
+## Un tissu sur une forme
 
-`lugforth examples/graphics/gl_cloth.fs` fait tomber sur une boule un
-tissu de masses et de ressorts, calculé en Forth, les triangles refaits
-à chaque image (page `gl_cloth.html`). Il prend un maillage plus fin à
-chaque chute tant que le Forth suit ; + et - le choisissent.
+`lugforth examples/graphics/gl_cloth.fs` fait tomber un tissu de masses
+et de ressorts sur une boule, un cube, un cône, une pyramide ou une
+trémie (touche `s` ou bouton `shp` ; la forme suivante à chaque chute),
+calculé avec les mots sur des tableaux
+de flottants (ou un ressort à la fois en Forth : touche `f`), les
+triangles refaits à chaque image (page `gl_cloth.html`). Il prend un
+maillage plus fin à chaque chute tant qu'il suit, jusqu'à 100 x 100 ;
++ et - le choisissent.
 `gfx_cloth.fs` dessine le même tissu en lignes, sans carte graphique.
 
 ## Tests

@@ -12,7 +12,7 @@ français), à l'adresse <https://github.com/luginf/lugforth>.
 
 Lugforth est un fork d'ueForth (Brad Nelson), de la famille d'eForth :
 un interpréteur à code enfilé écrit en C, aux cellules de 64 bits, qui
-ignore la casse. Le noyau compte 222 mots en C (pile, arithmétique,
+ignore la casse. Le noyau compte 234 mots en C (pile, arithmétique,
 mémoire, analyseur, flottants, appels de fonctions C) ; tous les autres
 mots sont écrits en Forth. La liste des mots en C, chacun avec sa
 définition en Forth quand elle existe, se trouve dans

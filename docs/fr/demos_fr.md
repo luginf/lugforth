@@ -11,8 +11,10 @@ Tout tourne dans le navigateur, sans rien installer. Voir aussi la
 * [3D](demo/gl_demo.html) : les lettres `: LugForth ;` et deux petites
   maisons (dont un modèle OBJ de Kenney, CC0), avec la carte graphique
   (WebGL 2)
-* [Un tissu sur une boule](demo/gl_cloth.html) : masses et ressorts
-  calculés en Forth, un maillage plus fin à chaque chute (WebGL 2),
+* [Un tissu sur une forme](demo/gl_cloth.html) : masses et ressorts
+  sur une boule, un cube, un cône, une pyramide ou une trémie (bouton
+  `shp`), avec des mots en C sur des tableaux de flottants ou en Forth seul
+  (bouton `c`/`fth`), un maillage plus fin à chaque chute (WebGL 2),
   aussi [dessiné en lignes](demo/gfx_cloth.html)
 * [Raycaster](demo/gfx_raycaster.html) (commandes tactiles sur
   téléphone) : un labyrinthe 3D, dirigé à la souris

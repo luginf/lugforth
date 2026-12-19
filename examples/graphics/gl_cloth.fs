@@ -12,7 +12,8 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-\ A cloth falling on a ball, in 3D with the opengl words: OpenGL ES 3.0
+\ A cloth falling on a ball, a cube, a cone, a pyramid or a hopper, in 3D
+\ with the opengl words: OpenGL ES 3.0
 \ through SDL2, or WebGL 2 in the page gl_cloth.html. The masses and
 \ springs are in cloth.fs, the keys and buttons in cloth_controls.fs, as
 \ for gfx_cloth.fs, which draws the same cloth with lines.
@@ -92,6 +93,17 @@ fvariable a0   fvariable a1   fvariable b0   fvariable b1
   loop loop
   pen ball-corners - ;
 
+\ the other shapes: the triangles of cloth_controls.fs, flat
+400 corner-size * constant shape-bytes
+create shape-corners shape-bytes allot
+: shape-corner ( k -- )
+  3 * dup tri@ cx sf!  dup 1+ tri@ cy sf!  2 + tri@ cz sf!  corner! ;
+: gl-triangle ( -- )
+  9 tri@ cnx sf!  10 tri@ cny sf!  11 tri@ cnz sf!
+  0 shape-corner 1 shape-corner 2 shape-corner ;
+: shape-mesh ( -- bytes )
+  shape-corners to pen  shape-tint to tint  shape-triangles  pen shape-corners - ;
+
 8 constant tiles
 tiles dup * 6 * corner-size * constant floor-bytes
 create floor-corners floor-bytes allot
@@ -110,7 +122,7 @@ create floor-corners floor-bytes allot
 
 \ ---- The legend and buttons: the squares of tiny_font.fs as triangles ----
 \ Placed in a window of w x h (cloth_controls.fs), straight on the screen.
-24000 corner-size * constant text-bytes
+8000 corner-size * constant text-bytes
 create text-corners text-bytes allot
 : text-paint ( $rrggbb -- ) to tint ;
 fvariable layer   \ the depth of the next box, near the eye
@@ -178,23 +190,27 @@ matrix flat
 create night 4 sfloats allot
 0.063e night sf!  0.094e night 4 + sf!  0.19e night 8 + sf!  1e night 12 + sf!
 0 value ball-buffer   0 value ball-count   0 value floor-buffer   0 value floor-count
+0 value shape-buffer   0 value shape-count
 : card ( a bytes -- buffer count ) dup corner-size / >r gl-buffer r> ;
 : once ( a bytes -- ) card 2dup corners-of drop gl-delete-buffer ;   ( drawn, then let go )
 : draw ( -- )
   cameras  night gl-clear
   cloth-program gl-use  c-mvp mvp gl-matrix  c-model model gl-matrix
   floor-buffer floor-count corners-of
-  ball-buffer ball-count corners-of
+  shape if shape-buffer shape-count else ball-buffer ball-count then corners-of
   cloth-corners cloth-mesh once
   flat m-identity  c-mvp flat gl-matrix  c-model flat gl-matrix
   text-corners text-mesh once ;
+: new-shape ( -- )   ( the triangles of the shape on the card, again )
+  shape-buffer if shape-buffer gl-delete-buffer 0 to shape-buffer then
+  shape if shape-corners shape-mesh card to shape-count to shape-buffer then ;
 : prepare ( -- )
-  shaders
+  shaders  ['] gl-triangle is triangle  ['] new-shape is shape-changed  new-shape
   ball-corners ball-mesh card to ball-count to ball-buffer
   floor-corners floor-mesh card to floor-count to floor-buffer ;
 
 : demo ( -- )
-  w h gl-screen  s" A cloth on a ball, in 3D" title
+  w h gl-screen  s" A cloth on a shape, in 3D" title
   prepare
   0.35e pitch sf!  0.5e yaw sf!
   6 cloth-side!  0 to frames

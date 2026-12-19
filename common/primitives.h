@@ -103,6 +103,14 @@ typedef int64_t dcell_t;
                     *sp = (cell_t) (d - ((dcell_t) a) * tos); tos = a
 #endif
 
+// The words on arrays of floats: farray() of core.h; on the web, Farray of
+// web.template.js, called by the code fuse_web.js puts in place of FARRAY(k).
+#ifdef WEB_DUMP
+# define FARRAY(k) FARRAY(k)
+#else
+# define FARRAY(k) DUP; sp = farray(k, sp, fp); DROP
+#endif
+
 #ifdef WEB_DUMP
 // Use */mod as the base for the web version.
 # define SLASHMOD_FUNC DUP; *sp = 1; SSMOD_FUNC
@@ -507,4 +515,34 @@ typedef struct {
   Y(FMAX, fp[-1] = fmax(+fp[-1], +*fp); --fp) \
   FORTH(": FSQRT ( F: r -- sqrt )   \ Newton, 20 steps") \
   FORTH("   1e 20 0 do fover fover f/ f+ 0.5e f* loop fnip ;") \
-  Y(FSQRT, *fp = sqrt(+*fp))
+  Y(FSQRT, *fp = sqrt(+*fp)) \
+  GROUP("Floating point: arrays", "Flottants : tableaux") \
+  FORTH(": VFILL ( a n F: r -- )   0 ?do fdup dup i sfloats + sf! loop drop fdrop ;") \
+  XL("VFILL", VFILL, FARRAY(0); --fp) \
+  FORTH(": V+ ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f+ dup i sfloats + sf! loop drop 2drop ;") \
+  XL("V+", VPLUS, FARRAY(1)) \
+  FORTH(": V- ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f- dup i sfloats + sf! loop drop 2drop ;") \
+  XL("V-", VMINUS, FARRAY(2)) \
+  FORTH(": V* ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f* dup i sfloats + sf! loop drop 2drop ;") \
+  XL("V*", VSTAR, FARRAY(3)) \
+  FORTH(": V/ ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f/ dup i sfloats + sf! loop drop 2drop ;") \
+  XL("V/", VSLASH, FARRAY(4)) \
+  FORTH(": VSCALE ( a c n F: m k -- )   \ c = a m + k") \
+  FORTH("   0 ?do over i sfloats + sf@ frot fdup frot f* frot fswap fover f+ dup i sfloats + sf! loop 2drop fdrop fdrop ;") \
+  XL("VSCALE", VSCALE, FARRAY(5); fp -= 2) \
+  FORTH(": VAXPY ( a b c n F: r -- )   \ c = a + r b") \
+  FORTH("   0 ?do over i sfloats + sf@ fover f* 2 pick i sfloats + sf@ f+ dup i sfloats + sf! loop drop 2drop fdrop ;") \
+  XL("VAXPY", VAXPY, FARRAY(6); --fp) \
+  FORTH(": VSQRT ( a c n -- )   0 ?do over i sfloats + sf@ fsqrt dup i sfloats + sf! loop 2drop ;") \
+  XL("VSQRT", VSQRT, FARRAY(7)) \
+  FORTH(": VCLAMP ( a c n F: lo hi -- )") \
+  FORTH("   0 ?do over i sfloats + sf@ frot fswap fover fmax frot fswap fover fmin dup i sfloats + sf! loop 2drop fdrop fdrop ;") \
+  XL("VCLAMP", VCLAMP, FARRAY(8); fp -= 2) \
+  FORTH(": VDOT ( a b n -- F: r )   0e 0 ?do over i sfloats + sf@ dup i sfloats + sf@ f* f+ loop 2drop ;") \
+  XL("VDOT", VDOT, ++fp; FARRAY(9)) \
+  FORTH(": VGATHER ( src idx dst n -- )   \ dst[i] = src[idx[i]], idx: cells") \
+  FORTH("   0 ?do 2 pick 2 pick i cells + @ sfloats + sf@ dup i sfloats + sf! loop drop 2drop ;") \
+  XL("VGATHER", VGATHER, FARRAY(10)) \
+  FORTH(": VSCATTER+ ( src idx dst n -- )   \ dst[idx[i]] += src[i]") \
+  FORTH("   0 ?do 2 pick i sfloats + sf@ dup 2 pick i cells + @ sfloats + dup sf@ f+ sf! loop drop 2drop ;") \
+  XL("VSCATTER+", VSCATTERPLUS, FARRAY(11))

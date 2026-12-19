@@ -57,7 +57,7 @@ Start `lugforth` (see [Binaries](#binaries) or build it with
 `ninja posix`). You get a banner and the prompt:
 
 ```
-Lugforth v2026.12.19.1
+Lugforth v2026.12.19.3
 =:;============>>
 type 'info' for help
  ok
@@ -498,6 +498,23 @@ literals:
 > 1.5e 2.5e f+ f.
 4.000000  ok
 ```
+
+Arrays of floats (4 bytes each, `sfloats` to index) have words in C
+that run over a whole array at once, much faster than a loop in Forth:
+`vfill v+ v- v* v/ vscale vaxpy vsqrt vclamp vdot vgather vscatter+`
+(the list is in [PRIMITIVES.md](PRIMITIVES.md)). The address of each
+array comes first, the count last:
+
+```
+create a 3 sfloats allot   create b 3 sfloats allot
+> a 3 2e vfill   b 3 0.5e vfill
+> a b 3 vdot f.
+3.000000  ok
+> a b a 3 v+   a sf@ f.                  \ a = a + b
+2.500000  ok
+```
+
+The cloth of `examples/graphics/cloth.fs` is computed with them.
 
 Random numbers: `n random` gives a number from 0 to n-1. Seed it first,
 or you get the same sequence each run: `ms-ticks 1 or rand-seed !`.

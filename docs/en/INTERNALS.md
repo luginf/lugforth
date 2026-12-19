@@ -11,7 +11,7 @@ in the repository, in the folder `docs/en/dev/`, at
 
 Lugforth is a fork of ueForth (Brad Nelson), itself in the family of
 eForth: a threaded-code interpreter written in C, with 64-bit cells and
-case ignored. The kernel holds 222 words in C (stack, arithmetic,
+case ignored. The kernel holds 234 words in C (stack, arithmetic,
 memory, parser, floats, calls of C functions); every other word is
 written in Forth. The list of the C words, each with its Forth
 definition when it has one, is in `docs/en/PRIMITIVES.md` in the

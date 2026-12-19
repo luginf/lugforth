@@ -2456,7 +2456,7 @@ pas aller dans lui-même. Une seule ligne est choisie à la fois.
   Pas essayé : Haiku, Windows, le navigateur (il n'a pas de dossiers : le
   bureau y garde son message).
 
-## Un tissu sur une boule (examples/graphics/cloth.fs) - 2026-12-19
+## Un tissu sur une boule et d'autres formes (examples/graphics/cloth.fs) - 2026-12-19
 
 D'après un message du groupe Forth2020 : un tissu de masses et de
 ressorts qui tombe sur une boule, fait en pforth (lent en Forth pur,
@@ -2483,18 +2483,56 @@ dessiné puis supprimé), la normale de chaque masse tirée de ses
 voisines, la lumière sur les deux faces, le damier de Taichi ; légende
 et boutons sont les carrés de `tiny_font.fs` changés en triangles
 (`tiny-box` est différé). Les deux partagent `cloth_controls.fs` : ils
-commencent à 6 x 6 et prennent la taille suivante (6 10 14 20 26 32 40)
-à chaque chute (5 s) tant qu'une image du tissu prend moins de 40 ms ; +
-et - ou les boutons choisissent à la main.
+commencent à 6 x 6 et prennent la taille suivante à chaque chute (5 s) ;
++ et - ou les boutons choisissent à la main.
 
-Temps d'une image (1/60 s de tissu), ce PC, version posix : 6 x 6 moins
-de 1 ms, 10 x 10 2 ms, 14 x 14 6 ms, 20 x 20 16 ms (2202 ressorts, 19
-pas), 26 x 26 31 ms, 32 x 32 49 ms, 40 x 40 92 ms (9202 ressorts, 27
-pas). La version web dans Chromium sans écran est environ dix fois plus
-lente (14 x 14 environ 50 ms, 20 x 20 environ 150 ms). Taichi fait 128 x
-128 sur une carte graphique. Des mots en C pour des tableaux de
-flottants (voir PERFORMANCE_fr.md) seraient l'étape suivante. Essayé :
-`cloth_tests.fs` (16 vérifications), les deux programmes sous Xvfb (les
-touches, des clics sur les boutons, 40 x 40 en 3D), les deux pages dans
-Chromium sans écran (clics sur +). Pas essayé : un téléphone, une vraie
-carte graphique.
+Deux façons de calculer un pas, qui donnent le même tissu
+(`cloth_tests.fs` les compare) : un ressort à la fois en Forth (`cloth-
+step-forth`), ou des tableaux entiers d'un coup avec les mots en C
+`vgather v- v* vsqrt vscatter+...` (`cloth-step-arrays`, voir
+PERFORMANCE_fr.md). Les contacts avec la boule et le sol deviennent des
+masques de 0 et de 1 faits par `vscale` et `vclamp`. Les tableaux
+servent quand le système a ces mots (pas le noyau Rust) ; le bouton
+`c`/`fth` ou la touche `f` change. Jusqu'à 100 x 100 masses en natif
+(tailles 6 10 14 20 26 32 40 50 64 80 100), 40 x 40 sur le web (cellules
+de 32 bits, 4 Mo de mémoire). La légende montre le temps du tissu et
+celui de l'image entière ; le maillage grandit tant qu'une image entière
+prend moins de 45 ms. Temps d'une image de tissu, ce PC : 20 x 20 18 ms
+en Forth, 1 ms avec les tableaux ; 40 x 40 100 ms et 9 ms ; 100 x 100 68
+ms (59002 ressorts, 42 pas), l'image entière environ 110 ms (le dessin
+en Forth). Web, Chromium sans écran, 40 x 40 : 550 à 650 ms en Forth, 30
+à 43 ms avec les tableaux. Taichi fait 128 x 128 sur une carte
+graphique. Essayé : `cloth_tests.fs` (20 vérifications), les deux
+programmes sous Xvfb (les touches, des clics sur les boutons, 100 x 100,
+le passage en Forth), les deux pages dans Chromium sans écran (40 x 40,
+le passage). Pas essayé : un téléphone, une vraie carte graphique.
+
+Cinq formes (2026-12-19) : la boule, un cube, un cône et une pyramide
+posés sur le sol, une trémie (un entonnoir à quatre faces, ouvert en
+bas : le tissu tombe dedans et pend par le trou). Chacune est dite par
+sa distance (`shape-dist` : `sh-d` combien en dehors, moins 1 cm, et le
+sens de la sortie) : une face plate est un plan, un solide à faces
+plates le plus grand de ses plans (un masque fait par `vscale vclamp`
+garde le plus grand, plan par plan), le cône un plan et son côté rond,
+la trémie les parois autour de sa pyramide intérieure (`shell` : la
+valeur absolue avec le signe d'un masque) et deux couvercles. Les mêmes
+mots de forme calculent une masse en Forth ou toutes sur des tableaux :
+six mots différés (`plane0 plane cone-side ball-dist shell margin`)
+prennent une façon ou l'autre. Une masse en contact est remise à la
+surface (la boule ne l'était pas avant : seulement sa vitesse), perd sa
+vitesse vers l'intérieur et frotte, dans une bande de 2 mm (sinon la
+remise perdait aussitôt le contact, et le frottement). Seules les masses
+touchent : sur un maillage grossier les ressorts traversent une arête
+(6 x 6 sur le cube), plus à partir de 20 x 20. Les dessins prennent les
+triangles de `shape-triangles` (`cloth_controls.fs`, `triangle`
+différé) : `gl_cloth.fs` les met sur la carte quand la forme change,
+`gfx_cloth.fs` les remplit ligne par ligne (`hline`), les plus loin
+d'abord, sans le dos des formes fermées, éclairés comme le fait le
+shader. Touche `s`, bouton `shp` ; en mode automatique la forme suivante
+à chaque chute. Une image de 100 x 100 sur les tableaux : 66 ms sur la
+boule, 71 le cône, 79 la pyramide, 82 le cube ou la trémie (un plan
+fait environ 20 passages sur les tableaux). Essayé : `cloth_tests.fs` (45 vérifications : des points
+dans et hors de chaque forme, les deux façons d'accord sur chacune, des
+chutes de 5 s), les deux programmes sous Xvfb sur chaque forme (6 x 6 et
+32 x 32), les deux pages dans Chromium sans écran (26 x 26, sans
+erreur).

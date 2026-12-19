@@ -157,13 +157,16 @@ Right push the spin that way (through the stop, it turns the other
 way), Space reverses it, Up and Down the tilt,
 `p` shows the depth.
 
-## A cloth on a ball
+## A cloth on a shape
 
 `lugforth examples/graphics/gl_cloth.fs` drops a cloth of masses and
-springs on a ball, computed in Forth, the triangles made again at each
-frame (page `gl_cloth.html`). It takes a finer mesh at each fall while
-Forth keeps up; + and - choose it. `gfx_cloth.fs` draws the same cloth
-with lines, without the graphics card.
+springs on a ball, a cube, a cone, a pyramid or a hopper (key `s` or the
+button `shp`; the next shape at each fall), computed with the words on
+arrays of floats (or one spring at a time in Forth: key `f`), the
+triangles made again at each frame (page `gl_cloth.html`). It takes a
+finer mesh at each fall while it keeps up, up to 100 x 100; + and -
+choose it. `gfx_cloth.fs` draws the same cloth with lines, without the
+graphics card.
 
 ## Tests
 

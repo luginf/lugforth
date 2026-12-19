@@ -130,6 +130,10 @@ cases = ReplaceAll(cases, 'return rp', 'i32[g_sys_rp>>2] = rp | 0; return');
 cases = ReplaceAll(cases, 'SSMOD_FUNC',
                    'sp = (sp + 4)|0; i32[sp>>2] = tos|0; ' +
                    'SSMOD(sp|0); tos = i32[sp>>2]|0; sp = (sp - 8)|0');
+// The words on arrays of floats (FARRAY of common/primitives.h): Farray of web.template.js
+cases = ReplaceAll(cases, /FARRAY[(]([0-9]+)[)]/,
+                   'sp = (sp + 4)|0; i32[sp>>2] = tos|0; ' +
+                   'sp = Farray($1, sp|0, fp|0)|0; tos = i32[sp>>2]|0; sp = (sp - 4)|0');
 
 // Keep Together   vvv
 cases = ReplaceAll(cases, /tos ([^=]?)= /, 'txx $1= ');

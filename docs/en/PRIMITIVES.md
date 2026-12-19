@@ -2103,3 +2103,159 @@ Forth:
    1e 20 0 do fover fover f/ f+ 0.5e f* loop fnip ;
 ```
 
+## Floating point: arrays
+
+### `VFILL` `( a n F: r -- )`
+
+```c
+FARRAY(0);
+--fp
+```
+
+Forth:
+
+```forth
+: VFILL ( a n F: r -- )   0 ?do fdup dup i sfloats + sf! loop drop fdrop ;
+```
+
+### `V+` `( a b c n -- )`
+
+```c
+FARRAY(1)
+```
+
+Forth:
+
+```forth
+: V+ ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f+ dup i sfloats + sf! loop drop 2drop ;
+```
+
+### `V-` `( a b c n -- )`
+
+```c
+FARRAY(2)
+```
+
+Forth:
+
+```forth
+: V- ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f- dup i sfloats + sf! loop drop 2drop ;
+```
+
+### `V*` `( a b c n -- )`
+
+```c
+FARRAY(3)
+```
+
+Forth:
+
+```forth
+: V* ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f* dup i sfloats + sf! loop drop 2drop ;
+```
+
+### `V/` `( a b c n -- )`
+
+```c
+FARRAY(4)
+```
+
+Forth:
+
+```forth
+: V/ ( a b c n -- )   0 ?do 2 pick i sfloats + sf@ over i sfloats + sf@ f/ dup i sfloats + sf! loop drop 2drop ;
+```
+
+### `VSCALE` `( a c n F: m k -- )`
+
+```c
+FARRAY(5);
+fp -= 2
+```
+
+Forth:
+
+```forth
+: VSCALE ( a c n F: m k -- )   \ c = a m + k
+   0 ?do over i sfloats + sf@ frot fdup frot f* frot fswap fover f+ dup i sfloats + sf! loop 2drop fdrop fdrop ;
+```
+
+### `VAXPY` `( a b c n F: r -- )`
+
+```c
+FARRAY(6);
+--fp
+```
+
+Forth:
+
+```forth
+: VAXPY ( a b c n F: r -- )   \ c = a + r b
+   0 ?do over i sfloats + sf@ fover f* 2 pick i sfloats + sf@ f+ dup i sfloats + sf! loop drop 2drop fdrop ;
+```
+
+### `VSQRT` `( a c n -- )`
+
+```c
+FARRAY(7)
+```
+
+Forth:
+
+```forth
+: VSQRT ( a c n -- )   0 ?do over i sfloats + sf@ fsqrt dup i sfloats + sf! loop 2drop ;
+```
+
+### `VCLAMP` `( a c n F: lo hi -- )`
+
+```c
+FARRAY(8);
+fp -= 2
+```
+
+Forth:
+
+```forth
+: VCLAMP ( a c n F: lo hi -- )
+   0 ?do over i sfloats + sf@ frot fswap fover fmax frot fswap fover fmin dup i sfloats + sf! loop 2drop fdrop fdrop ;
+```
+
+### `VDOT` `( a b n -- F: r )`
+
+```c
+++fp;
+FARRAY(9)
+```
+
+Forth:
+
+```forth
+: VDOT ( a b n -- F: r )   0e 0 ?do over i sfloats + sf@ dup i sfloats + sf@ f* f+ loop 2drop ;
+```
+
+### `VGATHER` `( src idx dst n -- )`
+
+```c
+FARRAY(10)
+```
+
+Forth:
+
+```forth
+: VGATHER ( src idx dst n -- )   \ dst[i] = src[idx[i]], idx: cells
+   0 ?do 2 pick 2 pick i cells + @ sfloats + sf@ dup i sfloats + sf! loop drop 2drop ;
+```
+
+### `VSCATTER+` `( src idx dst n -- )`
+
+```c
+FARRAY(11)
+```
+
+Forth:
+
+```forth
+: VSCATTER+ ( src idx dst n -- )   \ dst[idx[i]] += src[i]
+   0 ?do 2 pick i sfloats + sf@ dup 2 pick i cells + @ sfloats + dup sf@ f+ sf! loop drop 2drop ;
+```
+

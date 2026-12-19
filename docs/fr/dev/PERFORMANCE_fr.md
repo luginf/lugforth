@@ -11,18 +11,18 @@ seule machine, de petits programmes.
 | arithmétique, logique, piles, mémoire (tier 0) | 64 |
 | la suite, chaînes, dictionnaire (tier 1) | 76 |
 | en-têtes des mots, `DO` et les boucles (tier 2) | 14 |
-| flottants | 44 |
+| flottants | 56 |
 | appels de fonctions C | 17 |
 | hôte et système (`dlsym`, `errno`...) | 7 |
-| **total** | **222** |
+| **total** | **234** |
 
 Les autres mots sont en Forth. Les primitives et leurs versions Forth
 sont listées dans [PRIMITIVES_fr.md](../PRIMITIVES_fr.md).
 
 | mode | mots en C |
 |---|---|
-| `lugforth`, `lugforth-mini`, statique | 222 |
-| `lib-needs didactic` puis `primitives-forth` | 222, dont 96 redéfinis en Forth pour ce qui est compilé ensuite |
+| `lugforth`, `lugforth-mini`, statique | 234 |
+| `lib-needs didactic` puis `primitives-forth` | 234, dont 108 redéfinis en Forth pour ce qui est compilé ensuite |
 | `ports/tiny`, `lugforth-tiny` | 10 : `exit @ ! sp@ rp@ 0= + nand`, `key emit` |
 | `lugforth-tiny9` | 11 : les mêmes et `LOOP` |
 
@@ -106,6 +106,33 @@ dépôt.
 `local@`, `local!` et `local+!` (`common/locals.fs`) sont des mots
 Forth (`rp@ + @`), et chaque emploi d'un nom appelle un mot « deux-points »
 qui les appelle.
+
+## Mots sur des tableaux de flottants
+
+Ajoutés le 2026-12-19 pour le tissu de `examples/graphics/cloth.fs` : 12
+mots qui parcourent des tableaux entiers de flottants, `vfill v+ v- v*
+v/ vscale vaxpy vsqrt vclamp vdot vgather vscatter+`, à la manière de
+NumPy. En C, une fonction `farray()` de `common/core.h` contient les
+boucles ; le web a sa jumelle `Farray` en JavaScript
+(`ports/web/web.template.js`), que `fuse_web.js` appelle à la place de
+`FARRAY(k)`. Chacun a aussi sa version Forth (`lib/didactic.fs`),
+comparée au C par `common/primitives_tests.fs`. Pas dans le noyau
+Rust : `cloth.fs` calcule alors un ressort à la fois en Forth.
+
+Une image du tissu (1/60 s), un ressort à la fois en Forth contre des
+tableaux entiers d'un coup, mêmes résultats (`cloth_tests.fs`) :
+
+| masses | ressorts | Forth | tableaux | web, Forth | web, tableaux |
+|---|---:|---:|---:|---:|---:|
+| 20 x 20 | 2202 | 18 ms | 1 ms | environ 150 ms | |
+| 40 x 40 | 9202 | 100 ms | 9 ms | 550 à 650 ms | 30 à 43 ms |
+| 64 x 64 | 23938 | | 22 ms | | |
+| 100 x 100 | 59002 | | 68 ms | | |
+
+Environ 10 fois plus rapide en natif, 15 sur le web (Chromium sans
+écran) : les tableaux sont parcourus plusieurs fois (une quarantaine de
+passes par pas) mais chaque passe est une boucle en C, pas un mot Forth
+par valeur.
 
 ## Pourquoi
 
