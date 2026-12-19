@@ -136,6 +136,16 @@ create ev 64 allot
 0 value width
 0 value height
 1 value zoom
+z" getenv" 1 sysfunc zoom-getenv ( z -- z )
+100 value window-zoom   ( the zoom of all the windows, in percent: LUGFORTH_ZOOM or --zoom, on top of `zoom` )
+: zoom-env ( -- )   \ LUGFORTH_ZOOM, a number from 50 to 400
+  z" LUGFORTH_ZOOM" zoom-getenv ?dup 0= if exit then
+  z>s 0 { a n v }
+  n 0 ?do a i + c@ dup 48 58 within if 48 - v 10 * + to v else drop leave then loop
+  v 50 401 within if v to window-zoom then ;
+zoom-env
+: win-w ( -- px ) width zoom * window-zoom * 100 / ;
+: win-h ( -- px ) height zoom * window-zoom * 100 / ;
 0 value quitting
 0 value last-flip   ( the ticks at the last flip; screen sets it again, SDL_Quit and SDL_Init start the ticks from 0 )
 0 value audio-dev
@@ -174,7 +184,7 @@ create ev 64 allot
   to height to width
   SDL_INIT_VIDEO SDL_INIT_EVENTS or SDL_Init ?sdl
   z" Lugforth" SDL_WINDOWPOS_CENTERED SDL_WINDOWPOS_CENTERED
-  width zoom * height zoom *  host-open if SDL_WINDOW_HIDDEN else SDL_WINDOW_SHOWN SDL_WINDOW_RESIZABLE or then
+  win-w win-h  host-open if SDL_WINDOW_HIDDEN else SDL_WINDOW_SHOWN SDL_WINDOW_RESIZABLE or then
     SDL_CreateWindow dup 0= if sdl-error type cr -1 throw then
   to window-handle
   make-renderer dup 0= if sdl-error type cr -1 throw then to renderer
@@ -184,7 +194,7 @@ create ev 64 allot
   SDL_GetTicks $ffffffff and to last-flip
   SDL_StartTextInput drop
   0 to quitting
-  host-open if width zoom * height zoom * host-open execute then
+  host-open if win-w win-h host-open execute then
 ;
 
 : title ( a n -- ) s>z window-handle swap SDL_SetWindowTitle drop ;

@@ -152,6 +152,8 @@ extern void snd_lib_error_set_handler(void (*handler)(const char *, int, const c
 static void lug_alsa_quiet(const char *f, int l, const char *fn, int e, const char *fmt, ...) {}
 #endif
 
+static void lug_say(int fd, const char *t) { if (write(fd, t, strlen(t))) {} }
+
 int main(int argc, char *argv[]) {
 #ifdef __HAIKU__
   // Haiku loads every program at a random address: an image made by save could not
@@ -165,6 +167,39 @@ int main(int argc, char *argv[]) {
   setenv("AUDIODEV", "plughw:0,0", 0);
   snd_lib_error_set_handler(lug_alsa_quiet);
 #endif
+  // Options before everything else: --help, --zoom PERCENT (the zoom of the SDL2 windows, as LUGFORTH_ZOOM)
+  while (argc >= 2) {
+    if (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0) {
+      lug_say(1,
+        "Lugforth: a Forth (ueForth fork, 64 bits, ignores case)\n"
+        "\n"
+        "usage:\n"
+        "  lugforth                    the prompt, in the terminal\n"
+        "  lugforth file.fs [args]     run a file (a TIC-80 cart too), then the prompt\n"
+        "  lugforth -e words...        run the words, one line for each -e, then the prompt\n"
+        "  lugforth --gui [file.fs]    the console window with a menu (SDL2; lugforth-mini has none)\n"
+        "  lugforth --help, -h         this list\n"
+        "\n"
+        "option, to give first:\n"
+        "  --zoom PERCENT              the SDL2 windows PERCENT of their size (50 to 400, 100 is none);\n"
+        "                              the menu View of --gui sets the size of the text\n"
+        "\n"
+        "environment:\n"
+        "  LUGFORTH_ZOOM=PERCENT       the same as --zoom\n"
+        "  LUGFORTH_FONT=file.ttf      the TrueType font of the console window\n"
+        "  LUGFORTH_HOME=folder        where lugforth.ini is kept (else ~/.config/lugforth)\n"
+        "\n"
+        "type 'info' at the prompt for help, 'words' for the list of the words\n");
+      return 0;
+    }
+    if (strcmp(argv[1], "--zoom") == 0) {
+      if (argc < 3) { lug_say(2, "--zoom needs a percentage: lugforth --zoom 150 --gui\n"); return 1; }
+      setenv("LUGFORTH_ZOOM", argv[2], 1);
+      argv[2] = argv[0]; argv += 2; argc -= 2;
+      continue;
+    }
+    break;
+  }
   // lugforth --gui & : a background job is stopped by SIGTTOU/SIGTTIN as soon as it touches the
   // terminal (tcsetattr, a read), and the window never opens. The window does not need the terminal.
   if (argc >= 2 && strcmp(argv[1], "--gui") == 0) {

@@ -19,6 +19,9 @@ Everything runs in your browser, no install. See also the
 * [Draughts](demo/draughts.html) on 10x10, French rules, also
   [in the terminal](demo/terminal.html?run=draughts_console.fs) (moves
   typed as 32-28)
+* [Reversi](demo/reversi.html) (Othello) on 8x8, also
+  [in the terminal](demo/terminal.html?run=reversi_console.fs) (moves
+  typed as d3)
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
 * [Snake](demo/gfx_snake.html) (touch controls on phones)
 * [Tetris](demo/gfx_tetris.html) (touch controls on phones)
@@ -60,6 +63,7 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 * [The dice game of Pig](demo/terminal.html?run=ui_pig.fs)
 * [Chess](demo/terminal.html?run=ui_chess.fs), with menus and buttons
 * [Draughts](demo/terminal.html?run=ui_draughts.fs), with menus and buttons
+* [Reversi](demo/terminal.html?run=ui_reversi.fs), with menus and buttons
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), the game of Steve
   Gardner: every step leaves a void behind (rules CC BY-NC 4.0)
 * [Halebarde et Gonfanon](demo/terminal.html?run=ui_halebarde.fs), after

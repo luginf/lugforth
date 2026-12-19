@@ -1308,6 +1308,33 @@ Details in `examples/games/draughts/README.md`.
   the squares, the compulsory capture and the pieces taken. Not tried on
   the EFI/Pi console or the web terminal.
 
+## Reversi (examples/games/reversi) - done 2026-12-19
+
+Reversi (Othello) on 8x8, made as draughts was: one engine in standard
+Forth (`reversi.fs`), the terminal (`reversi_console.fs`, standard words
+too), SDL2 (`gfx_reversi.fs`), the `ui` words (`ui_reversi.fs`) and the
+mouse game they share (`reversi_play.fs`). Details in
+`examples/games/reversi/README.md`.
+
+- Tested: `reversi_tests.fs` (142 checks, in `make -C examples
+  test-ports`): perft of the start to 6, the flips, a pass and the end of
+  a game, the computer (it takes a corner), a game of two computers, the
+  console and the mouse game; the engine, console and mouse game are
+  read with `layers-base`.
+- `gfx_reversi.fs` in `make -C examples smoke`, played under Xvfb (a
+  move and the answer); `ui_reversi.fs` played under Xvfb with IUP.
+- Web: `reversi.html` plays `gfx_reversi.fs`; the console and the
+  window run with `terminal.html?run=reversi_console.fs` and
+  `?run=ui_reversi.fs` (screenshots in headless Chrome: the three show
+  the board; no move played there).
+- Arrow-key console: `reversi_cursor.fs` (ANSI escapes and `key?`, as
+  `draughts_cursor.fs`), played in a pty (a move and the answer);
+  `reversi_tests.fs` loads it with the standard words and checks the
+  squares, a move, the edges and a pass. Not tried on the EFI/Pi console
+  or the web terminal.
+- Not done: an opening book. Level 8 takes about 3 seconds from the
+  start position.
+
 ## 3D, the `opengl` words (lib/gl.fs, ports/web/gl.fs) - 2026-11-30
 
 OpenGL ES 3.0 through SDL2 and WebGL 2, same words ([GL.md](../GL.md)).
@@ -2432,6 +2459,20 @@ above to 36 from below, through flat), `p` shows
 the depth (the back smaller and darker, drawn first). Tried under Xvfb
 (Mesa llvmpipe): screenshots, `gl-error` 0; the keys, a real GPU and
 the web build not tried (no web page).
+
+### The arrow (examples/graphics/gl_arrow.fs) - 2026-12-19
+
+The same illusion with a 3D arrow, after a video of the maintainer
+(a short on YouTube; the page could not be read from here, only a still
+image was given: a glowing cyan outline with a speckle). A flat arrow of 7
+corners, thick, turned about the vertical and drawn flat as the carousel
+(orthographic, no light, no depth test): the 21 edges in three widths
+(dim, middle, bright) for the glow, 16000 points of the speckle (real
+points of the arrow, turned by the dot shader) near the edges, pulled in
+a little. Same keys as the carousel but `p`. Seen under Xvfb (Mesa):
+screenshots at several angles; the way it flips for an eye, a real GPU
+and the web build not tried. The video itself was not seen: this is a
+guess from the picture.
 
 ## The board "wobbly" of chess and draughts - 2026-12-16
 

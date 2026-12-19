@@ -159,6 +159,11 @@ que l'oeil décide. Gauche et
 droite poussent la rotation de ce côté (en passant par le point mort,
 elle repart dans l'autre sens), Espace l'inverse, haut et bas l'inclinaison, `p` montre la profondeur.
 
+`lugforth examples/graphics/gl_arrow.fs` est la même illusion avec une
+flèche en 3D: un contour lumineux et un pointillé, rien ne dit quel
+bout vient vers vous. Mêmes touches, sauf `p` (pas de profondeur à
+montrer).
+
 ## Tests
 
 ```

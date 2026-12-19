@@ -91,7 +91,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.19.1
+Lugforth v2026.12.19.4
 =:;============>>
 type 'info' for help
  ok
@@ -694,6 +694,14 @@ with a TrueType font, the mouse, copy and paste, and a menu behind the
 button at the top right (or F10): the examples, the text size, the
 colors, the fonts. Ctrl+ and Ctrl- change the size, Alt+Enter goes full
 screen. On Android and in the browser the console is already a window.
+
+**Command line.** `lugforth --help` lists the options: `lugforth file.fs`
+runs a file, `lugforth -e words...` runs words, `lugforth --gui [file.fs]`
+opens the console window. `--zoom 150` (first on the line, or the
+variable `LUGFORTH_ZOOM=150`) shows every SDL2 window 150 percent of its
+size (50 to 400): the window of the console too, whose text then grows
+with it unless a size was chosen in the menu View. `window-zoom` holds
+that percentage.
 
 **Finding your way.** `info` shows the banner and a short help,
 `words` lists the words, `see name` shows how a word is written. The

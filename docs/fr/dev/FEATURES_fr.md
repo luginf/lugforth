@@ -1347,6 +1347,33 @@ sur le web (`draughts.html`, `terminal.html?run=draughts_console.fs`,
   obligatoire et les pièces prises. Pas essayé sur la console EFI/Pi ni
   le terminal web.
 
+## Reversi (examples/games/reversi) - fait le 2026-12-19
+
+Reversi (Othello) sur 8x8, fait comme les dames: un moteur en Forth
+standard (`reversi.fs`), le terminal (`reversi_console.fs`, mots
+standard aussi), SDL2 (`gfx_reversi.fs`), les mots `ui`
+(`ui_reversi.fs`) et le jeu à la souris qu'ils partagent
+(`reversi_play.fs`). Détails dans `examples/games/reversi/README.md`.
+
+- Testé: `reversi_tests.fs` (142 vérifications, dans `make -C examples
+  test-ports`): perft du départ jusqu'à 6, les retournements, une passe
+  et la fin d'une partie, l'ordinateur (il prend un coin), une partie de
+  deux ordinateurs, la console et le jeu à la souris; le moteur, la
+  console et le jeu à la souris sont lus avec `layers-base`.
+- `gfx_reversi.fs` dans `make -C examples smoke`, joué sous Xvfb (un
+  coup et la réponse); `ui_reversi.fs` joué sous Xvfb avec IUP.
+- Web: `reversi.html` joue `gfx_reversi.fs`; la console et la fenêtre
+  tournent avec `terminal.html?run=reversi_console.fs` et
+  `?run=ui_reversi.fs` (captures sous Chrome sans tête: les trois
+  montrent le plateau; aucun coup joué là).
+- Console aux flèches: `reversi_cursor.fs` (séquences ANSI et `key?`,
+  comme `draughts_cursor.fs`), jouée dans un pty (un coup et la
+  réponse); `reversi_tests.fs` la charge avec les mots standard et
+  vérifie les cases, un coup, les bords et une passe. Pas essayée sur la
+  console EFI/Pi ni le terminal web.
+- Pas fait: un livre d'ouvertures. Le niveau 8 prend environ 3 secondes
+  depuis la position de départ.
+
 ## Fils d'exécution et messages (lib/pthreads.fs) - 2026-12-01
 
 Le vocabulaire `threads` (dans lib/ depuis 2026.12.05.18: `lib-needs
@@ -2408,6 +2435,21 @@ plat), `p` montre la profondeur (le fond plus petit et plus
 sombre, dessiné en premier). Essayé sous Xvfb (Mesa llvmpipe) :
 captures, `gl-error` 0 ; les touches, une vraie carte graphique et le
 web non essayés (pas de page web).
+
+### La flèche (examples/graphics/gl_arrow.fs) - 2026-12-19
+
+La même illusion avec une flèche en 3D, d'après une vidéo du mainteneur
+(un short YouTube; la page n'a pas pu être lue d'ici, seule une image
+fixe a été donnée: un contour cyan lumineux avec un pointillé). Une
+flèche plate de 7 coins, épaisse, tournée autour de la verticale et
+dessinée à plat comme le carrousel (orthographique, sans lumière, sans
+test de profondeur): les 21 arêtes en trois largeurs (sombre, moyenne,
+vive) pour l'éclat, 16000 points de pointillé (de vrais points de la
+flèche, tournés par le shader) près des arêtes, ramenés un peu vers
+l'intérieur. Mêmes touches que le carrousel sauf `p`. Vue sous Xvfb
+(Mesa): captures sous plusieurs angles; le basculement pour un oeil,
+un vrai GPU et la version web pas essayés. La vidéo elle-même n'a pas
+été vue: c'est une supposition d'après l'image.
 
 ## Le plateau « wobbly » des échecs et des dames - 2026-12-16
 

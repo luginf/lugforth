@@ -157,6 +157,10 @@ Right push the spin that way (through the stop, it turns the other
 way), Space reverses it, Up and Down the tilt,
 `p` shows the depth.
 
+`lugforth examples/graphics/gl_arrow.fs` is the same illusion with a 3D
+arrow: a glowing outline and a speckle, nothing to say which end comes
+to you. Same keys, except `p` (no depth to show).
+
 ## Tests
 
 ```

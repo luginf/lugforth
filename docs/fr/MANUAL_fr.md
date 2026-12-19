@@ -95,7 +95,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.18.11
+Lugforth v2026.12.19.4
 =:;============>>
 type 'info' for help
  ok
@@ -723,6 +723,14 @@ menu derrière le bouton en haut à droite (ou F10): les exemples, la
 taille du texte, les couleurs, les polices. Ctrl+ et Ctrl- changent la
 taille, Alt+Entrée passe en plein écran. Sur Android et dans le
 navigateur, la console est déjà une fenêtre.
+
+**Ligne de commande.** `lugforth --help` liste les options: `lugforth
+fichier.fs` exécute un fichier, `lugforth -e mots...` exécute des mots,
+`lugforth --gui [fichier.fs]` ouvre la fenêtre console. `--zoom 150`
+(en premier sur la ligne, ou la variable `LUGFORTH_ZOOM=150`) montre
+chaque fenêtre SDL2 à 150 pour cent de sa taille (50 à 400): celle de la
+console aussi, dont le texte grandit alors avec elle, sauf si une taille
+a été choisie dans le menu View. `window-zoom` contient ce pourcentage.
 
 **S'y retrouver.** `info` montre la bannière et une courte aide, `words`
 liste les mots, `see nom` montre comment un mot est écrit. La référence
