@@ -75,6 +75,7 @@ create con-attr max-cols con-lines * 4 * allot   ( the colors of each cell, see 
 0 value menu-on     ( a desktop: menu bar, mouse, TrueType font )
 0 value bar-open    ( the menu bar shows when the button at the top right is clicked )
 $d2d2d2 value fg-col   $000000 value bg-col
+0 value inverted   ( View, Invert colors: the whole picture, menu and logo too, on top of the colors chosen )
 : rgb-split ( $rrggbb -- r g b ) dup 16 rshift 255 and swap dup 8 rshift 255 and swap 255 and ;
 defer save-ini      ( keeps the settings of a desktop in lugforth.ini )
 : no-save ( -- ) ;   ' no-save is save-ini
@@ -550,6 +551,7 @@ s" Alt+Enter" fs-set
   s" margin" key= if va vn decnum 64 min to margin exit then
   s" fg" key= if va vn hexnum to fg-col exit then
   s" bg" key= if va vn hexnum to bg-col exit then
+  s" invert" key= if va vn decnum 0<> to inverted exit then
   s" fullscreen" key= if va vn fs-set exit then
   s" font" key= if
     va fpath vn 299 min dup >r cmove   0 fpath r> + c!  exit then ;
@@ -584,6 +586,7 @@ defer each-ini   ( a n -- )   \ one line of the file
   s" fg=" ob+  fg-col hex6 ob+ ob-nl
   s" bg=" ob+  bg-col hex6 ob+ ob-nl
   s" margin=" ob+  margin str ob+ ob-nl
+  s" invert=" ob+  inverted 0<> 1 and str ob+ ob-nl
   s" fullscreen=" ob+  fsname z>s ob+ ob-nl
   fpath c@ env-font? 0= and if s" font=" ob+  fpath z>s ob+ ob-nl then
   ini-keep
@@ -774,6 +777,7 @@ defer font-pick ( k -- )   ' drop is font-pick
     fs-label 8 ent-add
     s" More margin" 9 ent-add
     s" Less margin" 10 ent-add
+    inverted if s" Invert colors  (on)" else s" Invert colors" then 11 ent-add
     exit then
   dup 2 = if
     drop
@@ -822,6 +826,7 @@ defer font-pick ( k -- )   ' drop is font-pick
   dup 8 = if drop fs-toggle exit then
   dup 9 = if drop 4 margin-step exit then
   dup 10 = if drop -4 margin-step exit then
+  dup 11 = if drop inverted 0= to inverted  -1 to dirty  save-ini exit then
   dup 99 = if drop builtin-pick exit then
   dup 100 >= if 100 - font-pick exit then
   drop ;
@@ -1298,7 +1303,7 @@ create name-bits 1120 allot
       then
     then
   loop drop ;
-( logo_name.png, 110x80, 1 bit a pixel, 14 bytes a row, black = 1: no file, no SDL2_image )
+( logo_name.png, 110x80, 1 bit a pixel, 14 bytes a row, white letters on a transparent ground: no file, no SDL2_image )
 : name-decode ( -- )
   0 to bacc   0 to bbits   0 to bout
   s" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMAAAAAAAAAAAAAAAAAwwA" name-feed
@@ -1325,12 +1330,13 @@ create name-bits 1120 allot
   ;
 : name-pixels { buf -- }
   80 0 do 110 0 do
-    name-bits j 14 * + i 3 rshift + c@  128 i 7 and rshift and if $ff000000 else $ffffffff then
+    name-bits j 14 * + i 3 rshift + c@  128 i 7 and rshift and if $ffffffff else 0 then
     buf j 110 * i + 4 * + l!
   loop loop ;
 : name-png0 ( -- tex )
   renderer SDL_PIXELFORMAT_ARGB8888 0 110 80 SDL_CreateTexture
   dup if
+    dup SDL_BLENDMODE_BLEND SDL_SetTextureBlendMode drop
     name-decode
     110 80 * 4 * allocate throw  dup name-pixels
     over 0 2 pick 440 SDL_UpdateTexture drop  free drop then ;
@@ -1360,6 +1366,12 @@ create name-bits 1120 allot
     renderer pic-tex 0 rect SDL_RenderCopy drop
   else drop then ;
 
+: invert-mode ( -- n )   \ dst = 1 - dst when a white box is drawn with it
+  8 4 1 2 1 1 SDL_ComposeCustomBlendMode ;
+: invert-frame ( -- )
+  renderer invert-mode SDL_SetRenderDrawBlendMode if exit then   \ a renderer without custom modes: left as it is
+  255 255 255 255 rgba  0 0 ow oh box
+  renderer SDL_BLENDMODE_BLEND SDL_SetRenderDrawBlendMode drop ;
 : con-draw0 ( -- )
   bg-col color cls  gfx-show
   fg-col rgb-split glyph-tint
@@ -1375,6 +1387,7 @@ create name-bits 1120 allot
     cx con-cw * margin +  cy top - con-ch * top-px + margin + con-ch 3 / 2* +  con-cw  con-ch 3 /  box
   then
   menu-on if bar-open if draw-bar then hb-hidden 0= if draw-hb then draw-drop draw-picker draw-help then
+  inverted if invert-frame then
   host-flip if host-flip execute else renderer SDL_RenderPresent drop then   ( a host shows it: ui_desktop.fs )
   0 to dirty ;
 
