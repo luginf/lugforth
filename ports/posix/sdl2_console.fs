@@ -648,7 +648,8 @@ create spath 520 allot
 : m-w ( i -- px )
   dup 0= ex-have 0= and if drop 0 exit then
   m-name nip 2 + con-cw * ;
-: m-x ( i -- px ) con-cw swap 0 ?do i m-w + loop ;
+defer bar-lw ( -- n )   \ width of the name logo at the left of the bar (0 without it)
+: m-x ( i -- px ) con-cw bar-lw + swap 0 ?do i m-w + loop ;
 : m-at ( x -- i )   \ the menu under x, or -1
   -1 swap
   menus 0 ?do
@@ -861,8 +862,10 @@ defer font-pick ( k -- )   ' drop is font-pick
   3 0 do
     hb-x hb-size 4 / +   hb-size i 1+ * 4 / ht 2/ -   hb-size 2/ ht box
   loop ;
+defer bar-logo ( -- )   \ the name logo at the right end of the bar: set where the image words are
 : draw-bar ( -- )
   0 0 ow bar-h 32 33 36 fbox
+  bar-logo
   230 230 230 glyph-tint
   menus 0 ?do
     i m-w if
@@ -1285,6 +1288,24 @@ hex-row FFFFFFFFFFFFFFFFFFFFFFFF
   pic-gen con-gen <> if 0 to pic-tex then
   pic-tex 0= if logo-png ?dup 0= if logo-bitmap then to pic-tex  con-gen to pic-gen then
   pic-tex ;
+: name-png0 ( -- tex or 0 )   \ logo_name.png (110x80): the current folder, the top of the sources
+  logo-image-words? 0= if 0 exit then
+  ['] logo-image-words order-keep
+  s" logo_name.png" logo-file ?dup if exit then
+  s" docs/pages/logo_name.png" logo-file ;
+0 value name-tex   -1 value name-gen
+: name-tex? ( -- tex or 0 )   \ loaded once for each window
+  name-gen con-gen <> if 0 to name-tex then
+  name-tex 0= name-gen con-gen <> and if
+    ['] name-png0 catch if 0 then to name-tex  con-gen to name-gen then
+  name-tex ;
+: logo-w ( -- n ) name-tex? if bar-h 110 * 80 / else 0 then ;
+: draw-bar-logo ( -- )
+  name-tex? ?dup 0= if exit then { t }
+  0 0 bar-h 110 * 80 / bar-h rect rect-at!
+  renderer t 0 rect SDL_RenderCopy drop ;
+' logo-w is bar-lw
+' draw-bar-logo is bar-logo
 : pic-scale ( -- n ) con-ch 6 * 48 + 96 / 1 max ;   ( the logo about 6 lines high, a whole number of times )
 : pic-place ( -- )   \ the logo at the start of the next line, and blank lines for it
   action-of type ['] con-type <> if exit then
