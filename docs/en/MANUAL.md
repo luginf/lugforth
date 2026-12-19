@@ -91,7 +91,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.19.13
+Lugforth v2026.12.19.14
 =:;============>>
 type 'info' for help
  ok
@@ -585,6 +585,31 @@ characters and edited with `blocks-editor`, works too: see
 If a file produces `Error including: file` and nothing else, an error
 was thrown while loading: bisect by putting `.` or `.s` lines in the
 file to find where it stops.
+
+### Project containers (.lug)
+
+A file whose name ends in `.lug` is a zip that Lugforth treats as a
+folder: every file word works inside it, and nothing else is needed
+(no `zip` command). It is made by the first write.
+
+```
+: save-line ( a n path n -- )
+   w/o create-file throw >r  r@ write-line throw  r> close-file throw ;
+
+s" : hello  .( hello from the container ) cr ;"  s" demo.lug/lib/hello.fs" save-line
+s" include lib/hello.fs  hello"                  s" demo.lug/main.fs" save-line
+
+ls demo.lug              \ . .. lib main.fs
+ls demo.lug/lib          \ . .. hello.fs
+include demo.lug/main.fs
+```
+
+`lugforth demo.lug` runs `main.fs` of the container, and a relative
+`include` inside it stays in the container. The whole project is one
+file to copy or send; `unzip -l demo.lug` reads it too. Files are read
+and written with `open-file`, `read-line`, `write-file`, `delete-file`,
+`rename-file` (also to or from the disk) and the folders with
+`open-dir`. Details and limits: `docs/en/dev/FEATURES.md`.
 
 ## 9. When it goes wrong
 

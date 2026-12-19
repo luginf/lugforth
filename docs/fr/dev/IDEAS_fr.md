@@ -355,3 +355,41 @@ temps réel sur une carte graphique.
   passages, peut-être 1,5 à 2 fois plus vite, utiles ailleurs aussi.
 - La vraie façon de Taichi : le pas dans un shader avec les mots
   `opengl` (natif et WebGL 2), en démo à part, sans toucher au noyau.
+
+## Un conteneur de projet : plusieurs fichiers en un (2026-12-19, prototype fait)
+
+Demande : une « image disque » pour travailler ou exécuter sur
+plusieurs fichiers dans un seul objet, comme Smalltalk. Décision du
+mainteneur : un **conteneur de fichiers**, pas une image mémoire. Raisons
+d'écarter l'image mémoire (`save-image`) : les adresses absolues, les
+mots différés et tout ce qui est hors de la mémoire Forth (fenêtre
+SDL2, tampons OpenGL, fichiers ouverts, fils, sons) ne survivent pas à
+un rechargement ; les cellules font 64 bits sur POSIX et 32 sur le web,
+donc une image ne voyagerait pas d'une plateforme à l'autre ; et c'est
+un blob sans `git diff`, le contraire de ce dépôt. Ce qu'elle
+donnerait (un démarrage sans `include`, une session reprise au milieu)
+est étroit. Le repli pour l'état d'une session : un mot qui ré-écrit en
+source les mots définis depuis le démarrage, relus par `include`.
+
+Ce qui existe : `ports/posix/lib_path.fs` lit un zip (noms à plat,
+entrées stockées ou compressées, collé à lugforth ou à côté) et
+`tools/pack_lib.fs` en écrit un (stocké, mêmes octets sous tout Forth) ;
+les blocs (`blocks.fb`) sont l'autre vieux conteneur.
+
+Fait en prototype (voir FEATURES_fr.md, « Conteneurs de projet ») : pas
+de point de montage, le conteneur est un dossier qui porte son nom, et
+tous les mots de fichiers et `open-dir` prennent ses chemins
+(`projet.lug/main.fs`) : fichiers et dossiers lus et écrits comme sur un
+disque, sans commande zip. L'esquisse ci-dessous était le plan.
+
+Esquisse :
+- `lugforth projet.lug` (un zip) monte le conteneur : `include`,
+  `needs` et les mots de fichiers lisent dedans d'abord, puis sur le
+  disque ;
+- un mot pour réécrire une entrée (un zip stocké réécrit à la fin, avec
+  l'ancien répertoire central remplacé) ;
+- des noms avec dossiers (`src/jeu.fs`), pas seulement à plat ;
+- le web : le conteneur en mémoire ou dans le stockage du navigateur ;
+- à trancher d'abord : un point de montage (la racine du conteneur ou
+  un préfixe), le sens d'un `include` relatif à l'intérieur, et si les
+  éditeurs (`ed`, `writhdeck`) sauvent dedans.

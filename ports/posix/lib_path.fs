@@ -195,7 +195,12 @@ create zp-tail 600 allot
    zp-fid @ file-size throw d>s zp-size !
    zp-load dup 0= if zp-fid @ close-file drop then ;
 : zp-close ( -- ) zp-cd @ free drop  zp-fid @ close-file drop ;
+variable zp-exact   \ true: the entry must be named exactly lib-wanted (a project container), no folder before it allowed
+: zp-same? ( e -- f )   \ the entry is named exactly lib-wanted
+   dup 28 + zp-u16 lib-wanted 2@ nip <> if drop 0 exit then
+   46 + lib-wanted 2@ rot over 2swap compare 0= ;
 : zp-name? ( e -- f )   \ the entry is lib-wanted, with or without a folder before it (lib/x.fs)
+   zp-exact @ if zp-same? exit then
    dup 46 + over 28 + zp-u16 lib-wanted 2@ nip -   ( e name k: the extra characters )
    dup 0< if drop 2drop 0 exit then
    >r r@ + lib-wanted 2@ tuck compare 0=   ( e flag )
@@ -225,6 +230,128 @@ create zp-tail 600 allot
    lib-exe-dir 2drop   lib-self 2@ zp-get dup if exit then  2drop
    lib-exe-dir 0 lib-buf# !  lib+ s" lugforth-lib.zip" lib+
    lib-buf lib-buf# @ zp-get ;
+\ ---- a project container: name.lug is a zip, its files are the folder name.lug/ (include name.lug/game.fs)
+\ common/vfs.fs makes the files words take these paths. A file inside includes its neighbours by
+\ their short names: the path being name.lug/x.fs, a relative include goes to name.lug/y.fs.
+\ Stored or deflated entries, flat or in folders. lugforth name.lug runs name.lug/main.fs.
+: lug-get ( c cn e en -- a n f )   \ the bytes of the entry in a buffer of its own (one more byte after them), true when it is there
+   2swap zp-open 0= if 2drop 0 0 0 exit then
+   lib-wanted 2!  -1 zp-exact !  zp-find 0 zp-exact !
+   if zp-data over 0<> else 0 0 0 then  zp-close ;
+' lug-get is vfs-get
+\ lug-put writes a file into a container: the new entry goes where the central directory was (stored,
+\ not deflated), the directory is written again after it, the old entry of that name (if any) just
+\ drops out of the directory, its bytes stay as dead space. A container that is not there is made.
+2variable zw-d   2variable zw-e   2variable zw-c
+variable zw-del   \ true: no new entry, the directory is only written again without one
+variable zw-buf   variable zw-cdn   variable zw-n   variable zw-out   variable zw-pos   variable zw-crc
+create zw-eocd 22 allot
+: zw-outn ( -- n )   zw-del @ if 0 else zw-e 2@ nip zw-d 2@ nip + 30 + then ;
+: zw-u16! ( n a -- )   over 255 and over c!  1+ swap 8 rshift 255 and swap c! ;
+: zw-u32! ( n a -- )   2dup zw-u16!  swap 16 rshift swap 2 + zw-u16! ;
+: zw-crc32 ( a n -- crc )   \ the CRC-32 of a zip, bit by bit
+   $ffffffff -rot over + swap ?do
+      i c@ xor  8 0 do dup 1 and if 1 rshift $edb88320 xor else 1 rshift then loop
+   loop $ffffffff xor ;
+: zw-empty ( a n -- )   \ a zip with no entry
+   w/o create-file throw >r
+   $06054b50 zw-eocd zw-u32!  zw-eocd 4 + 18 0 fill
+   zw-eocd 22 r@ write-file throw  r> close-file throw ;
+: zw-rec-len ( rec -- n )   dup 28 + zp-u16 over 30 + zp-u16 + swap 32 + zp-u16 + 46 + ;
+: zw-copy-cd ( -- )   \ the records of the old directory but the one of the new name
+   0 zw-n !  0 zw-cdn !
+   zp-cd @ begin dup zp-cd @ zp-cd# @ + < while
+      dup zp-u32 $02014b50 <> if drop exit then
+      dup zw-rec-len >r
+      dup zp-same? 0= if dup zw-buf @ zw-cdn @ + r@ cmove  r@ zw-cdn +!  1 zw-n +! then
+      r> +
+   repeat drop ;
+: zw-local ( -- )   \ the local header, the name and the data, in zw-out
+   zw-e 2@ nip zw-d 2@ nip + 30 + allocate throw zw-out !
+   zw-d 2@ zw-crc32 zw-crc !
+   $04034b50 zw-out @ zw-u32!   20 zw-out @ 4 + zw-u16!   0 zw-out @ 6 + zw-u16!   0 zw-out @ 8 + zw-u16!
+   0 zw-out @ 10 + zw-u16!   $21 zw-out @ 12 + zw-u16!
+   zw-crc @ zw-out @ 14 + zw-u32!   zw-d 2@ nip dup zw-out @ 18 + zw-u32!  zw-out @ 22 + zw-u32!
+   zw-e 2@ nip zw-out @ 26 + zw-u16!   0 zw-out @ 28 + zw-u16!
+   zw-e 2@ zw-out @ 30 + swap cmove   zw-d 2@ zw-out @ 30 + zw-e 2@ nip + swap cmove ;
+: zw-record ( -- )   \ the directory record of the new entry, after the old ones
+   zw-buf @ zw-cdn @ + >r
+   $02014b50 r@ zw-u32!   20 r@ 4 + zw-u16!   20 r@ 6 + zw-u16!   0 r@ 8 + zw-u16!   0 r@ 10 + zw-u16!
+   0 r@ 12 + zw-u16!   $21 r@ 14 + zw-u16!   zw-crc @ r@ 16 + zw-u32!
+   zw-d 2@ nip dup r@ 20 + zw-u32!  r@ 24 + zw-u32!   zw-e 2@ nip r@ 28 + zw-u16!
+   0 r@ 30 + zw-u16!  0 r@ 32 + zw-u16!  0 r@ 34 + zw-u16!  0 r@ 36 + zw-u16!  0 r@ 38 + zw-u32!
+   zw-pos @ zp-base @ - r@ 42 + zw-u32!   zw-e 2@ r@ 46 + swap cmove
+   46 zw-e 2@ nip + zw-cdn +!  1 zw-n +!  r> drop ;
+: zw-write ( -- )   \ the new tail of the container
+   zw-c 2@ r/w open-file throw >r
+   zw-pos @ s>d r@ reposition-file throw
+   zw-out @ zw-outn r@ write-file throw
+   zw-buf @ zw-cdn @ r@ write-file throw
+   $06054b50 zw-eocd zw-u32!   zw-n @ zw-eocd 8 + zw-u16!  zw-n @ zw-eocd 10 + zw-u16!
+   zw-cdn @ zw-eocd 12 + zw-u32!   zw-pos @ zp-base @ - zw-outn + zw-eocd 16 + zw-u32!
+   0 zw-eocd 4 + zw-u16!  0 zw-eocd 6 + zw-u16!  0 zw-eocd 20 + zw-u16!
+   zw-eocd 22 r@ write-file throw
+   zw-pos @ zw-outn + zw-cdn @ + 22 + s>d r@ resize-file throw
+   r> close-file throw ;
+: lug-put ( d dn  e en  c cn -- )   \ the text d dn becomes the entry e en of the container c cn
+   zw-c 2!  zw-e 2!  zw-d 2!  0 zw-del !
+   zw-c 2@ r/o open-file if drop zw-c 2@ zw-empty else close-file drop then
+   zw-c 2@ zp-open 0= if -1 throw then
+   zw-e 2@ lib-wanted 2!
+   zp-cd# @ 46 + zw-e 2@ nip + allocate throw zw-buf !
+   zp-base @ zp-off @ + zw-pos !   zw-copy-cd
+   zp-close
+   zw-local zw-record zw-write
+   zw-out @ free drop  zw-buf @ free drop ;
+' lug-put is vfs-put
+: lug-del ( e en c cn -- f )   \ takes the entry out of the directory of the container: true when it was there
+   zw-c 2!  zw-e 2!
+   zw-c 2@ zp-open 0= if 0 exit then
+   zw-e 2@ lib-wanted 2!  -1 zp-exact !  zp-find 0 zp-exact !
+   0= if zp-close 0 exit then
+   zp-cd# @ allocate throw zw-buf !  zw-buf @ zw-out !  -1 zw-del !
+   zp-base @ zp-off @ + zw-pos !   zw-copy-cd
+   zp-close  zw-write  zw-buf @ free drop  -1 ;
+' lug-del is vfs-del
+\ the names of a folder: one level down, each once, a line each; . and .. first
+2variable zl-pre   2variable zl-nm   2variable zl-c
+variable zl-buf   variable zl-n   variable zl-found   variable zl-p
+create zl-pbuf 300 allot
+: zl-eol ( a -- n )   0 begin 2dup + c@ 10 <> while 1+ repeat nip ;
+: zl-has? ( a n -- f )   \ the name is already a line of the buffer
+   zl-c 2!  0 zl-p !
+   begin zl-p @ zl-n @ < while
+      zl-buf @ zl-p @ + dup zl-eol  2dup zl-c 2@ compare 0= if 2drop -1 exit then
+      nip 1+ zl-p +!
+   repeat 0 ;
+: zl-add ( a n -- )
+   2dup zl-has? if 2drop exit then
+   zl-buf @ zl-n @ + swap dup >r cmove
+   10 zl-buf @ zl-n @ r@ + + c!  r> 1+ zl-n +! ;
+: zl-child { ra rl -- }   \ the first part of what follows the folder name
+   rl 0= if exit then
+   0 begin dup rl < if ra over + c@ [char] / <> else 0 then while 1+ repeat
+   ra swap zl-add ;
+: zl-rec ( rec -- )
+   dup 46 + swap 28 + zp-u16 zl-nm 2!
+   zl-nm 2@ nip zl-pre 2@ nip < if exit then
+   zl-nm 2@ drop zl-pre 2@ nip zl-pre 2@ compare if exit then
+   -1 zl-found !
+   zl-nm 2@ swap zl-pre 2@ nip + swap zl-pre 2@ nip -  zl-child ;
+: lug-list ( c cn d dn -- a n f )
+   dup if 2dup 1- + c@ [char] / = if 1- then then
+   dup 290 > if drop 290 then
+   dup if  >r zl-pbuf r@ cmove  [char] / zl-pbuf r@ + c!  zl-pbuf r> 1+ zl-pre 2!
+   else 2drop 0 0 zl-pre 2! then
+   zp-open 0= if 0 0 0 exit then
+   zp-cd# @ 16 + allocate throw zl-buf !  0 zl-n !  0 zl-found !
+   s" ." zl-add  s" .." zl-add
+   zp-cd @ begin dup zp-cd @ zp-cd# @ + < while
+      dup zp-u32 $02014b50 <> if drop zp-cd @ zp-cd# @ + else dup zl-rec dup zw-rec-len + then
+   repeat drop  zp-close
+   zl-pre 2@ nip 0= zl-found @ or if zl-buf @ zl-n @ -1
+   else zl-buf @ free drop 0 0 0 then ;
+' lug-list is vfs-list
 \ the names already run from a zip (a file goes through required)
 create lib-seen 1500 allot   variable lib-seen#
 : lib-seen? ( -- f )

@@ -2632,3 +2632,59 @@ mouvement rapide traverse un maillage grossier. Essayé :
 cube déplacé, le cube à 0,9 m laisse tomber le tissu, le bord du sol),
 les deux programmes sous Xvfb (un cube poussé aux flèches), les
 directions vérifiées avec `seen` dans `gfx_cloth.fs` sous trois angles.
+
+## Conteneurs de projet : name.lug comme un dossier (2026-12-19, prototype)
+
+Un `.lug` est un zip (entrées stockées ou compressées, dossiers permis)
+et ses fichiers forment un dossier qui porte son nom :
+`/chemin/projet.lug/src/jeu.fs` est l'entrée `src/jeu.fs` de
+`/chemin/projet.lug`. Tous les mots de fichiers prennent un tel chemin
+comme un autre : `open-file`, `create-file`, `read-file`, `write-file`,
+`write-line`, `read-line`, `close-file`, `flush-file`, `file-size`,
+`file-position`, `reposition-file`, `resize-file`, `delete-file`,
+`rename-file` (aussi depuis ou vers le disque), `file-status`, et pour
+les dossiers `open-dir`, `read-dir`, `close-dir` (`ls projet.lug/src`
+marche, et le test de dossier du gestionnaire de fichiers aussi). Aucune
+commande zip n'est nécessaire : le conteneur est créé par la première
+écriture (`create-file` sur un chemin dedans). `include`, `needs` et les
+éditeurs marchent donc dedans sans changement, et `lugforth projet.lug`
+exécute son `main.fs` ; un `include y.fs` relatif à l'intérieur va à
+`projet.lug/y.fs`, puisque le fichier qui inclut est
+`projet.lug/main.fs`.
+
+Comment c'est fait : `common/vfs.fs` (chargé par les deux démarrages
+POSIX entre `fileops.fs` et `filetools.fs`, pour que tout le code qui
+suit appelle les nouveaux mots) redéfinit les mots de fichiers. Un
+chemin qui contient `.lug/` va à un enregistrement en mémoire : toute
+l'entrée est lue dans un tampon à l'ouverture, et un fichier écrit
+retourne dans le zip à `close-file` ou `flush-file`. Le zip est lu et
+écrit par trois mots différés que `ports/posix/lib_path.fs` fixe :
+`lug-get` (le lecteur de `lib-needs` : stocké ou décompressé),
+`lug-put` et `lug-del`. Une écriture met la nouvelle entrée (stockée,
+CRC-32 calculé ici) là où était le répertoire central et réécrit le
+répertoire après elle ; l'ancienne entrée de ce nom sort du répertoire,
+ses octets restent comme espace mort (pas de compactage). `unzip -t`
+accepte le résultat. Les dossiers sont implicites, comme dans un zip :
+un dossier existe tant qu'une entrée est dedans. `open-dir` sur
+`name.lug` ou `name.lug/dossier` liste les entrées d'un niveau, avec `.`
+et `..`.
+
+Test : `ports/posix/lug_tests.fs` (dans `ninja posix`) : un conteneur
+fait avec les seuls mots de fichiers, lancé par une copie de lugforth,
+des entrées réécrites, `rename-file` dedans et vers le disque, un
+fichier qui grandit jusqu'à 4000 octets, la liste des dossiers, et
+`unzip -t` sur le résultat. Pièges rencontrés : un mot compilé avant le
+nouveau `open-file` garde l'ancien (la boucle de copie de `rename-file`
+a d'abord tourné sur les mots du système et n'échouait que dans un
+conteneur), donc il vient après ; `r@` dans une boucle `do` est
+l'indice, pas le descripteur ; `/main.fs` fait 8 caractères, pas 9 ;
+`readdir` et `closedir` sont dans le vocabulaire `posix`, que les
+appelants bruts (`lineedit.fs`, la console SDL2) utilisent : sur un
+dossier de conteneur `readdir` ne donne aucune entrée plutôt qu'un
+mauvais descripteur, donc la complétion par Tab ne liste pas encore un
+conteneur. Pas fait : le compactage de l'espace mort, `mkdir` d'un
+dossier vide, un lecteur pour le web (son `included` est le sien),
+Windows et macOS (non essayés ici), une seconde ouverture d'un fichier
+en cours d'écriture (chaque ouverture a son tampon, la dernière
+fermeture gagne), `ed` et `writhdeck` non essayés dans un conteneur
+(ils n'emploient que les mots ci-dessus).

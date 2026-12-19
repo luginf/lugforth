@@ -359,3 +359,40 @@ frame at 100 x 100. Taichi runs 128 x 128 in real time on a GPU.
 - The real Taichi way: the step in a shader with the `opengl` words
   (native and WebGL 2), as a demo of its own, without touching the
   kernel.
+
+## A project container: several files in one (2026-12-19, prototype done)
+
+Asked: a "disk image" to work on or run several files inside one
+object, as Smalltalk does. Decision of the maintainer: a **file
+container**, not a memory image. Reasons for leaving the memory image
+(`save-image`): the absolute addresses, the deferred words, and
+everything outside the Forth memory (SDL2 window, OpenGL buffers, open
+files, threads, sounds) do not survive a reload; the cells are 64 bits
+on POSIX and 32 on the web, so an image would not travel between
+platforms; and it is a blob with no `git diff`, which is the opposite
+of this repository. What it would give (a start without `include`, a
+session resumed in the middle) is narrow. The fallback for the state
+of a session is a word that writes the words defined since the start
+back as source, to be read again by `include`.
+
+What exists to build on: `ports/posix/lib_path.fs` reads a zip (flat
+names, stored or deflated, glued to lugforth or beside it) and
+`tools/pack_lib.fs` writes one (stored, same bytes under any Forth);
+blocks (`blocks.fb`) are the other old container.
+
+Done as a prototype (see FEATURES.md, "Project containers"): no mount
+point, the container is a folder named after it, and every file word
+and `open-dir` take its paths (`project.lug/main.fs`): files and folders
+read and written as on a disk, no zip command. The sketch below was the
+plan.
+
+Sketch:
+- `lugforth project.lug` (a zip) mounts the container: `include`,
+  `needs` and the file words read inside it first, then the disk;
+- a word to write an entry back (a stored zip rewritten at the end,
+  the old central directory replaced);
+- names in folders (`src/game.fs`) to be allowed, not flat ones only;
+- the web: the container in memory or in the browser storage;
+- to settle first: a mount point (`/` of the container or a prefix),
+  what a relative `include` means inside it, and whether the editors
+  (`ed`, `writhdeck`) save into it.

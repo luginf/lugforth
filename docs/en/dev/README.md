@@ -13,6 +13,7 @@ touching the code. The rules of work (branches, commits, version) are in
 | [PITFALLS.md](PITFALLS.md) | traps met: Forth, loaders, SDL2, web, new platform boot chains, testing tricks |
 | [PERFORMANCE.md](PERFORMANCE.md) | words in C, speed of each mode (native, web, `tiny`...), what could be improved |
 | [MANUAL-FULL.md](MANUAL-FULL.md) | the whole manual as it was before the rewrite for the public (binaries, layers, threads, ports, build...): details moved out of `MANUAL.md` |
+| [LLM.md](LLM.md) | Forth against Lisp and Smalltalk, and writing Forth with an LLM: what goes wrong silently, what makes it work |
 | [IDEAS.md](IDEAS.md) | open questions (ideas left), ideas left, other Forths |
 
 The manual carries only a short summary of these notes,

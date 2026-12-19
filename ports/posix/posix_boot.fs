@@ -18,7 +18,15 @@ needs posix.fs
 needs allocation.fs
 needs ../../common/phase2.fs
 needs ../../common/interpret_control.fs
-needs ../../common/phase_filetools.fs
+\ the files of common/phase_filetools.fs, with common/vfs.fs (name.lug/ paths) before the code that opens files
+needs ../../common/tasks.fs
+needs ../../common/streams.fs
+needs ../../common/fileops.fs
+needs ../../common/vfs.fs
+needs ../../common/filetools.fs
+needs ../../common/including.fs
+needs ../../common/blocks.fs
+needs ../../common/ansi.fs
 needs ../../common/phase_desktop.fs
 needs lib_path.fs
 needs lib_stubs_base.fs

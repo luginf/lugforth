@@ -95,7 +95,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.19.13
+Lugforth v2026.12.19.14
 =:;============>>
 type 'info' for help
  ok
@@ -611,6 +611,32 @@ Si un fichier produit `Error including: file` et rien d'autre, une
 erreur a été levée pendant le chargement: procédez par dichotomie en
 mettant des lignes `.` ou `.s` dans le fichier pour trouver où il
 s'arrête.
+
+### Conteneurs de projet (.lug)
+
+Un fichier dont le nom finit par `.lug` est un zip que Lugforth traite
+comme un dossier : tous les mots de fichiers marchent dedans, sans rien
+d'autre (pas de commande `zip`). Il est créé par la première écriture.
+
+```
+: save-line ( a n path n -- )
+   w/o create-file throw >r  r@ write-line throw  r> close-file throw ;
+
+s" : hello  .( bonjour du conteneur ) cr ;"  s" demo.lug/lib/hello.fs" save-line
+s" include lib/hello.fs  hello"              s" demo.lug/main.fs" save-line
+
+ls demo.lug              \ . .. lib main.fs
+ls demo.lug/lib          \ . .. hello.fs
+include demo.lug/main.fs
+```
+
+`lugforth demo.lug` exécute `main.fs` du conteneur, et un `include`
+relatif à l'intérieur reste dans le conteneur. Tout le projet tient en un
+fichier à copier ou à envoyer ; `unzip -l demo.lug` le lit aussi. Les
+fichiers se lisent et s'écrivent avec `open-file`, `read-line`,
+`write-file`, `delete-file`, `rename-file` (aussi depuis ou vers le
+disque) et les dossiers avec `open-dir`. Détails et limites :
+`docs/fr/dev/FEATURES_fr.md`.
 
 ## 9. Quand ça tourne mal
 

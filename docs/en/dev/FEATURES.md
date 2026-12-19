@@ -2670,3 +2670,53 @@ speed of the shape: a quick move cuts through a coarse mesh. Tried:
 cube 0.9 m away lets the cloth fall, the edge of the floor), both
 programs under Xvfb (a cube pushed with the arrows), the directions
 checked against `seen` in `gfx_cloth.fs` at three angles.
+
+## Project containers: name.lug as a folder (2026-12-19, prototype)
+
+A `.lug` is a zip (stored or deflated entries, folders allowed) and
+its files are a folder named after it: `/path/project.lug/src/game.fs`
+is the entry `src/game.fs` of `/path/project.lug`. Every file word
+takes such a path like any other: `open-file`, `create-file`,
+`read-file`, `write-file`, `write-line`, `read-line`, `close-file`,
+`flush-file`, `file-size`, `file-position`, `reposition-file`,
+`resize-file`, `delete-file`, `rename-file` (also from or to the disk),
+`file-status`, and for folders `open-dir`, `read-dir`, `close-dir`
+(`ls project.lug/src` works, so does the file manager's test for a
+folder). No zip command is needed: the container is made by the first
+write (`create-file` on a path inside it). `include`, `needs` and the
+editors therefore work in it with no change, and `lugforth project.lug`
+runs its `main.fs`; a relative `include y.fs` inside goes to
+`project.lug/y.fs`, because the including file is `project.lug/main.fs`.
+
+How it is built: `common/vfs.fs` (loaded by the two POSIX boots between
+`fileops.fs` and `filetools.fs`, so that all the code after it calls the
+new words) redefines the file words. A path with `.lug/` in it goes to
+a record in memory: the whole entry is read into a buffer at open, and
+a file written goes back into the zip at `close-file` or `flush-file`.
+The zip is read and written by three deferred words that
+`ports/posix/lib_path.fs` sets: `lug-get` (the reader of `lib-needs`:
+stored or inflated), `lug-put` and `lug-del`. A write puts the new entry (stored, CRC-32
+made here) where the central directory was and writes the directory
+again after it; the old entry of that name drops out of the directory,
+its bytes stay as dead space (no compaction). `unzip -t` accepts the
+result. Folders are implicit, as in a zip: one is there while an entry
+is inside it. `open-dir` on `name.lug` or `name.lug/folder` lists the
+entries one level down, with `.` and `..`.
+
+Test: `ports/posix/lug_tests.fs` (in `ninja posix`): a container made
+with the file words only, run by a copy of lugforth, entries written
+again, `rename-file` inside it and to the disk, a file that grows to
+4000 bytes, the listing of folders, and `unzip -t` on the result.
+Traps met: a word compiled before the new `open-file` keeps the old
+one (the copy loop of `rename-file` first ran on the system words and
+failed only inside a container), so it comes after them; `r@` in a `do`
+loop is the index, not the handle; `/main.fs` is 8 characters, not 9;
+`readdir` and `closedir` are in the vocabulary `posix`, which the raw
+callers (`lineedit.fs`, the SDL2 console) use: on a container folder
+`readdir` gives no entry rather than a wrong handle, so completion with
+Tab does not list a container yet.
+Not done: compaction of the dead space, `mkdir` of an empty folder,
+a reader in the web build (its `included` is its own), Windows and
+macOS (untried here), a second open of a file being written (each open
+has its own buffer, the last close wins), `ed` and `writhdeck` not
+tried inside a container (they only use the words above).

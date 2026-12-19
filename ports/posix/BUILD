@@ -107,6 +107,12 @@ Alias('posix', ' '.join([
               '$dst/posix/lugforth -e include tools/lib_zip_test.fs -e lib-zip-test $dst/posix/lugforth bye '
               '< /dev/null > $dst/tests/posix_lib_zip_test.out 2>&1 && '
               'grep -q "lib_zip_test: all ok" $dst/tests/posix_lib_zip_test.out'),
+  # project containers: lug-put writes files into a .lug, lugforth name.lug runs its main.fs
+  TestCommand('$dst/tests/posix_lug_test.out',
+              '$dst/posix/lugforth $src/ports/posix/lug_tests.fs',
+              '$dst/posix/lugforth ports/posix/lug_tests.fs '
+              '< /dev/null > $dst/tests/posix_lug_test.out 2>&1 && '
+              'grep -q "lug_tests: all ok" $dst/tests/posix_lug_test.out'),
   # A position independent binary (Termux: Android wants one; macOS: all its binaries) is
   # loaded elsewhere at each run: restore must then refuse the image of another run
   # instead of jumping into it.

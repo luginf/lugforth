@@ -65,7 +65,15 @@ DEFINED? lay-bare [IF]
 : mark-bare ( f -- )   drop ;   \ a boot with no layers
 [THEN]
 DEFINED? tic80-loader [IF] also tic80-loader [ELSE] also forth [THEN]
+create lug-main 4200 allot
+: lug? ( a n -- f )   \ the name ends with .lug
+   dup 4 < if 2drop 0 exit then  + 4 - 4 s" .lug" compare 0= ;
+: lug-included ( a n -- )   \ a project container: its main.fs runs, the other files are name.lug/x.fs
+   4190 min dup >r  lug-main swap cmove
+   s" /main.fs" drop lug-main r@ + 8 cmove
+   lug-main r> 8 + included ;
 : script-included ( a n -- )   ( the file given to lugforth; a TIC-80 cart runs as one, common/tic80.fs )
+2dup lug? if lug-included exit then
 [ DEFINED? tic80-cart? ] [IF] 2dup tic80-cart? if tic80-included exit then [THEN]
    included ;
 previous
