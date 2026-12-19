@@ -731,10 +731,23 @@ defer ex-walk ( dpa dpn pa pn depth -- )
 : ex-check ( -- )   \ looked at again each time the bar opens: the folder may have changed
   0 to ent-count   0 to ent-used   ex-list   ent-count 0<> to ex-have   0 to ent-count   0 to ent-used ;
 
-: builtin-entry ( -- ) s" Spleen (built in)" 99 ent-add ;
+create mk 64 allot
+: spaced ( a n -- a' n' )   ( two spaces before a name: room for the mark of the font in use )
+  56 min { a n }  bl mk c!  bl mk 1+ c!  a mk 2 + n cmove   mk n 2 + ;
+: builtin-now? ( -- f ) fpath c@ 0= builtin? or ;   ( the built-in font is the one in use )
+: font-now? ( id -- f )   ( the entry of the Font menu is the font in use )
+  dup 99 = if drop builtin-now? exit then
+  dup 100 < if drop 0 exit then
+  builtin-now? if drop 0 exit then
+  100 - cells flist + @ z>s fpath z>s compare 0= ;
+: mark-font ( -- )   ( a "*" before the font in use, in the Font menu )
+  ent-count 0 ?do
+    i cells ent-id + @ font-now? if [char] * i ent-str drop c! then
+  loop ;
+: builtin-entry ( -- ) s" Spleen (built in)" spaced 99 ent-add ;
 : builtin-first ( -- )   ( the built-in font at the top of the Font menu )
   builtin-entry  ent-count 1- begin dup 0> while dup dup 1- ent-xchg 1- repeat drop ;
-: no-fonts ( -- ) builtin-entry  s" (no system font found)" 0 ent-add ;
+: no-fonts ( -- ) builtin-entry  s" (no system font found)" spaced 0 ent-add  mark-font ;
 : builtin-pick ( -- )   ( the Font menu: the built-in font, at about the same size )
   s" builtin" fpath swap cmove   0 fpath 7 + c!
   hrel if

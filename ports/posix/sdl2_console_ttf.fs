@@ -131,9 +131,9 @@ create gz 8 allot
   fscanned 0= if scan-fonts then
   fcount 0= if no-fonts exit then
   fcount 0 ?do
-    flist i cells + @ bname  i 100 + ent-add
+    flist i cells + @ bname spaced  i 100 + ent-add
   loop
-  ent-sort  builtin-first ;
+  ent-sort  builtin-first  mark-font ;
 defer ttf-use ( -- )
 : ttf-pick ( k -- )   ( from the built-in font, at about the same size )
   cells flist + @ font-try 0= if exit then
