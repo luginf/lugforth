@@ -75,6 +75,8 @@ create con-attr max-cols con-lines * 4 * allot   ( the colors of each cell, see 
 0 value menu-on     ( a desktop: menu bar, mouse, TrueType font )
 0 value bar-open    ( the menu bar shows when the button at the top right is clicked )
 $d2d2d2 value fg-col   $000000 value bg-col
+$e6e6e6 value menu-fg   $202124 value menu-bg   $3f51b5 value accent   ( the menus: apart from the text colors )
+: menu-defaults ( -- ) $e6e6e6 to menu-fg   $202124 to menu-bg   $3f51b5 to accent ;
 0 value inverted   ( View, Invert colors: the whole picture, menu and logo too, on top of the colors chosen )
 : rgb-split ( $rrggbb -- r g b ) dup 16 rshift 255 and swap dup 8 rshift 255 and swap 255 and ;
 defer save-ini      ( keeps the settings of a desktop in lugforth.ini )
@@ -551,6 +553,9 @@ s" Alt+Enter" fs-set
   s" margin" key= if va vn decnum 64 min to margin exit then
   s" fg" key= if va vn hexnum to fg-col exit then
   s" bg" key= if va vn hexnum to bg-col exit then
+  s" menufg" key= if va vn hexnum to menu-fg exit then
+  s" menubg" key= if va vn hexnum to menu-bg exit then
+  s" accent" key= if va vn hexnum to accent exit then
   s" invert" key= if va vn decnum 0<> to inverted exit then
   s" fullscreen" key= if va vn fs-set exit then
   s" font" key= if
@@ -586,6 +591,9 @@ defer each-ini   ( a n -- )   \ one line of the file
   s" fg=" ob+  fg-col hex6 ob+ ob-nl
   s" bg=" ob+  bg-col hex6 ob+ ob-nl
   s" margin=" ob+  margin str ob+ ob-nl
+  s" menufg=" ob+  menu-fg hex6 ob+ ob-nl
+  s" menubg=" ob+  menu-bg hex6 ob+ ob-nl
+  s" accent=" ob+  accent hex6 ob+ ob-nl
   s" invert=" ob+  inverted 0<> 1 and str ob+ ob-nl
   s" fullscreen=" ob+  fsname z>s ob+ ob-nl
   fpath c@ env-font? 0= and if s" font=" ob+  fpath z>s ob+ ob-nl then
@@ -761,6 +769,12 @@ create mk 64 allot
   0 to last-built   con-layout   save-ini ;
 defer font-fill ( -- )   ' no-fonts is font-fill
 defer font-pick ( k -- )   ' drop is font-pick
+: theme-now? ( i -- f )
+  dup cells theme-fg + @ fg-col = swap cells theme-bg + @ bg-col = and ;
+: mark-theme ( -- )   \ a "*" before the theme in use, in the Colors menu
+  ent-count 0 ?do
+    i cells ent-id + @ dup 20 26 within if 20 - theme-now? if [char] * i ent-str drop c! then else drop then
+  loop ;
 : menu-fill ( i -- )
   0 to ent-count   0 to ent-used
   dup 0= if
@@ -782,8 +796,11 @@ defer font-pick ( k -- )   ' drop is font-pick
   dup 2 = if
     drop
     s" Foreground    " 40 ent-add   s" Background    " 41 ent-add
-    s" Dark" 20 ent-add   s" Light" 21 ent-add   s" Green" 22 ent-add
-    s" Amber" 23 ent-add   s" Solarized" 24 ent-add   s" Blue" 25 ent-add
+    s" Menu text" 42 ent-add   s" Menu background" 43 ent-add   s" Accent" 44 ent-add
+    s" Default menu colors" 45 ent-add
+    s" Dark" spaced 20 ent-add   s" Light" spaced 21 ent-add   s" Green" spaced 22 ent-add
+    s" Amber" spaced 23 ent-add   s" Solarized" spaced 24 ent-add   s" Blue" spaced 25 ent-add
+    mark-theme
     exit then
   3 = if font-fill exit then
   s" Keys and tips" 4 ent-add
@@ -823,6 +840,8 @@ defer font-pick ( k -- )   ' drop is font-pick
   dup 20 >= over 25 <= and if 20 - theme-set exit then
   dup 40 = if drop 1 pick-open exit then
   dup 41 = if drop 2 pick-open exit then
+  dup 42 45 within if 39 - pick-open exit then
+  dup 45 = if drop menu-defaults -1 to dirty save-ini exit then
   dup 8 = if drop fs-toggle exit then
   dup 9 = if drop 4 margin-step exit then
   dup 10 = if drop -4 margin-step exit then
@@ -849,7 +868,19 @@ defer font-pick ( k -- )   ' drop is font-pick
   drop s" Click or press a key to close." ;
 15 constant help-lines
 
+: swatch-col ( n -- $rrggbb )   \ the color of a picker: 1 text, 2 background, 3 menu text, 4 menu, 5 accent
+  dup 1 = if drop fg-col exit then   dup 2 = if drop bg-col exit then
+  dup 3 = if drop menu-fg exit then  4 = if menu-bg else accent then ;
+: swatch-put ( $rrggbb n -- )
+  dup 1 = if drop to fg-col exit then   dup 2 = if drop to bg-col exit then
+  dup 3 = if drop to menu-fg exit then  4 = if to menu-bg else to accent then ;
+: pick-title ( n -- a n )
+  dup 1 = if drop s" Foreground" exit then   dup 2 = if drop s" Background" exit then
+  dup 3 = if drop s" Menu text" exit then    4 = if s" Menu background" else s" Accent" then ;
 : fbox ( x y w h r g b -- ) rgb box ;
+: cbox ( x y w h $rrggbb -- ) rgb-split fbox ;
+: menu-tint ( -- ) menu-fg rgb-split glyph-tint ;
+: menu-lift ( pct -- $rrggbb ) { pc } menu-bg menu-fg pc mix ;   \ the menu ground, lighter toward the text color
 : hb-size ( -- n ) con-ch 3 * 2/ ;
 : hb-x ( -- n ) ow hb-size - ;
 : hb-hit ( x y -- f ) hb-size < swap hb-x >= and ;
@@ -860,33 +891,33 @@ defer font-pick ( k -- )   ' drop is font-pick
   hb-hidden if bar-open if bar-toggle then then
   close-menu  -1 to dirty ;
 : draw-hb ( -- )
-  bar-open if 60 64 67 rgb else 30 32 36 200 rgba then
+  bar-open if 14 menu-lift color else menu-bg rgb-split 200 rgba then
   hb-x 0 hb-size hb-size box
-  230 230 230 rgb
+  menu-fg rgb-split rgb
   hb-size 12 / 2 max to ht
   3 0 do
     hb-x hb-size 4 / +   hb-size i 1+ * 4 / ht 2/ -   hb-size 2/ ht box
   loop ;
 defer bar-logo ( -- )   \ the name logo at the right end of the bar: set where the image words are
 : draw-bar ( -- )
-  0 0 ow bar-h 32 33 36 fbox
+  0 0 ow bar-h menu-bg cbox
   bar-logo
-  230 230 230 glyph-tint
+  menu-tint
   menus 0 ?do
     i m-w if
-      i menu-open = if i m-x 0 i m-w bar-h 60 64 67 fbox then
+      i menu-open = if i m-x 0 i m-w bar-h 14 menu-lift cbox then
       i m-name  i m-x con-cw +  bar-h con-ch - 2/  draw-text
     then
   loop ;
 : draw-drop ( -- )
   menu-open 0< if exit then
-  drop-x bar-h drop-w drop-rows con-ch * 45 46 50 fbox
-  230 230 230 glyph-tint
+  drop-x bar-h drop-w drop-rows con-ch * 7 menu-lift cbox
+  menu-tint
   drop-rows 0 ?do
-    i drop-off + hover = if drop-x bar-h i con-ch * +  drop-w con-ch  63 81 181 fbox then
+    i drop-off + hover = if drop-x bar-h i con-ch * +  drop-w con-ch  accent cbox then
     i drop-off + ent-str  drop-x con-cw +  bar-h i con-ch * +  draw-text
-    i drop-off + cells ent-id + @ dup 40 = swap 41 = or if
-      i drop-off + cells ent-id + @ 40 = if fg-col else bg-col then  color
+    i drop-off + cells ent-id + @ 40 45 within if
+      i drop-off + cells ent-id + @ 39 - swatch-col  color
       drop-x drop-w + con-cw 3 * -  bar-h i con-ch * + 3 +  con-cw 2*  con-ch 6 -  box
     then
   loop ;
@@ -896,8 +927,8 @@ defer bar-logo ( -- )   \ the name logo at the right end of the bar: set where t
   con-cols 2 - 58 min to hw
   ow hw con-cw * - 2/ to hx
   bar-h con-ch + to hy
-  hx hy hw con-cw *  help-lines 2 + con-ch *  40 42 46 fbox
-  230 230 230 glyph-tint
+  hx hy hw con-cw *  help-lines 2 + con-ch *  4 menu-lift cbox
+  menu-tint
   help-lines 0 ?do
     i help-line  hx con-cw +  hy i 1+ con-ch * +  draw-text
   loop ;
@@ -934,10 +965,10 @@ defer bar-logo ( -- )   \ the name logo at the right end of the bar: set where t
   then
   h   mx 0= if 0 else d 255 * mx / then   mx ;
 : rgb-pack ( r g b -- $rrggbb ) { r g b } r 16 lshift g 8 lshift or b or ;
-: pick-cur ( -- $rrggbb ) pick-on 1 = if fg-col else bg-col then ;
+: pick-cur ( -- $rrggbb ) pick-on swatch-col ;
 : pick-apply ( -- )
   ph ps pv hsv>rgb rgb-pack
-  pick-on 1 = if to fg-col else to bg-col then   -1 to dirty ;
+  pick-on swatch-put   -1 to dirty ;
 : pick-start ( n -- )   ( 1 text color, 2 background )
   to pick-on   pick-cur rgb-split rgb>hsv to pv to ps to ph   -1 to dirty ;
 ' pick-start is pick-open
@@ -970,9 +1001,9 @@ defer bar-logo ( -- )   \ the name logo at the right end of the bar: set where t
 : draw-picker ( -- )
   pick-on 0= if exit then
   pick-geom
-  qx qy pick-w pick-h 40 42 46 fbox
-  230 230 230 glyph-tint
-  pick-on 1 = if s" Foreground" else s" Background" then  sq-x qy qg + draw-text
+  qx qy pick-w pick-h 4 menu-lift cbox
+  menu-tint
+  pick-on pick-title  sq-x qy qg + draw-text
   24 0 do
     24 0 do
       ph  i 255 * 23 /  255 j 255 * 23 / -  hsv>rgb rgb
@@ -987,7 +1018,7 @@ defer bar-logo ( -- )   \ the name logo at the right end of the bar: set where t
   0 0 0 rgb   sq-x ps qs 1- * 255 / + 3 -   sq-y 255 pv - qs 1- * 255 / + 3 -   7 7 frame
   255 255 255 rgb   sq-x ph qs 1- * 359 / + 1-   hue-y 1-   3 con-ch 2 + box
   pick-cur color   sq-x  hue-y con-ch + qg +  con-cw 3 *  con-ch box
-  230 230 230 glyph-tint
+  menu-tint
   [char] # lbuf c!  pick-cur hex6 lbuf 1+ swap cmove   lbuf 7
   sq-x con-cw 4 * +  hue-y con-ch + qg +  draw-text ;
 
