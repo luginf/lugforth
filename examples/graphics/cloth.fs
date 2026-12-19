@@ -147,6 +147,12 @@ defer ball-dist ( -- )           \ the ball, alone
 defer shell ( F: t -- )          \ the solid made a wall: t on each side of its surface
 defer margin ( -- )              \ 1 cm less: when a mass touches
 0 value shape
+: fclamp ( F: r lo hi -- r' ) fswap frot fmax fmin ;   ( as vclamp )
+fvariable shape-x   fvariable shape-z   \ where the shape stands: moved on the floor
+0e shape-x sf!   0e shape-z sf!
+: move-shape ( F: dx dz -- )   ( within the floor, 0.9 m from the middle )
+  shape-z sf@ f+ -0.9e 0.9e fclamp shape-z sf!
+  shape-x sf@ f+ -0.9e 0.9e fclamp shape-x sf! ;
 : ball-shape ( -- ) ball-dist margin ;
 : cube-shape ( -- )
   1e 0e 0e cube-half plane0  -1e 0e 0e cube-half plane
@@ -179,7 +185,6 @@ fvariable sh-d   fvariable sh-nx   fvariable sh-ny   fvariable sh-nz   \ the sha
 fvariable q-d    fvariable q-nx    fvariable q-ny    fvariable q-nz    \ one more side
 fvariable na   fvariable nb   fvariable nc   fvariable ne   fvariable mk
 : plane! ( F: a b c e -- ) ne sf! nc sf! nb sf! na sf! ;
-: fclamp ( F: r lo hi -- r' ) fswap frot fmax fmin ;   ( as vclamp )
 : plane-value ( -- F: d )
   sh-x sf@ na sf@ f* ne sf@ fnegate f+  nb sf@ sh-y sf@ f* f+  nc sf@ sh-z sf@ f* f+ ;
 : plane0-forth ( F: a b c e -- )
@@ -213,8 +218,8 @@ fvariable na   fvariable nb   fvariable nc   fvariable ne   fvariable mk
   ['] ball-forth is ball-dist  ['] shell-forth is shell  ['] margin-forth is margin ;
 forth-shapes
 : shape-at ( i -- )   ( sh-d and the way out for the mass i )
-  dup xs swap at sf@ sh-x sf!  dup ys swap at sf@ sh-y sf!  zs swap at sf@ sh-z sf!
-  shape-dist ;
+  dup xs swap at sf@ shape-x sf@ f- sh-x sf!  dup ys swap at sf@ sh-y sf!
+  zs swap at sf@ shape-z sf@ f- sh-z sf!  shape-dist ;
 : contact ( i -- )   ( the mass i, if it touches: pushed out, its speed inward lost, rubbed )
   >r
   sh-d sf@ -1e20 f* 2e17 f+ 0e 1e fclamp mk sf!
@@ -306,9 +311,10 @@ fvariable dx   fvariable dy   fvariable dz   fvariable len   fvariable pull
   ps #points vscale  ps ps #points 0e 1e vclamp ;
 \ the distance of all the masses at once: pd and pnx pny pnz, qd and qnx qny qnz for one more side
 max-points sfarray qd   max-points sfarray qnx   max-points sfarray qny   max-points sfarray qnz
+max-points sfarray rx   max-points sfarray rz   \ the places from the center of the shape
 : plane0-arrays ( F: a b c e -- )
   plane!  #points >r
-  xs pd r@ na sf@ ne sf@ fnegate vscale  pd ys pd r@ nb sf@ vaxpy  pd zs pd r@ nc sf@ vaxpy
+  rx pd r@ na sf@ ne sf@ fnegate vscale  pd ys pd r@ nb sf@ vaxpy  pd rz pd r@ nc sf@ vaxpy
   pnx r@ na sf@ vfill  pny r@ nb sf@ vfill  pnz r> nc sf@ vfill ;
 : merge-arrays ( -- )
   #points >r
@@ -318,20 +324,20 @@ max-points sfarray qd   max-points sfarray qnx   max-points sfarray qny   max-po
   qnz pnz pt r@ v-  pt ps pt r@ v*  pnz pt pnz r> v+ ;
 : plane-arrays ( F: a b c e -- )
   plane!  #points >r
-  xs qd r@ na sf@ ne sf@ fnegate vscale  qd ys qd r@ nb sf@ vaxpy  qd zs qd r@ nc sf@ vaxpy
+  rx qd r@ na sf@ ne sf@ fnegate vscale  qd ys qd r@ nb sf@ vaxpy  qd rz qd r@ nc sf@ vaxpy
   qnx r@ na sf@ vfill  qny r@ nb sf@ vfill  qnz r> nc sf@ vfill  merge-arrays ;
 : cone-arrays ( -- )
   #points >r
-  xs xs pt r@ v*  zs zs pc r@ v*  pt pc pt r@ v+  pt pt r@ vsqrt  pt pt r@ 1e-6 1e30 vclamp
+  rx rx pt r@ v*  rz rz pc r@ v*  pt pc pt r@ v+  pt pt r@ vsqrt  pt pt r@ 1e-6 1e30 vclamp
   pt qd r@ side-cos sf@ side-k sf@ fnegate vscale  qd ys qd r@ side-sin sf@ vaxpy
-  xs pt qnx r@ v/  qnx qnx r@ side-cos sf@ 0e vscale
+  rx pt qnx r@ v/  qnx qnx r@ side-cos sf@ 0e vscale
   qny r@ side-sin sf@ vfill
-  zs pt qnz r@ v/  qnz qnz r> side-cos sf@ 0e vscale  merge-arrays ;
+  rz pt qnz r@ v/  qnz qnz r> side-cos sf@ 0e vscale  merge-arrays ;
 : ball-arrays ( -- )
   #points >r
-  xs xs pd r@ v*  ys ys pt r@ v*  pd pt pd r@ v+  zs zs pt r@ v*  pd pt pd r@ v+
+  rx rx pd r@ v*  ys ys pt r@ v*  pd pt pd r@ v+  rz rz pt r@ v*  pd pt pd r@ v+
   pd pd r@ vsqrt  pd pd r@ 1e-6 1e30 vclamp
-  xs pd pnx r@ v/  ys pd pny r@ v/  zs pd pnz r@ v/
+  rx pd pnx r@ v/  ys pd pny r@ v/  rz pd pnz r@ v/
   pd pd r> 1e ball-radius fnegate vscale ;
 : shell-arrays ( F: t -- )
   #points >r
@@ -360,6 +366,7 @@ max-points sfarray qd   max-points sfarray qnx   max-points sfarray qny   max-po
   #points >r
   vxs fxs vxs r@ step sf@ vaxpy  vys fys vys r@ step sf@ vaxpy  vzs fzs vzs r@ step sf@ vaxpy
   vxs vxs r@ drag sf@ 0e vscale  vys vys r@ drag sf@ 0e vscale  vzs vzs r@ drag sf@ 0e vscale
+  xs rx r@ 1e shape-x sf@ fnegate vscale  zs rz r@ 1e shape-z sf@ fnegate vscale
   shape-dist contact-arrays
   xs vxs xs r@ step sf@ vaxpy  ys vys ys r@ step sf@ vaxpy  zs vzs zs r@ step sf@ vaxpy
   \ the floor

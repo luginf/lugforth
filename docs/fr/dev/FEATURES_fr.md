@@ -2536,3 +2536,20 @@ dans et hors de chaque forme, les deux façons d'accord sur chacune, des
 chutes de 5 s), les deux programmes sous Xvfb sur chaque forme (6 x 6 et
 32 x 32), les deux pages dans Chromium sans écran (26 x 26, sans
 erreur).
+
+La forme se déplace sur le sol avec les flèches (1 cm par image, en
+s'éloignant de l'œil ou vers sa droite, à moins de 0,9 m du milieu ; un
+glissé de la souris tourne maintenant la vue, à 360° dans tous les sens,
+par-dessus et par-dessous ; les flèches la tournaient avant, et
+l'inclinaison était bornée ; vue à l'envers, haut s'éloigne toujours
+vers le haut de l'écran). Cela coûte deux passages par pas (`rx rz` : les places
+depuis le centre de la forme, que les mots de forme lisent au lieu de
+`xs zs` ; en Forth `shape-at` l'enlève) ; `gl_cloth.fs` dessine la forme
+avec une matrice déplacée de sa place, sans refaire le maillage,
+`gfx_cloth.fs` y met ses coins (`at-x at-z`). Le tissu est poussé par la
+surface seulement, il ne prend pas la vitesse de la forme : un
+mouvement rapide traverse un maillage grossier. Essayé :
+`cloth_tests.fs` (49 vérifications : les deux façons d'accord avec le
+cube déplacé, le cube à 0,9 m laisse tomber le tissu, le bord du sol),
+les deux programmes sous Xvfb (un cube poussé aux flèches), les
+directions vérifiées avec `seen` dans `gfx_cloth.fs` sous trois angles.

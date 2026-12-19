@@ -339,3 +339,23 @@ for Lugforth.
   and Lugforth already has the `ui` words (IUP, web, Haiku).
 - If one idea is wanted, take it alone, above `ui`: boxes that stretch
   (`hbox`/`vbox` with glue), in a few dozen words.
+
+## The cloth: a whole step in C, or on the GPU (2026-12-19, not done)
+
+`examples/graphics/cloth.fs` computes a step with the words on arrays
+of floats: about fifty passes over the arrays a step, 66 to 82 ms a
+frame at 100 x 100. Taichi runs 128 x 128 in real time on a GPU.
+
+- One word in C for the whole step (springs, speeds, contacts): two
+  loops instead of fifty passes, maybe 3 to 5 times faster (not
+  measured). Left aside by the maintainer: a word for one demo in the
+  kernel of every platform, its twin in JS for the web, the shapes
+  written in C (or a table of planes passed to it), the demo no longer
+  showing Forth. A library of its own (FFI, as `ports/iup`) would not
+  run on the web.
+- Smaller and general: words on 3D vectors (a length, a
+  normalization, a gather of x y z at once) that cut the passes, maybe
+  1.5 to 2 times faster, useful elsewhere too.
+- The real Taichi way: the step in a shader with the `opengl` words
+  (native and WebGL 2), as a demo of its own, without touching the
+  kernel.

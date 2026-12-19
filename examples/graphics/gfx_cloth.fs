@@ -19,7 +19,8 @@
 \ It starts with 6 x 6 masses and takes a finer mesh at each new fall,
 \ while a frame of the cloth is computed in less than 40 ms. + and - (or
 \ the buttons) choose the mesh yourself, s or "shp" the shape, space or
-\ "new" drops the cloth again, a drag or the arrows turn, Esc leaves.
+\ "new" drops the cloth again, a drag turns all around (every way), the
+\ arrows move the shape on the floor, Esc leaves.
 
 gfx
 include cloth_controls.fs
@@ -66,7 +67,7 @@ fvariable across
 \ ---- The ball ----
 0 value ball-x   0 value ball-y   0 value ball-r   fvariable ball-depth
 : place-ball ( -- )
-  0e 0e 0e seen  screen-x to ball-x  screen-y to ball-y  tz sf@ ball-depth sf!
+  shape-x sf@ 0e shape-z sf@ seen  screen-x to ball-x  screen-y to ball-y  tz sf@ ball-depth sf!
   ball-radius focal f* tz sf@ f/ f>s to ball-r ;
 : draw-ball ( -- )
   $5a4fc8 color  ball-x ball-y ball-r disc
@@ -126,6 +127,7 @@ fvariable p0x   fvariable p0y   fvariable p0z   fvariable depth
   loop ;
 : draw-shape ( -- )
   shape 0= if draw-ball exit then
+  shape-x sf@ at-x sf!  shape-z sf@ at-z sf!
   0 to #tris  shape-triangles  sort-tris
   #tris 0 ?do  order i cells + @  dup cells tri-color + @ color  fill-tri  loop ;
 

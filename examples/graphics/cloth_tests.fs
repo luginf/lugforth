@@ -95,7 +95,12 @@ max-side 40 > [if] 64 [else] 40 [then] cloth-side!  300 fall  survey  sane 19 ch
 2 to shape  10 60 both-ways 1e-3 f< 36 check  2 shape-fall
 3 to shape  10 60 both-ways 1e-3 f< 37 check  3 shape-fall
 4 to shape  10 60 both-ways 1e-3 f< 38 check  4 shape-fall  ys middle at sf@ -0.2e f> 39 check
-0 to shape
+( a shape moved: both ways still agree; the cube 0.9 m away lets the middle fall to the floor )
+1 to shape  0.25e shape-x sf!  -0.15e shape-z sf!  10 60 both-ways 1e-3 f< 40 check
+0.9e shape-x sf!  0e shape-z sf!  20 cloth-side!  120 fall  survey  sane 41 check
+ys middle at sf@ -0.5e f< 42 check
+-2e -2e move-shape  shape-x sf@ -0.9e f= shape-z sf@ -0.9e f= and 43 check
+0e shape-x sf!  0e shape-z sf!  0 to shape
 [then]
 
 ." PASS " checks . ." checks" cr

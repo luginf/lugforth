@@ -2580,3 +2580,19 @@ plane is about 20 passes over the arrays). Tried: `cloth_tests.fs` (45 checks: p
 out of each shape, both ways agree on each, falls of 5 s), both
 programs under Xvfb on each shape (6 x 6 and 32 x 32), both pages in
 headless Chromium (26 x 26, no error).
+
+The shape moves on the floor with the arrows (1 cm a frame, away from
+the eye or to its right, within 0.9 m of the middle; a drag now turns
+the view all around, every way, over the top and under the floor: the
+arrows turned it before and the tilt had bounds; seen upside down, up
+still goes toward the top of the screen). It costs two passes a step
+(`rx rz`: the places from the center of the shape, which the shape
+words read instead of `xs zs`; in Forth `shape-at` takes it off);
+`gl_cloth.fs` draws the shape with a matrix moved by the place, the
+mesh is not made again, `gfx_cloth.fs` puts its corners there (`at-x
+at-z`). The cloth is pushed by the surface only, it does not take the
+speed of the shape: a quick move cuts through a coarse mesh. Tried:
+`cloth_tests.fs` (49 checks: both ways agree with the cube moved, the
+cube 0.9 m away lets the cloth fall, the edge of the floor), both
+programs under Xvfb (a cube pushed with the arrows), the directions
+checked against `seen` in `gfx_cloth.fs` at three angles.

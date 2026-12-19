@@ -30,7 +30,9 @@ defer shape-changed ( -- )   :noname ; is shape-changed   \ after the shape chan
 
 \ ---- The shapes other than the ball, as triangles ----
 create vtab 40 3 * sfloats allot   \ the corners of the shape
-: v! ( n F: x y z -- ) 3 * sfloats vtab + >r  r@ 2 sfloats + sf!  r@ sfloat+ sf!  r> sf! ;
+fvariable at-x   fvariable at-z   \ where the corners are put: 0, or where the shape stands
+: v! ( n F: x y z -- )
+  3 * sfloats vtab + >r  at-z sf@ f+ r@ 2 sfloats + sf!  r@ sfloat+ sf!  at-x sf@ f+ r> sf! ;
 : v@ ( n c -- F: r ) swap 3 * + sfloats vtab + sf@ ;
 create tri 12 sfloats allot        \ a triangle: three corners x y z, then its normal
 : tri@ ( k -- F: r ) sfloats tri + sf@ ;
@@ -48,7 +50,7 @@ fvariable e1x  fvariable e1y  fvariable e1z  fvariable e2x  fvariable e2y  fvari
   e1x sf@ e2y sf@ f*  e1y sf@ e2x sf@ f* f-  11 tri!
   9 tri@ fdup f*  10 tri@ fdup f* f+  11 tri@ fdup f* f+  fsqrt 1e-9 fmax
   12 9 do i tri@ fover f/ i tri! loop  fdrop
-  9 tri@ 0 tri@ f*  10 tri@ 1 tri@ inside-y sf@ f- f* f+  11 tri@ 2 tri@ f* f+
+  9 tri@ 0 tri@ at-x sf@ f- f*  10 tri@ 1 tri@ inside-y sf@ f- f* f+  11 tri@ 2 tri@ at-z sf@ f- f* f+
   f0< if 12 9 do i tri@ fnegate i tri! loop then ;
 : vcopy { slot n }   ( slot n -- ) 3 0 do n i v@ slot 3 * i + tri! loop ;
 : tri3 { a b c }   ( a b c -- ) 0 a vcopy 1 b vcopy 2 c vcopy tri-normal triangle ;
@@ -126,7 +128,7 @@ fvariable e1x  fvariable e1y  fvariable e1z  fvariable e2x  fvariable e2y  fvari
   dup 0= if drop 5 exit then  dup 1 = if drop 4 exit then  dup 5 < if 1- else drop 0 then ;
 
 \ ---- Turning, the keys, the clicks ----
-0 value held   0 value moved   0 value press-x   0 value press-y   0 value last-x
+0 value held   0 value moved   0 value press-x   0 value press-y   0 value last-x   0 value last-y
 0 value was-key
 : again ( -- ) drop-cloth 0 to frames ;
 : by-hand ( xt -- ) 0 to auto execute 0 to frames ;
@@ -141,9 +143,12 @@ fvariable e1x  fvariable e1y  fvariable e1z  fvariable e2x  fvariable e2y  fvari
        4 of forth-or-c endof  5 of next-shape again endof endcase ;
 : mouse ( -- )
   LEFT-BUTTON pressed? if
-    held 0= if mouse-x dup to press-x to last-x  mouse-y to press-y  0 to moved  -1 to held then
+    held 0= if mouse-x dup to press-x to last-x  mouse-y dup to press-y to last-y  0 to moved  -1 to held then
     mouse-x press-x - abs mouse-y press-y - abs + 8 > if -1 to moved then
-    moved if mouse-x last-x - s>f 0.01e f* yaw sf@ f+ yaw sf!  mouse-x to last-x then
+    moved if
+      mouse-x last-x - s>f 0.01e f* yaw sf@ f+ yaw sf!  mouse-x to last-x
+      mouse-y last-y - s>f 0.01e f* pitch sf@ f+ pitch sf!   \ all around, over the top too
+    then  mouse-y to last-y
   else
     held moved 0= and if press-x press-y hit press then  0 to held
   then ;
@@ -153,12 +158,15 @@ fvariable e1x  fvariable e1y  fvariable e1z  fvariable e2x  fvariable e2y  fvari
   key-space pressed? if 3 exit then
   [char] f pressed? if 4 exit then
   [char] s pressed? if 5 exit then  0 ;
+: push-shape ( F: way -- )   ( away from the eye, or toward it: 1 cm a frame )
+  0.01e f*  pitch sf@ fcos f0< if fnegate then   \ seen upside down: the far side is below
+  fdup yaw sf@ fsin f* fnegate  fswap yaw sf@ fcos f* fnegate  move-shape ;
+: side-shape ( F: way -- )   ( to the right of the eye, or to the left )
+  0.01e f*  fdup yaw sf@ fcos f*  fswap yaw sf@ fsin f* fnegate  move-shape ;
 : key-control ( -- )
   key-hit dup was-key <> over and if dup press then to was-key
-  key-left pressed? if yaw sf@ 0.03e f- yaw sf! then
-  key-right pressed? if yaw sf@ 0.03e f+ yaw sf! then
-  key-up pressed? if pitch sf@ 0.02e f+ 1.2e fmin pitch sf! then
-  key-down pressed? if pitch sf@ 0.02e f- -0.2e fmax pitch sf! then ;
+  key-up pressed? if 1e push-shape then   key-down pressed? if -1e push-shape then
+  key-left pressed? if -1e side-shape then   key-right pressed? if 1e side-shape then ;
 
 \ ---- The frame ----
 : grow ( -- )   ( in auto mode, a new fall every 5 s on the next shape, finer while a frame takes under 45 ms )

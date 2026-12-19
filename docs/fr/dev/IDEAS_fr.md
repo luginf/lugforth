@@ -335,3 +335,23 @@ pour Lugforth.
 - Si une idée est voulue, la prendre seule, au-dessus de `ui`: des
   boîtes qui s'étirent (`hbox`/`vbox` avec ressorts), en quelques
   dizaines de mots.
+
+## Le tissu : un pas entier en C, ou sur la carte graphique (2026-12-19, pas fait)
+
+`examples/graphics/cloth.fs` calcule un pas avec les mots sur des
+tableaux de flottants : une cinquantaine de passages sur les tableaux
+par pas, 66 à 82 ms par image en 100 x 100. Taichi fait 128 x 128 en
+temps réel sur une carte graphique.
+
+- Un mot en C pour tout le pas (ressorts, vitesses, contacts) : deux
+  boucles au lieu de cinquante passages, peut-être 3 à 5 fois plus vite
+  (pas mesuré). Écarté par le mainteneur : un mot pour une seule démo
+  dans le noyau de toutes les plateformes, son jumeau en JS pour le
+  web, les formes écrites en C (ou une table de plans passée au mot),
+  la démo qui ne montre plus Forth. Une bibliothèque à part (FFI, comme
+  `ports/iup`) ne marcherait pas sur le web.
+- Plus petit et général : des mots sur des vecteurs 3D (une longueur,
+  une normalisation, un gather de x y z d'un coup) qui réduisent les
+  passages, peut-être 1,5 à 2 fois plus vite, utiles ailleurs aussi.
+- La vraie façon de Taichi : le pas dans un shader avec les mots
+  `opengl` (natif et WebGL 2), en démo à part, sans toucher au noyau.

@@ -177,6 +177,7 @@ matrix flat
   fsincos a m-identity
   fdup a 5 m!  a 10 m!  fdup a 6 m!  fnegate a 9 m! ;
 2.7e fconstant eye
+matrix shift   matrix shape-model   matrix shape-seen   matrix shape-mvp
 : cameras ( -- )
   gl-size { pw ph }
   projection pw ph m-perspective
@@ -185,7 +186,10 @@ matrix flat
   view-move m-identity  -0.12e view-move 13 m!  eye fnegate view-move 14 m!
   view-move view-turn view m*
   view model seen m*
-  projection seen mvp m* ;
+  projection seen mvp m*
+  \ the shape where it stands: moved first, then turned and seen as the rest
+  shift m-identity  shape-x sf@ shift 12 m!  shape-z sf@ shift 14 m!
+  model shift shape-model m*  view shape-model shape-seen m*  projection shape-seen shape-mvp m* ;
 
 create night 4 sfloats allot
 0.063e night sf!  0.094e night 4 + sf!  0.19e night 8 + sf!  1e night 12 + sf!
@@ -197,7 +201,9 @@ create night 4 sfloats allot
   cameras  night gl-clear
   cloth-program gl-use  c-mvp mvp gl-matrix  c-model model gl-matrix
   floor-buffer floor-count corners-of
+  c-mvp shape-mvp gl-matrix  c-model shape-model gl-matrix
   shape if shape-buffer shape-count else ball-buffer ball-count then corners-of
+  c-mvp mvp gl-matrix  c-model model gl-matrix
   cloth-corners cloth-mesh once
   flat m-identity  c-mvp flat gl-matrix  c-model flat gl-matrix
   text-corners text-mesh once ;
