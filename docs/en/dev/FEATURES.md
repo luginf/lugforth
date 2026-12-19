@@ -2507,3 +2507,41 @@ file or a folder with all it holds. The work is done by `filer_ops.fs`.
 The other panel sleeps in `o-ents`/`o-cwd` and `exch` swaps it with the
 panel of the globals. Tried under Xvfb on a copy, a move, a folder copy
 and two deletions.
+
+## A cloth on a ball (examples/graphics/cloth.fs) - 2026-12-19
+
+After a post in the Forth2020 group: a cloth of masses and springs
+falling on a ball, done in pforth (slow in pure Forth, faster with
+NumPy), itself after the example `mass_spring_3d_ggui.py` of
+[Taichi](https://github.com/taichi-dev/taichi) (Apache 2.0; nothing
+copied, the same model written again). `cloth.fs` computes, without any
+drawing: n x n masses of 1 kg on a square of 1 m, each tied to its 12
+nearest neighbours (4 beside, 4 on the diagonals, 4 at two steps), a
+spring pulling by its strain (`young` 1000) and braking along itself,
+gravity, a drag, the ball (radius 0.3: the speed toward its center is
+taken off, the rest rubs) and a floor. Semi-implicit Euler; the step
+shrinks with the mesh (0.25 over the square root of 4 k) so that it
+stays stable, and `cloth-frame` always computes 1/60 s. Each spring is
+computed once and pushes both its masses. No self-collision.
+
+`gfx_cloth.fs` draws it with lines (SDL2 and the page `gfx_cloth.html`):
+its own perspective, the lines behind the ball drawn before it. Text by
+`tiny_font.fs` (3 x 5 squares, since the web has no `gfx-font`).
+`gl_cloth.fs` draws it in 3D (`opengl`, page `gl_cloth.html`): the
+triangles built again at each frame (a new buffer, drawn, then deleted),
+the normal of each mass from its neighbours, light on both faces, the
+checker of Taichi; legend and buttons are the squares of `tiny_font.fs`
+turned into triangles (`tiny-box` is deferred). Both share
+`cloth_controls.fs`: they start at 6 x 6 and take the next size (6 10 14
+20 26 32 40) at each fall (5 s) while a frame of the cloth takes less
+than 40 ms; + and - or the buttons choose by hand.
+
+Time of one frame (1/60 s of cloth), this PC, posix build: 6 x 6 under 1
+ms, 10 x 10 2 ms, 14 x 14 6 ms, 20 x 20 16 ms (2202 springs, 19 steps),
+26 x 26 31 ms, 32 x 32 49 ms, 40 x 40 92 ms (9202 springs, 27 steps).
+The web build in headless Chromium is about ten times slower (14 x 14
+about 50 ms, 20 x 20 about 150 ms). Taichi runs 128 x 128 on a GPU.
+Words in C for arrays of floats (see PERFORMANCE.md) would be the next
+step. Tried: `cloth_tests.fs` (16 checks), both programs under Xvfb (the
+keys, clicks on the buttons, 40 x 40 in 3D), both pages in headless
+Chromium (clicks on +). Not tried: a phone, a real GPU.

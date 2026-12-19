@@ -2455,3 +2455,46 @@ pas aller dans lui-même. Une seule ligne est choisie à la fois.
   Entrée, Retour arrière, dans le bureau aussi (`ui_desktop_tests.fs`).
   Pas essayé : Haiku, Windows, le navigateur (il n'a pas de dossiers : le
   bureau y garde son message).
+
+## Un tissu sur une boule (examples/graphics/cloth.fs) - 2026-12-19
+
+D'après un message du groupe Forth2020 : un tissu de masses et de
+ressorts qui tombe sur une boule, fait en pforth (lent en Forth pur,
+plus rapide avec NumPy), lui-même d'après l'exemple
+`mass_spring_3d_ggui.py` de [Taichi](https://github.com/taichi-
+dev/taichi) (Apache 2.0 ; rien de copié, le même modèle réécrit).
+`cloth.fs` calcule, sans rien dessiner : n x n masses de 1 kg sur un
+carré de 1 m, chacune liée à ses 12 plus proches voisines (4 à côté, 4
+en diagonale, 4 à deux pas), un ressort tirant selon son allongement
+(`young` 1000) et freinant le long de lui-même, la pesanteur, un
+frottement de l'air, la boule (rayon 0,3 : la vitesse vers son centre
+est retirée, le reste frotte) et un sol. Euler semi-implicite ; le pas
+raccourcit avec le maillage (0,25 sur la racine de 4 k) pour rester
+stable, et `cloth-frame` calcule toujours 1/60 s. Chaque ressort est
+calculé une fois et pousse ses deux masses. Pas de collision du tissu
+avec lui-même.
+
+`gfx_cloth.fs` le dessine en lignes (SDL2 et la page `gfx_cloth.html`) :
+sa propre perspective, les lignes derrière la boule dessinées avant
+elle. Le texte vient de `tiny_font.fs` (carrés de 3 x 5, le web n'ayant
+pas `gfx-font`). `gl_cloth.fs` le dessine en 3D (`opengl`, page
+`gl_cloth.html`) : les triangles refaits à chaque image (un tampon neuf,
+dessiné puis supprimé), la normale de chaque masse tirée de ses
+voisines, la lumière sur les deux faces, le damier de Taichi ; légende
+et boutons sont les carrés de `tiny_font.fs` changés en triangles
+(`tiny-box` est différé). Les deux partagent `cloth_controls.fs` : ils
+commencent à 6 x 6 et prennent la taille suivante (6 10 14 20 26 32 40)
+à chaque chute (5 s) tant qu'une image du tissu prend moins de 40 ms ; +
+et - ou les boutons choisissent à la main.
+
+Temps d'une image (1/60 s de tissu), ce PC, version posix : 6 x 6 moins
+de 1 ms, 10 x 10 2 ms, 14 x 14 6 ms, 20 x 20 16 ms (2202 ressorts, 19
+pas), 26 x 26 31 ms, 32 x 32 49 ms, 40 x 40 92 ms (9202 ressorts, 27
+pas). La version web dans Chromium sans écran est environ dix fois plus
+lente (14 x 14 environ 50 ms, 20 x 20 environ 150 ms). Taichi fait 128 x
+128 sur une carte graphique. Des mots en C pour des tableaux de
+flottants (voir PERFORMANCE_fr.md) seraient l'étape suivante. Essayé :
+`cloth_tests.fs` (16 vérifications), les deux programmes sous Xvfb (les
+touches, des clics sur les boutons, 40 x 40 en 3D), les deux pages dans
+Chromium sans écran (clics sur +). Pas essayé : un téléphone, une vraie
+carte graphique.

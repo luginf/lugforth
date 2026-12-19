@@ -69,6 +69,8 @@ Le détail de chacun est dans le [manuel](docs/fr/MANUAL_fr.md).
   réécrits d'après ses jeux.
 * [eForth](https://github.com/chochain/eforth) de chochain, d'après le Dr C. H. Ting: les messages entre
   fils d'exécution (`threads`: `send recv`) et les leçons du Dr Ting (`examples/lessons/`).
+* [Taichi](https://github.com/taichi-dev/taichi) : le tissu qui tombe sur une boule (`examples/graphics/gl_cloth.fs`) suit
+  son exemple `mass_spring_3d_ggui.py`, réécrit en Forth.
 * [WrithDeck](https://github.com/luginf/writhdeck): le modèle de `writhdeck`.
 
 Crédits et licences du code ajouté: [NOTICE](NOTICE).
