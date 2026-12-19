@@ -1288,16 +1288,56 @@ hex-row FFFFFFFFFFFFFFFFFFFFFFFF
   pic-gen con-gen <> if 0 to pic-tex then
   pic-tex 0= if logo-png ?dup 0= if logo-bitmap then to pic-tex  con-gen to pic-gen then
   pic-tex ;
-: name-png0 ( -- tex or 0 )   \ logo_name.png (110x80): the current folder, the top of the sources
-  logo-image-words? 0= if 0 exit then
-  ['] logo-image-words order-keep
-  s" logo_name.png" logo-file ?dup if exit then
-  s" docs/pages/logo_name.png" logo-file ;
+create name-bits 1120 allot
+: name-feed ( a n -- )   \ base64 into name-bits
+  0 ?do
+    dup i + c@ b64v dup 0< if drop else
+      bacc 6 lshift or $ffffff and to bacc   6 +to bbits
+      bbits 8 >= if
+        -8 +to bbits   bout 1120 < if bacc bbits rshift 255 and name-bits bout + c! then   1 +to bout
+      then
+    then
+  loop drop ;
+( logo_name.png, 110x80, 1 bit a pixel, 14 bytes a row, black = 1: no file, no SDL2_image )
+: name-decode ( -- )
+  0 to bacc   0 to bbits   0 to bout
+  s" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMAAAAAAAAAAAAAAAAAwwA" name-feed
+  s" AAAAAP8wz//////wwwAAAAAA/zDP//////DDAAAAAAAAAAAAAAAAADDAAAAAAAAAAAAAAAAA" name-feed
+  s" MMAAAAAA/zDP//////DDAAAAAAD/MM//////8MMAAAAAAAADAAAAAAADDAAAAAAAAAMAAAAA" name-feed
+  s" AAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" name-feed
+  s" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//AAAAAAAAAAAAAAAAP/8" name-feed
+  s" AAAAAAAAAAAAAAAAP/AAAAAAAAAAAAAAAAA/8AAAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAA" name-feed
+  s" D8AAAAAAAAAAAAAAAAAPwAAAAAAAP/wAAAAAAA/AAAAAAAA//AAAAAAAD8AAP/D/wPD/wAAA" name-feed
+  s" AAAPwAA/8P/A8P/AAAAAAA/AAA/APwPAPwAAAAAAD8AAD8A/A8A/AAAAAAAPwAADwD8DwD8A" name-feed
+  s" AAAAAA/AAAPAPwPAPwAAAAAAD8AAA8A/A8A/AAAAAAAPwAADwD8DwD8AAAAAAA/AAMPAPwDw" name-feed
+  s" /AAAAAAAD8AAw8A/APD8AAAAAAAPwAPDwD8A//AAAAAAAA/AA8PAPwD/8AAAAAAAP/A/A8D/" name-feed
+  s" A8AAAAAAAAA/8D8DwP8DwAAAAAAAAP///wD/z8P//AAAAAAA////AP/Pw//8AAAAAAAAAAAA" name-feed
+  s" AAADwA8AAAAAAAAAAAAAAAPADwAAAAAAAAAAAAAADwADAAAAAAAAAAAAAAAPAAMAAAAAAAAA" name-feed
+  s" AAAAAA/ADwAAAAAAAAAAAAAAD8APAAAAAAAAAAAAAAAPwD8AAAAAAAAAAAAAAA/APwAAAD//" name-feed
+  s" /wAAAAAAA//wAAAAP///AAAAAAAD//AAAAAP8A/AAAAAAAAAAAAAAA/wD8AAAAAAAAAAAAAA" name-feed
+  s" A/ADwAAAAAAAMA/wAAAD8APAAAAAAAAwD/AAAAPwAAAAAAAAAPAD8AAAA/AAAAAAAAAA8APw" name-feed
+  s" AAAD8DAA/wA/zw//w/AAAAPwMAD/AD/PD//D8AAAA/DwD8PwD//D8APz8AAD8PAPw/AP/8Pw" name-feed
+  s" A/PwAAP/8D8A/A/Aw/AD/PwAA//wPwD8D8DD8AP8/AAD8DD8AD8PwAPwA/A/AAPwMPwAPw/A" name-feed
+  s" A/AD8D8AA/AA/AA/D8AD8APwPwAD8AD8AD8PwAPwA/A/AAPwAPwAPw/AA/AD8D8AA/AA/AA/" name-feed
+  s" D8AD8APwPwAD8AA/APwPwAPw8/A/AAPwAD8A/A/AA/Dz8D8AD/AAD8PwD8AD/8Pw/wAP8AAP" name-feed
+  s" w/APwAP/w/D/AD/8AAD/AD/8AP8P/P/AP/wAAP8AP/wA/w/8/8AAAAAAAAAAAAAAAAAAAAAA" name-feed
+  s" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==" name-feed
+  ;
+: name-pixels { buf -- }
+  80 0 do 110 0 do
+    name-bits j 14 * + i 3 rshift + c@  128 i 7 and rshift and if $ff000000 else $ffffffff then
+    buf j 110 * i + 4 * + l!
+  loop loop ;
+: name-png0 ( -- tex )
+  renderer SDL_PIXELFORMAT_ARGB8888 0 110 80 SDL_CreateTexture
+  dup if
+    name-decode
+    110 80 * 4 * allocate throw  dup name-pixels
+    over 0 2 pick 440 SDL_UpdateTexture drop  free drop then ;
 0 value name-tex   -1 value name-gen
-: name-tex? ( -- tex or 0 )   \ loaded once for each window
+: name-tex? ( -- tex or 0 )   \ made once for each window
   name-gen con-gen <> if 0 to name-tex then
-  name-tex 0= name-gen con-gen <> and if
-    ['] name-png0 catch if 0 then to name-tex  con-gen to name-gen then
+  name-tex 0= name-gen con-gen <> and if name-png0 to name-tex  con-gen to name-gen then
   name-tex ;
 : logo-w ( -- n ) name-tex? if bar-h 110 * 80 / else 0 then ;
 : draw-bar-logo ( -- )
