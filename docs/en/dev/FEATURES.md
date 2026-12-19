@@ -2194,6 +2194,25 @@ used. Details in `examples/games/qaranta/README.md`.
   longer comes up over the window. Tried in headless Chromium, desktop
   and Pixel 5 profile.
 
+- QARANTA in 3D (2026-12-19, `gl_qaranta.fs`): the same engine and
+  pointing game, drawn with the `opengl` words and the matrices of
+  `gl_scene.fs`. The mesh is made again at each frame (about 6400
+  corners: a block a square, a collapsed square a low block that makes a
+  step, a cylinder and a symbol a piece - bars for + and x, a ring, a
+  prism pointing forward - a cube a move left, a green disc for a target);
+  the text is the squares of `tiny_font.fs` straight on the screen, as
+  `gl_cloth.fs`. A click: the centre of each square is projected with
+  `mvp` and the nearest within 50 pixels is taken; a drag over 8 pixels
+  turns the board instead. Traps met: a `value` named `moved` hid the
+  deferred `moved` of `qaranta_play.fs` (the play layer kept the old
+  one, which was never set: -1 thrown after the first move); a stray
+  `swap` after a `s>f` read the data stack below (a first call gave a
+  garbage x, the next ones were right, and a mesh with a bad vertex
+  drew nothing); a `{: j :}` inside a `do` loop. Tested under Xvfb
+  (llvmpipe): the board, the dots of a piece, a move that leaves a
+  void, the answer of the computer. Not on a real graphics card, not on
+  the web (no page yet).
+
 ## Settings, face to face, figures (ui_qaranta, ui_chess, ui_draughts, ui_live) - 2026-12-13
 
 - `examples/games/ui_prefs.fs`: `s" name" prefs-app`, `default s" key" pref@`, `n s" key" pref!`.

@@ -75,6 +75,8 @@ Haiku.
 * [Reversi](demo/terminal.html?run=ui_reversi.fs), avec menus et boutons
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), le jeu de Steve
   Gardner : chaque pas laisse un vide derrière lui (règles CC BY-NC 4.0)
+* [QARANTA en 3D](demo/gl_qaranta.html) : le même jeu sur un plateau de
+  blocs (WebGL 2) : glisser tourne le plateau
 * [Halebarde et Gonfanon](demo/terminal.html?run=ui_halebarde.fs),
   d'après le jeu de plateau d'Éric Forgeot, contre l'ordinateur (en
   anglais ou en français)

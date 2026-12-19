@@ -104,8 +104,10 @@ for _name in ['gfx_reversi', 'reversi', 'reversi_play', 'reversi_console', 'ui_r
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/reversi/%s.fs' % _name)]
 
 # QARANTA (rules by Steve Gardner, CC BY-NC 4.0): terminal.html?run=ui_qaranta.fs.
-for _name in ['qaranta', 'qaranta_play', 'ui_qaranta']:
+for _name in ['qaranta', 'qaranta_play', 'ui_qaranta', 'gl_qaranta']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/qaranta/%s.fs' % _name)]
+# the 3D one, gl_qaranta.html (gl_scene.fs and tiny_font.fs are copied for gl_cloth).
+WEB_ITEMS += [Copy('$dst/web/gl_qaranta.html', '$src/ports/web/gl_qaranta.html')]
 # Halebarde et Gonfanon (after Eric Forgeot): terminal.html?run=ui_halebarde.fs.
 for _name in ['halebarde', 'halebarde_play', 'ui_halebarde']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/halebarde/%s.fs' % _name)]

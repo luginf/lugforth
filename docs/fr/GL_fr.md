@@ -164,6 +164,10 @@ flèche en 3D: un contour lumineux et un pointillé, rien ne dit quel
 bout vient vers vous. Mêmes touches, sauf `p` (pas de profondeur à
 montrer).
 
+`lugforth examples/games/qaranta/gl_qaranta.fs` est le jeu de plateau
+QARANTA en 3D, contre l'ordinateur : glisser tourne le plateau, cliquer
+une pièce puis une case (les disques verts montrent où elle peut aller).
+
 ## Un tissu sur une forme
 
 `lugforth examples/graphics/gl_cloth.fs` fait tomber un tissu de masses

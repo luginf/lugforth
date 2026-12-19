@@ -19,6 +19,7 @@ attribution, never for a commercial purpose (see `NOTICE`).
 ```sh
 lugforth examples/games/qaranta/ui_qaranta.fs      # a window (make -C ports/iup first)
 lugforth examples/games/qaranta/gfx_qaranta.fs     # SDL2: n new, u undo, f sides, t two players, 1-5 level
+lugforth examples/games/qaranta/gl_qaranta.fs      # 3D with the opengl words: drag turns the board
 lugforth examples/games/qaranta/qaranta_tests.fs   # the tests, PASS at the end
 ```
 
@@ -31,6 +32,7 @@ after `ninja web` (on the site: Try it, more demos).
 | `qaranta_play.fs` | the game played by pointing at squares: the piece taken, the last move, taking back, sides, squares on the screen | standard |
 | `ui_qaranta.fs` | the window: menus, buttons, a canvas; only draws and listens | `ui` |
 | `gfx_qaranta.fs` | an SDL2 window: tokens in colour, the dots of the moves left under each piece, the voids, the last move framed; keys and mouse | `gfx` |
+| `gl_qaranta.fs` | the board in 3D (OpenGL ES 3.0 through SDL2): blocks for the squares, a solid for each piece, a collapsed square sinks; a click is found by projecting the squares; same keys as the SDL2 one, arrows and the mouse turn the board | `opengl` |
 | `../board_themes.fs` | the boards, shared with chess and draughts | `ui` |
 | `qaranta_tests.fs` | rules, the end of a game, the computer, the pointing game | |
 

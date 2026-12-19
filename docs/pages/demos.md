@@ -71,6 +71,8 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 * [Reversi](demo/terminal.html?run=ui_reversi.fs), with menus and buttons
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), the game of Steve
   Gardner: every step leaves a void behind (rules CC BY-NC 4.0)
+* [QARANTA in 3D](demo/gl_qaranta.html): the same game on a board of
+  blocks (WebGL 2): a drag turns the board
 * [Halebarde et Gonfanon](demo/terminal.html?run=ui_halebarde.fs), after
   the board game of Éric Forgeot, against the computer (in English or
   French)

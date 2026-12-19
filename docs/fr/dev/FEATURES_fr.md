@@ -2331,6 +2331,27 @@ moteur en Forth standard (`rpn.fs`) et trois fronts, le terminal
   non une case (la première version éclairait toutes les cases vides :
   `-1 = -1`).
 
+- QARANTA en 3D (2026-12-19, `gl_qaranta.fs`) : le même moteur et le
+  même jeu au pointeur, dessinés avec les mots `opengl` et les matrices
+  de `gl_scene.fs`. Le maillage est refait à chaque image (environ 6400
+  sommets : un bloc par case, une case effondrée est un bloc bas qui
+  fait une marche, un cylindre et un symbole par pièce - barres pour +
+  et x, un anneau, un prisme qui pointe vers l'avant - un cube par coup
+  restant, un disque vert par destination) ; le texte est fait des
+  carrés de `tiny_font.fs` à plat sur l'écran, comme `gl_cloth.fs`. Un
+  clic : le centre de chaque case est projeté avec `mvp` et la plus
+  proche à moins de 50 pixels est prise ; un glissement de plus de 8
+  pixels tourne le plateau à la place. Pièges rencontrés : une `value`
+  nommée `moved` cachait le `moved` différé de `qaranta_play.fs` (la
+  couche de jeu gardait l'ancien, jamais réglé : -1 levé après le
+  premier coup) ; un `swap` en trop après un `s>f` lisait la pile de
+  données en dessous (le premier appel donnait un x absurde, les
+  suivants étaient justes, et un maillage avec un sommet faux ne
+  dessinait rien) ; un `{: j :}` dans une boucle `do`. Essayé sous Xvfb
+  (llvmpipe) : le plateau, les points d'une pièce, un coup qui laisse
+  un vide, la réponse de l'ordinateur. Pas sur une vraie carte
+  graphique, pas sur le web (pas encore de page).
+
 - Pavé RPN (2026-12-15) : les touches sont dans `rpn_pad.fs`, partagé
   par `gfx_rpn.fs` et `ui_rpn.fs`, qui dessine maintenant le même pavé
   sur un canvas (touches alignées, aucun widget ne prend le focus, plus

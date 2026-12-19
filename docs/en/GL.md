@@ -161,6 +161,10 @@ way), Space reverses it, Up and Down the tilt,
 arrow: a glowing outline and a speckle, nothing to say which end comes
 to you. Same keys, except `p` (no depth to show).
 
+`lugforth examples/games/qaranta/gl_qaranta.fs` is the board game
+QARANTA in 3D, against the computer: drag to turn the board, click a
+piece and a square (the green discs show where it may go).
+
 ## A cloth on a shape
 
 `lugforth examples/graphics/gl_cloth.fs` drops a cloth of masses and
