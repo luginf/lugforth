@@ -281,14 +281,24 @@ fvariable qa3-layer
 create qa3-night 4 sfloats allot
 0.063e qa3-night sf!  0.094e qa3-night 4 + sf!  0.19e qa3-night 8 + sf!  1e qa3-night 12 + sf!
 : qa3-card ( a bytes -- buffer count )   dup corner-size / >r gl-buffer r> ;
-: qa3-once ( a bytes -- )   qa3-card 2dup corners-of drop gl-delete-buffer ;   ( drawn, then let go )
+: qa3-free ( buffer -- )   ?dup if gl-delete-buffer then ;
 matrix qa3-flat
+\ The meshes stay on the card between two changes of the position (a turn of the
+\ board is only the matrices): they are made again when qa3-dirty is set.
+0 value qa3-board-buf   0 value qa3-board-n   0 value qa3-text-buf   0 value qa3-text-n
+-1 value qa3-dirty
+: qa3-rebuild ( -- )
+   qa3-board-buf qa3-free   qa3-text-buf qa3-free
+   qa3-mesh-corners qa3-board-mesh qa3-card to qa3-board-n to qa3-board-buf
+   qa3-text-corners qa3-text-mesh qa3-card to qa3-text-n to qa3-text-buf
+   0 to qa3-dirty ;
 : qa3-draw ( -- )
    qa3-cameras  qa3-night gl-clear
    scene-use
-   qa3-mesh-corners qa3-board-mesh qa3-once
+   qa3-dirty if qa3-rebuild then
+   qa3-board-buf qa3-board-n corners-of
    qa3-flat m-identity  u-mvp qa3-flat gl-matrix  u-model qa3-flat gl-matrix
-   qa3-text-corners qa3-text-mesh qa3-once ;
+   qa3-text-buf qa3-text-n corners-of ;
 
 ( ---- Finding the square under the pointer ---- )
 fvariable qa3-vx0   fvariable qa3-vy0   fvariable qa3-vz0
@@ -338,12 +348,13 @@ create qa3-was 256 allot   qa3-was 256 erase
    key-down pressed? if qa3-pitch sf@ 0.02e f+ 1.5e fmin qa3-pitch sf! then ;
 
 : qa3-nothing ( -- ) ;
-' qa3-nothing is moved   ' qa3-nothing is changed   \ the two words of qaranta_play.fs
-: qa3-think-now ( -- )   computer-plays  0 to qa3-thinking ;
+: qa3-changed ( -- )   -1 to qa3-dirty ;
+' qa3-nothing is moved   ' qa3-changed is changed   \ the two words of qaranta_play.fs
+: qa3-think-now ( -- )   computer-plays  0 to qa3-thinking  -1 to qa3-dirty ;
 : qa3-step ( -- )
    events
    qa3-mouse-control qa3-handle-keys
-   qa3-thinking if qa3-think-now else computer-turn? if -1 to qa3-thinking then then
+   qa3-thinking if qa3-think-now else computer-turn? if -1 to qa3-thinking  -1 to qa3-dirty then then
    qa3-draw gl-flip ;
 : qaranta-3d ( -- )
    qa3-win-w qa3-win-h gl-screen  s" QARANTA in 3D" title

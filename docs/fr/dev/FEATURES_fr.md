@@ -2333,7 +2333,9 @@ moteur en Forth standard (`rpn.fs`) et trois fronts, le terminal
 
 - QARANTA en 3D (2026-12-19, `gl_qaranta.fs`) : le même moteur et le
   même jeu au pointeur, dessinés avec les mots `opengl` et les matrices
-  de `gl_scene.fs`. Le maillage est refait à chaque image (environ 6400
+  de `gl_scene.fs`. Le maillage est refait quand la position change (à
+  chaque image au début : bien trop lent dans le navigateur pour les
+  échecs ; tourner le plateau ne change que les matrices) (environ 6400
   sommets : un bloc par case, une case effondrée est un bloc bas qui
   fait une marche, un cylindre et un symbole par pièce - barres pour +
   et x, un anneau, un prisme qui pointe vers l'avant - un cube par coup
@@ -2349,8 +2351,22 @@ moteur en Forth standard (`rpn.fs`) et trois fronts, le terminal
   suivants étaient justes, et un maillage avec un sommet faux ne
   dessinait rien) ; un `{: j :}` dans une boucle `do`. Essayé sous Xvfb
   (llvmpipe) : le plateau, les points d'une pièce, un coup qui laisse
-  un vide, la réponse de l'ordinateur. Pas sur une vraie carte
-  graphique, pas sur le web (pas encore de page).
+  un vide, la réponse de l'ordinateur ; la page `gl_qaranta.html` dans
+  Chromium sans interface (le plateau ; aucun clic essayé). Pas sur une
+  vraie carte graphique.
+- Les échecs en 3D (2026-12-19, `gl_chess.fs`) : la même mécanique (le
+  maillage refait quand la position change, un clic trouvé en projetant les cases),
+  tous les mots en `ch3-` après le piège de `moved`. Une pièce est un
+  profil de rayon et de hauteur tourné au tour (16 tranches, quadrilatères
+  plats, 5 à 14 anneaux : pion, tour avec un anneau et quatre dents, fou,
+  dame, roi avec une croix) ; le cavalier est fait de blocs sur un pied
+  rond. Le maillage tient 60000 sommets (le départ en demande environ
+  30000) : avec 20000 le camp noir était coupé sans aucune erreur, la
+  garde de `tri-out` revient simplement. Roi en échec : sa case en rouge ;
+  destinations : des anneaux verts, visibles aussi sur une pièce à
+  prendre. Essayé sous Xvfb (e2e4, la réponse b8c6) et dans Chromium sans
+  interface (`gl_chess.html`, le plateau seulement). Pas de nouveau test :
+  le moteur et la couche de jeu sont ceux de `chess_tests.fs`.
 
 - Pavé RPN (2026-12-15) : les touches sont dans `rpn_pad.fs`, partagé
   par `gfx_rpn.fs` et `ui_rpn.fs`, qui dessine maintenant le même pavé

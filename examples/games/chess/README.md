@@ -26,6 +26,7 @@ In the browser: `chess.html` (the SDL2 version), and
 | `chess_play.fs` | the game played with the mouse: the piece taken, taking back, sides | standard |
 | `gfx_chess.fs` | the SDL2 window, with sounds | `gfx` |
 | `ui_chess.fs` | the native window: menus, buttons, a canvas | `ui` |
+| `gl_chess.fs` | the board in 3D (OpenGL ES 3.0 through SDL2, WebGL 2 in the browser): pieces turned on a lathe, a drag turns the board; the keys of the SDL2 one | `opengl` |
 | `../board_themes.fs` | the boards of the native window, shared with draughts | `ui` |
 | `chess_tests.fs` | perft counts, rules, the computer, the console, the mouse | |
 

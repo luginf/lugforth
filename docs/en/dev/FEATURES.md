@@ -2196,7 +2196,9 @@ used. Details in `examples/games/qaranta/README.md`.
 
 - QARANTA in 3D (2026-12-19, `gl_qaranta.fs`): the same engine and
   pointing game, drawn with the `opengl` words and the matrices of
-  `gl_scene.fs`. The mesh is made again at each frame (about 6400
+  `gl_scene.fs`. The mesh is made again when the position changes (it
+  was at each frame at first: far too slow in the browser for chess; a
+  turn of the board is only the matrices) (about 6400
   corners: a block a square, a collapsed square a low block that makes a
   step, a cylinder and a symbol a piece - bars for + and x, a ring, a
   prism pointing forward - a cube a move left, a green disc for a target);
@@ -2210,8 +2212,20 @@ used. Details in `examples/games/qaranta/README.md`.
   garbage x, the next ones were right, and a mesh with a bad vertex
   drew nothing); a `{: j :}` inside a `do` loop. Tested under Xvfb
   (llvmpipe): the board, the dots of a piece, a move that leaves a
-  void, the answer of the computer. Not on a real graphics card, not on
-  the web (no page yet).
+  void, the answer of the computer; the page `gl_qaranta.html` in headless
+  Chromium (the board; no click tried). Not on a real graphics card.
+- Chess in 3D (2026-12-19, `gl_chess.fs`): the same machinery (the mesh
+  made again when the position changes, a click found by projecting the squares),
+  every word starting `ch3-` after the `moved` trap. A piece is a profile
+  of radius and height turned on a lathe (16 slices, flat quads, 5 to 14
+  rings: pawn, rook with a ring and four teeth, bishop, queen, king with
+  a cross); the knight is blocks on a round foot. The mesh holds 60000
+  corners (a start position needs about 30000): with 20000 the black
+  side was cut off without any error, the guard of `tri-out` just
+  returns. Checked king: its square in red; targets: green rings, which
+  also show on a piece to take. Tested under Xvfb (e2e4, the answer
+  b8c6) and in headless Chromium (`gl_chess.html`, the board only). No
+  new test: the engine and the play layer are those of `chess_tests.fs`.
 
 ## Settings, face to face, figures (ui_qaranta, ui_chess, ui_draughts, ui_live) - 2026-12-13
 

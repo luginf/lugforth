@@ -168,6 +168,10 @@ montrer).
 QARANTA en 3D, contre l'ordinateur : glisser tourne le plateau, cliquer
 une pièce puis une case (les disques verts montrent où elle peut aller).
 
+`lugforth examples/games/chess/gl_chess.fs` est les échecs en 3D contre
+l'ordinateur, les pièces tournées au tour ; les touches et la souris sont
+celles de QARANTA.
+
 ## Un tissu sur une forme
 
 `lugforth examples/graphics/gl_cloth.fs` fait tomber un tissu de masses

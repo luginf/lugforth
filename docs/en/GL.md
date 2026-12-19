@@ -165,6 +165,10 @@ to you. Same keys, except `p` (no depth to show).
 QARANTA in 3D, against the computer: drag to turn the board, click a
 piece and a square (the green discs show where it may go).
 
+`lugforth examples/games/chess/gl_chess.fs` is chess in 3D against the
+computer, the pieces turned on a lathe; the keys and the mouse are those
+of QARANTA.
+
 ## A cloth on a shape
 
 `lugforth examples/graphics/gl_cloth.fs` drops a cloth of masses and

@@ -67,6 +67,7 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 * [Drawing](demo/terminal.html?run=ui_draw.fs): pictures saved as PNG
 * [The dice game of Pig](demo/terminal.html?run=ui_pig.fs)
 * [Chess](demo/terminal.html?run=ui_chess.fs), with menus and buttons
+* [Chess in 3D](demo/gl_chess.html) (WebGL 2): a drag turns the board
 * [Draughts](demo/terminal.html?run=ui_draughts.fs), with menus and buttons
 * [Reversi](demo/terminal.html?run=ui_reversi.fs), with menus and buttons
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), the game of Steve
