@@ -1201,7 +1201,8 @@ and an X server, can work.
 The Cocoa driver on PureDarwin (2026-12-20, the maintainer's try): the
 `.m` files compile as far as `iupcocoa_calendar.m`, which uses names of a
 newer AppKit (`NSDatePickerStyleClockAndCalendar`,
-`NSDatePickerElementFlagYearMonthDay`). `make OLD_COCOA=1` defines them as
+`NSDatePickerElementFlagYearMonthDay`). `make` now tries the name on the compiler and, if it fails, sets
+`OLD_COCOA` by itself (it can be given by hand); it defines them as
 the old names (`NSClockAndCalendarDatePickerStyle`,
 `NSYearMonthDayDatePickerElementFlag`); `make -k` lists every file that
 fails, `EXTRA_FLAGS='-DNew=Old'` adds more. Not tried there beyond the

@@ -1280,7 +1280,8 @@ et un serveur X, peut y marcher.
 Le pilote Cocoa sur PureDarwin (2026-12-20, l'essai du mainteneur) : les
 fichiers `.m` compilent jusqu'à `iupcocoa_calendar.m`, qui emploie des
 noms d'un AppKit plus récent (`NSDatePickerStyleClockAndCalendar`,
-`NSDatePickerElementFlagYearMonthDay`). `make OLD_COCOA=1` les définit
+`NSDatePickerElementFlagYearMonthDay`). `make` essaie maintenant le nom au compilateur et, s'il échoue, fixe
+`OLD_COCOA` tout seul (on peut le donner à la main) ; il les définit
 comme les anciens noms (`NSClockAndCalendarDatePickerStyle`,
 `NSYearMonthDayDatePickerElementFlag`) ; `make -k` liste tous les fichiers
 qui échouent, `EXTRA_FLAGS='-DNouveau=Ancien'` en ajoute. Pas essayé là-bas

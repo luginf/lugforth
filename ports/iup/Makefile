@@ -60,6 +60,12 @@ endif
 # An old Cocoa (PureDarwin: before the macOS 10.14 names): make OLD_COCOA=1 gives the old names of
 # what iupcocoa_calendar.m uses. `make -k` goes on after a failed file, to list every missing name:
 # add each one to the same line as -DNew=Old, or pass it: make EXTRA_FLAGS='-DNew=Old'.
+# On macOS the name is tried on the compiler: an AppKit without it sets OLD_COCOA by itself.
+ifeq ($(UNAME)$(GTK),Darwin)
+ifeq ($(OLD_COCOA),)
+OLD_COCOA := $(shell printf '\#import <Cocoa/Cocoa.h>\nint x = NSDatePickerStyleClockAndCalendar;\n' | clang -x objective-c -fsyntax-only -w - >/dev/null 2>&1 || echo 1)
+endif
+endif
 ifneq ($(OLD_COCOA),)
 FLAGS += -DNSDatePickerStyleClockAndCalendar=NSClockAndCalendarDatePickerStyle \
          -DNSDatePickerElementFlagYearMonthDay=NSYearMonthDayDatePickerElementFlag
