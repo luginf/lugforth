@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!--
+Copyright 2026 Luginfo10
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lugforth-tiny: a Forth on 8 primitives</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: #101418; color: #d8dee4;
+         font: 15px/1.35 ui-monospace, Menlo, Consolas, monospace; }
+  #bar { padding: 6px 10px; background: #1b2229; font-size: 13px; }
+  #bar a, #bar button { color: #9cf; }
+  button { background: #26323c; border: 1px solid #3a4a58; border-radius: 4px; color: #cfe3f5;
+           font: inherit; padding: 2px 8px; margin: 2px 2px 2px 0; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  #out { flex: 1; margin: 0; padding: 8px 10px; overflow-y: auto; white-space: pre-wrap;
+         word-break: break-all; }
+  #line { display: flex; border-top: 1px solid #2c3944; padding: 4px 10px; }
+  #in { flex: 1; background: transparent; border: 0; outline: 0; color: inherit; font: inherit; }
+  #status { color: #8a99a6; }
+</style>
+<div id="bar">
+  <b>lugforth-tiny</b>: a Forth on 8 primitives, in JavaScript
+  (<a href="https://github.com/luginf/lugforth/tree/main/ports/tiny">the C and the Forth it runs</a>).
+  <span id="status">loading...</span><br>
+  <button id="ans" disabled title="read ans.fs: exceptions, strings, tools, case, value, defer...">load the other ANS words</button>
+  <button class="ex" disabled>: sq dup * ; 7 sq .</button>
+  <button class="ex" disabled>: fib dup 2 &lt; if exit then dup 1- recurse swap 2 - recurse + ; 20 fib .</button>
+  <button class="ex" disabled>: hi ." Hello, tiny" cr ; hi</button>
+  <button id="clear" disabled>clear</button>
+  <button id="restart" disabled>restart</button>
+</div>
+<pre id="out"></pre>
+<div id="line"><span>&gt;&nbsp;</span><input id="in" disabled autocomplete="off" autocapitalize="off"
+  autocorrect="off" spellcheck="false" aria-label="Forth line"></div>
+<script src="tiny.js"></script>
+<script>
+(function() {
+  var out = document.getElementById('out'), input = document.getElementById('in'),
+      status = document.getElementById('status'), ans = document.getElementById('ans'),
+      clear = document.getElementById('clear'), restart = document.getElementById('restart'), exs = document.querySelectorAll('.ex');
+  var text = '', pending = [], decoder = new TextDecoder('utf-8'), t, booted = false,
+      running = false, history = [], hpos = 0, BOOT_STEPS = 420e6, image, core, t0;
+  var MAX = 200000;
+
+  function show(s) { text += s; if (text.length > MAX) text = text.slice(text.length - MAX / 2); }
+  function flush() {
+    if (pending.length) { show(decoder.decode(Uint8Array.from(pending), { stream: true })); pending = []; }
+    out.textContent = text;
+    out.scrollTop = out.scrollHeight;
+  }
+  function enable(on) {
+    input.disabled = !on; ans.disabled = !on; clear.disabled = !on; restart.disabled = false;
+    for (var i = 0; i < exs.length; i++) exs[i].disabled = !on;
+    if (on) input.focus();
+  }
+
+  // The interpreter runs in slices so that the page stays alive.
+  function pump() {
+    if (running) return;
+    running = true;
+    (function slice() {
+      var r;
+      try { r = t.run(booted ? 3000000 : 8000000); }
+      catch (e) { r = 'crash'; show('\n' + e.message + ' (the real one stops there too)\n'); }
+      flush();
+      if (r === 'budget') {
+        if (!booted) status.textContent = 'reading core.fs: ' + Math.min(99, Math.round(100 * t.steps / BOOT_STEPS)) + ' %';
+        setTimeout(slice, 0);
+        return;
+      }
+      running = false;
+      if (r === 'wait') {
+        if (!booted) { booted = true; status.textContent = 'ready: 8 primitives, ' + Math.round((performance.now() - t0)) + ' ms to start'; }
+        enable(true);
+      } else {   // bye, or a crash: the machine is gone
+        if (r === 'bye') show('\nbye\n');
+        flush(); status.textContent = (r === 'bye' ? 'bye' : 'stopped') + ': restart to go on'; enable(false);
+        input.disabled = true;
+      }
+    })();
+  }
+
+  function send(line) {
+    show(line + '\n');
+    t.feed(line + '\n');
+    flush();
+    pump();
+  }
+
+  // a machine from the image, the sources of core.fs to read, then the user
+  function boot() {
+    booted = false; enable(false); restart.disabled = true;
+    t = new Tiny(image, { out: function(c) { pending.push(c); }, tty: true });
+    t.feed(core);
+    t0 = performance.now();
+    status.textContent = 'reading core.fs...';
+    pump();
+  }
+  Promise.all([fetch('tiny.img').then(function(r) { return r.arrayBuffer(); }),
+               fetch('tiny_core.fs').then(function(r) { return r.text(); })]).then(function(a) {
+    image = new Uint8Array(a[0]); core = a[1];
+    boot();
+  }).catch(function(e) { status.textContent = 'cannot load: ' + e + ' (serve this folder over http, not file://)'; });
+
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      var l = input.value; input.value = '';
+      if (l.trim()) { history.push(l); }
+      hpos = history.length;
+      send(l);
+    } else if (e.key === 'ArrowUp') {
+      if (hpos > 0) { input.value = history[--hpos]; } e.preventDefault();
+    } else if (e.key === 'ArrowDown') {
+      if (hpos < history.length - 1) { input.value = history[++hpos]; } else { hpos = history.length; input.value = ''; }
+      e.preventDefault();
+    }
+  });
+  input.addEventListener('paste', function(e) {   // several lines: all of them
+    var s = (e.clipboardData || window.clipboardData).getData('text');
+    if (s.indexOf('\n') < 0) return;
+    e.preventDefault();
+    s.replace(/\r/g, '').replace(/\n$/, '').split('\n').forEach(send);
+  });
+  for (var i = 0; i < exs.length; i++) exs[i].addEventListener('click', function() {
+    send(this.textContent);
+  });
+  ans.addEventListener('click', function() {
+    ans.disabled = true;
+    fetch('tiny_ans.fs').then(function(r) { return r.text(); }).then(function(s) {
+      show('(reading ans.fs...)\n'); t.feed(s); pump();
+    });
+  });
+  restart.addEventListener('click', function() { text = ''; flush(); boot(); });
+  clear.addEventListener('click', function() { text = ''; flush(); input.focus(); });
+  document.addEventListener('click', function(e) { if (!input.disabled && !getSelection().toString()) input.focus(); });
+})();
+</script>
+</html>

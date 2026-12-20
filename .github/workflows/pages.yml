@@ -41,7 +41,7 @@ jobs:
             out/web/gfx_minesweeper.fs out/web/gfx_mastermind.fs out/web/gfx_invaders.fs \
             out/web/gfx_magnoquill.fs out/web/gfx_demo.fs out/web/gfx_3d.fs out/web/3d.fs out/web/gfx_turtle.fs out/web/gfx_leaves.fs \
             out/web/ui_convert.fs out/web/ui_draw.fs out/web/ui_pig.fs out/web/ui_live.fs \
-            out/web/ui_desktop.fs out/web/desk_icons.fs out/web/term_grid.fs out/web/lib/tic80.fs \
+            out/web/ui_desktop.fs out/web/desk_icons.fs out/web/term_grid.fs out/web/lib/tic80.fs out/web/tiny.html out/web/tiny.js out/web/tiny.img \
             out/web/chess.html out/web/gl_chess.html out/web/gl_chess.fs out/web/gfx_chess.fs out/web/chess.fs out/web/chess_art.fs out/web/chess_art_vec.fs out/web/chess_play.fs out/web/chess_console.fs out/web/ui_chess.fs out/web/board_themes.fs out/web/ui_prefs.fs \
             out/web/draughts.html out/web/gfx_draughts.fs out/web/draughts.fs out/web/draughts_play.fs out/web/draughts_console.fs out/web/ui_draughts.fs \
             out/web/reversi.html out/web/gfx_reversi.fs out/web/reversi.fs out/web/reversi_play.fs out/web/reversi_console.fs out/web/ui_reversi.fs \

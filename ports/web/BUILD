@@ -140,6 +140,17 @@ for _name, _dir in [('ui_convert', 'utils'), ('ui_draw', 'graphics'), ('ui_pig',
                     ('ui_live', 'utils'), ('ui_desktop', 'utils'), ('desk_icons', 'utils'),
                     ('term_grid', 'utils')]:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/%s/%s.fs' % (_dir, _name))]
+# lugforth-tiny in the browser (ports/tiny/tiny.js runs the image of the 8 primitives): tiny.html reads
+# tiny.img, tiny_core.fs and tiny_ans.fs beside it. The image and the sources are made by lugforth
+# (make -C ports/tiny), so this needs out/posix/lugforth; the one command writes the three files.
+WEB_ITEMS += [
+  Copy('$dst/web/tiny.html', '$src/ports/web/tiny.html'),
+  Copy('$dst/web/tiny.js', '$src/ports/tiny/tiny.js'),
+  Command('$dst/web/tiny.img', '$src/ports/tiny/kernel.fs',
+          'make -s -C $src/ports/tiny && cp $src/out/tiny/tiny.img $dst/web/tiny.img && '
+          'cp $src/out/tiny/core.fs $dst/web/tiny_core.fs && cp $src/out/tiny/ans.fs $dst/web/tiny_ans.fs',
+          implicit=['$dst/posix/lugforth']),
+]
 # lib/: what gfx-tic80 reads the first time (include lib/tic80.fs, beside the page)
 WEB_ITEMS += [Copy('$dst/web/lib/tic80.fs', '$src/lib/tic80.fs')]
 for _name in ['pig08x08'] + ['dice0%d-10x08' % i for i in range(1, 7)]:

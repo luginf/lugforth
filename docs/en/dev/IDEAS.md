@@ -396,3 +396,67 @@ Sketch:
 - to settle first: a mount point (`/` of the container or a prefix),
   what a relative `include` means inside it, and whether the editors
   (`ed`, `writhdeck`) save into it.
+
+## A kernel in Rattle: proved, but x86-64 Linux only (2026-12-20, not done)
+
+[Rattle](https://github.com/anthropics/rattle) (Anthropic, a research
+preview, "not maintained and not accepting contributions") is a
+Rust-like language with dependent types. A function has `requires` and
+`ensures` contracts, written in AnTT, its proof assistant, and the
+compiler proves that the x86 bytes it emits keep the meaning of the
+source. A kernel of Lugforth in it would be the one kernel of this
+repository with a proof: no access outside the stacks or the memory,
+`+` always pops two cells and pushes their sum.
+
+Why not a supported kernel, next to C and Rust:
+- one target, x86-64 Linux (no web, Android, Pi, DOS, EFI, GBA);
+- no tail call guarantee or inline assembly found in its guide, which
+  is what keeps `ip` and the stacks in registers in `ports/rust`
+  (`become`); the speed of `NEXT` is unknown;
+- the compiler is bootstrapped from source (no prebuilt binary):
+  4 to 6 hours on 12 cores and 32 GiB, with nightly Rust
+  `nightly-2026-08-15`; not for the CI;
+- its own README says it must not be used in production, and lists
+  known holes; the proofs end at a model of x86 and Linux, tested and
+  not proved;
+- a threaded interpreter that rewrites its own dictionary
+  (`create` `does>`) is heavy to specify.
+
+What is worth trying: `ports/tiny` (`main.c`, about 110 lines, 8
+primitives) as `ports/rattle/main.rt`, apart from `ninja posix`. The
+standard library of Rattle has what it needs (`std::fs`, `std::env`,
+streams). One array of memory, two stack pointers kept in it, the loop
+of `NEXT` on `ENTER EXIT FETCH STORE SPAT RPAT ZEQ PLUS NAND KEY EMIT`.
+First contract to prove: every access `get(a)` `put(a, x)` stays in the
+array (it is already masked by `a & (SIZE - 1)` in the C). The images
+and `core.fs` stay the same files as for `tiny`.
+
+How to build it here: see the note on the cost of the bootstrap above;
+the compiler is not something to rebuild in a session, a binary built
+once elsewhere would be needed.
+
+## A kernel in Zig: little to gain (2026-12-20, not done)
+
+From what is known of Zig, not tried here (no Zig on this machine,
+`ziglang.org` is not in the allowed hosts; the `ziglang` package of
+PyPI might do).
+
+What it would give over C and Rust:
+- guaranteed tail calls without a nightly: `@call(.always_tail, f,
+  args)` is the `NEXT` as a jump, what `become` does in `ports/rust`
+  and what C does not promise (the g++ case of `docs/en/dev/PITFALLS.md`);
+- one toolchain for many targets (ARM, RISC-V, Windows, wasm32,
+  freestanding, small static binaries), where `ports/` now asks for
+  MinGW, musl, emsdk and the NDK;
+- `comptime` could build the table of primitives without the
+  `FORTH("...")` macros of `common/primitives.h`.
+
+What it would not: no speed (LLVM, so close to clang, and C is already
+within 15 % of Rust); one more kernel to keep in step with
+`common/primitives.h`; a language still at 0.x, whose releases break
+code, the same trouble as the nightly Rust.
+
+Better first: `zig cc` as a cross C compiler for the kernel that
+exists (ARM, RISC-V, Windows without a separate toolchain). A Zig
+kernel only to test `NEXT` with guaranteed tail calls, if the nightly
+Rust becomes a burden.

@@ -2,7 +2,8 @@
 #   make -C ports/tiny           out/tiny: the program, its image and core.fs
 #   make -C ports/tiny run       try it (bye or Ctrl-D leaves)
 #   make -C ports/tiny test      its own checks, and the Forth 2012 core tests if
-#                                out/forth2012-suite is there (ninja forth2012)
+#                                out/forth2012-suite is there (ninja forth2012);
+#                                the same checks on tiny.js (the web page) if node is there
 # A word that is missing prints "name?" and drops its line, which no check sees:
 # test fails on such a line.
 # FORTH=gforth makes the image with gforth instead of lugforth.
@@ -43,6 +44,16 @@ test: all
 	    $(CURDIR)/core_end.fs </dev/null > ../../tiny/core.log && \
 	  grep "CORE ERRORS: 0" ../../tiny/core.log && ! grep -a '?$$' ../../tiny/core.log; \
 	else echo "no $(SUITE): Forth 2012 core tests not run"; fi
+	$(MAKE) test-js
+
+# tiny.js (the web page, ports/web/tiny.html) must give the same output as the C one.
+test-js: all
+	@if command -v node >/dev/null 2>&1; then \
+	  node tiny_run.js $(OUT)/tiny.img $(OUT)/core.fs tests.fs > $(OUT)/tests_js.log && \
+	  cmp $(OUT)/tests.log $(OUT)/tests_js.log && \
+	  node tiny_run.js $(OUT)/tiny.img $(OUT)/core.fs $(OUT)/ans.fs tests_ans.fs > $(OUT)/tests_ans_js.log && \
+	  cmp $(OUT)/tests_ans.log $(OUT)/tests_ans_js.log && echo "tiny.js: same output as the C one"; \
+	else echo "no node: tiny.js not tested"; fi
 
 # The same with LOOP as a ninth primitive, to measure what it gains.
 run9: all $(OUT)/lugforth-tiny9
@@ -57,4 +68,4 @@ test9: all $(OUT)/lugforth-tiny9
 	  grep "CORE ERRORS: 0" ../../tiny/core9.log && ! grep -a '?$$' ../../tiny/core9.log; \
 	else echo "no $(SUITE): Forth 2012 core tests not run"; fi
 
-.PHONY: all run test run9 test9
+.PHONY: all run test test-js run9 test9

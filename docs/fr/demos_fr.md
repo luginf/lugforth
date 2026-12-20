@@ -1,7 +1,9 @@
 # Essayer : d'autres démonstrations
 
 Tout tourne dans le navigateur, sans rien installer. Voir aussi la
-[version web](demo/terminal.html) (la console Forth elle-même).
+[version web](demo/terminal.html) (la console Forth elle-même), et
+[lugforth-tiny](demo/tiny.html), un Forth sur 8 primitives (le départ
+prend quelques secondes).
 
 ## Jeux et jouets
 

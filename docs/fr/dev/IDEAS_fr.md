@@ -393,3 +393,69 @@ Esquisse :
 - à trancher d'abord : un point de montage (la racine du conteneur ou
   un préfixe), le sens d'un `include` relatif à l'intérieur, et si les
   éditeurs (`ed`, `writhdeck`) sauvent dedans.
+
+## Un noyau en Rattle : prouvé, mais x86-64 Linux seulement (2026-12-20, pas fait)
+
+[Rattle](https://github.com/anthropics/rattle) (Anthropic, un aperçu de
+recherche, « non maintenu, ne reçoit pas de contributions ») est un
+langage proche de Rust, à types dépendants. Une fonction a des contrats
+`requires` et `ensures`, écrits en AnTT, son assistant de preuve, et le
+compilateur prouve que les octets x86 produits gardent le sens du
+source. Un noyau de Lugforth écrit ainsi serait le seul du dépôt à avoir
+une preuve : aucun accès hors des piles ou de la mémoire, `+` dépile
+toujours deux cellules et empile leur somme.
+
+Pourquoi pas un noyau pris en charge, à côté du C et du Rust :
+- une seule cible, x86-64 Linux (ni web, ni Android, ni Pi, ni DOS, ni
+  EFI, ni GBA) ;
+- pas d'appel terminal garanti ni d'assembleur en ligne trouvé dans son
+  guide, ce qui garde `ip` et les piles dans des registres dans
+  `ports/rust` (`become`) ; la vitesse de `NEXT` est inconnue ;
+- le compilateur s'amorce depuis les sources (pas de binaire fourni) :
+  4 à 6 heures sur 12 cœurs et 32 Gio, avec Rust nightly
+  `nightly-2026-08-15` ; pas pour la CI ;
+- son propre README déconseille la production et liste des failles
+  connues ; les preuves s'arrêtent à un modèle de x86 et de Linux,
+  testé et non prouvé ;
+- un interpréteur threadé qui réécrit son dictionnaire (`create`
+  `does>`) est lourd à spécifier.
+
+Ce qui vaut l'essai : `ports/tiny` (`main.c`, environ 110 lignes,
+8 primitives) refait en `ports/rattle/main.rt`, hors de `ninja posix`.
+La bibliothèque standard de Rattle a ce qu'il faut (`std::fs`,
+`std::env`, les flux). Un tableau de mémoire, deux pointeurs de pile
+rangés dedans, la boucle de `NEXT` sur `ENTER EXIT FETCH STORE SPAT RPAT
+ZEQ PLUS NAND KEY EMIT`. Premier contrat à prouver : chaque accès
+`get(a)` `put(a, x)` reste dans le tableau (déjà masqué par
+`a & (SIZE - 1)` dans le C). Les images et `core.fs` restent les mêmes
+fichiers que pour `tiny`.
+
+Pour le compiler ici : voir la note sur le coût de l'amorçage ci-dessus ;
+le compilateur ne se reconstruit pas dans une session, il faudrait un
+binaire construit une fois ailleurs.
+
+## Un noyau en Zig : peu à y gagner (2026-12-20, pas fait)
+
+D'après ce qu'on sait de Zig, pas essayé ici (pas de Zig sur cette
+machine, `ziglang.org` n'est pas dans les hôtes permis ; le paquet
+`ziglang` de PyPI pourrait suffire).
+
+Ce que ça donnerait de plus que le C et le Rust :
+- des appels terminaux garantis sans nightly : `@call(.always_tail, f,
+  args)` est le `NEXT` en saut, ce que fait `become` dans `ports/rust`
+  et que le C ne promet pas (le cas de g++ de `docs/fr/dev/PITFALLS_fr.md`) ;
+- une seule chaîne d'outils pour beaucoup de cibles (ARM, RISC-V,
+  Windows, wasm32, sans système, petits binaires statiques), là où
+  `ports/` demande MinGW, musl, emsdk et le NDK ;
+- `comptime` pourrait construire la table des primitives sans les
+  macros `FORTH("...")` de `common/primitives.h`.
+
+Ce que ça ne donnerait pas : pas de vitesse (LLVM, donc proche de
+clang, et le C est déjà à 15 % du Rust) ; un noyau de plus à tenir à
+jour avec `common/primitives.h` ; un langage encore en 0.x, dont les
+versions cassent le code, le même ennui que le Rust nightly.
+
+Mieux d'abord : `zig cc` comme compilateur C croisé pour le noyau qui
+existe (ARM, RISC-V, Windows sans chaîne séparée). Un noyau Zig
+seulement pour essayer `NEXT` avec des appels terminaux garantis, si le
+Rust nightly devient un fardeau.

@@ -106,6 +106,26 @@ So `: dup  sp@ @ ;` is the code 0, then the code field addresses of `sp@`,
 follows `branch` or `0branch`: both are colon words, which read it through
 the return stack.
 
+## In the browser
+
+`ports/web/tiny.html` runs the same image in the page, with
+`ports/tiny/tiny.js`: `main.c` again, the same 8 primitives and
+`tiny.img` with its cells of 64 bits, each cell two halves of 32 bits
+in a `DataView` (the Forth reads a cell at any byte). `ninja web` writes
+`out/web/tiny.html`, `tiny.js`, `tiny.img`, `tiny_core.fs` and
+`tiny_ans.fs`; serve that folder (`python3 -m http.server`).
+
+    node ports/tiny/tiny_run.js out/tiny/tiny.img out/tiny/core.fs prog.fs
+
+is `lugforth-tiny` under node. `make -C ports/tiny test` compares its
+output with the C one on `tests.fs` and `tests_ans.fs`, and the Forth
+2012 core tests give 0 errors on it too (2026-12-20). Speed under node,
+on this PC: about 190 million steps a second, so the start (420 million
+steps of `core.fs`) takes 2 to 3 s; the C one does it in 1 s. Tried in
+headless Chromium, not on a phone. The page reads `core.fs` at each
+visit: a memory dumped after the start would be quicker (the input
+position and `ip` would have to be saved too), not done.
+
 ## The limits (measured 2026-12-11, x86-64 PC)
 
 The Forth 2012 core tests pass, 0 errors.

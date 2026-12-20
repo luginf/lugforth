@@ -233,6 +233,11 @@ premier tant que d'autres vivent, les terminaux F5+.
   `out/web` par `ports/web/BUILD` et doivent être servies de là
   (`ninja web && cd out/web && python3 -m http.server`);
   `tools/make_pages.py` les copie dans `demo/` sur le site.
+- `tiny.html` (2026-12-20) n'est pas le Forth de `lugforth.js`: il
+  fait tourner `ports/tiny` (8 primitives) avec `ports/tiny/tiny.js`
+  (cellules de 64 bits, en deux moitiés); l'image et `core.fs` sont
+  faits par `out/posix/lugforth`, donc `ninja out/web/tiny.img` en a
+  besoin. Voir `ports/tiny/README.md`.
 - Console web, 2026-10-22: `graphic` et les mots de dessin tapés à
   l'invite ouvrent une zone de dessin au-dessus du texte (`S.layer`,
   `S.need` dans `ports/web/sdl2.fs`; un canevas fixe et une cale); une
