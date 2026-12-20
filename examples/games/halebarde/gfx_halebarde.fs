@@ -25,7 +25,7 @@ include ../../utils/rpn/rpn_font.fs   \ glyph: a font of 3 by 5 pixels
 also gfx
 also forth definitions previous   \ the words of ui are defined in forth, gfx only searched
 
-1092 constant win-w   462 constant win-h
+1092 constant hb-win-w   462 constant hb-win-h
 44 constant canvas-y                      \ under the menus and the status line
 -1 value dirty
 
@@ -111,7 +111,7 @@ create crossings 64 cells allot   0 value #crossings
 0 value canvas-w   0 value canvas-h   0 value mouse-xt   0 value key-xt
 0 value screen-open
 : ui-window ( a n -- )   \ the second time (another language), the same window
-   screen-open 0= if win-w win-h screen  -1 to screen-open then  title ;
+   screen-open 0= if hb-win-w hb-win-h screen  -1 to screen-open then  title ;
 create label-text 3 128 * allot   create label-len 3 cells allot
 label-len 3 cells erase   0 value #labels
 : ui-text! ( a n w -- )
@@ -133,7 +133,7 @@ create button-xt #buttons-max cells allot   0 value #buttons
    #buttons cells button-xt + !   #buttons cells button-n + !
    #buttons cells button-a + !   #buttons 1+ to #buttons ;
 
-8 constant #menus-max   48 constant #items-max
+8 constant #menus-max   64 constant #items-max
 create menu-a #menus-max cells allot   create menu-n #menus-max cells allot
 create menu-first #menus-max cells allot   create menu-count #menus-max cells allot
 create item-a #items-max cells allot   create item-n #items-max cells allot
@@ -180,7 +180,7 @@ item-on #items-max cells erase
 
 ( ---- Drawing the window round the canvas ---- )
 : draw-bar ( -- )
-   $e8e8e6 color  0 0 win-w bar-h box
+   $e8e8e6 color  0 0 hb-win-w bar-h box
    #menus 0 ?do
      i open-menu = if $cfdcf0 color  i menu-x 0 i menu-width bar-h box then
      i cells menu-a + @  i cells menu-n + @  i menu-x 10 +  7  1 $202020 say
@@ -212,8 +212,8 @@ item-on #items-max cells erase
      then
    loop ;
 : draw-window ( -- )
-   $f4f4f2 color  0 0 win-w canvas-y box
-   $f4f4f2 color  0 canvas-y canvas-h +  win-w  win-h canvas-y - canvas-h -  box
+   $f4f4f2 color  0 0 hb-win-w canvas-y box
+   $f4f4f2 color  0 canvas-y canvas-h +  hb-win-w  hb-win-h canvas-y - canvas-h -  box
    1 label$  8 30 1 $202020 say
    2 label$  8 buttons-y 40 +  1 $404040 say
    draw-bar draw-buttons ;

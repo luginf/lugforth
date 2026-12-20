@@ -2982,3 +2982,15 @@ de dev). Le menu Niveau a cinq lignes par camp (coches 24 à 27), les
 touches 1 à 5 règlent les deux camps, les préférences acceptent 1 à 5 ;
 `halebarde_tests.fs` 96 vérifications. Pas mesuré contre un humain ; pas
 essayé sur le web ni avec SDL2 (`gfx_halebarde.fs` partage les menus).
+
+### Halebarde avec SDL2 : un conflit de noms - 2026-12-20
+
+`gfx_halebarde.fs` ouvrait une fenêtre de 1 pixel sur 1 (écran noir), sous
+Linux et sous PureDarwin. Depuis le 2026-12-19, `sdl2.fs` définit `win-w`
+et `win-h` (la taille de la fenêtre avec le zoom global), et les constantes
+du fichier portant les mêmes noms (1092 et 462), cherchées après `gfx`,
+perdaient : `screen` recevait 0 sur 0. Elles s'appellent maintenant
+`hb-win-w` et `hb-win-h`. Le menu SDL2 tient aussi 64 entrées
+(`#items-max` ; les niveaux 4 et 5 en ont ajouté 4). `make -C examples
+smoke` ne fait que charger le fichier, il ne l'a pas vu : une fenêtre d'un
+pixel est un cas à vérifier avec Xvfb et `xdotool getwindowgeometry`.

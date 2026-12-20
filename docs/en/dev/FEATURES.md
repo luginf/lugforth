@@ -2990,3 +2990,14 @@ five lines a side (ticks 24 to 27), the keys 1 to 5 set both sides, the
 preferences accept 1 to 5; `halebarde_tests.fs` 96 checks. Not measured
 against a human; not tried on the web or with SDL2 (`gfx_halebarde.fs`
 shares the menus).
+
+### Halebarde with SDL2: a name clash - 2026-12-20
+
+`gfx_halebarde.fs` opened a window of 1 by 1 pixel (black screen), on Linux
+and on PureDarwin. Since 2026-12-19 `sdl2.fs` defines `win-w` and `win-h`
+(the size of the window with the global zoom), and the file's own
+constants of the same names (1092 and 462), searched after `gfx`, lost:
+`screen` got 0 by 0. They are now `hb-win-w` and `hb-win-h`. Also the
+SDL2 menu holds 64 items (`#items-max`; the levels 4 and 5 made 4 more).
+`make -C examples smoke` only loads the file, so it did not see it: a
+window of 1 pixel is a case to check with Xvfb and `xdotool getwindowgeometry`.
