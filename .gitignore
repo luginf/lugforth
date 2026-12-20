@@ -18,3 +18,4 @@ docs/lugforth_manual.pdf
 docs/lugforth_manuel.pdf
 test.sh
 examples/graphics/landscape.data
+examples/system/varvara/*.rom.sym
