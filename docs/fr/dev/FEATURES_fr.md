@@ -3062,3 +3062,16 @@ sin(phi), t cos(phi) sin(L))`, L la demi-largeur en phi, donc une
 nervure est une droite. Points gardés avec la probabilité `cos(phi)
 sin(L) / sin(half-lon)` (la longueur de la corde). Vu sous Xvfb à 8
 angles : des croissants aux bords, des feuilles ailleurs, comme avant.
+
+Croissant, septième passe (2026-12-21) : le profil doit être un arc de
+cercle régulier. La bande est définie par sa vue de côté : à la hauteur
+y (-1 à 1) x est un arc de cercle de rayon 1,17 par les pointes (bombé
+à gauche, centré sur l'axe), la demi-profondeur vaut `0,5 (1 - y y)` et
+en travers c'est la nervure droite ; de chant (spin 0) c'est l'arc, de
+face un oeil. Points gardés avec la probabilité `1 - y y`. Aussi : la
+vitesse de départ est 0,3 rad/s (0,9 avant), les pas 0,05 rad/s
+(centièmes, 0,2 avant), l'inclinaison part de 8 degrés, et un glissé du
+bouton gauche tourne (dx * 0,01 rad, droite = la face proche va à
+droite) et incline (dy / 2 degrés) à la main ; la rotation attend tant
+que le bouton est tenu. Vérifié sous Xvfb avec xdotool : l'image est
+immobile tant qu'il est tenu.

@@ -3066,3 +3066,15 @@ sin(L))`, L the half width at phi, so a rib is a straight line. Dots
 kept with the probability `cos(phi) sin(L) / sin(half-lon)` (the length
 of the chord). Seen under Xvfb at 8 angles: crescents at the rims,
 leaves elsewhere, as before.
+
+Crescent, seventh pass (2026-12-21): the profile must be a regular arc
+of a circle. The strip is now defined by its side view: at height y
+(-1 to 1) the x is a circle arc of radius 1.17 through the tips
+(bulging left, centred on the axis), the half depth is `0.5 (1 - y y)`
+and across it is the straight rib; edge on (spin 0) it is the arc, face
+on an eye. Dots kept with probability `1 - y y`. Also: the start speed
+is 0.3 rad/s (was 0.9), the steps are 0.05 rad/s (hundredths, was 0.2),
+the tilt starts at 8 degrees, and a drag with the left button turns
+(dx * 0.01 rad, right = the near face goes right) and tilts (dy / 2
+degrees) by hand; the spin waits while the button is held. Checked under
+Xvfb with xdotool: the picture is still while held.

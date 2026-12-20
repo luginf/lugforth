@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.21.2
+Lugforth v2026.12.21.3
 =:;============>>
 type 'info' for help
  ok
@@ -3410,13 +3410,14 @@ fin : l'intérieur, vu par l'ouverture, est dessiné comme l'extérieur,
 donc elle peut tourner dans les deux sens. Mêmes touches que la flèche.
 
 `lugforth examples/graphics/spin_illusion/gl_crescent.fs` est un oeil
-plat (une lentille de deux arcs, ses bords sur une boule, des lignes
-droites entre eux) qui tourne autour de la verticale : granuleux, au bord violet lumineux et aux nervures
-discrètes, et au bord de la boule c'est un croissant. Rien ne dit quelle
-face est proche, donc il peut tourner dans les deux sens. Gauche et
-droite poussent la rotation (une poussée contre elle l'arrête d'abord),
-Espace arrête puis repart dans l'autre sens, haut et bas inclinent,
-Échap quitte. Les quatre illusions sont dans
+plat, courbé en un arc de cercle régulier (de profil un croissant, de
+face un oeil), granuleux, au bord violet lumineux et aux nervures
+discrètes, tournant autour de la verticale. Rien ne dit quelle face est
+proche, donc il peut tourner dans les deux sens. Gauche et droite
+changent la rotation par petits pas (une poussée contre elle l'arrête
+d'abord), Espace arrête puis repart dans l'autre sens, haut et bas
+inclinent, un glissé de souris le tourne et l'incline à la main, Échap
+quitte. Les quatre illusions sont dans
 `examples/graphics/spin_illusion/`.
 
 `lugforth examples/graphics/spin_illusion/gl_arrow.fs` est la même illusion avec une

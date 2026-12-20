@@ -13,19 +13,20 @@
 \ limitations under the License.
 
 \ An illusion: a speckled crescent that turns one way or the other, as you look
-\ at it. It is a flat eye (a lens of two arcs, pointed at both ends) wrapped
-\ on a ball, turning round the vertical: at the rim of the ball it is a
-\ crescent.
+\ at it. It is a flat eye (pointed at both ends, round between) bent into a
+\ regular arc: seen edge on it is an arc of a circle, seen face on it is an
+\ eye. It turns round the vertical.
 \   lugforth examples/graphics/spin_illusion/gl_crescent.fs
-\ Left, Right: push the spin that way (the near face of the ball, as the
-\ program means it); the spin first goes to zero, and a new push turns it
-\ the other way. Space: stops, then starts again the other way. Up, Down: the
-\ tilt, from above, through flat to from below. Esc leaves.
+\ Left, Right: push the spin that way (the near face, as the program means
+\ it); the spin first goes to zero, and a new push turns it the other way.
+\ Space: stops, then starts again the other way. Up, Down: the tilt, from
+\ above, through flat to from below. Mouse: drag to turn it by hand (the spin
+\ waits while you hold) and to tilt it. Esc leaves.
 \ Nothing in the picture says what is in front: no perspective, no light, no
-\ hiding, only a speckle on the eye (the far side of the ball is drawn as the
-\ near one) and a thin glowing line along its edge, with faint ribs across. So
-\ the eye chooses, and may change its mind: look at a tip, and think of the
-\ eye as coming to you, or going away.
+\ hiding, only a speckle on the eye (the far side is drawn as the near one) and
+\ a thin glowing line along its edge, with faint ribs across. So the eye
+\ chooses, and may change its mind: look at a tip, and think of the eye as
+\ coming to you, or going away.
 
 opengl
 
@@ -93,7 +94,7 @@ fvariable spin        \ the angle of the crescent, radians
 fvariable tilt-cos   fvariable tilt-sin
 fvariable unit        \ pixels for one unit (the radius of the ball)
 fvariable mid-x   fvariable mid-y
-18 value tilt
+8 value tilt
 fvariable wx   fvariable wy   fvariable wz
 : project ( F: x y z -- sx sy )
    wz sf!  wy sf!  wx sf!
@@ -129,15 +130,15 @@ fvariable ox   fvariable oy   fvariable half-width
    dup 5 lshift xor $ffffffff and  dup to seed
    8 rshift s>f 16777216e f/ ;
 
-( ---- The eye: its two edges on the unit ball, the surface flat between ---- )
-\ A point is a latitude phi and a place t across (-1 to 1). The two edges are
-\ the curves of the ball at longitude +-half-width(phi), the half width falling
-\ from half-lon, in the middle, to 0 at the tips (phi = +-lat-max), as for a
-\ lens. Between them the surface is flat: the point t is on the straight line
-\ joining the two edge points of its latitude (so a rib is a line, not an arc
-\ of a circle). Longitude 0 is the right rim of the ball at spin 0.
-1.30e fconstant lat-max       \ the tips, in latitude (radians)
-0.65e fconstant half-lon      \ the widest half width, in longitude (radians)
+( ---- The eye: a flat strip bent into an arc of a circle ---- )
+\ A point is a height y (-1 to 1, the tips) and a place t across (-1 to 1).
+\ Seen from the side, at spin 0, the strip is an arc of a circle of radius
+\ arc-r through the two tips, bulging to the left. Across, it is flat: the
+\ point t is on the straight line (a rib) of its height, of half depth
+\ half-depth * (1 - y y), so it is pointed at the tips and wide in the middle.
+1.17e fconstant arc-r         \ the radius of the side arc, for tips at y = +-1
+0.50e fconstant half-depth    \ the widest half depth (towards, away from you)
+arc-r arc-r fdup f* 1e f- fsqrt f- fconstant sag   \ how far the middle bulges
 fvariable px   fvariable py   fvariable pz
 : place ( F: x y z -- sx sy )   \ turned by spin round the vertical, then projected
    pz sf!  py sf!  px sf!
@@ -145,15 +146,16 @@ fvariable px   fvariable py   fvariable pz
    py sf@
    px sf@ spin sf@ fsin f*  pz sf@ spin sf@ fcos f* f+
    project ;
-fvariable lt   fvariable lp   fvariable ll
-: lens-share ( F: phi -- k )   lat-max f/ fdup f* 1e fswap f- 0e fmax ;   \ 1 in the middle, 0 at a tip
-: lens-xyz ( F: phi t -- x y z )   \ the point of the ball at latitude phi, across t
-   lt sf!  lp sf!
-   lp sf@ lens-share half-lon f*  ll sf!
-   lp sf@ fcos ll sf@ fcos f*   lp sf@ fsin   lp sf@ fcos ll sf@ fsin f* lt sf@ f* ;
-: surface ( F: phi t -- sx sy )   lens-xyz place ;
+fvariable ly   fvariable lt
+: lens-xyz ( F: y t -- x y z )   \ the point of the strip at height y, across t
+   lt sf!  ly sf!
+   arc-r fdup f* ly sf@ fdup f* f- fsqrt   arc-r fdup f* 1e f- fsqrt f-
+   fnegate sag 2e f/ f+
+   ly sf@
+   1e ly sf@ fdup f* f- half-depth f* lt sf@ f* ;
+: surface ( F: y t -- sx sy )   lens-xyz place ;
 80 constant segments
-: lat ( i -- ) ( F: -- phi )   s>f 2e f* segments s>f f/ 1e f- lat-max f* ;
+: lat ( i -- ) ( F: -- y )   s>f 2e f* segments s>f f/ 1e f- ;
 fvariable edge-t
 : meridian ( F: t -- )   \ one edge, as a polyline
    edge-t sf!
@@ -161,13 +163,10 @@ fvariable edge-t
       i lat edge-t sf@ surface   i 1+ lat edge-t sf@ surface   line
    loop ;
 : outline ( -- )   -1e meridian  1e meridian ;
-fvariable rib-phi
-: parallel ( F: k -- )   \ a faint rib across the eye, at k of the way to the tips
-   lat-max f* rib-phi sf!
-   24 0 do
-      rib-phi sf@  i s>f 12e f/ 1e f-  surface
-      rib-phi sf@  i 1+ s>f 12e f/ 1e f-  surface  line
-   loop ;
+fvariable rib-y
+: parallel ( F: y -- )   \ a faint rib across the strip: a straight line
+   rib-y sf!
+   rib-y sf@ -1e surface  rib-y sf@ 1e surface  line ;
 : parallels ( -- )   -0.75e parallel -0.5e parallel -0.25e parallel 0e parallel
    0.25e parallel 0.5e parallel 0.75e parallel ;
 
@@ -180,11 +179,11 @@ fvariable d-x   fvariable d-y   fvariable d-z
    d-z sf!  d-y sf!  d-x sf!
    made 3 * sfloats dot-places +
    d-x sf@ dup sf!  d-y sf@ dup 4 + sf!  d-z sf@ 8 + sf!  1 +to made ;
-fvariable dp   fvariable dt
-: skin-dot ( -- )   \ a point of the eye, kept in proportion to its area there
-   rnd 2e f* 1e f-  lat-max f*  dp sf!   rnd 2e f* 1e f-  dt sf!
-   rnd  dp sf@ fcos  dp sf@ lens-share half-lon f* fsin f*  half-lon fsin f/  f> if exit then
-   dp sf@ dt sf@ lens-xyz dot, ;
+fvariable dy   fvariable dt
+: skin-dot ( -- )   \ a point of the strip, kept in proportion to its width there
+   rnd 2e f* 1e f-  dy sf!   rnd 2e f* 1e f-  dt sf!
+   rnd  1e dy sf@ fdup f* f-  f> if exit then
+   dy sf@ dt sf@ lens-xyz dot, ;
 : make-dots ( -- )   0 to made   begin skin-dot made dots = until ;
 
 ( ---- Drawing the dots ---- )
@@ -243,26 +242,36 @@ create black 4 sfloats allot   0.02e black sf!  0.01e black 4 + sf!  0.04e black
    $0B71 glDisable drop ;   \ no depth test: drawn in order, nothing hides
 
 ( ---- The loop ---- )
-9 value speed       \ tenths of a radian a second; negative: the near face goes right
+30 value speed      \ hundredths of a radian a second; negative: the near face goes right
 : key-hit ( k -- f )   dup pressed? if unpress -1 else drop 0 then ;
 0 value resume      \ the spin before the stop
 : push ( n -- )   \ more spin that way; across zero it stops there
-   speed +  dup speed * 0< if drop 0 then  31 min -31 max to speed ;
+   speed +  dup speed * 0< if drop 0 then  300 min -300 max to speed ;
+0 value held   0 value last-x   0 value last-y   \ the mouse: a drag turns it by hand
+: mouse-turn ( -- )
+   LEFT-BUTTON pressed? if
+      held if
+         mouse-x last-x - negate s>f 0.01e f* spin sf@ f+ spin sf!   \ right: the near face goes right
+         mouse-y last-y - 2 /  dup tilt + 36 min -36 max to tilt   2 * last-y + to last-y
+      else  mouse-y to last-y  then
+      -1 to held   mouse-x to last-x
+   else  0 to held  then ;
 : control ( -- )
+   mouse-turn
    key-space key-hit if
-      speed if speed to resume  0 to speed else resume negate dup 0= if drop -9 then to speed then
+      speed if speed to resume  0 to speed else resume negate dup 0= if drop -30 then to speed then
    then
-   key-left key-hit if 2 push then
-   key-right key-hit if -2 push then
+   key-left key-hit if 5 push then
+   key-right key-hit if -5 push then
    key-up key-hit if tilt 3 - -36 max to tilt then
    key-down key-hit if tilt 3 + 36 min to tilt then ;
-: animate ( F: seconds -- )   speed s>f 10e f/ f*  spin sf@ f+ spin sf! ;
-: step ( -- )   dt 0 max 100 min s>f 1000e f/ animate ;
+: animate ( F: seconds -- )   speed s>f 100e f/ f*  spin sf@ f+ spin sf! ;
+: step ( -- )   dt 0 max 100 min s>f 1000e f/ held if fdrop else animate then ;   \ held by the mouse: still
 
 : demo ( -- )
    800 600 gl-screen   s" Which way does it turn?" title
    prepare  0e spin sf!
-   ." Space: stop, then go the other way. Left Right: push the spin (through zero). Up Down: tilt. Esc: leave." cr
+   ." Space: stop, then go the other way. Left Right: push the spin (through zero). Up Down: tilt. Mouse: drag to turn and tilt. Esc: leave." cr
    begin
       events control step draw gl-flip
    key-esc pressed? quit? or until
