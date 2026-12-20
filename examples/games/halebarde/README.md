@@ -11,7 +11,7 @@ library on Haiku). Its texts are in English, or in French, chosen at
 the end of the menu View (Affichage), kept for the next time. At first
 you play white against the computer. The menu Game gives you either
 side, two players, or the computer against itself (with a pause); Level
-gives each side of the computer its level, Variants the rule of a turn.
+gives each side of the computer its level (1 to 5), Variants the rule of a turn.
 
 The menu View draws the pieces as pictures or with the symbols of
 the first board (soldier a cross, archer a cross between two bars,
@@ -105,6 +105,8 @@ counts for little more than one in reserve.
 | 1 | its turn, with a large random part |
 | 2 | its turn |
 | 3 (at first) | its best turns and the reply of the other side |
+| 4 | the same, then its own best turn after each of the best replies (three turns deep) |
+| 5 | the same with more turns kept at each step, and slower |
 
 Turns of more than 2 actions are built action by action, keeping only
 the best beginnings, so a turn that needs a dull first step to pay can
@@ -119,6 +121,16 @@ the games without a winner after 160 turns:
 | 3 | 3 | 40 | 15 | 23 | 2 | 52 |
 | 3 | 2 | 20 | 13 | 7 | 0 | 42 |
 | 2 | 3 | 20 | 4 | 15 | 1 | 46 |
+
+Levels 4 and 5 (2026-12-20), rule 2, 10 games with each colour (white
+moves first and wins less): level 4 won 12 games of 20 against level 3
+(and 1 draw), level 5 won 12 of 20 against level 4. Those are few games
+(about 11 points either way), so they say "a little better", not how
+much. A first try that only widened the search of level 3 (more turns
+kept, a wider reply) won no more than level 3 (8 of 20 for level 4, 4
+of 10 as white for level 5): the judgement of a position, not the width,
+was the limit, so the levels 4 and 5 look one turn further. A turn of
+level 5 takes a few seconds on a PC (the web build is slower).
 
 Level 3 wins 28 games of 40 against level 2. At equal level neither side
 is far ahead, black a little.

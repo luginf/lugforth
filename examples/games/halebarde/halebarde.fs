@@ -51,7 +51,7 @@
 \   actions-left ( -- n )    winner ( -- s | -1 )
 \   turn-rule ( -- n )       0 to 3, above; set with `to`, before new-game
 \   think-turn ( -- n )      the computer's turn: n actions in turn-buf
-\   level ( -- n )           1 to 3
+\   level ( -- n )           1 to 5
 
 decimal
 
@@ -431,7 +431,9 @@ create strengths
    250 ,  1 ,  0 ,
     20 ,  1 ,  0 ,
      4 , 32 , 40 ,
-3 constant levels
+     2 , 48 , 56 ,
+     0 , 64 , 64 ,
+5 constant levels
 : strength! ( -- )
    level 1 max levels min 1- 3 * cells strengths +
    dup @ to noise  cell+ dup @ to keep#  cell+ @ to reply# ;
@@ -582,7 +584,7 @@ create cand 8 cells allot   0 value cand-n
 ( ---- Long turns: built action by action, the best beginnings kept ---- )
 \ A node: score, position hash, length, 8 actions, state. A bank keeps the
 \ best nodes, the best first: its count, its size, their order, the nodes.
-64 constant bank-max
+160 constant bank-max
 11 cells state# + constant node#
 2 cells bank-max cells + bank-max node# * + constant bank#
 : bank-n ( b -- a ) ;
@@ -605,7 +607,10 @@ create cand 8 cells allot   0 value cand-n
    slot i b bank-slot !
    slot b slot>node to node   sc node n-score !  h node n-hash !  node ;
 
-create bank-a bank# allot   create bank-b bank# allot   create bank-best bank# allot
+create bank-a bank# allot   create bank-b bank# allot
+create bank-best1 bank# allot   create bank-best2 bank# allot
+bank-best1 value best-bank   \ where `beam` keeps the whole turns: the second bank is for the level 4 and 5 look at a third turn
+: bank-best ( -- a )   best-bank ;
 bank-a value from-bank   bank-b value to-bank
 : full-hash ( -- h )   0  153 0 do i 151 <> if 31 * i g@ + 2147483647 and then loop ;
 : node! {: m parent node | len -- :}   \ the node: its parent's actions, then m
@@ -646,20 +651,38 @@ create root-node node# allot
    repeat
    root-node n-state st state# move   top-score ;
 
-0 value width#   0 value long-keep#   0 value long-reply#
+0 value width#   0 value long-keep#   0 value long-reply#   0 value long-k2#   0 value long-w3#
 0 value beam-always   \ for measures: the long search for the rule 0 too
-\ level: width of the beam, turns kept, width of the reply (0: none)
+\ level: width of the beam, turns kept, width of the reply (0: none), then for the levels 4 and 5
+\ only: the turns of the reply kept, and the width of the beam of my turn after each (0: stop at the reply)
 create long-strengths
-    3 ,  1 , 0 ,
-   12 ,  1 , 0 ,
-   24 , 12 , 4 ,
+    3 ,  1 , 0 , 0 , 0 ,
+   12 ,  1 , 0 , 0 , 0 ,
+   24 , 12 , 4 , 0 , 0 ,
+   24 ,  8 , 6 , 3 , 6 ,
+   24 , 12 , 8 , 5 , 10 ,
 create chosen node# allot
 : take-node ( node -- )   \ its actions are the turn
    chosen node# move
    chosen n-len @ 0 ?do chosen n-acts i cells + @ turn+ loop ;
+: deeper {: w2 k2 w3 | opp best v node -- v :}
+   \ the side to play, looking at its k2 best turns and at my best turn after each: what it gets
+   side to opp   win-score negate 2* to best
+   keep-state
+   bank-best2 to best-bank   w2 k2 win-score 4 * beam drop
+   best-bank bank-n @ 0 ?do
+     i best-bank bank-node to node   node n-state st state# move
+     winner opp = if win-score to v
+     else end-turn  w3 0 win-score 4 * beam negate to v then
+     v best > if v to best then
+   loop
+   bank-best1 to best-bank
+   back-state
+   best win-score negate 2* = if opp opp 1 xor judge else best then ;
 : long-turn {: | me best bi v node -- :}
-   level 1 max levels min 1- 3 * cells long-strengths +
-   dup @ to width#  cell+ dup @ to long-keep#  cell+ @ to long-reply#
+   level 1 max levels min 1- 5 * cells long-strengths +
+   dup @ to width#  cell+ dup @ to long-keep#  cell+ dup @ to long-reply#
+   cell+ dup @ to long-k2#  cell+ @ to long-w3#
    side to me
    width# long-keep# win-score 4 * beam drop
    long-reply# 0> st-turns c@ 1 > and if
@@ -669,7 +692,8 @@ create chosen node# allot
        i bank-best bank-node to node   node n-state st state# move
        winner me = if i to bi leave then
        end-turn
-       long-reply# 0 best negate beam negate to v
+       long-k2# 0> if   long-reply# long-k2# long-w3# deeper negate
+       else long-reply# 0 best negate beam negate then to v
        v best > if v to best  i to bi then
      loop
      chosen n-state st state# move

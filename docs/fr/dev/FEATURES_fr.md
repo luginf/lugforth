@@ -2946,3 +2946,39 @@ mainteneur préfère un programme qui ne demande que les fichiers de son
 dossier à un fichier partagé (pas de fragmentation), au prix du code
 répété, donc un correctif va dans les deux. Essayé sous Xvfb : la démo,
 et des glissés sur la fenêtre du générateur.
+
+### Cadrans en 3D - 2026-12-20
+
+Les cadrans sont ombrés en un seul gris, d'après une image donnée par le
+mainteneur (un bouton clair, un petit repère près du bord, des tirets
+autour, pas de couleur) : une ombre douce, un bord fin, et douze disques
+de `ui-polygon` (40 points, bords lissés) qui rétrécissent vers le haut à
+gauche en s'éclaircissant, si bien que le bouton semble éclairé d'en haut
+à gauche ; un court repère sombre montre la valeur, et 21 tirets autour
+du cadran sont sombres jusqu'à la valeur, gris clair après. Pas d'image ni
+de nouveau mot de `ui`, seulement `ui-polygon` et `ui-line` (environ 110
+polygones pour les neuf cadrans, redessinés à chaque mouvement de souris :
+aucun retard vu sous Xvfb). Le même code est dans `ui_dials.fs` et dans la
+copie de `ui_glitch.fs`.
+
+### Halebarde : niveaux 4 et 5 - 2026-12-20
+
+Le mainteneur battait facilement le niveau 3. `halebarde.fs` a
+maintenant 5 niveaux (`levels`, `strengths` et `long-strengths` ont 5
+lignes ; les tables longues ont deux colonnes de plus). Élargir le niveau
+3 (faisceau de 48 à 96, plus de tours gardés) n'a rien donné (niveau 4 :
+8 sur 20, niveau 5 : 4 sur 10 contre le niveau 3), donc les niveaux 4 et
+5 voient plus loin : après chacun de ses meilleurs tours et des k2
+meilleures réponses, `deeper` (nouveau) lance un faisceau pour son propre
+tour suivant, et la réponse est jugée par cela (un troisième coup) ;
+`bank-best` est devenu `best-bank`, un pointeur, pour que les tours gardés
+des deux coups tiennent dans deux banques. Niveau 4 : faisceau 24, 8
+gardés, réponse large de 6, 3 réponses, mon tour large de 6 ; niveau 5 :
+24, 12, 8, 5, 10. Mesuré avec `halebarde_selfplay.fs`, 10 parties par
+couleur, règle 2 : 4 contre 3 : 12 sur 20 (+1 nulle) ; 5 contre 4 : 12 sur
+20. Environ 11 points d'incertitude : « un peu mieux ». Un tour coûte
+quelques secondes (niveau 5 environ 0,8 s par tour en auto-jeu sur le PC
+de dev). Le menu Niveau a cinq lignes par camp (coches 24 à 27), les
+touches 1 à 5 règlent les deux camps, les préférences acceptent 1 à 5 ;
+`halebarde_tests.fs` 96 vérifications. Pas mesuré contre un humain ; pas
+essayé sur le web ni avec SDL2 (`gfx_halebarde.fs` partage les menus).

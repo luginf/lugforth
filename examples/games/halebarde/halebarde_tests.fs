@@ -186,6 +186,11 @@ compared 100 > -1 t=   bad 0 t=
 3 to level   3 self-play  legal? -1 t=
 two-each  13 2 sq 0 watchman on   3 0 st-entered + c!
 think-turn drop play-turn   winner 0 t=   \ a long turn finds the win
+4 to level   new-game   two-each  13 2 sq 0 watchman on   3 0 st-entered + c!
+think-turn drop play-turn   winner 0 t=   \ level 4 too
+5 to level   new-game   two-each  13 2 sq 0 watchman on   3 0 st-entered + c!
+think-turn drop play-turn   winner 0 t=   \ and level 5
+3 to level
 1 to level   mirror-game   bad 0 t=
 2 to level   mirror-game   bad 0 t=
 0 to turn-rule

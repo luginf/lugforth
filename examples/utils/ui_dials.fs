@@ -52,21 +52,57 @@ variable dial-cx   variable dial-cy   variable dial-deg   variable dial-sc   var
 : dial-angle ( v -- deg )   270 100 */ 225 swap - ;        \ 225 degrees at 0, -45 at 100
 : dial-snap ( v i -- v' )   cells dial-steps + @ ?dup if  >r r@ * 50 + 100 / 100 r> */  then ;
 
-: dial-center ( i -- x y )   dial-cols /mod  dial-cell * dial-r + 24 +  swap dial-cell * dial-cell 2/ +  swap ;
+: dial-center ( i -- x y )   dial-cols /mod  dial-cell * dial-r + 30 +  swap dial-cell * dial-cell 2/ +  swap ;
 : dial-text ( a u scale y -- )   \ text centred on the column of the dial, in the ink
    dial-ty !  dup ui-print-scale  dial-sc !
    dup 4 * dial-sc @ *  dial-cx @ swap -  dial-ty @ ui-print ;
+
+\ A disc, filled with the ink: a polygon of 40 points (sixteenths of a pixel).
+create dial-pts   80 cells allot
+create dial-cos   40 cells allot   create dial-sn   40 cells allot
+: dial-table ( -- )   40 0 do  i 9 *  dup 90 + dial-sin i cells dial-cos + !  dial-sin i cells dial-sn + !  loop ;
+dial-table
+variable dial-dx   variable dial-dy   variable dial-dr
+: dial-disc ( x y r rgb -- )
+   ui-ink  dial-dr !  dial-dy !  dial-dx !
+   40 0 do
+      dial-dx @  i cells dial-cos + @ dial-dr @ 1000 */ +  16 *   i 2* cells dial-pts + !
+      dial-dy @  i cells dial-sn + @  dial-dr @ 1000 */ -  16 *   i 2* 1+ cells dial-pts + !
+   loop
+   dial-pts 40 ui-polygon ;
+: dial-grey ( v -- rgb )   dup 8 lshift  over 16 lshift or  swap 3 + 255 min or ;   \ a neutral grey
+
+12 constant dial-steps#
+: dial-body ( -- )   \ a soft shadow, a thin rim, then light discs shrinking towards the top left
+   dial-cx @ 2 +  dial-cy @ 4 +  dial-r 2 +  $e4e4e6 dial-disc
+   dial-cx @ 1 +  dial-cy @ 2 +  dial-r 1 +  $cfcfd3 dial-disc
+   dial-cx @  dial-cy @  dial-r 1+  $b4b4ba dial-disc
+   dial-steps# 0 do
+      dial-cx @ i dial-r * 60 / -   dial-cy @ i dial-r * 60 / -
+      dial-r i dial-r * dial-steps# 1+ / -
+      200 i 55 * dial-steps# 1- / +  dial-grey  dial-disc
+   loop ;
+: dial-ticks ( v -- )   \ dashes round the dial, darker up to the value
+   21 0 do
+      i 5 * dial-angle dial-deg !
+      dup i 5 * >= if $383840 else $c4c4ca then ui-ink  2 ui-pen
+      dial-cx @ dial-deg @ 90 + dial-sin dial-r 6 + 1000 */ +
+      dial-cy @ dial-deg @ dial-sin dial-r 6 + 1000 */ -
+      dial-cx @ dial-deg @ 90 + dial-sin dial-r 11 + 1000 */ +
+      dial-cy @ dial-deg @ dial-sin dial-r 11 + 1000 */ -   ui-line
+   loop drop ;
 : dial-draw ( i -- )
    dup dial-center dial-cy ! dial-cx !
-   $a8a8a8 ui-ink  3 ui-pen  dial-cx @ dial-cy @ dial-r ui-circle
-   dup dial@ dial-angle dial-deg !
-   $2060d0 ui-ink  4 ui-pen
-   dial-cx @ dial-deg @ 90 + dial-sin dial-r 2 / 1000 */ +   dial-cy @ dial-deg @ dial-sin dial-r 2 / 1000 */ -
-   dial-cx @ dial-deg @ 90 + dial-sin dial-r 1000 */ +       dial-cy @ dial-deg @ dial-sin dial-r 1000 */ -
+   dial-body
+   dup dial@  dup dial-ticks
+   dial-angle dial-deg !
+   $34343c ui-ink  4 ui-pen
+   dial-cx @ dial-deg @ 90 + dial-sin dial-r 55 * 100 / 1000 */ +   dial-cy @ dial-deg @ dial-sin dial-r 55 * 100 / 1000 */ -
+   dial-cx @ dial-deg @ 90 + dial-sin dial-r 85 * 100 / 1000 */ +  dial-cy @ dial-deg @ dial-sin dial-r 85 * 100 / 1000 */ -
    ui-line
    $202020 ui-ink
-   dup dial-name-xt execute  1 dial-cy @ dial-r - 14 - dial-text
-   dial-text-xt execute      2 dial-cy @ dial-r + 8 + dial-text ;
+   dup dial-name-xt execute  1 dial-cy @ dial-r - 26 - dial-text
+   dial-text-xt execute      2 dial-cy @ dial-r + 12 + dial-text ;
 : dials-draw ( -- )   ui-erase  dial-n 0 ?do i dial-draw loop ;
 
 : dials-mouse ( -- )   \ the mouse on the canvas: a drag up or down turns the dial under it

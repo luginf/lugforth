@@ -22,7 +22,7 @@
 \ Click a piece (on the field, or in your reserve at the side), then where
 \ it goes: a dot is a move, a red frame an attack.
 \ Keys: space end of turn, u take back, n new game, f sides, p pause,
-\ 1 to 3 the level of the computer.
+\ 1 to 5 the level of the computer.
 
 \ gfx_halebarde.fs says these ui words with SDL2, then loads this file.
 [defined] halebarde-gfx 0= [if] ui [then]
@@ -35,7 +35,7 @@ include ../ui_prefs.fs
 44 value cell-size
 0 value board-x   0 value board-y     \ the top left of the field on the canvas
 0 value w-status   0 value w-info
-create w-ticks 24 cells allot   \ levels of white 0-2, of black 3-5, the four games 6-9,
+create w-ticks 28 cells allot   \ levels of white 0-2 and 24-25 (4, 5), of black 3-5 and 26-27, the four games 6-9,
    \ pause 10, rules 12-15 (2 and 3 pieces of any corps: 11 and 21), pieces 16-17,
    \ board 18-19, numbers 20, languages 22-23
 0 value hide-coords   \ true: no row numbers, no column letters
@@ -338,6 +338,8 @@ create text 100 allot   0 value text#
 : ticked? ( i -- f )
    dup 3 < if 1+ 0 side-level@ = exit then
    dup 6 < if 2 - 1 side-level@ = exit then
+   dup 24 28 within if   \ the levels 4 and 5: white 24, 25, black 26, 27
+     24 - 2 /mod swap 4 + swap side-level@ = exit then
    dup 12 16 within if   \ with twin-rule, rules 0 and 1 are the other two lines
      12 - dup turn-rule =  swap 2 < twin-rule 0<> and 0= and exit then
    dup 11 = if drop turn-rule 0= twin-rule 0<> and exit then
@@ -348,7 +350,7 @@ create text 100 allot   0 value text#
         16 of piece-style 0= endof  17 of piece-style 1 = endof
         18 of full-board 0= endof  19 of full-board 0<> endof
         22 of lang 0= endof  23 of lang 0<> endof  0 swap endcase ;
-: ticks ( -- )   24 0 do i ticked? i tick-at @ ui-value! loop ;
+: ticks ( -- )   28 0 do i ticked? i tick-at @ ui-value! loop ;
 : refresh ( -- )   layout ui-erase board-backdrop draw-board status ;
 
 ( ---- The computer: one action after the other, to be seen ---- )
@@ -405,8 +407,8 @@ defer next-tick
 : two! ( -- )   -1 players ;        : computers! ( -- )   both-sides players ;
 : pause! ( -- )   paused 0= to paused  refresh ticks ;
 : level! ( n s -- )   2dup side-level!  if s" levelb" else s" levelw" then pref!  refresh ticks ;
-: white-1 1 0 level! ;   : white-2 2 0 level! ;   : white-3 3 0 level! ;
-: black-1 1 1 level! ;   : black-2 2 1 level! ;   : black-3 3 1 level! ;
+: white-1 1 0 level! ;   : white-2 2 0 level! ;   : white-3 3 0 level! ;   : white-4 4 0 level! ;   : white-5 5 0 level! ;
+: black-1 1 1 level! ;   : black-2 2 1 level! ;   : black-3 3 1 level! ;   : black-4 4 1 level! ;   : black-5 5 1 level! ;
 : both-levels ( n -- )   dup 0 level!  1 level! ;
 : pieces! ( n -- )   dup to piece-style  s" pieces" pref!  refresh ticks ;
 : pictures 0 pieces! ;   : symbols 1 pieces! ;
@@ -427,7 +429,7 @@ defer next-tick
      [char] n of new-game! endof
      [char] f of sides! endof
      [char] p of pause! endof
-     dup [char] 1 [char] 4 within if dup [char] 0 - both-levels then
+     dup [char] 1 [char] 6 within if dup [char] 0 - both-levels then
    endcase ;
 \ The menus cannot be renamed: another language makes the window again.
 \ Here ui-run ends and the end of this file builds the window again;
@@ -519,13 +521,19 @@ On traverse ses pions, pas ceux de l'adversaire.|
      s" Ordinateur blanc : 1 (facile)" s" White computer: 1 (easy)" tr
        ['] white-1 ui-check-item 0 tick-at !
      s" Ordinateur blanc : 2" s" White computer: 2" tr ['] white-2 ui-check-item 1 tick-at !
-     s" Ordinateur blanc : 3 (fort)" s" White computer: 3 (strong)" tr
-       ['] white-3 ui-check-item 2 tick-at !
+     s" Ordinateur blanc : 3" s" White computer: 3" tr ['] white-3 ui-check-item 2 tick-at !
+     s" Ordinateur blanc : 4 (fort)" s" White computer: 4 (strong)" tr
+       ['] white-4 ui-check-item 24 tick-at !
+     s" Ordinateur blanc : 5 (très fort, lent)" s" White computer: 5 (strongest, slow)" tr
+       ['] white-5 ui-check-item 25 tick-at !
      s" Ordinateur noir : 1 (facile)" s" Black computer: 1 (easy)" tr
        ['] black-1 ui-check-item 3 tick-at !
      s" Ordinateur noir : 2" s" Black computer: 2" tr ['] black-2 ui-check-item 4 tick-at !
-     s" Ordinateur noir : 3 (fort)" s" Black computer: 3 (strong)" tr
-       ['] black-3 ui-check-item 5 tick-at !
+     s" Ordinateur noir : 3" s" Black computer: 3" tr ['] black-3 ui-check-item 5 tick-at !
+     s" Ordinateur noir : 4 (fort)" s" Black computer: 4 (strong)" tr
+       ['] black-4 ui-check-item 26 tick-at !
+     s" Ordinateur noir : 5 (très fort, lent)" s" Black computer: 5 (strongest, slow)" tr
+       ['] black-5 ui-check-item 27 tick-at !
    ]ui-menu
    s" Variantes" s" Variants" tr ui-menu[
      s" Tout un corps (règle actuelle)" s" A whole kind (current rule)" tr
@@ -555,8 +563,8 @@ On traverse ses pions, pas ceux de l'adversaire.|
 
 : load-prefs ( -- )
    s" halebarde" prefs-app
-   3 s" levelw" pref@  dup 1 4 within if 0 side-level! else drop then
-   3 s" levelb" pref@  dup 1 4 within if 1 side-level! else drop then
+   3 s" levelw" pref@  dup 1 6 within if 0 side-level! else drop then
+   3 s" levelb" pref@  dup 1 6 within if 1 side-level! else drop then
    0 s" twin" pref@  0<> to twin-rule
    0 s" pieces" pref@  0<> 1 and to piece-style
    0 s" view" pref@  0<> to full-board

@@ -2957,3 +2957,36 @@ prefers a program that needs only the files of its own folder to
 one shared file (no fragmentation), at the price of the repeated code,
 so a fix goes in both. Tried under Xvfb: the demo, and drags on the
 glitch window.
+
+### 3D dials - 2026-12-20
+
+The dials are shaded in one grey, after a picture the maintainer gave
+(a light knob, a short mark near the rim, dashes round it, no colour): a
+soft shadow, a thin rim, and twelve discs of `ui-polygon` (40 points,
+smooth edges) that shrink towards the top left and get lighter, so the
+knob looks lit from above left; a short dark mark shows the value, and 21
+dashes round the dial are dark up to the value, light grey after. No
+image and no new `ui` word, only `ui-polygon` and `ui-line` (about 110
+polygons for the nine dials, redrawn at each mouse move: no lag seen
+under Xvfb). The same code is in `ui_dials.fs` and in the copy inside
+`ui_glitch.fs`.
+
+### Halebarde: levels 4 and 5 - 2026-12-20
+
+The maintainer beat level 3 easily. `halebarde.fs` now has 5 levels
+(`levels`, `strengths` and `long-strengths` have 5 rows; the long
+tables gained two columns). Widening level 3 (beam 48 to 96, more turns
+kept) did not help (level 4 8 of 20 and level 5 4 of 10 against level 3),
+so the levels 4 and 5 look deeper: after each of its best turns and the
+k2 best replies, `deeper` (new) runs a beam of its own next turn and the
+reply is judged by that (a third ply); `bank-best` became `best-bank`,
+a pointer, so that the kept turns of the two plies sit in two banks. Level 4:
+beam 24, keep 8, reply 6 wide, 3 replies, my turn 6 wide; level 5: 24,
+12, 8, 5, 10. Measured with `halebarde_selfplay.fs`, 10 games each colour,
+rule 2: 4 against 3: 12 of 20 (+1 draw); 5 against 4: 12 of 20. About 11
+points of uncertainty: "a little better". A turn costs a few seconds
+(level 5 about 0.8 s a turn in self play on the dev PC). The menu Level has
+five lines a side (ticks 24 to 27), the keys 1 to 5 set both sides, the
+preferences accept 1 to 5; `halebarde_tests.fs` 96 checks. Not measured
+against a human; not tried on the web or with SDL2 (`gfx_halebarde.fs`
+shares the menus).
