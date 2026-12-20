@@ -1265,3 +1265,14 @@ caisse. Construit et testé avec rustc 1.102.0-nightly du 2026-12-09.
 - Manque: `see` ne montre pas le source d'une primitive (comme
   `lugforth-mini`); une nouvelle primitive en C doit être ajoutée ici
   aussi; absent des releases.
+
+### Construire IUP avec clang seul - 2026-12-20
+
+`ports/iup/Makefile` appelait `gcc` et `g++` par leur nom, donc échouait
+là où il n'y a que clang (le PureDarwin du mainteneur ; Termux aussi). Il
+prend maintenant `gcc`/`g++` s'ils existent et `clang`/`clang++` sinon
+(`LUGCC`, `LUGCXX`, à fixer à la main si besoin). Vérifié sous Linux avec
+les deux paires : les tests de `ui` passent. Pas vérifié sur PureDarwin.
+Attention : le pilote Cocoa (les fichiers `.m`, les frameworks) demande
+l'AppKit de macOS, que PureDarwin n'a pas : seul `make GTK=1`, avec GTK3
+et un serveur X, peut y marcher.

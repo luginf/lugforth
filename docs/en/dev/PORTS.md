@@ -1186,3 +1186,14 @@ Built and tested with rustc 1.102.0-nightly of 2026-12-09.
   C keeps the fault state per thread, here it is shared).
 - Missing: `see` shows no source for a primitive (as `lugforth-mini`);
   a new primitive in C must be added here too; not in the releases.
+
+### Building IUP with clang only - 2026-12-20
+
+`ports/iup/Makefile` called `gcc` and `g++` by name, so it failed where
+only clang exists (the maintainer's PureDarwin; Termux is the same). It
+now takes `gcc`/`g++` when they are found and `clang`/`clang++` if not
+(`LUGCC`, `LUGCXX`, to be set by hand if needed). Checked on Linux with
+both pairs: the `ui` tests pass. Not checked on PureDarwin. Beware that
+the Cocoa driver (the `.m` files, the frameworks) needs the AppKit of
+macOS, which PureDarwin does not have: there only `make GTK=1`, with GTK3
+and an X server, can work.

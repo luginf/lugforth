@@ -17,6 +17,11 @@ IUP_SRC ?= $(OUT)/src
 E = $(IUP_SRC)/iup/external
 LIB = $(OUT)/liblugiup.so
 
+# gcc and g++ when there are, else clang and clang++ (PureDarwin and Termux have clang only):
+# make LUGCC=clang LUGCXX=clang++ to choose.
+LUGCC ?= $(shell command -v gcc >/dev/null 2>&1 && echo gcc || echo clang)
+LUGCXX ?= $(shell command -v g++ >/dev/null 2>&1 && echo g++ || echo clang++)
+
 UNAME := $(shell uname -s)
 ifeq ($(UNAME),Haiku)
 PRIVATE = /boot/system/develop/headers/private
@@ -78,12 +83,12 @@ SKIP = %/iupgtk_tray_xembed.c
 OBJECTS = $(patsubst $(E)/src/%,$(OUT)/obj/%.o,$(filter-out $(SKIP),$(SOURCES))) $(OUT)/obj/lugiup.c.o
 
 objects: $(OBJECTS)
-	g++ -shared $(OBJECTS) $(LIBS) -o $(LIB)
+	$(LUGCXX) -shared $(OBJECTS) $(LIBS) -o $(LIB)
 	$(STRIP) $(LIB)
 
 $(OUT)/obj/%.c.o: $(E)/src/%.c
 	@mkdir -p $(dir $@)
-	gcc $(CFLAGS_IUP) -w -c $< -o $@
+	$(LUGCC) $(CFLAGS_IUP) -w -c $< -o $@
 
 $(OUT)/obj/%.m.o: $(E)/src/%.m
 	@mkdir -p $(dir $@)
@@ -91,11 +96,11 @@ $(OUT)/obj/%.m.o: $(E)/src/%.m
 
 $(OUT)/obj/%.cpp.o: $(E)/src/%.cpp
 	@mkdir -p $(dir $@)
-	g++ $(CFLAGS_IUP) -w -c $< -o $@
+	$(LUGCXX) $(CFLAGS_IUP) -w -c $< -o $@
 
 $(OUT)/obj/lugiup.c.o: lugiup.c canvas.h pixels.h forthcode.h ../baremetal/font8x8.h Makefile
 	@mkdir -p $(dir $@)
-	gcc $(CFLAGS_IUP) -Wall -Wextra -c $< -o $@
+	$(LUGCC) $(CFLAGS_IUP) -Wall -Wextra -c $< -o $@
 
 LUGFORTH = $(TOP)/out/posix/lugforth
 XVFB = $(if $(DISPLAY)$(filter Haiku,$(shell uname -s)),,xvfb-run -a)
