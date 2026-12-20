@@ -164,14 +164,15 @@ granuleuse coupée par une couronne de cinq pointes, au bord lumineux et
 fin : l'intérieur, vu par l'ouverture, est dessiné comme l'extérieur,
 donc elle peut tourner dans les deux sens. Mêmes touches que la flèche.
 
-`lugforth examples/graphics/spin_illusion/gl_crescent.fs` est un
-croissant plat granuleux, tournant autour de son milieu vertical, au
-bord violet lumineux et aux nervures discrètes : la face lointaine de la
-plaque est dessinée comme la proche, donc il peut tourner dans les deux
-sens. Mêmes
-touches que la flèche, mais une poussée contre la rotation l'arrête
-d'abord, et Espace arrête puis repart dans l'autre sens. Les quatre
-illusions sont dans `examples/graphics/spin_illusion/`.
+`lugforth examples/graphics/spin_illusion/gl_crescent.fs` est un oeil
+plat (une lentille de deux arcs, ses bords sur une boule, des lignes
+droites entre eux) qui tourne autour de la verticale : granuleux, au bord violet lumineux et aux nervures
+discrètes, et au bord de la boule c'est un croissant. Rien ne dit quelle
+face est proche, donc il peut tourner dans les deux sens. Gauche et
+droite poussent la rotation (une poussée contre elle l'arrête d'abord),
+Espace arrête puis repart dans l'autre sens, haut et bas inclinent,
+Échap quitte. Les quatre illusions sont dans
+`examples/graphics/spin_illusion/`.
 
 `lugforth examples/graphics/spin_illusion/gl_arrow.fs` est la même illusion avec une
 flèche en 3D: un contour lumineux et un pointillé, rien ne dit quel

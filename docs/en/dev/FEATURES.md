@@ -3033,3 +3033,36 @@ so it passes edge-on (a line) and comes back mirrored. Centre line
 kept with probability `env` (uniform on the plate), 45000 of them, edges
 and 7 ribs as before. The sphere and cylinder versions (the earlier
 passes) are gone. Seen under Xvfb at several angles, like the picture.
+
+Crescent, fourth pass (2026-12-20): the maintainer wanted the first
+version (the lune of a sphere) but with a flat surface: "everything that
+moves is the outside". So the 45000 dots are fixed points of the unit
+disc, never moved, and the vertex shader keeps a dot only where the
+strip is: at height y, x between the extremes of `r cos(a)`, `a` from
+`spin` to `spin + span` (`r = sqrt(1 - y y)`; the rim `+-r` counts when
+the range holds a multiple of pi). The outline is still the two
+meridians, plus the rim half circle when it is an edge (`silhouette`).
+No tilt any more (Up and Down removed): the flat dots would not follow.
+A `||` inside an `r|` shader ends the string: write it with a boolean.
+Seen under Xvfb at six angles; the earlier flat, bent and cylinder
+versions are gone.
+
+Crescent, fifth pass (2026-12-21): the maintainer drew the shape, a flat
+eye (lens of two arcs), "wrapped on a sphere, the shape stays flat". So
+the eye is mapped on the unit ball: latitude phi in +-1.30 rad, longitude
+`t * half-lon * (1 - (phi / lat-max)^2)` for t across from -1 to 1 (half
+width 0.65 rad in the middle, 0 at the tips). 45000 dots, kept with the
+probability `cos(phi) * share` (uniform on the ball); edges, 7 ribs, the
+tilt, the stop at zero and Space as before. At spin 0 the eye is on the
+right rim of the ball: a crescent; elsewhere a lens or a leaf. Seen under
+Xvfb at six angles. The earlier four passes (lune, plate, fixed dots,
+flat) are gone.
+
+Crescent, sixth pass (2026-12-21): "two points joined on the edges must
+make a line, not an arc of a circle". The two edges stay on the ball
+(longitude +-half width), but the surface between them is ruled by
+straight chords: the point t is `(cos(phi) cos(L), sin(phi), t cos(phi)
+sin(L))`, L the half width at phi, so a rib is a straight line. Dots
+kept with the probability `cos(phi) sin(L) / sin(half-lon)` (the length
+of the chord). Seen under Xvfb at 8 angles: crescents at the rims,
+leaves elsewhere, as before.

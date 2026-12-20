@@ -12,18 +12,20 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-\ An illusion: a speckled crescent, a flat crescent plate (a leaf bent in its plane,
-\ turned round its middle) that turns one way or the other, as you look at it.
+\ An illusion: a speckled crescent that turns one way or the other, as you look
+\ at it. It is a flat eye (a lens of two arcs, pointed at both ends) wrapped
+\ on a ball, turning round the vertical: at the rim of the ball it is a
+\ crescent.
 \   lugforth examples/graphics/spin_illusion/gl_crescent.fs
-\ Left, Right: push the spin that way (the near face of the crescent, as the
+\ Left, Right: push the spin that way (the near face of the ball, as the
 \ program means it); the spin first goes to zero, and a new push turns it
-\ the other way. Space: stops, then starts again the other way. Up, Down: the tilt, from above, through flat to from below. Esc
-\ leaves.
+\ the other way. Space: stops, then starts again the other way. Up, Down: the
+\ tilt, from above, through flat to from below. Esc leaves.
 \ Nothing in the picture says what is in front: no perspective, no light, no
-\ hiding, only a speckle on the skin of the leaf (the far side of the strip is
-\ drawn as the near one) and a thin glowing line along its two edges, with
-\ faint ribs across. So the eye chooses, and may change its mind: look at
-\ the tip, and think of the strip as coming to you, or going away.
+\ hiding, only a speckle on the eye (the far side of the ball is drawn as the
+\ near one) and a thin glowing line along its edge, with faint ribs across. So
+\ the eye chooses, and may change its mind: look at a tip, and think of the
+\ eye as coming to you, or going away.
 
 opengl
 
@@ -127,15 +129,15 @@ fvariable ox   fvariable oy   fvariable half-width
    dup 5 lshift xor $ffffffff and  dup to seed
    8 rshift s>f 16777216e f/ ;
 
-( ---- The crescent: a flat plate, turned round its vertical middle ---- )
-\ A crescent of the plane: along the height y (from -1 to 1) the strip bulges
-\ by bend * env, env = sqrt(1 - y y) (0 at the two tips), and is 2 * wide * env
-\ across, t going from -1 (inner edge) to 1 (outer edge). It turns round
-\ the vertical line x = xmid: seen from the front it is the crescent, edge
-\ on it is a line, then it is the crescent again, the other way round.
-0.72e fconstant bend
-0.28e fconstant wide
-0.45e fconstant xmid
+( ---- The eye: its two edges on the unit ball, the surface flat between ---- )
+\ A point is a latitude phi and a place t across (-1 to 1). The two edges are
+\ the curves of the ball at longitude +-half-width(phi), the half width falling
+\ from half-lon, in the middle, to 0 at the tips (phi = +-lat-max), as for a
+\ lens. Between them the surface is flat: the point t is on the straight line
+\ joining the two edge points of its latitude (so a rib is a line, not an arc
+\ of a circle). Longitude 0 is the right rim of the ball at spin 0.
+1.30e fconstant lat-max       \ the tips, in latitude (radians)
+0.65e fconstant half-lon      \ the widest half width, in longitude (radians)
 fvariable px   fvariable py   fvariable pz
 : place ( F: x y z -- sx sy )   \ turned by spin round the vertical, then projected
    pz sf!  py sf!  px sf!
@@ -143,33 +145,33 @@ fvariable px   fvariable py   fvariable pz
    py sf@
    px sf@ spin sf@ fsin f*  pz sf@ spin sf@ fcos f* f+
    project ;
-fvariable ey   fvariable et   fvariable ep
-: envelope ( F: y -- env )   fdup f* 1e fswap f- 0e fmax fsqrt ;
-: strip-xyz ( F: y t -- x y z )   \ the point of the strip at height y, across t
-   et sf!  ey sf!
-   ey sf@ envelope ep sf!
-   ep sf@  bend et sf@ wide f* f+ f*  xmid f-   ey sf@   0e ;
-: surface ( F: y t -- sx sy )   strip-xyz place ;
+fvariable lt   fvariable lp   fvariable ll
+: lens-share ( F: phi -- k )   lat-max f/ fdup f* 1e fswap f- 0e fmax ;   \ 1 in the middle, 0 at a tip
+: lens-xyz ( F: phi t -- x y z )   \ the point of the ball at latitude phi, across t
+   lt sf!  lp sf!
+   lp sf@ lens-share half-lon f*  ll sf!
+   lp sf@ fcos ll sf@ fcos f*   lp sf@ fsin   lp sf@ fcos ll sf@ fsin f* lt sf@ f* ;
+: surface ( F: phi t -- sx sy )   lens-xyz place ;
 80 constant segments
-: level-y ( i -- ) ( F: -- y )   s>f 2e f* segments s>f f/ 1e f- ;
+: lat ( i -- ) ( F: -- phi )   s>f 2e f* segments s>f f/ 1e f- lat-max f* ;
 fvariable edge-t
 : meridian ( F: t -- )   \ one edge, as a polyline
    edge-t sf!
    segments 0 do
-      i level-y edge-t sf@ surface   i 1+ level-y edge-t sf@ surface   line
+      i lat edge-t sf@ surface   i 1+ lat edge-t sf@ surface   line
    loop ;
 : outline ( -- )   -1e meridian  1e meridian ;
-fvariable rib-y
-: parallel ( F: y -- )   \ a faint rib across the strip
-   rib-y sf!
+fvariable rib-phi
+: parallel ( F: k -- )   \ a faint rib across the eye, at k of the way to the tips
+   lat-max f* rib-phi sf!
    24 0 do
-      rib-y sf@  i s>f 12e f/ 1e f-  surface
-      rib-y sf@  i 1+ s>f 12e f/ 1e f-  surface  line
+      rib-phi sf@  i s>f 12e f/ 1e f-  surface
+      rib-phi sf@  i 1+ s>f 12e f/ 1e f-  surface  line
    loop ;
 : parallels ( -- )   -0.75e parallel -0.5e parallel -0.25e parallel 0e parallel
    0.25e parallel 0.5e parallel 0.75e parallel ;
 
-( ---- The dots: made once, at random places of the strip ---- )
+( ---- The dots: made once, at random places of the eye ---- )
 45000 constant dots
 create dot-places dots 3 * sfloats allot
 0 value made
@@ -178,11 +180,11 @@ fvariable d-x   fvariable d-y   fvariable d-z
    d-z sf!  d-y sf!  d-x sf!
    made 3 * sfloats dot-places +
    d-x sf@ dup sf!  d-y sf@ dup 4 + sf!  d-z sf@ 8 + sf!  1 +to made ;
-fvariable dy   fvariable dt
-: skin-dot ( -- )   \ a point of the strip, kept in proportion to its width there
-   rnd 2e f* 1e f-  dy sf!   rnd 2e f* 1e f-  dt sf!
-   rnd dy sf@ envelope f> if exit then
-   dy sf@ dt sf@ strip-xyz dot, ;
+fvariable dp   fvariable dt
+: skin-dot ( -- )   \ a point of the eye, kept in proportion to its area there
+   rnd 2e f* 1e f-  lat-max f*  dp sf!   rnd 2e f* 1e f-  dt sf!
+   rnd  dp sf@ fcos  dp sf@ lens-share half-lon f* fsin f*  half-lon fsin f/  f> if exit then
+   dp sf@ dt sf@ lens-xyz dot, ;
 : make-dots ( -- )   0 to made   begin skin-dot made dots = until ;
 
 ( ---- Drawing the dots ---- )

@@ -3028,3 +3028,37 @@ sqrt(1 - y y)` ; les points sont gardés avec la probabilité `env`
 (uniformes sur la plaque), 45000, bords et 7 nervures comme avant. Les
 versions sphère et cylindre (passes précédentes) ont disparu. Vu sous
 Xvfb à plusieurs angles, comme l'image.
+
+Croissant, quatrième passe (2026-12-20) : le mainteneur voulait la
+première version (le fuseau de sphère) mais avec une surface plane :
+« tout ce qui bouge est l'extérieur ». Les 45000 points sont donc fixes
+dans le disque unité, jamais déplacés, et le vertex shader ne garde un
+point que là où est le fuseau : à la hauteur y, x entre les extrêmes de
+`r cos(a)`, `a` de `spin` à `spin + span` (`r = sqrt(1 - y y)` ; le bord
+`+-r` compte quand l'intervalle contient un multiple de pi). Le contour
+reste les deux méridiens, plus le demi-cercle du bord quand c'en est un
+(`silhouette`). Plus d'inclinaison (haut et bas supprimés) : les points
+plats ne la suivraient pas. Un `||` dans un shader `r|` termine la
+chaîne : l'écrire avec un booléen. Vu sous Xvfb à six angles ; les
+versions plate, courbée et cylindre ont disparu.
+
+Croissant, cinquième passe (2026-12-21) : le mainteneur a dessiné la
+forme, un oeil plat (lentille de deux arcs), « enroulé sur une sphère,
+la forme reste plate ». L'oeil est donc posé sur la boule unité :
+latitude phi dans +-1,30 rad, longitude `t * half-lon * (1 - (phi /
+lat-max)^2)` pour t en travers de -1 à 1 (demi-largeur 0,65 rad au
+milieu, 0 aux pointes). 45000 points, gardés avec la probabilité
+`cos(phi) * share` (uniformes sur la boule) ; bords, 7 nervures,
+inclinaison, arrêt à zéro et Espace comme avant. À spin 0 l'oeil est sur
+le bord droit de la boule : un croissant ; ailleurs une lentille ou une
+feuille. Vu sous Xvfb à six angles. Les quatre passes précédentes
+(fuseau, plaque, points fixes, plat) ont disparu.
+
+Croissant, sixième passe (2026-12-21) : « relier deux points des bords
+doit faire une ligne, pas un arc de cercle ». Les deux bords restent sur
+la boule (longitude +-demi-largeur), mais la surface entre eux est
+réglée par des cordes droites : le point t est `(cos(phi) cos(L),
+sin(phi), t cos(phi) sin(L))`, L la demi-largeur en phi, donc une
+nervure est une droite. Points gardés avec la probabilité `cos(phi)
+sin(L) / sin(half-lon)` (la longueur de la corde). Vu sous Xvfb à 8
+angles : des croissants aux bords, des feuilles ailleurs, comme avant.
