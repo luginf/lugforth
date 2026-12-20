@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.20.17
+Lugforth v2026.12.20.18
 =:;============>>
 type 'info' for help
  ok
@@ -3408,7 +3408,12 @@ elle repart dans l'autre sens), Espace l'inverse, haut et bas l'inclinaison, `p`
 granuleuse coupée par une couronne de cinq pointes, au bord lumineux et
 fin : l'intérieur, vu par l'ouverture, est dessiné comme l'extérieur,
 donc elle peut tourner dans les deux sens. Mêmes touches que la flèche.
-Les trois illusions sont dans `examples/graphics/spin_illusion/`.
+
+`lugforth examples/graphics/spin_illusion/gl_crescent.fs` est un
+croissant granuleux, un fuseau de boule entre deux méridiens, au bord
+violet lumineux et aux parallèles discrets : la face lointaine du fuseau
+est dessinée comme la proche. Mêmes touches que la flèche. Les quatre
+illusions sont dans `examples/graphics/spin_illusion/`.
 
 `lugforth examples/graphics/spin_illusion/gl_arrow.fs` est la même illusion avec une
 flèche en 3D: un contour lumineux et un pointillé, rien ne dit quel

@@ -3001,3 +3001,19 @@ constants of the same names (1092 and 462), searched after `gfx`, lost:
 SDL2 menu holds 64 items (`#items-max`; the levels 4 and 5 made 4 more).
 `make -C examples smoke` only loads the file, so it did not see it: a
 window of 1 pixel is a case to check with Xvfb and `xdotool getwindowgeometry`.
+
+### The crescent (examples/graphics/spin_illusion/gl_crescent.fs) - 2026-12-20
+
+After a still image from the maintainer: a speckled crescent with a
+violet glow, faint lines across. Read as one orange-segment of the unit
+ball between two meridians (longitude 0 to 1.35 rad): seen from the side
+its inner edge is a half ellipse, its outer edge a half circle, the tips
+are the poles, and the lines across are parallels. 45000 points drawn
+uniformly on the strip (y uniform, longitude uniform: the area on a
+sphere is uniform in y); the edges are two polylines of 80 segments in
+three widths of violet, plus 7 faint parallels. Same keys and code as
+the bowl. Seen under Xvfb (Mesa): screenshots at two angles looked like
+the picture (even the crossing of the edges at a tip), no error. This is
+a guess from one picture; a real GPU, the way it flips for an eye and the
+web build not tried. Trap: `span` and `height` are existing words
+(`span` is standard), so the constants are `arc-span` and `level-y`.

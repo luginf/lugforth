@@ -2994,3 +2994,20 @@ perdaient : `screen` recevait 0 sur 0. Elles s'appellent maintenant
 (`#items-max` ; les niveaux 4 et 5 en ont ajouté 4). `make -C examples
 smoke` ne fait que charger le fichier, il ne l'a pas vu : une fenêtre d'un
 pixel est un cas à vérifier avec Xvfb et `xdotool getwindowgeometry`.
+
+### Le croissant (examples/graphics/spin_illusion/gl_crescent.fs) - 2026-12-20
+
+D'après une image du mainteneur : un croissant granuleux au halo violet,
+de faibles lignes en travers. Lu comme un fuseau de la boule unité entre
+deux méridiens (longitude 0 à 1,35 rad) : vu de côté, son bord intérieur
+est une demi-ellipse, le bord extérieur un demi-cercle, les pointes sont
+les pôles et les lignes en travers des parallèles. 45000 points tirés
+uniformément sur le fuseau (y uniforme, longitude uniforme : l'aire d'une
+sphère est uniforme en y) ; les bords sont deux polylignes de 80 segments
+en trois largeurs de violet, plus 7 parallèles discrets. Mêmes touches et
+même code que le bol. Vu sous Xvfb (Mesa) : captures à deux angles
+ressemblant à l'image (même le croisement des bords à une pointe), pas
+d'erreur. C'est une supposition à partir d'une image ; un vrai GPU, la
+façon dont elle bascule pour l'oeil et le web non essayés. Piège : `span`
+et `height` sont des mots existants (`span` est standard), d'où
+`arc-span` et `level-y`.
