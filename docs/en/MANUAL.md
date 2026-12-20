@@ -1,3 +1,12 @@
+<!-- GENERATED FILE, DO NOT EDIT: built by tools/make_manual.fs from the chapters of docs/CHAPTERS
+(docs/en/01_INTRO.md, 02_QUICKSTART.md...). Edit a chapter, then run:
+lugforth -e include tools/make_manual.fs -e make-manuals bye -->
+
+> **This file is generated.** It is the whole manual in one file, built from the numbered
+> chapters of [`docs/en/`](.) listed in [`docs/CHAPTERS`](../CHAPTERS) (`01_INTRO.md`,
+> `02_QUICKSTART.md`, ...). Do not edit it: change a chapter, then run
+> `lugforth -e include tools/make_manual.fs -e make-manuals bye`.
+
 # Lugforth manual
 
 ![](../images/lugforth_logo.png)
@@ -91,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.20.1
+Lugforth v2026.12.20.2
 =:;============>>
 type 'info' for help
  ok
@@ -1067,3 +1076,4623 @@ short description.
 * **Under the hood**: a short summary of how Lugforth is built, how fast
   it is and where it runs. The detailed notes of the maintainers are in
   the `docs/en/dev` folder of the repository.
+
+# The core words by example
+
+Forth is learned by trying. Each example below is one line: type it
+after the prompt `>` and Lugforth answers on the next line (the answers
+shown here come from a real run). The part after `\` is only a comment
+for you. Change a number, swap two words, break it: the stack never
+bites.
+
+## The stack
+
+Every word takes its arguments from the stack and leaves its results on
+it. `.s` shows the whole stack without changing it: the number between
+`<>` is how many items it holds, the top is on the right.
+
+```
+> 1 2 3 .s                                \ three numbers pushed
+<3> 1 2 3
+
+> 1 2 dup .s                              \ dup copies the top
+<3> 1 2 2
+
+> 1 2 drop .s                             \ drop throws the top away
+<1> 1
+
+> 1 2 swap .s                             \ swap exchanges the top two
+<2> 2 1
+
+> 1 2 over .s                             \ over copies the second one on top
+<3> 1 2 1
+
+\ rot brings the third one to the top
+> 1 2 3 rot .s
+<3> 2 3 1
+
+> 1 2 3 -rot .s                           \ -rot does the opposite
+<3> 3 1 2
+
+> 1 2 nip .s                              \ nip removes the second one
+<1> 2
+
+\ tuck copies the top under the second
+> 1 2 tuck .s
+<3> 2 1 2
+
+> 1 2 3 4 2swap .s                        \ 2swap exchanges two pairs
+<4> 3 4 1 2
+
+> 1 2 2dup .s                             \ 2dup copies the top pair
+<4> 1 2 1 2
+
+> 0 ?dup .s                               \ ?dup copies only when not zero
+<1> 0
+
+> 5 ?dup .s                               \ here it is not zero
+<2> 5 5
+
+> 7 8 9 depth .                           \ depth counts the items
+3
+
+\ pick copies the item n deep (0 is the top)
+> 10 20 30 2 pick .
+10
+
+\ >r and r> park a number on the return stack
+> : t 1 2 >r 3 r> .s ; t
+<3> 1 3 2
+```
+
+## Arithmetic and comparisons
+
+Numbers are whole by default. A comparison leaves `-1` for true and `0`
+for false, which is why `if` and `and` work on them.
+
+```
+> 7 3 + .                                 \ addition
+10
+
+> 7 3 - .                                 \ subtraction
+4
+
+> 7 3 * .                                 \ multiplication
+21
+
+> 7 3 / .                                 \ whole division
+2
+
+> 7 3 mod .                               \ the remainder
+1
+
+> 7 3 /mod .s                             \ remainder and quotient together
+<2> 1 2
+
+\ */ multiplies then divides, without overflow: 10 x 3 / 4
+> 10 3 4 */ .
+7
+
+> 5 negate .                              \ change the sign
+-5
+
+> -5 abs .                                \ absolute value
+5
+
+> 3 9 min 3 9 max .s                      \ the smaller and the larger
+<2> 3 9
+
+> 5 1+ 5 1- .s                            \ add or take away one
+<2> 6 4
+
+> 5 2* 20 2/ .s                           \ double and halve
+<2> 10 10
+
+> 3 4 < .                                 \ 3 is less than 4: true
+-1
+
+> 3 4 > .                                 \ false
+0
+
+> 3 3 = .                                 \ equal
+-1
+
+> 3 4 <> .                                \ different
+-1
+
+> 0 0= .                                  \ 0= tests for zero
+-1
+
+> -3 0< .                                 \ 0< tests for negative
+-1
+
+> 12 10 and .                             \ bit by bit: 1100 and 1010 is 1000
+8
+
+> 12 10 or .                              \ 1100 or 1010 is 1110
+14
+
+> 12 10 xor .                             \ 1100 xor 1010 is 0110
+6
+
+> 0 invert .                              \ all the bits flipped
+-1
+
+> 1 4 lshift .                            \ shift left: 1 x 2 four times
+16
+
+> 256 2 rshift .                          \ shift right: 256 / 4
+64
+
+> : t hex 255 . decimal ; t               \ print in hexadecimal
+FF
+```
+
+## Memory: variables, constants, tables
+
+A variable gives the address of a cell; `@` reads it, `!` writes it. A
+constant or a value gives the number itself. `create` makes a name for
+the next free memory, and `,` stores a number there.
+
+```
+> variable v  5 v !  v @ .                \ ! stores, @ fetches
+5
+
+> variable v  5 v !  3 v +!  v @ .        \ +! adds to the cell
+8
+
+\ a constant: the name gives the number
+> 10 constant ten  ten 2 * .
+20
+
+> 5 value n  n .  8 to n  n .             \ a value can be changed with to
+5 8
+
+\ a table of three cells; cells converts to bytes
+> create tab 10 , 20 , 30 ,  tab 2 cells + @ .
+30
+
+\ allot reserves bytes, c! and c@ work on one byte
+> create buf 4 allot  65 buf c!  buf c@ .
+65
+
+\ fill sets every byte
+> create b 4 allot  b 4 42 fill  b 3 + c@ .
+42
+
+\ your own kind of word with create ... does>: here an array
+> : array create cells allot does> swap cells + ; 5 array a  9 2 a !  2 a @ .
+9
+```
+
+## Decisions and loops
+
+These words work inside a definition. `if` consumes a flag; `do` takes
+the limit and the start; `i` is the loop counter.
+
+```
+\ if ... else ... then, nested
+> : sign dup 0< if drop ." negative" else 0= if ." zero" else ." positive" then then ; -5 sign cr 0 sign cr 3 sign
+negative
+zero
+positive
+
+> : t 5 0 do i . loop ; t                 \ do ... loop counts from 0 to 4
+0 1 2 3 4
+
+> : t 10 0 do i . 3 +loop ; t             \ +loop steps by 3
+0 3 6 9
+
+\ j is the counter of the outer loop
+> : t 3 1 do 3 1 do j . i . space loop loop ; t
+1 1  1 2  2 1  2 2
+
+\ leave leaves the loop early
+> : t 10 0 do i 5 = if leave then i . loop ; t
+0 1 2 3 4
+
+\ begin ... until repeats until the flag is true
+> : t 5 begin dup . 1- dup 0= until drop ; t
+5 4 3 2 1
+
+\ begin ... while ... repeat tests in the middle
+> : t 1 begin dup 100 < while dup . 2* repeat drop ; t
+1 2 4 8 16 32 64
+
+\ case chooses between values
+> : name case 1 of ." one" endof 2 of ." two" endof ." other" endcase ; 2 name cr 9 name
+two
+other
+```
+
+## Text
+
+A string is an address and a length. `s"` makes one, `type` prints it,
+`."` prints a text directly.
+
+```
+\ ." prints a text, inside a definition
+> : t ." Hello" ; t
+Hello
+
+> s" Forth" type                          \ s" then type
+Forth
+
+> s" Forth" nip .                         \ the length of a string
+5
+
+\ emit prints one character by its code
+> 65 emit 66 emit
+AB
+
+> char A .                                \ the code of a character
+65
+
+> 3 spaces ." x"                          \ spaces prints blanks
+   x
+
+> 42 6 .r                                 \ .r prints a number in a field of 6
+    42
+
+> s" hello" 1 /string type                \ /string skips the first characters
+ello
+
+> s" abc" s" abd" compare .               \ compare gives -1, 0 or 1
+-1
+
+\ walk a string character by character
+> : t s" abc" 0 do dup i + c@ emit loop drop ; t
+abc
+```
+
+## Floating point numbers
+
+Real numbers have their own stack. A number is real when it has an `e`:
+`2e`, `1.5e`. `s>f` converts a whole number, `f>s` goes back, and `f.`
+prints.
+
+```
+> 2e 3e f+ f.                             \ real addition
+5.000000
+
+> 1e 3e f/ f.                             \ real division
+0.333333
+
+> 2e fsqrt f.                             \ square root
+1.414213
+
+> 10 s>f 4 s>f f/ f.                      \ convert whole numbers, then divide
+2.500000
+
+> 7.9e f>s .                              \ f>s drops the decimals
+7
+```
+
+## Making your own words
+
+A definition is only the beginning: Forth lets you create new kinds of
+words, choose a behavior later, or write words that write code.
+
+```
+> : sq dup * ; 5 sq .                     \ a plain definition
+25
+
+\ recurse lets a word call itself: 5 x 4 x 3 x 2 x 1
+> : fact dup 1 > if dup 1- recurse * then ; 5 fact .
+120
+
+\ create ... does>: each word made keeps its own count
+> : counter create 0 , does> dup @ 1+ dup rot ! ; counter n  n . n . n .
+1 2 3
+
+\ :noname makes a word without a name; execute runs it
+> :noname 3 3 + . ; execute
+6
+
+\ ' finds a word, execute runs it: here +
+> 2 3 ' + execute .
+5
+
+\ defer makes a word whose action is chosen later with is
+> defer greet  : hello ." Hello" ; ' hello is greet  greet
+Hello
+
+\ immediate and postpone: your own name for if
+> : si postpone if ; immediate  : t 1 si ." yes" then ; t
+yes
+
+\ local variables, named instead of juggled on the stack
+> : area { w h -- a } w h * ; 3 4 area .
+12
+
+\ evaluate interprets a string as if typed
+> s" 2 3 +" evaluate .
+5
+```
+
+## Looking inside
+
+Forth is open: you can ask how a word is made and look at memory.
+
+```
+> : sq dup * ; see sq                     \ see shows how a word is defined
+: sq 
+    DUP * 
+;
+
+\ dump shows the bytes: the left number is the address, it varies
+> create d 65 c, 66 c, 67 c,  d 3 dump
+134682232 65 66 67
+```
+
+## Going on
+
+Every word of the system, with its stack effect, is listed in the
+chapter *Words of Lugforth*. `see name` shows how a word is defined, and
+`words` lists the words you can use. More examples, in the same spirit,
+are in *Forth is Fun*: <https://gitlab.com/garvalf/forth-is-fun/>.
+
+# gfx: graphics, keys and sound (SDL2 on POSIX)
+
+Windows, drawing, keyboard, mouse, images, text and sound for games,
+through the shared libraries of SDL2. Nothing is linked into `lugforth`:
+the libraries are opened at run time (`dlopen`) the first time you use
+them.
+
+```forth
+gfx                          \ load, gfx becomes your vocabulary
+3 to zoom  320 240 screen     \ 320x240 logical pixels, shown 3 times bigger
+: frame  events  black color cls  red color 10 10 50 50 box  flip ;
+: run  begin frame quit? until close-screen ;
+run
+```
+
+Examples: `gfx_demo.fs` (tour of the words), `gfx_breakout.fs` (a
+game, about 200 lines), `gfx_drums.fs` (16-step drum machine),
+`fm/gfx_fm.fs` (two operator FM synthesizer, MIDI in, kept out of the
+interpreter: see `fm/README.md`), `gfx_pianoroll.fs` (piano roll with
+soundfont playback and export to `.mid` and ABC, POSIX only),
+`gfx_roguelike.fs` (tile sheet, with music), `gfx_3d.fs` (turning
+wireframe cube, pyramid and octahedron), `gfx_2048.fs` (2048 with a
+slide and pop animation, `--no-anim` turns it off; digits drawn from a
+3x5 bitmap), `pinball/pinball.fs` (a pinball in the style of Night
+Mission, fixed point physics). Breakout, drums, the FM synthesizer and
+roguelike also run in the browser.
+
+`gfx` was first named `sdl2`; the old names still work (see
+[Names](#names)). The same short words run without SDL on the boards,
+DOS and the web.
+
+All words: [09_GFX-words.md](09_GFX-words.md). The short words also exist in
+the web build, see [08_GFX-web.md](08_GFX-web.md).
+
+## Names
+
+The loaders have neutral names, as the words run with or without SDL.
+Each old name still works and does the same:
+
+| Loader | Old name | POSIX, Windows, macOS | Boards (Pi, PC) and DOS | Web |
+|---|---|---|---|---|
+| `gfx` | `sdl2` | loads SDL2: window, drawing, keys, mouse, beeps | the framebuffer, the same words | the canvas, the same words |
+| `gfx-image` | `sdl2-image` | loads SDL2_image: images from files | `gfx`: the images are built into the kernel | `gfx`: images by URL |
+| `gfx-font` | `sdl2-ttf` | loads SDL2_ttf: TrueType fonts | `gfx`: `load-font` scales the built-in 8x8 font | not there (no text words) |
+| `gfx-sound` | `sdl2-mixer` | loads SDL2_mixer: sound files, music, soundfont | `gfx`: no files, the synthesizer only | `gfx`: no MIDI, no soundfont |
+| `gfx-abc` | `sdl2-abc` | tunes in ABC notation, through the mixer | the same, by the synthesizer | the same, by WebAudio |
+
+So a program that says `gfx gfx-font` runs on Linux and on a Pi alike.
+The raw names of the C libraries (`SDL_Init`, `TTF_OpenFont`,
+`Mix_PlayMusic`...) keep their SDL names, on POSIX only.
+
+## Packages
+
+| Loader        | Library needed       | Debian/Ubuntu package  | Adds                        |
+|---------------|----------------------|------------------------|-----------------------------|
+| `gfx`        | libSDL2-2.0.so.0     | `libsdl2-2.0-0`        | window, drawing, input, beeps |
+| `gfx-image`  | libSDL2_image-2.0.so.0 | `libsdl2-image-2.0-0` | sprites (PNG, JPG, BMP...)  |
+| `gfx-font`    | libSDL2_ttf-2.0.so.0 | `libsdl2-ttf-2.0-0`    | text with TrueType fonts    |
+| `gfx-sound`  | libSDL2_mixer-2.0.so.0 | `libsdl2-mixer-2.0-0` | sound files, music, mixing, soundfont |
+| `gfx-abc`    | (`gfx-sound`, and a soundfont for MIDI) | `fluid-soundfont-gm` or your own `.sf2` | tunes in ABC notation |
+
+Typing a loader again puts `gfx` back on top. All words below live in
+the `gfx` vocabulary, with the raw C names (`SDL_Init`, ...) for
+anything without a short word. `gfx` is also where your definitions go.
+
+## Short words (`gfx`)
+
+Screen: `screen ( w h -- )`, `close-screen`, `zoom` (value, set before
+`screen`), `title ( a n -- )`, `fullscreen ( f -- )`, `cursor ( f -- )`,
+`width`, `height`.
+
+On a Linux text console (no X, no Wayland) SDL2 draws with its KMSDRM
+driver; the windows, keyboard and mouse work and `flip` draws an arrow
+for the mouse. You must be in the `input` group, and `SDL_VIDEODRIVER`
+is chosen by SDL (or set `SDL_VIDEODRIVER=kmsdrm`). Details and traps:
+`docs/en/dev/PORTS.md`.
+
+Colors: `color ( $rrggbb -- )`, `rgb ( r g b -- )`,
+`rgba ( r g b a -- )`, `alpha ( a -- )`, and named colors
+`black white red green blue yellow cyan magenta orange purple pink brown gray`
+(`red color`), and `ink ( n -- )`, a color by number from 0 to 15 (0
+black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white...).
+
+Drawing: `cls`, `dot ( x y -- )`, `line ( x1 y1 x2 y2 -- )`,
+`box ( x y w h -- )`, `frame ( x y w h -- )`, `hline ( x y w -- )`,
+`disc ( cx cy r -- )`, `circle ( cx cy r -- )`, `flip`,
+`pixel@ ( x y -- $rrggbb )`.
+
+Pixels from memory: `draw-pixels ( a w h x y dw dh -- )` draws w x h
+pixels of 32 bits (`$rrggbb`, as `l!` writes them) from the address a,
+stretched to dw x dh at x y; `draw-indexed ( a w h pal x y dw dh -- )`
+takes one byte a pixel, the number of a color in the cells at pal (a
+palette of `$rrggbb`). A whole frame drawn in memory is shown at once
+(the TIC-80 words below do so). `draw-indexed-key ( a w h pal key x y
+dw dh -- )` leaves the color number key transparent, so a second layer
+goes over the first; `draw-pixels-blend` (POSIX) keeps the alpha byte
+of `$aarrggbb`.
+
+Frame loop: `events` (call once per frame), `quit?`, `quit!`, `wait`,
+`ticks ( -- ms )`, `delay ( ms -- )`, `dt` (ms taken by the last frame).
+
+Input: `pressed? ( key -- f )` with `[char] a`, `key-left key-right
+key-up key-down key-space key-enter key-esc key-tab key-backspace`,
+`LEFT-BUTTON MIDDLE-BUTTON RIGHT-BUTTON`, `mouse-x`, `mouse-y`,
+`last-key`, `wheel`, `typed` (the next typed character, for a prompt in
+the window), `unpress`. Same names and meaning as the generic graphics
+interface. `scan? ( scancode -- f )` tells whether a key is held by its
+place on the keyboard (SDL scancode: 4 is the key A of a QWERTY, 20 is
+Q...), whatever the layout: use it for a piano or WASD style row of keys
+that must not move on an AZERTY keyboard. `pad-button? ( player button
+-- f )`: button 0 to 7 (up, down, left, right, A, B, X, Y) of gamepad 0
+to 3, the left stick counting as the arrows (SDL game controllers, the
+Gamepad API of the browser; not in the static build, which has no
+joystick support).
+
+Beeps (no library beyond libSDL2): `beep ( freq ms -- )` queues a tone,
+so several `beep` in a row play as a melody. `wave` sets the shape (0
+square, 1 triangle, 2 saw, 3 noise, 4 sine), as `color` sets the color:
+`1 wave`, or the words `square triangle saw noise sine`.
+`beep-volume ( n -- )` and `pitch-drop ( n -- )` work the same way; read
+a setting back with `wave@`, `beep-volume@`, `pitch-drop@`. `to wave`
+still works. Also `silence`, `beeping?`. Samples computed by the
+program: `audio-queue ( a n -- )` plays n samples of 16 bits (mono,
+44100 Hz) after those queued before, `audio-queued ( -- n )` tells how
+many wait (the sound of TIC-80 below uses them).
+
+`play ( a n -- )` queues notes written in MML (Music Macro Language, the
+`PLAY` of the BASICs of MSX, GW-BASIC and QBasic):
+`s" t140 o4 l8 c d e c  e4 g4 r4 >c2" play`.
+
+| Command | Meaning |
+|---|---|
+| `c d e f g a b` | a note; `#` or `+` after it sharpens, `-` flattens |
+| a number after a note | its length: 4 quarter, 8 eighth, 1 whole; a dot adds half (`c4.`) |
+| `r` or `p` | a rest (same length syntax) |
+| `o4` | the octave, 0 to 8; `o4 c` is the middle C (262 Hz) |
+| `<` `>` | one octave down, up |
+| `l8` | the default length |
+| `t120` | the tempo, in quarters a minute |
+| `n49` | a note by number: n1 is the lowest C (octave 0), n49 is the middle C; n0 is a rest |
+| `&` | ties a note to the next one of the same pitch: `c4&c8` |
+| `v8` | the volume, 0 to 15 (it sets `beep-volume`) |
+| `w1` | the wave, as `1 to wave` (not part of the usual MML) |
+
+Spaces are free; the settings stay from one `play` to the next.
+Differences from the dialects: the octave numbering is the MSX one
+(`o4 c` is the middle C; check a tune written for another dialect, they
+differ); no chords, no `m` modes (legato, staccato) and no `x` (play a
+string variable). It works at the prompt after `gfx` (the console
+window, the boards, the web page).
+
+Several voices: a comma in the string starts another voice, and the
+voices start together (`s" o4 e d c d e e e2, o3 c1 g1" play`). 4 voices
+at most, 512 notes each; each voice begins with the octave, length,
+tempo, wave and volume the `play` started with. On Linux the voices are
+mixed into one buffer and queued whole (so a very long tune takes a
+moment to prepare); on the boards each voice has its own queue; on the
+web page the notes of every voice are scheduled from the same moment.
+
+Envelope: `adsr ( attack decay sustain release -- )` (ms, ms, percent,
+ms) shapes every `beep` and every note of `play`; the release is the end
+of the note, not added to it. `adsr@` reads the values, `adsr-off`
+removes the envelope (the default). Hits and ABC tunes are not affected.
+
+Hits: `drum-hit ( freq ms -- )` starts at once and plays over other
+sounds (8 at a time), fading out; `pitch-drop` (percent) makes the pitch
+fall, enough for a kick drum. Call `flip` or `delay` regularly, as a
+game loop does. Use `beep` or `drum-hit` in a program, not both.
+
+## Images (`gfx-image`)
+
+`load-image ( a n -- img )`, `free-image`, `image-size ( img -- w h )`,
+`draw ( img x y -- )`, `draw-size ( img x y w h -- )`,
+`draw-part ( img sx sy sw sh x y w h -- )` for sprite sheets,
+`image-alpha`, `image-tint`. Load images after `screen`. A name with
+directories that is not found is tried again without them, so
+`s" examples/tiles.png" load-image` also works from inside `examples/`.
+
+`load-image` takes the name of a file (PNG, JPG, BMP...) and leaves
+a number, the image: keep it in a `constant` or a `value`, and give it
+to the words that draw. From the top of the sources:
+
+```forth
+gfx-image
+400 300 screen
+s" docs/images/lugforth_logo.png" load-image constant logo
+logo image-size . .                        \ 96 96
+$202040 color cls
+logo 10 10 draw                            \ its own size, corner at 10 10
+logo 150 10 192 192 draw-size              \ twice as big
+logo 23 14 49 38  10 150 98 76 draw-part   \ a piece of it: the name, x2
+flip
+```
+
+Nothing shows before `flip`, like the other drawing words. In a
+game, draw the images again at each frame, after `cls`. `free-image`
+gives the memory back when the image is no longer needed. A name that
+cannot be read stops with the error of SDL; `try-image` leaves 0
+instead.
+
+## Text (`gfx-font`)
+
+`load-font ( a n pt -- font )`, `font ( font -- )`, `free-font`,
+`text ( x y a n -- )` in the current color, `text-size ( a n -- w h )`.
+
+## Sound (`gfx-sound`)
+
+`load-sound ( a n -- snd )`, `play ( snd -- )`, `free-sound`,
+`sound-volume`, `stop-sounds`, `sounds-playing`,
+`load-music ( a n -- mus )`, `music ( mus -- )` (loops), `music-once`,
+`stop-music`, `music-volume`, `music?`, `free-music`. Overlapping sounds
+are mixed.
+
+Music files: OGG, MP3, FLAC, Opus, WAV, MOD and MIDI, as far as your
+SDL2_mixer has the decoders. MIDI needs a soundfont:
+`soundfont ( a n -- )` sets a `.sf2` or `.sf3` (`soundfont?` returns a
+flag instead of throwing). The name is tried as given, then in the
+current directory, then in the script's directory, so
+`s" mygame.sf2" soundfont` finds a file beside the program. Without one,
+FluidSynth uses the system soundfont if there is one.
+
+## Tunes (`gfx-abc`)
+
+Tunes written in [ABC notation](https://abcnotation.com/), a text format
+for melodies, can be played with the soundfont. Type `gfx-abc` once (it
+loads `gfx-sound` if needed). Since ABC uses the bar character, write
+the tune with `r~ ... ~`, a multi-line string that ends at a tilde:
+
+```forth
+sdl2-abc
+s" gm.sf2" soundfont?  drop        \ optional, a soundfont beside the program
+: tune r~ X:1
+T:Scale
+M:4/4
+L:1/4
+Q:1/4=120
+K:C
+%%MIDI program 0
+C D E F | [CEG]2 z2 |
+~ ;
+tune abc-play                      \ once; abc-loop repeats; tune-stop stops
+```
+
+`abc ( a n -- )` reads the tune; `tune-play`, `tune-loop`, `tune-stop`
+and `tune-playing?` play it; `abc-play` and `abc-loop` do both. After
+`abc` you can change `tune-bpm` and `tune-program` (General MIDI
+instrument), read `tune-ms` and `tune-notes`, or write a MIDI file with
+`tune-save`.
+
+Understood: `K:` `L:` `M:` `Q:` and `%%MIDI program n`; notes,
+accidentals, octave marks, lengths, rests, chords, ties, broken rhythm,
+tuplets, bar lines. Skipped: chord symbols, decorations, grace notes,
+comments, lyrics. Not supported: repeats, several voices, tempo changes.
+At most 1024 notes. The web build has the same words with a simple
+synthesizer.
+
+## Console window (`sdl2_console.fs`)
+
+In the console window, `graphic` makes the drawing words work at the
+prompt (`0 0 100 100 line`): a 640x480 texture receives them, drawn
+under the text from its top left corner; `cls` clears it, `flip` redraws
+the window. It is shown a whole number of times its size, so that its
+pixels stay sharp: as many times as the window holds, or `n
+graphic-zoom` (`2 graphic-zoom`, 0 for automatic; what does not fit is
+cut). A window smaller than the drawing shrinks it. `w h graphic-size`
+sets the size of the texture (16 to 4096).
+A program that calls `screen`
+ends it. The pen is saved and restored around each redraw.
+
+`w h screen` typed at the prompt of the console window (not run by a
+program loaded with `include` or from the menu) does the same as `w h
+graphic-size`: its own window would be covered by the text at the next
+key, so the console takes the window back and the drawing words typed
+next draw under the text, as in the example of the images above. `cls`
+clears the layer to transparent there: the text stays readable, and the
+color of `cls` is not seen.
+
+`n graphic-paper` gives the drawing a background: the next `cls` fills
+it with that color instead of clearing it to transparent (`4
+graphic-paper cls`: blue paper; `-1 graphic-paper` goes back to
+transparent, the default). It changes nothing until the next `cls`.
+
+`fg bg console-colors` sets the colors of the text and of the background
+of the console window, as `SCREEN 7,4` in the BASIC of the Thomson TO7:
+`7 4 console-colors` writes white on blue. A number from 0 to 15 is a
+color of `ink` (0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6
+cyan, 7 white, then 8 gray to 15 light gray), any other is `$rrggbb`
+(`$ffb000 0 console-colors`), and -1 keeps a color as it is (`-1 1
+console-colors`: red background). It is found at the bare prompt, with
+no `graphic` first; the text already written takes the new colors, and
+so does what the drawing layer leaves transparent. With the menu
+(`desktop`), the colors are kept in `lugforth.ini` like those of the
+Colors menu. On Android the same word works (same code, not tried on the
+phone), but nothing keeps the colors for the next start.
+
+`lugforth --gui [file.fs]` opens a console window (`type` and `key` go
+to an SDL window). The code is part of the binary: `gui-load` loads it,
+then `desktop console` starts it (Android uses
+`gui-load smooth-font console`). Without SDL2 or a display, `--gui` says
+so and keeps the terminal.
+
+The menu is hidden: the button at the top right, or F10, shows it (a
+right click on the open menu closes it; a right click on the button
+hides the button, and on its place shows it again) (Examples, only when
+the folder holds `.fs` files, View, Colors, Font, Help). Examples lists
+the `.fs` files of `LUGFORTH_EXAMPLES` (default: the current directory).
+Colors has a color picker for the text and for the background (a square
+of saturation and brightness, a strip of hues, the hex value) and a few
+themes. Alt+Enter, or View, toggles full screen. Font lists the fixed
+width TrueType and OpenType fonts found in `/usr/share/fonts`,
+`~/.local/share/fonts` and `~/.fonts` (the wheel scrolls a long menu).
+View also has More margin and Less margin (`margin=` in the `.ini`, in
+pixels). Also: mouse selection (copied), middle click or Ctrl+V to
+paste, wheel or PageUp/PageDown to scroll back, Ctrl+wheel, Ctrl +/-,
+Ctrl 0 for the text size. ASCII only.
+
+Settings are kept in `lugforth.ini` in `~/.config/lugforth` (or
+`LUGFORTH_HOME`):
+
+```
+size=15
+fg=D2D2D2
+bg=000000
+font=/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf
+margin=12
+fullscreen=Alt+Enter
+```
+
+`fullscreen=` is the key of full screen: `Alt+Enter`, `F11`,
+`Ctrl+Shift+F`...
+
+`font=` wins over `LUGFORTH_FONT`, then DejaVu Sans Mono and other
+common fonts of the system. `ports/posix/sdl2_console_tests.fs` tests
+the settings (dummy drivers, like the other SDL tests).
+
+## TIC-80 words (`gfx-tic80`)
+
+`gfx-tic80` loads the words of the fantasy console TIC-80 into the
+vocabulary `tic80`, over `sdl2`, so that a cartridge written for the
+Forth of Lugforth inside TIC-80 (`ports/tic80`) also runs in a window
+here. On the web page the words are the same: type a cartridge at
+the prompt of `terminal.html`, or `include` a file the page serves
+(`ports/web/BUILD` copies the files to `out/web`).
+
+```forth
+gfx-tic80
+include game.fth  \ a cartridge written for TIC-80
+tic80-run          \ BOOT once, then TIC 60 times a second; Esc ends it
+```
+
+`lugforth game.fth` does it all for a cartridge of TIC-80, known by the
+`script: forth` that TIC-80 writes in its header: `gfx-tic80`, the file,
+then `tic80-run`. A cartridge can also do it itself, as
+`tic80_hello.fth` does, so that `include` alone runs it: `[DEFINED]
+gfx-tic80 [IF] gfx-tic80 [THEN]` at the top, `[DEFINED] tic80-run [IF]
+tic80-run [THEN]` at the end (TIC-80 has neither word and skips both);
+then `lugforth` does not run it a second time.
+
+The names and stack effects are those of `ports/tic80/api.h` (the pForth
+binding TIC-80 had), the last argument on top: `CLS ( color -- )`, `PIX
+( x y -- color )`, `PIX! ( x y color -- )`, `LINE ( x0 y0 x1 y1 color --
+)`, `RECT` and `RECTB ( x y w h color -- )`, `CIRC` and `CIRCB ( x y r
+color -- )`, `ELLI` and `ELLIB ( x y a b color -- )`, `TRI` and `TRIB (
+x1 y1 x2 y2 x3 y3 color -- )`, `PAINT ( x y color border -- )` (border
+-1: the area of the same color), `CLIP ( x y w h -- )`, `CLIP0`, `PRINT
+( a n x y color fixed scale alt -- width )` with the font of TIC-80,
+`TRACE ( a n color -- )`, `SPR ( id x y colorkey scale flip rotate w h
+-- )` (colorkey -1: none; flip 1 across, 2 upside down; rotate 1 to 3
+quarter turns), `MAP ( cellx celly cellw cellh sx sy colorkey scale --
+)`, `MGET ( x y -- tile )`, `MSET ( x y tile -- )`, `FGET ( id flag -- f
+)`, `FSET ( id flag f -- )`, `BTN ( id -- f )`, `BTNP ( id hold period
+-- f )`, `BTNR ( id -- f )`, `KEYPRESSED`, `KEYP` and `KEYR` (key codes
+1 to 94 of TIC-80), `MOUSE ( -- x y left middle right scrollx scrolly
+)`, `TIME ( -- ms )`, `TSTAMP ( -- s )` (not on the web), `EXITGAME`,
+`PMEM ( index -- n )` and `PMEM! ( n index -- )` (in memory only, not
+kept in a file).
+
+The other words of the API are here too: `PEEK ( addr bits -- n )`,
+`POKE ( addr n bits -- )` (bits 8, 4, 2 or 1), `PEEK1` `PEEK2` `PEEK4 (
+addr -- n )`, `POKE1` `POKE2` `POKE4 ( addr n -- )`, `MEMCPY ( dst src
+size -- )`, `MEMSET ( dst value size -- )`, `VBANK ( bank -- previous
+)`, `SYNC ( mask bank tocart -- )`, `RESET`, `FONT ( a n x y chromakey
+cw ch fixed scale alt -- width )` (the characters are the sprites 256
+to 511), `TTRI ( x1 y1 x2 y2 x3 y3 u1 v1 u2 v2 u3 v3 texsrc colorkey z1
+z2 z3 depth -- )` (texsrc 0 the tiles, 1 the map, 2 the other bank),
+`RRECT` and `RRECTB ( x y w h color radius exponent -- )`, `SFX ( id
+note octave duration channel volume speed -- )` (note -1: the note of
+the effect; duration -1: until stopped; id -1 stops the channel),
+`MUSIC ( track frame row loop sustain tempo speed -- )` (track -1
+stops), `FFT` and `FFTS ( start end -- n )` (always 0 here: no sound
+input).
+
+The memory of TIC-80 is there at its addresses, so the usual pokes
+work: the screen from 0 (two pixels a byte, the left one in the low
+four bits), the palette at `$3FC0`, the palette map at `$3FF0` (a color
+drawn becomes another one), the transparent color of bank 1 at
+`$3FF8`, the screen offset at `$3FF9`, the tiles and sprites at
+`$4000`, the map at `$8000`, the gamepads, mouse and keys at `$FF80`
+(written each frame), the sound registers at `$FF9C`, the waves, sound
+effects, patterns and tracks from `$FFE4`, `PMEM` at `$14004`, the
+flags at `$14404`, the font at `$14604` (`PRINT` reads it). `VBANK 1`
+draws on a second screen shown over the first, its transparent color
+left out.
+
+The screen is 240x136, shown 3 times its size, in the 16 colors of
+SWEETIE-16; colors are numbers from 0 to 15. The buttons of player 1
+are the arrows and Z X A S, by their place on a QWERTY keyboard as in
+TIC-80; gamepads 1 to 4 are the players 1 to 4 (buttons 0 to 31).
+While `tic80` is in the search order its `CLS` and `LINE` hide those of
+`sdl2` (Forth ignores case), and the words of the cartridge go into
+`tic80`.
+
+The sections a cartridge carries in its comments (`\ <TILES>` ... `\
+</TILES>`) are read as the file is included: `TILES` (tiles 0 to 255),
+`SPRITES` (256 to 511), `MAP`, `FLAGS`, `PALETTE` (line 000 for both
+banks, 001 for bank 1), `WAVES`, `SFX`, `PATTERNS`, `TRACKS` and
+`SCREEN`; the banks 1 to 7 (`<TILES1>`...) are skipped. The `\ ` of
+`tic80` reads them, so the cartridge must be included with `tic80` in
+the search order (after `gfx-tic80`); a cartridge that runs itself
+calls `tic80-run` after its sections.
+
+`tic80-run` keeps a copy of the memory as loaded: `RESET` goes back to
+it (`PMEM` kept) and runs `BOOT` again, `SYNC` copies parts of it (bank
+0 only). Each frame the sound registers are filled (music, then
+effects), `TIC` runs, the four channels are played for a sixtieth of a
+second, and the screen drawn in memory is shown whole by `flip`
+(`draw-indexed`, and `draw-indexed-key` for bank 1).
+
+Not here: the blit segment of `$3FFC` (`SPR` and `FONT` always use 4
+bits a pixel), the alternate font of `PRINT`, the remap of `MAP`, the
+border around the screen, stereo (the sound is mono), the callbacks
+`SCN`, `BDR`, `OVR`. The demos of TIC-80 in Forth
+(`demos/forthdemo.fth`, `demos/bunny/forthmark.fth`) run as they are.
+
+## Limits
+
+* Calls pass integers and pointers only: no floats or structs by value
+  (`SDL_RenderCopyEx`, rotation...).
+* No callbacks from C into Forth: audio uses queues (`beep`, `drum-hit`)
+  or the mixer.
+* Mouse positions are in logical pixels, whatever the `zoom`.
+* `pressed?` reads the held state once per `events`; a press shorter
+  than one frame is missed.
+* Names ignore case, so the function `SDL_Quit` is bound as
+  `sdl-shutdown`; `SDL_QUIT` is the event constant.
+
+## Tests
+
+They need the libraries, so `ninja posix` does not run them:
+
+```sh
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth ports/posix/sdl2_tests.fs
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth lib/tic80_tests.fs
+```
+
+Same for `sdl2_media_tests.fs` (from the top of the sources: it loads
+`docs/images/lugforth_logo.png`) and `sdl2_abc_tests.fs`.
+
+# gfx short words for the Web
+
+The web build has the same `gfx` short words as the Linux build
+([07_GFX.md](07_GFX.md)), drawn on an HTML canvas. A game written with them
+runs unchanged in both: `examples/games/gfx_breakout.fs` is loaded as is
+by `ports/web/gfx_breakout.html`, `examples/music/gfx_drums.fs` by
+`ports/web/gfx_drums.html`, `examples/music/fm/gfx_fm.fs` (an FM
+synthesizer with MIDI input, see `examples/music/fm/README.md`) by
+`examples/music/fm/gfx_fm.html`, `examples/games/gfx_roguelike.fs` (with
+its tile sheet `examples/games/gfx_tiles.png`) by
+`ports/web/gfx_roguelike.html` and `examples/games/pinball/` by
+`ports/web/gfx_pinball.html`, and `examples/games/gfx_raycaster.fs` (a
+3D maze, steered with the mouse) by `ports/web/gfx_raycaster.html`. The
+cells of the web build are 32 bits: a game that works in 16.16 fixed
+point must multiply through `*/` (see the raycaster).
+
+At the prompt of `terminal.html`, as in the console window on Linux,
+`graphic` opens a drawing area above the text (640x480; `w h
+graphic-size` for another size). Each of its pixels takes a whole number
+of screen pixels, in half the height of the page, or up to three
+quarters of it for one to one; a narrower page shrinks and smooths it.
+`n graphic-zoom` asks for n screen pixels for each (0: automatic as
+above); what goes past the page or three quarters of its height is cut.
+The drawing words work from the prompt, the terminal staying usable,
+also on a phone: `graphic`, then `10 10 150 140 line`,
+`red color 200 20 100 60 box`, `cls`. `gfx` alone also gives the sound
+words at the prompt (`s" t200 o4 c d e" play`, `440 300 beep`): the
+first key press or tap lets the page play sounds.
+
+`n graphic-paper` sets the color the next `cls` fills the drawing area
+with (a number from 0 to 15 is a color of `ink`; -1, the default, keeps
+the pen color, as before). `fg bg console-colors` sets the colors of the
+text and of the page, as `SCREEN 7,4` on a Thomson TO7 (`7 4
+console-colors`: white on blue; 0 to 15 are the colors of `ink`, another
+number is `$rrggbb`, -1 keeps one as it is); the browser keeps them for
+the next visit (localStorage `lugcon-colors`). `gfx-tic80` gives the
+words of TIC-80 here too (see [07_GFX.md](07_GFX.md)), with `TSTAMP` missing.
+
+The web build has the layers of Linux (`layers`, `layers-all`,
+`layers-base`, `without`, `which`): `terminal.html` starts as a bare
+`lugforth`, with forth, shell (empty here) and apps, and a page that
+runs a Forth script (a game, `?run=`) keeps every layer.
+
+```forth
+gfx                          \ loads on first use, like on Linux
+3 to zoom  320 240 screen     \ opens a canvas over the page
+: frame  events  black color cls  red color 10 10 50 50 box  flip ;
+: run  begin frame quit? until close-screen ;
+run
+```
+
+## Try the games
+
+The page loads its Forth file with an XMLHttpRequest, which browsers
+refuse on `file://`, so serve the build directory over http:
+
+```sh
+ninja web
+cd out/web && python3 -m http.server
+# then open http://localhost:8000/gfx_breakout.html
+# or            http://localhost:8000/gfx_drums.html
+# or            http://localhost:8000/gfx_fm.html
+# or            http://localhost:8000/gfx_roguelike.html
+# or            http://localhost:8000/gfx_pinball.html
+```
+
+Arrows, mouse or touch move the paddle. Space, click or tap launches the
+ball. Esc quits, and the page then offers "Play again".
+
+In the drum machine everything can be done with the mouse: click or drag
+on the grid, buttons for play/stop, tempo - and + (1 bpm with the left
+button, 5 with the right one, hold to repeat), CLR and X (quit), and the
+colored pads on the left play the drums. The keyboard works too: space,
+up/down (5 bpm), 1 2 3 4, c, Esc.
+
+In the roguelike, arrows or w a s d move, space waits and a click steps
+toward the clicked tile.
+
+In the pinball (Night Raid), z and m or the arrows move the flippers,
+down held then let go launches the ball, space or n nudges and Enter
+starts a game. On a touch screen (or with `?touch` in the address) the
+page shows buttons over the game: the two flippers at the bottom,
+LAUNCH, START and NUDGE. Each one follows its own finger and sets the
+key in `context.sdl.down` (the same codes as the keyboard), so both
+flippers can be held at once, which the single pointer of the canvas
+cannot do.
+
+The other games (Lode Runner, Corridor, Pac-Man, Digger, Space
+Invaders, Snake, Tetris, Dungeon, Raycaster) show a floating stick at
+the bottom left on a touch screen, centered where the finger lands, and
+the buttons they need. In Corridor the stick is analog and a drag
+anywhere flies the ship too; Minesweeper has a FLAG button that turns
+the taps into flags.
+
+## What exists
+
+These words have the same names and stack effects as on Linux, see
+[09_GFX-words.md](09_GFX-words.md) for what each one does:
+
+* Screen:
+  `screen close-screen screen-open? zoom width height title fullscreen cursor`
+* Colors: `color rgb rgba alpha ink` and the named colors
+  `black white red green blue yellow cyan magenta orange purple pink brown gray`
+* Drawing: `cls dot line box frame hline disc circle flip pixel@`,
+  `draw-pixels draw-indexed`
+* Timing: `ticks delay dt`
+* Input:
+  `events quit? quit! pressed? scan? last-key mouse-x mouse-y wheel`,
+  the `key-` constants
+  (`key-left key-right key-up key-down key-space key-enter key-esc key-tab key-backspace`)
+  and `LEFT-BUTTON MIDDLE-BUTTON RIGHT-BUTTON`
+* Images (the words of `gfx-image`, which is a no-op here):
+  `load-image free-image image-size draw draw-size draw-part image-alpha image-tint`
+* Beeps and hits:
+  `beep drum-hit pitch-drop silence beeping? wave beep-volume audio-open audio-open? latency`
+
+## What is different
+
+* **Not available:** the raw `SDL_` words, `gfx-font`, the sound and
+  music files of `gfx-sound` (`load-sound`, `play`, `load-music`,
+  `music`...), and a few helpers:
+  `wait sdl-error window-handle renderer pen pen-r pen-g pen-b pen-a sample-rate`.
+* **`screen`** puts a black layer with its own canvas over the whole
+  page, so the terminal is hidden while the game runs. The canvas keeps
+  its aspect ratio, shown at `zoom` times its size or smaller if the
+  window is too small. `close-screen` removes it.
+* **`flip`** waits for the next animation frame, so games run at the
+  screen refresh rate, and stop while the tab is hidden.
+* **Keys** are taken from the terminal while a screen is open: they do
+  not end up typed in it. Combinations with Ctrl, Alt or Meta and the F
+  keys are not intercepted (Ctrl combinations are still handled by the
+  terminal, as in any page of the web build).
+* **`pressed?`** also sees a key or button pressed and released between
+  two `events`, which the Linux version misses.
+* **Mouse and touch** positions are in logical pixels, as on Linux, and
+  a touch counts as `LEFT-BUTTON`.
+* **On a phone**, the keyboard of the device does not come up while a
+  screen is open: the terminal gives the focus to its hidden text field
+  on a tap only when no screen is open, and `screen` takes the focus
+  away from it.
+* **Images** are loaded by the browser, so any format it reads works.
+  `load-image` waits for the file (the interpreter yields meanwhile) and
+  throws if it cannot be loaded. As on Linux, a name with directories
+  that is not found is tried again without them:
+  `s" examples/games/gfx_tiles.png"` finds `gfx_tiles.png` next to the
+  page. `image-tint` multiplies the colors, as in SDL, using a copy of
+  the image kept for each color.
+* **Sound** starts after the first key press or click, because browsers
+  refuse to play sound before. Beeps before that are dropped, and a
+  queue more than two seconds long is not extended. A `drum-hit` plays
+  at once over the other sounds, with at most 24 sounds alive.
+* **Tunes** (`gfx-abc`, the reader of ABC notation, see
+  [07_GFX.md](07_GFX.md)) have the same words as on Linux:
+  `abc abc-play abc-loop tune-play tune-loop tune-stop tune-playing? tune-bpm tune-program tune-ms tune-notes`,
+  but there is no MIDI synthesizer or soundfont in a browser. Each note
+  is played by an oscillator (the triangle wave, or the one chosen with
+  `wave`), so the instrument of `%%MIDI program` is ignored, and
+  `tune-midi` and `tune-save` do not exist. `soundfont?` always answers
+  false and `soundfont` does nothing, so a program that names a
+  soundfont runs unchanged; `gfx-sound` only exists to be typed and
+  gives `music-volume`. A looping tune waits for the sound to be allowed
+  and starts at its next repeat if it was not yet. Loudness is
+  `music-volume` (0 to 128, as on Linux).
+* **`scan?`** takes the place of a key (`KeyboardEvent.code`), so a row
+  of piano keys does not move on an AZERTY keyboard. Only letters,
+  digits, comma, period, slash, semicolon, quote, brackets, minus,
+  equal, space, enter, escape, tab, backspace and the arrows have a
+  scancode here.
+* **`line`** uses Bresenham's algorithm and may differ by a pixel from
+  the SDL one.
+* **`bye`** stops the web interpreter. A game file that ends with `bye`,
+  like the breakout, leaves the page inert after `run` returns (the
+  browser console shows an `objects[op] is not a function` error, which
+  a plain `bye` in the terminal page gives as well). Reload the page to
+  start again.
+
+## Tests
+
+Checked with Chrome 150 without a screen, driven through the DevTools
+protocol: the page loads without console errors, the breakout is drawn,
+moving the pointer and holding a key move the paddle, a very short tap
+on space launches the ball, a bot following the ball with the mouse
+breaks bricks and schedules sound, Esc closes the screen. The drum
+machine page was checked the same way: a click on the grid switches a
+step, the buttons start and stop the sequencer (sounds are scheduled,
+several at once), change the tempo, clear the grid and quit, and a pad
+click plays its drum. The roguelike page too: the tile sheet loads
+(64x8), keys and clicks play a turn without reaching the terminal,
+remembered tiles are darker, monsters chase and hurt, Esc closes the
+screen. Its music was checked too: the tune is read (37 notes, 21.8 s at
+88 bpm), all its notes are scheduled and repeat, `m` stops and restarts
+it, and Esc stops it. Firefox and Safari are not tested.
+
+## Games without a page of their own
+
+`terminal.html?run=<file>.fs` runs any game file served next to the page
+(several files, loaded in this order: `?run=2048.fs,gfx_2048.fs`).
+Tested in headless Chromium on 2026-10-30 (the screen opens and is
+drawn): `gfx_2048` (with `2048.fs`), `gfx_snake`, `gfx_pacman`,
+`gfx_digger`, `gfx_corridor`, `gfx_loderunner`, `gfx_dungeon` (with
+`dungeon_levels.fs`), `gfx_tetris`, `gfx_minesweeper`, `gfx_mastermind`,
+`gfx_invaders`, `gfx_magnoquill`, `gfx_demo`, `gfx_3d` (with `3d.fs`),
+`gfx_turtle` (commands typed in a prompt under the drawing). They are
+copied to `out/web` by `ports/web/BUILD` and linked from the home page.
+Do not run on the web: `gfx_mouse_test` (needs `gfx-font`),
+`gfx_pianoroll` (a soundfont; not tried). A file that does `include`
+needs the guard `[undefined] word [if] include file.fs [then]` and its
+included file listed first in `run=`: `gfx_digger` needs
+`?run=gfx_spr.fs,gfx_digger_sprites.fs,gfx_digger.fs`, `gfx_loderunner`
+`?run=gfx_spr.fs,gfx_loderunner_sprites.fs,gfx_loderunner.fs`. A library loaded
+that way must begin with `gfx`, or its `color` and `box` are the console
+graphics ones.
+
+# gfx word reference
+
+Every word of the `gfx` vocabulary, for the POSIX build
+(`out/posix/lugforth`). For a tour with examples read [07_GFX.md](07_GFX.md)
+first. This page is the complete list. `gfx` was first named `sdl2`,
+and each loader has an old name that still works (`sdl2`, `sdl2-image`,
+`sdl2-ttf`, `sdl2-mixer`, `sdl2-abc`; `sdl2 definitions` and
+`also sdl2` too): see [Names](07_GFX.md#names) for what each one does on
+each platform.
+
+The words come from five loaders, each loading its source the first time
+it is typed. They all add to the same `gfx` vocabulary:
+
+| Loader | Library | Section |
+|--------|---------|---------|
+| `gfx` | `libSDL2-2.0.so.0` | [Core](#core-gfx) |
+| `gfx-image` | `libSDL2_image-2.0.so.0` | [Images](#images-gfx-image) |
+| `gfx-font` | `libSDL2_ttf-2.0.so.0` | [Text](#text-gfx-font) |
+| `gfx-sound` | `libSDL2_mixer-2.0.so.0` | [Sound](#sound-gfx-sound) |
+| `gfx-abc` | (loads `gfx-sound`) | [Tunes](#tunes-gfx-abc) |
+
+Stack notation: `x y` are pixel coordinates, `w h` sizes, `a n` a Forth
+string (address, length), `z` a zero terminated C string, `f` a flag,
+`$rrggbb` a color. `img snd mus font` are handles returned by the
+`load-` words. Values are read by name and changed with `to`:
+`3 to zoom`.
+
+Raw C bindings keep the C name and argument order. Each one pushes
+exactly one result. When the table says `void` the C function returns
+nothing but a value is still pushed: `drop` it. Int results that can be
+negative (`-1` for an error) should go through `sign-extend` from the
+`posix` vocabulary.
+
+Word lists: [alphabetical index](#alphabetical-index).
+
+## Core (gfx)
+
+
+### Screen
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `screen` | `( w h -- )` | Open a window of w*`zoom` by h*`zoom` pixels whose drawing area is w by h logical pixels (scaled, aspect kept). Closes a previous screen first. Uses an accelerated renderer with vsync, or the software one if that fails. Throws with the SDL message on failure. |
+| `close-screen` | `( -- )` | Destroy the renderer and window, run `close-hook`, close the audio device and call `sdl-shutdown` (the C function `SDL_Quit`). |
+| `screen-open?` | `( -- f )` | True while a screen is open. |
+| `zoom` | `( -- n )` | Value, default 1. Window scale factor used by the next `screen`: `3 to zoom`. |
+| `width` | `( -- n )` | Value. Logical width given to the last `screen`. |
+| `height` | `( -- n )` | Value. Logical height given to the last `screen`. |
+| `title` | `( a n -- )` | Set the window title. |
+| `fullscreen` | `( f -- )` | Switch desktop fullscreen on (true) or off (false). |
+| `cursor` | `( f -- )` | Show (true) or hide (false) the mouse cursor. |
+| `window-handle` | `( -- a )` | Value. The `SDL_Window*`, 0 when no screen is open. |
+| `renderer` | `( -- a )` | Value. The `SDL_Renderer*`, 0 when no screen is open. Pass it to raw calls. |
+| `sdl-error` | `( -- a n )` | Text of the last SDL error. |
+
+### Colors
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `color` | `( $rrggbb -- )` | Set the drawing color, opaque. `red color`, `$102030 color`. |
+| `rgb` | `( r g b -- )` | Set the drawing color from components 0 to 255, opaque. |
+| `rgba` | `( r g b a -- )` | Set the drawing color and alpha. Alpha below 255 blends with what is already drawn. |
+| `alpha` | `( a -- )` | Change only the alpha of the current color. |
+| `black` `white` `red` `green` `blue` `yellow` `cyan` `magenta` `orange` `purple` `pink` `brown` `gray` | `( -- $rrggbb )` | Named colors, constants: `$000000 $ffffff $ff0000 $00c000 $0000ff $ffff00 $00ffff $ff00ff $ff8000 $800080 $ff80c0 $804000 $808080`. Use as `red color`. |
+| `pen-r` `pen-g` `pen-b` `pen-a` | `( -- n )` | Values. Components of the current color. Read them, set the color with `rgba`. |
+| `ink` | `( n -- )` | Set the drawing color by number, as on an 8 bit micro: 0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white, 8 to 15 gray, orange, pink, brown, purple, light green, light blue, light gray. `1 ink` is `red color`. Opaque. |
+| `pen` | `( -- n )` | Value. Current color packed as `r + g<<8 + b<<16 + a<<24`, the layout of an `SDL_Color` passed by value (used by `text`). |
+
+### Drawing
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `cls` | `( -- )` | Fill the whole screen with the current color. |
+| `dot` | `( x y -- )` | Draw one pixel. `plot` does the same and is where the next `lineto` starts. |
+| `line` | `( x1 y1 x2 y2 -- )` | Draw a line, both ends included. |
+| `lineto` | `( x y -- )` | A line from the end of the last `line`, `lineto` or `plot` to x y: `10 10 plot 50 10 lineto 50 50 lineto`. The point is in `line-x` and `line-y`. |
+| `box` | `( x y w h -- )` | Filled rectangle. |
+| `frame` | `( x y w h -- )` | Rectangle outline. |
+| `hline` | `( x y w -- )` | Horizontal line of width w starting at x y. |
+| `disc` | `( cx cy r -- )` | Filled circle of radius r. |
+| `circle` | `( cx cy r -- )` | Circle outline of radius r. |
+| `flip` | `( -- )` | Show what was drawn since the last `flip`. Waits for vsync when available, and updates `dt`. Also tops up the sound of `drum-hit`. |
+| `pixel@` | `( x y -- $rrggbb )` | Read back one pixel of the screen. Useful for color based collisions. |
+| `paint` | `( x y -- )` | Flood fill: the area of the color found at x y, up to any other color, takes the pen color (`common/flood.fs`; on the web in JavaScript). Under SDL2 it reads the screen as `pixel@` does, so not under `zoom` or in a resized window. |
+
+### Timing
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `ticks` | `( -- ms )` | Milliseconds since SDL started. |
+| `delay` | `( ms -- )` | Sleep for ms milliseconds, topping up the sound of `drum-hit` meanwhile. |
+| `dt` | `( -- ms )` | Value. Milliseconds between the last two `flip`. |
+
+### Input
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `events` | `( -- )` | Handle every pending event: keys, mouse, window close. Call once per frame, before reading input. |
+| `wait` | `( -- )` | Block until one event arrives and handle it. |
+| `quit?` | `( -- f )` | True once the window was closed or `quit!` was called. |
+| `quit!` | `( -- )` | Set the quit flag, as if the window was closed. |
+| `pressed?` | `( key -- f )` | True while the key or mouse button is held, as of the last `events`. Key is a character (`[char] a`, case ignored), a `key-` constant, or a `-BUTTON` constant. A press released within the same frame is not seen. |
+| `scan?` | `( scancode -- f )` | True while the key at that place of the keyboard is held (SDL scancode: 4 to 29 are A to Z of a QWERTY, 30 to 39 are 1 to 9 and 0, 54 55 56 are comma, period, slash), whatever the layout. |
+| `last-key` | `( -- n )` | Value. Code of the last key pressed. |
+| `typed` | `( -- c )` | The next character typed, or 0 when there is none. Printable characters come from the text input events (so shift, accents and AltGr are right), plus 13 for Enter, 8 for Backspace and 1 for the up arrow. Read it in a loop after `events` for a prompt inside the window (examples/graphics/gfx_turtle.fs). The oldest characters are dropped if the program does not read them. |
+| `unpress` | `( key -- )` | Forget a key that is down, so that `pressed?` says no until it is pressed again (to take an Esc once). |
+| `mouse-x` `mouse-y` | `( -- n )` | Values. Last mouse position seen in events, in logical pixels (the `screen` size), whatever the `zoom`. |
+| `wheel` | `( -- n )` | Value. Mouse wheel movement handled by the last `events` (up is positive). |
+| `key-left` `key-right` `key-up` `key-down` | `( -- n )` | Constants. Arrow keys, for `pressed?`. |
+| `key-space` `key-enter` `key-esc` `key-tab` `key-backspace` | `( -- n )` | Constants. `32 13 27 9 8`, for `pressed?`. |
+| `LEFT-BUTTON` `MIDDLE-BUTTON` `RIGHT-BUTTON` | `( -- n )` | Constants `255 254 253`, for `pressed?`. Same values as the generic graphics interface. |
+
+### Beeps and hits
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `beep` | `( freq ms -- )` | Queue a tone of freq Hz lasting ms milliseconds. Tones play one after the other, so a series of `beep` is a melody. Silent if no audio device could be opened. |
+| `drum-hit` | `( freq ms -- )` | Play a percussive sound now, over whatever else is playing: it fades out linearly and its pitch can fall (`pitch-drop`). Up to 8 at a time, a ninth cuts the oldest. Uses `wave` and `beep-volume`. The mix is queued about 50 ms ahead by `drum-hit`, `flip` and `delay`, so call `flip` or `delay` regularly. A `beep` waits for the queue while a hit does not, so do not expect them to line up. |
+| `pitch-drop` | `( n -- )` | Setting (`pitch-drop@` reads it), default 0. Percent by which the pitch of the next hits falls while they play, 0 to 100. Noise has no pitch. |
+| `silence` | `( -- )` | Drop all queued beeps and stop all hits. |
+| `latency` | `( -- n )` | Value, default 2205. Samples kept queued by `flip`, `delay` and `drum-hit` (50 ms); lower it for a more reactive instrument. |
+| `render-hook` `active-hook` | `( -- xt )` | Values, 0 by default. Extra sources for the mix of `pump`: `render-hook` is run as `( n -- )` and adds n samples to the cell array `mix`, `active-hook` as `( -- f )` tells that it has sound to give. `sdl2-fm` uses them. |
+| `beeping?` | `( -- f )` | True while queued beeps or hits remain. |
+| `wave` | `( n -- )` | Setting. Shape of the next beeps: 0 square, 1 triangle, 2 saw, 3 noise, 4 sine (`wave@` reads it; `to wave` works too). |
+| `beep-volume` | `( n -- )` | Setting (`beep-volume@` reads it), default 3000. Beep amplitude, 0 to 32767. |
+| `square` `triangle` `saw` `noise` `sine` | `( -- )` | Choose the wave of the next beeps by name: `0 wave`, `1 wave`, `2 wave`, `3 wave`, `4 wave`. |
+| `play` | `( a n -- )` | Play a melody written as text (MML, as on the MSX), queued like `beep`: `s" t140 o4 l8 c d e c  e4 g4 r4 >c2" play`. Notes `c d e f g a b`, `#` or `+` sharp, `-` flat, then a length (4 quarter, 8 eighth, a dot lengthens by half); `r` or `p` a rest; `o4` octave, `<` one octave down, `>` one up; `l8` default length; `t120` tempo in quarters a minute; `w1` the wave; `v8` the volume 0 to 15; `n49` a note by number (`n0` a rest, 49 is the middle C); `c4&c8` ties two notes of the same pitch. Spaces are free; the settings stay from one `play` to the next. A comma starts another voice, played together with the others (4 voices, 512 notes each, each begins with the octave, length, tempo, wave and volume the `play` started with). Only in the short words (`gfx`), not in the mixer: with `gfx-sound`, `play` is the word that plays a sound. |
+| `adsr` | `( a d s r -- )` | Envelope of the beeps and of `play`: attack and decay in ms, sustain in percent of the peak, release in ms (the end of the note, not added to it). Hits and ABC tunes are not affected. Off by default. |
+| `adsr@` | `( -- a d s r )` | The four values of `adsr`. |
+| `adsr-off` | `( -- )` | Back to the plain note, without envelope. |
+| `setting` | `( n "name" -- )` | Defines a setting, as `wave`, `beep-volume` and `pitch-drop` are: `3000 beep-volume` stores, `to beep-volume` too, and `beep-volume@` reads it. |
+| `audio-open` | `( -- )` | Open the beep audio device now instead of at the first `beep`. |
+| `audio-open?` | `( -- f )` | True when the beep audio device is open. |
+| `sample-rate` | `( -- n )` | Constant 44100. Beep sample rate. |
+| `sdl` | `( z n "name" -- )` | Handle of libSDL2 made by `shared-library`. `z" SDL_Init" 1 sdl SDL_Init` defines a word calling that C function with n arguments. |
+
+### Constants (core)
+
+| Constant | Value |
+|----------|-------|
+| `SDL_INIT_AUDIO` | `$00000010` |
+| `SDL_INIT_VIDEO` | `$00000020` |
+| `SDL_INIT_EVENTS` | `$00004000` |
+| `SDL_WINDOW_SHOWN` | `$00000004` |
+| `SDL_WINDOW_RESIZABLE` | `$00000020` |
+| `SDL_WINDOW_FULLSCREEN_DESKTOP` | `$00001001` |
+| `SDL_WINDOWPOS_CENTERED` | `$2FFF0000` |
+| `SDL_RENDERER_SOFTWARE` | `$00000001` |
+| `SDL_RENDERER_ACCELERATED` | `$00000002` |
+| `SDL_RENDERER_PRESENTVSYNC` | `$00000004` |
+| `SDL_BLENDMODE_NONE` | `0` |
+| `SDL_BLENDMODE_BLEND` | `1` |
+| `SDL_BLENDMODE_ADD` | `2` |
+| `SDL_PIXELFORMAT_ARGB8888` | `$16362004` |
+| `SDL_QUIT` | `$0100` |
+| `SDL_KEYDOWN` | `$0300` |
+| `SDL_KEYUP` | `$0301` |
+| `SDL_MOUSEMOTION` | `$0400` |
+| `SDL_MOUSEBUTTONDOWN` | `$0401` |
+| `SDL_MOUSEBUTTONUP` | `$0402` |
+| `SDL_MOUSEWHEEL` | `$0403` |
+| `AUDIO_S16SYS` | `$8010` |
+| `#voices` | `8` |
+
+### Raw C bindings (core)
+
+`sdl-shutdown` is the C function `SDL_Quit`: lugforth ignores case, so
+it could not share its name with the `SDL_QUIT` event constant.
+
+| Word | Stack | Args |
+|------|-------|------|
+| `SDL_Init` | `( n -- n )` | 1 |
+| `SDL_InitSubSystem` | `( n -- n )` | 1 |
+| `sdl-shutdown` | `( -- void )` | 0 |
+| `SDL_GetError` | `( -- z )` | 0 |
+| `SDL_SetHint` | `( z z -- n )` | 2 |
+| `SDL_GetTicks` | `( -- n )` | 0 |
+| `SDL_Delay` | `( n -- void )` | 1 |
+| `SDL_CreateWindow` | `( z x y w h flags -- a )` | 6 |
+| `SDL_DestroyWindow` | `( a -- void )` | 1 |
+| `SDL_SetWindowTitle` | `( a z -- void )` | 2 |
+| `SDL_SetWindowFullscreen` | `( a n -- n )` | 2 |
+| `SDL_ShowCursor` | `( n -- n )` | 1 |
+| `SDL_CreateRenderer` | `( a n n -- a )` | 3 |
+| `SDL_DestroyRenderer` | `( a -- void )` | 1 |
+| `SDL_RenderSetLogicalSize` | `( a n n -- n )` | 3 |
+| `SDL_SetRenderDrawColor` | `( a r g b a -- n )` | 5 |
+| `SDL_SetRenderDrawBlendMode` | `( a n -- n )` | 2 |
+| `SDL_RenderClear` | `( a -- n )` | 1 |
+| `SDL_RenderPresent` | `( a -- void )` | 1 |
+| `SDL_RenderDrawPoint` | `( a x y -- n )` | 3 |
+| `SDL_RenderDrawLine` | `( a x y x y -- n )` | 5 |
+| `SDL_RenderDrawRect` | `( a a -- n )` | 2 |
+| `SDL_RenderFillRect` | `( a a -- n )` | 2 |
+| `SDL_RenderCopy` | `( a a a a -- n )` | 4 |
+| `SDL_RWFromFile` | `( z z -- a )` | 2 |
+| `SDL_RenderReadPixels` | `( a a n a n -- n )` | 5 |
+| `SDL_CreateTexture` | `( a n n n n -- a )` | 5 |
+| `SDL_CreateTextureFromSurface` | `( a a -- a )` | 2 |
+| `SDL_UpdateTexture` | `( a a a n -- n )` | 4 |
+| `SDL_QueryTexture` | `( a a a a a -- n )` | 5 |
+| `SDL_SetTextureColorMod` | `( a r g b -- n )` | 4 |
+| `SDL_SetTextureAlphaMod` | `( a n -- n )` | 2 |
+| `SDL_SetTextureBlendMode` | `( a n -- n )` | 2 |
+| `SDL_DestroyTexture` | `( a -- void )` | 1 |
+| `SDL_FreeSurface` | `( a -- void )` | 1 |
+| `SDL_PollEvent` | `( a -- n )` | 1 |
+| `SDL_WaitEvent` | `( a -- n )` | 1 |
+| `SDL_PushEvent` | `( a -- n )` | 1 |
+| `SDL_GetMouseState` | `( a a -- n )` | 2 |
+| `SDL_GetKeyboardState` | `( a -- a )` | 1 |
+| `SDL_OpenAudioDevice` | `( z n a a n -- n )` | 5 |
+| `SDL_CloseAudioDevice` | `( n -- void )` | 1 |
+| `SDL_PauseAudioDevice` | `( n n -- void )` | 2 |
+| `SDL_QueueAudio` | `( n a n -- n )` | 3 |
+| `SDL_GetQueuedAudioSize` | `( n -- n )` | 1 |
+| `SDL_ClearQueuedAudio` | `( n -- void )` | 1 |
+
+### Internal words (core)
+
+Used by the words above. Listed because they are in the vocabulary and
+can hide or be hidden by your own names.
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `8bit` | `( n -- n )` | Keep the low 8 bits. |
+| `?sdl` | `( n -- )` | Throw with the SDL error text when an int result is negative. |
+| `ev` | `( -- a )` | Buffer holding the current `SDL_Event`, 64 bytes. |
+| `ev-type` | `( -- n )` | Type of the event in `ev`. |
+| `rect` | `( -- a )` | Shared `SDL_Rect` buffer (four int32: x y w h). |
+| `rect-at!` | `( x y w h a -- )` | Fill an `SDL_Rect` at address a. |
+| `rect!` | `( x y w h -- )` | Fill `rect`. |
+| `px` | `( -- a )` | 4 byte buffer used by `pixel@`. |
+| `span-x` | `( -- n )` | Value. Running half width used by `disc` and `circle`. |
+| `span-step` | `( i r -- )` | Shrink `span-x` until it fits the circle of radius r at row i. |
+| `dots4` | `( cx cy a b -- )` | Plot the four mirrored points cx+-a, cy+-b. |
+| `key-index` | `( sym scancode -- n )` | Turn an SDL key into the 0 to 255 code used by `pressed?`: ASCII as is, special keys as 128 plus scancode. |
+| `key-event` | `( f -- )` | Store a key press (1) or release (0) from `ev`. |
+| `button-event` | `( f -- )` | Store a mouse button press or release from `ev`. |
+| `handle-event` | `( -- )` | Dispatch the event in `ev` on its type. |
+| `keys` | `( -- a )` | 256 byte table of held keys and buttons. |
+| `fold-case` | `( k -- k )` | Lowercase an upper case letter code. |
+| `quitting` | `( -- n )` | Value. Quit flag behind `quit?`. |
+| `close-hook` | `( -- xt )` | Value. Optional xt run by `close-screen`; the mixer uses it. |
+| `last-flip` | `( -- ms )` | Value. Time of the last `flip`. |
+| `make-renderer` | `( -- a )` | Create the renderer, accelerated with vsync or else software. |
+| `audio-dev` | `( -- n )` | Value. Beep audio device id, 0 when closed. |
+| `audio-spec` | `( -- a )` | `SDL_AudioSpec` buffer, 32 bytes. |
+| `seed` | `( -- n )` | Value. Noise generator state. |
+| `noise-sample` | `( -- n )` | Next noise sample. |
+| `wave-sample` | `( phase -- n )` | Sample of the current `wave` at phase 0 to 65535. |
+| `fill-beep` | `( freq n buf -- )` | Write n samples of a tone into buf, with a short fade out. |
+| `base-name` | `( a n -- a' n' )` | A file name without its directories. |
+| `audio-hook` | `( -- xt )` | Value. Optional xt run by `flip` and `delay`; it is set to `pump`. |
+| `run-audio-hook` | `( -- )` | Run `audio-hook` if set. |
+| `#voices` | `( -- 8 )` | Constant. Number of hits that can play at once. |
+| `voice-size` | `( -- n )` | Constant. Bytes of one voice: 7 cells (phase, frequency, samples left, samples in all, wave, pitch drop, volume). |
+| `voices` | `( -- a )` | Table of the voices. |
+| `voice` | `( i -- a )` | Address of voice i. |
+| `clear-voices` | `( -- )` | Stop all hits without touching the audio queue. |
+| `left@` | `( i -- n )` | Samples left to play in voice i, 0 when idle. |
+| `voices-active` | `( -- n )` | Number of hits playing. |
+| `voice-free` | `( -- i )` | An idle voice, or else the one closest to its end. |
+| `start-voice` | `( freq ms -- )` | Start a hit in a voice without mixing it yet (`drum-hit` is this plus `pump`). |
+| `pitch-at` | `( freq drop elapsed total -- hz )` | Frequency part way through a hit whose pitch falls by drop percent. |
+| `mix` | `( -- a )` | 4096 cells where the voices are added up. |
+| `mixed` | `( -- a )` | 4096 samples of 16 bits, the mix ready to queue. |
+| `latency` | `( -- n )` | Constant 2205. Samples kept queued ahead, 50 ms. |
+| `mix-voice` | `( v n -- )` | Add up to n samples of voice v into `mix`. |
+| `render` | `( n buf -- )` | Mix the voices into n 16 bit samples of buf, clipped. |
+| `pump` | `( -- )` | Top the audio queue up to `latency` samples with the mix of the voices, unless none is playing. |
+
+## Images (gfx-image)
+
+Type `gfx-image` once, then load images after `screen`.
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `load-image` | `( a n -- img )` | Load a PNG, JPG, BMP... file into a texture. A name with directories that is not found is tried again without them, so a program finds its files beside it. Throws with the SDL message on failure. Open the screen first. |
+| `free-image` | `( img -- )` | Destroy the texture. |
+| `image-size` | `( img -- w h )` | Size of the image in pixels. |
+| `draw` | `( img x y -- )` | Draw the image at its natural size, top left at x y. |
+| `draw-size` | `( img x y w h -- )` | Draw the image stretched to w by h. |
+| `draw-part` | `( img sx sy sw sh x y w h -- )` | Draw the part sx sy sw sh of the image into x y w h. For sprite sheets and tiles. |
+| `image-alpha` | `( img a -- )` | Set the image opacity, 0 to 255. |
+| `image-tint` | `( img $rrggbb -- )` | Multiply the image colors by a color. |
+| `sdlimg` | `( z n "name" -- )` | Handle of libSDL2_image made by `shared-library`. |
+
+### Raw C bindings (image)
+
+| Word | Stack | Args |
+|------|-------|------|
+| `IMG_LoadTexture` | `( a z -- a )` | 2 |
+
+### Internal words (image)
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `try-image` | `( a n -- img, or 0 )` | Load a texture from a file name, 0 when it fails. |
+| `srect` | `( -- a )` | Source `SDL_Rect` buffer used by `draw-part`. |
+| `isize` | `( -- a )` | 8 byte buffer used by `image-size`. |
+
+## Text (gfx-font)
+
+Type `gfx-font` once. Text is drawn in the current color.
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `load-font` | `( a n pt -- font )` | Open a TrueType file at pt points, initializing SDL_ttf the first time. Throws on failure. |
+| `font` | `( font -- )` | Choose the font used by `text` and `text-size`. |
+| `free-font` | `( font -- )` | Close the font. |
+| `text` | `( x y a n -- )` | Draw the string with the current font and color, top left at x y. Builds a texture at each call: fine for scores and menus. |
+| `text-size` | `( a n -- w h )` | Size the string would take with the current font. |
+| `sdlttf` | `( z n "name" -- )` | Handle of libSDL2_ttf made by `shared-library`. |
+
+### Raw C bindings (text)
+
+The `SDL_Color` argument of `TTF_RenderUTF8_Blended` is passed packed,
+as `pen`.
+
+| Word | Stack | Args |
+|------|-------|------|
+| `TTF_Init` | `( -- n )` | 0 |
+| `TTF_Quit` | `( -- void )` | 0 |
+| `TTF_OpenFont` | `( z n -- a )` | 2 |
+| `TTF_CloseFont` | `( a -- void )` | 1 |
+| `TTF_SizeUTF8` | `( a z a a -- n )` | 4 |
+| `TTF_RenderUTF8_Blended` | `( a z n -- a )` | 3 |
+
+### Internal words (text)
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `current-font` | `( -- font )` | Value. Font chosen by `font`. |
+| `tsize` | `( -- a )` | 8 byte buffer used for sizes. |
+
+## Sound (gfx-sound)
+
+Type `gfx-sound` once. Not to be confused with `beep`, which is in the
+core.
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `soundfont` | `( a n -- )` | Use a soundfont file (.sf2 or .sf3) for MIDI music. The name is tried as given, then without its directories in the current directory, then in the directory of the script, so a soundfont put beside the program is found from anywhere. Throws if not found. Without it FluidSynth uses the soundfont of the system. |
+| `soundfont?` | `( a n -- f )` | Same, but returns a flag instead of throwing: true when the file was found and set. |
+| `load-sound` | `( a n -- snd )` | Load a WAV, OGG, MP3 or FLAC effect. Opens the mixer the first time. Throws on failure. |
+| `play` | `( snd -- )` | Play the sound on a free channel. Sounds overlap and are mixed. |
+| `free-sound` | `( snd -- )` | Free the sound. |
+| `sound-volume` | `( n -- )` | Volume of all channels, 0 to 128. |
+| `stop-sounds` | `( -- )` | Stop every playing sound. |
+| `sounds-playing` | `( -- n )` | Number of channels currently playing. |
+| `load-music` | `( a n -- mus )` | Load a music file. Opens the mixer the first time. Throws on failure. |
+| `music` | `( mus -- )` | Play the music, looping until `stop-music`. |
+| `music-once` | `( mus -- )` | Play the music one time. |
+| `stop-music` | `( -- )` | Stop the music. |
+| `music-volume` | `( n -- )` | Music volume, 0 to 128. |
+| `music?` | `( -- f )` | True while music plays. |
+| `free-music` | `( mus -- )` | Free the music. |
+| `sdlmix` | `( z n "name" -- )` | Handle of libSDL2_mixer made by `shared-library`. |
+
+### Constants (sound)
+
+| Constant | Value |
+|----------|-------|
+| `MIX_RATE` | `44100` |
+| `MIX_CHANNELS` | `2` |
+
+### Raw C bindings (sound)
+
+| Word | Stack | Args |
+|------|-------|------|
+| `Mix_OpenAudio` | `( n n n n -- n )` | 4 |
+| `Mix_CloseAudio` | `( -- void )` | 0 |
+| `Mix_LoadWAV_RW` | `( a n -- a )` | 2 |
+| `Mix_FreeChunk` | `( a -- void )` | 1 |
+| `Mix_PlayChannelTimed` | `( n a n n -- n )` | 4 |
+| `Mix_Volume` | `( n n -- n )` | 2 |
+| `Mix_HaltChannel` | `( n -- n )` | 1 |
+| `Mix_Playing` | `( n -- n )` | 1 |
+| `Mix_LoadMUS` | `( z -- a )` | 1 |
+| `Mix_FreeMusic` | `( a -- void )` | 1 |
+| `Mix_PlayMusic` | `( a n -- n )` | 2 |
+| `Mix_HaltMusic` | `( -- n )` | 0 |
+| `Mix_VolumeMusic` | `( n -- n )` | 1 |
+| `Mix_PlayingMusic` | `( -- n )` | 0 |
+| `Mix_SetSoundFonts` | `( z -- n )` | 1 |
+
+### Internal words (sound)
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `path-buf` | `( -- a )` | 512 byte buffer holding the name found beside the script. |
+| `beside-script` | `( a n -- a' n' f )` | The file name in the directory of the running script; f is true when that file exists. |
+| `find-file` | `( a n -- a' n' f )` | Look for a file as given, then by its name alone in the current directory, then beside the script. |
+| `mixer-init` | `( -- )` | Open the mixer at 44100 Hz, 16 bit, stereo, if not already open. |
+| `mixer-open?` | `( -- f )` | True when the mixer is open. |
+| `mixer-open` | `( -- n )` | Value. Mixer open flag. |
+| `mixer-close` | `( -- )` | Close the mixer. Installed in `close-hook`. |
+
+## Tunes (gfx-abc)
+
+Type `gfx-abc` once (it loads `gfx-sound` if needed). A tune written
+in ABC notation (see abcnotation.com) is read, turned into a MIDI file
+in a temporary file (deleted once loaded) and played by SDL2_mixer
+through FluidSynth, with the soundfont given by `soundfont` or the one
+of the system. The same words exist in the web build, where simple
+oscillators play the notes.
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `abc` | `( a n -- )` | Read a tune written in ABC notation (a string, several lines). Understood: the fields K: (key and mode), L:, M:, Q:, the line `%%MIDI program n`; notes `A`-`G` and `a`-`g` with `^ _ =` and `, '`, lengths like `2`, `/2`, `3/2`; rests `z x`; chords `[CEG]`; ties `-`; broken rhythm `> <`; tuplets `(3`; bar lines. Words, decorations, grace notes, repeats, voices and other fields are skipped: one voice, a melody line. Sets `tune-bpm` and `tune-program` from the tune. Use `r~ ... ~` for a multi-line string, as ABC uses the bar character. |
+| `tune-play` | `( -- )` | Play the tune read by `abc` once, as MIDI through the soundfont. |
+| `tune-loop` | `( -- )` | Play it again and again until `tune-stop`. |
+| `tune-stop` | `( -- )` | Stop the tune. |
+| `tune-playing?` | `( -- f )` | True while the tune plays. |
+| `abc-play` | `( a n -- )` | `abc` then `tune-play`. |
+| `abc-loop` | `( a n -- )` | `abc` then `tune-loop`. |
+| `tune-notes` | `( -- n )` | Number of notes of the tune (each note of a chord counts). At most 1024 are kept. |
+| `tune-ms` | `( -- ms )` | Length of the tune in milliseconds at `tune-bpm`. |
+| `tune-bpm` | `( -- n )` | Value. Quarter notes per minute, set by `Q:` (default 120). Change it after `abc` to play faster or slower. |
+| `tune-program` | `( -- n )` | Value. General MIDI instrument 0 to 127, set by `%%MIDI program` (default 0). Change it after `abc` to choose another. |
+| `tune-midi` | `( -- a n )` | The tune as the bytes of a standard MIDI file (format 0, 480 ticks per quarter note). |
+| `tune-save` | `( a n -- )` | Write the tune as a `.mid` file with that name. |
+
+### Internal words (tunes)
+
+The reader itself lives in the vocabulary `abc-int`, which is not
+searched by default.
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `abc-int` | `( -- )` | Vocabulary holding the reader of ABC notation: about 80 words (`token`, `note`, `chord`, `read-key`, the arrays `nt nd nk` of the notes...). Kept apart so they do not hide your own names; `also abc-int words` lists them. |
+| `smf` | `( -- a )` | 32 KB buffer where the MIDI file is built. |
+| `smf-n` | `( -- n )` | Value. Bytes written in `smf`. |
+| `smf-t` | `( -- n )` | Value. Time of the last event written, in ticks. |
+| `smf-len` | `( -- n )` | Value. Where the length of the track is written. |
+| `sb,` | `( byte -- )` | Append a byte to the MIDI file. |
+| `sbe32,` | `( n -- )` | Append a 32 bit number, most significant byte first. |
+| `(vlq)` | `( n flag -- )` | Append a variable length number, high groups first. |
+| `vlq,` | `( n -- )` | Append a MIDI variable length number. |
+| `emit-group` | `( first -- next )` | Write the notes that start together: all on, then all off. |
+| `build-smf` | `( -- )` | Build the MIDI file of the tune in `smf`. |
+| `tune-music` | `( -- mus )` | Value. The music being played, 0 for none. |
+| `tune-path` | `( -- a n )` | Make a new empty file with a name of its own in `/tmp` (with `mkstemps`, so it cannot clash with another user or run) and give its name. |
+| `tune-load` | `( -- )` | Write the MIDI file to a temporary file, load it as music and delete the file. |
+| `c-mkstemps` | `( z n -- n )` | C `mkstemps`: makes a unique file from a template ending in XXXXXX. |
+| `c-close` | `( n -- n )` | C `close`. |
+| `tmpl` | `( -- a )` | 64 byte buffer for the template and name of the temporary file. |
+| `tune-code` | `( -- n )` | Value. Error code kept while the temporary file is deleted. |
+
+## Drawing at the prompt, and the boards (rpi, efi, web)
+
+`graphic` makes the drawing words work at the prompt of the bare-metal
+console (Raspberry Pi, PC UEFI), of the console window (`--gui`) and of
+the web terminal, without `screen`: a drawing area is shown under (web:
+above) the text, which stays usable. `0 0 100 100 line`, `red color`,
+`cls`. The words below exist in the short words of those builds; they
+are listed here with the others.
+
+### Drawing area
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `graphic` | `( -- )` | Puts `gfx` in the search order and opens the drawing area (`gfx-on`), 640 by 480 logical pixels. |
+| `gfx-on` | `( -- )` | Opens the drawing area under the text of the console (bare metal) and sets `width`, `height` and `gfx-mode`. |
+| `graphic-size` | `( w h -- )` | Opens the drawing area with another size, up to 1920 by 1440. The console screen itself is 640 by 480 times `console-zoom`. Web: `graphic-on` does the same with 640 by 480. |
+| `gfx-mode` | `( -- f )` | Value. True (-1) while the drawing words work under the console. |
+| `gfx-cls` | `( -- )` | At the prompt: clears the drawing area to black, whatever the pen. `cls` calls it. |
+| `graphic-zoom` | `( n -- )` | Web, and the console window of Linux, macOS, Windows, Haiku: shows the drawing area n times its size (1 to 16), what does not fit is cut; 0, the default, takes as many whole times as the window holds. The drawing itself does not change. |
+| `graphic-on` | `( -- )` | Web only: `640 480 graphic-size`. |
+
+### Keys on the boards (internal)
+
+The serial line of the boards is read as a stream of characters, without
+key releases (a USB keyboard is read by C code, see `pressed?`): a key
+counts as held for `key-hold` milliseconds after its last press.
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `key-hold` | `( -- n )` | Value, default 120. How long a key counts as held after its last press, in ms. |
+| `key-times` | `( -- a )` | Array of 256 cells: the time (`ticks`) of the last press of each key code. |
+| `key-hit` | `( k -- )` | Records the press of key k: sets `last-key` and `key-times`. |
+| `forget-keys` | `( -- )` | Marks every key as not pressed. |
+| `key-within` | `( ms -- k\|-1 )` | Waits at most ms for a byte from the serial line: the byte, or -1 if none comes in time. |
+| `one-key` | `( c -- )` | Records one character c received on the serial line as a key press (`key-hit`): letters become lower case, 10 is `key-enter`, 127 `key-backspace`, ESC starts `escape`. |
+| `escape` | `( -- c\|-1 )` | After an ESC: reads what follows, an arrow key or the Esc key. |
+| `arrow` | `( c -- )` | Records the arrow key named by the letter that ends an escape sequence: A `key-up`, B `key-down`, C `key-right`, D `key-left`. |
+| `ticks>ms` | `( ticks -- ms )` | Converts the duration of a note in ticks to milliseconds, from `tune-bpm` (ABC tunes). |
+| `tune-level` | `( -- n )` | Value, default 2500. Amplitude of the notes of a tune, 0 to 32767. |
+| `tune-send` | `( loop -- )` | Sends the notes of the current tune to the mixer, once (0) or looping (-1). Used by `tune-play` and `tune-loop`. |
+
+### Sound on the PC (efi)
+
+| Word | Stack | What it does |
+|------|-------|--------------|
+| `sound-off` | `( -- )` | Stops the sound (the Intel HD Audio controller is reset) and writes `sound = off` in `lugforth.ini` at the root of the stick: read at boot. For a PC whose codec makes noise. |
+| `sound` `sound-on` | `( -- )` | Allows the sound again, writes `sound = on`. The controller starts at the next sound word. |
+| `snd-ok` | `( -- f )` | Starts the sound if needed and tells whether a controller answered. |
+
+## Aliases
+
+Other names for the same word, as other Forths and BASICs call them. An
+alias is a plain colon definition that calls the word, so it works the
+same everywhere `gfx` does (Linux, web, rpi, efi). Add new ones here.
+
+Where to change them: an alias is one line, `: plot ( x y -- ) dot ;`,
+written right after the word it renames in each of the three sources of
+the short words, which must stay equal:
+
+| Build | Source |
+|-------|--------|
+| Linux (and the console window) | `ports/posix/sdl2.fs` |
+| Raspberry Pi and PC (UEFI) | `ports/baremetal/sdl2.fs` |
+| Web | `ports/web/sdl2.fs` (the web build also has a stub below, `: plot graphic s" plot" evaluate ;`, so that the word works at the prompt before `graphic`) |
+
+Then add the row to the table above, and the word to the alphabetical
+index at the end of this page.
+
+Where the other sections of this page come from: this file is written by
+hand, section by section, after the sources: Core, Images, Text, Sound
+and Tunes (`ports/posix/sdl2.fs`, `sdl2_image.fs`, `sdl2_ttf.fs`,
+`sdl2_mixer.fs`, `sdl2_abc.fs`); the words of the boards and the web
+page (`ports/baremetal/sdl2.fs`, `ports/web/sdl2.fs`,
+`ports/web/sdl2_abc.fs`); `sound-off` and `snd-ok`
+(`ports/efi/sound_ini.fs`, `ports/efi/hda.h`). The generated list of the
+other words is `docs/en/12_WORDS.md` (see `docs/en/dev/PITFALLS.md`,
+"Adding words").
+
+| Alias | Same as | Why |
+|-------|---------|-----|
+| `plot` | `dot` `( x y -- )` | Forth and BASIC programs say `plot` for one pixel; it also sets where `lineto` starts. |
+| `sdl2` | `gfx` | The first name of the vocabulary, when the words came from SDL2 only. |
+| `sdl2-image` | `gfx-image` | First name of the image loader. |
+| `sdl2-ttf` | `gfx-font` | First name of the font loader. |
+| `sdl2-mixer` | `gfx-sound` | First name of the sound loader. |
+| `sdl2-abc` | `gfx-abc` | First name of the tune loader. |
+
+## Alphabetical index
+
+`abc` `abc-loop` `abc-play` `active-hook` `alpha` `arrow` `audio-open`
+`audio-open?` `beep` `beep-volume` `beeping?` `black` `blue` `box`
+`brown` `c-close` `c-mkstemps` `circle` `close-screen` `cls` `color`
+`cursor` `cyan` `delay` `disc` `dot` `draw` `draw-part` `draw-size`
+`drum-hit` `dt` `escape` `events` `flip` `font` `forget-keys` `frame`
+`free-font` `free-image` `free-music` `free-sound` `fullscreen` `gfx`
+`gfx-abc` `gfx-cls` `gfx-font` `gfx-image` `gfx-mode` `gfx-on`
+`gfx-sound` `graphic` `graphic-on` `graphic-size` `graphic-zoom` `gray`
+`green` `height` `hline` `image-alpha` `image-size` `image-tint`
+`IMG_LoadTexture` `ink` `key-backspace` `key-down` `key-enter` `key-esc`
+`key-hit` `key-hold` `key-left` `key-right` `key-space` `key-tab`
+`key-times` `key-up` `key-within` `last-key` `latency` `LEFT-BUTTON`
+`line` `line-x` `line-y` `lineto` `load-font` `load-image` `load-music`
+`load-sound` `magenta` `MIDDLE-BUTTON` `Mix_CloseAudio` `Mix_FreeChunk`
+`Mix_FreeMusic` `Mix_HaltChannel` `Mix_HaltMusic` `Mix_LoadMUS`
+`Mix_LoadWAV_RW` `Mix_OpenAudio` `Mix_PlayChannelTimed` `Mix_Playing`
+`Mix_PlayingMusic` `Mix_PlayMusic` `Mix_SetSoundFonts` `Mix_Volume`
+`Mix_VolumeMusic` `mouse-x` `mouse-y` `music` `music-once`
+`music-volume` `music?` `noise` `one-key` `orange` `paint` `pen` `pen-a`
+`pen-b` `pen-g` `pen-r` `pink` `pitch-drop` `pixel@` `play` `plot`
+`pressed?` `purple` `quit!` `quit?` `red` `render-hook` `renderer` `rgb`
+`rgba` `RIGHT-BUTTON` `sample-rate` `saw` `scan?` `screen`
+`screen-open?` `sdl` `sdl-error` `sdl-shutdown` `SDL_ClearQueuedAudio`
+`SDL_CloseAudioDevice` `SDL_CreateRenderer` `SDL_CreateTexture`
+`SDL_CreateTextureFromSurface` `SDL_CreateWindow` `SDL_Delay`
+`SDL_DestroyRenderer` `SDL_DestroyTexture` `SDL_DestroyWindow`
+`SDL_FreeSurface` `SDL_GetError` `SDL_GetKeyboardState`
+`SDL_GetMouseState` `SDL_GetQueuedAudioSize` `SDL_GetTicks` `SDL_Init`
+`SDL_InitSubSystem` `SDL_OpenAudioDevice` `SDL_PauseAudioDevice`
+`SDL_PollEvent` `SDL_PushEvent` `SDL_QueryTexture` `SDL_QueueAudio`
+`SDL_RenderClear` `SDL_RenderCopy` `SDL_RenderDrawLine`
+`SDL_RenderDrawPoint` `SDL_RenderDrawRect` `SDL_RenderFillRect`
+`SDL_RenderPresent` `SDL_RenderReadPixels` `SDL_RenderSetLogicalSize`
+`SDL_RWFromFile` `SDL_SetHint` `SDL_SetRenderDrawBlendMode`
+`SDL_SetRenderDrawColor` `SDL_SetTextureAlphaMod`
+`SDL_SetTextureBlendMode` `SDL_SetTextureColorMod`
+`SDL_SetWindowFullscreen` `SDL_SetWindowTitle` `SDL_ShowCursor`
+`SDL_UpdateTexture` `SDL_WaitEvent` `sdlimg` `sdlmix` `sdlttf` `setting`
+`silence` `sine` `snd-ok` `sound` `sound-off` `sound-on` `sound-volume`
+`soundfont` `soundfont?` `sounds-playing` `square` `stop-music`
+`stop-sounds` `text` `text-size` `ticks` `ticks>ms` `title` `triangle`
+`TTF_CloseFont` `TTF_Init` `TTF_OpenFont` `TTF_Quit`
+`TTF_RenderUTF8_Blended` `TTF_SizeUTF8` `tune-bpm` `tune-level`
+`tune-loop` `tune-midi` `tune-ms` `tune-notes` `tune-play`
+`tune-playing?` `tune-program` `tune-save` `tune-send` `tune-stop`
+`typed` `unpress` `wait` `wave` `wheel` `white` `width` `window-handle`
+`yellow` `zoom`
+
+
+# Native windows: the `ui` words
+
+Windows with buttons, menus, lists, a drawing canvas and the file
+selector of the system, for small programs. Linux (GTK3), Windows,
+Haiku/RenkuOS, and the web version (see "In the browser"). Not in the
+static binaries (they cannot open a library).
+
+The work is done by a library, opened when `ui` is typed: nothing of it
+is in `lugforth`. There are two, with the same words:
+
+* `out/iup/liblugiup.so`, Linux and Haiku (`liblugiup.dll` on Windows):
+  [IUP](https://github.com/gen2brain/iup-go) (the C library of the
+  iup-go project, MIT license) and a small relay, `ports/iup/lugiup.c`.
+* `out/haiku/liblughaiku.so`, Haiku only: written on the Interface Kit
+  (`ports/haiku/lughaiku.cpp`), nothing to fetch.
+
+On Android, `ports/android/build_iup_apk.sh` builds a separate APK
+where lugforth, IUP with its Android driver and the relay are one
+library: the `ui` programs run in native Android widgets, chosen from
+a list (see ports/android/README.md).
+
+## Building the library
+
+The web version needs nothing: its words are in `lugforth.js`.
+
+```sh
+make -C ports/iup         # fetches IUP at a fixed version, once, and builds
+make -C ports/iup test    # needs a display (or xvfb-run)
+make -C ports/iup windows # on Linux with MinGW: out/iup/liblugiup.dll
+make -C ports/haiku       # Haiku: the native library
+make -C ports/haiku test
+make -C ports/haiku package   # Haiku: a .hpkg with lugforth in it
+```
+
+Linux needs `g++`, `git`, `pkg-config` and the headers of GTK3 (Debian,
+Ubuntu: `libgtk-3-dev`). Haiku needs nothing more than its compiler and
+`git`. macOS needs only the compiler of Xcode (`xcode-select --install`)
+and `git`: the windows are those of Cocoa, the driver of IUP that iup-go
+builds there (`ports/iup/Makefile`; written for macOS, not built here).
+`make -C ports/iup GTK=1` takes GTK3 instead (MacPorts `gtk3` or Homebrew
+`gtk+3`, with `pkg-config`), which there wants an X server: XQuartz and
+`DISPLAY`, else `ui` says "no display".
+
+On Haiku `ninja posix` builds the native library itself, and `ninja
+haiku-iup` the IUP one.
+
+`ui` takes the library named by `LUGFORTH_UI` (the full name of the
+file). Without it, it looks in `../haiku/` and `../iup/` beside
+`lugforth`, in the folder of `lugforth`, then in the folders of the
+system, the native library before IUP each time.
+
+A library older than `lugforth` (the one of an older package, say)
+still loads: a word whose function it lacks says so when it runs
+(`ui: the library has no lug_polygon...`), and `ui-code` becomes a
+plain `ui-textarea`. Build the library again to get them.
+
+On Windows the releases carry `liblugiup.dll` beside `lugforth.exe`,
+and there is nothing to build. `ui` takes `LUGFORTH_UI`, or
+`liblugiup.dll` where Windows looks: the folder of `lugforth.exe`
+first.
+
+On Linux the release archive and the AppImage (from 2026.12.18.11)
+carry `liblugiup.so` beside `lugforth`, built against GTK3 3.24 of
+Debian 10. GTK3 itself is not inside: it is the one of the desktop,
+present on nearly every Linux desktop.
+
+## A first window
+
+```forth
+ui
+
+0 value name   0 value answer
+
+: greet   name ui-text@ answer ui-text! ;
+
+: build
+  s" Hello" ui-window
+    s" Your name:" ui-label
+    ui-entry to name
+    s" Greet" ['] greet ui-button
+    s" " ui-label   ui-last to answer
+  s" File" ui-menu[
+    s" Quit" ['] ui-quit ui-item
+  ]ui-menu ;
+
+build
+ui-run
+```
+
+A window is described from top to bottom, then `ui-run` shows it and runs
+the words given to the buttons, menus and other events, until `ui-quit`
+or the close box. These words, the *actions*, take and leave nothing.
+
+Inside a definition write `['] greet`; `' greet` is for the prompt and
+the top level of a file.
+
+## Widgets
+
+A *handle* `w` stands for a widget, to read or change it later. Widgets
+are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
+`ui-col[` ... `]ui-col` stacks them again inside a row.
+
+| word | stack | what |
+|---|---|---|
+| `ui-window` | `( a n -- )` | a new window with this title |
+| `ui-label` | `( a n -- )` | a line of text |
+| `ui-button` | `( a n xt -- )` | a button that runs xt |
+| `ui-picture-button` | `( a w h xt -- )` | a button showing a picture, that runs xt |
+| `ui-entry` | `( -- w )` | one line to type in |
+| `ui-textarea` | `( -- w )` | several lines, with scroll bars |
+| `ui-code` | `( -- w )` | a text box for Forth, in colours, beside the list of the words it defines (`: name`, a click goes to one); one per window |
+| `ui-check` | `( a n -- w )` | a box to tick |
+| `ui-list` | `( -- w )` | a list, with a scroll bar |
+| `ui-choice` | `( -- w )` | a drop down list |
+| `ui-slider` | `( -- w )` | a slider from 0 to 100 |
+| `ui-menu[` | `( a n -- )` | a menu of the bar, or a submenu |
+| `]ui-menu` | `( -- )` | its end |
+| `ui-item` | `( a n xt -- )` | a line of the menu, that runs xt |
+| `ui-check-item` | `( a n xt -- w )` | a line of the menu with a tick: a click ticks or unticks it, then runs xt; `ui-value@` and `ui-value!` read and set it |
+| `ui-last` | `( -- w )` | the widget just added |
+| `ui-onchange` | `( xt -- )` | xt runs when the last widget changes |
+| `ui-ondouble` | `( xt -- )` | xt runs on a double click on a line of the last list (`ui-value@` is that line). A library older than this word ignores it |
+
+## Reading and changing
+
+| word | stack | what |
+|---|---|---|
+| `ui-text@` | `( w -- a n )` | the text: copy it to keep it |
+| `ui-text!` | `( a n w -- )` | changes it |
+| `ui-value@` | `( w -- n )` | check and check item: true or false; list and choice: the line from 1, 0 for none; slider |
+| `ui-value!` | `( n w -- )` | changes it |
+| `ui-add` | `( a n w -- )` | a line more in a list or choice |
+| `ui-clear` | `( w -- )` | empties it |
+| `ui-title!` | `( a n -- )` | the title of the window |
+
+## Dialogs
+
+| word | stack | what |
+|---|---|---|
+| `ui-message` | `( a n -- )` | shows a message |
+| `ui-ask` | `( a n -- f )` | a question, true for Yes |
+| `ui-file-open` | `( -- a n )` | the file selector; n is 0 when cancelled |
+| `ui-file-save` | `( -- a n )` | the same, to save |
+| `ui-text-open` | `( -- a n )` | the text of a file the user chooses; n is 0 when cancelled |
+| `ui-text-save` | `( a n -- f )` | asks a name and writes the text under it; false when cancelled |
+| `ui-screen-window` | `( f -- )` | in the browser, `screen` opens in a window of the page (see below) |
+| `ui-screen-fullscreen` | `( f -- )` | in the browser, `screen` takes the whole page, and the whole screen if the browser lets it |
+| `ui-screen-stop` | `( -- )` | in the browser, a click on the last button also ends the screen that runs |
+| `ui-colour-ask` | `( rgb -- rgb' )` | a colour chooser, starting at rgb; -1 when cancelled |
+
+`ui-message`, `ui-ask`, `ui-file-open`, `ui-file-save` and
+`ui-colour-ask` are deferred: a desktop shows them in windows of its own
+(`ui_desktop.fs` does, for its programs too). `ui-native-message` and
+the other `ui-native-...` words stay those of the system or the browser.
+
+A message of several lines is written between `r|` and `|` (or with
+`s\"` and `\n`, 255 characters at most). In the browser an `https://`
+address in a message or a question is a link that opens in another tab;
+with IUP or on Haiku it is plain text.
+
+The picture of `ui-picture-button` is w by h pixels from the address a,
+4 bytes each: red, green, blue, opacity (0 to 255, up to 256 by 256). It
+is copied: the same buffer serves for the next button.
+
+## Running, keys, time
+
+| word | stack | what |
+|---|---|---|
+| `ui-run` | `( -- )` | shows the window and obeys it |
+| `ui-quit` | `( -- )` | ends `ui-run` |
+| `ui-onclose` | `( xt -- )` | the close box runs xt, which calls `ui-quit` or not |
+| `ui-onkey` | `( xt -- )` | xt runs on a key; the keys of the numeric keypad come as the characters of the main keys (`0`-`9`, `+ - * / . ,`, and Enter as 13) on IUP as in the browser |
+| `ui-key` | `( -- c )` | its code |
+| `ui-after` | `( ms xt -- )` | xt runs once, ms milliseconds later |
+| `ui-step` | `( -- )` | waits for one event and runs its action |
+| `ui-poll` | `( -- )` | runs the actions waiting, without waiting |
+| `ui-onkeys` | `( xt -- )` | xt runs when a key goes down (`ui-mouse-kind` is `ui-key-down`) and up (`ui-key-up`) on the canvas |
+
+`ui-after` asked again for the same word before it ran puts it off. A
+word that asks for itself again needs a `defer`.
+
+`ui-step` is for a loop of its own inside an action, a terminal waiting
+for a key for instance: the other windows stay alive meanwhile.
+`ui-poll` is for a loop that draws without waiting (a game): it runs
+what is waiting and returns at once.
+
+Beside the characters, `ui-key` gives the same codes on every system
+(those of IUP): `ui-k-left`, `ui-k-right`, `ui-k-up`, `ui-k-down`,
+`ui-k-home`, `ui-k-end`, `ui-k-pgup`, `ui-k-pgdn`, `ui-k-del`; Ctrl with
+a letter is `ui-k-ctrl` or-ed with the capital letter (`ui-k-ctrl
+[char] Q or`), Shift with one of these keys adds `ui-k-shift`. Enter is
+13, Escape 27 (IUP gives `K_ESC`, made 27 by `lugiup.c`), Tab 9,
+Backspace 8.
+
+## Several windows
+
+`ui-window` called while `ui-run` runs (in an action) makes another
+window; `ui-run` then shows it and returns at once, and the first
+`ui-run` obeys both. Each window has its own widgets, canvas, keys and
+close box; an action runs with its window current, so the drawing words
+and `ui-quit` go to it.
+
+| word | stack | what |
+|---|---|---|
+| `ui-this` | `( -- win )` | the window being built, or whose action runs |
+| `ui-close` | `( win -- )` | that window goes (the first one ends `ui-run`) |
+| `ui-onclosed` | `( xt -- )` | xt `( win -- )` runs after any window closed |
+| `ui-front` | `( win -- )` | above the others, no longer minimized |
+| `ui-use` | `( win -- )` | drawing goes to that window, until the next event |
+| `ui-maximize` | `( -- )` | the window being built takes the whole screen |
+| `ui-visible!` | `( f w -- )` | shows or hides a widget; hidden, it takes no room, and the window grows or shrinks with what it shows; on the handle of `ui-code`, it shows or hides the list of the words (the box stays) |
+
+`ui-quit` in a second window closes only that one. Up to 16 windows.
+
+## A desktop: windows inside a window
+
+`ui-area[` ... `]ui-area` puts an area in the window being built. The
+widgets declared in between go in it at the place `ui-move` gives them
+(the icons of a desktop), and every window made after it is a window
+inside that area, framed by the widgets of the toolkit: a title bar that
+moves it (a double click fills the area), buttons that hide it
+(`ui-front` brings it back), fill the area or close it, a corner that
+sizes it. It stays on the area, closes with the window of the area, and
+its keys and actions are its own, as for the other windows.
+
+| word | stack | what |
+|---|---|---|
+| `ui-area[` | `( -- )` | an area: the windows made after it are inside |
+| `]ui-area` | `( -- )` | the end of what goes in it |
+| `ui-move` | `( x y w -- )` | a widget of the area at x, y |
+| `ui-icon` | `( a w h ta tn xt -- )` | a flat button, the picture above the text ta tn, that runs xt; dragged, it moves and xt runs with `ui-mouse-kind` = `ui-icon-moved`, `ui-mouse` its new place |
+| `ui-area-colour!` | `( rgb -- )` | the colour of the area |
+| `ui-area-size!` | `( w h -- )` | a fixed size of the area, in pixels; `0 0`: it fills its window (at first) |
+| `ui-title-colour!` | `( rgb -- )` | the colour of the title bars of the windows inside; -1: the usual one |
+| `ui-picture-menu[` | `( a w h -- )` | a button with a picture that opens a menu: its `ui-item` follow |
+| `]ui-picture-menu` | `( -- )` | its end |
+
+With IUP the windows inside are made of IUP widgets in the area (Linux;
+Windows not tried); in the browser they are boxes of the page inside it;
+on Haiku they are windows without the border of the system, floating
+above the window of the area only, kept on its area and moved with it.
+
+## The canvas
+
+One per window. It starts white; colours are `$RRGGBB`; the origin is at
+the top left.
+
+| word | stack | what |
+|---|---|---|
+| `ui-canvas` | `( w h xt -- )` | a canvas of this size; xt runs on the mouse |
+| `ui-mouse` | `( -- x y )` | where the mouse is, in xt |
+| `ui-mouse-kind` | `( -- n )` | `ui-down`, `ui-drag` or `ui-up` (left button); `ui-hover` in the action of `ui-onhover` |
+| `ui-onhover` | `( xt -- )` | xt runs when the mouse moves over the canvas with no button held: see `ui-mouse` |
+| `ui-browse` | `( a n -- )` | opens a web address (`http`, `https`) in the browser; on the web, and when it cannot, shows it in a message |
+| `ui-hand` | `( f -- )` | true: the pointer over the canvas is a hand, as on a link; false: the usual one |
+| `ui-button-width` | `( n -- )` | the buttons made after it are n pixels wide, to line up keys of different texts; 0: the width of the text. A library older than this word ignores it |
+| `ui-button-color` | `( bg fg -- )` | the buttons made after it have the background bg and the letters fg, as `$rrggbb` (`$d07818 $101010 ui-button-color`); a negative bg gives back the colours of the system. The colours do not follow dark mode. A library older than this word ignores it |
+| `ui-stretch` | `( w -- )` | the widget w takes the room the window gives it; its own size is the least (the keys of a calculator). In the browser too. A library older than this word ignores it |
+| `ui-zoom` | `( -- )` | the window shown next: its texts grow with it (by the ratio of its size to the first one) and it is never smaller than at first. Native libraries only (the browser does nothing) |
+| `ui-width!` | `( n w -- )` | a width of n pixels for the widget w (a list); 0 gives back the width of its content. A library older than this word ignores it |
+| `ui-recolor!` | `( bg fg w -- )` | the button w that exists takes the background bg and the letters fg (`$rrggbb`); a negative bg gives back the colours of the system. A library older than this word ignores it |
+| `ui-font!` | `( pt w -- )` | the text of the label or button w in pt points, bold, same family (the result of a calculator). A library older than this word ignores it |
+| `ui-right!` | `( w -- )` | the text of a label on the right (numbers). A library older than this word ignores it |
+| `ui-button-focus` | `( f -- )` | false: the buttons and drop down lists made after it cannot take the keyboard focus (a click or Tab leaves it where it was), so a key such as Enter that the program reads with `ui-onkey` does not also press a button; true brings the usual back. A library older than this word ignores it |
+| `ui-code-size!` | `( n -- )` | the size of the text of `ui-code`, in points, 6 to 48 (10 at first) |
+| `ui-code-theme!` | `( n -- )` | the colours of `ui-code`: 0 default, 1 colorforth, 2 default on a light paper, 3 solarized, 4 colorforth and 5 solarized on a light paper (the schemes of `writhdeck`, with their paper) |
+| `ui-dark@` | `( -- f )` | true in dark mode. On the web it follows the button of each title bar (kept in the browser, else the system's choice), and the windows turn dark; on the other platforms it is only a state that `ui-dark!` sets, the windows keep the colours of the system |
+| `ui-dark!` | `( f -- )` | dark mode on or off; runs the action of `ui-ondark` |
+| `ui-ondark` | `( xt -- )` | xt runs when dark mode changes (the button, or `ui-dark!`): the program draws again with its own colours. A canvas and its pictures are never turned dark by the library |
+| `ui-ink` | `( rgb -- )` | the colour |
+| `ui-pen` | `( n -- )` | the thickness, 1 to 64 |
+| `ui-dot` | `( x y -- )` | a dot |
+| `ui-line` | `( x0 y0 x1 y1 -- )` | a line |
+| `ui-rect` | `( x0 y0 x1 y1 -- )` | a rectangle, from two corners |
+| `ui-fill` | `( x0 y0 x1 y1 -- )` | a filled rectangle |
+| `ui-circle` | `( x y r -- )` | a circle |
+| `ui-polygon` | `( a n -- )` | a filled shape with smooth edges |
+| `ui-print` | `( a n x y -- )` | text in the ink, 8 by 8 pixels a character |
+| `ui-print-scale` | `( n -- )` | the size of `ui-print`, 1 to 8 times |
+| `ui-erase` | `( -- )` | all white |
+| `ui-keep` | `( -- )` | keeps the picture, |
+| `ui-restore` | `( -- )` | and brings it back: for a shape being drawn |
+| `ui-pixel@` | `( x y -- rgb )` | a pixel, -1 outside |
+| `ui-picture-save` | `( a n -- f )` | writes a PNG file |
+| `ui-picture-load` | `( a n -- f )` | reads a picture at the top left |
+| `ui-pixels` | `( -- a )` | the address of the pixels, to write in (not in the browser) |
+| `ui-pixels-from` | `( a w h -- )` | an image of w by h pixels, as big as the canvas allows, its proportions kept, black around it |
+
+`ui-polygon` takes n points at the address a, an x cell then a y cell
+for each, in sixteenths of a pixel (`16 *` for whole pixels), up to 256
+of them. It is filled with the ink, by the even-odd rule.
+
+`ui-pixels` gives the pixels of the canvas, 4 bytes each (red, green,
+blue, opacity) from the top left, row after row: a program that writes
+them itself sees them at the next wait (`ui-step`, `ui-poll`).
+`ui-pixels-from` takes pixels of the same kind, of any size: the
+desktop shows the frames of `gfx` with it, so that their window can be
+made bigger or smaller.
+
+## A canvas that follows the window
+
+| word | stack | what |
+|---|---|---|
+| `ui-onresize` | `( xt -- )` | the canvas follows the window; xt runs on a new size |
+| `ui-canvas-size` | `( -- w h )` | its size now, in pixels |
+
+Say `ui-onresize` right after `ui-canvas`. The window can then be
+resized, by its edges or, in the browser, by the corner at the bottom
+right. What was drawn stays at the top left and the rest is white: xt
+usually draws everything again.
+
+## Programs
+
+* `examples/utils/ui_convert.fs`: temperatures, lengths and weights,
+  chosen by a menu.
+* `examples/graphics/ui_draw.fs`: freehand, lines, rectangles, circles;
+  PNG files opened and saved.
+* `examples/games/pig/ui_pig.fs`: the dice game of Pig.
+* `examples/games/chess/ui_chess.fs`: chess against the computer, the
+  engine of `chess.fs` (see `examples/games/chess/README.md`).
+* `examples/games/draughts/ui_draughts.fs`: draughts on 10x10, French
+  rules, against the computer (see its README).
+* `examples/games/qaranta/ui_qaranta.fs`: QARANTA, the game of Steve
+  Gardner, against the computer (see its README).
+* `examples/utils/ui_live.fs`: Forth live: paste code, "Run" shows
+  what it printed and left on the stack, Load and Save a text file; a
+  TIC-80 cartridge runs as one. The code is in colours, with the list
+  of the words it defines (`: name`) beside it, a click goes to one;
+  "Clear window" empties the code and the output after a question. In
+  the browser, the box "Run windowed" (ticked at first) opens the
+  screen in a window beside the editor; unticked, the screen takes the
+  whole page.
+* `examples/utils/ui_desktop.fs`: a desktop made of these windows, in
+  the look of the toolkit. The logo at the top left is a button with its
+  menu (the programs of the icons, Lugforth live, a Forth terminal, the
+  files, the settings, Quit); the bar beside it has a button for each
+  window it opened, a click brings that window back above the others.
+  Its icons are those of the SDL desktop (`desk` lines of
+  `lugforth.ini`), flat buttons with an emoji before their name (kept
+  without it in the ini, that the SDL desktop also reads): a click (or a
+  double click, chosen in the settings) starts one, a drag moves it (its
+  place is kept). What they start opens in a window inside the desktop:
+  Lugforth live and the other programs of the `ui` words, the files, the
+  settings, writhdeck in a terminal window (ed is typed in the Console,
+  it has no icon here, nor has the Forth terminal of the SDL desktop:
+  Console is the same prompt), and the screen of a `gfx` program (SDL
+  draws in a hidden window, each `flip` copies the frame, the keys and
+  the mouse of that window go to `gfx`; one at a time), scaled with its
+  proportions kept, so that its window can be made smaller or bigger,
+  and smaller than a desktop of a fixed size. Console opens the console
+  of SDL (that of `lugforth --gui`) in such a window too, with what it
+  starts (a game runs in it, Esc or its close box brings back the
+  prompt). The files have a Delete button, after a question (a folder
+  must be empty). The settings choose the colour of the desktop, that of
+  the title bars, a fixed size of the desktop (or filling the window),
+  the size of the letters of the Forth terminal and one or two clicks
+  for the icons, and the icons to hide (a hidden one stays in the menu
+  of the logo), kept in `lugforth.ini` with the size of the last
+  terminal window (`desk-bg`, `desk-title`, `desk-area`, `desk-term`,
+  `desk-term-font`, `desk-click`, `desk-hide`; not kept in the browser).
+  Messages, questions, the colour chooser and, outside the browser, the
+  choice of a file open in windows of the desktop too, those of its
+  programs as well. In the browser there are no files and no editors:
+  their icons are left out, and the screen of `gfx` opens in a window of
+  the page inside the desktop.
+
+```sh
+out/posix/lugforth examples/graphics/ui_draw.fs
+```
+
+On the web they are `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
+`ui_pig.fs`, `ui_chess.fs`, `ui_draughts.fs`, `ui_live.fs` and
+`ui_desktop.fs`.
+
+## In the browser
+
+`terminal.html?run=ui_draw.fs` runs a program: the window is drawn in
+the page, above the terminal, with the elements of the browser. The same
+words, with these differences:
+
+* The window is moved by its title bar, past the edges of the page
+  too (the point taken stays in the page, so that it can be taken
+  again). With `ui-onresize` it has a grip at its bottom right corner.
+* Its title bar has, as on a desktop, a button to minimize (the window
+  becomes its title bar, at the bottom left) and one to maximize (the
+  whole page; a double click on the title does the same). Maximized,
+  the text boxes grow, and a canvas with `ui-onresize` takes the room
+  left.
+
+* There are no file paths. `ui-file-open` asks the user for a picture,
+  which `ui-picture-load` then knows by its name. `ui-file-save` asks
+  for a name, and `ui-picture-save` downloads the PNG file.
+  `ui-text-open` reads the text file the user chooses, `ui-text-save`
+  downloads the text under the name given.
+* A text given to Forth (`ui-text@`, `ui-text-open`) goes through a
+  buffer of 32 KB that grows in the dictionary for a longer one; only
+  when the dictionary (4 MB in all) has no room is it cut, with a
+  message.
+* `-1 ui-screen-window`: `screen` (gfx, TIC-80) then opens in a window
+  of the page, of the size asked, moved by its title bar, its close box
+  as `quit!`, instead of over the whole page; `0 ui-screen-window` goes
+  back. Elsewhere it does nothing: SDL opens a window already. That
+  window has the buttons to minimize and maximize too (maximized, the
+  picture grows to fit), and leaves the page usable: a text box of the
+  `ui` window can be typed in while the program runs (the keys go to the
+  program again after a click on its picture).
+* `ui-screen-stop`, after a button: a click on it while a screen is
+  open ends the program as its close box does, then its action runs.
+  `ui_live.fs` uses it so that Run starts the program again with the
+  code as it is now, in the same place.
+* The dialogs are boxes of the page, with the same buttons.
+* `bye` after `ui` does nothing: the programs end with `ui-run bye`, and
+  the prompt is there once the window is closed.
+* Cells have 32 bits: a program that needs large numbers uses double
+  cells, as the converter does.
+* `include name` reads a file served beside the page (`include
+  media/dice.f`); the other systems have it already.
+
+## Limits
+
+* One canvas in a window. The widgets of a window are all declared
+  before its `ui-run`.
+* While a `gfx` program runs from the desktop, the other windows answer
+  only when it calls `flip` or `events`.
+* While an action runs, the window waits: a long computation freezes it.
+* With the console window (`--gui`), the console is not redrawn while
+  `ui-run` runs.
+* With `--gui`, type `ui` before defining words of your own: it changes
+  the search order, and what was defined before is no longer found.
+* Haiku with IUP: the application does not answer `hey`, and probably
+  neither the "Quit" of the Deskbar nor the shutdown of the system,
+  while `ui-run` runs. The close box of the window works. The native
+  library answers, and a quit request does what the close box does
+  (tried from a terminal, not with `--gui`).
+
+# 3D: the `opengl` words
+
+A few words to draw in 3D with the graphics card, the same on Linux
+(OpenGL ES 3.0, through SDL2) and in the web page (WebGL 2). They are a
+first, small set: shaders, buffers of floats, uniforms and triangles.
+No textures yet.
+
+```
+lugforth examples/graphics/gl_demo.fs
+```
+
+The demo draws the letters `: LugForth ;`, a small house made by the
+program, and a house read from an OBJ model. Drag to turn, space or a
+click for the next scene, Esc to leave. On the web it
+is the page `gl_demo.html`, with the same Forth file.
+
+Needs: on Linux, libSDL2 and a driver with OpenGL ES 3.0; on Windows, a
+driver with OpenGL ES 3.0 or OpenGL 3.3 (the SDL2 DLL is in the zip); in
+a browser, WebGL 2. Not in the static binaries.
+It will not work as it is on macOS, which has no OpenGL ES. Not tried on
+Haiku or Termux.
+
+## Window and frames
+
+`opengl` loads the words, and `gfx` with them: `events`, `pressed?`,
+`mouse-x`, `mouse-y`, `quit?`, `title`, `dt` work as in
+[07_GFX.md](07_GFX.md). The drawing words of `gfx` (`box`, `line`, `text`...)
+do not draw in a 3D window.
+
+| word | stack | what it does |
+|---|---|---|
+| `gl-screen` | `( w h -- )` | opens the window (the canvas), depth test on |
+| `gl-close` | `( -- )` | closes it |
+| `gl-size` | `( -- w h )` | pixels of the drawing (follows the window) |
+| `gl-clear` | `( color -- )` | clears with 4 floats at `color`, and the depth |
+| `gl-flip` | `( -- )` | shows what was drawn, waits for the screen |
+| `gl-version` | `( -- a n )` | the version text of the driver |
+
+## Shaders and uniforms
+
+| word | stack | what it does |
+|---|---|---|
+| `gl-program` | `( va vn fa fn -- program )` | compiles the vertex and fragment shaders, links; prints the log and throws -1 on an error |
+| `gl-use` | `( program -- )` | the program of the next drawings |
+| `gl-delete-program` | `( program -- )` | |
+| `gl-uniform` | `( program a n -- location )` | -1 when there is no uniform of that name |
+| `gl-vec3`, `gl-vec4` | `( location a -- )` | sets it from 3 or 4 floats |
+| `gl-matrix` | `( location a -- )` | sets a 4x4 matrix: 16 floats, column by column |
+
+The shaders are GLSL ES 3.00. Do not write their `#version` line nor a
+default precision: `gl-program` adds them.
+
+## Vertices and drawing
+
+| word | stack | what it does |
+|---|---|---|
+| `gl-buffer` | `( a n -- buffer )` | copies `n` bytes of floats to the card, leaves it bound |
+| `gl-bind` | `( buffer -- )` | the buffer that `gl-pointer` reads |
+| `gl-delete-buffer` | `( buffer -- )` | |
+| `gl-pointer` | `( index size stride offset -- )` | attribute `index` (`layout(location = n)`) takes `size` floats every `stride` bytes |
+| `gl-triangles` | `( first count -- )` | draws `count` vertices as triangles |
+| `gl-lines` | `( first count -- )` | the same, as lines |
+| `gl-cull` | `( f -- )` | drops the back faces when `f` is not 0 |
+| `gl-error` | `( -- n )` | 0 when all went well |
+| `gl-pixel@` | `( x y -- $rrggbb )` | reads a pixel before `gl-flip` |
+
+Call `gl-pointer` again after each `gl-bind`.
+
+## Files and OBJ models
+
+| word | stack | what it does |
+|---|---|---|
+| `gl-file` | `( a n -- a' n' )` | reads a whole file into the dictionary (on the web: fetched from beside the page) |
+
+`examples/graphics/gl_obj.fs` reads Wavefront OBJ models with their MTL
+colors. It is plain Forth: no window is needed.
+
+```
+opengl
+include gl_obj.fs
+s" model.mtl" gl-file obj-colors
+2e obj-scale sf!
+s" model.obj" gl-file obj-mesh   ( -- a bytes )
+gl-buffer                        ( after gl-screen: the card has them )
+```
+
+`obj-mesh` gives three corners for each triangle, each of 9 floats
+(place, normal, color; `obj-corner` is its size in bytes). The places
+are multiplied by `obj-scale` then moved by `obj-dx`, `obj-dy`,
+`obj-dz`. It reads `v`, `vn`, `f` (any number of corners, negative
+indices too), `usemtl`, `newmtl` and `Kd`; it leaves textures aside.
+
+Many models take their colors from one picture, a palette.
+`tools/obj_bake.py` makes plain `Kd` materials of it (it needs Python
+and Pillow). The demo's house and tree were made that way, from "City
+Kit Suburban" by [Kenney](https://www.kenney.nl) (CC0).
+
+## A viewer of models
+
+```
+lugforth examples/graphics/gl_viewer.fs
+```
+
+A window of buttons (the [ui words](10_UI.md)) beside a 3D window.
+`Open...` looks for an OBJ file with the selector of the system; the MTL
+file it names is read from the same folder, and the model is centered
+and scaled to fit. `Zoom +` and `Zoom -` (or the wheel), `Spin`, `Turn
+upright` (for models with z up), `Reset view`, `Quit`; drag in the 3D
+window to turn.
+
+Needs the ui library (`make -C ports/iup`) as well as OpenGL ES. Not on
+the web. Textures are not shown: a model that takes its colors from a
+picture comes out plain (see `tools/obj_bake.py` above). A model larger
+than about an eighth of the free memory is refused.
+
+## A triangle
+
+```
+opengl
+
+: vs r|
+layout(location = 0) in vec2 place;
+void main() { gl_Position = vec4(place, 0.0, 1.0); }
+| ;
+: fs r|
+out vec4 color;
+void main() { color = vec4(1.0, 0.6, 0.1, 1.0); }
+| ;
+
+create triangle  -0.8e sf, -0.8e sf,  0.8e sf, -0.8e sf,  0e sf, 0.8e sf,
+create black  0e sf, 0e sf, 0e sf, 1e sf,
+
+: demo ( -- )
+  400 400 gl-screen
+  vs fs gl-program gl-use
+  triangle 24 gl-buffer drop
+  0 2 8 0 gl-pointer
+  begin events  black gl-clear  0 3 gl-triangles  gl-flip
+  key-esc pressed? quit? or until
+  gl-close ;
+demo
+```
+
+## Floats
+
+Colors, matrices and vertices are read from memory, as 32 bit floats
+written by `sf!` and `sf,`. The C calls of Lugforth cannot pass a float
+by value, so no GL function taking one is bound (`glClearColor`,
+`glUniform1f`...). Matrices are made in Forth: see
+`examples/graphics/gl_demo.fs`.
+
+## An illusion: the carousel
+
+`lugforth examples/graphics/gl_carousel.fs` draws a carousel with no
+depth cue: it turns one way or the other, as the eye decides. Left and
+Right push the spin that way (through the stop, it turns the other
+way), Space reverses it, Up and Down the tilt,
+`p` shows the depth.
+
+`lugforth examples/graphics/gl_arrow.fs` is the same illusion with a 3D
+arrow: a glowing outline and a speckle, nothing to say which end comes
+to you. Same keys, except `p` (no depth to show).
+
+`lugforth examples/games/qaranta/gl_qaranta.fs` is the board game
+QARANTA in 3D, against the computer: drag to turn the board, click a
+piece and a square (the green discs show where it may go).
+
+`lugforth examples/games/chess/gl_chess.fs` is chess in 3D against the
+computer, the pieces turned on a lathe; the keys and the mouse are those
+of QARANTA.
+
+## A cloth on a shape
+
+`lugforth examples/graphics/gl_cloth.fs` drops a cloth of masses and
+springs on a ball, a cube, a cone, a pyramid or a hopper (key `s` or the
+button `shp`; the next shape at each fall), computed with the words on
+arrays of floats (or one spring at a time in Forth: key `f`), the
+triangles made again at each frame (page `gl_cloth.html`). It takes a
+finer mesh at each fall while it keeps up, up to 100 x 100; + and -
+choose it. The arrows move the shape on the floor, a drag turns the view
+all around, every way. `gfx_cloth.fs` draws the same cloth with lines,
+without the graphics card.
+
+## Tests
+
+```
+xvfb-run -a out/posix/lugforth ports/posix/gl_tests.fs </dev/null
+out/posix/lugforth examples/graphics/gl_obj_tests.fs </dev/null
+```
+
+# Words of Lugforth
+
+![](../images/lugforth_logo.png)
+
+The words of the Linux build (`out/posix/lugforth`) and of the web build (`out/web/lugforth.js`), as the interpreters themselves list them.
+
+Generated by `tools/words_reference.py`, which asks the interpreters for their
+words, so nothing here can be missing (run it again after adding words: see
+docs/en/dev/PITFALLS.md). The descriptions come, in this order, from the reference
+pages `attic/oldsite/*.html`, from short notes in `tools/words_notes.py`, and
+from the stack comments and bindings in the Forth sources. A word of the ANS Forth standard that the project does not describe is
+marked *ANS*: it does what the standard says (see the links below).
+
+The columns: **Word**, **Stack** effect, **What it does**, where the word
+exists: **P** Linux (POSIX) build, **W** web build, and its **Layer** on Linux:
+`forth` (the Forth 2012 standard, found at a bare prompt), `lugforth`, `shell`
+or `apps` (found after `layers-all`, or `also lugforth`...; see the Layers section of
+the manual). The web build has the same layers; the column gives the layer on Linux.
+
+The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMITIVES.md).
+
+## Other places to read about the words
+
+* The [Lugforth site](https://luginf.github.io/lugforth/), and the original
+  [uEforth](https://github.com/flagxor/ueforth) it comes from (the reference pages of
+  `attic/oldsite/` are the source of many descriptions here).
+* [ESP32forth glossary](https://esp32forth.forth2020.org/glossary), a spreadsheet
+  kept by the community, and the
+  [v7.5 list of words](https://esp32forth.wordpress.com/esp32forth-v-7-5-list-of-words/),
+  which repeats the reference pages.
+* [esp32.arduino-forth.com](https://esp32.arduino-forth.com/index/glossaire), in
+  French: a glossary and a lexicon per version
+  (for example [v7.0712](https://esp32.arduino-forth.com/article/lexiqueESP32forthV70712)),
+  with a help page for each word. It follows ESP32forth, the same language on the
+  ESP32, so it also covers hardware words that this build does not have.
+* [ANS Forth standard](https://forth-standard.org/standard/words), for the
+  standard words.
+* The SDL2 words are in [docs/en/09_GFX-words.md](09_GFX-words.md).
+
+## The `forth` vocabulary
+
+644 words. 61 are described by the reference pages, 184 by the notes, 207 are standard words the project leaves to the standard, 186 have only a stack comment or binding, 6 have no description yet.
+
+
+### Arguments
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `argc` | `( -- n )` | The number of command line arguments. | P - | lugforth |
+| `argv` | `( n -- a n )` | Command line argument number n, as a string (0 is the program, 1 the script). | P - | lugforth |
+
+### Assembler
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `asm` | `( -- )` | Vocabulary of the inline assembler for the native CPU. See `common/assembler.fs`. | P W | apps |
+
+### Blocks
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `block` | `( n -- a )` | ANS. Get a 1024 byte block | P - | forth |
+| `block-fid` | `( -- n )` | Value. The file handle of the file that holds the blocks, -1 if none. | P - | lugforth |
+| `block-id` | `( -- n )` | Value. The number of the block now in the block buffer, -1 if none. | P - | lugforth |
+| `buffer` | `( n -- a )` | ANS. Get a 1024 byte block without regard to old contents | P - | forth |
+| `copy` | `( from to -- )` | Copies a block to another block. | P - | lugforth |
+| `default-use` | `( -- )` | Deferred word run to open the default block file, `blocks.fb`. | P - | lugforth |
+| `editor` | `( -- )` | Vocabulary of the block editor. | P - | forth |
+| `empty-buffers` | `( -- )` | ANS. Empty all buffers | P - | forth |
+| `flush` | `( -- )` | ANS. Save and empty all buffers | P - | forth |
+| `list` | `( n -- )` | ANS. List a block | P - | forth |
+| `load` | `( n -- )` | ANS. Evaluate a block | P - | forth |
+| `save-buffers` | `( -- )` | ANS. Save all buffers | P - | forth |
+| `scr` | `( -- a )` | ANS. Pointer to last listed block | P - | forth |
+| `thru` | `( a b -- )` | ANS. Load blocks a thru b | P - | forth |
+| `update` | `( -- )` | ANS. Mark the last block modified | P - | forth |
+| `use` | `( "name" -- )` | Use "name" as the blockfile, e.g. USE /spiffs/foo | P - | lugforth |
+
+### Boot and system
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `#!` | `( -- )` | Skips the rest of the line, so a script can start with `#! /usr/bin/env lugforth`. Immediate. | P W | lugforth |
+| `aft` | `( -- )` | eForth loop word: in `n for A aft B then C next`, A runs only the first time round, B every other time, C every time. | P W | lugforth |
+| `binary` | `( -- )` | Sets the number base to 2. | P W | lugforth |
+| `echo` | `( -- a )` | Variable. Typed characters are echoed while it is true. | P W | lugforth |
+| `extend-line` | `( -- f )` | the input goes on to the end of the next line: false at the end of the file | P W | lugforth |
+| `extract` | `( n base -- n2 c )` | Pictured numeric output: splits off the last digit of n. | P W | lugforth |
+| `for` | `( n -- )` | eForth counted loop: `n for ... next` runs the body n+1 times, `r@` gives the count from n down to 0. | P W | lugforth |
+| `fp0` | `( -- a )` | The float stack pointer at the start. | P W | lugforth |
+| `help` | `( -- )` | Same as `info`. | P W | forth |
+| `hld` | `( -- a )` | Variable. The position in the pictured numeric output buffer. | P W | lugforth |
+| `info` | `( -- )` | Prints the version, the revision and the date of the build, the free dictionary, the stacks and a few hints. | P W | forth |
+| `K` | `( -- n )` | The index of the third enclosing `do` loop, after `i` and `j`. | P W | lugforth |
+| `n.` | `( n -- )` | Prints a number without a trailing space. | P W | lugforth |
+| `next` | `( -- )` | Ends a `for` loop. | P W | lugforth |
+| `octal` | `( -- )` | Sets the number base to 8. | P W | lugforth |
+| `parse-more` | `( ch -- a n )` | as parse, but over as many lines of a file as it takes to find ch | P W | lugforth |
+| `parse-name-more` | `( -- a n )` | the next name, over as many lines of a file as it takes: empty at the end | P W | lugforth |
+| `postpone,` | `( xt -- )` | Compiles a word the way `postpone` would. | P W | lugforth |
+| `prompt` | `( -- )` | Deferred word that prints the input prompt. | P W | lugforth |
+| `rp0` | `( -- a )` | The return stack pointer at the start. | P W | lugforth |
+| `r~` | `( "string~" -- a n )` | Raw string ending with `~`, on several lines if needed: `r~ text with \| bars ~`. Like `r"` and `r\|`, it needs no escapes. | P W | lugforth |
+| `s>zt` | `( a n -- z )` | a transient s>z: here stays where it was, so a file word does not move pad | P W | lugforth |
+| `script-bye` | `( -- )` | Ends a script: leaves the program when it ran from a file, and does nothing at the prompt. | P W | lugforth |
+| `sp0` | `( -- a )` | The data stack pointer at the start. | P W | lugforth |
+| `str` | `( n -- a u )` | Converts a signed number to a string in the current base. | P W | lugforth |
+| `structures` | `( -- )` | Vocabulary for building C-style structures. | P W | lugforth |
+| `tib` | `( -- a )` | The address of the terminal input buffer. | P W | lugforth |
+| `used` | `( -- n )` | The number of bytes of the dictionary in use. | P W | lugforth |
+
+### Desktop
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `graphics` | `( -- )` | Lazy loaded generic graphics interface (a window and a back buffer, on X11 or the web). See `common/graphics.fs`, `lib/x11_graphics.fs`. | P - | apps |
+
+### Dictionary Images and Startup
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `remember` | `( -- )` | Save a snapshot to the default file (./myforth or /spiffs/myforth on ESP32). | P - | lugforth |
+| `reset` | `( -- )` | Delete the default filename. | P - | lugforth |
+| `restore` | `( "name" -- )` | Restore a snapshot from a file. | P - | lugforth |
+| `revive` | `( -- )` | Restore the default filename. | P - | lugforth |
+| `save` | `( "name" -- )` | Saves a snapshot of the current dictionary to a file. | P - | lugforth |
+| `startup:` | `( "name" -- )` | Save a snapshot to the default file arranging for "name" to be run on startup. | P - | lugforth |
+
+### Dictionary entries
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `>flags` | `( xt -- n )` | The flag byte of a definition (bit 0 is set for immediate words). | P W | lugforth |
+| `>flags&` | `( xt -- a )` | The address of the flag byte of a definition. | P W | lugforth |
+| `>link` | `( xt -- xt2 )` | The definition that comes before this one in its vocabulary. | P W | lugforth |
+| `>link&` | `( xt -- a )` | The address of the link field of a definition. | P W | lugforth |
+| `>name` | `( xt -- a n )` | The name of a definition, as a string. | P W | lugforth |
+| `>params` | `( xt -- n )` | The number of parameter cells a definition keeps in its header. | P W | lugforth |
+| `>size` | `( xt -- n )` | The size in bytes of a definition header: name, flags, link and its parameter cells. | P W | lugforth |
+
+### Files
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `BIN` | `( fh -- fh )` | ANS. | P - | forth |
+| `blocks-editor` | `( "n" -- )` | Full screen editor of block n (or of the block last listed) of the file chosen with use; compiled on first use. | P - | apps |
+| `close-dir` | `( dh -- ior )` | Closes a directory opened with `open-dir`. | P - | lugforth |
+| `close-file` | `( fh -- ior )` | ANS. | P - | forth |
+| `create-file` | `( a n fam -- fh ior )` | ANS. | P - | forth |
+| `delete-file` | `( a n -- ior )` | ANS. | P - | forth |
+| `file-exists?` | `( a n -- f )` | True if the named file can be opened. | P - | lugforth |
+| `file-position` | `( fh -- ud ior )` | ANS. | P - | forth |
+| `file-size` | `( fh -- ud ior )` | ANS. | P - | forth |
+| `included?` | `( a n -- f )` | True if the file was already included. | P - | lugforth |
+| `needs` | `( "name" -- )` | Includes a file unless it was already included. | P - | forth |
+| `NON-BLOCK` | `( fh -- ior )` | Puts an open file or socket in non-blocking mode. | P - | lugforth |
+| `open-dir` | `( a n -- dh ior )` | Opens a directory by name. | P - | lugforth |
+| `open-file` | `( a n fam -- fh ior )` | ANS. | P - | forth |
+| `R/O` | `( -- mode )` | ANS. | P - | forth |
+| `R/W` | `( -- mode )` | ANS. | P - | forth |
+| `read-dir` | `( dh -- a n )` | The name of the next entry of an open directory, or 0 at the end. | P - | lugforth |
+| `read-file` | `( a n fh -- n ior )` | ANS. | P - | forth |
+| `reposition-file` | `( ud fh -- ior )` | ANS. | P - | forth |
+| `require` | `( "name" -- )` |  | P - | forth |
+| `streams` | `( -- )` | Vocabulary of byte streams (ring buffers). | P - | lugforth |
+| `visual` | `( -- )` | Lazy loaded visual (full screen) editor. | P - | apps |
+| `W/O` | `( -- mode )` | ANS. | P - | forth |
+| `write-file` | `( a n fh -- ior )` | ANS. | P - | forth |
+
+### Floating-Point
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `#fs` | `( r -- )` | Pictured numeric output for a float: adds its digits (and a minus sign) to the number being built. Used by `f.`. | P W | lugforth |
+| `1/F` | `( r -- r2 )` | The inverse of a float, 1/r. | P W | lugforth |
+| `afliteral` | `( r -- )` | Compiles a float as a literal. Immediate. | P W | lugforth |
+| `F*` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `F+` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `F-` | `( F: a b -- a-b )` | ANS. Primitive defined in C. | P W | forth |
+| `f.s` | `( -- )` | Print float stack. | P W | lugforth |
+| `F/` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `F0<` | `( r -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `F0=` | `( r -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `F<` | `( r r -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `F<=` | `( r1 r2 -- f )` | True if r1 is less than or equal to r2. | P W | lugforth |
+| `F<>` | `( r1 r2 -- f )` | True if r1 and r2 are different. | P W | lugforth |
+| `F=` | `( r1 r2 -- f )` | True if r1 and r2 are equal. | P W | lugforth |
+| `F>` | `( r1 r2 -- f )` | True if r1 is greater than r2. | P W | lugforth |
+| `F>=` | `( r1 r2 -- f )` | True if r1 is greater than or equal to r2. | P W | lugforth |
+| `F>S` | `( r -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `fconstant` | `( r "name" )` | ANS. | P W | forth |
+| `FDROP` | `( r -- )` | ANS. Primitive defined in C. | P W | forth |
+| `FDUP` | `( r -- r r )` | ANS. Primitive defined in C. | P W | forth |
+| `fliteral` | `( r -- )` | ANS. IMMEDIATE | P W | forth |
+| `FNIP` | `( ra rb -- rb )` | Drops the float below the top of the float stack. | P W | lugforth |
+| `FOVER` | `( ra rb -- ra rb ra )` | ANS. Primitive defined in C. | P W | forth |
+| `FP!` | `( a -- )` | Sets the float stack pointer. | P W | lugforth |
+| `FP@` | `( -- a )` | The float stack pointer. | P W | lugforth |
+| `FSQRT` | `( F: r -- sqrt )` | ANS. Primitive defined in C. | P W | forth |
+| `FSWAP` | `( ra rb -- rb ra )` | ANS. Primitive defined in C. | P W | forth |
+| `fvariable` | `( "name" )` | ANS. | P W | forth |
+| `PI` | `( -- r )` | The constant pi. | P W | lugforth |
+| `S>F` | `( n -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `SF!` | `( r a -- )` | ANS. Single precision store | P W | forth |
+| `sf,` | `( r -- )` | Compiles a float into the dictionary. | P W | lugforth |
+| `SF@` | `( a -- r )` | ANS. Single precision load | P W | forth |
+| `SFLOAT` | `( -- 4 )` | Constant, the size in bytes of a float (single precision). | P W | lugforth |
+| `SFLOAT+` | `( a -- a' )` | ANS. Primitive defined in C. | P W | forth |
+| `SFLOATS` | `( n -- bytes )` | ANS. Primitive defined in C. | P W | forth |
+
+### Interpret Time Conditions
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `[ELSE]` | `( -- )` | ANS. Interpret time ELSE. | P W | forth |
+| `[IF]` | `( f -- )` | ANS. Conditionally interpret the text the follows. | P W | forth |
+| `[THEN]` | `( -- )` | ANS. Interpret time THEN. | P W | forth |
+| `DEFINED?` | `( "name" -- xt\|0 )` | Check if a word exists (works at compile time too). | P W | lugforth |
+
+### Linux Opcodes
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `DLSYM` | `( module name-z -- fn )` | C `dlsym`: the address of a symbol in a shared library, or of the main program's symbols when module is 0. | P - | lugforth |
+
+### Locals
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `+to` | `( n "name" -- )` | Adds n to a `value` or a local: `1 +to count`. | P W | lugforth |
+| `{` | `( "names" -- )` | Declares locals: `{ a b -- c }`. The values are taken from the stack; what follows `--` is only a comment. | P W | lugforth |
+
+### Null Terminated Strings
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `s>z` | `( a n -- z )` | Conver a counted string string to null terminated (copies string to heap) | P W | lugforth |
+| `z"` | `( "string" -- z )` | Creates a null terminated string on the heap | P W | lugforth |
+| `z>s` | `( z -- a n )` | Convert a null terminated string to a counted string | P W | lugforth |
+
+### Primitives
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `(FIND)` |  |  | P W | lugforth |
+| `-rot` | `( a b c -- c a b )` | The reverse of `rot`. | P W | lugforth |
+| `3dup` | `( a b c -- a b c a b c )` | Duplicates the top three cells. | P W | lugforth |
+| `4*` | `( n -- n*4 )` | Multiplies by 4. | P W | lugforth |
+| `4/` | `( n -- n/4 )` | Divides by 4 with an arithmetic shift. | P W | lugforth |
+| `<=` | `( a b -- f )` | True if a is less than or equal to b. | P W | lugforth |
+| `>=` | `( a b -- f )` | True if a is greater than or equal to b. | P W | lugforth |
+| `ARSHIFT` | `( n u -- n2 )` | Shifts n right by u bits, keeping the sign. | P W | lugforth |
+| `CELL` | `( -- n )` | The size of a cell in bytes. | P W | lugforth |
+| `cell/` | `( n -- n2 )` | Divides a size in bytes by the size of a cell. | P W | lugforth |
+| `context` | `( -- a )` | The address of the top of the search order. | P W | lugforth |
+| `current` | `( -- a )` | The address of the variable that says which vocabulary `definitions` go to. | P W | lugforth |
+| `L!` | `( n a -- )` | Stores the low 32 bits of n at address a. | P W | lugforth |
+| `latestxt` | `( -- xt )` | The execution token of the word defined last. | P W | lugforth |
+| `nl` | `( -- n )` | The newline character, 10. | P W | lugforth |
+| `rdrop` | `( r: n -- )` |  | P W | lugforth |
+| `RP!` | `( a -- )` | Sets the return stack pointer. | P W | lugforth |
+| `RP@` | `( -- a )` | The return stack pointer. | P W | lugforth |
+| `SL@` | `( a -- n )` | Fetches a signed 32 bit number. | P W | lugforth |
+| `SP!` | `( a -- )` | Sets the data stack pointer. | P W | lugforth |
+| `SP@` | `( -- a )` | The data stack pointer. | P W | lugforth |
+| `SW@` | `( a -- n )` | Fetches a signed 16 bit number. | P W | lugforth |
+| `U/MOD` | `( u u2 -- rem quot )` | Unsigned division with the remainder. | P W | lugforth |
+| `UL@` | `( a -- u )` | Fetches an unsigned 32 bit number. | P W | lugforth |
+| `UW@` | `( a -- u )` | Fetches an unsigned 16 bit number. | P W | lugforth |
+| `W!` | `( n a -- )` | Stores the low 16 bits of n at address a. | P W | lugforth |
+
+### Raw Strings
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `r"` | `( "string" -- a n )` | Creates a temporary counted string | P W | lugforth |
+| `r\|` | `( string\| -- a n )` | Creates a temporary counted string ending with \| | P W | lugforth |
+
+### Shell Utilities
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `cat` | `( "path" -- )` | Print contents of "path" file. | P - | shell |
+| `cd` | `( "path" -- )` | Change director to "path". | P - | shell |
+| `cp` | `( "src" "dst" -- )` | Copy "src" file to "dst". | P - | shell |
+| `ls` | `( "path" -- )` | List files or directories in "path". | P - | shell |
+| `mkdir` | `( "path" -- )` | Create directory "path". | P - | shell |
+| `mv` | `( "src" "dst" -- )` | Rename "src" file to "dst". | P - | shell |
+| `pwd` | `( -- )` | Print current directory. | P - | shell |
+| `rm` | `( "path" -- )` | Remove "path" file. | P - | shell |
+| `rmdir` | `( "path" -- )` | Remove directory "path". | P - | shell |
+| `touch` | `( "path" -- )` | Create "path" file if it doesn't exist. | P - | shell |
+
+### System
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `ms` | `( n -- )` | ANS. Pause for some number of milliseconds. | P W | forth |
+| `ms-ticks` | `( -- n )` | Time since start in milliseconds. | P W | lugforth |
+| `terminate` | `( n -- )` | Call system exit. | P W | lugforth |
+
+### Tasks
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `pause` | `( -- )` | Yield to other tasks. | P W | lugforth |
+| `pause?` | `( -- f )` | True if another task is waiting to run. | P W | lugforth |
+| `start-task` | `( task -- )` | Activate a task. | P W | lugforth |
+| `task` | `( xt dsz rsz "name" -- )` | Create a new task with dsz size data stack and rsz size return stack running xt. | P W | lugforth |
+| `tasks` | `( -- )` | Vocabulary of the cooperative tasks. | P W | lugforth |
+
+### Terminal colors
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `ansi` | `( -- )` | Vocabulary of terminal escape sequences: colors, cursor, screen. | P W | lugforth |
+| `bg` | `( n -- )` | Sets the terminal background color, 0 to 255 (ANSI escape sequence). | P W | lugforth |
+| `fg` | `( n -- )` | Sets the terminal text color, 0 to 255 (ANSI escape sequence). | P W | lugforth |
+| `normal` | `( -- )` | Resets the terminal colors and attributes. | P W | lugforth |
+| `set-title` | `( a n -- )` | Sets the title of the terminal window. | P W | lugforth |
+
+### Utilities
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `assert` | `( f -- )` | Testing framework: throws if the flag is false. See `common/testing.fs`. | P W | lugforth |
+| `dump` | `( a n -- )` | ANS. Dump a memory region | P W | forth |
+| `dump-file` | `( data data# fn fn# -- )` | Write contents of a file throws on error. | P - | shell |
+| `remaining` | `( -- n )` | Bytes remaining in Forth heap. | P W | lugforth |
+| `see` | `( "name" -- )` | ANS. Attempt to decompile a word | P W | forth |
+| `startswith?` | `( a n a2 n2 -- f )` | True if the first string starts with the second. | P W | lugforth |
+| `str=` | `( a n a2 n2 -- f )` | True if two strings are equal. | P W | lugforth |
+
+### Vocabularies
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `also` | `( -- )` | ANS. Duplicate the vocabulary at the top of the vocabulary stack | P W | forth |
+| `definitions` | `( -- )` | ANS. Make the context vocabulary the current vocabulary | P W | forth |
+| `FORTH` | `( -- )` | ANS. Make the FORTH vocabulary the context vocabulary | P W | forth |
+| `internals` | `( -- )` | Vocabulary of the inner workings of the system. | P W | lugforth |
+| `only` | `( -- )` | ANS. Reset context stack to one item, the FORTH dictionary Non-standard, as there's no distinct ONLY vocabulary | P W | forth |
+| `order` | `( -- )` | ANS. Print the vocabulary search order | P W | forth |
+| `previous` | `( -- )` | ANS. Drop the vocabulary at the top of the vocabulary stack | P W | forth |
+| `recognizers` | `( -- )` | Vocabulary of the recognizers, which decide what to do with a word that is not found. | P W | lugforth |
+| `sealed` | `( -- )` | Alter the last vocabulary defined so it doesn't chain | P W | lugforth |
+| `transfer` | `( "name" )` | Move a word from its current dictionary to the current vocabulary Useful for "hiding" built-in words | P W | lugforth |
+| `transfer{` | `( -- )` | Starts a list of names to copy into the current vocabulary, ended by `}transfer`: `transfer{ dup drop }transfer`. | P W | lugforth |
+| `vlist` | `( -- )` | List the words in the context vocabulary (not chains) | P W | lugforth |
+| `vocabulary` | `( "name" )` | Create a vocabulary with the current vocabulary as parent | P W | lugforth |
+| `with-layers` | `( i*x xt -- j*x )` | Runs xt with every layer on, then off again if they were off and xt did not say `layers-all` or `layers-base`: what `include` and the loaders do. `execute` where there are no layers. | P W | lugforth |
+| `words` | `( -- )` | ANS. List the words in the context vocabulary (including chains) | P W | forth |
+| `}transfer` | `( -- )` | Ends a `transfer{` list. | P W | lugforth |
+
+### µEforth Internals
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `CREATE` | `( "name" -- )` | ANS. Primitive defined in C. | P W | forth |
+| `find` | `( c-addr -- c-addr 0 \| xt 1 \| xt -1 )` | ANS. The standard FIND: a counted string in, 1 for an immediate word, -1 for the others, the string and 0 if missing. | P W | forth |
+| `PARSE` | `( ch -- a n )` | ANS. Primitive defined in C. | P W | forth |
+
+### Standard words
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `!` |  | ANS. Primitive defined in C. | P W | forth |
+| `#` | `( ud -- ud' )` | ANS. | P W | forth |
+| `#>` | `( xd -- a n )` | ANS. | P W | forth |
+| `#s` | `( ud -- 0 0 )` | ANS. | P W | forth |
+| `#tib` | `( -- a )` | ANS. | P W | lugforth |
+| `'` |  | ANS. | P W | forth |
+| `(` |  | ANS. | P W | forth |
+| `(local)` | `( a n -- )` | ANS. | P W | forth |
+| `*` | `( a b -- a*b )` | ANS. Primitive defined in C. | P W | forth |
+| `*/` | `( a b c -- a*b/c )` | ANS. | P W | forth |
+| `*/MOD` |  | ANS. Primitive defined in C. | P W | forth |
+| `+` |  | ANS. Primitive defined in C. | P W | forth |
+| `+!` | `( n a -- )` | ANS. Primitive defined in C. | P W | forth |
+| `+loop` | `( n -- )` | ANS. The loop ends on the signed overflow of x + n, x = index - limit + MIN_INT (see primitives.h). | P W | forth |
+| `,` | `( n -- )` | ANS. | P W | forth |
+| `-` | `( a b -- a-b )` | ANS. Primitive defined in C. | P W | forth |
+| `-trailing` | `( a n -- a n' )` | ANS. | P W | forth |
+| `.` | `( w -- )` | ANS. | P W | forth |
+| `."` |  | ANS. | P W | forth |
+| `.(` | `( -- )` | ANS. | P W | forth |
+| `.r` | `( n width -- )` | ANS. | P W | forth |
+| `.s` |  | ANS. | P W | forth |
+| `/` | `( n d -- quot )` | ANS. Primitive defined in C. | P W | forth |
+| `/mod` | `( n d -- rem quot )` | ANS. Primitive defined in C. | P W | forth |
+| `/string` | `( a n k -- a n )` | ANS. | P W | forth |
+| `0<` |  | ANS. Primitive defined in C. | P W | forth |
+| `0<>` | `( n -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `0=` |  | ANS. Primitive defined in C. | P W | forth |
+| `0>` | `( n -- f )` | ANS. | P W | forth |
+| `1+` | `( n -- n+1 )` | ANS. Primitive defined in C. | P W | forth |
+| `1-` | `( n -- n-1 )` | ANS. Primitive defined in C. | P W | forth |
+| `2!` | `( x1 x2 a -- )` | ANS. Primitive defined in C. | P W | forth |
+| `2*` | `( n -- n*2 )` | ANS. Primitive defined in C. | P W | forth |
+| `2/` | `( n -- n/2 )` | ANS. Primitive defined in C. | P W | forth |
+| `2>r` | `( a b -- )` | ANS. | P W | forth |
+| `2@` | `( a -- x1 x2 )` | ANS. Primitive defined in C. | P W | forth |
+| `2constant` | `( a b "name" -- )` | ANS. | P W | forth |
+| `2drop` | `( a b -- )` | ANS. Primitive defined in C. | P W | forth |
+| `2dup` | `( a b -- a b a b )` | ANS. Primitive defined in C. | P W | forth |
+| `2literal` | `( a b -- )` | ANS. | P W | forth |
+| `2over` | `( a b c d -- a b c d a b )` | ANS. | P W | forth |
+| `2r>` | `( -- a b )` | ANS. | P W | forth |
+| `2r@` | `( -- a b )` | ANS. | P W | forth |
+| `2rot` | `( d1 d2 d3 -- d2 d3 d1 )` | ANS. | P W | forth |
+| `2swap` | `( a b c d -- c d a b )` | ANS. | P W | forth |
+| `2value` | `( x1 x2 "name" -- )` | ANS. | P W | forth |
+| `2variable` | `( "name" -- )` | ANS. | P W | forth |
+| `:` |  | ANS. Primitive defined in C. | P W | forth |
+| `:noname` | `( -- xt )` | ANS. | P W | forth |
+| `;` |  | ANS. | P W | forth |
+| `<` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `<#` | `( -- )` | ANS. | P W | forth |
+| `<>` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `=` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `>` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `>BODY` |  | ANS. Primitive defined in C. | P W | forth |
+| `>in` | `( c -- )` | ANS. Primitive defined in C. | P W | forth |
+| `>number` | `( lo hi a n -- lo hi a n )` | ANS. | P W | forth |
+| `>R` |  | ANS. Primitive defined in C. | P W | forth |
+| `?` | `( a -- )` | ANS. | P W | forth |
+| `?do` | `( n n -- n n f .. )` | ANS. | P W | forth |
+| `?dup` | `( n -- n n \| 0 )` | ANS. Primitive defined in C. | P W | forth |
+| `@` |  | ANS. Primitive defined in C. | P W | forth |
+| `[` | `( -- )` | ANS. | P W | forth |
+| `[']` |  | ANS. | P W | forth |
+| `[char]` |  | ANS. | P W | forth |
+| `[compile]` | `( "name" -- )` | ANS. | P W | forth |
+| `\` | `( -- )` | ANS. | P W | forth |
+| `]` | `( -- )` | ANS. | P W | forth |
+| `abort` |  | ANS. | P W | forth |
+| `abort"` | `( x -- )` | ANS. | P W | forth |
+| `abs` | `( n -- +n )` | ANS. Primitive defined in C. | P W | forth |
+| `accept` | `( a n -- n )` | ANS. | P W | forth |
+| `action-of` | `( "name" -- xt )` | ANS. | P W | forth |
+| `again` |  | ANS. | P W | forth |
+| `ahead` |  | ANS. | P W | forth |
+| `align` |  | ANS. Primitive defined in C. | P W | forth |
+| `aligned` | `( a -- a )` | ANS. Primitive defined in C. | P W | forth |
+| `allocate` | `( n -- a ior )` | ANS. | P - | forth |
+| `allot` | `( n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `AND` |  | ANS. Primitive defined in C. | P W | forth |
+| `at-xy` | `( x y -- )` | ANS. | P W | forth |
+| `base` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
+| `begin` |  | ANS. | P W | forth |
+| `bl` | `( -- 32 )` | ANS. Primitive defined in C. | P W | forth |
+| `blank` | `( a n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `blk` | `( -- a )` | ANS. | P W | forth |
+| `buffer:` | `( u "name" -- )` | ANS. | P W | forth |
+| `bye` |  | ANS. | P W | forth |
+| `C!` |  | ANS. Primitive defined in C. | P W | forth |
+| `c"` | `( "ccc<quote>" -- c-addr )` | ANS. A counted string: the length in the first byte. Compiled as an s" whose text starts with that byte, so see and the r\| copies treat it as any string. | P W | forth |
+| `c,` | `( ch -- )` | ANS. | P W | forth |
+| `C@` |  | ANS. Primitive defined in C. | P W | forth |
+| `CASE` | `( n -- )` | ANS. | P W | forth |
+| `catch` | `( xt -- n )` | ANS. | P W | forth |
+| `cell+` | `( a -- a' )` | ANS. Primitive defined in C. | P W | forth |
+| `cells` | `( n -- bytes )` | ANS. Primitive defined in C. | P W | forth |
+| `char` |  | ANS. | P W | forth |
+| `char+` | `( a -- a )` | ANS. | P W | forth |
+| `chars` | `( n -- n )` | ANS. | P W | forth |
+| `cmove` | `( from to n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `cmove>` | `( from to n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `compare` | `( a1 n1 a2 n2 -- -1\|0\|1 )` | ANS. | P W | forth |
+| `compile,` | `( xt -- )` | ANS. | P W | forth |
+| `CONSTANT` | `( n name -- )` | ANS. Primitive defined in C. | P W | forth |
+| `count` | `( a -- a n )` | ANS. | P W | forth |
+| `cr` |  | ANS. | P W | forth |
+| `d+` | `( lo1 hi1 lo2 hi2 -- lo hi )` | ANS. | P W | forth |
+| `d-` | `( d d -- d )` | ANS. | P W | forth |
+| `d.` | `( d -- )` | ANS. | P W | forth |
+| `d.r` | `( d width -- )` | ANS. | P W | forth |
+| `d0<` | `( d -- f )` | ANS. | P W | forth |
+| `d0=` | `( d -- f )` | ANS. | P W | forth |
+| `d2*` | `( lo hi -- lo hi )` | ANS. | P W | forth |
+| `d2/` | `( lo hi -- lo hi )` | ANS. | P W | forth |
+| `d<` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W | forth |
+| `d=` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W | forth |
+| `d>f` | `( d -- r )` | ANS. | P W | forth |
+| `d>s` | `( d -- n )` | ANS. | P W | forth |
+| `dabs` | `( d -- d )` | ANS. | P W | forth |
+| `decimal` | `( -- )` | ANS. | P W | forth |
+| `defer` | `( "name" -- )` | ANS. | P W | forth |
+| `defer!` | `( xt' xt -- )` | ANS. | P W | forth |
+| `defer@` | `( xt -- xt' )` | ANS. | P W | forth |
+| `depth` | `( -- n )` | ANS. | P W | forth |
+| `dmax` | `( d1 d2 -- d )` | ANS. | P W | forth |
+| `dmin` | `( d1 d2 -- d )` | ANS. | P W | forth |
+| `dnegate` | `( d -- d )` | ANS. | P W | forth |
+| `do` | `( n n -- .. )` | ANS. | P W | forth |
+| `does>` |  | ANS. The locals of the defining part end at DOES>: the part that follows has its own. | P W | forth |
+| `DROP` |  | ANS. Primitive defined in C. | P W | forth |
+| `du<` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W | forth |
+| `DUP` |  | ANS. Primitive defined in C. | P W | forth |
+| `else` |  | ANS. | P W | forth |
+| `emit` | `( n -- )` | ANS. | P W | forth |
+| `ENDCASE` |  | ANS. | P W | forth |
+| `ENDOF` |  | ANS. | P W | forth |
+| `environment?` | `( a n -- 0 \| val -1 )` | ANS. | P W | forth |
+| `erase` | `( a n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `evaluate` | `( a n -- )` | ANS. | P W | forth |
+| `EXECUTE` |  | ANS. Primitive defined in C. | P W | forth |
+| `exit` |  | ANS. Primitive defined in C. | P W | forth |
+| `f!` | `( r a -- )` | ANS. | P W | forth |
+| `F**` |  | ANS. Primitive defined in C. | P W | forth |
+| `f.` | `( r -- )` | ANS. | P W | forth |
+| `f>d` | `( r -- d )` | ANS. Within the range of a cell. | P W | forth |
+| `f@` | `( a -- r )` | ANS. | P W | forth |
+| `FABS` |  | ANS. Primitive defined in C. | P W | forth |
+| `facos` | `( r -- r' )` | ANS. | P W | forth |
+| `facosh` | `( r -- r' )` | ANS. | P W | forth |
+| `falign` | `( -- )` | ANS. | P W | forth |
+| `faligned` | `( a -- a' )` | ANS. | P W | forth |
+| `falog` | `( r -- r' )` | ANS. | P W | forth |
+| `false` |  | ANS. Constant, 0. | P W | forth |
+| `fasin` | `( r -- r' )` | ANS. | P W | forth |
+| `fasinh` | `( r -- r' )` | ANS. | P W | forth |
+| `fatan` | `( r -- r' )` | ANS. | P W | forth |
+| `FATAN2` |  | ANS. Primitive defined in C. | P W | forth |
+| `fatanh` | `( r -- r' )` | ANS. | P W | forth |
+| `FCOS` |  | ANS. Primitive defined in C. | P W | forth |
+| `fcosh` | `( r -- r' )` | ANS. | P W | forth |
+| `fdepth` | `( -- n )` | ANS. | P W | forth |
+| `fe.` | `( r -- )` | ANS. Engineering notation: an exponent that is a multiple of 3. | P W | forth |
+| `FEXP` |  | ANS. Primitive defined in C. | P W | forth |
+| `fexpm1` | `( r -- r' )` | ANS. | P W | forth |
+| `ffield:` | `( n1 "name" -- n2 )` | ANS. | P W | forth |
+| `file-status` | `( a n -- x ior )` | ANS. | P - | forth |
+| `fill` | `( a n ch -- )` | ANS. JavaScript function of the web page. | P W | forth |
+| `FLN` |  | ANS. Primitive defined in C. | P W | forth |
+| `flnp1` | `( r -- r' )` | ANS. | P W | forth |
+| `float+` | `( a -- a' )` | ANS. | P W | forth |
+| `floats` | `( n -- n' )` | ANS. | P W | forth |
+| `flog` | `( r -- r' )` | ANS. | P W | forth |
+| `FLOOR` |  | ANS. Primitive defined in C. | P W | forth |
+| `flush-file` | `( fh -- ior )` | ANS. | P - | forth |
+| `fm/mod` | `( lo hi n -- rem quot )` | ANS. | P W | forth |
+| `FMAX` |  | ANS. Primitive defined in C. | P W | forth |
+| `FMIN` |  | ANS. Primitive defined in C. | P W | forth |
+| `FNEGATE` |  | ANS. Primitive defined in C. | P W | forth |
+| `forget` | `( "name" )` | ANS. | P W | forth |
+| `free` | `( a -- ior )` | ANS. | P - | forth |
+| `FROT` |  | ANS. Primitive defined in C. | P W | forth |
+| `fround` | `( r -- r' )` | ANS. | P W | forth |
+| `fs.` | `( r -- )` | ANS. Scientific notation: one digit before the point. | P W | forth |
+| `FSIN` |  | ANS. Primitive defined in C. | P W | forth |
+| `FSINCOS` |  | ANS. Primitive defined in C. | P W | forth |
+| `fsinh` | `( r -- r' )` | ANS. | P W | forth |
+| `ftan` | `( r -- r' )` | ANS. | P W | forth |
+| `ftanh` | `( r -- r' )` | ANS. | P W | forth |
+| `f~` | `( r1 r2 r3 -- f )` | ANS. r3 > 0: \|r1-r2\| < r3; r3 = 0: r1 = r2; r3 < 0: \|r1-r2\| < \|r3\| * (\|r1\|+\|r2\|). | P W | forth |
+| `get-current` | `( -- wid )` | ANS. | P W | forth |
+| `get-order` | `( -- widn .. wid1 n )` | ANS. | P W | forth |
+| `here` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
+| `hex` | `( -- )` | ANS. | P W | forth |
+| `hold` | `( c -- )` | ANS. | P W | forth |
+| `holds` | `( a n -- )` | ANS. | P W | forth |
+| `I` |  | ANS. | P W | forth |
+| `if` |  | ANS. | P W | forth |
+| `IMMEDIATE` |  | ANS. Primitive defined in C. | P W | forth |
+| `include` | `( "name" -- )` | ANS. | P W | forth |
+| `include-file` | `( fh -- )` | ANS. | P - | forth |
+| `included` | `( a n -- )` | ANS. | P W | forth |
+| `invert` | `( n -- ~n )` | ANS. Primitive defined in C. | P W | forth |
+| `is` | `( xt "name -- )` | ANS. | P W | forth |
+| `J` | `( -- n )` | ANS. | P W | forth |
+| `key` |  | ANS. | P W | forth |
+| `key?` |  | ANS. | P W | forth |
+| `leave` |  | ANS. | P W | forth |
+| `literal` | `( n -- )` | ANS. Primitive defined in C. | P W | forth |
+| `locals\|` | `( "names \|" -- )` | ANS. The first name takes the top of the stack. | P W | forth |
+| `loop` |  | ANS. a step of 1: until index = limit | P W | forth |
+| `LSHIFT` |  | ANS. Primitive defined in C. | P W | forth |
+| `m*` | `( n n -- d )` | ANS. | P W | forth |
+| `m*/` | `( d1 n1 +n2 -- d2 )` | ANS. d1 * n1 / n2 through a triple-cell product, floored as / is. | P W | forth |
+| `m+` | `( d n -- d )` | ANS. | P W | forth |
+| `marker` | `( "name" -- )` | ANS. | P W | forth |
+| `max` | `( a b -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `min` | `( a b -- n )` | ANS. Primitive defined in C. | P W | forth |
+| `mod` | `( n d -- rem )` | ANS. Primitive defined in C. | P W | forth |
+| `move` | `( src dst n -- )` | ANS. | P W | forth |
+| `name>string` | `( nt -- a n )` | ANS. | P W | forth |
+| `negate` | `( n -- -n )` | ANS. Primitive defined in C. | P W | forth |
+| `nip` | `( a b -- b )` | ANS. Primitive defined in C. | P W | forth |
+| `OF` | `( n -- )` | ANS. | P W | forth |
+| `OR` |  | ANS. Primitive defined in C. | P W | forth |
+| `OVER` |  | ANS. Primitive defined in C. | P W | forth |
+| `pad` | `( -- a )` | ANS. | P W | forth |
+| `page` |  | ANS. | P W | forth |
+| `parse-name` | `( "name" -- a n )` | ANS. | P W | forth |
+| `pick` | `( xu .. x0 u -- xu .. x0 xu )` | ANS. | P W | forth |
+| `postpone` | `( "name" -- )` | ANS. | P W | forth |
+| `precision` |  | ANS. | P W | forth |
+| `quit` |  | ANS. | P W | forth |
+| `R>` |  | ANS. Primitive defined in C. | P W | forth |
+| `R@` |  | ANS. Primitive defined in C. | P W | forth |
+| `read-line` | `( a u fh -- n f ior )` | ANS. | P - | forth |
+| `recurse` |  | ANS. | P W | forth |
+| `refill` | `( -- f )` | ANS. REFILL: the next line of the file being read, the next line typed at the keyboard, and false for the text of EVALUATE (or the end of the file). | P W | forth |
+| `rename-file` | `( a n b m -- ior )` | ANS. | P - | forth |
+| `repeat` |  | ANS. | P W | forth |
+| `replaces` | `( a1 n1 a2 n2 -- )` | ANS. Gives the name a2 n2 the text a1 n1, for SUBSTITUTE. | P W | forth |
+| `required` | `( a n -- )` | ANS. | P - | forth |
+| `resize` | `( a n -- a ior )` | ANS. | P - | forth |
+| `resize-file` | `( ud fh -- ior )` | ANS. | P - | forth |
+| `restore-input` | `( xn .. x1 n -- f )` | ANS. | P W | forth |
+| `roll` | `( xu .. x0 u -- xu-1 .. x0 xu )` | ANS. | P W | forth |
+| `rot` | `( a b c -- b c a )` | ANS. Primitive defined in C. | P W | forth |
+| `RSHIFT` |  | ANS. Primitive defined in C. | P W | forth |
+| `s"` |  | ANS. | P W | forth |
+| `s>d` | `( n -- d )` | ANS. | P W | forth |
+| `s\"` | `( "ccc<quote>" -- a n )` | ANS. Like s" with the escapes of the standard: \n \t \" \\ \xHH ... | P W | forth |
+| `save-input` | `( -- x3 x2 x1 3 )` | ANS. | P W | forth |
+| `search` | `( a1 n1 a2 n2 -- a3 n3 f )` | ANS. | P W | forth |
+| `search-wordlist` | `( a n wid -- 0 \| xt 1 \| xt -1 )` | ANS. | P W | forth |
+| `set-current` | `( wid -- )` | ANS. | P W | forth |
+| `set-order` | `( widn .. wid1 n -- )` | ANS. | P W | forth |
+| `set-precision` | `( n -- )` | ANS. | P W | forth |
+| `sfalign` | `( -- )` | ANS. | P W | forth |
+| `sfaligned` | `( a -- a' )` | ANS. | P W | forth |
+| `sign` | `( n -- )` | ANS. | P W | forth |
+| `sliteral` | `( a n -- )` | ANS. | P W | forth |
+| `sm/rem` | `( lo hi n -- rem quot )` | ANS. | P W | forth |
+| `source` | `( -- a n )` | ANS. | P W | forth |
+| `source-id` | `( -- 0 \| -1 \| fileid )` | ANS. the keyboard, EVALUATE text, an included file | P W | forth |
+| `space` |  | ANS. | P W | forth |
+| `spaces` | `( n -- )` | ANS. | P W | forth |
+| `state` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
+| `substitute` | `( a1 n1 a2 n2 -- a2 n3 n4 )` | ANS. Copies a1 n1 to a2 (room for n2 characters), %name% replaced by its text and %% by %. n4: the number of replacements, negative when the result does not fit. | P W | forth |
+| `SWAP` |  | ANS. Primitive defined in C. | P W | forth |
+| `synonym` | `( "new" "old" -- )` | ANS. | P W | forth |
+| `then` |  | ANS. | P W | forth |
+| `throw` | `( n -- )` | ANS. | P W | forth |
+| `to` | `( x \| x1 x2 \| r "name" -- )` | ANS. TO also stores in a 2value and in an fvalue. | P W | forth |
+| `true` |  | ANS. Constant, -1. | P W | forth |
+| `tuck` | `( a b -- b a b )` | ANS. | P W | forth |
+| `type` |  | ANS. | P W | forth |
+| `u.` | `( u -- )` | ANS. | P W | forth |
+| `u.r` | `( u width -- )` | ANS. | P W | forth |
+| `U<` |  | ANS. Primitive defined in C. | P W | forth |
+| `u>` | `( u u -- f )` | ANS. | P W | forth |
+| `um*` | `( u u -- ud )` | ANS. | P W | forth |
+| `um/mod` | `( lo hi u -- rem quot )` | ANS. | P W | forth |
+| `unescape` | `( a1 n1 a2 -- a2 n2 )` | ANS. Doubles each % of a1 n1, copied to a2. | P W | forth |
+| `UNLOOP` |  | ANS. | P W | forth |
+| `until` |  | ANS. | P W | forth |
+| `unused` | `( -- u )` | ANS. | P W | forth |
+| `value` | `( n -- )` | ANS. | P W | forth |
+| `VARIABLE` | `( name -- )` | ANS. Primitive defined in C. | P W | forth |
+| `while` |  | ANS. | P W | forth |
+| `within` | `( n lo hi -- f )` | ANS. | P W | forth |
+| `word` | `( ch -- a )` | ANS. | P W | forth |
+| `wordlist` | `( -- wid )` | ANS. | P W | forth |
+| `write-line` | `( a n fh -- ior )` | ANS. | P - | forth |
+| `XOR` |  | ANS. Primitive defined in C. | P W | forth |
+| `{:` | `( "args \| vals -- outs :}" -- )` | ANS. | P W | forth |
+
+### Other
+
+| Word | Stack | What it does | P W | Layer |
+|------|-------|--------------|-----|-------|
+| `+field` | `( n1 n2 "name" -- n3 )` |  | P W | forth |
+| `2+` | `( n -- n )` | Adds 2 to a number. | P W | lugforth |
+| `2-` | `( n -- n )` | Subtracts 2 from a number. | P W | lugforth |
+| `>float` | `( a n -- r true \| false )` | The standard text of a float: the exponent may be left out, a blank text is 0. | P W | forth |
+| `>name-length` | `( xt -- n )` | The length in bytes of the name of a definition. | - W |  |
+| `[defined]` | `( "name" -- f )` | True when the next word is found in the dictionary. Mostly used with [if]: [defined] foo [if] ... [then]. As the standard has it, the flag is left on the stack in any state: in a definition it is for a [if] (or [ [defined] foo ] literal). | P W | forth |
+| `[undefined]` | `( "name" -- f )` | True when the next word is not found in the dictionary: the reverse of [defined]. | P W | forth |
+| `alpha` | `( a -- )` | Sets the opacity of the drawing color, 0 to 255 (after `color`, which resets it). | - W |  |
+| `anew` | `( "name" -- )` | Like marker, but first forgets the word of that name and everything after it if it exists, so a file can be loaded again without piling up its words. | P W | lugforth |
+| `apps` | `( -- )` | The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm lib-needs`... (vocabulary): `also apps` adds it. | P W | forth |
+| `banner-off` | `( -- )` | A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only. | P - | lugforth |
+| `begin-structure` | `( "name" -- addr 0 )` |  | P W | forth |
+| `black` | `( -- $rrggbb )` | The color black, $000000: `black color`. | - W |  |
+| `blue` | `( -- $rrggbb )` | The color blue, $0000ff: `blue color`. | - W |  |
+| `box` | `( x y w h -- )` | Fills a rectangle. At the web prompt it opens the drawing area first. | - W |  |
+| `brown` | `( -- $rrggbb )` | The color brown, $804000: `brown color`. | - W |  |
+| `CALL` | `( xt -- )` | Calls a foreign function through the FFI. Used by `sofunc`, `sysfunc` (POSIX) and `JSWORD:` (web). | - W |  |
+| `cell-` | `( a -- a )` | The address of the previous cell: a minus the size of a cell (8 bytes). | P W | lugforth |
+| `cfield:` | `( n1 "name" -- n2 )` |  | P W | forth |
+| `circle` | `( cx cy r -- )` | Draws the outline of a circle. | - W |  |
+| `cls` | `( -- )` | Clears the drawing area to black. | - W |  |
+| `color` | `( $rrggbb -- )` | Sets the drawing color: `red color`, `$ff8000 color`. | - W |  |
+| `colors` | `( -- )` | Web build: prints all 256 terminal colors, to see what `fg` and `bg` give. | - W |  |
+| `console-colors` | `( fg bg -- )` | Sets the colors of the text and of the background of the console window or web page, as `SCREEN 7,4` on a Thomson TO7: 0 to 15 are colors of `ink`, another number is `$rrggbb`, -1 keeps a color. | - W |  |
+| `cs-pick` | `( n -- )` |  | P W | forth |
+| `cs-roll` | `( n -- )` |  | P W | forth |
+| `cyan` | `( -- $rrggbb )` | The color cyan, $00ffff: `cyan color`. | - W |  |
+| `d>` | `( d d -- f )` | True when the signed double d1 is greater than d2. | P W | lugforth |
+| `default-key` | `( -- c )` | The standard input `key` of the platform, what `key` does by default. | P - | lugforth |
+| `default-type` | `( a n -- )` | The standard output `type` of the platform, what `type` does by default. | P - | lugforth |
+| `disc` | `( cx cy r -- )` | Fills a disc. | - W |  |
+| `dot` | `( x y -- )` | Draws a pixel. At the web prompt it opens the drawing area first. | - W |  |
+| `ed` | `( "file" -- )` | The text editor written in Forth. See the manual. | P - | apps |
+| `ed-arg` |  |  | P - | lugforth |
+| `ed-arg-n` | `( -- n )` | Length of the file name kept in `ed-arg` (the name typed after `ed` or `writhdeck`). | P - | lugforth |
+| `ed-go` |  |  | P - | lugforth |
+| `ed-loaded` |  |  | P - | lugforth |
+| `ed-src` |  |  | P - | lugforth |
+| `ekey` | `( -- u )` |  | P W | forth |
+| `ekey>char` | `( u -- u false \| ch true )` |  | P W | forth |
+| `ekey?` | `( -- f )` |  | P W | forth |
+| `emit?` | `( -- f )` |  | P W | forth |
+| `end-structure` | `( addr n -- )` |  | P W | forth |
+| `eval-copy` | `( a n -- )` | Evaluates the string a n after copying it to the heap, then restores the input source. Used for code kept as a string that evaluating would overwrite (the code of ed, writhdeck and the console window). | P - | lugforth |
+| `field:` | `( n1 "name" -- n2 )` |  | P W | forth |
+| `fill32` | `( a n v )` | 4 bytes each: l!, not ! | - W |  |
+| `form` | `( -- h w )` | The height and width of the terminal, in characters. | P - | lugforth |
+| `forth-builtins` | `( -- )` | The vocabulary at the bottom of `forth`, holding the words defined in C. They are moved into `forth` when the system starts. | P W | forth |
+| `forth-wordlist` |  |  | P W | forth |
+| `frame` | `( x y w h -- )` | Draws the outline of a rectangle. | - W |  |
+| `ftrunc` | `( r -- r' )` |  | P W | forth |
+| `fvalue` | `( r "name" -- )` |  | P W | forth |
+| `gfx` | `( -- )` | Lazy loaded drawing, keys and sound words for games (SDL2 on Linux, Windows and macOS; the framebuffer on the boards and DOS; the canvas on the web); then the vocabulary they are in. See `docs/en/07_GFX.md`. | P W | apps |
+| `gfx-abc` | `( -- )` | Lazy loaded reader and player of tunes in ABC notation (the same as `sdl2-abc`). See `docs/en/07_GFX.md`. | P W | apps |
+| `gfx-font` | `( -- )` | Loads the font words: SDL2_ttf (TrueType) on Linux, Windows and macOS; on the boards and DOS the built-in 8x8 font of `gfx`. Old name `sdl2-ttf`. See `docs/en/07_GFX.md`. | P - | apps |
+| `gfx-image` | `( -- )` | Loads the image words: SDL2_image (files) on Linux, Windows and macOS; on the boards, DOS and the web those of `gfx`. Old name `sdl2-image`. See `docs/en/07_GFX.md`. | P W | apps |
+| `gfx-sound` | `( -- )` | Loads the sound and music file words: SDL2_mixer on Linux, Windows and macOS; on the boards, DOS and the web those of `gfx`. Old name `sdl2-mixer`. See `docs/en/07_GFX.md`. | P W | apps |
+| `gfx-tic80` | `( -- )` | Lazy loaded words of the fantasy console TIC-80 (`CLS`, `PIX`, `RECT`, `CIRC`, `PRINT`, `BTN`...) in the vocabulary `tic80`, with the names and stack effects of `ports/tic80/api.h`; `tic80-run` calls `BOOT` and `TIC` at 60 frames a second. See `docs/en/07_GFX.md`. | P W | apps |
+| `graphic` | `( -- )` | Loads `sdl2` and makes the drawing words (`line`, `box`, `color`, `cls`...) work at the prompt: in the console window under the text, on the web page in a drawing area above it. | - W |  |
+| `gray` | `( -- $rrggbb )` | The color gray, $808080: `gray color`. | - W |  |
+| `green` | `( -- $rrggbb )` | The color green, $00c000: `green color`. | - W |  |
+| `gui-load` | `( -- )` | Compiles the code of the console window (`gui-src`) if it is not yet. | P - | lugforth |
+| `gui-src` | `( -- a n )` | The source of the console window (`lugforth --gui`), a string compiled when the window is first opened. | P - | lugforth |
+| `gui-ttf-src` | `( -- a n )` | The source of the TrueType font part of the console window, compiled only when a font is asked for. | P - | lugforth |
+| `gui-tty?` | `( -- f )` | True when standard input is a terminal (then the window is not needed). | P - | lugforth |
+| `hline` | `( x y w -- )` | Draws a horizontal line of w pixels. | - W |  |
+| `ink` | `( n -- )` | Sets the drawing color by number, 0 to 15 (0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white...). | - W |  |
+| `layers` | `( -- )` | Every vocabulary with its number of words; + : in the search order, or a layer that is on. | P W | forth |
+| `layers-all` | `( -- )` | Every layer: forth finds every word. | P W | forth |
+| `layers-base` | `( -- )` | No layer: forth holds the standard words only; also NAME adds one vocabulary. | P W | forth |
+| `lib-again` | `( a n -- )` | the library redefined the word a n: run the new one, which parses the line itself | P - | apps |
+| `lib-include` | `( a n -- )` | Includes the file a n of lib/ once (what `lib-needs` does with a parsed name): from a folder, else from the zip glued to lugforth (lugforth-full) or lugforth-lib.zip beside it. | P - | apps |
+| `lib-needs` | `( "name" -- )` | Includes the file of lib/ once, as needs does, from any folder: `lib-needs httpd.fs`, `lib-needs pthreads.fs`. | P - | apps |
+| `lib-path` | `( a n -- a2 n2 )` | The whole path of the file a n of lib/, the libraries that are not built in, from any folder: $LUGFORTH_LIB, beside lugforth, ../../lib (the source tree), ../share/lugforth/lib, ../data/lugforth/lib (Haiku), $LUGFORTH_EXAMPLES/../lib. Throws when it is nowhere. | P - | apps |
+| `line` | `( x1 y1 x2 y2 -- )` | Draws a line in the current color. Typed at the web prompt before `graphic`, it opens the drawing area first. | - W |  |
+| `lineto` | `( x y -- )` | A line from the end of the last `line`, `lineto` or `plot` to x y (gfx short words). See docs/en/09_GFX-words.md. | - W |  |
+| `lugforth` | `( -- )` | The layer of the extensions of Lugforth and uEforth (vocabulary): `also lugforth` adds it to the search order, `layers-all` turns every layer on. See the Layers section of the manual. | P W | forth |
+| `lugforth-builtins` |  | The fork that holds the primitives of C that are not standard (`sp@ -rot >link`...), in the layer lugforth. | P W | lugforth |
+| `magenta` | `( -- $rrggbb )` | The color magenta, $ff00ff: `magenta color`. | - W |  |
+| `n>r` | `( i*x n -- )` |  | P W | forth |
+| `name>compile` | `( nt -- x xt )` |  | P W | forth |
+| `name>interpret` | `( nt -- xt )` |  | P W | forth |
+| `noop` | `( -- )` | Does nothing. Handy as the default of a defer. | P W | lugforth |
+| `not` | `( f -- f )` | Flag inversion (same as 0=): 0 gives -1 (true), any other value gives 0 (false). | P W | lugforth |
+| `nr>` | `( -- i*x n )` |  | P W | forth |
+| `ok` | `( -- )` | Prints the ` ok` after a line is interpreted. | P W | lugforth |
+| `opengl` | `( -- )` | loads the 3D words (OpenGL ES 3.0, WebGL 2) and gfx | P W | apps |
+| `orange` | `( -- $rrggbb )` | The color orange, $ff8000: `orange color`. | - W |  |
+| `order-keep` | `( i*x xt -- j*x )` | Runs xt; after it, even after a throw, the search order and current are as before. | P - | lugforth |
+| `order-restore` | `( buf -- )` | Gives back the search order and the current vocabulary of order-save, and frees its copy. | P - | lugforth |
+| `order-save` | `( -- buf )` | Copies the search order and the current vocabulary to the heap. | P - | lugforth |
+| `pager-off` | `( -- )` | Turns the pager off. | P - | lugforth |
+| `pager-on` | `( -- )` | Stops the output at each screenful at the prompt (space, Enter or q). | P - | lugforth |
+| `paint` | `( x y -- )` | Flood fill with the pen: the area of the color found at x y, up to any other color (gfx short words, common/flood.fs). See docs/en/09_GFX-words.md. | - W |  |
+| `pink` | `( -- $rrggbb )` | The color pink, $ff80c0: `pink color`. | - W |  |
+| `place` | `( a n dst -- )` | Copies the string a n to dst as a counted string: the length in the first byte, then the characters. | P W | lugforth |
+| `plot` | `( x y -- )` | Alias of `dot` (gfx short words): draws one pixel, and `lineto` starts there. See docs/en/09_GFX-words.md. | - W |  |
+| `posix` | `( -- )` | Vocabulary of the system calls and constants of Linux and macOS. | P - | lugforth |
+| `purple` | `( -- $rrggbb )` | The color purple, $800080: `purple color`. | - W |  |
+| `rand-seed` |  | The seed of random (a linear congruential generator). Change it to get another sequence: ms-ticks 1 or rand-seed ! | P W | lugforth |
+| `random` | `( n -- r )` | JavaScript function of the web page. | P W | lugforth |
+| `red` | `( -- $rrggbb )` | The color red, $ff0000: `red color`. | - W |  |
+| `rgb` | `( r g b -- )` | Sets the drawing color from its three components, 0 to 255. | - W |  |
+| `rgba` | `( r g b a -- )` | Same as `rgb`, with the alpha (opacity). | - W |  |
+| `scan` | `( a n ch -- a n )` | Skips characters of the string a n until the first ch. Leaves the rest, starting at that character (n is 0 if ch is not found). | P W | lugforth |
+| `sdl2` | `( -- )` | The first name of `gfx`: loads the same words, and once they are loaded selects their vocabulary. See `docs/en/07_GFX.md`. | P W | apps |
+| `sdl2-abc` | `( -- )` | Lazy loaded reader and player of tunes in ABC notation. See `docs/en/07_GFX.md`. | P W | apps |
+| `sdl2-image` | `( -- )` | Lazy loaded SDL2_image sprites. See `docs/en/07_GFX.md`. | P W | apps |
+| `sdl2-mixer` | `( -- )` | Lazy loaded SDL2_mixer sound, music and soundfont. See `docs/en/07_GFX.md`. | P W | apps |
+| `sdl2-ttf` | `( -- )` | Lazy loaded SDL2_ttf text. See `docs/en/07_GFX.md`. | P - | apps |
+| `shell` | `( -- )` | The layer of the shell commands, `ls cd pwd cat cp mv rm mkdir rmdir touch dump-file` (vocabulary): `also shell` adds it. | P W | forth |
+| `skip` | `( a n ch -- a n )` | Skips the leading characters ch of the string a n. Leaves the rest, starting at the first character that is not ch. | P W | lugforth |
+| `sockets` | `( -- )` | Lazy loaded BSD sockets. | P - | lugforth |
+| `spleen-b64` | `( -- a n )` | The glyphs of Spleen in base64: 27008 bytes once decoded (8x16, then 12x24, then 16x32). | P - | lugforth |
+| `system` | `( a n -- )` | runs a shell command: the SYSTEM of Forth 2012 (its status is lost) | P - | forth |
+| `termios` | `( -- )` | Vocabulary of terminal handling. | P - | lugforth |
+| `tic80-loader` | `( -- )` | The vocabulary of what finds and loads the words and the cartridges of TIC-80 (`tic80-cart?`, `tic80-included`, `tic80-source`...): `also tic80-loader`. | P W | lugforth |
+| `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
+| `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W | lugforth |
+| `ui` | `( -- )` | Lazy loaded words for windows (the web version; Linux and Haiku after `make -C ports/iup`); then the vocabulary they are in. See `docs/en/10_UI.md`. | P W | apps |
+| `V*` | `( a b c n -- )` |  | P W | lugforth |
+| `V+` | `( a b c n -- )` |  | P W | lugforth |
+| `V-` | `( a b c n -- )` |  | P W | lugforth |
+| `V/` | `( a b c n -- )` |  | P W | lugforth |
+| `VAXPY` | `( a b c n F: r -- )` |  | P W | lugforth |
+| `VCLAMP` | `( a c n F: lo hi -- )` |  | P W | lugforth |
+| `VDOT` | `( a b n -- F: r )` |  | P W | lugforth |
+| `VFILL` | `( a n F: r -- )` |  | P W | lugforth |
+| `VGATHER` | `( src idx dst n -- )` |  | P W | lugforth |
+| `VSCALE` | `( a c n F: m k -- )` |  | P W | lugforth |
+| `VSCATTER+` | `( src idx dst n -- )` |  | P W | lugforth |
+| `VSQRT` | `( a c n -- )` |  | P W | lugforth |
+| `web` | `( -- )` | Web build: the vocabulary of the words specific to the browser (the JS interpreter, `JSWORD:`...). | - W |  |
+| `which` | `( "name" -- )` | The vocabularies that hold a word of this name, and how to reach those not searched. | P W | forth |
+| `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
+| `without` | `( "name" -- )` | Takes the layer name (lugforth, shell or apps) away from what `forth` finds; `layers-all` or `also name` brings it back. | P W | forth |
+| `words-all` | `( -- )` | Like `words`, for every vocabulary where `forth` looks (the search order, then the layers that are on), each under its name. | P W | forth |
+| `words-of` | `( "name" -- )` | Like `words`, for the layer or vocabulary of this name (`words-of lugforth`), whether it is searched or not; every vocabulary of that name. | P W | forth |
+| `writhdeck` | `( "file" -- )` | The writing editor (port of WrithDeck) built on `ed`, with a file browser when called alone. See the manual. | P - | apps |
+| `x11` | `( -- )` | Lazy loaded X11 bindings. | P - | apps |
+| `yellow` | `( -- $rrggbb )` | The color yellow, $ffff00: `yellow color`. | - W |  |
+
+## The `internals` vocabulary (Linux)
+
+Words of the inner workings: the interpreter loop, the dictionary, system variables. Use `internals words`, or put `internals` in the search order with `also internals`.
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `#f+s` | `( r -- )` |  | P |
+| `$@` |  |  | P |
+| `$copy` | `( a n -- a' n )` |  | P |
+| `$place` | `( a n -- )` |  | P |
+| `'argc` | `( -- a )` |  | P |
+| `'argv` | `( -- a )` |  | P |
+| `'boot` | `( -- a )` |  | P |
+| `'boot-size` | `( -- a )` |  | P |
+| `'builtins` |  |  | P |
+| `'cold` | `( -- a )` | Address of the word that will be run on startup. | P |
+| `'context` | `( -- a )` |  | P |
+| `'heap` | `( -- a )` |  | P |
+| `'heap-size` | `( -- a )` |  | P |
+| `'heap-start` | `( -- a )` |  | P |
+| `'latestxt` | `( -- a )` |  | P |
+| `'ls-why` |  | a port may say why a folder cannot be read (no disk) | P |
+| `'notfound` | `( -- a )` |  | P |
+| `'runner` | `( -- a )` |  | P |
+| `'see-builtin` |  | a port: ( xt -- ) says what a primitive is | P |
+| `'see-does` |  | a port: ( xt -- f ) true when it has said what xt is | P |
+| `'stack-cells` | `( -- a )` |  | P |
+| `'SYS` |  |  | P |
+| `'throw-handler` | `( -- a )` |  | P |
+| `'tib` | `( -- a )` |  | P |
+| `'with-layers` |  |  | P |
+| `(+LOOP)` |  |  | P |
+| `(+to)` | `( xt -- )` |  | P |
+| `(?DO)` |  |  | P |
+| `(defined?)` | `( "name" -- xt\|0 )` | the xt of the next word, in any state | P |
+| `(DO)` |  |  | P |
+| `(evaluate)` | `( a n -- )` | evaluate, the block being loaded stays: see load | P |
+| `(LOOP)` |  |  | P |
+| `(search)` | `( a1 n1 a2 n2 a0 n0 -- a n f )` | Helper of `search`: looks for the string a2 n2 in a1 n1, starting at a0 n0. | P |
+| `(to)` | `( xt -- )` |  | P |
+| `(um*)` | `( a b lo hi ah -- lo hi )` | Helper of `um*`: one step of the unsigned multiplication of two cells into a double. | P |
+| `)leaving` |  |  | P |
+| `*emit` | `( n -- )` |  | P |
+| `*key` | `( -- n )` |  | P |
+| `+evaluate1` |  |  | P |
+| `+TAB` |  | Constant, 32. | P |
+| `--?` | `( a n -- )` |  | P |
+| `-1` |  |  | P |
+| `-TAB` |  | Constant, 64. | P |
+| `0` |  |  | P |
+| `0BRANCH` |  | Primitive defined in C. | P |
+| `1` |  |  | P |
+| `2^cell` | `( -- r )` |  | P |
+| `2value-sample` |  |  | P |
+| `:}?` | `( a n -- f )` |  | P |
+| `<>locals` |  |  | P |
+| `>digit` | `( ch -- n\|-1 )` |  | P |
+| `>vocnext` | `( xt -- xt )` |  | P |
+| `?arrow.` |  |  | P |
+| `?echo` | `( n -- )` |  | P |
+| `?ins.` | `( xt -- xt )` |  | P |
+| `?room` |  |  | P |
+| `?see-flags` |  |  | P |
+| `?stack` |  |  | P |
+| `@line` | `( n -- )` |  | P |
+| `[SKIP]` |  |  | P |
+| `[SKIP]'` |  |  | P |
+| `ALITERAL` |  | Primitive defined in C. | P |
+| `ARGS_MARK` |  | Constant, 128. | P |
+| `arrow` |  |  | P |
+| `autoexec` |  |  | P |
+| `banner-hidden` |  |  | P |
+| `block-data` |  |  | P |
+| `block-dirty` |  |  | P |
+| `boot-prompt` |  |  | P |
+| `boot-set-title` |  |  | P |
+| `BRANCH` |  | Primitive defined in C. | P |
+| `builtin-xt?` | `( xt -- f )` | is it a primitive of the table of C | P |
+| `BUILTIN_FORK` |  | Constant, 4. | P |
+| `BUILTIN_MARK` |  | Constant, 8. | P |
+| `c"buf` |  |  | P |
+| `ca@` | `( a -- n )` |  | P |
+| `CALL0` | `( fn -- n )` |  | P |
+| `CALL1` | `( n fn -- n )` |  | P |
+| `CALL10` | `( n n n n n n n n n n fn -- n )` |  | P |
+| `CALL11` |  |  | P |
+| `CALL12` |  |  | P |
+| `CALL13` |  |  | P |
+| `CALL14` |  |  | P |
+| `CALL15` |  |  | P |
+| `CALL2` | `( n n fn -- n )` |  | P |
+| `CALL3` | `( n n n fn -- n )` |  | P |
+| `CALL4` | `( n n n n fn -- n )` |  | P |
+| `CALL5` | `( n n n n n fn -- n )` |  | P |
+| `CALL6` | `( n n n n n n fn -- n )` |  | P |
+| `CALL7` | `( n n n n n n n n fn -- n )` |  | P |
+| `CALL8` |  |  | P |
+| `CALL9` | `( n n n n n n n n n fn -- n )` |  | P |
+| `CALLCODE` |  |  | P |
+| `cand` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `cases` |  |  | P |
+| `cat-loop` | `( fh -- )` | Helper of `cat`: copies the open file fh to the terminal until its end. | P |
+| `cb` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `cell-base` | `( a -- a )` |  | P |
+| `cell-mask` |  |  | P |
+| `cell-shift` | `( a -- a )` |  | P |
+| `cfirst` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `cl` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `clobber` | `( a -- )` |  | P |
+| `clobber-line` | `( a -- a' )` |  | P |
+| `close-throw` | `( n ior -- )` | Throws the first error of the two (n from the work, ior from closing the file), else does nothing. | P |
+| `cn` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `code-mark` | `( -- n )` |  | P |
+| `colon-holding?` | `( a xt -- f )` | is a inside the body of this colon definition | P |
+| `common-default-use` |  |  | P |
+| `cremit` | `( ch -- )` |  | P |
+| `crtype` | `( a n -- )` |  | P |
+| `ctl-abort` | `( -- )` | an error left an unnamed word half built | P |
+| `ctl-add` | `( delta xt -- )` |  | P |
+| `ctl-buf` |  | the unnamed word is compiled here, so the dictionary is untouched | P |
+| `ctl-compile` | `( xt -- )` | in the unnamed word: the structure word runs, and the depth follows | P |
+| `ctl-delta` | `( xt -- delta -1 \| 0 )` | 2 starts a temporary word, 1 opens, -1 closes | P |
+| `ctl-depth` |  | structures opened and not yet closed | P |
+| `ctl-finish` | `( -- )` |  | P |
+| `ctl-heap` |  | the real heap pointer, while the unnamed word is built in ctl-buf | P |
+| `ctl-install` | `( -- )` | Asked before the others (the stack of recognizers is read from its bottom) | P |
+| `ctl-latest` |  | the last dictionary entry before the unnamed word | P |
+| `ctl-live?` | `( -- f )` | a temporary word is the one being compiled | P |
+| `ctl-n` |  |  | P |
+| `ctl-open` | `( xt -- )` | if, do... met outside a definition | P |
+| `ctl-restore` | `( -- )` | back to the real dictionary | P |
+| `ctl-size` |  | Constant, 8192. | P |
+| `ctl-table` |  | pairs: xt, delta | P |
+| `ctl-xt` |  | the unnamed word being compiled, 0 when none | P |
+| `ctl:` | `( delta "name" -- )` |  | P |
+| `cuniq` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `da` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `dbuf` | `( -- a )` | Buffer of 80 characters where `ud>s` builds the digits. | P |
+| `default-fprompt` |  |  | P |
+| `default-prompt` |  |  | P |
+| `default-remember-filename` |  |  | P |
+| `definer` | `( a -- xt \| 0 )` | the colon definition that holds this address | P |
+| `digit` | `( u -- c )` |  | P |
+| `digit-at` | `( a n -- d -1 \| 0 )` |  | P |
+| `digit-char` | `( n -- ch )` | The character of a digit 0 to 35: 0-9 then A-Z. | P |
+| `dirent-type!` | `( dh ent -- ent )` | Internal: on Haiku, writes the type of a directory entry where `.d_type` reads it. | P |
+| `dirname` | `( a n -- )` |  | P |
+| `dl` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `dlit` | `( lo hi -- )` |  | P |
+| `dn` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `dnum?` | `( a n -- lo hi f )` |  | P |
+| `do-local` | `( n -- )` |  | P |
+| `do-notfound` | `( a n -- )` |  | P |
+| `DOCOL` |  | Primitive defined in C. | P |
+| `DOCON` |  | Primitive defined in C. | P |
+| `DOCREATE` |  | Primitive defined in C. | P |
+| `DODOES` |  | Primitive defined in C. | P |
+| `does-like?` | `( xt xt' -- f )` |  | P |
+| `DOFLIT` | `( --- )` | Puts a float from the next cell onto float stack. | P |
+| `DOLIT` |  | Primitive defined in C. | P |
+| `DONEXT` |  | Primitive defined in C. | P |
+| `DOSET` |  | Primitive defined in C. | P |
+| `DOVAR` |  | Primitive defined in C. | P |
+| `dpath` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `dpos` | `( -- a )` | Variable: the position in `dbuf` of the digits being built. | P |
+| `dprefix` | `( ch -- base \| 0 )` |  | P |
+| `dump-line` | `( a -- a )` |  | P |
+| `e'` | `( n -- )` |  | P |
+| `e-add` | `( buf n i -- buf n' )` | the argument i and a blank, after the n bytes already there | P |
+| `e-is-e?` | `( i -- f )` |  | P |
+| `e-line` | `( from -- a n next )` | the arguments from there up to the next -e, one line of Forth | P |
+| `e-run` | `( -- )` | lugforth -e words... [-e words...]: each -e starts a line, run in order | P |
+| `ea` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `eat-till-cr` |  |  | P |
+| `edit-accept` | `( -- )` | Deferred word: the line input used by the prompt. Set to `accept` by default, to the line editor when it is loaded. | P |
+| `el` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `en` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `ends/` | `( a n -- f )` |  | P |
+| `eol-char` |  |  | P |
+| `ep` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `errno` | `( -- err )` | -- ESP32 only as of v7.0.7.2 | P |
+| `evaluate&fill` |  |  | P |
+| `evaluate-buffer` |  |  | P |
+| `evaluate-lines` | `( a n fh -- )` | the text a n, one line at a time: SOURCE is the line being read | P |
+| `EVALUATE1` | `( -- )` | Primitive defined in C. | P |
+| `fbuf` |  |  | P |
+| `fdir` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `fexp10` | `( r -- r' n )` |  | P |
+| `file-end` |  |  | P |
+| `fill32` | `( a n v )` | 4 bytes each: l!, not ! | P |
+| `first-lines` | `( a n -- )` | the first lines of a text, and how many there are | P |
+| `fl` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `fl-bit` | `( x y -- a mask )` |  | P |
+| `fl-fill` | `( lx rx y -- )` | a run of row y, then the rows above and below | P |
+| `fl-h` |  |  | P |
+| `fl-left` | `( x y -- lx )` |  | P |
+| `fl-mark` | `( x y -- )` |  | P |
+| `fl-max` |  | Constant, 16384. | P |
+| `fl-ok?` | `( x y -- f )` | not filled yet, and of the color found at the start | P |
+| `fl-pop` | `( -- x y )` |  | P |
+| `fl-push` | `( x y -- )` |  | P |
+| `fl-right` | `( x y -- rx )` |  | P |
+| `fl-row` | `( lx rx y -- )` | the start of each run to fill on row y, between lx and rx | P |
+| `fl-run` | `( x y -- )` | the whole run around x on row y | P |
+| `fl-seen` |  |  | P |
+| `fl-sp` |  |  | P |
+| `fl-stack` |  |  | P |
+| `fl-step` | `( x y -- )` |  | P |
+| `fl-target` |  |  | P |
+| `fl-w` |  |  | P |
+| `flood-fill` | `( x y w h -- )` | the area of the color at x y, inside w h, through flood-get and flood-span | P |
+| `flood-get` | `( x y -- $rrggbb )` | Deferred: how `flood-fill` reads a pixel (each sdl2.fs points it at its own reading before `paint`). | P |
+| `flood-span` | `( x y w -- )` | Deferred: how `flood-fill` fills a run of w pixels (`hline` in each sdl2.fs). | P |
+| `fmode` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `fname` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `fork-size` | `( voc -- n )` | the primitives of C that are in this vocabulary | P |
+| `free.` | `( nf nu -- )` |  | P |
+| `fvalue-sample` |  |  | P |
+| `f~a` |  |  | P |
+| `f~b` |  |  | P |
+| `f~c` |  |  | P |
+| `grow-blocks` | `( n -- )` |  | P |
+| `gui-folder` |  |  | P |
+| `gui-folder!` | `( f -- )` |  | P |
+| `gui-folder@` | `( -- f )` |  | P |
+| `gui-open` | `( -- )` | Opens the console window (`--gui`): loads its code and runs `console`. | P |
+| `gui-restore` | `( -- )` | Puts the search order back as the interpreter had it before the console window. | P |
+| `gui-start` | `( -- )` | Starts the console window at boot for `lugforth --gui`; prints a message and ends when the build has no window (lugforth-mini). | P |
+| `ha` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `handler` |  |  | P |
+| `hist` |  | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
+| `hist-add` | `( a n -- )` | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
+| `hist-avail` | `( -- n )` | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
+| `hist-i` |  | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
+| `hist-max` |  | Constant, 64. | P |
+| `hist-n` |  | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
+| `hist-save` |  | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
+| `hist-slot` | `( k -- a )` | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
+| `hist@` | `( k -- a n )` | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
+| `hl` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `host-const` | `( a n -- a \| 0 )` | Internal: the address of the value of that name in the C table of the system (ports/posix/host.h), or 0. | P |
+| `host-haiku?` | `( -- f )` | Internal: true when the C program was built for Haiku (read by `on-haiku?`). | P |
+| `host-mac?` | `( -- f )` | Internal: true when the C program was built for macOS (read by `on-mac?`). | P |
+| `icr` |  |  | P |
+| `image-head` |  |  | P |
+| `image-ok?` | `( a n -- f )` | the image was saved where the code is now | P |
+| `immediate?` | `( xt -- f )` |  | P |
+| `IMMEDIATE_MARK` |  | Constant, 1. | P |
+| `iname=` | `( a n b m -- f )` | the same name, case ignored | P |
+| `include+` |  |  | P |
+| `include-fid` | `( fh -- )` |  | P |
+| `included-files` |  |  | P |
+| `indent` |  |  | P |
+| `indent+!` | `( n -- )` |  | P |
+| `input-buffer` |  |  | P |
+| `input-limit` |  | Constant, 200. | P |
+| `internalized` |  |  | P |
+| `internals-builtins` |  |  | P |
+| `interpret0` |  |  | P |
+| `iz-bb` |  |  | P |
+| `iz-bc` |  |  | P |
+| `iz-bits` | `( n -- v )` | n bits, the first one is the lowest | P |
+| `iz-code` |  |  | P |
+| `iz-codes` | `( -- )` | the symbols of a block, with the tables iz-lc and iz-dc | P |
+| `iz-construct` | `( h lens n -- )` | the table h of the n code lengths (cells) at lens | P |
+| `iz-dbase` |  |  | P |
+| `iz-dc` |  |  | P |
+| `iz-decode` | `( h -- sym )` | a table: 16 counts, then the symbols in code order | P |
+| `iz-dext` |  |  | P |
+| `iz-distc` |  |  | P |
+| `iz-dynamic` | `( -- )` |  | P |
+| `iz-fill` | `( v a b -- )` |  | P |
+| `iz-first` |  |  | P |
+| `iz-fixed` | `( -- )` |  | P |
+| `iz-h` |  |  | P |
+| `iz-hcl` |  |  | P |
+| `iz-i` |  |  | P |
+| `iz-idx` |  |  | P |
+| `iz-in` |  |  | P |
+| `iz-lbase` |  |  | P |
+| `iz-lc` |  |  | P |
+| `iz-len` |  |  | P |
+| `iz-lenc` |  | ---- inflate (RFC 1951, after puff.c by Mark Adler): a zip made by zip(1) is deflated | P |
+| `iz-lens` |  |  | P |
+| `iz-lext` |  |  | P |
+| `iz-ls` |  |  | P |
+| `iz-n` |  |  | P |
+| `iz-nc` |  |  | P |
+| `iz-nd` |  |  | P |
+| `iz-nl` |  |  | P |
+| `iz-offs` |  |  | P |
+| `iz-order` |  |  | P |
+| `iz-out` |  |  | P |
+| `iz-rep` | `( len rep -- )` |  | P |
+| `iz-run` | `( src dst -- )` | inflates the deflate data at src to dst | P |
+| `iz-stored` | `( -- )` |  | P |
+| `iz-tables` | `( n m -- )` | the lengths are in iz-lens: n for the symbols, then m for the distances | P |
+| `known-xt?` | `( x -- f )` | True when x is the xt of a word: of a vocabulary, or a builtin of C. | P |
+| `la` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `last-vocabulary` |  |  | P |
+| `lay-apps` | `( -- wid )` |  | P |
+| `lay-bare` |  | true when lugforth starts with no program (no file, no -e): set by the autoboot of the port | P |
+| `lay-boot` | `( -- )` |  | P |
+| `lay-boot-head` |  |  | P |
+| `lay-boot0` |  |  | P |
+| `lay-child?` | `( xt wid -- f )` | wid 0: a root | P |
+| `lay-column` |  | width used on a line of 'layers' | P |
+| `lay-count` |  |  | P |
+| `lay-find` | `( a n -- xt \| 0 )` | the newest word named a n in the list of forth itself | P |
+| `lay-forth` | `( -- wid )` |  | P |
+| `lay-in-order?` | `( wid -- f )` |  | P |
+| `lay-info0` |  |  | P |
+| `lay-kid` | `( xt wid -- xt \| 0 )` | from xt on, the first vocabulary that is a child of wid | P |
+| `lay-layer?` | `( xt -- f )` |  | P |
+| `lay-length` |  | length of the word being named | P |
+| `lay-link` | `( mask -- )` | forth goes on into the layers of the mask, in this order | P |
+| `lay-lugforth` | `( -- wid )` |  | P |
+| `lay-mask` |  | the layers of a state that is not layers-all: 1 lugforth, 2 shell, 4 apps | P |
+| `lay-more` |  | for each depth: does another child follow | P |
+| `lay-move` | `( a n -- )` | every word a n of forth goes to the current vocabulary, | P |
+| `lay-name=` | `( a n b m -- f )` |  | P |
+| `lay-names` | `( a n wid -- )` |  | P |
+| `lay-now` | `( -- mask )` |  | P |
+| `lay-others` | `( -- count total )` | the vocabularies that are not layers, as a tree | P |
+| `lay-parent` | `( xt -- wid \| 0 )` | the vocabulary its list goes on into, 0 if sealed | P |
+| `lay-root?` | `( wid -- f )` | no parent of its own: sealed, or going on into forth or a layer | P |
+| `lay-row` | `( xt d -- )` | one line of the tree: + \|   \|-- name   count | P |
+| `lay-say` | `( a m wid -- )` | names the word if this build has it; a full line goes on below, under the first name | P |
+| `lay-set` | `( mask -- )` |  | P |
+| `lay-shell` | `( -- wid )` |  | P |
+| `lay-start-mask` |  | a bare lugforth: forth, shell and apps | P |
+| `lay-tail` | `( wid -- a )` | the link that ends the list of this vocabulary | P |
+| `lay-token` |  |  | P |
+| `lay-total` |  |  | P |
+| `lay-tree` | `( wid d -- )` | the children of wid, each followed by its own | P |
+| `lay-unlink` | `( xt -- )` | takes xt out of the list of forth | P |
+| `lay-upper` | `( c -- c )` |  | P |
+| `lay-with` | `( i*x xt -- j*x )` |  | P |
+| `lay.` | `( wid a n bit -- count )` | one line of layers | P |
+| `layers-of` |  |  | P |
+| `layers-on` |  | -1: every layer (layers-all); 0: the layers of lay-mask; 1: every layer, for a file or a loader | P |
+| `layer{` | `( "name..." "}layer" -- )` | a name absent from this build is skipped | P |
+| `lc` | `( ch -- ch' )` |  | P |
+| `le-accept` | `( a n -- n )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-back` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-bs` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-c0` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-cand` | `( a n -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-clear-end` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-clear-eol` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-clear-screen` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-cmp` | `( p q -- -1\|0\|1 )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-collect` | `( -- )` | send each candidate to sink | P |
+| `le-cols` | `( from to -- n )` | the letters, so the columns, between two positions of the line | P |
+| `le-common` | `( a n -- c )` | length in common with cand | P |
+| `le-complete` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-complete1` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-cont?` | `( p -- f )` | the byte at p goes on a letter of several bytes (UTF-8) | P |
+| `le-cr` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-del` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-down` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-dpath` | `( a n -- )` | the directory typed, ~ expanded, "." when empty | P |
+| `le-each` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-emit` | `( c -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-end` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-entry` | `( ent -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-esc[` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-escape` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-filectx?` | `( a n -- f )` | a word that takes a file name | P |
+| `le-files` | `( dir-a dir-n -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-final` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-fix` | `( cols -- )` | text ending at the end of a row: the cursor goes to the next one | P |
+| `le-fold` | `( c -- c' )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-force` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-forward` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-getenv` |  | C function `getenv`, 1 argument. | P |
+| `le-goto` | `( p -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-hidden?` | `( a n -- f )` | a dot file, not wanted unless the typed name starts with a dot | P |
+| `le-home` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-ieq` | `( a b n -- f )` | same text, ignoring case | P |
+| `le-ins` | `( xt -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-insert` | `( c -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-insert-str` | `( a n -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-is?` | `( a n b m -- f )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-key` | `( c -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-kill-bol` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-kill-eol` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-lc` | `( c -- c' )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-left` | `( n -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-line` | `( -- a n )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-list` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-match?` | `( a n -- f )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-move` | `( from to -- )` | the cursor, from a column of the line to another | P |
+| `le-n.` | `( n -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-name` | `( a n -- )` | a name of the folder, fdir says whether it is a folder itself | P |
+| `le-next` | `( -- p )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-pathy?` | `( -- f )` | looks like a path: starts with . or ~, or has a / | P |
+| `le-place` |  | Lines longer than a row: a console that knows its width and where the line starts puts the xt of ( -- cols col ) in le-place; the cursor then goes up and down the rows. | P |
+| `le-pool` | `( a n -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-prev` | `( -- p )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-prevword` | `( -- a n )` | the word before it | P |
+| `le-print` | `( a n -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-quoter?` | `( a n -- f )` | s" z" r\| r~ | P |
+| `le-reading` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-redraw` | `( oldcols -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-right` | `( n -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-rows` | `( n c -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-set` | `( a n -- )` | replace the whole line | P |
+| `le-sort` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-space` |  | a space after a completed word; if one follows already, step over it | P |
+| `le-split` | `( -- dir-a dir-n )` | the word is dir/name: pa pl get the name | P |
+| `le-start` | `( -- )` | at the prompt: the width of the rows, the column of the line | P |
+| `le-tty?` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-type` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-uc` | `( c -- C )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-up` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-upper?` | `( a n -- f )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-vins` | `( voc -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-virtual` | `( dh -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-virtual?` | `( dh -- f )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-wid` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-word-cb` | `( xt -- )` | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `le-wstart` | `( -- n )` | start of the word before the cursor | P |
+| `leaving` |  |  | P |
+| `leaving(` |  |  | P |
+| `leaving,` |  |  | P |
+| `lf` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `lib+` | `( a n -- )` | adds to the path being made, always zero terminated | P |
+| `lib-abs` |  |  | P |
+| `lib-at?` | `( a n b m -- f )` | the name in the folder a n followed by b m: does it open? | P |
+| `lib-buf` |  |  | P |
+| `lib-buf#` |  |  | P |
+| `lib-current` |  |  | P |
+| `lib-dot?` | `( a n -- f )` |  | P |
+| `lib-env` | `( z -- a n )` | a variable of the environment, 0 0 when it is not set | P |
+| `lib-exe` |  | the whole name of lugforth: a n | P |
+| `lib-exe-dir` | `( -- a n )` | the folder of the running lugforth, with its last /, or 0 0 | P |
+| `lib-find` | `( -- f )` | the name in each folder, in the order above, until one opens | P |
+| `lib-found` | `( -- a n )` | the file lib-find opened, as an absolute path: a relative one would be read from the folder of the including file | P |
+| `lib-getenv` |  | C function `getenv`, 1 argument. | P |
+| `lib-load` | `( -- )` |  | P |
+| `lib-missing` | `( -- )` |  | P |
+| `lib-name` | `( z-linux a-mac n-mac -- z )` | the file name of a shared library on this system | P |
+| `lib-on-path` | `( a n -- a2 n2 )` | the folder of PATH that holds the command a n, or 0 0 | P |
+| `lib-order` |  |  | P |
+| `lib-realpath` |  | C function `realpath`, 2 arguments. | P |
+| `lib-seen` |  | the names already run from a zip (a file goes through required) | P |
+| `lib-seen#` |  |  | P |
+| `lib-seen+` | `( -- )` |  | P |
+| `lib-seen?` | `( -- f )` |  | P |
+| `lib-self` |  |  | P |
+| `lib-system` |  | C function `system`, 1 argument. | P |
+| `lib-wanted` |  |  | P |
+| `lib-zip` | `( -- a n )` | lib-wanted from the zip glued to lugforth, else from lugforth-lib.zip | P |
+| `line-end` | `( a -- a' )` | after the last character that is not blank | P |
+| `line-pos` |  |  | P |
+| `line-width` |  |  | P |
+| `loader-text?` | `( a -- f )` | A loader keeps its source as a string and gives it to evaluate: a address, n length, then evaluate or ['] evaluate. a points at the first literal. | P |
+| `local!` | `( n -- )` |  | P |
+| `local+!` | `( n -- )` |  | P |
+| `local-op` |  |  | P |
+| `local@` | `( n -- )` |  | P |
+| `locals-area` |  |  | P |
+| `locals-capacity` |  | Constant, 1280. | P |
+| `locals-gap` |  |  | P |
+| `locals-here` |  |  | P |
+| `LONG-SIZE` |  |  | P |
+| `lowc` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `lp` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `lp-a` |  |  | P |
+| `lp-cut` | `( -- k )` | the length of the first folder of what is left of PATH | P |
+| `lp-n` |  |  | P |
+| `lp-p` |  |  | P |
+| `lp-p#` |  |  | P |
+| `lq` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `ls-loop` | `( dh -- )` | Helper of `ls`: prints the entries of the open directory dh. | P |
+| `lug-del` | `( e en c cn -- f )` | takes the entry out of the container: true when it was there | P |
+| `lug-get` | `( c cn e en -- a n f )` | the bytes of the entry in a buffer of its own (one more byte after them), true when it is there | P |
+| `lug-included` | `( a n -- )` | a project container: its main.fs runs, the other files are name.lug/x.fs | P |
+| `lug-list` | `( c cn d dn -- a n f )` |  | P |
+| `lug-main` |  |  | P |
+| `lug-put` | `( d dn  e en  c cn -- )` | the text d dn becomes the entry e en of the container c cn | P |
+| `lug?` | `( a n -- f )` | the name ends with .lug | P |
+| `lup` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `m-neg` |  |  | P |
+| `m-rem` |  |  | P |
+| `m-t0` |  |  | P |
+| `m-t1` |  |  | P |
+| `m-t2` |  |  | P |
+| `mark-bare` | `( f -- )` | a boot with no layers | P |
+| `mem=` | `( a a n -- f )` |  | P |
+| `name=` | `( a1 n1 a2 n2 -- f )` | the names of a substitution: the case does not count, as for the words | P |
+| `nest-depth` |  |  | P |
+| `node-at` |  |  | P |
+| `node-name` | `( node -- a n )` |  | P |
+| `node-text` | `( node -- a n )` |  | P |
+| `NONAMED` |  | Constant, 16. | P |
+| `nonvoc?` | `( xt -- f )` |  | P |
+| `NOP` |  | Primitive defined in C. | P |
+| `notfound` | `( a n n -- )` |  | P |
+| `nr-ret` |  |  | P |
+| `onlines` | `( xt -- xt )` |  | P |
+| `opcode-as` | `( "op" "name" -- )` | A port with tier 2 opcodes has DO ?DO LOOP +LOOP in C: opcode-as (DO) DO gives the Forth DO the code field of the opcode, as BEGIN and IF are made above, so it stays the one word that see and utils.fs mark. Without them, on the web, the Forth versions run. | P |
+| `opcode-of` | `( xt -- xt' \| 0 )` | The builtin of C whose code field a word of the dictionary has, made by opcode-as as DO from (DO), or by create as BEGIN from NOP: 0 if none. | P |
+| `opcode-source` |  |  | P |
+| `open-blocks` | `( a n -- )` | Open a file as the block file | P |
+| `pa` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `park-code` | `( -- a )` |  | P |
+| `park-forth` | `( -- a )` |  | P |
+| `park-heap` | `( -- a )` |  | P |
+| `parse-quote` | `( -- a n )` |  | P |
+| `path-join` | `( a a# b b# -- a n )` |  | P |
+| `pg-active?` | `( -- f )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-emit` | `( c -- )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-enabled` |  | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-esc[` | `( -- )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-f` |  | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-height` | `( -- rows )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-install` |  | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-k` |  | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-key` | `( -- c )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-key?` | `( -- f )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-limit` |  | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-lines` |  | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-old-key` |  | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-old-key?` |  | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-old-prompt` |  | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-old-type` |  | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-pause` | `( -- )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-prompt` | `( -- )` | the screen height, asked once per prompt | P |
+| `pg-raw` | `( a n -- )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-scan` | `( a n -- k f )` | k characters up to and including the first newline, f: found | P |
+| `pg-type` | `( a n -- )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pg-wait` | `( -- c )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
+| `pl` | `( a n -- )` | Prints the text a n on the next row of the outline in writhdeck. | P |
+| `pm-start` |  |  | P |
+| `pool` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
+| `pool-cnt` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
+| `pool-max` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
+| `pool-ptr` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
+| `pool-size` |  | Constant, 8192. | P |
+| `pool-used` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
+| `pool@` | `( p -- a n )` | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
+| `postponed?` | `( a -- f )` | What postpone compiles for a word that is not immediate: the xt as a literal, then , | P |
+| `r-copy` | `( -- a )` | Variable: set at the end of the boot, from then `r"`, `r\|` and `r~` copy their text as `s"` does. | P |
+| `r-lit` | `( a n -- a n \| )` |  | P |
+| `raw-included` | `( a n -- )` |  | P |
+| `raw-ok` |  |  | P |
+| `raw.s` |  |  | P |
+| `rawf.s` |  |  | P |
+| `rec-ctl` | `( a n -- xt rectype \| rectype-none )` |  | P |
+| `RECTYPE-CTL` |  |  | P |
+| `refill-file` | `( -- f )` | the next line of the file is the input: false at the end of the file | P |
+| `refill-keys` |  |  | P |
+| `remember-filename` | `( -- a n )` | Deferred word specifying the platform specific default snapshot filename. | P |
+| `restore-name` | `( a n -- )` | Restore a snapshot from a file. | P |
+| `run-lines` |  |  | P |
+| `S>FLOAT?` |  |  | P |
+| `S>NUMBER?` | `( a n -- n f \| 0 )` |  | P |
+| `s\buf` |  |  | P |
+| `s\c` | `( ch -- )` |  | P |
+| `s\esc` | `( ch -- )` |  | P |
+| `s\hex` | `( -- n )` |  | P |
+| `s\len` |  |  | P |
+| `s\next` | `( -- ch \| -1 )` |  | P |
+| `s\parse` | `( "ccc<quote>" -- a n )` |  | P |
+| `save-name` | `( a n -- )` | Save a snapshot if the current vocabulary to a file. | P |
+| `saved-order` |  |  | P |
+| `saving-base` |  |  | P |
+| `say-builtin` | `( xt -- )` |  | P |
+| `scope` |  |  | P |
+| `scope-clear` |  |  | P |
+| `scope-create` | `( a n -- )` |  | P |
+| `scope-depth` |  |  | P |
+| `scope-exit` |  |  | P |
+| `script-included` | `( a n -- )` | Runs the file given on the command line: `included`, or `tic80-included` for a cartridge of TIC-80. | P |
+| `see-all` |  |  | P |
+| `see-cfunction` | `( xt -- f )` | The data of such a word: the address of the function, then call0 to call15. | P |
+| `see-code` | `( a end -- )` |  | P |
+| `see-does` | `( xt -- )` |  | P |
+| `see-loop` |  |  | P |
+| `see-one` | `( xt -- xt+1 )` |  | P |
+| `see-primitive` | `( xt -- )` |  | P |
+| `see-vocabulary` | `( voc )` |  | P |
+| `see-xt` | `( xt -- )` |  | P |
+| `see.` | `( xt -- )` |  | P |
+| `setup-saving-base` |  |  | P |
+| `sh-a` |  | True when a word of the list, from head up to stop, is named a n: a newer word hides it. | P |
+| `sh-n` |  |  | P |
+| `shadowed?` | `( a n stop head -- f )` |  | P |
+| `sink` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `size-all` |  |  | P |
+| `size-vocabulary` | `( voc )` |  | P |
+| `sj` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `sk` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `skip-:}` | `( "... :}" -- )` |  | P |
+| `SMUDGE` |  | Constant, 2. | P |
+| `sofunc-code` |  |  | P |
+| `sourcedirname` | `( -- a n )` |  | P |
+| `sourcefilename` | `( -- a n )` |  | P |
+| `sourcefilename!` | `( a n -- )` |  | P |
+| `sourcefilename#` |  |  | P |
+| `sourcefilename&` |  |  | P |
+| `sp-limit` |  |  | P |
+| `src-fid` |  |  | P |
+| `src-ref` | `( -- a )` | Variable: set when a string literal points into the text being read (see `include-file`). | P |
+| `starts../` | `( a n -- f )` |  | P |
+| `starts./` | `( a n -- f )` |  | P |
+| `sub-c` | `( ch -- )` |  | P |
+| `sub-cap` |  |  | P |
+| `sub-count` |  |  | P |
+| `sub-dst` |  |  | P |
+| `sub-len` |  |  | P |
+| `sub-over` |  |  | P |
+| `sub-pct` | `( a n -- a' n' )` | a is on a % | P |
+| `sub-s` | `( a n -- )` |  | P |
+| `subst-find` | `( a n -- node \| 0 )` |  | P |
+| `subst-run` | `( a1 n1 a2 n2 -- a2 n3 n4 )` |  | P |
+| `substitutions` |  |  | P |
+| `text-lines` |  | Constant, 12. | P |
+| `thrown` | `( -- a )` | Variable: the last value passed to `throw`, kept for the prompt. | P |
+| `tib-setup` |  |  | P |
+| `u>f` | `( u -- r )` |  | P |
+| `ud/base` | `( lo hi -- rem lo hi )` | divide by the current base | P |
+| `ud>s` | `( lo hi -- a n )` | Converts an unsigned double to a string in the current base, in a buffer of 80 characters. | P |
+| `up-char` | `( c -- c )` |  | P |
+| `upc` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `use?!` |  |  | P |
+| `value-bind` | `( xt-val xt )` |  | P |
+| `vfs-abs` | `( a n -- a2 n2 )` | a relative path while the current folder is in a container: made whole | P |
+| `vfs-bb` |  |  | P |
+| `vfs-blk` |  |  | P |
+| `vfs-buf` | `( r -- a )` |  | P |
+| `vfs-cap` | `( r -- a )` |  | P |
+| `vfs-cd` | `( a n -- )` |  | P |
+| `vfs-close` | `( r -- ior )` |  | P |
+| `vfs-close-dir` | `( dh -- ior )` |  | P |
+| `vfs-close-file` | `( fh -- ior )` |  | P |
+| `vfs-closedir` | `( dh -- n )` |  | P |
+| `vfs-closedir-virtual` | `( r -- )` |  | P |
+| `vfs-cn` | `( r -- a )` |  | P |
+| `vfs-comp-end` | `( -- j )` |  | P |
+| `vfs-component` | `( a n -- )` |  | P |
+| `vfs-copy-fids` | `( from to -- ior )` |  | P |
+| `vfs-create` | `( c cn e en -- fh ior )` |  | P |
+| `vfs-create-file` | `( a n fam -- fh ior )` |  | P |
+| `vfs-cwd` |  | the current folder inside a container (cd name.lug): a relative path is then made whole before it is used | P |
+| `vfs-cwd#` |  |  | P |
+| `vfs-del` |  |  | P |
+| `vfs-delete-file` | `( a n -- ior )` |  | P |
+| `vfs-dir?` | `( dh -- f )` |  | P |
+| `vfs-dirs` |  | folders: open-dir on name.lug or name.lug/folder lists the entries one level down (and . and ..) cells of a folder handle: 0 next, 1 the names (one per line), 2 their size, 3 the place of the next one, 4 the last one was a folder | P |
+| `vfs-en` | `( r -- a )` |  | P |
+| `vfs-f` |  |  | P |
+| `vfs-file-position` | `( fh -- ud ior )` |  | P |
+| `vfs-file-size` | `( fh -- ud ior )` |  | P |
+| `vfs-fill` | `( r -- )` |  | P |
+| `vfs-flags` | `( r -- a )` |  | P |
+| `vfs-flip` |  |  | P |
+| `vfs-flush` | `( r -- ior )` |  | P |
+| `vfs-flush-file` | `( fh -- ior )` |  | P |
+| `vfs-get` |  |  | P |
+| `vfs-grow` | `( want r -- )` | the buffer gets want bytes | P |
+| `vfs-head` |  | an open file: a record, which is its handle cells: 0 next, 1 buffer, 2 size, 3 capacity, 4 position, 5 flags (1 may write, 2 changed), 6 names, 7 length of the container name, 8 of the entry name | P |
+| `vfs-here` | `( -- a n )` | the current folder of the system | P |
+| `vfs-i` |  |  | P |
+| `vfs-in?` | `( a n -- f )` |  | P |
+| `vfs-j` |  |  | P |
+| `vfs-jn` |  |  | P |
+| `vfs-join` | `( a n b bn -- a2 n2 )` | the path a n under the folder b bn, whole and normal | P |
+| `vfs-keep` | `( a n -- a2 n2 )` | a copy that two calls in a row do not overwrite | P |
+| `vfs-last-dir?` | `( dh -- f )` | the last name read-dir gave is a folder | P |
+| `vfs-list` |  |  | P |
+| `vfs-lug?` | `( a n -- f )` |  | P |
+| `vfs-mkdir` | `( a n -- )` |  | P |
+| `vfs-names` | `( r -- a )` |  | P |
+| `vfs-new` | `( buf size cap flags c cn e en -- r )` |  | P |
+| `vfs-newdir` | `( a n -- dh )` | the names a n | P |
+| `vfs-no-del` | `( e en c cn -- f )` |  | P |
+| `vfs-no-get` | `( c cn e en -- a n f )` |  | P |
+| `vfs-no-list` | `( c cn d dn -- a n f )` |  | P |
+| `vfs-no-put` | `( d dn e en c cn -- )` |  | P |
+| `vfs-normalize` | `( a n -- a2 n2 )` | an absolute path without . .. and doubled slashes, in vfs-out | P |
+| `vfs-old` |  |  | P |
+| `vfs-open` | `( c cn e en fam -- fh ior )` |  | P |
+| `vfs-open-dir` | `( a n -- dh ior )` |  | P |
+| `vfs-open-file` | `( a n fam -- fh ior )` | the files of the system, taken before they are redefined below (the code that comes later binds to the new ones) | P |
+| `vfs-opendir` | `( c cn d dn -- dh ior )` |  | P |
+| `vfs-out` |  |  | P |
+| `vfs-out#` |  |  | P |
+| `vfs-path?` | `( a n -- f )` |  | P |
+| `vfs-pop` | `( -- )` | the last component of vfs-out goes, with its slash | P |
+| `vfs-pos` | `( r -- a )` |  | P |
+| `vfs-push` | `( a n -- )` | a component, after a slash, at the end of vfs-out | P |
+| `vfs-put` |  |  | P |
+| `vfs-put-rec` | `( r -- )` |  | P |
+| `vfs-pwd` | `( -- )` |  | P |
+| `vfs-read` | `( a n r -- n ior )` |  | P |
+| `vfs-read-dir` | `( dh -- a n )` |  | P |
+| `vfs-read-file` | `( a n fh -- n ior )` |  | P |
+| `vfs-readdir` | `( dh -- ent )` |  | P |
+| `vfs-readdir-virtual` | `( r -- a n )` |  | P |
+| `vfs-rec` | `( fh -- r\|0 )` |  | P |
+| `vfs-rename` | `( a n b m -- ior )` | copy, then delete the old one: the two paths may be in other places; made after the new words, which it calls | P |
+| `vfs-rename-file` | `( a n b m -- ior )` |  | P |
+| `vfs-reposition-file` | `( ud fh -- ior )` |  | P |
+| `vfs-resize-file` | `( ud fh -- ior )` |  | P |
+| `vfs-room` | `( n r -- )` |  | P |
+| `vfs-set-size` | `( n r -- )` |  | P |
+| `vfs-size` | `( r -- a )` |  | P |
+| `vfs-sl` |  |  | P |
+| `vfs-slash` | `( a n -- a2 n2 )` | the folder entry of a zip ends with a slash | P |
+| `vfs-split` | `( a n -- c cn e en true \| false )` | the container and the entry of a path, as name.lug/entry | P |
+| `vfs-src` |  |  | P |
+| `vfs-sys-chdir` | `( a n -- )` |  | P |
+| `vfs-sys-mkdir` | `( a n -- )` |  | P |
+| `vfs-t` |  |  | P |
+| `vfs-tmp-a` |  |  | P |
+| `vfs-tmp-b` |  |  | P |
+| `vfs-unlink` | `( r -- )` |  | P |
+| `vfs-unlink-dir` | `( r -- )` |  | P |
+| `vfs-write` | `( a n r -- ior )` |  | P |
+| `vfs-write-file` | `( a n fh -- ior )` |  | P |
+| `vfs?` | `( fh -- f )` |  | P |
+| `vins.` | `( fork -- )` | the builtins of the fork, but those that a word of the list hides | P |
+| `voc-size` | `( xt -- n )` | the words of this vocabulary, not those of the one it chains to | P |
+| `voc-stack-end` | `( -- a )` |  | P |
+| `voc.` | `( voc -- )` |  | P |
+| `voc?` | `( xt -- f )` |  | P |
+| `voclist` |  |  | P |
+| `voclist-from` | `( voc -- )` |  | P |
+| `vocs.` | `( voc -- )` |  | P |
+| `wa-add` | `( wid -- )` | once, the first place wins | P |
+| `wa-collect` | `( -- )` |  | P |
+| `wa-list` | `( wid -- )` |  | P |
+| `wa-n` |  |  | P |
+| `wa-vocs` |  | words-all: the vocabularies where forth looks, the search order first, then the layers on | P |
+| `wascr` |  |  | P |
+| `wbuf` | `( -- a )` | Buffer of 256 characters used by `compare` and `search`. | P |
+| `wh-bit` | `( wid -- bit \| 0 )` |  | P |
+| `wh-in?` | `( a n wid -- f )` | the vocabulary holds this name | P |
+| `wh-prim?` | `( a n v -- f )` | a primitive of C of the vocabulary number v | P |
+| `wh-say` | `( wid -- )` |  | P |
+| `which-of` | `( a n count -- count )` |  | P |
+| `wlen` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `words-fork` |  |  | P |
+| `words-head` |  |  | P |
+| `wsv` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
+| `xt-find&` | `( xt -- xt& )` |  | P |
+| `xt-hide` | `( xt -- )` |  | P |
+| `xt-transfer` | `( xt -- )` |  | P |
+| `YIELD` |  | Primitive defined in C. | P |
+| `zl-add` | `( a n -- )` |  | P |
+| `zl-buf` |  |  | P |
+| `zl-c` |  |  | P |
+| `zl-child` | `( ra rl -- )` | the first part of what follows the folder name | P |
+| `zl-eol` | `( a -- n )` |  | P |
+| `zl-found` |  |  | P |
+| `zl-has?` | `( a n -- f )` | the name is already a line of the buffer | P |
+| `zl-n` |  |  | P |
+| `zl-nm` |  |  | P |
+| `zl-p` |  |  | P |
+| `zl-pbuf` |  |  | P |
+| `zl-pre` |  | the names of a folder: one level down, each once, a line each; . and .. first | P |
+| `zl-rec` | `( rec -- )` |  | P |
+| `zp-base` |  |  | P |
+| `zp-cd` |  |  | P |
+| `zp-cd#` |  |  | P |
+| `zp-clen` |  |  | P |
+| `zp-close` | `( -- )` |  | P |
+| `zp-data` | `( -- a n )` | the text of the entry (stored or deflated), 0 0 for another method | P |
+| `zp-ent` |  |  | P |
+| `zp-eocd` | `( -- i )` | where the end record sits in zp-tail, -1 when there is none | P |
+| `zp-exact` |  | true: the entry must be named exactly lib-wanted (a project container), no folder before it allowed | P |
+| `zp-fid` |  | ---- a zip: glued to lugforth (lugforth-full) or lugforth-lib.zip beside it | P |
+| `zp-find` | `( -- f )` | the entry named lib-wanted: zp-ent holds it | P |
+| `zp-get` | `( a n -- a2 n2 )` | the entry lib-wanted of the zip file a n, 0 0 when it is not there | P |
+| `zp-k` |  |  | P |
+| `zp-len` |  |  | P |
+| `zp-lh` |  |  | P |
+| `zp-load` | `( -- f )` | reads the central directory of the open file; true when it is a zip | P |
+| `zp-meth` |  |  | P |
+| `zp-name?` | `( e -- f )` | the entry is lib-wanted, with or without a folder before it (lib/x.fs) | P |
+| `zp-off` |  |  | P |
+| `zp-open` | `( a n -- f )` |  | P |
+| `zp-read` | `( a n -- )` |  | P |
+| `zp-same?` | `( e -- f )` | the entry is named exactly lib-wanted | P |
+| `zp-seek` | `( n -- )` |  | P |
+| `zp-size` |  |  | P |
+| `zp-tail` |  |  | P |
+| `zp-u16` | `( a -- n )` |  | P |
+| `zp-u32` | `( a -- n )` |  | P |
+| `zplace` | `( a n -- )` |  | P |
+| `zw-buf` |  |  | P |
+| `zw-c` |  |  | P |
+| `zw-cdn` |  |  | P |
+| `zw-clean` | `( -- )` |  | P |
+| `zw-compact` | `( -- )` | the new file begins with what lay before the zip, then the entries kept one after the other: no dead space | P |
+| `zw-copy-cd` | `( -- )` | the records of the old directory but the one of the new name | P |
+| `zw-copy-entry` | `( rec -- )` | the local header, the name and the data of an entry kept, to the new file; its place in the directory follows | P |
+| `zw-crc` |  |  | P |
+| `zw-crc32` | `( a n -- crc )` | the CRC-32 of a zip, bit by bit | P |
+| `zw-d` |  | lug-put writes a file into a container: the new entry goes where the central directory was (stored, not deflated), the directory is written again after it, the old entry of that name (if any) just drops out of the directory, its bytes stay as dead space. A container that is not there is made. | P |
+| `zw-del` |  | true: no new entry, the directory is only written again without one | P |
+| `zw-e` |  |  | P |
+| `zw-empty` | `( a n -- )` | a zip with no entry | P |
+| `zw-eocd` |  |  | P |
+| `zw-h` |  |  | P |
+| `zw-img` |  |  | P |
+| `zw-ip` |  |  | P |
+| `zw-local` | `( -- )` | the local header, the name and the data, in zw-out | P |
+| `zw-n` |  |  | P |
+| `zw-old` |  |  | P |
+| `zw-out` |  |  | P |
+| `zw-outn` | `( -- n )` |  | P |
+| `zw-pos` |  |  | P |
+| `zw-r` |  |  | P |
+| `zw-rec-len` | `( rec -- n )` |  | P |
+| `zw-record` | `( -- )` | the directory record of the new entry, after the old ones | P |
+| `zw-slurp` | `( -- )` | the whole old file, in memory | P |
+| `zw-t` |  |  | P |
+| `zw-u16!` | `( n a -- )` |  | P |
+| `zw-u32!` | `( n a -- )` |  | P |
+| `zw-write` | `( -- )` | the new file: the kept entries, the new one, the directory, the end record | P |
+| `{:uninit` | `( "names" -- )` |  | P |
+| `}?` | `( a n -- )` |  | P |
+
+## The `posix` vocabulary (Linux)
+
+System calls and constants of Linux and macOS, reached with `sysfunc`. `also posix` puts them in the search order.
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `'dlopen` |  |  | P |
+| `.d_name` | `( a -- z )` |  | P |
+| `.d_type` | `( a -- n )` |  | P |
+| `0777` |  |  | P |
+| `0<ior` | `( n -- ior )` |  | P |
+| `0=ior` | `( n -- ior )` |  | P |
+| `calls` |  |  | P |
+| `chdir` |  | C function `chdir`, 1 argument. | P |
+| `CLOCK_BOOTTIME` |  | Constant, 7. | P |
+| `CLOCK_BOOTTIME_ALARM` |  | Constant, 9. | P |
+| `clock_gettime` |  | C function `clock_gettime`, 2 arguments. | P |
+| `CLOCK_MONOTONIC` |  | Constant of the system, as the C compiler gives it. | P |
+| `CLOCK_MONOTONIC_COARSE` |  | Constant, 6. | P |
+| `CLOCK_MONOTONIC_RAW` |  | Constant of the system, as the C compiler gives it. | P |
+| `CLOCK_PROCESS_CPUTIME_ID` |  | Constant of the system, as the C compiler gives it. | P |
+| `CLOCK_REALTIME` |  | Constant of the system, as the C compiler gives it. | P |
+| `CLOCK_REALTIME_ALARM` |  | Constant, 8. | P |
+| `CLOCK_REALTIME_COARSE` |  | Constant, 5. | P |
+| `CLOCK_THREAD_CPUTIME_ID` |  | Constant of the system, as the C compiler gives it. | P |
+| `close` |  | C function `close`, 1 argument. | P |
+| `closedir` | `( dh -- n )` | C function `closedir`, 1 argument. | P |
+| `creat` |  | C function `creat`, 2 arguments. | P |
+| `d0<ior` | `( n -- n ior )` |  | P |
+| `d0=ior` | `( n -- n ior )` |  | P |
+| `dlopen` | `( z n -- a )` |  | P |
+| `dup2` |  | C function `dup2`, 2 arguments. | P |
+| `EAGAIN` |  | Constant of the system, as the C compiler gives it. | P |
+| `EPIPE` |  | Constant of the system, as the C compiler gives it. | P |
+| `errno` | `( -- err )` | -- ESP32 only as of v7.0.7.2 | P |
+| `execvp` |  | C function `execvp`, 2 arguments. | P |
+| `F_SETFL` |  | Constant of the system, as the C compiler gives it. | P |
+| `fcntl` |  | C function `fcntl`, 3 arguments. | P |
+| `FNDELAY` |  | Constant of the system, as the C compiler gives it. | P |
+| `fork` |  | C function `fork`, 0 arguments. | P |
+| `fsync` |  | C function `fsync`, 1 argument. | P |
+| `ftruncate` |  | C function `ftruncate`, 2 arguments. | P |
+| `getcwd` |  | C function `getcwd`, 2 arguments. | P |
+| `host:` | `( "name" -- n )` | The value of that constant or structure offset in the C headers of this system; throws if the table does not have it. | P |
+| `inode64` | `( z64 z -- z )` | macOS on Intel keeps an old readdir under the plain name, whose dirent is not the one the C compiler describes, d_name and d_type of host.h: its $INODE64 functions agree with it. Apple silicon, Linux and Haiku have only the plain name. | P |
+| `isatty` |  | C function `isatty`, 1 argument. | P |
+| `lib-name` | `( z-linux a-mac n-mac -- z )` | the file name of a shared library on this system | P |
+| `lib-try` | `( file-a file-n prefix-a prefix-n -- z or 0 )` | the name made at here, when that library opens | P |
+| `lseek` |  | C function `lseek`, 3 arguments. | P |
+| `mac-lib` | `( a n -- z )` | a library of macOS: in the system, else in the Homebrew or MacPorts folders | P |
+| `malloc` | `( n -- a \| 0 )` | System malloc | P |
+| `MAP_ANONYMOUS` |  | Constant of the system, as the C compiler gives it. | P |
+| `MAP_FIXED` |  | Constant of the system, as the C compiler gives it. | P |
+| `MAP_PRIVATE` |  | Constant, $2. | P |
+| `mmap` |  | C function `mmap`, 6 arguments. | P |
+| `mprotect` |  | C function `mprotect`, 3 arguments. | P |
+| `munmap` |  | C function `munmap`, 2 arguments. | P |
+| `O_APPEND` |  | Constant of the system, as the C compiler gives it. | P |
+| `O_CREAT` |  | Constant of the system, as the C compiler gives it. | P |
+| `O_EXCL` |  | Constant of the system, as the C compiler gives it. | P |
+| `O_NONBLOCK` |  | Constant of the system, as the C compiler gives it. | P |
+| `O_RDONLY` |  | Constant, 0. | P |
+| `O_RDWR` |  | Constant, 2. | P |
+| `O_TRUNC` |  | Constant of the system, as the C compiler gives it. | P |
+| `O_WRONLY` |  | Constant, 1. | P |
+| `on-haiku?` | `( -- f )` | True when Lugforth runs on Haiku, for its differences of behaviour. | P |
+| `on-mac?` | `( -- f )` | True when Lugforth runs on macOS: the library names and some behaviours follow it. | P |
+| `open` |  | C function `open`, 3 arguments. | P |
+| `opendir` |  |  | P |
+| `pipe` |  | C function `pipe`, 1 argument. | P |
+| `PROT_EXEC` |  | Constant, 4. | P |
+| `PROT_NONE` |  | Constant, 0. | P |
+| `PROT_READ` |  | Constant, 1. | P |
+| `PROT_WRITE` |  | Constant, 2. | P |
+| `read` |  | C function `read`, 3 arguments. | P |
+| `readdir` | `( dh -- ent )` |  | P |
+| `realloc` | `( a n -- a \| 0 )` | System realloc | P |
+| `rename` |  | C function `rename`, 2 arguments. | P |
+| `RTLD_LAZY` |  | Constant, 1. | P |
+| `RTLD_NOW` |  | Constant, 2. | P |
+| `sdl2-image-lib` | `( -- z )` | the file name of libSDL2_image on this system | P |
+| `sdl2-lib` | `( -- z )` | the file name of libSDL2 on this system | P |
+| `sdl2-mixer-lib` | `( -- z )` | the file name of libSDL2_mixer on this system | P |
+| `sdl2-ttf-lib` | `( -- z )` | the file name of libSDL2_ttf on this system | P |
+| `SEEK_CUR` |  | Constant, 1. | P |
+| `SEEK_END` |  | Constant, 2. | P |
+| `SEEK_SET` |  | Constant, 0. | P |
+| `shared-library` | `( z "name" -- )` |  | P |
+| `SIG_DFL` |  | Constant, 0. | P |
+| `SIG_IGN` |  | Constant, 1. | P |
+| `SIGBUS` |  | Constant of the system, as the C compiler gives it. | P |
+| `SIGHUP` |  | Constant, 1. | P |
+| `SIGINT` |  | Constant, 2. | P |
+| `SIGKILL` |  | Constant, 9. | P |
+| `sign-extend` | `( n -- n )` |  | P |
+| `signal` |  | C function `signal`, 2 arguments. | P |
+| `SIGPIPE` |  | Constant of the system, as the C compiler gives it. | P |
+| `sofunc` | `( z n a "name" -- )` |  | P |
+| `stderr` |  | Constant, 2. | P |
+| `stdin` |  | Constant, 0. | P |
+| `stdin-end` | `( -- n )` | The end of an input that is not a terminal: a newline the first time, then `bye`. | P |
+| `stdin-ended` | `( -- a )` | Variable: the end of the input that is not a terminal was met once (see `stdin-end`). | P |
+| `stdin-key` | `( -- n )` |  | P |
+| `stdout` |  | Constant, 1. | P |
+| `stdout-write` | `( a n -- )` |  | P |
+| `sysconst` | `( "name" -- )` | Defines a constant of that name with the value of the C headers of this system. | P |
+| `sysexit` |  | C function `exit`, 1 argument. | P |
+| `sysfree` | `( a -- )` | System free | P |
+| `sysfunc` | `( z n "name" -- )` |  | P |
+| `timespec` | `( "name" )` |  | P |
+| `unlink` |  | C function `unlink`, 1 argument. | P |
+| `usleep` | `( us -- n )` | C function `usleep`, 1 argument. | P |
+| `wait` |  | C function `wait`, 1 argument. | P |
+| `waitpid` |  | C function `waitpid`, 3 arguments. | P |
+| `write` |  | C function `write`, 3 arguments. | P |
+
+## The `structures` vocabulary (Linux)
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `!field` | `( n "name" -- )` |  | P |
+| `@field` | `( "name" -- n )` |  | P |
+| `align-by` | `( a n -- a )` |  | P |
+| `field` | `( n "name" )` | Defines a field of n bytes in the structure being built (see `struct`): `name` adds the offset of the field to an address. | P |
+| `field-op` | `( n "name" -- )` |  | P |
+| `i16` |  |  | P |
+| `i32` |  |  | P |
+| `i64` |  |  | P |
+| `i8` |  |  | P |
+| `last-align` |  |  | P |
+| `last-struct` |  |  | P |
+| `last-typer` |  |  | P |
+| `long` |  |  | P |
+| `max!` | `( n a -- )` |  | P |
+| `ptr` |  |  | P |
+| `sc@` | `( a -- c )` |  | P |
+| `struct` | `( "name" )` |  | P |
+| `struct-align` | `( n -- )` |  | P |
+| `typer` | `( xt@ xt! sz "name" -- )` |  | P |
+| `u16` |  |  | P |
+| `u32` |  |  | P |
+| `u8` |  |  | P |
+
+## The `streams` vocabulary (Linux)
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `>offset` | `( n st -- a )` |  | P |
+| `>read` |  |  | P |
+| `>stream` | `( a n st -- )` |  | P |
+| `>write` | `( st -- wr )` |  | P |
+| `ch>stream` | `( ch st -- )` |  | P |
+| `empty?` | `( st -- f )` |  | P |
+| `full?` | `( st -- f )` |  | P |
+| `stream` | `( n "name" )` |  | P |
+| `stream#` | `( sz -- n )` |  | P |
+| `stream>` | `( a n st -- )` |  | P |
+| `stream>ch` | `( st -- ch )` |  | P |
+| `wait-read` | `( st -- )` |  | P |
+| `wait-write` | `( st -- )` |  | P |
+
+## The `tasks` vocabulary (Linux)
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `.tasks` | `( -- )` | List running tasks. | P |
+| `main-task` |  |  | P |
+| `task-list` |  |  | P |
+
+## The `ansi` vocabulary (Linux)
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `bel` |  |  | P |
+| `clear-to-eol` |  |  | P |
+| `esc` |  |  | P |
+| `hide` |  |  | P |
+| `scroll-down` |  |  | P |
+| `scroll-up` |  |  | P |
+| `show` | `( fb key vars -- )` | the screen offset of $3ff9 scrolls it round | P |
+| `terminal-restore` |  |  | P |
+| `terminal-save` |  |  | P |
+
+## The `editor` vocabulary (Linux)
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `a` | `( n "text" -- )` | Add (insert) a line in the current block | P |
+| `d` | `( n -- )` | Delete a line in the current block | P |
+| `e` | `( n -- )` | Clear a line in the current block | P |
+| `l` | `( -- )` | List the current block | P |
+| `n` | `( -- )` | Move to the next block | P |
+| `p` | `( -- )` | Move to the previous block | P |
+| `r` | `( n "text" -- )` | Replace a line in the current block | P |
+| `wipe` | `( -- )` | Blank out the current block | P |
+
+## The `sockets` vocabulary (Linux)
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `->addr!` | `( n a -- )` | set big-endian address in sockaddr | P |
+| `->addr@` | `( a -- n )` | get big-endian address from sockaddr | P |
+| `->h_addr` | `( hostent -- n )` |  | P |
+| `->port!` | `( n a -- )` | set port in sockaddr | P |
+| `->port@` | `( a -- n )` | get port from sockaddr | P |
+| `AF_INET` |  | Constant of the system, as the C compiler gives it. | P |
+| `bind` | `( sock addr addrlen -- 0/err )` | C function `bind`, 3 arguments. | P |
+| `bs,` | `( n -- )` |  | P |
+| `connect` | `( sock addr addrlen -- 0/err )` | C function `connect`, 3 arguments. | P |
+| `gethostbyname` | `( hostnamez -- hostent/0 )` | C function `gethostbyname`, 1 argument. | P |
+| `ip#` | `( n -- n )` |  | P |
+| `ip.` | `( n -- )` | Print address as x.y.z.w IP address. | P |
+| `l,` | `( n -- )` |  | P |
+| `listen` | `( sock connections -- 0/err )` | C function `listen`, 2 arguments. | P |
+| `poll` | `( pollfds n timeout -- fd/err )` | C function `poll`, 3 arguments. | P |
+| `recv` | `( sock a n flags -- n/err )` | C function `recv`, 4 arguments. | P |
+| `recvfrom` | `( sock a n flags addr addrlen -- n/err )` | C function `recvfrom`, 6 arguments. | P |
+| `recvmsg` | `( sock msg flags -- n/err )` | C function `recvmsg`, 3 arguments. | P |
+| `s,` | `( n -- )` |  | P |
+| `send` | `( sock a n flags -- n/err )` | C function `send`, 4 arguments. | P |
+| `sendmsg` | `( sock msg flags -- n/err )` | C function `sendmsg`, 3 arguments. | P |
+| `sendto` | `( sock a n flags addr addrlen -- n/err )` | C function `sendto`, 6 arguments. | P |
+| `setsockopt` | `( sock level optname optval optlen -- 0/err )` | C function `setsockopt`, 5 arguments. | P |
+| `sizeof(sockaddr_in)` |  | Constant of the system, as the C compiler gives it. | P |
+| `SO_REUSEADDR` |  | Constant of the system, as the C compiler gives it. | P |
+| `SOCK_DGRAM` |  | Constant of the system, as the C compiler gives it. | P |
+| `SOCK_RAW` |  | Constant of the system, as the C compiler gives it. | P |
+| `SOCK_STREAM` |  | Constant of the system, as the C compiler gives it. | P |
+| `sockaccept` | `( sock addr addrlen -- sock/err )` | -- varies from bsd socks | P |
+| `sockaddr` | `( "name" -- )` | creates a sockaddr structure | P |
+| `socket` | `( domain type protocol -- sock/err )` | C function `socket`, 3 arguments. | P |
+| `SOL_SOCKET` |  | Constant of the system, as the C compiler gives it. | P |
+
+## The `x11` vocabulary (Linux)
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `bool` |  |  | P |
+| `Button1MotionMask` |  |  | P |
+| `Button2MotionMask` |  |  | P |
+| `Button3MotionMask` |  |  | P |
+| `Button4MotionMask` |  |  | P |
+| `Button5MotionMask` |  |  | P |
+| `ButtonMotionMask` |  |  | P |
+| `ButtonPress` |  |  | P |
+| `ButtonPressMask` |  |  | P |
+| `ButtonRelease` |  |  | P |
+| `ButtonReleaseMask` |  |  | P |
+| `CirculateNotify` |  |  | P |
+| `CirculateRequest` |  |  | P |
+| `ClientMessage` |  |  | P |
+| `ColormapChangeMask` |  |  | P |
+| `ColormapNotify` |  |  | P |
+| `ConfigureNotify` |  |  | P |
+| `ConfigureRequest` |  |  | P |
+| `CreateNotify` |  |  | P |
+| `DestroyNotify` |  |  | P |
+| `EnterNotify` |  |  | P |
+| `EnterWindowMask` |  |  | P |
+| `Expose` |  |  | P |
+| `ExposureMask` |  |  | P |
+| `FocusChangeMask` |  |  | P |
+| `FocusIn` |  |  | P |
+| `FocusOut` |  |  | P |
+| `GenericEvent` |  |  | P |
+| `GraphicsExpose` |  |  | P |
+| `GravityNotify` |  |  | P |
+| `KeymapNotify` |  |  | P |
+| `KeymapStateMask` |  |  | P |
+| `KeyPress` |  |  | P |
+| `KeyPressMask` |  |  | P |
+| `KeyRelease` |  |  | P |
+| `KeyReleaseMask` |  |  | P |
+| `LeaveNotify` |  |  | P |
+| `LeaveWindowMask` |  |  | P |
+| `MapNotify` |  |  | P |
+| `MappingNotify` |  |  | P |
+| `MapRequest` |  |  | P |
+| `MotionNotify` |  |  | P |
+| `NoEventMask` |  | Constant, 0. | P |
+| `NoExpose` |  |  | P |
+| `NULL` |  | Constant, 0. | P |
+| `OwnerGrabButtonMask` |  |  | P |
+| `PointerMotionHintMask` |  |  | P |
+| `PointerMotionMask` |  |  | P |
+| `PropertyChangeMask` |  |  | P |
+| `PropertyNotify` |  |  | P |
+| `ReparentNotify` |  |  | P |
+| `ResizeRedirectMask` |  |  | P |
+| `ResizeRequest` |  |  | P |
+| `SelectionClear` |  |  | P |
+| `SelectionNotify` |  |  | P |
+| `SelectionRequest` |  |  | P |
+| `StructureNotifyMask` |  |  | P |
+| `SubstructureNotifyMask` |  |  | P |
+| `SubstructureRedirectMask` |  |  | P |
+| `time` | `( -- ms )` |  | P |
+| `UnmapNotify` |  |  | P |
+| `VisibilityChangeMask` |  |  | P |
+| `VisibilityNotify` |  |  | P |
+| `win` |  |  | P |
+| `xany` |  |  | P |
+| `XBlackPixel` |  |  | P |
+| `xbutton` |  |  | P |
+| `XCheckMaskEvent` |  |  | P |
+| `xconfigure` |  |  | P |
+| `XCreateGC` |  |  | P |
+| `XCreateImage` |  |  | P |
+| `XCreateSimpleWindow` |  |  | P |
+| `XDefaultColormap` |  |  | P |
+| `XDefaultDepth` |  |  | P |
+| `XDefaultScreen` |  |  | P |
+| `XDefaultVisual` |  |  | P |
+| `XDestroyImage` |  |  | P |
+| `XDisplayOfScreen` |  |  | P |
+| `XDrawString` |  |  | P |
+| `xevent#` |  |  | P |
+| `xevent-size` |  |  | P |
+| `xexposure` |  |  | P |
+| `XFillRectangle` |  |  | P |
+| `XFlush` |  |  | P |
+| `xkey` |  |  | P |
+| `xlib` |  |  | P |
+| `XLookupString` |  |  | P |
+| `XMapWindow` |  |  | P |
+| `xmask` |  |  | P |
+| `xmotion` |  |  | P |
+| `XNextEvent` |  |  | P |
+| `XOpenDisplay` |  |  | P |
+| `XPutImage` |  |  | P |
+| `XRootWindow` |  |  | P |
+| `XScreenOfDisplay` |  |  | P |
+| `XSelectInput` |  |  | P |
+| `XSetBackground` |  |  | P |
+| `XSetForeground` |  |  | P |
+| `XWhitePixel` |  |  | P |
+| `XYBitmap` |  | Constant, 0. | P |
+| `XYPixmap` |  | Constant, 1. | P |
+| `ZPixmap` |  | Constant, 2. | P |
+
+## The `graphics` vocabulary (Linux)
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `box` | `( x y w h -- )` | Fills a rectangle. At the web prompt it opens the drawing area first. | P |
+| `color` | `( $rrggbb -- )` | Sets the drawing color: `red color`, `$ff8000 color`. | P |
+| `event` |  |  | P |
+| `EXPOSED` |  | Constant, 2. | P |
+| `FINISHED` |  | Constant, 7. | P |
+| `g{` |  |  | P |
+| `heart` |  |  | P |
+| `height` |  |  | P |
+| `IDLE` |  | Constant, 0. | P |
+| `last-char` |  |  | P |
+| `last-key` |  |  | P |
+| `LEFT-BUTTON` |  | Constant, 255. | P |
+| `MIDDLE-BUTTON` |  | Constant, 254. | P |
+| `MOTION` |  | Constant, 3. | P |
+| `mouse-x` |  |  | P |
+| `mouse-y` |  |  | P |
+| `pixel` | `( w h -- a )` |  | P |
+| `PRESSED` |  | Constant, 4. | P |
+| `pressed?` | `( k -- f )` |  | P |
+| `RELEASED` |  | Constant, 5. | P |
+| `RESIZED` |  | Constant, 1. | P |
+| `RIGHT-BUTTON` |  | Constant, 253. | P |
+| `scale` | `( nx dx ny dy -- )` | JavaScript function of the web page. | P |
+| `screen>g` | `( x y -- x' y' )` |  | P |
+| `translate` | `( x y -- )` | JavaScript function of the web page. | P |
+| `TYPED` |  | Constant, 6. | P |
+| `vertical-flip` |  |  | P |
+| `viewport` |  |  | P |
+| `width` |  |  | P |
+| `window` | `( w h -- )` | a window on X11: graphics -1 -1 window | P |
+| `}g` |  |  | P |
+
+## The `httpd` vocabulary (Linux)
+
+A small HTTP server, in `lib/httpd.fs`: `lib-needs httpd.fs` reads it, then `httpd` (or `also httpd`) loads its words. Example: `examples/system/httpd_sample.fs`.
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `bad-response` | `( -- )` | Response with HTTP 400 Bad request. | P |
+| `body` | `( -- a n )` | Rquest body. | P |
+| `body-1st-read` |  |  | P |
+| `body-chunk` |  |  | P |
+| `body-chunk-size` |  | Constant, 256. | P |
+| `body-read` |  |  | P |
+| `chunk` |  |  | P |
+| `chunk-filled` |  |  | P |
+| `chunk-size` |  | Constant, 2048. | P |
+| `client` |  |  | P |
+| `client-cr` |  |  | P |
+| `client-emit` | `( ch -- )` |  | P |
+| `client-len` |  |  | P |
+| `client-read` | `( -- n )` |  | P |
+| `client-type` | `( a n -- )` |  | P |
+| `clientfd` |  |  | P |
+| `completed?` | `( -- f )` |  | P |
+| `content-length` | `( -- n )` |  | P |
+| `crnl=` | `( n -- f )` |  | P |
+| `eat` | `( n ch -- n a n )` |  | P |
+| `end<` | `( n -- f )` |  | P |
+| `ERROR` |  |  | P |
+| `goal` |  |  | P |
+| `goal#` |  |  | P |
+| `handleClient` | `( -- )` | Get next request. | P |
+| `hasHeader` | `( a n -- f )` |  | P |
+| `header` | `( a n -- a n )` | Contents of header (or empty string). | P |
+| `httpd-port` |  |  | P |
+| `in@<>` | `( n ch -- f )` |  | P |
+| `max-connections` |  | Constant, 1. | P |
+| `method` | `( -- a n )` | Request method, e.g. GET | P |
+| `notfound-response` | `( -- )` | Response with HTTP 404 Not found. | P |
+| `ok-response` | `( mime mime# )` | Response with a HTTP 200. | P |
+| `path` | `( -- a n )` | Request path, e.g. /foo | P |
+| `read-headers` |  |  | P |
+| `response` | `( mime mime# result result# status -- )` | Respond with a particular mime type result and status. | P |
+| `send` | `( a n -- )` | C function `send`, 4 arguments. | P |
+| `server` | `( port -- )` | Start telnet daemon on port. | P |
+| `skipover` | `( n ch -- n )` |  | P |
+| `skipto` | `( n ch -- n )` |  | P |
+| `sockfd` |  |  | P |
+| `strcase=` | `( a n a n -- f )` |  | P |
+| `upper` | `( ch -- ch )` |  | P |
+
+## The `telnetd` vocabulary (Linux)
+
+A Telnet server, in `lib/telnetd.fs`: `lib-needs telnetd.fs`, then `telnetd`.
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `broker` |  |  | P |
+| `broker-connection` |  |  | P |
+| `client` |  |  | P |
+| `client-len` |  |  | P |
+| `clientfd` |  |  | P |
+| `connection` | `( n -- )` |  | P |
+| `ERROR` |  |  | P |
+| `server` | `( port -- )` | Start telnet daemon on port. | P |
+| `sockfd` |  |  | P |
+| `telnet-emit` | `( ch -- )` |  | P |
+| `telnet-key` | `( -- n )` |  | P |
+| `telnet-port` |  |  | P |
+| `telnet-type` | `( a n -- )` |  | P |
+| `wait-for-connection` |  |  | P |
+
+## The `web-interface` vocabulary (Linux)
+
+A Forth prompt in a web page, served by httpd, in `lib/web_interface.fs`: `lib-needs httpd.fs lib-needs web_interface.fs`, then `web-interface`.
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `do-serve` |  |  | P |
+| `ERROR` |  |  | P |
+| `handle-index` |  |  | P |
+| `handle-input` |  |  | P |
+| `handle1` |  |  | P |
+| `index-html` |  |  | P |
+| `index-html#` |  |  | P |
+| `input-stream` |  |  | P |
+| `out-size` |  | Constant, 2000. | P |
+| `out-string` |  |  | P |
+| `output-stream` |  |  | P |
+| `serve-key` | `( -- n )` |  | P |
+| `serve-type` | `( a n -- )` |  | P |
+| `server` | `( port -- )` | Start telnet daemon on port. | P |
+| `webserver` |  |  | P |
+| `webserver-task` |  |  | P |
+
+## The `termios` vocabulary (Linux)
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `.c_cc[]` |  |  | P |
+| `.c_lflag` |  |  | P |
+| `_ECHO` |  | Constant of the system, as the C compiler gives it. | P |
+| `delay-mode` |  |  | P |
+| `form-hook` | `( -- xt\|0 )` | Value: 0, or the xt of a word giving the size ( h w ) of a console that is not the tty (the console window sets it), used by `form`. | P |
+| `ICANON` |  | Constant of the system, as the C compiler gives it. | P |
+| `ioctl` |  | C function `ioctl`, 3 arguments. | P |
+| `new-termios` |  |  | P |
+| `nodelay-mode` |  |  | P |
+| `normal-mode` |  |  | P |
+| `old-termios` |  |  | P |
+| `pending` |  |  | P |
+| `raw-mode` |  |  | P |
+| `sizeof(termios)` |  | Constant of the system, as the C compiler gives it. | P |
+| `sizeof(winsize)` |  | Constant of the system, as the C compiler gives it. | P |
+| `tcgetattr` |  | C function `tcgetattr`, 2 arguments. | P |
+| `TCSAFLUSH` |  | Constant of the system, as the C compiler gives it. | P |
+| `tcsetattr` |  | C function `tcsetattr`, 3 arguments. | P |
+| `termios!` | `( a -- )` |  | P |
+| `termios-key` | `( -- n )` |  | P |
+| `termios-key?` | `( -- f )` |  | P |
+| `termios-terminate` | `( n -- )` |  | P |
+| `termios@` | `( a -- )` |  | P |
+| `TIOCGWINSZ` |  | Constant of the system, as the C compiler gives it. | P |
+| `VMIN` |  | Constant of the system, as the C compiler gives it. | P |
+| `VTIME` |  | Constant of the system, as the C compiler gives it. | P |
+| `winsize` |  |  | P |
+
+## The `visual` vocabulary (Linux)
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `edit` | `( <filename> )` |  | P |
+| `insides` |  |  | P |
+
+## The `recognizers` vocabulary (Linux)
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `+RECOGNIZER` | `( xt -- )` |  | P |
+| `-RECOGNIZER` | `( -- )` |  | P |
+| `GET-RECOGNIZERS` | `( -- xtn..xt1 n )` |  | P |
+| `REC-DNUM` | `( c-addr len -- lo hi xt addr1 \| addr2 )` |  | P |
+| `REC-FIND` | `( c-addr len -- xt addr1 \| addr2 )` |  | P |
+| `REC-FNUM` | `( c-addr len -- f addr1 \| addr2 )` |  | P |
+| `REC-NUM` | `( c-addr len -- n addr1 \| addr2 )` |  | P |
+| `RECOGNIZE` | `( c-addr len addr1 -- i*x addr2 )` |  | P |
+| `RECSTACK` |  |  | P |
+| `RECTYPE-IMM` |  |  | P |
+| `RECTYPE-NONE` |  |  | P |
+| `RECTYPE-NUM` |  |  | P |
+| `RECTYPE-WORD` |  |  | P |
+| `RECTYPE:` | `( xt-interpret xt-compile xt-postpone "name" -- )` |  | P |
+| `SET-RECOGNIZERS` | `( xtn..xt1 n -- )` |  | P |
+
+## The `threads` vocabulary (Linux)
+
+Words that run at the same time on several cores, and their messages (`lib/pthreads.fs`, read with `lib-needs pthreads.fs`; see the manual, Threads). A thread must not compile nor throw.
+
+| Word | Stack | What it does | P |
+|------|-------|--------------|---|
+| `join` | `( t -- )` | Waits for the end of thread t, then frees it. | P |
+| `lock` | `( -- )` | Takes the one lock shared by every thread (around a `.` or a `type`); `unlock` gives it back. | P |
+| `mailbox-size` | `( -- n )` | The messages a mailbox of a thread holds (64). | P |
+| `main-thread` | `( -- t )` | The first thread, the one of the prompt. | P |
+| `me` | `( -- t )` | The thread running: `main-thread` for the first one. | P |
+| `recv` | `( -- x )` | The oldest message for the thread running; waits for one. | P |
+| `recv?` | `( -- x -1 \| 0 )` | The oldest message for the thread running, or 0 at once when there is none. | P |
+| `send` | `( x t -- )` | Puts x in the mailbox of thread t; waits while it is full (`mailbox-size` messages). | P |
+| `thread` | `( xt -- t )` | A new thread runs xt ( -- ) at the same time, with stacks of its own (`thread-cells`, `thread-floats`). | P |
+| `thread-cells` | `( -- n )` | A value: the cells of the data and return stacks of a new thread (1024). | P |
+| `thread-floats` | `( -- n )` | A value: the floats of the float stack of a new thread (256). | P |
+| `thread-parts` | `( -- )` | Vocabulary of the inside of `threads`. | P |
+| `unlock` | `( -- )` | Gives back the lock taken by `lock`. | P |
+
+## The `web` vocabulary (web only)
+
+| Word | Stack | What it does | W |
+|------|-------|--------------|---|
+| `beginPath` | `(  )` | JavaScript function of the web page. | W |
+| `button` | `( -- b )` | JavaScript function of the web page. | W |
+| `cat` | `( "path" -- )` | Print contents of "path" file. | W |
+| `clearItems` | `( session )` | JavaScript function of the web page. | W |
+| `color!` | `( c )` | JavaScript function of the web page. | W |
+| `download` | `( "filename" )` |  | W |
+| `fillText` | `( a n x y -- )` | JavaScript function of the web page. | W |
+| `font` | `( a n x y chromakey cw ch fixed scale alt -- width )` | JavaScript function of the web page. | W |
+| `getItem` | `( dst dst_limit key key_len session -- n )` | JavaScript function of the web page. | W |
+| `getKey` | `( key key_limit index session -- n )` | JavaScript function of the web page. | W |
+| `gpop` | `(  )` | JavaScript function of the web page. | W |
+| `gpush` | `(  )` | JavaScript function of the web page. | W |
+| `gr` |  |  | W |
+| `grmode` | `( mode )` | JavaScript function of the web page. | W |
+| `http-download` | `( url url_n name name_n session done -- )` | JavaScript function of the web page. | W |
+| `import` |  |  | W |
+| `importScripts` | `( dst dst_limit -- n )` | JavaScript function of the web page. | W |
+| `include-file` | `( fh -- )` | Standard word, see the ANS Forth standard. | W |
+| `js-console-colors` | `( fg bg -- )` | The JavaScript of `console-colors` on the web page. | W |
+| `jseval` | `( a n )` | JavaScript function of the web page. | W |
+| `jseval!` | `( a n index -- )` |  | W |
+| `jsslot` |  |  | W |
+| `JSWORD:` | `( "args.." )` |  | W |
+| `keyCount` | `( session -- n )` | JavaScript function of the web page. | W |
+| `keys-height` | `( -- n )` | JavaScript function of the web page. | W |
+| `lineWidth` | `( w -- )` | JavaScript function of the web page. | W |
+| `log` | `( a n -- )` | JavaScript function of the web page. | W |
+| `ls` | `( "path" -- )` | List files or directories in "path". | W |
+| `mobile` | `( -- f )` | JavaScript function of the web page. | W |
+| `mouse` | `( -- x y left middle right scrollx scrolly )` | JavaScript function of the web page. | W |
+| `moveTo` | `( x y )` | JavaScript function of the web page. | W |
+| `pairserial` | `( -- )` | JavaScript function of the web page. | W |
+| `raw-download` | `( data data_n mime mime_n filename filename_n -- )` | JavaScript function of the web page. | W |
+| `raw-http-upload` | `( data data_n url url_n done -- )` | JavaScript function of the web page. | W |
+| `release` | `( handle )` | JavaScript function of the web page. | W |
+| `removeItem` | `( key key_len session )` | JavaScript function of the web page. | W |
+| `rm` | `( "path" -- )` | Remove "path" file. | W |
+| `rotate` | `( angle div )` | JavaScript function of the web page. | W |
+| `scale` | `( nx dx ny dy -- )` | JavaScript function of the web page. | W |
+| `scripts` |  |  | W |
+| `scripts#` |  |  | W |
+| `serial` |  |  | W |
+| `serial-key-raw` | `( -- n )` | JavaScript function of the web page. | W |
+| `serial-type` | `( a n -- )` | JavaScript function of the web page. | W |
+| `session?` |  |  | W |
+| `setItem` | `( value value_len key key_len session )` | JavaScript function of the web page. | W |
+| `shouldEcho?` | `( -- f )` | JavaScript function of the web page. | W |
+| `show-text` | `( f -- )` |  | W |
+| `silence` |  |  | W |
+| `smooth` | `( f )` | JavaScript function of the web page. | W |
+| `stroke` | `(  )` | JavaScript function of the web page. | W |
+| `text` |  |  | W |
+| `text-size!` | `( n -- )` | JavaScript function of the web page. | W |
+| `textRatios` | `( tf mp )` | JavaScript function of the web page. | W |
+| `textWidth` | `( a n -- w )` | JavaScript function of the web page. | W |
+| `tone` | `( pitch volume channel -- )` | JavaScript function of the web page. | W |
+| `translate` | `( x y -- )` | JavaScript function of the web page. | W |
+| `upload` | `( "filename" )` |  | W |
+| `upload-done?` | `( -- f )` | JavaScript function of the web page. | W |
+| `upload-file` | `( a n -- )` |  | W |
+| `upload-start` | `( filename n )` | JavaScript function of the web page. | W |
+| `upload-success?` | `( -- f )` | JavaScript function of the web page. | W |
+| `viewport@` | `( -- w h )` | JavaScript function of the web page. | W |
+| `web-fetch-start` | `( a n )` | JavaScript function of the web page. | W |
+| `web-fetched-copy` | `( a )` | JavaScript function of the web page. | W |
+| `web-fetched-length` | `( -- n )` | JavaScript function of the web page. | W |
+| `web-fetched?` | `( -- f )` | JavaScript function of the web page. | W |
+| `web-key` | `( -- n )` |  | W |
+| `web-key-raw` | `( -- n )` | JavaScript function of the web page. | W |
+| `web-key?` | `( -- f )` |  | W |
+| `web-key?-raw` | `( -- f )` | JavaScript function of the web page. | W |
+| `web-logo` | `( -- )` | JavaScript function of the web page. | W |
+| `web-terminate` | `( retval )` | JavaScript function of the web page. | W |
+| `web-type` | `( a n -- )` |  | W |
+| `web-type-raw` | `( a n -- yld )` | JavaScript function of the web page. | W |
+| `window` | `( w h -- )` | a window on X11: graphics -1 -1 window | W |
+| `yielding` |  |  | W |
+| `yielding-task` |  |  | W |
+
+## The `internals` vocabulary (web only)
+
+| Word | Stack | What it does | W |
+|------|-------|--------------|---|
+| `abc-parser` | `( -- )` | The source of the reader of ABC notation (lib/abc.fs), a string compiled when `sdl2-abc` or `abc` is first used. | W |
+| `web-boot` | `( -- )` | The boot prompt hook of the web build: a page with no Forth script starts with the layers of a bare lugforth (forth, shell, apps). See `ports/web/layers_start.fs`. | W |
+
+# Under the hood
+
+A short guide for readers who want to know how Lugforth is made, where
+it runs, how fast it is and what to avoid. Nothing here is needed to
+learn Forth with the manual. The detailed working notes of the
+maintainers (build, tests, ports, traps, measurements, ideas) are kept
+in the repository, in the folder `docs/en/dev/`, at
+<https://github.com/luginf/lugforth>.
+
+## A small kernel, the rest in Forth
+
+Lugforth is a fork of ueForth (Brad Nelson), itself in the family of
+eForth: a threaded-code interpreter written in C, with 64-bit cells and
+case ignored. The kernel holds 234 words in C (stack, arithmetic,
+memory, parser, floats, calls of C functions); every other word is
+written in Forth. The list of the C words, each with its Forth
+definition when it has one, is in `docs/en/PRIMITIVES.md` in the
+repository.
+
+At build time the Forth sources are compiled into the binary as text.
+At start the interpreter reads them in a fixed order: the core words,
+the words of the platform (files, system calls, sockets), the
+higher-level tools (locals, `case`, structures), then the *layers*.
+Words that are not in the Forth 2012 standard live in three named
+vocabularies, `lugforth`, `shell` and `apps`, which a bare prompt
+searches after `forth`: standard programs see a standard system, and
+`layers-all` shows everything.
+
+The same sources, with a different C part, make the other targets. The
+shared C and Forth are in `common/`, each platform in `ports/<name>/`.
+
+## Building and testing
+
+    python3 configure.py && ninja posix
+
+builds the Linux interpreter in `out/posix/` and runs every test of the
+`.fs` files on the way: a build that finishes is a build that passes.
+Other targets (`ninja web`, `ninja windows-mingw`...) are listed by
+`ninja -t targets`. The system also passes the Forth 2012 test suite of
+Gerry Jackson (`ninja forth2012`).
+
+## Where it runs
+
+| platform | in a few words |
+|---|---|
+| Linux | the reference build, with SDL2 and native windows (`ui`) |
+| macOS, Haiku | the same sources, built there |
+| Windows | `lugforth.exe`, built with MinGW and tested under wine |
+| Web | the interpreter in JavaScript, in a page; the cells are 32 bits |
+| Android | one APK: web version, SDL2 version, native `ui` windows |
+| Termux | the terminal version, built on the phone |
+| Raspberry Pi | bare metal (AArch64), no Linux: screen, keyboard, USB, sound |
+| PC | bare metal through UEFI, from a USB stick |
+| DOS | `lugforth.exe`, built with DJGPP |
+| ESP32, Pico, Pico 2 | microcontrollers, files kept in flash, music on a buzzer |
+| TIC-80 | a WebAssembly module for the fantasy console |
+| Game Boy Advance | a prototype with a small roguelike |
+| Static, Rust | one file with no library; a second kernel written in Rust |
+
+Not every port has been tested on real hardware: the notes in the
+repository say which ones were.
+
+## How fast
+
+Measured on one PC, in milliseconds, for a fixed work. The program
+`loop` is 100 million turns of `do i + loop`, `fib` is the recursive
+Fibonacci of 29 (1.66 million calls).
+
+| mode | loop | fib |
+|---|---:|---:|
+| C, `gcc -O2` | 36 | 2.2 |
+| JavaScript (Node 22) | 69 | 9 |
+| Lugforth | 283 | 20 |
+| web build (Chrome) | 18750 | 279 |
+
+Lugforth is 7 to 50 times slower than compiled C, which is normal for
+threaded code; the web build runs the interpreter itself inside the
+browser and is about 15 to 65 times slower than the native one. Local
+variables (`{ a b }`) cost more than plain variables: for a hot loop,
+prefer the stack. When a word really matters, it can be turned into a
+C primitive.
+
+## Traps to know
+
+A few traps catch every newcomer to this system:
+
+* declare the `{ locals }` at the top of a definition, never inside a
+  conditional or a loop;
+* `[char]` works only inside a definition;
+* `?do` with a start above the limit does not skip the loop, it runs
+  almost for ever: test the bounds first;
+* `if`, `do` and `begin` also work at the prompt (outside a
+  definition), except on the smallest microcontroller builds;
+* on the web the cells have 32 bits: a fixed-point product goes through
+  `*/`;
+* an `include` that stops with only "Error including: file" hides an
+  exception thrown inside the file: cut the file in two until the
+  failing line shows up.
+
+## What is left to do
+
+The notes keep a list of open questions and ideas: more of the kernel
+written in Forth, translating chosen words to JavaScript or
+WebAssembly for the web build, new ports, and more games and
+programs. None of it is promised. Suggestions are welcome on the
+repository's page.

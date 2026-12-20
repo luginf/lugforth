@@ -13,12 +13,12 @@ pour les développeurs (et pour Claude): voir [README.md](README_fr.md).
 partir d'un noyau C minimaliste. Elle vise plusieurs plateformes:
 POSIX/Linux, ESP32 (Arduino), pico-ice, Web (WASM/JS) et Windows.
 
-[WORDS.md](../../en/WORDS.md) est une référence générée des mots du
+[12_WORDS.md](../../en/12_WORDS.md) est une référence générée des mots du
 vocabulaire `forth` et des autres vocabulaires
 Linux/web, avec effets de pile et descriptions quand ils sont connus
 (`tools/words_reference.py`, relancez-le après avoir ajouté des mots).
 Les mots SDL2 ont leur propre référence,
-[docs/en/GFX-words.md](../GFX-words_fr.md).
+[docs/en/09_GFX-words.md](../09_GFX-words_fr.md).
 
 ## Système de compilation
 

@@ -136,7 +136,7 @@ roguelike: all $(DISK)
 DISK_FILES = $(EXAMPLE_FILES) disk/autoexec.fs=autoexec.fs \
   $(ROOT)/editors/editor.fs=lib/editor.fs $(ROOT)/lib/writhdeck.fs=lib/writhdeck.fs \
   $(ROOT)/ports/posix/eval_copy.fs=lib/eval_copy.fs \
-  $(foreach f,MANUAL.md WORDS.md GFX.md GFX-words.md GFX-web.md,$(ROOT)/docs/en/$(f)=docs/$(f)) $(foreach f,MANUAL_fr.md GFX_fr.md GFX-words_fr.md GFX-web_fr.md,$(ROOT)/docs/fr/$(f)=docs/$(f)) \
+  $(ROOT)/docs/en/MANUAL.md=docs/MANUAL.md $(ROOT)/docs/fr/MANUAL_fr.md=docs/MANUAL_fr.md \
   $(foreach f,$(wildcard $(ROOT)/examples/system/varvara/*.fs $(ROOT)/examples/system/varvara/*.rom),$(f)=system/varvara/$(notdir $(f)))
 
 $(OUT)/disk.img: $(foreach f,$(DISK_FILES),$(firstword $(subst =, ,$(f)))) $(ROOT)/tools/baremetal_mkdisk.py

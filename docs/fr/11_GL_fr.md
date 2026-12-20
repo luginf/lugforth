@@ -24,7 +24,7 @@ pas OpenGL ES. Pas essayé sous Haiku ni Termux.
 
 `opengl` charge les mots, et `gfx` avec eux : `events`, `pressed?`,
 `mouse-x`, `mouse-y`, `quit?`, `title`, `dt` marchent comme dans
-[GFX_fr.md](GFX_fr.md). Les mots de dessin de `gfx` (`box`, `line`,
+[07_GFX_fr.md](07_GFX_fr.md). Les mots de dessin de `gfx` (`box`, `line`,
 `text`...) ne dessinent pas dans une fenêtre 3D.
 
 | mot | pile | effet |
@@ -102,7 +102,7 @@ Kit Suburban » de [Kenney](https://www.kenney.nl) (CC0).
 lugforth examples/graphics/gl_viewer.fs
 ```
 
-Une fenêtre de boutons (les [mots ui](UI_fr.md)) à côté d'une fenêtre
+Une fenêtre de boutons (les [mots ui](10_UI_fr.md)) à côté d'une fenêtre
 3D. `Open...` cherche un fichier OBJ avec le sélecteur du système ; le
 fichier MTL qu'il nomme est lu dans le même dossier, et le modèle est
 centré et mis à l'échelle. `Zoom +` et `Zoom -` (ou la molette), `Spin`

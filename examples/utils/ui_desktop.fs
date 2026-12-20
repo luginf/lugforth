@@ -14,7 +14,7 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-\ A desktop made of ui windows (docs/en/UI.md): a window that takes the whole screen,
+\ A desktop made of ui windows (docs/en/10_UI.md): a window that takes the whole screen,
 \ a bar at its top, the icons of desktop.fs below (the same desk- lines of lugforth.ini),
 \ all made of the widgets of the toolkit; what it starts opens in windows inside it.
 \   lugforth examples/utils/ui_desktop.fs        (needs a ui library)

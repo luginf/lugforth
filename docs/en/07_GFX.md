@@ -29,8 +29,8 @@ roguelike also run in the browser.
 [Names](#names)). The same short words run without SDL on the boards,
 DOS and the web.
 
-All words: [GFX-words.md](GFX-words.md). The short words also exist in
-the web build, see [GFX-web.md](GFX-web.md).
+All words: [09_GFX-words.md](09_GFX-words.md). The short words also exist in
+the web build, see [08_GFX-web.md](08_GFX-web.md).
 
 ## Names
 

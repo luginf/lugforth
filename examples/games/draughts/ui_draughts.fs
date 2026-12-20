@@ -16,7 +16,7 @@
 \ IUP on Linux and Windows, Haiku, the browser), against the computer: the
 \ engine of draughts.fs, the game of draughts_play.fs.
 \   lugforth examples/games/draughts/ui_draughts.fs
-\ Needs a ui library (make -C ports/iup, docs/en/UI.md).
+\ Needs a ui library (make -C ports/iup, docs/en/10_UI.md).
 \ Click a piece, then the square where it ends. The menus choose the side and
 \ the level. Keys: n new, u undo, f sides, t two players, v face to face (a king wears
 \ a crown, turned for the top side), 1 to 8 the level, c the next board (the menu Board, board_themes.fs, and "Wobbly", an illusion). The board follows the

@@ -1,0 +1,17 @@
+# The chapters of the manual, in the order of the final manual (the PDF and docs/en/MANUAL.md).
+# One name per line: docs/en/NAME.md in English, docs/fr/NAME_fr.md in French.
+# docs/en/MANUAL.md and docs/fr/MANUAL_fr.md are built from them by tools/make_manual.fs: edit a chapter, never the manual.
+# A new chapter: add its name here (and its two files), then run the tool.
+01_INTRO
+02_QUICKSTART
+03_LEARN
+04_WORK
+05_REFERENCE
+06_CORE
+07_GFX
+08_GFX-web
+09_GFX-words
+10_UI
+11_GL
+12_WORDS
+13_INTERNALS

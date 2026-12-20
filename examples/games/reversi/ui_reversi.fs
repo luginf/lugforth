@@ -16,7 +16,7 @@
 \ Windows, Haiku, the browser), against the computer: the engine of
 \ reversi.fs, the game of reversi_play.fs.
 \   lugforth examples/games/reversi/ui_reversi.fs
-\ Needs a ui library (make -C ports/iup, docs/en/UI.md).
+\ Needs a ui library (make -C ports/iup, docs/en/10_UI.md).
 \ Click a square where you can play (the dots show them). The menus choose
 \ the side and the level. Keys: n new, u undo, f sides, t two players, h the
 \ dots, 1 to 8 the level. The board follows the size of the window.

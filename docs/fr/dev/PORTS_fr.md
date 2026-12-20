@@ -312,7 +312,7 @@ Pas de mots CALL, DLSYM, fichiers ni tâches.
   tourne dans les deux (vérifié avec `test_host.js` et sous Xvfb); les
   formes suivent `src/core/draw.c` (ellipses de Zingl, rangées de bords,
   drawTile et drawSprite pour miroirs et quarts de tour), sans
-  comparaison pixel à pixel avec TIC-80. Voir `docs/fr/GFX_fr.md`.
+  comparaison pixel à pixel avec TIC-80. Voir `docs/fr/07_GFX_fr.md`.
 
 ## Game Boy Advance (ports/gba)
 
@@ -761,7 +761,7 @@ FreeDOS ni Windows 9x.
 
 Les dossiers de `examples/` sont gardés (`include games/gfx_snake.fs`,
 `system/varvara/varvara_rpi.fs`), avec `lib/` (éditeurs), `MANUAL.md` et
-`WORDS.md` (docs/), `autoexec.fs`. Construit par les Makefile de
+`12_WORDS.md` (docs/), `autoexec.fs`. Construit par les Makefile de
 ports/rpi (`disk`) et ports/efi (`usb`, `stage`).
 
 ## SDL2 sur une console texte Linux (KMSDRM, sans X)
@@ -1078,7 +1078,7 @@ avec un serveur X, quelle que soit sa libc.
 
 ## Fenêtres natives (ports/iup, ports/posix/ui.fs) - 2026-11-28
 
-Les mots sont dans `docs/fr/UI_fr.md`. `ports/iup/Makefile` télécharge le
+Les mots sont dans `docs/fr/10_UI_fr.md`. `ports/iup/Makefile` télécharge le
 dépôt iup-go à un commit fixe et compile sa bibliothèque C (IUP 4.1.0)
 avec le relais `lugiup.c` en un seul `out/iup/liblugiup.so`, sans cmake
 (Haiku n'en a pas par défaut). Linux: le pilote GTK3; Haiku: le pilote

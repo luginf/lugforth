@@ -7,7 +7,7 @@ on Haiku / RenkuOS, on Android (an app, or built in Termux), on microcontrollers
 DOS (386 and up, the prompt in text mode for now).
 
 Site: [luginf.github.io/lugforth](https://luginf.github.io/lugforth/) -
-[Manual](docs/en/MANUAL.md) - [Word reference](docs/en/WORDS.md)
+[Manual](docs/en/MANUAL.md) - [Word reference](docs/en/12_WORDS.md)
 
 > **Standard conformance:** Lugforth passes the whole
 > [Forth 2012 test suite](https://github.com/gerryjackson/forth2012-test-suite)
@@ -48,7 +48,7 @@ Details of each are in the [manual](docs/en/MANUAL.md).
 ## Documentation
 
 * [docs/en/MANUAL.md](docs/en/MANUAL.md): a tutorial in the spirit of Starting Forth, then usage, editors, examples, ports, building
-* [docs/en/WORDS.md](docs/en/WORDS.md): reference of the words
+* [docs/en/12_WORDS.md](docs/en/12_WORDS.md): reference of the words
 * [docs/en/dev/](docs/en/dev/README.md): notes for developers (architecture, features, ports, pitfalls, ideas)
 * [examples/README.md](examples/README.md), [ports/rpi/README.md](ports/rpi/README.md),
   [ports/efi/README.md](ports/efi/README.md), [ports/dos/README.md](ports/dos/README.md)

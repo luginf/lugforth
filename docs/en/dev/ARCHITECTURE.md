@@ -9,11 +9,11 @@ developers (and for Claude): see [README.md](../../../README.md).
 minimalist C kernel. It targets multiple platforms: POSIX/Linux, ESP32
 (Arduino), pico-ice, Web (WASM/JS), and Windows.
 
-[WORDS.md](../WORDS.md) is a generated reference of the words of the
+[12_WORDS.md](../12_WORDS.md) is a generated reference of the words of the
 `forth` vocabulary and the other Linux/web vocabularies, with stack
 effects and descriptions where known (`tools/words_reference.py`, run it
 again after adding words). SDL2 words have their own reference,
-[docs/en/GFX-words.md](../GFX-words.md).
+[docs/en/09_GFX-words.md](../09_GFX-words.md).
 
 ## Build System
 

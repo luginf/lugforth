@@ -17,7 +17,7 @@
 \ OpenGL ES 3.0 through SDL2, or WebGL 2 in the page gl_demo.html.
 \   lugforth examples/graphics/gl_demo.fs
 \ Drag with the mouse (or the arrows) to turn, space or a click for the next
-\ scene, Esc to leave. See docs/en/GL.md.
+\ scene, Esc to leave. See docs/en/11_GL.md.
 
 opengl
 include gl_scene.fs

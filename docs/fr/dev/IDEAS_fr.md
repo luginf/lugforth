@@ -164,7 +164,7 @@ est à corriger). Le vocabulaire `sdl2` et les fichiers de bibliothèque
   2026-10-29, l'idée d'un vocabulaire `snd` est abandonnée).
 - `graphic` (dessin à l'invite) est déjà la moitié de cette couche
   neutre: les réconcilier.
-- Les docs (`GFX.md`, `GFX-words.md`, `GFX-web.md`) deviennent des
+- Les docs (`07_GFX.md`, `09_GFX-words.md`, `08_GFX-web.md`) deviennent des
   docs graphiques avec une section pour les liaisons SDL2.
 
 Fait le 2026-11-06: le vocabulaire est `gfx` (posix, web, les cartes et
@@ -182,7 +182,7 @@ vocabulaire `sdl2`). Les chargeurs des compléments ont eu aussi des noms
 neutres, puisque sur les cartes et le web ils ne font que choisir `gfx`:
 `gfx-image`, `gfx-font`, `gfx-sound` (anciens noms `sdl2-image`,
 `sdl2-ttf`, `sdl2-mixer` gardés; pas de `gfx-font` sur le web, qui n'a
-pas de mots de texte); le tableau « Noms » de GFX.md dit ce que fait
+pas de mots de texte); le tableau « Noms » de 07_GFX.md dit ce que fait
 chacun et où. Encore ouvert: `graphic` et `gfx` ne font qu'une couche en
 pratique (`graphic` charge `gfx`), la taille de l'écran ci-dessous.
 
@@ -263,7 +263,7 @@ Croissance du 2026-11-06 au 2026-12-04 (lignes, tests exclus du cœur) :
 |---|---|---|
 | cœur : `common/`, `ports/posix`, `ports/web` | 12985 | 17292 (+33 %) |
 | `examples/` (`.fs`) | 19739 | 25279 (+28 %) |
-| `docs/en` (sans WORDS.md) | 5094 | 6768 (+33 %) |
+| `docs/en` (sans 12_WORDS.md) | 5094 | 6768 (+33 %) |
 
 89 commits en novembre ; 1575 mots dans 20 vocabulaires à l'invite.
 

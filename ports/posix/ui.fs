@@ -13,7 +13,7 @@
 \ limitations under the License.
 
 \ Native windows, for Linux (GTK3), Haiku and Windows: `ui` loads the words, see
-\ docs/en/UI.md. The work is done in a library opened when `ui` is typed, nothing of it
+\ docs/en/10_UI.md. The work is done in a library opened when `ui` is typed, nothing of it
 \ is in lugforth: liblugiup.so or liblugiup.dll (IUP, ports/iup) or, on Haiku,
 \ liblughaiku.so (ports/haiku). The Windows boot includes this file too.
 
@@ -35,7 +35,7 @@ DEFINED? GetProcAddress [IF]   \ Windows
        ." ui: cannot open LUGFORTH_UI: " z>s type cr -1 throw
      then drop then
    z" liblugiup.dll" dup ui-open? if exit then drop
-   ." ui: liblugiup.dll is missing, it goes beside lugforth.exe (docs: UI.md)" cr
+   ." ui: liblugiup.dll is missing, it goes beside lugforth.exe (docs: 10_UI.md)" cr
    -1 throw ;
 [ELSE]
 z" readlink" 3 sysfunc ui-readlink
@@ -72,7 +72,7 @@ create ui-exe 800 allot
    ."   LUGFORTH_UI (not set), in the folder of lugforth" ui-exe-dir dup if ."  (" type ." )" else 2drop then cr
    ."   and its ../iup and ../haiku, then in the folders of the system." cr
    ."   Build it with make -C ports/iup (or ports/haiku), then put it beside lugforth" cr
-   ."   or give its path: LUGFORTH_UI=/path/to/liblugiup.so (docs/en/UI.md)" cr
+   ."   or give its path: LUGFORTH_UI=/path/to/liblugiup.so (docs/en/10_UI.md)" cr
    -1 throw ;
 [THEN]
 also forth definitions previous
@@ -86,7 +86,7 @@ shared-library lugiup
 \ package): the word says so when it runs, the others still work
 : ui-missing ( z "name" -- )
    create ,  does> @ ." ui: the library has no " z>s type
-   ." , it is older than lugforth: build it again (docs/en/UI.md)" cr  -1 throw ;
+   ." , it is older than lugforth: build it again (docs/en/10_UI.md)" cr  -1 throw ;
 : ui-fn ( z n "name" -- )   over ['] lugiup >body @ swap ui-has? if lugiup else drop ui-missing then ;
 
 ( ---- The functions of the library; each returns a value, dropped when it has none ---- )

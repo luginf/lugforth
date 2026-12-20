@@ -1,6 +1,6 @@
 # Fenêtres natives: les mots `ui`
 
-*Traduction française de [docs/en/UI.md](../en/UI.md).*
+*Traduction française de [docs/en/10_UI.md](../en/10_UI.md).*
 
 Des fenêtres avec boutons, menus, listes, une toile de dessin et le
 sélecteur de fichier du système, pour de petits programmes. Linux

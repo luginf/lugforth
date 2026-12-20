@@ -84,7 +84,7 @@ USB_FILES := $(OUT)/BOOTX64.EFI=EFI/BOOT/BOOTX64.EFI \
   $(EXAMPLE_FILES) $(ROOT)/ports/rpi/disk/autoexec.fs=autoexec.fs \
   $(ROOT)/editors/editor.fs=lib/editor.fs $(ROOT)/lib/writhdeck.fs=lib/writhdeck.fs \
   $(ROOT)/ports/posix/eval_copy.fs=lib/eval_copy.fs \
-  $(foreach f,MANUAL.md WORDS.md GFX.md GFX-words.md GFX-web.md,$(ROOT)/docs/en/$(f)=docs/$(f)) $(foreach f,MANUAL_fr.md GFX_fr.md GFX-words_fr.md GFX-web_fr.md,$(ROOT)/docs/fr/$(f)=docs/$(f)) $(ROOT)/ports/efi/disk/drivers.fs=drivers.fs \
+  $(ROOT)/docs/en/MANUAL.md=docs/MANUAL.md $(ROOT)/docs/fr/MANUAL_fr.md=docs/MANUAL_fr.md $(ROOT)/ports/efi/disk/drivers.fs=drivers.fs \
   $(foreach f,$(wildcard $(ROOT)/examples/games/zmachine/*.z3 $(ROOT)/examples/games/zmachine/*.z5),$(f)=games/zmachine/$(notdir $(f))) \
   $(foreach f,$(wildcard $(ROOT)/examples/system/varvara/*.fs $(ROOT)/examples/system/varvara/*.rom),$(f)=system/varvara/$(notdir $(f)))
 

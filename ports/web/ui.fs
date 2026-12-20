@@ -13,7 +13,7 @@
 \ limitations under the License.
 
 \ The window words in the browser: ui loads them, same names and stack effects as
-\ ports/posix/ui.fs (docs/en/UI.md). The window is made of elements of the page; as on
+\ ports/posix/ui.fs (docs/en/10_UI.md). The window is made of elements of the page; as on
 \ posix, a click puts the number of its action in a queue that ui-run reads.
 \ NOTE: the block below is a string, so it must not contain a vertical bar,
 \ in Forth or in the JavaScript. A tilde ends each JavaScript part.

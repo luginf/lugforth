@@ -20,8 +20,8 @@ mkdir -p $root/bin $root/lib $root/apps $root/data/deskbar/menu/Applications \
 
 cp out/posix/lugforth $root/bin/
 cp out/haiku/liblughaiku.so $root/lib/
-cp LICENSE NOTICE README.md docs/en/MANUAL.md docs/en/WORDS.md docs/en/UI.md \
-  docs/fr/MANUAL_fr.md docs/fr/UI_fr.md $root/documentation/packages/lugforth/
+cp LICENSE NOTICE README.md docs/en/MANUAL.md docs/en/10_UI.md \
+  docs/fr/MANUAL_fr.md docs/fr/10_UI_fr.md $root/documentation/packages/lugforth/
 sh tools/release_examples.sh $root/data/lugforth/examples
 sh tools/release_lib.sh $root/data/lugforth/lib
 if [ "$IUP" = 1 ]; then

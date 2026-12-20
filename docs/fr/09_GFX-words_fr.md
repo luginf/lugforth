@@ -1,15 +1,15 @@
 # Référence des mots gfx
 
-*Traduction française de [docs/en/GFX-words.md](../en/GFX-words.md)
+*Traduction française de [docs/en/09_GFX-words.md](../en/09_GFX-words.md)
 (la version anglaise fait foi). Les noms de mots et les colonnes « Pile
 » sont ceux de Forth et restent tels quels.*
 
 Chaque mot du vocabulaire `gfx`, pour la version POSIX
 (`out/posix/lugforth`). Pour une visite guidée avec des exemples, lisez
-d'abord [GFX.md](GFX_fr.md). Cette page est la liste complète. `gfx`
+d'abord [07_GFX.md](07_GFX_fr.md). Cette page est la liste complète. `gfx`
 s'appelait d'abord `sdl2`, et chaque chargeur a un ancien nom qui marche
 toujours (`sdl2`, `sdl2-image`, `sdl2-ttf`, `sdl2-mixer`, `sdl2-abc`;
-`sdl2 definitions` et `also sdl2` aussi): voir [Noms](GFX_fr.md#noms)
+`sdl2 definitions` et `also sdl2` aussi): voir [Noms](07_GFX_fr.md#noms)
 pour ce que fait chacun sur chaque plateforme.
 
 Les mots viennent de cinq chargeurs, chacun chargeant sa source la
@@ -532,7 +532,7 @@ Son et Airs (`ports/posix/sdl2.fs`, `sdl2_image.fs`, `sdl2_ttf.fs`,
 (`ports/baremetal/sdl2.fs`, `ports/web/sdl2.fs`,
 `ports/web/sdl2_abc.fs`); `sound-off` et `snd-ok`
 (`ports/efi/sound_ini.fs`, `ports/efi/hda.h`). La liste générée des
-autres mots est `docs/en/WORDS.md` (voir `docs/en/dev/PITFALLS.md`, «
+autres mots est `docs/en/12_WORDS.md` (voir `docs/en/dev/PITFALLS.md`, «
 Adding words »).
 
 | Alias | Pareil que | Pourquoi |

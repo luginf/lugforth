@@ -1,10 +1,10 @@
 # Mots courts gfx pour le web
 
-*Traduction française de [docs/en/GFX-web.md](../en/GFX-web.md) (la
+*Traduction française de [docs/en/08_GFX-web.md](../en/08_GFX-web.md) (la
 version anglaise fait foi).*
 
 La version web a les mêmes mots courts `gfx` que la version Linux
-([GFX.md](GFX_fr.md)), dessinés sur un canevas HTML. Un jeu écrit avec
+([07_GFX.md](07_GFX_fr.md)), dessinés sur un canevas HTML. Un jeu écrit avec
 eux tourne sans changement dans les deux:
 `examples/games/gfx_breakout.fs` est chargé tel quel par
 `ports/web/gfx_breakout.html`, `examples/music/gfx_drums.fs` par
@@ -41,7 +41,7 @@ TO7 (`7 4 console-colors`: blanc sur bleu; 0 à 15 sont les couleurs de
 `ink`, un autre nombre est `$rrggbb`, -1 en garde une telle quelle); le
 navigateur les garde pour la visite suivante (localStorage
 `lugcon-colors`). `gfx-tic80` donne ici aussi les mots de TIC-80 (voir
-[GFX_fr.md](GFX_fr.md)), sans `TSTAMP`.
+[07_GFX_fr.md](07_GFX_fr.md)), sans `TSTAMP`.
 
 La version web a les couches de Linux (`layers`, `layers-all`,
 `layers-base`, `without`, `which`): `terminal.html` démarre comme un
@@ -105,7 +105,7 @@ Démineur a un bouton FLAG qui change les touchers en drapeaux.
 ## Ce qui existe
 
 Ces mots ont les mêmes noms et les mêmes effets de pile que sous Linux,
-voir [GFX-words.md](GFX-words_fr.md) pour ce que fait chacun:
+voir [09_GFX-words.md](09_GFX-words_fr.md) pour ce que fait chacun:
 
 * Écran:
   `screen close-screen screen-open? zoom width height title fullscreen cursor`
@@ -163,7 +163,7 @@ voir [GFX-words.md](GFX-words_fr.md) pour ce que fait chacun:
   pas allongée. Un `drum-hit` joue aussitôt par-dessus les autres sons,
   avec 24 sons vivants au plus.
 * **Les airs** (`gfx-abc`, le lecteur de notation ABC, voir
-  [GFX.md](GFX_fr.md)) ont les mêmes mots que sous Linux:
+  [07_GFX.md](07_GFX_fr.md)) ont les mêmes mots que sous Linux:
   `abc abc-play abc-loop tune-play tune-loop tune-stop tune-playing? tune-bpm tune-program tune-ms tune-notes`,
   mais il n'y a ni synthétiseur MIDI ni soundfont dans un navigateur.
   Chaque note est jouée par un oscillateur (l'onde triangle, ou celle

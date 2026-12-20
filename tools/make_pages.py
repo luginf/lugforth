@@ -19,7 +19,7 @@
     python3 tools/make_pages.py
 
 Needs pandoc. The pages come from the Markdown files of the repository
-(docs/en/WORDS.md, ports/posix/SDL2*.md, README files, NOTICE) plus
+(docs/en/12_WORDS.md, ports/posix/SDL2*.md, README files, NOTICE) plus
 docs/pages/*.md.
 """
 
@@ -43,22 +43,22 @@ NAV_FR = [('index.html', 'Accueil'), ('demo/terminal.html', 'Essayer'),
           ('sdl2.html', 'Graphismes et son'), ('ports.html', 'Portages')]
 PAGES_FR = {
   'index.html': ('Lugforth', ['docs/fr/index_fr.md']),
-  'words.html': ('Mots', ['docs/en/WORDS.md']),   # french_words() translates the frame
+  'words.html': ('Mots', ['docs/en/12_WORDS.md']),   # french_words() translates the frame
   'primitives.html': ('Primitives', ['docs/fr/PRIMITIVES_fr.md']),
-  'sdl2.html': ('Graphismes et son', ['docs/fr/GFX_fr.md', 'docs/fr/GFX-words_fr.md', 'docs/fr/GFX-web_fr.md']),
+  'sdl2.html': ('Graphismes et son', ['docs/fr/07_GFX_fr.md', 'docs/fr/09_GFX-words_fr.md', 'docs/fr/08_GFX-web_fr.md']),
   'ports.html': ('Portages', ['docs/fr/ports_fr.md']),
   'demos.html': ('Essayer : les démonstrations', ['docs/fr/demos_fr.md']),
 }
-LINKS_FR = {'GFX_fr.md': 'sdl2.html', 'GFX-words_fr.md': 'sdl2.html',
-            'GFX-web_fr.md': 'sdl2.html', 'index_fr.md': 'index.html',
+LINKS_FR = {'07_GFX_fr.md': 'sdl2.html', '09_GFX-words_fr.md': 'sdl2.html',
+            '08_GFX-web_fr.md': 'sdl2.html', 'index_fr.md': 'index.html',
             'PRIMITIVES_fr.md': 'primitives.html', 'ports_fr.md': 'ports.html'}
 
 # page file -> (title, source Markdown files; several are joined)
 PAGES = {
   'index.html': ('Lugforth', ['docs/pages/index.md']),
-  'words.html': ('Words', ['docs/en/WORDS.md']),
+  'words.html': ('Words', ['docs/en/12_WORDS.md']),
   'primitives.html': ('Primitives', ['docs/en/PRIMITIVES.md']),   # linked from words.html
-  'sdl2.html': ('Graphics and sound', ['docs/en/GFX.md', 'docs/en/GFX-words.md', 'docs/en/GFX-web.md']),
+  'sdl2.html': ('Graphics and sound', ['docs/en/07_GFX.md', 'docs/en/09_GFX-words.md', 'docs/en/08_GFX-web.md']),
   'ports.html': ('Ports', ['docs/pages/ports.md', 'ports/android/README.md', 'ports/gba/README.md']),
   'demos.html': ('Try it: more demos', ['docs/pages/demos.md']),
   'examples.html': ('Examples', ['examples/README.md']),
@@ -67,9 +67,9 @@ PAGES = {
 SITE_PAGES = set(['index.html', 'demos.html', 'words.html', 'primitives.html', 'sdl2.html', 'ports.html',
                   'examples.html', 'credits.html'])
 # Markdown sources that have a page: links to them stay on the site
-LINKS = {'docs/en/WORDS.md': 'words.html', 'WORDS.md': 'words.html',
+LINKS = {'docs/en/12_WORDS.md': 'words.html', '12_WORDS.md': 'words.html',
          'docs/en/PRIMITIVES.md': 'primitives.html', 'PRIMITIVES.md': 'primitives.html',
-         'docs/en/GFX-words.md': 'sdl2.html', 'docs/en/GFX.md': 'sdl2.html', 'docs/en/GFX-web.md': 'sdl2.html',
+         'docs/en/09_GFX-words.md': 'sdl2.html', 'docs/en/07_GFX.md': 'sdl2.html', 'docs/en/08_GFX-web.md': 'sdl2.html',
          'README.md': 'index.html', 'NOTICE': 'credits.html'}
 
 
@@ -150,7 +150,7 @@ mots sont dans forth.
 * Le [glossaire ESP32forth](https://esp32forth.forth2020.org/glossary).
 * La [norme ANS Forth](https://forth-standard.org/standard/words), pour
   les mots standard (marqués *ANS*).
-* Les mots graphiques sont dans [GFX-words_fr.md](GFX-words_fr.md).
+* Les mots graphiques sont dans [09_GFX-words_fr.md](09_GFX-words_fr.md).
 * Les primitives, avec leur code en C et en Forth :
   [PRIMITIVES_fr.md](PRIMITIVES_fr.md).
 
@@ -218,8 +218,8 @@ def main():
     parts = []
     for src in sources:
       text = open(ROOT + src, encoding='utf-8').read()
-      if src == 'docs/en/WORDS.md':   # its links are those of a file of docs/fr
-        text, src = french_words(text), 'docs/fr/WORDS.md'
+      if src == 'docs/en/12_WORDS.md':   # its links are those of a file of docs/fr
+        text, src = french_words(text), 'docs/fr/12_WORDS.md'
       parts.append(french_links(src, site_logo(pandoc(text))))
     open(OUT + 'fr/' + page, 'w', encoding='utf-8').write(layout_fr(page, title, '\n<hr>\n'.join(parts)))
   # the web version, with its games

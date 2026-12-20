@@ -11,8 +11,8 @@ vérifié ou non. Fait partie de [README.md](README_fr.md).
 
 Des mots courts orientés jeu au-dessus de libSDL2, pour la version POSIX
 et (même source, mêmes mots) la version web. Docs complètes:
-`docs/en/GFX.md`, `docs/en/GFX-words.md` (chaque mot),
-`docs/en/GFX-web.md`. Exemples: `examples/graphics/gfx_demo.fs`,
+`docs/en/07_GFX.md`, `docs/en/09_GFX-words.md` (chaque mot),
+`docs/en/08_GFX-web.md`. Exemples: `examples/graphics/gfx_demo.fs`,
 `examples/games/gfx_breakout.fs` et `examples/music/gfx_drums.fs` (une
 boîte à rythmes de 16 pas); ces deux derniers tournent aussi sans
 changement dans le navigateur par `ports/web/gfx_breakout.html` et
@@ -2719,3 +2719,31 @@ avant la bannière) ; `lugforth --no-banner fichier`, `-q` et
 `LUGFORTH_NO_BANNER=1` l'appellent d'abord (`autoexec` dans
 `ports/posix/autoboot.fs`, l'option elle-même dans `main.c`). L'invite
 reste. POSIX seulement : les autres ports ont leur propre `ok`.
+
+## Le manuel construit à partir de chapitres (2026-12-20)
+
+Le manuel n'est plus un seul fichier écrit à la main. `docs/CHAPTERS`
+liste les chapitres dans l'ordre du manuel final, chacun un fichier
+`docs/en/NN_NAME.md` (en français : `docs/fr/NN_NAME_fr.md`) :
+01_INTRO, 02_QUICKSTART, 03_LEARN, 04_WORK, 05_REFERENCE (l'ancien
+`MANUAL.md`, coupé à ses quatre titres de premier niveau), puis
+06_CORE, 07_GFX, 08_GFX-web, 09_GFX-words, 10_UI, 11_GL, 12_WORDS
+(produit par `tools/words_reference.py`, qui écrit maintenant aussi
+`12_WORDS_fr.md`, là où `make_pdf.sh` et `make_pages.py` faisaient
+chacun le cadre français au vol) et 13_INTERNALS. `docs/en/MANUAL.md` et
+`docs/fr/MANUAL_fr.md` sont **générés** à partir d'eux, en entier, par
+`tools/make_manual.fs` (`lugforth -e include tools/make_manual.fs -e
+make-manuals bye` ; les mêmes octets sortent sous `lugforth-mini` et
+`gforth`), avec en tête une note disant que le fichier est généré. Ce
+sont eux que les disques (Raspberry Pi, EFI, DOS) et les paquets
+emportent, pour qu'une release ait le manuel complet en un seul fichier
+Markdown ; le PDF est construit à partir des mêmes chapitres. `ninja
+posix` lance `posix_manual_test`, qui les refait tous les deux et
+échoue quand un fichier commité diffère : modifier un chapitre, lancer
+l'outil, commiter les deux. Le PDF contient maintenant aussi `07_GFX` et
+`08_GFX-web` (il les laissait de côté) : 116 pages au lieu d'environ 105
+en anglais.
+Pièges rencontrés : une chaîne de `s\"` est coupée à 255 caractères (l'en-tête
+disparaissait sans erreur : il est écrit en petits morceaux) ; un
+chapitre absent (`12_WORDS_fr.md` pas encore fait) arrêtait l'outil
+sans bruit sous `-e`, jusqu'à ce qu'il dise quel fichier il ne peut lire.

@@ -286,7 +286,7 @@ or task words.
   `test_host.js` and under Xvfb); the shapes follow `src/core/draw.c`
   (ellipses of Zingl, rows of sides, drawTile and drawSprite for flips
   and turns), not compared pixel by pixel with TIC-80. See
-  `docs/en/GFX.md`.
+  `docs/en/07_GFX.md`.
 
 ## Game Boy Advance (ports/gba)
 
@@ -695,7 +695,7 @@ not tried). Not tried on a real PC, FreeDOS or Windows 9x.
 
 The folders of `examples/` are kept (`include games/gfx_snake.fs`,
 `system/varvara/varvara_rpi.fs`), with `lib/` (editors), `MANUAL.md` and
-`WORDS.md` (docs/), `autoexec.fs`. Built by the Makefiles of ports/rpi
+`12_WORDS.md` (docs/), `autoexec.fs`. Built by the Makefiles of ports/rpi
 (`disk`) and ports/efi (`usb`, `stage`).
 
 ## SDL2 on a Linux text console (KMSDRM, no X)
@@ -1008,7 +1008,7 @@ whatever its libc.
 
 ## Native windows (ports/iup, ports/posix/ui.fs) - 2026-11-28
 
-The words are in `docs/en/UI.md`. `ports/iup/Makefile` fetches the
+The words are in `docs/en/10_UI.md`. `ports/iup/Makefile` fetches the
 iup-go repository at a fixed commit and builds its C library (IUP 4.1.0)
 with the relay `lugiup.c` into one `out/iup/liblugiup.so`, without cmake
 (Haiku has none by default). Linux: the GTK3 driver; Haiku: the Interface

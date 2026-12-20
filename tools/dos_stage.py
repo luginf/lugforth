@@ -60,7 +60,7 @@ def main():
   for src, name in [('editors/editor.fs', 'editor.fs'), ('lib/writhdeck.fs', 'writhdeck.fs'),
                     ('ports/posix/eval_copy.fs', 'eval_copy.fs')]:
     files.append((os.path.join(ROOT, src), 'LIB/' + short(name)))
-  for src in ('docs/en/MANUAL.md', 'docs/en/WORDS.md', 'docs/fr/MANUAL_fr.md', 'ports/dos/README.md'):
+  for src in ('docs/en/MANUAL.md', 'docs/fr/MANUAL_fr.md', 'ports/dos/README.md'):
     files.append((os.path.join(ROOT, src), 'DOC/' + short(os.path.basename(src))))
   taken = {}
   for src, name in files:

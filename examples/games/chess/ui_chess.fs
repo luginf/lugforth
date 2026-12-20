@@ -16,7 +16,7 @@
 \ the browser), against the computer: the engine of chess.fs, the pictures
 \ of chess_art.fs, the game of chess_play.fs.
 \   lugforth examples/games/chess/ui_chess.fs
-\ Needs a ui library (make -C ports/iup, docs/en/UI.md).
+\ Needs a ui library (make -C ports/iup, docs/en/10_UI.md).
 \ Click a piece, then the square where it goes. The menus choose the side,
 \ the level, the piece a pawn becomes and the pictures of the pieces: vector
 \ (shapes drawn at the size of the square, chess_art_vec.fs) or pixels

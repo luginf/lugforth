@@ -60,7 +60,7 @@ examples use words that only the SDL version has and stop with an error on the w
     adb install -r out/android/lugforth-iup.apk
 
 A second APK, `org.lugforth.iup` ("Lugforth UI"), beside the one above. The `ui` words
-(docs/en/UI.md) draw with the Android driver of IUP, in the iup-go tree that
+(docs/en/10_UI.md) draw with the Android driver of IUP, in the iup-go tree that
 `ports/iup/Makefile` fetches (same commit): real Android buttons, menus, dialogs
 and a canvas, not a WebView. The script needs only the NDK and Go (Go 1.26 is
 fetched by `go` itself): no SDK, gradle or javac.

@@ -17,10 +17,10 @@ touching the code. The rules of work (branches, commits, version) are in
 | [IDEAS.md](IDEAS.md) | open questions (ideas left), ideas left, other Forths |
 
 The manual carries only a short summary of these notes,
-[INTERNALS.md](../INTERNALS.md) (the PDF too): keep both in step
+[13_INTERNALS.md](../13_INTERNALS.md) (the PDF too): keep both in step
 from time to time.
 
 For users: [MANUAL.md](../MANUAL.md) (tutorial and reference),
-[WORDS.md](../WORDS.md) (every word), [docs/pages](../../pages) (the
+[12_WORDS.md](../12_WORDS.md) (every word), [docs/pages](../../pages) (the
 website), [attic/oldsite](../../../attic/oldsite/README.md) (the pages
 inherited from uEforth).

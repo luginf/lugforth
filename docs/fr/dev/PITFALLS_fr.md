@@ -410,7 +410,7 @@ démarrage de toute nouvelle plateforme, pas seulement GBA:
   régulière sur la ligne de source: `11 35 os constant EAGAIN` (valeurs
   Linux et macOS) a son propre motif; une nouvelle façon d'écrire des
   constantes en demande un aussi, sinon les descriptions disparaissent
-  silencieusement de `docs/en/WORDS.md`.
+  silencieusement de `docs/en/12_WORDS.md`.
 
 ## Ajouter des mots
 
@@ -420,7 +420,7 @@ Une nouvelle fonction C cherchée par `sysfunc` va aussi dans la table de
 Après avoir ajouté des mots à l'interpréteur, compilez
 (`ninja posix web`) et lancez `python3 tools/words_reference.py`: il
 interroge les vrais interpréteurs sur leurs mots et réécrit
-`docs/en/WORDS.md` (descriptions tirées de `attic/oldsite/*.html`,
+`docs/en/12_WORDS.md` (descriptions tirées de `attic/oldsite/*.html`,
 `tools/words_notes.py`, des commentaires de pile des sources; ajoutez
 une note dans `words_notes.py` pour un mot qu'il laisse sans
 description).
@@ -432,8 +432,8 @@ sur la même ligne, ou des lignes `\` juste au-dessus de la définition.
 `_tests.fs`). Les aides qui ont un préfixe commun (`le-`, `pg-`, `hist`,
 `pool`) reçoivent une note par famille (`PREFIX_NOTES` dans
 `words_reference.py`). Les mots de `sdl2` sont écrits à la main dans
-`docs/en/GFX-words.md` (`docs/en/GFX.md` est la visite guidée,
-`docs/en/GFX-web.md` la version web): ajoutez-y une ligne quand un mot
+`docs/en/09_GFX-words.md` (`docs/en/07_GFX.md` est la visite guidée,
+`docs/en/08_GFX-web.md` la version web): ajoutez-y une ligne quand un mot
 court est ajouté dans l'un des trois `sdl2.fs`.
 
 ## Couches (common/layers.fs)

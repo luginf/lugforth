@@ -13,10 +13,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# docs/lugforth_manual.pdf: the manual, the word references (without the C bindings and the primitives: GitHub) and a short "Under the hood" appendix
-# (INTERNALS.md), from docs/en (not docs/pages, the website; not docs/en/dev, the working notes,
-# which stay on GitHub) in one PDF, with pandoc and xelatex. --fr: docs/lugforth_manuel.pdf from docs/fr,
-# with the list of the words of docs/en/WORDS.md under French titles.
+# docs/lugforth_manual.pdf: the whole manual in one PDF, with pandoc and xelatex: the chapters of docs/CHAPTERS
+# (docs/en/NN_NAME.md: the tutorial, the references of the words, the "Under the hood" appendix), in order, from docs/en
+# (not docs/pages, the website; not docs/en/dev, the working notes, which stay on GitHub; not the C bindings
+# and the primitives: GitHub). --fr: docs/lugforth_manuel.pdf from docs/fr (NN_NAME_fr.md).
+# The chapters, not docs/en/MANUAL.md: that file is built from the same chapters (tools/make_manual.fs).
 # Usage: sh tools/make_pdf.sh [--fr] [output.pdf]
 set -eu
 
@@ -31,41 +32,15 @@ version=$(sed -n "s/.*version='\([0-9.]*\)'.*/\1/p" "$root/BUILD" | head -n 1)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-order='MANUAL CORE GFX-words UI GL WORDS INTERNALS'
-
-# The list of the words in French: the titles and a short introduction. The tables stay as
-# they are, their descriptions come from English sources (as on the French website).
-words_fr() {
-  cat <<'FIN'
-# Les mots de Lugforth
-
-La référence de tous les mots, tels que les interpréteurs les énumèrent.
-**Les descriptions sont en anglais.** Colonnes : **Word** le mot,
-**Stack** son effet sur la pile, **What it does** ce qu'il fait, **P**
-version Linux, **W** version web, **Layer** sa couche sous Linux. Les
-mots graphiques, de fenêtres et OpenGL ont leurs propres chapitres,
-comme les primitives, avec leur code en C et en Forth.
-
-FIN
-  sed -n '/^## The `forth` vocabulary/,$p' "$docs/en/WORDS.md" | sed \
-    -e 's/^## The `\(.*\)` vocabulary (Linux)$/## Le vocabulaire `\1` (Linux)/' \
-    -e 's/^## The `\(.*\)` vocabulary (web only)$/## Le vocabulaire `\1` (web seulement)/' \
-    -e 's/^## The `forth` vocabulary$/## Le vocabulaire `forth`/' \
-    -e 's/^\([0-9][0-9]*\) words\. .*$/\1 mots./'
-}
-
 # The files, in order, as the arguments of pandoc.
 set --
 add() { if [ -f "$1" ]; then set_add=$1; else set_add=; fi; }
-if [ -n "$fr" ]; then
-  words_fr > "$tmp/WORDS_fr.md"
-  for f in $order; do
-    if [ $f = WORDS ]; then add "$tmp/WORDS_fr.md"; else add "$docs/fr/${f}_fr.md"; fi
-    [ -z "$set_add" ] || set -- "$@" "$set_add"
-  done
-else
-  for f in $order; do add "$docs/en/$f.md"; [ -z "$set_add" ] || set -- "$@" "$set_add"; done
-fi
+# the names of docs/CHAPTERS, one a line, # for a comment
+names=$(grep -v '^#' "$docs/CHAPTERS" | grep -v '^$')
+for f in $names; do
+  if [ -n "$fr" ]; then add "$docs/fr/${f}_fr.md"; else add "$docs/en/$f.md"; fi
+  [ -z "$set_add" ] || set -- "$@" "$set_add"
+done
 
 cd "$docs"
 pandoc -f gfm --pdf-engine=xelatex --toc --toc-depth=2 -V geometry:margin=2cm \

@@ -1,7 +1,7 @@
 # gfx short words for the Web
 
 The web build has the same `gfx` short words as the Linux build
-([GFX.md](GFX.md)), drawn on an HTML canvas. A game written with them
+([07_GFX.md](07_GFX.md)), drawn on an HTML canvas. A game written with them
 runs unchanged in both: `examples/games/gfx_breakout.fs` is loaded as is
 by `ports/web/gfx_breakout.html`, `examples/music/gfx_drums.fs` by
 `ports/web/gfx_drums.html`, `examples/music/fm/gfx_fm.fs` (an FM
@@ -34,7 +34,7 @@ text and of the page, as `SCREEN 7,4` on a Thomson TO7 (`7 4
 console-colors`: white on blue; 0 to 15 are the colors of `ink`, another
 number is `$rrggbb`, -1 keeps one as it is); the browser keeps them for
 the next visit (localStorage `lugcon-colors`). `gfx-tic80` gives the
-words of TIC-80 here too (see [GFX.md](GFX.md)), with `TSTAMP` missing.
+words of TIC-80 here too (see [07_GFX.md](07_GFX.md)), with `TSTAMP` missing.
 
 The web build has the layers of Linux (`layers`, `layers-all`,
 `layers-base`, `without`, `which`): `terminal.html` starts as a bare
@@ -95,7 +95,7 @@ the taps into flags.
 ## What exists
 
 These words have the same names and stack effects as on Linux, see
-[GFX-words.md](GFX-words.md) for what each one does:
+[09_GFX-words.md](09_GFX-words.md) for what each one does:
 
 * Screen:
   `screen close-screen screen-open? zoom width height title fullscreen cursor`
@@ -150,7 +150,7 @@ These words have the same names and stack effects as on Linux, see
   queue more than two seconds long is not extended. A `drum-hit` plays
   at once over the other sounds, with at most 24 sounds alive.
 * **Tunes** (`gfx-abc`, the reader of ABC notation, see
-  [GFX.md](GFX.md)) have the same words as on Linux:
+  [07_GFX.md](07_GFX.md)) have the same words as on Linux:
   `abc abc-play abc-loop tune-play tune-loop tune-stop tune-playing? tune-bpm tune-program tune-ms tune-notes`,
   but there is no MIDI synthesizer or soundfont in a browser. Each note
   is played by an oscillator (the triangle wave, or the one chosen with

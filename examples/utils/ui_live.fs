@@ -23,7 +23,7 @@
 \ A screen the code opens (gfx, TIC-80) is a window of the size asked. In the
 \ browser, the box "Run windowed" says so (ui-screen-window); untick it and the
 \ screen takes the whole page.
-\   lugforth examples/utils/ui_live.fs     (needs a ui library: docs/en/UI.md)
+\   lugforth examples/utils/ui_live.fs     (needs a ui library: docs/en/10_UI.md)
 \   terminal.html?run=ui_live.fs           (the web build)
 \ Each Run keeps the words it defined, as the prompt does.
 \ Menus: File (Load, Save, Clear window, Run, Quit), Settings (Color syntax: default,
@@ -144,7 +144,7 @@ create w-themes #themes cells allot   w-themes #themes cells 0 fill
 \ In the browser, the page of the manual on GitHub (the build carries no copy). Elsewhere the
 \ file of the repository, when it is near enough, in a window of its own: it is read once.
 : manual-url ( -- a n )   s" https://github.com/luginf/lugforth/blob/main/docs/en/MANUAL.md" ;
-: words-url ( -- a n )   s" https://github.com/luginf/lugforth/blob/main/docs/en/WORDS.md" ;
+: words-url ( -- a n )   s" https://github.com/luginf/lugforth/blob/main/docs/en/12_WORDS.md" ;
 : site-url ( -- a n )   s" https://luginf.github.io/lugforth/" ;
 0 value manual-a   0 value manual-n
 [defined] web [if]

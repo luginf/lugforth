@@ -18,7 +18,7 @@
 \ its look), their texts padded to one width; the pages (the keys, the functions) are sets of buttons,
 \ one shown at a time. The history is a panel that unfolds, folded at first.
 \   lugforth examples/utils/rpn/ui_rpn.fs
-\ Needs a ui library (make -C ports/iup, docs/en/UI.md).
+\ Needs a ui library (make -C ports/iup, docs/en/10_UI.md).
 \ Keys: digits and . type a number, space or Enter pushes it (with nothing typed,
 \ Enter duplicates the top), + - * / ^ work on the stack, s swap, d drop, u dup, n neg,
 \ c clear, Backspace erases, h the history, Esc quits (the numeric keypad too). FN shows the other functions;

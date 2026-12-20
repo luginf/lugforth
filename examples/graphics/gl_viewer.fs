@@ -17,7 +17,7 @@
 \ its MTL file (the mtllib line) is read from the same folder.
 \   lugforth examples/graphics/gl_viewer.fs
 \ In the 3D window: drag to turn, the wheel zooms, Esc leaves. Linux only
-\ (it needs the two windows at once); see docs/en/GL.md.
+\ (it needs the two windows at once); see docs/en/11_GL.md.
 
 opengl also ui
 include gl_scene.fs

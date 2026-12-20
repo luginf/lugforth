@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Writes docs/en/WORDS.md, a reference of the words of Lugforth.
+"""Writes docs/en/12_WORDS.md, a reference of the words of Lugforth.
 
 The list of words is taken from the real interpreters (out/posix/lugforth, and
 out/web/lugforth.js run by node), so it is exact. Each word is described from
@@ -362,7 +362,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
   ESP32, so it also covers hardware words that this build does not have.
 * [ANS Forth standard](https://forth-standard.org/standard/words), for the
   standard words.
-* The SDL2 words are in [docs/en/GFX-words.md](GFX-words.md).
+* The SDL2 words are in [docs/en/09_GFX-words.md](09_GFX-words.md).
 ''')
 
     # ---- forth ----
@@ -426,8 +426,33 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
     for v in ['web', 'internals']:
         ws = [w for w in wown.get(v, []) if w.lower() not in set(x.lower() for x in pown.get(v, []))]
         vocab_section('The `%s` vocabulary (web only)' % v, '', ws, 'W')
-    open(ROOT + 'docs/en/WORDS.md', 'w').write('\n'.join(T) + '\n')
-    print('wrote docs/en/WORDS.md:', total, 'forth words;', stats)
+    open(ROOT + 'docs/en/12_WORDS.md', 'w').write('\n'.join(T) + '\n')
+    print('wrote docs/en/12_WORDS.md:', total, 'forth words;', stats)
+    write_french(ROOT + 'docs/en/12_WORDS.md', ROOT + 'docs/fr/12_WORDS_fr.md')
+    print('wrote docs/fr/12_WORDS_fr.md')
+
+FRENCH_HEAD = """# Les mots de Lugforth
+
+La référence de tous les mots, tels que les interpréteurs les énumèrent.
+**Les descriptions sont en anglais.** Colonnes : **Word** le mot,
+**Stack** son effet sur la pile, **What it does** ce qu'il fait, **P**
+version Linux, **W** version web, **Layer** sa couche sous Linux. Les
+mots graphiques, de fenêtres et OpenGL ont leurs propres chapitres,
+comme les primitives, avec leur code en C et en Forth.
+
+"""
+
+def write_french(src, dst):
+    """The French twin of the list: the titles and a short introduction in French, the tables as
+    they are (the descriptions of the words come from English sources). A chapter of the manual
+    (docs/fr/MANUAL_fr.md is built from the chapters by tools/make_manual.fs)."""
+    text = open(src, encoding='utf-8').read()
+    body = text[text.index('## The `forth` vocabulary'):]
+    body = re.sub(r'^## The `(\S+)` vocabulary \(Linux\)$', r'## Le vocabulaire `\1` (Linux)', body, flags=re.M)
+    body = re.sub(r'^## The `(\S+)` vocabulary \(web only\)$', r'## Le vocabulaire `\1` (web seulement)', body, flags=re.M)
+    body = body.replace('## The `forth` vocabulary', '## Le vocabulaire `forth`')
+    body = re.sub(r'^([0-9]+) words\. .*$', r'\1 mots.', body, flags=re.M)
+    open(dst, 'w', encoding='utf-8').write(FRENCH_HEAD + body)
 
 ANS_DOC_OK = set()
 if __name__ == '__main__':

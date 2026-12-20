@@ -141,7 +141,7 @@ and `SND-QUEUED` (a queue of stereo frames played with the mixer's sound), `UNIX
 ## Graphics: the gfx words
 
 The vocabulary `gfx` has the same short words as Linux
-(`docs/en/GFX-words.md`) and the web (`docs/en/GFX-web.md`). So
+(`docs/en/09_GFX-words.md`) and the web (`docs/en/08_GFX-web.md`). So
 `examples/games/gfx_breakout.fs` runs unchanged, sent over the serial line:
 
 ```sh

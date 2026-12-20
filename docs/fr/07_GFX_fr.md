@@ -1,6 +1,6 @@
 # gfx : graphisme, touches et son (SDL2 sous POSIX)
 
-*Traduction française de [docs/en/GFX.md](../en/GFX.md) (la version
+*Traduction française de [docs/en/07_GFX.md](../en/07_GFX.md) (la version
 anglaise fait foi).*
 
 Fenêtres, dessin, clavier, souris, images, texte et son pour les jeux,
@@ -33,8 +33,8 @@ tournent aussi dans le navigateur.
 (voir [Noms](#noms)). Les mêmes mots courts tournent sans SDL sur les
 cartes, sous DOS et sur le web.
 
-Tous les mots: [GFX-words.md](GFX-words_fr.md). Les mots courts
-existent aussi dans la version web, voir [GFX-web.md](GFX-web_fr.md).
+Tous les mots: [09_GFX-words.md](09_GFX-words_fr.md). Les mots courts
+existent aussi dans la version web, voir [08_GFX-web.md](08_GFX-web_fr.md).
 
 ## Noms
 

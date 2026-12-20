@@ -7,7 +7,7 @@ navigateur, sur Haiku / RenkuOS, sur Android (une application, ou compilé dans 
 x86-64 via UEFI) et sous DOS (386 et plus, l'invite en mode texte pour l'instant).
 
 Site: [luginf.github.io/lugforth](https://luginf.github.io/lugforth/) -
-[Manuel](docs/fr/MANUAL_fr.md) - [Référence des mots](docs/en/WORDS.md) (en anglais)
+[Manuel](docs/fr/MANUAL_fr.md) - [Référence des mots](docs/en/12_WORDS.md) (en anglais)
 
 > **Conformité au standard:** Lugforth passe toute la
 > [suite de tests Forth 2012](https://github.com/gerryjackson/forth2012-test-suite)
@@ -50,7 +50,7 @@ Le détail de chacun est dans le [manuel](docs/fr/MANUAL_fr.md).
 
 * [docs/fr/MANUAL_fr.md](docs/fr/MANUAL_fr.md): un tutoriel dans l'esprit de Starting Forth, puis l'usage, les
   éditeurs, les exemples, les ports, la compilation
-* [docs/en/WORDS.md](docs/en/WORDS.md): référence des mots (en anglais, générée)
+* [docs/en/12_WORDS.md](docs/en/12_WORDS.md): référence des mots (en anglais, générée)
 * [docs/fr/](docs/fr/README_fr.md): toute la documentation en français
 * [docs/en/dev/](docs/fr/dev/README_fr.md): notes pour les développeurs (architecture, fonctionnalités, ports, pièges,
   idées), [en français](docs/fr/dev/README_fr.md)

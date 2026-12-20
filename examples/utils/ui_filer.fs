@@ -13,7 +13,7 @@
 \ limitations under the License.
 
 \ A file manager with two panels, after Midnight Commander and xfe, in a window of the
-\ ui words (docs/en/UI.md). The last panel you clicked is the active one: Copy and Move
+\ ui words (docs/en/10_UI.md). The last panel you clicked is the active one: Copy and Move
 \ send the chosen line to the folder of the other panel.
 \   lugforth examples/utils/ui_filer.fs
 \ A folder is shown [in brackets], a line ".." goes up. A double click (or Open, or Enter)

@@ -158,7 +158,7 @@ names. Decided:
   2026-10-29, the `snd` vocabulary idea is dropped).
 - `graphic` (drawing at the prompt) is already half of this neutral
   layer; reconcile them.
-- The docs (`GFX.md`, `GFX-words.md`, `GFX-web.md`) become graphics
+- The docs (`07_GFX.md`, `09_GFX-words.md`, `08_GFX-web.md`) become graphics
   docs with a section for the SDL2 bindings.
 
 Done on 2026-11-06: the vocabulary is `gfx` (posix, web, the boards and
@@ -175,7 +175,7 @@ hidden vocabulary `sdl2` of the esp32 and pico ABC players, and the
 boards and the web they only select `gfx`: `gfx-image`, `gfx-font`,
 `gfx-sound` (old names `sdl2-image`, `sdl2-ttf`, `sdl2-mixer` kept; no
 `gfx-font` on the web, which has no text words); the table "Names" of
-GFX.md says what each does where. Still open: `graphic` and `gfx` are
+07_GFX.md says what each does where. Still open: `graphic` and `gfx` are
 one layer in practice (`graphic` loads `gfx`), the screen size below.
 
 Open, for later: where the screen size is defined. Programs assume a
@@ -249,7 +249,7 @@ core):
 |---|---|---|
 | core: `common/`, `ports/posix`, `ports/web` | 12985 | 17292 (+33 %) |
 | `examples/` (`.fs`) | 19739 | 25279 (+28 %) |
-| `docs/en` (WORDS.md excluded) | 5094 | 6768 (+33 %) |
+| `docs/en` (12_WORDS.md excluded) | 5094 | 6768 (+33 %) |
 
 89 commits in November; 1575 words in 20 vocabularies at the prompt.
 

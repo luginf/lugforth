@@ -23,7 +23,7 @@ version) sont dans [CLAUDE.md](../../../CLAUDE.md) à la racine du dépôt.
 | [IDEAS.md](IDEAS_fr.md) | questions ouvertes, idées restantes, autres Forth |
 
 Pour les utilisateurs: [MANUAL.md](../MANUAL_fr.md) (tutoriel et
-référence), [WORDS.md](../../en/WORDS.md) (tous les mots, en anglais),
+référence), [12_WORDS.md](../../en/12_WORDS.md) (tous les mots, en anglais),
 [docs/pages](../../pages) (le site web),
 [attic/oldsite](../../../attic/oldsite/README.md) (les pages héritées
 d'uEforth).

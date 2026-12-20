@@ -61,6 +61,9 @@ if MUSL_ENABLED:
 import glob
 LIB_FILES = ['$src/lib/MANIFEST', '$src/tools/pack_lib.fs'] + sorted(
     '$src/' + f for f in glob.glob('lib/*.fs') if not f.endswith('_tests.fs'))
+# the chapters of the manual: the generated MANUAL.md files depend on them (tools/make_manual.fs)
+import glob
+MANUAL_CHAPTERS = ['$src/docs/en/MANUAL.md', '$src/docs/fr/MANUAL_fr.md'] + sorted('$src/' + f for f in glob.glob('docs/en/[0-9][0-9]_*.md') + glob.glob('docs/fr/[0-9][0-9]_*_fr.md'))
 Command('$dst/posix/lugforth-lib.zip', '$dst/posix/lugforth',
         '$dst/posix/lugforth -e include tools/pack_lib.fs -e pack-lib $dst/posix/lugforth-lib.zip bye '
         '< /dev/null > /dev/null && chmod 644 $dst/posix/lugforth-lib.zip', implicit=LIB_FILES)
@@ -113,6 +116,16 @@ Alias('posix', ' '.join([
               '$dst/posix/lugforth ports/posix/lug_tests.fs '
               '< /dev/null > $dst/tests/posix_lug_test.out 2>&1 && '
               'grep -q "lug_tests: all ok" $dst/tests/posix_lug_test.out'),
+  # the whole manual (docs/en/MANUAL.md, docs/fr/MANUAL_fr.md) is generated from its chapters: it must be up to date
+  TestCommand('$dst/tests/posix_manual_test.out',
+              '$dst/posix/lugforth $src/tools/make_manual.fs $src/docs/CHAPTERS',
+              '$dst/posix/lugforth -e include tools/make_manual.fs '
+              '-e \'s" $dst/tests/MANUAL.en.md" 0 manual-to\' -e \'s" $dst/tests/MANUAL.fr.md" -1 manual-to\' -e bye '
+              '< /dev/null > /dev/null 2>&1 && '
+              'cmp docs/en/MANUAL.md $dst/tests/MANUAL.en.md && cmp docs/fr/MANUAL_fr.md $dst/tests/MANUAL.fr.md '
+              '&& echo "manual up to date" > $dst/tests/posix_manual_test.out '
+              '|| (echo "docs/en/MANUAL.md or docs/fr/MANUAL_fr.md is out of date: lugforth -e include tools/make_manual.fs -e make-manuals bye" ; exit 1)',
+              implicit=MANUAL_CHAPTERS),
   # A position independent binary (Termux: Android wants one; macOS: all its binaries) is
   # loaded elsewhere at each run: restore must then refuse the image of another run
   # instead of jumping into it.

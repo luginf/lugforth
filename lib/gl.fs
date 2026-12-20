@@ -13,7 +13,7 @@
 \ limitations under the License.
 
 ( 3D words common to OpenGL ES 3.0, here through SDL2, and to WebGL 2,
-  ports/web/gl.fs. See docs/en/GL.md. )
+  ports/web/gl.fs. See docs/en/11_GL.md. )
 \
 \   opengl                  \ load: the vocabulary opengl, over gfx
 \   640 480 gl-screen
