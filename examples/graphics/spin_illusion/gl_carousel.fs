@@ -13,7 +13,7 @@
 \ limitations under the License.
 
 \ An illusion: a carousel that turns one way or the other, as you look at it.
-\   lugforth examples/graphics/gl_carousel.fs
+\   lugforth examples/graphics/spin_illusion/gl_carousel.fs
 \ Left, Right: push the spin that way (the front of the carousel, as the
 \ program means it); through the stop, it turns the other way.  Space: reverses.
 \ Up, Down: the tilt, from above, through flat (where it flips most easily)

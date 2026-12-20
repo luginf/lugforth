@@ -2454,7 +2454,7 @@ ordinateurs : son `README.md`.
   cadre), la page web dans Chromium sans écran. Pas essayé : Haiku,
   Windows.
 
-## L'illusion du carrousel (examples/graphics/gl_carousel.fs) - 2026-12-16
+## L'illusion du carrousel (examples/graphics/spin_illusion/gl_carousel.fs) - 2026-12-16
 
 Un carrousel qui semble tourner dans un sens ou dans l'autre, d'après
 une vidéo (« Reverse the spin », FlipSight ; vue seulement par ses
@@ -2473,7 +2473,7 @@ sombre, dessiné en premier). Essayé sous Xvfb (Mesa llvmpipe) :
 captures, `gl-error` 0 ; les touches, une vraie carte graphique et le
 web non essayés (pas de page web).
 
-### La flèche (examples/graphics/gl_arrow.fs) - 2026-12-19
+### La flèche (examples/graphics/spin_illusion/gl_arrow.fs) - 2026-12-19
 
 La même illusion avec une flèche en 3D, d'après une vidéo du mainteneur
 (un short YouTube; la page n'a pas pu être lue d'ici, seule une image
@@ -2487,6 +2487,23 @@ l'intérieur. Mêmes touches que le carrousel sauf `p`. Vue sous Xvfb
 (Mesa): captures sous plusieurs angles; le basculement pour un oeil,
 un vrai GPU et la version web pas essayés. La vidéo elle-même n'a pas
 été vue: c'est une supposition d'après l'image.
+
+### Le bol (examples/graphics/spin_illusion/gl_bowl.fs) - 2026-12-20
+
+D'après une image fixe du mainteneur : une boule bleue granuleuse
+coupée par une couronne de pointes, un fin trait jaune le long de la
+coupe. Les trois illusions de rotation (carrousel, flèche, bol) sont
+maintenant dans `examples/graphics/spin_illusion/`. 140000 points tirés
+uniformément sur la boule unité, gardés s'ils sont sous le bord
+`y = low + (high - low) * (1 - |sin(2.5 a)|)` (5 pointes, pointues en
+haut, rondes dans les creux ; `a` l'angle autour de la verticale) ; la
+teinte de chaque point (du bleu sombre au clair) vient d'un hachage de
+sa place dans le vertex shader. Le bord est une ligne brisée de 160
+segments, en trois largeurs de jaune. Mêmes touches que la flèche. Vu
+sous Xvfb (Mesa) : captures, aucune erreur. Un vrai GPU, la façon dont
+elle bascule pour un œil et la version web ne sont pas essayés. Piège :
+un commentaire `( )` qui contient une `)` se termine trop tôt (la
+formule du bord) : le chargement échouait par un dépassement de pile.
 
 ## Le plateau « wobbly » des échecs et des dames - 2026-12-16
 
@@ -2747,3 +2764,136 @@ Pièges rencontrés : une chaîne de `s\"` est coupée à 255 caractères (l'en-
 disparaissait sans erreur : il est écrit en petits morceaux) ; un
 chapitre absent (`12_WORDS_fr.md` pas encore fait) arrêtait l'outil
 sans bruit sous `-e`, jusqu'à ce qu'il dise quel fichier il ne peut lire.
+
+## Émulateur YM2612 (examples/music/ym2612) - 2026-12-20
+
+Demandé par le mainteneur pour tester des générateurs de son plus tard :
+`ym2612.fs`, un Yamaha YM2612 (OPN2) en Forth standard (lugforth,
+lugforth-mini et gforth, même résultat). Six canaux de quatre
+opérateurs, les huit algorithmes, le feedback, le détune et le
+multiplicateur, l'enveloppe (taux, key scaling, niveau de sustain,
+SSG-EG), le LFO, les timers A et B, le CSM, le mode du canal 3 et le DAC,
+pilotés par les registres du chip (`ym!`, `ym2!`) ou par `ym-patch` et
+`ym-note!`. Écrit d'après les descriptions publiques du chip, **pas**
+d'après le code d'un autre émulateur. Sur la licence : le fichier
+`ymfm_opn.cpp` indiqué par le mainteneur, dans Furnace (GPL), est sous
+BSD 3 clauses (Aaron Giles, 2021) : on pourrait lui emprunter avec sa
+notice dans `NOTICE` ; rien n'a été emprunté, et seuls son en-tête et
+ses premières lignes ont été lus. Les deux tables de sinus viennent de
+leurs formules (données en tête du fichier). Les tables de détune et
+d'enveloppe sont les tables publiques du chip.
+- Tests (`ym2612_tests.fs`, 36 vérifications, dans `make -C examples
+  test-ports`) : hauteur par passages à zéro (La3, La4, La5), MUL, DT, TL
+  (24 dB), release, attaque, pan, chaque algorithme, feedback, LFO,
+  SSG-EG 9 et 11, timer A, DAC. `ym2612_wav.fs` écrit `ym2612_demo.wav`
+  (10 s en 1,5 s).
+- NON vérifié : le son contre un vrai chip ou un émulateur de référence
+  (pas au bit près : le LFO suit des profondeurs documentées, le SSG-EG
+  est la partie la moins sûre), la qualité à l'oreille (seuls la hauteur,
+  les niveaux et la forme des enveloppes ont été contrôlés), les cellules
+  de 32 bits du web (non essayé), l'horloge PAL.
+- Pièges rencontrés : `r@` dans une boucle `do` est l'indice de la boucle
+  (un remplissage de tableau plantait) ; une `)` dans un commentaire
+  `( )` le termine ; les drapeaux d'un mixage stéréo demandent un
+  `else drop`.
+
+### Lecteur VGM (examples/music/ym2612/vgm.fs) - 2026-12-20
+
+Sur demande du mainteneur (« pourrais-tu lire des fichiers VGM ? ») :
+`vgm.fs` lit un fichier VGM (version 1.x, non compressé) et le joue dans
+un fichier WAV avec `ym2612.fs` et un petit SN76489 (`sn76489.fs`, trois
+carrés et un bruit : le PSG de la Mega Drive, 4 bits d'atténuation,
+registre à décalage de 16 bits du bruit), car les fichiers de la Mega
+Drive utilisent les deux. Les horloges viennent de l'en-tête, la boucle
+est suivie `vgm-loops` fois, les blocs de données PCM et les commandes
+`8n` alimentent le DAC, les commandes des autres chips sont sautées
+d'après leur taille. Le WAV est au taux du YM2612 (53267 Hz), donc pas de
+rééchantillonnage. `wav.fs` est l'écrivain.
+- Essayé sur `garvalf_-_seg_-_temple_of_manasa.vgm` (VGM 1.60, 138 s,
+  YM2612 + SN76489) : joué en 68 s (deux fois le temps réel, 6 canaux),
+  sans écrêtage, niveau régulier ; le rendu n'a PAS été jugé (seule la
+  première démo a été écoutée par le mainteneur). `vgm_tests.fs` (4
+  vérifications, VGM fabriqués, hauteur comptée dans le WAV) passe sous
+  lugforth, lugforth-mini et gforth ; il écrit dans `/tmp/claude/`
+  (`make test-ports` le crée).
+- Pas fait : .vgz (gzip), les autres chips, la lecture en temps réel, les
+  tags GD3.
+- Le SN76489 n'est pas comparé à un vrai chip (hauteur seulement) ; son
+  niveau face à la FM est une estimation (crête 1300 contre 8191).
+
+### Comparaison avec un mp3 du même morceau - 2026-12-20
+
+Le mainteneur a donné un mp3 de `temple_of_manasa` fait par un autre
+moteur de rendu (162 s, avec un fondu ; le VGM fait 138 s) et demandé
+des corrections. Mesures (30 premières secondes de chacun, mono,
+spectre de Welch en 29 bandes logarithmiques, sans alignement : les deux
+formes d'onde ne se corrèlent pas, donc l'arrangement ou le tempo diffère,
+ou les phases du LFO) :
+- Le fichier n'utilise que le YM2612 (4 écritures au PSG, toutes des
+  silences), pas de PCM, le LFO une fois (`$22` = 8) avec FMS 1 et 2 et
+  AMS 1 sur quelques canaux, SSG-EG de forme 9 une fois, pan à droite
+  sur certains canaux.
+- Niveau et forme concordent à 3 dB près (écart 3 dB, décalage -1,5 dB) ;
+  le mien est 3 à 5 dB plus faible entre 1,6 et 7,6 kHz et 2 dB plus fort
+  sous 200 Hz. Essayés sans gain net : une modulation deux fois plus
+  profonde (`ym-mod-shift` 0 : écart 3,16 dB contre 3,08), plus ou moins
+  de feedback (pire), le DAC de 9 bits et la marche autour de zéro
+  (`ym-dac-bits`, `ym-ladder` : moins de 0,5 dB). Les valeurs par défaut
+  sont gardées.
+- Les partiels de la basse sont environ 1 pour cent plus bas dans le mp3
+  (87,0 contre 87,5 Hz, 172,3 contre 172,9) : l'horloge PAL (7600489 Hz)
+  donnerait 0,9 pour cent. L'en-tête dit NTSC (7670454), donc le fichier
+  est joué à cette horloge ; `vgm-clock` en impose une autre.
+- Donc aucun défaut n'a été trouvé que ces mesures puissent montrer : il
+  faudrait un émulateur de référence ou un enregistrement du vrai chip.
+  Reste non vérifié : les durées d'enveloppe face au chip, la table du
+  LFO, le SSG-EG.
+
+## Le générateur de drones et de glitches (examples/music/ym2612/ui_glitch.fs) - 2026-12-20
+
+Demandé par le mainteneur après le lecteur VGM : un petit générateur
+aléatoire de drones et de glitches, aux paramètres changés depuis une
+fenêtre (IUP). `glitch.fs` est le moteur, sans fenêtre : chaque voix
+(canaux 1 à 5) est un patch FM aléatoire (algorithme, rapports de 0,5 à
+15, modulateurs aussi forts que le dit `gl-bright`, enveloppes lentes, un
+SSG-EG une fois sur dix), sur une note de base (`gl-pitch`, 36 à 72) plus
+un intervalle, la touche enfoncée pour de bon. Tous les 256 échantillons,
+un événement arrive avec une chance `gl-density` (0 à environ 29 par
+seconde) : une voix saute de hauteur (`gl-chaos` donne l'ampleur), un
+niveau de modulateur bouge, un nouvel algorithme, un nouveau feedback,
+la touche bégaie, du bruit dans les registres DT/MUL et AR, le pan
+bascule, le LFO, ou une rafale d'octets aléatoires par le DAC. La hauteur
+dérive (`gl-drift` : une marche aléatoire bornée sur le nombre de
+fréquence). Les échantillons sont rééchantillonnés par interpolation
+linéaire des 53267 Hz du chip vers la file mono de SDL à 44100 Hz
+(`audio-queue`). `ui_glitch.fs` est la fenêtre : sept curseurs et les
+boutons Start / Stop, New drone, Glitch!, Dice, et le menu File > Save
+10 s as WAV (les dix secondes suivantes, calculées d'un coup, sans son
+pendant ce temps). Toutes les 20 ms, `ui-after` remplit la file jusqu'à
+100 ms.
+- Essayé sous Xvfb avec xdotool (clics sur les boutons) et
+  `SDL_AUDIODRIVER=disk` : 15 s de son continu, aucun sous-débit après le
+  départ, crête 19800 sur 32767. Le calcul coûte environ un tiers du
+  temps réel avec 4 voix. La sauvegarde WAV par le sélecteur de fichier,
+  les curseurs à la souris, Windows, le web et le son à l'oreille : non
+  essayés. `glitch_tests.fs` (6 vérifications) passe sous lugforth, mini
+  et gforth.
+- Pièges rencontrés : après `ui`, `gfx` cache les mots de ui : écrire
+  `also gfx` puis `also forth definitions previous` ; un état gardé dans
+  des variables (celui du rééchantillonneur) doit être remis à zéro par
+  le mot qui démarre un son, sinon la même graine ne donne pas le même
+  son.
+
+### Voix manquantes : le registre de touche - 2026-12-20
+
+Le mainteneur a entendu des voix manquantes et de mauvaises répétitions
+dans le rendu du VGM. La première cause était un vrai bogue : le registre
+`$28` code les canaux 0 1 2 par 0 1 2 et les canaux 3 4 5 par 4 5 6, et le
+code retirait 3 au lieu de 1, si bien que les canaux 4 à 6 déclenchaient
+les mauvais. Corrigé, avec un test (`t-channels` : chaque canal sonne, et
+lui seul). Après la correction, le rendu est 2 dB plus fort de 70 Hz à
+1,6 kHz face au mp3, et 5 à 17 dB plus fort au-dessus de 3 kHz (le mp3
+est filtré passe-bas, la sortie du chip aussi, et rien de cela n'est
+modélisé). Les répétitions (boucles) ne sont pas encore expliquées : le
+fichier boucle à 122,88 s, `vgm-loops` et `vgm-limit` diffèrent peut-être
+du lecteur qui a fait le mp3.

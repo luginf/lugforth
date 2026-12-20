@@ -2476,7 +2476,7 @@ disagreed, levels and the self play tool: its `README.md`.
   playing after, Quitter), SDL under Xvfb (English rules fit the box),
   the web page in headless Chromium. Not tried: Haiku, Windows.
 
-## The carousel illusion (examples/graphics/gl_carousel.fs) - 2026-12-16
+## The carousel illusion (examples/graphics/spin_illusion/gl_carousel.fs) - 2026-12-16
 
 A carousel that seems to turn one way or the other, after a video
 ("Reverse the spin", FlipSight; seen from its still images only). The
@@ -2493,7 +2493,7 @@ the depth (the back smaller and darker, drawn first). Tried under Xvfb
 (Mesa llvmpipe): screenshots, `gl-error` 0; the keys, a real GPU and
 the web build not tried (no web page).
 
-### The arrow (examples/graphics/gl_arrow.fs) - 2026-12-19
+### The arrow (examples/graphics/spin_illusion/gl_arrow.fs) - 2026-12-19
 
 The same illusion with a 3D arrow, after a video of the maintainer
 (a short on YouTube; the page could not be read from here, only a still
@@ -2506,6 +2506,22 @@ a little. Same keys as the carousel but `p`. Seen under Xvfb (Mesa):
 screenshots at several angles; the way it flips for an eye, a real GPU
 and the web build not tried. The video itself was not seen: this is a
 guess from the picture.
+
+### The bowl (examples/graphics/spin_illusion/gl_bowl.fs) - 2026-12-20
+
+After a still image from the maintainer: a speckled blue ball cut by a
+crown of peaks, a thin yellow line along the cut. The three spin
+illusions (carousel, arrow, bowl) now sit in
+`examples/graphics/spin_illusion/`. 140000 points drawn uniformly on the
+unit ball, kept when under the edge `y = low + (high - low) * (1 -
+|sin(2.5 a)|)` (5 peaks, pointed on top, round in the valleys; `a` the
+angle round the vertical); the shade of each point (dark to light blue)
+comes from a hash of its place in the vertex shader. The edge is a
+polyline of 160 segments, three widths of yellow. Same keys as the
+arrow. Seen under Xvfb (Mesa): screenshots, no error. A real GPU, the
+way it flips for an eye and the web build not tried. Trap: a `( )`
+comment holding a `)` ends early (the formula of the edge): the load
+failed with a stack underflow.
 
 ## The board "wobbly" of chess and draughts - 2026-12-16
 
@@ -2776,3 +2792,123 @@ Traps met: a string of `s\"` is cut at 255 characters (the header went
 missing without an error: it is written in short pieces); a chapter
 missing (`12_WORDS_fr.md` was not made yet) stopped the tool silently
 under `-e` until it said which file it could not read.
+
+## YM2612 emulator (examples/music/ym2612) - 2026-12-20
+
+Asked by the maintainer to test sound generators later: `ym2612.fs`, a
+Yamaha YM2612 (OPN2) in plain Forth (lugforth, lugforth-mini and gforth,
+the same result). Six channels of four operators, the eight algorithms,
+feedback, detune and multiplier, the envelope (rates, key scaling,
+sustain level, SSG-EG), the LFO, timers A and B, CSM, the channel 3 mode
+and the DAC, driven through the registers of the chip (`ym!`, `ym2!`)
+or by `ym-patch` and `ym-note!`. Written from the public descriptions of
+the chip, **not** from the code of another emulator. On the licence:
+the file `ymfm_opn.cpp` that the maintainer linked, in Furnace (GPL), is
+under BSD 3 clauses (Aaron Giles, 2021): borrowing from it would be
+allowed with its notice in `NOTICE`; nothing was borrowed, and only its
+header and the first lines were read. The two sine tables come from
+their formulas (given in the header). The detune and envelope tables
+are the public ones of the chip.
+- Tests (`ym2612_tests.fs`, 36 checks, in `make -C examples test-ports`):
+  pitch by zero crossings (A3, A4, A5), MUL, DT, TL (24 dB), release,
+  attack, pan, every algorithm, feedback, LFO, SSG-EG 9 and 11, timer A,
+  DAC. `ym2612_wav.fs` writes `ym2612_demo.wav` (10 s in 1.5 s).
+- NOT verified: the sound against a real chip or a reference emulator
+  (not bit for bit: the LFO uses documented depths, the SSG-EG is the
+  least sure part), the quality by ear (only the pitch, the levels and
+  the shape of the envelopes were checked), the 32-bit cells of the web
+  (not run there), PAL clock.
+- Traps met: `r@` inside a `do` loop is the loop index (an array filler
+  crashed); a `)` inside a `( )` comment ends it; the flags of a stereo
+  mix need an `else drop`.
+
+### VGM player (examples/music/ym2612/vgm.fs) - 2026-12-20
+
+After the maintainer's request ("could you read VGM files?"): `vgm.fs`
+reads a VGM file (version 1.x, not gzipped) and plays it into a WAV file
+with `ym2612.fs` and a small SN76489 (`sn76489.fs`, three squares and a
+noise: the PSG of the Mega Drive, 4 bits of attenuation, the 16 bit
+shift register of the noise), because the files of the Mega Drive use
+both. The clocks come from the header, the loop offset is followed
+`vgm-loops` times, the PCM data blocks and the `8n` commands feed the
+DAC, the commands of other chips are skipped by size. The WAV is at the
+rate of the YM2612 (53267 Hz), so no resampling. `wav.fs` is the writer.
+- Tried on `garvalf_-_seg_-_temple_of_manasa.vgm` (VGM 1.60, 138 s,
+  YM2612 + SN76489): played in 68 s (twice real time, 6 channels), no
+  clipping, an even level; how it sounds was NOT judged (only the first
+  demo was heard by the maintainer). `vgm_tests.fs` (4 checks, made VGM
+  files, pitch counted in the WAV) passes under lugforth, lugforth-mini
+  and gforth; it writes to `/tmp/claude/` (`make test-ports` makes it).
+- Not done: .vgz (gzip), other chips, real time playback, the GD3 tags.
+- The SN76489 is untested against a real chip (pitch only); its level
+  against the FM is a guess (peak 1300 against 8191).
+
+### Comparing with an mp3 of the same tune - 2026-12-20
+
+The maintainer gave an mp3 of `temple_of_manasa` made by another
+renderer (162 s, with a fade; the VGM is 138 s) and asked for
+corrections. What was measured (first 30 s of each, mono, Welch spectrum
+in 29 log bands, no alignment: the two waveforms do not correlate, so
+the arrangement or the timing differs, or the LFO phases):
+- The file uses the YM2612 only (4 writes to the PSG, all silence), no
+  PCM, the LFO once (`$22` = 8) with FMS 1 and 2 and AMS 1 on a few
+  channels, SSG-EG shape 9 once, pan to the right on some channels.
+- Level and shape agree within 3 dB (spread, offset -1.5 dB); mine is
+  3 to 5 dB weaker between 1.6 and 7.6 kHz and 2 dB stronger below
+  200 Hz. Tried, without a clear gain: modulation twice as deep
+  (`ym-mod-shift` 0: spread 3.16 dB against 3.08), more or less feedback
+  (worse), the 9 bit DAC and the step round zero (`ym-dac-bits`,
+  `ym-ladder`: under 0.5 dB). The defaults are kept.
+- The partials of the bass are about 1 percent lower in the mp3
+  (87.0 against 87.5 Hz, 172.3 against 172.9): the PAL clock (7600489
+  Hz) would give 0.9 percent. The header says NTSC (7670454), so the file
+  is played at that clock; `vgm-clock` sets another one.
+- So no defect was found that these measurements could show: a
+  reference emulator or a recording of the real chip would be needed.
+  What stays unverified: the envelope times against the chip, the LFO
+  table, the SSG-EG.
+
+## The drone and glitch generator (examples/music/ym2612/ui_glitch.fs) - 2026-12-20
+
+Asked by the maintainer after the VGM player: a small random generator
+of drones and glitches with parameters changed from a window (IUP).
+`glitch.fs` is the engine, with no window: each voice (channels 1 to 5)
+is a random FM patch (algorithm, ratios among 0.5 to 15, modulators as
+loud as `gl-bright` says, slow envelopes, an SSG-EG once in ten), at a
+root note (`gl-pitch`, 36 to 72) plus an interval, and key on for good.
+Every 256 samples, an event happens with a chance of `gl-density`
+(0 to about 29 a second): a voice jumps in pitch (`gl-chaos` gives the
+range), a modulator level moves, a new algorithm, a new feedback, the
+key stutters, garbage in the DT/MUL and AR registers, a pan flip, the
+LFO, or a burst of random bytes through the DAC. The pitch wanders
+(`gl-drift`: a bounded random walk on the frequency number). The
+samples are resampled by linear interpolation from the 53267 Hz of the
+chip to the 44100 Hz mono queue of SDL (`audio-queue`).
+`ui_glitch.fs` is the window: seven sliders and the buttons Start / Stop,
+New drone, Glitch!, Dice, and the menu File > Save 10 s as WAV (the next
+ten seconds, rendered at once, silent while it does). Every 20 ms
+`ui-after` tops the queue up to 100 ms.
+- Tried under Xvfb with xdotool (clicks on the buttons) and
+  `SDL_AUDIODRIVER=disk`: 15 s of continuous sound, no underrun after
+  the start, peak 19800 of 32767. Rendering costs about a third of real
+  time with 4 voices. The WAV save through the file selector, the
+  sliders by the mouse, Windows, the web, and the sound by ear: not
+  tried. `glitch_tests.fs` (6 checks) passes under lugforth, mini and
+  gforth.
+- Traps met: after `ui`, `gfx` hides the ui words: write `also gfx`
+  then `also forth definitions previous`; a state kept in variables
+  (the resampler's) must be reset by the word that starts a sound, or
+  the same seed does not give the same sound.
+
+### Missing voices: the key-on register - 2026-12-20
+
+The maintainer heard missing voices and wrong repeats in the VGM
+render. The first was a real bug: register `$28` codes the channels
+0 1 2 as 0 1 2 and the channels 3 4 5 as 4 5 6, and the code took 3 off
+instead of 1, so the channels 4 to 6 keyed the wrong ones. Fixed, with
+a test (`t-channels`: each channel sounds and only it). After the fix the
+render is 2 dB louder from 70 Hz to 1.6 kHz against the mp3, and 5 to
+17 dB louder above 3 kHz (the mp3 is low-passed, the chip's output too,
+and none of that is modelled). The repeated parts (loops) are not
+explained yet: the file loops at 122.88 s, `vgm-loops` and `vgm-limit`
+may differ from the player that made the mp3.

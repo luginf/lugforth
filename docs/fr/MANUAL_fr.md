@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.20.2
+Lugforth v2026.12.20.7
 =:;============>>
 type 'info' for help
  ok
@@ -3398,13 +3398,19 @@ Forth : voir `examples/graphics/gl_demo.fs`.
 
 ## Une illusion : le carrousel
 
-`lugforth examples/graphics/gl_carousel.fs` dessine un carrousel sans
+`lugforth examples/graphics/spin_illusion/gl_carousel.fs` dessine un carrousel sans
 indice de profondeur : il tourne dans un sens ou dans l'autre, selon ce
 que l'oeil décide. Gauche et
 droite poussent la rotation de ce côté (en passant par le point mort,
 elle repart dans l'autre sens), Espace l'inverse, haut et bas l'inclinaison, `p` montre la profondeur.
 
-`lugforth examples/graphics/gl_arrow.fs` est la même illusion avec une
+`lugforth examples/graphics/spin_illusion/gl_bowl.fs` est une boule
+granuleuse coupée par une couronne de cinq pointes, au bord lumineux et
+fin : l'intérieur, vu par l'ouverture, est dessiné comme l'extérieur,
+donc elle peut tourner dans les deux sens. Mêmes touches que la flèche.
+Les trois illusions sont dans `examples/graphics/spin_illusion/`.
+
+`lugforth examples/graphics/spin_illusion/gl_arrow.fs` est la même illusion avec une
 flèche en 3D: un contour lumineux et un pointillé, rien ne dit quel
 bout vient vers vous. Mêmes touches, sauf `p` (pas de profondeur à
 montrer).
