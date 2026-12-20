@@ -2912,3 +2912,21 @@ render is 2 dB louder from 70 Hz to 1.6 kHz against the mp3, and 5 to
 and none of that is modelled). The repeated parts (loops) are not
 explained yet: the file loops at 122.88 s, `vgm-loops` and `vgm-limit`
 may differ from the player that made the mp3.
+
+### Drone and glitch voices kept apart - 2026-12-20
+
+The first version of the generator drew every voice the same way, so a
+"drone" could have carriers at ratio 15 or an octave up and sound high.
+Now the five FM channels are split: `gl-drones` voices (the first
+channels; root note 28 to 52 plus 0, 5, 7, 12 or -5; carriers only at
+ratios 0.5, 1, 2; modulators free; key on for good; the pitch drifts and a
+modulator level breathes) and `gl-glitchers` voices (the last channels;
+silent until an event; notes from 52 up; the old ratios). The events
+touch the glitch voices only; with none, density does nothing. Each
+kind has a volume, made by adding attenuation to the TL of the carriers
+(0 to 30 dB, 0 = silent; `gl-volumes` applies it live). The numbers of
+voices apply with a new drone (the window does it when a slider moves).
+Checked: a drone alone has 99 percent of its energy under 500 Hz for
+every seed tried (a test runs 20), the window works under Xvfb with
+clicks (disk audio driver: continuous sound while the sliders move).
+Not tried by ear.

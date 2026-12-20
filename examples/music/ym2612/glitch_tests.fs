@@ -43,17 +43,37 @@ create out samples 2* allot
    0 gl-volume !  99 fresh render  peak 0=   s" volume 0 is silent" check
    60 gl-volume ! ;
 : t-density
-   0 gl-density !  0 gl-drift !  5 fresh render checksum
+   0 gl-density !  5 fresh render checksum
    100 gl-density !  5 fresh render checksum
    <>   s" density changes the sound" check
-   50 gl-density !  30 gl-drift ! ;
+   0 gl-glitchers !  0 gl-density !  5 fresh render checksum
+   100 gl-density !  5 fresh render checksum
+   =   s" with no glitch voice the density does nothing" check
+   2 gl-glitchers !  50 gl-density ! ;
 : t-voices
-   1 gl-voices !  21 fresh render peak
-   5 gl-voices !  21 fresh render peak
-   <>   s" the number of voices changes the sound" check
-   4 gl-voices ! ;
+   1 gl-drones !  21 fresh render peak
+   4 gl-drones !  21 fresh render peak
+   <>   s" the number of drone voices changes the sound" check
+   0 gl-drones !  0 gl-glitchers !  21 fresh render peak 0=   s" no voice, no sound" check
+   3 gl-drones !  2 gl-glitchers ! ;
+: t-volumes
+   100 gl-density !  0 gl-gvol !  0 gl-dvol !  8 fresh render peak 0=
+   s" both volumes at 0: silence, the glitches included" check
+   60 gl-gvol !
+   0 gl-dvol !  8 fresh render peak 0>   s" the glitches sound alone" check
+   0 gl-dvol !  0 gl-density !  8 fresh render peak
+   100 gl-dvol !  8 fresh render peak
+   <   s" the drone volume sets the level" check
+   70 gl-dvol !  50 gl-density ! ;
+\ the zero crossings of the drone alone tell its pitch: low, whatever the seed
+: crossings ( -- n )   0  samples 1- 0 do  i s@ 0< i 1+ s@ 0< 0= and if 1+ then  loop ;
+: t-low
+   0 gl-glitchers !  0 gl-density !  0 gl-pitch !
+   20 0 do  i 100 + fresh render  crossings 2 /   \ hertz, the carriers being the main partials
+      2200 <  0= if 1 fails +! ." FAIL: a drone sounds high, seed " i . cr then  loop
+   30 gl-pitch !  2 gl-glitchers ! ;
 : run-tests ( -- )
-   0 fails !  t-sound t-same t-volume t-density t-voices
+   0 fails !  t-sound t-same t-volume t-density t-voices t-volumes t-low
    fails @ 0= if ." PASS glitch" else ." FAIL glitch: " fails @ . then cr ;
 run-tests
 bye

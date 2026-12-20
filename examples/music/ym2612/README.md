@@ -16,17 +16,20 @@ and `gforth`. It is an example, not part of the interpreter.
   loop (`n vgm-loops !` plays it n more times). The commands of other chips are skipped; a `.vgz`
   must be gunzipped first. `vgm_tests.fs` makes a small VGM, plays it and counts the pitch.
 * `wav.fs`: the writer of WAV files used by both.
-* `glitch.fs`, `ui_glitch.fs`: a random drone with glitches played by the YM2612 emulator. The window
-  (`lugforth examples/music/ym2612/ui_glitch.fs`, needs a `ui` library, see `docs/en/10_UI.md`, and the
-  sound of the SDL2 build) has sliders for the density of the events, the chaos, the root note, the
-  brightness (depth of the modulation), the drift of the pitch, the number of voices and the volume;
-  buttons: Start / Stop, New drone, Glitch! (events at once), Dice (every parameter at random, then a
-  new drone), and File > Save 10 s as WAV. The engine has no window: `lugforth -e "include
+* `glitch.fs`, `ui_glitch.fs`: a random drone with glitches played by the YM2612 emulator. The five FM
+  channels are shared by two kinds of voice, kept apart: the DRONE voices (low notes, carriers at the
+  ratios 0.5 to 2, key down for good, only a slow drift of the pitch and the modulators breathing) and
+  the GLITCH voices (silent until an event fires them: a short high note with a new patch, a jump, a
+  new algorithm or feedback, garbage in the registers, the pan, the LFO, and bursts of noise through
+  the DAC). Each kind has its number of voices (0 to 5, 5 in all, the drones first) and its own
+  volume. The window (`lugforth examples/music/ym2612/ui_glitch.fs`, needs a `ui` library, see
+  `docs/en/10_UI.md`, and the sound of the SDL2 build) has sliders for the density, the chaos, the root
+  note, the brightness, the drift, the drone voices and volume, the glitch voices and volume and the
+  master volume; buttons Start / Stop, New drone, Glitch! (events at once), Dice (everything at random)
+  and File > Save 10 s as WAV. The engine has no window: `lugforth -e "include
   examples/music/ym2612/glitch.fs" -e "gl-new 20 s\" out.wav\" gl-wav" -e bye` writes 20 seconds.
-  The events: a voice jumps to another note, the modulation moves, the algorithm or the feedback
-  changes, the key stutters, garbage in the registers of an operator, the pan flips, the LFO, and a
-  burst of noise through the DAC. `glitch_tests.fs`: 6 checks (heard, no clipping, the same seed gives
-  the same sound, volume, density, voices).
+  `glitch_tests.fs`: checks of the sound, the seed, the volumes, the voices, the density and that a
+  drone stays low whatever the seed.
 
 Where it comes from: written from the public descriptions of the chip (register map, structure of the
 phase generator and of the envelope generator, the usual tables), **not** from the code of another

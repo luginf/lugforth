@@ -26,20 +26,28 @@ also forth definitions previous   \ the words of ui are in forth, those of gfx a
 
 ( ---- The widgets ---- )
 0 value s-density   0 value s-chaos   0 value s-pitch   0 value s-bright
-0 value s-drift     0 value s-voices  0 value s-volume  0 value w-status
+0 value s-drift     0 value s-drones  0 value s-glitchers  0 value s-volume
+0 value s-dvol      0 value s-gvol    0 value w-status
 0 value running   0 value building
 
+: voices@ ( slider -- n )   ui-value@ 5 * 100 / ;           \ 0 to 5
+: voices! ( n slider -- )   >r 100 * 5 / 1+ 100 min r> ui-value! ;
 : read-params ( -- )   \ the sliders into the engine
    building if exit then
    s-density ui-value@ gl-density !   s-chaos ui-value@ gl-chaos !
    s-pitch ui-value@ gl-pitch !       s-bright ui-value@ gl-bright !
    s-drift ui-value@ gl-drift !       s-volume ui-value@ gl-volume !
-   s-voices ui-value@ 4 * 100 / 1+ gl-voices ! ;
+   s-dvol ui-value@ gl-dvol !         s-gvol ui-value@ gl-gvol !
+   gl-volumes
+   s-drones voices@ s-glitchers voices@     \ the numbers of voices: a new drone if they changed
+   over gl-drones @ <>  over gl-glitchers @ <> or
+   >r gl-glitchers ! gl-drones !  r> if gl-new then ;
 : set-sliders ( -- )   \ the engine into the sliders
    gl-density @ s-density ui-value!   gl-chaos @ s-chaos ui-value!
    gl-pitch @ s-pitch ui-value!       gl-bright @ s-bright ui-value!
    gl-drift @ s-drift ui-value!       gl-volume @ s-volume ui-value!
-   gl-voices @ 1- 100 * 4 / s-voices ui-value! ;
+   gl-dvol @ s-dvol ui-value!         gl-gvol @ s-gvol ui-value!
+   gl-drones @ s-drones voices!       gl-glitchers @ s-glitchers voices! ;
 : status ( a n -- )   w-status ui-text! ;
 
 ( ---- The sound: every 20 ms the queue is topped up ---- )
@@ -61,7 +69,8 @@ defer next-feed
 : glitch-now ( -- )   read-params  gl-chaos @ 15 / 1+ 0 do gl-glitch loop ;
 : dice ( -- )   \ every parameter at random, a new drone
    101 gl-rnd s-density ui-value!   101 gl-rnd s-chaos ui-value!   101 gl-rnd s-pitch ui-value!
-   101 gl-rnd s-bright ui-value!    101 gl-rnd s-drift ui-value!   101 gl-rnd s-voices ui-value!
+   101 gl-rnd s-bright ui-value!    101 gl-rnd s-drift ui-value!
+   6 gl-rnd s-drones voices!   6 gl-rnd s-glitchers voices!
    new-drone ;
 create wav-name 512 allot   0 value wav-name#
 : save-wav ( -- )
@@ -89,13 +98,16 @@ create wav-name 512 allot   0 value wav-name#
       s" Glitch!" ['] glitch-now ui-button
       s" Dice" ['] dice ui-button
    ]ui-row
-   s" Density: how often something happens" slider to s-density
+   s" Density: how often a glitch happens" slider to s-density
    s" Chaos: how far a glitch goes" slider to s-chaos
-   s" Pitch: the root note" slider to s-pitch
+   s" Pitch: the root note of the drone" slider to s-pitch
    s" Brightness: depth of the modulation" slider to s-bright
-   s" Drift: the pitch wanders" slider to s-drift
-   s" Voices: 1 to 5" slider to s-voices
-   s" Volume" slider to s-volume
+   s" Drift: the drone wanders" slider to s-drift
+   s" Drone voices: 0 to 5" slider to s-drones
+   s" Drone volume" slider to s-dvol
+   s" Glitch voices: 0 to 5 (5 in all with the drone)" slider to s-glitchers
+   s" Glitch volume" slider to s-gvol
+   s" Master volume" slider to s-volume
    s" stopped" ui-label  ui-last to w-status
    set-sliders
    0 to building ;

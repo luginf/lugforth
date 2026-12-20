@@ -2897,3 +2897,23 @@ est filtré passe-bas, la sortie du chip aussi, et rien de cela n'est
 modélisé). Les répétitions (boucles) ne sont pas encore expliquées : le
 fichier boucle à 122,88 s, `vgm-loops` et `vgm-limit` diffèrent peut-être
 du lecteur qui a fait le mp3.
+
+### Voix de drone et de glitch séparées - 2026-12-20
+
+La première version tirait toutes les voix de la même façon : un
+« drone » pouvait avoir des porteuses au rapport 15 ou une octave plus
+haut, et sonner aigu. Maintenant les cinq canaux FM sont partagés :
+`gl-drones` voix (les premiers canaux ; note de base 28 à 52 plus 0, 5, 7,
+12 ou -5 ; porteuses seulement aux rapports 0,5, 1, 2 ; modulateurs
+libres ; touche enfoncée pour de bon ; la hauteur dérive et le niveau
+d'un modulateur respire) et `gl-glitchers` voix (les derniers canaux ;
+silencieuses jusqu'à un événement ; notes à partir de 52 ; les anciens
+rapports). Les événements ne touchent que les voix de glitch ; sans
+elles, la densité ne fait rien. Chaque sorte a un volume, fait en
+ajoutant de l'atténuation au TL des porteuses (0 à 30 dB, 0 = muet ;
+`gl-volumes` l'applique en direct). Les nombres de voix s'appliquent avec
+un nouveau drone (la fenêtre le fait quand un curseur bouge). Vérifié :
+un drone seul a 99 pour cent de son énergie sous 500 Hz pour toutes les
+graines essayées (un test en fait 20), la fenêtre marche sous Xvfb avec
+des clics (pilote audio disque : son continu pendant les curseurs). Non
+essayé à l'oreille.
