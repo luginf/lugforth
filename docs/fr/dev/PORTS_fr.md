@@ -1276,3 +1276,13 @@ les deux paires : les tests de `ui` passent. Pas vérifié sur PureDarwin.
 Attention : le pilote Cocoa (les fichiers `.m`, les frameworks) demande
 l'AppKit de macOS, que PureDarwin n'a pas : seul `make GTK=1`, avec GTK3
 et un serveur X, peut y marcher.
+
+Le pilote Cocoa sur PureDarwin (2026-12-20, l'essai du mainteneur) : les
+fichiers `.m` compilent jusqu'à `iupcocoa_calendar.m`, qui emploie des
+noms d'un AppKit plus récent (`NSDatePickerStyleClockAndCalendar`,
+`NSDatePickerElementFlagYearMonthDay`). `make OLD_COCOA=1` les définit
+comme les anciens noms (`NSClockAndCalendarDatePickerStyle`,
+`NSYearMonthDayDatePickerElementFlag`) ; `make -k` liste tous les fichiers
+qui échouent, `EXTRA_FLAGS='-DNouveau=Ancien'` en ajoute. Pas essayé là-bas
+au-delà de la première erreur : d'autres fichiers peuvent demander la même
+chose.

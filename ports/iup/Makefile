@@ -57,6 +57,15 @@ LIBS += -framework CoreFoundation
 endif
 endif
 
+# An old Cocoa (PureDarwin: before the macOS 10.14 names): make OLD_COCOA=1 gives the old names of
+# what iupcocoa_calendar.m uses. `make -k` goes on after a failed file, to list every missing name:
+# add each one to the same line as -DNew=Old, or pass it: make EXTRA_FLAGS='-DNew=Old'.
+ifneq ($(OLD_COCOA),)
+FLAGS += -DNSDatePickerStyleClockAndCalendar=NSClockAndCalendarDatePickerStyle \
+         -DNSDatePickerElementFlagYearMonthDay=NSYearMonthDayDatePickerElementFlag
+endif
+FLAGS += $(EXTRA_FLAGS)
+
 CFLAGS_IUP = -Os -fPIC -DIUP_BUILD_LIBRARY -I$(E)/include -I$(E)/src $(FLAGS)
 
 all: $(LIB)
