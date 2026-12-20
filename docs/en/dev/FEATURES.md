@@ -2945,3 +2945,15 @@ drones (`gl-drone-notes-text`, `gl-note-name`; MIDI 60 is C4). The pitch dial
 retunes the sounding drones (`gl-retune`); a change of the split makes a
 new drone. Tried under Xvfb with xdotool drags (split 3/2 to 5/0, pitch
 B1 to F2, sound continuous with the disk audio driver); not by ear.
+
+### The dials as a library - 2026-12-20
+
+The dials of the glitch generator exist as a library,
+`examples/utils/ui_dials.fs` (words `dials-init`, `dials-canvas`,
+`dials-draw`, `dial@`, `dial!`, `dial-steps!`; the names, the texts and
+the action of a change are passed as xts), with `ui_dials_demo.fs` (four
+dials) beside it. `ui_glitch.fs` holds a copy of that code: the maintainer
+prefers a program that needs only the files of its own folder to
+one shared file (no fragmentation), at the price of the repeated code,
+so a fix goes in both. Tried under Xvfb: the demo, and drags on the
+glitch window.

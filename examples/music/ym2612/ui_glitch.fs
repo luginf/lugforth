@@ -24,28 +24,74 @@ ui
 also gfx
 also forth definitions previous   \ the words of ui are in forth, those of gfx are only searched
 
-( ---- The dials: drawn on the canvas, turned by dragging up or down ---- )
-130 constant cell   32 constant dial-r   9 constant dials
-create dial-v   dials cells allot            \ each 0 to 100
+\ ---- The dials: drawn on the canvas, turned by dragging up or down; the same code as examples/utils/ui_dials.fs, copied here ----
+130 constant dial-cell   32 constant dial-r
+16 constant dial-max
+create dial-v      dial-max cells allot
+create dial-steps  dial-max cells allot
+0 value dial-n   3 value dial-cols
+0 value dial-name-xt   0 value dial-text-xt   0 value dial-change-xt
+-1 value dial-drag   0 value dial-y0   0 value dial-v0
+variable dial-cx   variable dial-cy   variable dial-deg   variable dial-sc   variable dial-ty
+
 : dial@ ( i -- v )   cells dial-v + @ ;
 : dial! ( v i -- )   cells dial-v + ! ;
-0 constant d-density   1 constant d-chaos   2 constant d-pitch   3 constant d-bright
-4 constant d-drift     5 constant d-mix     6 constant d-dvol    7 constant d-gvol    8 constant d-master
+: dial-steps! ( steps i -- )   cells dial-steps + ! ;
+: dials-init ( n cols name-xt text-xt change-xt -- )
+   to dial-change-xt  to dial-text-xt  to dial-name-xt  to dial-cols  to dial-n
+   dial-max 0 do  50 i dial!  0 i dial-steps!  loop  -1 to dial-drag ;
 
-0 value w-status   0 value w-notes   0 value running
--1 value drag-i   0 value drag-y   0 value drag-v
-variable cx   variable cy   variable deg   variable sc   variable ty
-
-: sin1000 ( deg -- n )   \ 1000 times the sine (Bhaskara's approximation, 0.2 percent)
+: dial-sin ( deg -- n )   \ 1000 times the sine (Bhaskara's approximation, 0.2 percent)
    360 mod dup 0< if 360 + then
    dup 180 >= if 180 - true else false then >r
    dup 180 swap - *
    dup 4000 * swap 40500 swap - /
    r> if negate then ;
-: dial-deg ( v -- deg )   270 100 */ 225 swap - ;          \ 225 degrees at 0, -45 at 100
+: dial-angle ( v -- deg )   270 100 */ 225 swap - ;        \ 225 degrees at 0, -45 at 100
+: dial-snap ( v i -- v' )   cells dial-steps + @ ?dup if  >r r@ * 50 + 100 / 100 r> */  then ;
+
+: dial-center ( i -- x y )   dial-cols /mod  dial-cell * dial-r + 24 +  swap dial-cell * dial-cell 2/ +  swap ;
+: dial-text ( a u scale y -- )   \ text centred on the column of the dial, in the ink
+   dial-ty !  dup ui-print-scale  dial-sc !
+   dup 4 * dial-sc @ *  dial-cx @ swap -  dial-ty @ ui-print ;
+: dial-draw ( i -- )
+   dup dial-center dial-cy ! dial-cx !
+   $a8a8a8 ui-ink  3 ui-pen  dial-cx @ dial-cy @ dial-r ui-circle
+   dup dial@ dial-angle dial-deg !
+   $2060d0 ui-ink  4 ui-pen
+   dial-cx @ dial-deg @ 90 + dial-sin dial-r 2 / 1000 */ +   dial-cy @ dial-deg @ dial-sin dial-r 2 / 1000 */ -
+   dial-cx @ dial-deg @ 90 + dial-sin dial-r 1000 */ +       dial-cy @ dial-deg @ dial-sin dial-r 1000 */ -
+   ui-line
+   $202020 ui-ink
+   dup dial-name-xt execute  1 dial-cy @ dial-r - 14 - dial-text
+   dial-text-xt execute      2 dial-cy @ dial-r + 8 + dial-text ;
+: dials-draw ( -- )   ui-erase  dial-n 0 ?do i dial-draw loop ;
+
+: dials-mouse ( -- )   \ the mouse on the canvas: a drag up or down turns the dial under it
+   ui-mouse-kind ui-down = if
+      ui-mouse  dial-cell / swap dial-cell / swap  dial-cols * +   ( the dial under it )
+      dup dial-n < if
+         to dial-drag  ui-mouse nip to dial-y0  dial-drag dial@ to dial-v0
+      else drop -1 to dial-drag then
+      exit
+   then
+   ui-mouse-kind ui-drag = dial-drag -1 > and if
+      dial-v0  dial-y0 ui-mouse nip -  +  0 max 100 min  dial-drag dial-snap
+      dial-drag dial!  dial-drag dial-change-xt execute  dials-draw
+      exit
+   then
+   ui-mouse-kind ui-up = if -1 to dial-drag then ;
+
+: dials-canvas ( -- )
+   dial-cols dial-cell *   dial-n dial-cols + 1- dial-cols / dial-cell *   ['] dials-mouse ui-canvas
+   dials-draw ;
+
+0 constant d-density   1 constant d-chaos   2 constant d-pitch   3 constant d-bright
+4 constant d-drift     5 constant d-mix     6 constant d-dvol    7 constant d-gvol    8 constant d-master
+
+0 value w-status   0 value w-notes   0 value running
 
 : n-drones ( -- n )   d-mix dial@ 5 * 50 + 100 / ;            \ drones: 0 to 5, the glitches have the rest
-: num$ ( n -- a u )   0 max 0 <# #s #> ;
 create mixbuf 8 allot
 : mix$ ( -- a u )
    [char] D mixbuf c!  n-drones [char] 0 + mixbuf 1+ c!  bl mixbuf 2 + c!
@@ -53,7 +99,7 @@ create mixbuf 8 allot
 : value$ ( i -- a u )
    dup d-pitch = if drop gl-root gl-note-name exit then
    dup d-mix = if drop mix$ exit then
-   dial@ num$ ;
+   dial@ 0 max 0 <# #s #> ;
 : name$ ( i -- a u )
    dup d-density = if drop s" DENSITY" exit then
    dup d-chaos = if drop s" CHAOS" exit then
@@ -64,23 +110,6 @@ create mixbuf 8 allot
    dup d-dvol = if drop s" DRONE VOLUME" exit then
    dup d-gvol = if drop s" GLITCH VOLUME" exit then
    drop s" MASTER" ;
-
-: dial-center ( i -- x y )   3 /mod  cell * 56 +  swap cell * cell 2/ +  swap ;
-: centered ( a u scale y -- )   \ text centred on the column of the dial, in the ink
-   ty !  dup ui-print-scale  sc !
-   dup 4 * sc @ *  cx @ swap -  ty @ ui-print ;
-: draw-dial ( i -- )
-   dup dial-center cy ! cx !
-   $a8a8a8 ui-ink  3 ui-pen  cx @ cy @ dial-r ui-circle
-   dup dial@ dial-deg deg !
-   $2060d0 ui-ink  4 ui-pen
-   cx @ deg @ 90 + sin1000 dial-r 2 / 1000 */ +      cy @ deg @ sin1000 dial-r 2 / 1000 */ -
-   cx @ deg @ 90 + sin1000 dial-r 1000 */ +          cy @ deg @ sin1000 dial-r 1000 */ -
-   ui-line
-   $202020 ui-ink
-   dup name$ 1 cy @ dial-r - 14 - centered
-   value$ 2 cy @ dial-r + 8 + centered ;
-: draw-all ( -- )   ui-erase  dials 0 do i draw-dial loop ;
 
 ( ---- The dials into the engine ---- )
 create msg 128 allot   variable msg#
@@ -104,21 +133,7 @@ create msg 128 allot   variable msg#
    gl-dvol @ d-dvol dial!         gl-gvol @ d-gvol dial!     gl-drones @ 20 * d-mix dial! ;
 : status ( a n -- )   w-status ui-text! ;
 
-: mouse-dial ( -- )   \ the mouse on the canvas: a drag up or down turns the dial under it
-   ui-mouse-kind ui-down = if
-      ui-mouse  cell / swap cell / swap  3 * +                 ( the dial under it )
-      dup dials < if
-         to drag-i  ui-mouse nip to drag-y  drag-i dial@ to drag-v
-      else drop -1 to drag-i then
-      exit
-   then
-   ui-mouse-kind ui-drag = drag-i -1 > and if
-      drag-v  drag-y ui-mouse nip -  +  0 max 100 min
-      drag-i d-mix = if  5 * 50 + 100 / 20 *  then
-      drag-i dial!  apply-dials draw-all
-      exit
-   then
-   ui-mouse-kind ui-up = if -1 to drag-i then ;
+: dial-changed ( i -- )   drop apply-dials ;
 
 ( ---- The sound: every 20 ms the queue is topped up ---- )
 create feed-buf 2048 allot
@@ -140,7 +155,7 @@ defer next-feed
 : dice ( -- )   \ the first six dials at random, a new drone
    6 0 do 101 gl-rnd i dial! loop
    n-drones 20 * d-mix dial!
-   apply-dials gl-new notes-text draw-all ;
+   apply-dials gl-new notes-text dials-draw ;
 create wav-name 512 allot   0 value wav-name#
 : save-wav ( -- )
    ui-file-save dup 0= if 2drop exit then
@@ -164,10 +179,11 @@ create wav-name 512 allot   0 value wav-name#
       s" Glitch!" ['] glitch-now ui-button
       s" Dice" ['] dice ui-button
    ]ui-row
-   390 390 ['] mouse-dial ui-canvas
+   9 3 ['] name$ ['] value$ ['] dial-changed dials-init   5 d-mix dial-steps!
+   dials-canvas
    s" Drones: " ui-label  ui-last to w-notes
    s" stopped" ui-label  ui-last to w-status
-   set-dials draw-all ;
+   set-dials dials-draw ;
 
 build
 gl-new

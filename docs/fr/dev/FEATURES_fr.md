@@ -2934,3 +2934,15 @@ hauteur réaccorde les drones qui sonnent (`gl-retune`) ; un changement du
 partage refait un drone. Essayé sous Xvfb avec des glissés xdotool
 (partage 3/2 vers 5/0, hauteur B1 vers F2, son continu avec le pilote
 audio disque) ; pas à l'oreille.
+
+### Les cadrans en bibliothèque - 2026-12-20
+
+Les cadrans du générateur de glitches existent en bibliothèque,
+`examples/utils/ui_dials.fs` (mots `dials-init`, `dials-canvas`,
+`dials-draw`, `dial@`, `dial!`, `dial-steps!` ; les noms, les textes et
+l'action d'un changement sont passés en xt), avec `ui_dials_demo.fs`
+(quatre cadrans) à côté. `ui_glitch.fs` en contient une copie : le
+mainteneur préfère un programme qui ne demande que les fichiers de son
+dossier à un fichier partagé (pas de fragmentation), au prix du code
+répété, donc un correctif va dans les deux. Essayé sous Xvfb : la démo,
+et des glissés sur la fenêtre du générateur.

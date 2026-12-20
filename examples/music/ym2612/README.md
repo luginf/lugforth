@@ -23,7 +23,7 @@ and `gforth`. It is an example, not part of the interpreter.
   new algorithm or feedback, garbage in the registers, the pan, the LFO, and bursts of noise through
   the DAC). Each kind has its number of voices (0 to 5, 5 in all, the drones first) and its own
   volume. The window (`lugforth examples/music/ym2612/ui_glitch.fs`, needs a `ui` library, see
-  `docs/en/10_UI.md`, and the sound of the SDL2 build) has nine round dials drawn on the canvas (drag
+  `docs/en/10_UI.md`, and the sound of the SDL2 build) has nine round dials (the code of `examples/utils/ui_dials.fs`, copied inside the file so that it needs nothing outside its folder) drawn on the canvas (drag
   up or down to turn one; the value is written under it): density, chaos, drone pitch (as a note),
   brightness, drift, the split of the five voices between drones and glitches (one dial: D3 G2; more
   drones means fewer glitch voices), the two volumes and the master volume. Under them, the notes of
