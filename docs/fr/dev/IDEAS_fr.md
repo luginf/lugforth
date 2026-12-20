@@ -434,6 +434,19 @@ Pour le compiler ici : voir la note sur le coût de l'amorçage ci-dessus ;
 le compilateur ne se reconstruit pas dans une session, il faudrait un
 binaire construit une fois ailleurs.
 
+Une preuve ne garantit pas non plus le comportement voulu : le
+2026-12-19, [un article](https://modulovalue.com/blog/bugs-in-a-verified-parser/)
+a montré trois bogues dans la syntaxe de Rattle, dont le parseur est
+prouvé. La preuve tient, mais la spécification (une grammaire écrite
+comme un programme) dit autre chose que ce que ses auteurs voulaient :
+un `#[allow(...)]` avant un littéral caractère dans un `match` fait
+échouer le fichier, le même avant un nombre non. Le frontal (source vers
+MIR) est la partie que le README de Rattle dit déjà être de confiance.
+Pour un noyau Forth c'est pareil : un « jamais hors de la mémoire »
+prouvé ne dit pas que `+` est le `+` voulu, seuls les tests Forth 2012
+le disent. Aucun compilateur préconstruit n'est publié (versions
+vérifiées à la main le 2026-12-20 : aucune).
+
 ## Un noyau en Zig : peu à y gagner (2026-12-20, pas fait)
 
 D'après ce qu'on sait de Zig, pas essayé ici (pas de Zig sur cette
