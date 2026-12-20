@@ -435,6 +435,18 @@ How to build it here: see the note on the cost of the bootstrap above;
 the compiler is not something to rebuild in a session, a binary built
 once elsewhere would be needed.
 
+A proof is no guarantee of the wanted behaviour either: on 2026-12-19
+[a blog post](https://modulovalue.com/blog/bugs-in-a-verified-parser/)
+showed three bugs in the syntax of Rattle, whose parser is proved. The
+proof holds, but the specification (a grammar written as a program)
+says something else than its authors meant: an `#[allow(...)]` before a
+char literal in a `match` makes the file fail, the same hint before a
+number does not. The frontend (source to MIR) is the part Rattle's
+README already says is trusted. For a Forth kernel it means the same:
+a proved "never outside the memory" does not say that `+` is the `+` we
+want, only the Forth 2012 tests do. No prebuilt compiler is published
+(releases checked by hand on 2026-12-20: none).
+
 ## A kernel in Zig: little to gain (2026-12-20, not done)
 
 From what is known of Zig, not tried here (no Zig on this machine,
