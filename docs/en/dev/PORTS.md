@@ -211,6 +211,11 @@ while others live, F5+ terminals.
   Pages are copied to `out/web` by `ports/web/BUILD` and must be served
   from there (`ninja web && cd out/web && python3 -m http.server`);
   `tools/make_pages.py` copies them to `demo/` on the site.
+- `tiny.html` (2026-12-20) is not the Forth of `lugforth.js`: it runs
+  `ports/tiny` (8 primitives) with `ports/tiny/tiny.js` (cells of 64
+  bits, in two halves); the image and `core.fs` are made by
+  `out/posix/lugforth`, so `ninja out/web/tiny.img` needs it. See
+  `ports/tiny/README.md`.
 - Web console, 2026-10-22: `graphic` and the drawing words typed at the
   prompt open a drawing area above the text (`S.layer`, `S.need` in
   `ports/web/sdl2.fs`; a fixed canvas and a spacer); a key press or a

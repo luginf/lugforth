@@ -226,7 +226,7 @@ def main():
   demo = ROOT + 'out/web/'
   if os.path.isdir(demo):
     os.makedirs(OUT + 'demo')
-    for name in ('terminal.html', 'lugforth.js', 'gfx_breakout.html', 'gfx_breakout.fs',
+    for name in ('terminal.html', 'lugforth.js', 'tiny.html', 'tiny.js', 'tiny.img', 'tiny_core.fs', 'tiny_ans.fs', 'gfx_breakout.html', 'gfx_breakout.fs',
                  'gfx_drums.html', 'gfx_drums.fs', 'gfx_fm.html', 'gfx_fm.fs',
                  'fm_midi_parser.fs', 'fm_engine_web.fs', 'gfx_roguelike.html',
                  'gfx_roguelike.fs', 'gfx_tiles.png', 'gfx_raycaster.html', 'gfx_raycaster.fs', 'gl_demo.html', 'gl_demo.fs', 'gl_scene.fs', 'gl_obj.fs',
