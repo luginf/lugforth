@@ -1,7 +1,9 @@
 # Try it: more demos
 
 Everything runs in your browser, no install. See also the
-[web version](demo/terminal.html) (the Forth console itself).
+[web version](demo/terminal.html) (the Forth console itself), and
+[lugforth-tiny](demo/tiny.html), a Forth on 8 primitives (the start
+takes a few seconds).
 
 ## Games and toys
 
