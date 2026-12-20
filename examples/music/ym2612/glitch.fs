@@ -54,6 +54,7 @@ variable gl-dvol      variable gl-gvol
 50 gl-density !   30 gl-chaos !   30 gl-pitch !   50 gl-bright !   30 gl-drift !   60 gl-volume !
 3 gl-drones !   2 gl-glitchers !   70 gl-dvol !   60 gl-gvol !
 
+create gl-tbuf 8 allot   create gl-nbuf 40 allot   variable gl-n#
 variable gl-acc   variable gl-prev   variable gl-cur   variable gl-step   variable gl-block   variable gl-dac-left
 
 ( ---- The channels: the drones first, the glitches last, 5 in all ---- )
@@ -70,7 +71,7 @@ create gl-drone-notes   0 , 0 , 7 , 12 , 5 , 0 , 7 , -5 ,         \ added to the
 create gl-glitch-notes   0 , 0 , 7 , 12 , 12 , 5 , 3 , 10 , -5 , 19 , 24 , 7 ,
 variable gl-ch   variable gl-ch2   variable gl-alg   variable gl-note   variable gl-lim
 6 ym-array gl-fn    6 ym-array gl-blk    6 ym-array gl-wob    6 ym-array gl-gate
-24 ym-array gl-btl                                                \ the level asked of each operator
+6 ym-array gl-nt    24 ym-array gl-btl                                                \ the level asked of each operator
 : gl-carrier? ( alg k -- f )   swap cells gl-carriers + @  swap rshift 1 and 0<> ;
 : gl-op ( val base k -- )   gl-ch @ ym-opw ;
 : gl-chreg ( val base -- )   gl-ch @ ym-chw ;
@@ -102,15 +103,31 @@ variable gl-ch   variable gl-ch2   variable gl-alg   variable gl-note   variable
    r> drop ;
 : gl-pan ( -- v )   10 gl-chance if $80 else 10 gl-chance if $40 else $c0 then then ;
 : gl-set-note ( ch note -- )   \ the root of a voice, kept: the drift moves around it
-   swap gl-ch2 !  ym-milli ym-fnum-block
+   swap gl-ch2 !  dup gl-ch2 @ gl-nt !  ym-milli ym-fnum-block
    gl-ch2 @ gl-blk !  gl-ch2 @ gl-fn !  0 gl-ch2 @ gl-wob ! ;
 : gl-apply-pitch ( ch -- )   \ the root plus the wandering
    dup gl-fn @ over gl-wob @ + 1 max 2047 min  over gl-blk @  ym-freq! ;
+: gl-note-name ( n -- a u )   \ a MIDI note as text: C2, F#3 (60 is C4)
+   dup 12 mod 2* s" C C#D D#E F F#G G#A A#B " drop + ( n addr )
+   gl-tbuf 2 cmove
+   gl-tbuf 1+ c@ bl = if 1 else 2 then >r
+   12 / 1- 0 max 9 min [char] 0 + gl-tbuf r@ + c!
+   gl-tbuf r> 1+ ;
+: gl-drone-notes-text ( -- a u )   \ "C2 G2 C3": the root notes of the drone voices
+   0 gl-n# !
+   gl-nd 0 ?do
+      i gl-nt @ gl-note-name  ( a u )  dup >r  gl-nbuf gl-n# @ + swap cmove
+      r> gl-n# +!  bl gl-nbuf gl-n# @ + c!  1 gl-n# +!
+   loop
+   gl-nbuf gl-n# @ 1- 0 max ;
+: gl-root ( -- n )   gl-pitch @ 24 * 100 / 28 + ;               \ the root note of the drone
 : gl-span ( -- n )   gl-chaos @ 12 * 100 / 2 +  ;                  \ 2 to 14 semitones
-: gl-drone-note ( -- n )   gl-pitch @ 24 * 100 / 28 +  8 gl-rnd cells gl-drone-notes + @ + ;
+: gl-drone-note ( -- n )   gl-root  8 gl-rnd cells gl-drone-notes + @ + ;
 : gl-glitch-note ( -- n )
    gl-pitch @ 24 * 100 / 52 +  12 gl-rnd cells gl-glitch-notes + @ +
    gl-span 2* 1+ gl-rnd + gl-span - ;
+: gl-retune ( delta -- )   \ every drone voice moves by delta semitones, as it sounds
+   gl-nd 0 ?do  i dup gl-nt @ 2 pick + gl-set-note  i gl-apply-pitch  loop drop ;
 : gl-voice ( ch -- )   \ a new patch and a note; the drones start, the glitches wait for an event
    gl-ch !
    gl-ch @ ym-off

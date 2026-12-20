@@ -24,31 +24,101 @@ ui
 also gfx
 also forth definitions previous   \ the words of ui are in forth, those of gfx are only searched
 
-( ---- The widgets ---- )
-0 value s-density   0 value s-chaos   0 value s-pitch   0 value s-bright
-0 value s-drift     0 value s-drones  0 value s-glitchers  0 value s-volume
-0 value s-dvol      0 value s-gvol    0 value w-status
-0 value running   0 value building
+( ---- The dials: drawn on the canvas, turned by dragging up or down ---- )
+130 constant cell   32 constant dial-r   9 constant dials
+create dial-v   dials cells allot            \ each 0 to 100
+: dial@ ( i -- v )   cells dial-v + @ ;
+: dial! ( v i -- )   cells dial-v + ! ;
+0 constant d-density   1 constant d-chaos   2 constant d-pitch   3 constant d-bright
+4 constant d-drift     5 constant d-mix     6 constant d-dvol    7 constant d-gvol    8 constant d-master
 
-: voices@ ( slider -- n )   ui-value@ 5 * 100 / ;           \ 0 to 5
-: voices! ( n slider -- )   >r 100 * 5 / 1+ 100 min r> ui-value! ;
-: read-params ( -- )   \ the sliders into the engine
-   building if exit then
-   s-density ui-value@ gl-density !   s-chaos ui-value@ gl-chaos !
-   s-pitch ui-value@ gl-pitch !       s-bright ui-value@ gl-bright !
-   s-drift ui-value@ gl-drift !       s-volume ui-value@ gl-volume !
-   s-dvol ui-value@ gl-dvol !         s-gvol ui-value@ gl-gvol !
-   gl-volumes
-   s-drones voices@ s-glitchers voices@     \ the numbers of voices: a new drone if they changed
-   over gl-drones @ <>  over gl-glitchers @ <> or
-   >r gl-glitchers ! gl-drones !  r> if gl-new then ;
-: set-sliders ( -- )   \ the engine into the sliders
-   gl-density @ s-density ui-value!   gl-chaos @ s-chaos ui-value!
-   gl-pitch @ s-pitch ui-value!       gl-bright @ s-bright ui-value!
-   gl-drift @ s-drift ui-value!       gl-volume @ s-volume ui-value!
-   gl-dvol @ s-dvol ui-value!         gl-gvol @ s-gvol ui-value!
-   gl-drones @ s-drones voices!       gl-glitchers @ s-glitchers voices! ;
+0 value w-status   0 value w-notes   0 value running
+-1 value drag-i   0 value drag-y   0 value drag-v
+variable cx   variable cy   variable deg   variable sc   variable ty
+
+: sin1000 ( deg -- n )   \ 1000 times the sine (Bhaskara's approximation, 0.2 percent)
+   360 mod dup 0< if 360 + then
+   dup 180 >= if 180 - true else false then >r
+   dup 180 swap - *
+   dup 4000 * swap 40500 swap - /
+   r> if negate then ;
+: dial-deg ( v -- deg )   270 100 */ 225 swap - ;          \ 225 degrees at 0, -45 at 100
+
+: n-drones ( -- n )   d-mix dial@ 5 * 50 + 100 / ;            \ drones: 0 to 5, the glitches have the rest
+: num$ ( n -- a u )   0 max 0 <# #s #> ;
+create mixbuf 8 allot
+: mix$ ( -- a u )
+   [char] D mixbuf c!  n-drones [char] 0 + mixbuf 1+ c!  bl mixbuf 2 + c!
+   [char] G mixbuf 3 + c!  5 n-drones - [char] 0 + mixbuf 4 + c!  mixbuf 5 ;
+: value$ ( i -- a u )
+   dup d-pitch = if drop gl-root gl-note-name exit then
+   dup d-mix = if drop mix$ exit then
+   dial@ num$ ;
+: name$ ( i -- a u )
+   dup d-density = if drop s" DENSITY" exit then
+   dup d-chaos = if drop s" CHAOS" exit then
+   dup d-pitch = if drop s" DRONE PITCH" exit then
+   dup d-bright = if drop s" BRIGHTNESS" exit then
+   dup d-drift = if drop s" DRIFT" exit then
+   dup d-mix = if drop s" DRONES / GLITCH" exit then
+   dup d-dvol = if drop s" DRONE VOLUME" exit then
+   dup d-gvol = if drop s" GLITCH VOLUME" exit then
+   drop s" MASTER" ;
+
+: dial-center ( i -- x y )   3 /mod  cell * 56 +  swap cell * cell 2/ +  swap ;
+: centered ( a u scale y -- )   \ text centred on the column of the dial, in the ink
+   ty !  dup ui-print-scale  sc !
+   dup 4 * sc @ *  cx @ swap -  ty @ ui-print ;
+: draw-dial ( i -- )
+   dup dial-center cy ! cx !
+   $a8a8a8 ui-ink  3 ui-pen  cx @ cy @ dial-r ui-circle
+   dup dial@ dial-deg deg !
+   $2060d0 ui-ink  4 ui-pen
+   cx @ deg @ 90 + sin1000 dial-r 2 / 1000 */ +      cy @ deg @ sin1000 dial-r 2 / 1000 */ -
+   cx @ deg @ 90 + sin1000 dial-r 1000 */ +          cy @ deg @ sin1000 dial-r 1000 */ -
+   ui-line
+   $202020 ui-ink
+   dup name$ 1 cy @ dial-r - 14 - centered
+   value$ 2 cy @ dial-r + 8 + centered ;
+: draw-all ( -- )   ui-erase  dials 0 do i draw-dial loop ;
+
+( ---- The dials into the engine ---- )
+create msg 128 allot   variable msg#
+: notes-text ( -- )   \ the notes of the drones, and what the glitches are
+   s" Drones: " msg swap cmove  8 msg# !
+   gl-drone-notes-text  dup >r  msg msg# @ + swap cmove  r> msg# +!
+   gl-drone-notes-text nip 0= if s" none" msg msg# @ + swap cmove 4 msg# +! then
+   s"    Glitch voices: " msg msg# @ + swap dup >r cmove  r> msg# +!
+   [char] 0 5 n-drones - + msg msg# @ + c!  1 msg# +!
+   msg msg# @ w-notes ui-text! ;
+: apply-dials ( -- )
+   d-density dial@ gl-density !   d-chaos dial@ gl-chaos !
+   gl-root  d-pitch dial@ gl-pitch !  gl-root swap - gl-retune          \ the drones follow the pitch dial
+   d-bright dial@ gl-bright !     d-drift dial@ gl-drift !   d-master dial@ gl-volume !
+   d-dvol dial@ gl-dvol !         d-gvol dial@ gl-gvol !     gl-volumes
+   n-drones  gl-drones @ <>  if  n-drones gl-drones !  5 n-drones - gl-glitchers !  gl-new  then
+   notes-text ;
+: set-dials ( -- )   \ the engine into the dials
+   gl-density @ d-density dial!   gl-chaos @ d-chaos dial!   gl-pitch @ d-pitch dial!
+   gl-bright @ d-bright dial!     gl-drift @ d-drift dial!   gl-volume @ d-master dial!
+   gl-dvol @ d-dvol dial!         gl-gvol @ d-gvol dial!     gl-drones @ 20 * d-mix dial! ;
 : status ( a n -- )   w-status ui-text! ;
+
+: mouse-dial ( -- )   \ the mouse on the canvas: a drag up or down turns the dial under it
+   ui-mouse-kind ui-down = if
+      ui-mouse  cell / swap cell / swap  3 * +                 ( the dial under it )
+      dup dials < if
+         to drag-i  ui-mouse nip to drag-y  drag-i dial@ to drag-v
+      else drop -1 to drag-i then
+      exit
+   then
+   ui-mouse-kind ui-drag = drag-i -1 > and if
+      drag-v  drag-y ui-mouse nip -  +  0 max 100 min
+      drag-i d-mix = if  5 * 50 + 100 / 20 *  then
+      drag-i dial!  apply-dials draw-all
+      exit
+   then
+   ui-mouse-kind ui-up = if -1 to drag-i then ;
 
 ( ---- The sound: every 20 ms the queue is topped up ---- )
 create feed-buf 2048 allot
@@ -65,13 +135,12 @@ defer next-feed
 : start ( -- )   audio-open  -1 to running  s" playing" status ;
 : stop ( -- )   0 to running  silence  s" stopped" status ;
 : toggle ( -- )   running if stop else start then ;
-: new-drone ( -- )   read-params gl-new ;
-: glitch-now ( -- )   read-params  gl-chaos @ 15 / 1+ 0 do gl-glitch loop ;
-: dice ( -- )   \ every parameter at random, a new drone
-   101 gl-rnd s-density ui-value!   101 gl-rnd s-chaos ui-value!   101 gl-rnd s-pitch ui-value!
-   101 gl-rnd s-bright ui-value!    101 gl-rnd s-drift ui-value!
-   6 gl-rnd s-drones voices!   6 gl-rnd s-glitchers voices!
-   new-drone ;
+: new-drone ( -- )   apply-dials gl-new notes-text ;
+: glitch-now ( -- )   apply-dials  gl-chaos @ 15 / 1+ 0 do gl-glitch loop ;
+: dice ( -- )   \ the first six dials at random, a new drone
+   6 0 do 101 gl-rnd i dial! loop
+   n-drones 20 * d-mix dial!
+   apply-dials gl-new notes-text draw-all ;
 create wav-name 512 allot   0 value wav-name#
 : save-wav ( -- )
    ui-file-save dup 0= if 2drop exit then
@@ -83,10 +152,7 @@ create wav-name 512 allot   0 value wav-name#
    r> to running ;
 
 ( ---- The window ---- )
-: slider ( a n -- w )   \ a label and a slider of 0 to 100
-   ui-label  ui-slider  ['] read-params ui-onchange  ui-last ;
 : build ( -- )
-   -1 to building
    s" YM2612 drone and glitches" ui-window
    s" File" ui-menu[
       s" Save 10 s as WAV" ['] save-wav ui-item
@@ -98,22 +164,14 @@ create wav-name 512 allot   0 value wav-name#
       s" Glitch!" ['] glitch-now ui-button
       s" Dice" ['] dice ui-button
    ]ui-row
-   s" Density: how often a glitch happens" slider to s-density
-   s" Chaos: how far a glitch goes" slider to s-chaos
-   s" Pitch: the root note of the drone" slider to s-pitch
-   s" Brightness: depth of the modulation" slider to s-bright
-   s" Drift: the drone wanders" slider to s-drift
-   s" Drone voices: 0 to 5" slider to s-drones
-   s" Drone volume" slider to s-dvol
-   s" Glitch voices: 0 to 5 (5 in all with the drone)" slider to s-glitchers
-   s" Glitch volume" slider to s-gvol
-   s" Master volume" slider to s-volume
+   390 390 ['] mouse-dial ui-canvas
+   s" Drones: " ui-label  ui-last to w-notes
    s" stopped" ui-label  ui-last to w-status
-   set-sliders
-   0 to building ;
+   set-dials draw-all ;
 
 build
 gl-new
+notes-text
 20 ' next-feed ui-after
 ui-run
 bye

@@ -23,12 +23,14 @@ and `gforth`. It is an example, not part of the interpreter.
   new algorithm or feedback, garbage in the registers, the pan, the LFO, and bursts of noise through
   the DAC). Each kind has its number of voices (0 to 5, 5 in all, the drones first) and its own
   volume. The window (`lugforth examples/music/ym2612/ui_glitch.fs`, needs a `ui` library, see
-  `docs/en/10_UI.md`, and the sound of the SDL2 build) has sliders for the density, the chaos, the root
-  note, the brightness, the drift, the drone voices and volume, the glitch voices and volume and the
-  master volume; buttons Start / Stop, New drone, Glitch! (events at once), Dice (everything at random)
-  and File > Save 10 s as WAV. The engine has no window: `lugforth -e "include
+  `docs/en/10_UI.md`, and the sound of the SDL2 build) has nine round dials drawn on the canvas (drag
+  up or down to turn one; the value is written under it): density, chaos, drone pitch (as a note),
+  brightness, drift, the split of the five voices between drones and glitches (one dial: D3 G2; more
+  drones means fewer glitch voices), the two volumes and the master volume. Under them, the notes of
+  the drones. The pitch dial moves the sounding drones. Buttons Start / Stop, New drone, Glitch!
+  (events at once), Dice (the first six dials at random) and File > Save 10 s as WAV. The engine has no window: `lugforth -e "include
   examples/music/ym2612/glitch.fs" -e "gl-new 20 s\" out.wav\" gl-wav" -e bye` writes 20 seconds.
-  `glitch_tests.fs`: checks of the sound, the seed, the volumes, the voices, the density and that a
+  `glitch_tests.fs`: checks of the sound, the seed, the volumes, the voices, the density, the retuning and that a
   drone stays low whatever the seed.
 
 Where it comes from: written from the public descriptions of the chip (register map, structure of the

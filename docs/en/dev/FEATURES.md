@@ -2930,3 +2930,18 @@ Checked: a drone alone has 99 percent of its energy under 500 Hz for
 every seed tried (a test runs 20), the window works under Xvfb with
 clicks (disk audio driver: continuous sound while the sliders move).
 Not tried by ear.
+
+### Dials, note names, one split of the voices - 2026-12-20
+
+The `ui` library has no dial widget (IUP itself has `IupDial`, but a
+new widget would mean the four places of `ui`: lugiup.c, the posix and
+web `ui.fs`, Haiku), so `ui_glitch.fs` draws its nine dials on the
+canvas: a ring and a blue needle (Bhaskara's sine, 0.2 percent), the
+name above, the value below in `ui-print` at scale 2. A drag up or down
+turns the dial under the mouse (one pixel, one unit). One dial splits
+the five voices: n drones and 5 - n glitch voices, so more of one is
+less of the other; the label under the canvas lists the notes of the
+drones (`gl-drone-notes-text`, `gl-note-name`; MIDI 60 is C4). The pitch dial
+retunes the sounding drones (`gl-retune`); a change of the split makes a
+new drone. Tried under Xvfb with xdotool drags (split 3/2 to 5/0, pitch
+B1 to F2, sound continuous with the disk audio driver); not by ear.

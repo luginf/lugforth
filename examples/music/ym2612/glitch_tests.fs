@@ -72,8 +72,14 @@ create out samples 2* allot
    20 0 do  i 100 + fresh render  crossings 2 /   \ hertz, the carriers being the main partials
       2200 <  0= if 1 fails +! ." FAIL: a drone sounds high, seed " i . cr then  loop
    30 gl-pitch !  2 gl-glitchers ! ;
+: t-retune
+   3 gl-drones !  2 gl-glitchers !  41 fresh
+   0 gl-nt @  1 gl-nt @
+   12 gl-retune
+   1 gl-nt @ swap -  12 =   swap 0 gl-nt @ swap - 12 = and   \ both rose an octave
+   s" retune moves the drones" check ;
 : run-tests ( -- )
-   0 fails !  t-sound t-same t-volume t-density t-voices t-volumes t-low
+   0 fails !  t-sound t-same t-volume t-density t-voices t-volumes t-low t-retune
    fails @ 0= if ." PASS glitch" else ." FAIL glitch: " fails @ . then cr ;
 run-tests
 bye

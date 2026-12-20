@@ -2917,3 +2917,20 @@ un drone seul a 99 pour cent de son énergie sous 500 Hz pour toutes les
 graines essayées (un test en fait 20), la fenêtre marche sous Xvfb avec
 des clics (pilote audio disque : son continu pendant les curseurs). Non
 essayé à l'oreille.
+
+### Cadrans, noms de notes, un seul partage des voix - 2026-12-20
+
+La bibliothèque `ui` n'a pas de cadran (IUP a `IupDial`, mais un nouveau
+widget demanderait les quatre endroits de `ui` : lugiup.c, les `ui.fs`
+posix et web, Haiku), donc `ui_glitch.fs` dessine ses neuf cadrans sur
+le canevas : un anneau et une aiguille bleue (sinus de Bhaskara, 0,2
+pour cent), le nom au-dessus, la valeur dessous en `ui-print` à
+l'échelle 2. Un glissé vers le haut ou le bas tourne le cadran sous la
+souris (un pixel, une unité). Un cadran partage les cinq voix : n drones
+et 5 - n voix de glitch, donc plus des unes, c'est moins des autres ;
+l'étiquette sous le canevas donne les notes des drones
+(`gl-drone-notes-text`, `gl-note-name` ; MIDI 60 est C4). Le cadran de
+hauteur réaccorde les drones qui sonnent (`gl-retune`) ; un changement du
+partage refait un drone. Essayé sous Xvfb avec des glissés xdotool
+(partage 3/2 vers 5/0, hauteur B1 vers F2, son continu avec le pilote
+audio disque) ; pas à l'oreille.
