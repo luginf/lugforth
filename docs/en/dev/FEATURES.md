@@ -3017,3 +3017,10 @@ the picture (even the crossing of the edges at a tip), no error. This is
 a guess from one picture; a real GPU, the way it flips for an eye and the
 web build not tried. Trap: `span` and `height` are existing words
 (`span` is standard), so the constants are `arc-span` and `level-y`.
+
+Crescent, second pass (2026-12-20): the strip was too round for the
+maintainer, so the depth (z) is multiplied by `flat` (0.55), edges and
+dots alike: a flattened ellipsoid. A push against the spin now stops it
+at zero first (`push`), and Space stops, then starts the other way
+(`resume`). Checked under Xvfb with xdotool (a held key): Space freezes
+the picture, Right starts it again.

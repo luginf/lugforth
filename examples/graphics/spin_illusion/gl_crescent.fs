@@ -16,8 +16,8 @@
 \ one way or the other, as you look at it.
 \   lugforth examples/graphics/spin_illusion/gl_crescent.fs
 \ Left, Right: push the spin that way (the near face of the crescent, as the
-\ program means it); through the stop, it turns the other way. Space:
-\ reverses. Up, Down: the tilt, from above, through flat to from below. Esc
+\ program means it); the spin first goes to zero, and a new push turns it
+\ the other way. Space: stops, then starts again the other way. Up, Down: the tilt, from above, through flat to from below. Esc
 \ leaves.
 \ Nothing in the picture says what is in front: no perspective, no light, no
 \ hiding, only a speckle on the skin of the ball (the far side of the strip is
@@ -132,6 +132,7 @@ fvariable ox   fvariable oy   fvariable half-width
 \ to pole, seen as half ellipses; the outer one, in the plane of the picture
 \ at spin 0, is a true half circle.
 6.2831853e fconstant two-pi
+0.55e fconstant flat          \ the depth of the strip, against its width: 1 is a ball
 1.35e fconstant arc-span          \ radians, about 77 degrees
 fvariable px   fvariable py   fvariable pz
 : place ( F: x y z -- sx sy )   \ turned by spin round the vertical, then projected
@@ -144,7 +145,7 @@ fvariable ey   fvariable er   fvariable ea
 : surface ( F: y a -- sx sy )   \ the point of the ball at height y and longitude a
    ea sf!  ey sf!
    1e ey sf@ fdup f* f- 0e fmax fsqrt er sf!
-   er sf@ ea sf@ fcos f*   ey sf@   er sf@ ea sf@ fsin f*   place ;
+   er sf@ ea sf@ fcos f*   ey sf@   er sf@ ea sf@ fsin f* flat f*   place ;
 80 constant segments
 : level-y ( i -- ) ( F: -- y )   s>f 2e f* segments s>f f/ 1e f- ;
 : meridian ( F: a -- )   \ one edge, as a polyline
@@ -175,7 +176,7 @@ fvariable dy   fvariable da   fvariable dr
 : skin-dot ( -- )   \ a point of the ball, uniform, kept when in the strip
    rnd 2e f* 1e f-  dy sf!   rnd arc-span f* da sf!
    1e dy sf@ fdup f* f- fsqrt dr sf!
-   dr sf@ da sf@ fcos f*   dy sf@   dr sf@ da sf@ fsin f*   dot, ;
+   dr sf@ da sf@ fcos f*   dy sf@   dr sf@ da sf@ fsin f* flat f*   dot, ;
 : make-dots ( -- )   0 to made   begin skin-dot made dots = until ;
 
 ( ---- Drawing the dots ---- )
@@ -236,10 +237,15 @@ create black 4 sfloats allot   0.02e black sf!  0.01e black 4 + sf!  0.04e black
 ( ---- The loop ---- )
 9 value speed       \ tenths of a radian a second; negative: the near face goes right
 : key-hit ( k -- f )   dup pressed? if unpress -1 else drop 0 then ;
+0 value resume      \ the spin before the stop
+: push ( n -- )   \ more spin that way; across zero it stops there
+   speed +  dup speed * 0< if drop 0 then  31 min -31 max to speed ;
 : control ( -- )
-   key-space key-hit if speed negate to speed then
-   key-left key-hit if speed 2 + 31 min to speed then
-   key-right key-hit if speed 2 - -31 max to speed then
+   key-space key-hit if
+      speed if speed to resume  0 to speed else resume negate dup 0= if drop -9 then to speed then
+   then
+   key-left key-hit if 2 push then
+   key-right key-hit if -2 push then
    key-up key-hit if tilt 3 - -36 max to tilt then
    key-down key-hit if tilt 3 + 36 min to tilt then ;
 : animate ( F: seconds -- )   speed s>f 10e f/ f*  spin sf@ f+ spin sf! ;
@@ -248,7 +254,7 @@ create black 4 sfloats allot   0.02e black sf!  0.01e black 4 + sf!  0.04e black
 : demo ( -- )
    800 600 gl-screen   s" Which way does it turn?" title
    prepare  0e spin sf!
-   ." Space: reverse. Left Right: push the spin that way. Up Down: tilt. Esc: leave." cr
+   ." Space: stop, then go the other way. Left Right: push the spin (through zero). Up Down: tilt. Esc: leave." cr
    begin
       events control step draw gl-flip
    key-esc pressed? quit? or until

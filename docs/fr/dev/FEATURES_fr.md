@@ -3011,3 +3011,10 @@ d'erreur. C'est une supposition à partir d'une image ; un vrai GPU, la
 façon dont elle bascule pour l'oeil et le web non essayés. Piège : `span`
 et `height` sont des mots existants (`span` est standard), d'où
 `arc-span` et `level-y`.
+
+Croissant, deuxième passe (2026-12-20) : le fuseau était trop rond pour
+le mainteneur, la profondeur (z) est donc multipliée par `flat` (0,55),
+bords et points : un ellipsoïde aplati. Une poussée contre la rotation
+l'arrête d'abord à zéro (`push`), et Espace arrête puis repart dans
+l'autre sens (`resume`). Vérifié sous Xvfb avec xdotool (touche
+maintenue) : Espace fige l'image, Droite la relance.

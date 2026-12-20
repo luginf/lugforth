@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.20.18
+Lugforth v2026.12.20.19
 =:;============>>
 type 'info' for help
  ok
@@ -3297,7 +3297,9 @@ way. Same keys as the arrow.
 `lugforth examples/graphics/spin_illusion/gl_crescent.fs` is a speckled
 crescent, one orange-segment of a ball between two meridians, with a
 glowing violet edge and faint parallels: the far side of the strip is
-drawn like the near one. Same keys as the arrow. The four illusions
+drawn like the near one, and the strip is flattened (`flat`). Same keys
+as the arrow, except that a push against the spin first stops it, and
+Space stops, then starts the other way. The four illusions
 live in `examples/graphics/spin_illusion/`.
 
 `lugforth examples/games/qaranta/gl_qaranta.fs` is the board game

@@ -167,7 +167,9 @@ donc elle peut tourner dans les deux sens. Mêmes touches que la flèche.
 `lugforth examples/graphics/spin_illusion/gl_crescent.fs` est un
 croissant granuleux, un fuseau de boule entre deux méridiens, au bord
 violet lumineux et aux parallèles discrets : la face lointaine du fuseau
-est dessinée comme la proche. Mêmes touches que la flèche. Les quatre
+est dessinée comme la proche, et le fuseau est aplati (`flat`). Mêmes
+touches que la flèche, mais une poussée contre la rotation l'arrête
+d'abord, et Espace arrête puis repart dans l'autre sens. Les quatre
 illusions sont dans `examples/graphics/spin_illusion/`.
 
 `lugforth examples/graphics/spin_illusion/gl_arrow.fs` est la même illusion avec une
