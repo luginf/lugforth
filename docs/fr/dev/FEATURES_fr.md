@@ -3075,3 +3075,12 @@ bouton gauche tourne (dx * 0,01 rad, droite = la face proche va à
 droite) et incline (dy / 2 degrés) à la main ; la rotation attend tant
 que le bouton est tenu. Vérifié sous Xvfb avec xdotool : l'image est
 immobile tant qu'il est tenu.
+
+Croissant, huitième passe (2026-12-21) : « accentue la demi-lune, regarde
+le dessin » : l'arc de côté est plus profond qu'un demi-cercle. C'est
+maintenant le cercle unité sur l'angle +-`arc-half` (2,0 rad, 115
+degrés), la place `u` le long de la bande étant l'angle (donc les
+points, gardés avec `1 - u u`, sont uniformes sur l'arc) ; les pointes
+s'enroulent comme sur le dessin. Nervures un peu plus claires. `arc-r`
+a disparu. Vu sous Xvfb à 8 angles ; les formes ressemblent au dessin
+aux mêmes angles.

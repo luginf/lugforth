@@ -165,8 +165,8 @@ fin : l'intérieur, vu par l'ouverture, est dessiné comme l'extérieur,
 donc elle peut tourner dans les deux sens. Mêmes touches que la flèche.
 
 `lugforth examples/graphics/spin_illusion/gl_crescent.fs` est un oeil
-plat, courbé en un arc de cercle régulier (de profil un croissant, de
-face un oeil), granuleux, au bord violet lumineux et aux nervures
+plat, courbé en un arc de cercle régulier plus profond qu'un demi-cercle (de
+profil une demi-lune, de face un oeil), granuleux, au bord violet lumineux et aux nervures
 discrètes, tournant autour de la verticale. Rien ne dit quelle face est
 proche, donc il peut tourner dans les deux sens. Gauche et droite
 changent la rotation par petits pas (une poussée contre elle l'arrête

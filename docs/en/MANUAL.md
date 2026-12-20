@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.21.3
+Lugforth v2026.12.21.4
 =:;============>>
 type 'info' for help
  ok
@@ -3295,8 +3295,8 @@ through the opening is drawn like the outside, so it may turn either
 way. Same keys as the arrow.
 
 `lugforth examples/graphics/spin_illusion/gl_crescent.fs` is a flat eye,
-bent into a regular arc of a circle (edge on it is a crescent, face on
-an eye), speckled, with a glowing violet edge and faint ribs, turning
+bent into a regular arc deeper than a half circle (edge on it is a
+half moon, face on an eye), speckled, with a glowing violet edge and faint ribs, turning
 round the vertical. Nothing says which side is near, so it may turn
 either way. Left and Right change the spin by small steps (a push
 against it stops it first), Space stops then starts the other way, Up

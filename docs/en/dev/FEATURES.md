@@ -3078,3 +3078,11 @@ the tilt starts at 8 degrees, and a drag with the left button turns
 (dx * 0.01 rad, right = the near face goes right) and tilts (dy / 2
 degrees) by hand; the spin waits while the button is held. Checked under
 Xvfb with xdotool: the picture is still while held.
+
+Crescent, eighth pass (2026-12-21): "make the half moon stronger, look at
+the drawing": the side arc is deeper than a half circle. It is now the
+unit circle over the angle +-`arc-half` (2.0 rad, 115 degrees), the place
+`u` along the strip being the angle (so the dots, kept with `1 - u u`,
+are uniform on the arc); the tips curl round, as in the drawing. Ribs a
+little brighter. `arc-r` is gone. Seen under Xvfb at 8 angles; the
+shapes look like the drawing at the same angles.

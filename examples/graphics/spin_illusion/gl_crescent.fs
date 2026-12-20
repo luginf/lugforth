@@ -14,8 +14,8 @@
 
 \ An illusion: a speckled crescent that turns one way or the other, as you look
 \ at it. It is a flat eye (pointed at both ends, round between) bent into a
-\ regular arc: seen edge on it is an arc of a circle, seen face on it is an
-\ eye. It turns round the vertical.
+\ regular arc, deeper than a half circle: seen edge on it is a half moon,
+\ seen face on it an eye. It turns round the vertical.
 \   lugforth examples/graphics/spin_illusion/gl_crescent.fs
 \ Left, Right: push the spin that way (the near face, as the program means
 \ it); the spin first goes to zero, and a new push turns it the other way.
@@ -131,14 +131,15 @@ fvariable ox   fvariable oy   fvariable half-width
    8 rshift s>f 16777216e f/ ;
 
 ( ---- The eye: a flat strip bent into an arc of a circle ---- )
-\ A point is a height y (-1 to 1, the tips) and a place t across (-1 to 1).
-\ Seen from the side, at spin 0, the strip is an arc of a circle of radius
-\ arc-r through the two tips, bulging to the left. Across, it is flat: the
-\ point t is on the straight line (a rib) of its height, of half depth
-\ half-depth * (1 - y y), so it is pointed at the tips and wide in the middle.
-1.17e fconstant arc-r         \ the radius of the side arc, for tips at y = +-1
+\ A point is a place u along the strip (-1 to 1, the tips) and a place t across
+\ (-1 to 1). Seen from the side, at spin 0, the strip is an arc of the unit
+\ circle, of half angle arc-half (more than a quarter turn: a half moon whose
+\ tips curl), bulging to the left. Across, it is flat: the point t is on the
+\ straight line (a rib) of its place u, of half depth half-depth * (1 - u u),
+\ so it is pointed at the tips and wide in the middle.
+2.0e fconstant arc-half       \ half the angle of the arc, radians (115 degrees)
 0.50e fconstant half-depth    \ the widest half depth (towards, away from you)
-arc-r arc-r fdup f* 1e f- fsqrt f- fconstant sag   \ how far the middle bulges
+1e arc-half fcos f- fconstant sag   \ how far the middle bulges
 fvariable px   fvariable py   fvariable pz
 : place ( F: x y z -- sx sy )   \ turned by spin round the vertical, then projected
    pz sf!  py sf!  px sf!
@@ -147,11 +148,11 @@ fvariable px   fvariable py   fvariable pz
    px sf@ spin sf@ fsin f*  pz sf@ spin sf@ fcos f* f+
    project ;
 fvariable ly   fvariable lt
-: lens-xyz ( F: y t -- x y z )   \ the point of the strip at height y, across t
+: lens-xyz ( F: u t -- x y z )   \ the point of the strip at u along, t across
    lt sf!  ly sf!
-   arc-r fdup f* ly sf@ fdup f* f- fsqrt   arc-r fdup f* 1e f- fsqrt f-
-   fnegate sag 2e f/ f+
-   ly sf@
+   ly sf@ arc-half f*                       ( F: angle )
+   fdup fcos arc-half fcos f- fnegate sag 2e f/ f+
+   fswap fsin
    1e ly sf@ fdup f* f- half-depth f* lt sf@ f* ;
 : surface ( F: y t -- sx sy )   lens-xyz place ;
 80 constant segments
@@ -213,7 +214,7 @@ create view-v 4 sfloats allot
 : width! ( n -- )   case  0 of 2.6e endof  1 of 1.5e endof  2 of 0.7e endof endcase
    unit sf@ 0.003e f* 0.6e fmax f*  half-width sf! ;
 : draw-lines ( -- )
-   0.42e 0.30e 0.52e 0e paint!   0.8e half-width sf!   parallels  flush-batch
+   0.62e 0.46e 0.74e 0e paint!   1.0e half-width sf!   parallels  flush-batch
    3 0 do  i glow-paint  i width!  outline  flush-batch  loop ;
 : draw-speckle ( -- )   use-dots  0 dots points  use-flat ;
 
