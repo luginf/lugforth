@@ -3024,3 +3024,12 @@ dots alike: a flattened ellipsoid. A push against the spin now stops it
 at zero first (`push`), and Space stops, then starts the other way
 (`resume`). Checked under Xvfb with xdotool (a held key): Space freezes
 the picture, Right starts it again.
+
+Crescent, third pass (2026-12-20): not a piece of a sphere, and not a
+bent leaf either: the picture is a flat crescent plate (a lune of two
+half ellipses, tips at y = -1 and 1) turned round its vertical middle,
+so it passes edge-on (a line) and comes back mirrored. Centre line
+`bend * env`, half width `wide * env`, `env = sqrt(1 - y y)`; dots are
+kept with probability `env` (uniform on the plate), 45000 of them, edges
+and 7 ribs as before. The sphere and cylinder versions (the earlier
+passes) are gone. Seen under Xvfb at several angles, like the picture.

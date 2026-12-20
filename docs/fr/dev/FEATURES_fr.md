@@ -3018,3 +3018,13 @@ bords et points : un ellipsoïde aplati. Une poussée contre la rotation
 l'arrête d'abord à zéro (`push`), et Espace arrête puis repart dans
 l'autre sens (`resume`). Vérifié sous Xvfb avec xdotool (touche
 maintenue) : Espace fige l'image, Droite la relance.
+
+Croissant, troisième passe (2026-12-20) : ni un morceau de sphère, ni
+une feuille courbée : l'image est une plaque plate en croissant (une
+lune de deux demi-ellipses, pointes en y = -1 et 1) tournant autour de
+son milieu vertical ; elle passe de chant (un trait) et revient en
+miroir. Ligne médiane `bend * env`, demi-largeur `wide * env`, `env =
+sqrt(1 - y y)` ; les points sont gardés avec la probabilité `env`
+(uniformes sur la plaque), 45000, bords et 7 nervures comme avant. Les
+versions sphère et cylindre (passes précédentes) ont disparu. Vu sous
+Xvfb à plusieurs angles, comme l'image.

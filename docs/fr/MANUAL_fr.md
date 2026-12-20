@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.20.19
+Lugforth v2026.12.20.20
 =:;============>>
 type 'info' for help
  ok
@@ -3410,9 +3410,10 @@ fin : l'intérieur, vu par l'ouverture, est dessiné comme l'extérieur,
 donc elle peut tourner dans les deux sens. Mêmes touches que la flèche.
 
 `lugforth examples/graphics/spin_illusion/gl_crescent.fs` est un
-croissant granuleux, un fuseau de boule entre deux méridiens, au bord
-violet lumineux et aux parallèles discrets : la face lointaine du fuseau
-est dessinée comme la proche, et le fuseau est aplati (`flat`). Mêmes
+croissant plat granuleux, tournant autour de son milieu vertical, au
+bord violet lumineux et aux nervures discrètes : la face lointaine de la
+plaque est dessinée comme la proche, donc il peut tourner dans les deux
+sens. Mêmes
 touches que la flèche, mais une poussée contre la rotation l'arrête
 d'abord, et Espace arrête puis repart dans l'autre sens. Les quatre
 illusions sont dans `examples/graphics/spin_illusion/`.

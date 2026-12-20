@@ -12,17 +12,17 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-\ An illusion: a speckled crescent, one orange-segment of a ball, that turns
-\ one way or the other, as you look at it.
+\ An illusion: a speckled crescent, a flat crescent plate (a leaf bent in its plane,
+\ turned round its middle) that turns one way or the other, as you look at it.
 \   lugforth examples/graphics/spin_illusion/gl_crescent.fs
 \ Left, Right: push the spin that way (the near face of the crescent, as the
 \ program means it); the spin first goes to zero, and a new push turns it
 \ the other way. Space: stops, then starts again the other way. Up, Down: the tilt, from above, through flat to from below. Esc
 \ leaves.
 \ Nothing in the picture says what is in front: no perspective, no light, no
-\ hiding, only a speckle on the skin of the ball (the far side of the strip is
+\ hiding, only a speckle on the skin of the leaf (the far side of the strip is
 \ drawn as the near one) and a thin glowing line along its two edges, with
-\ faint parallels across. So the eye chooses, and may change its mind: look at
+\ faint ribs across. So the eye chooses, and may change its mind: look at
 \ the tip, and think of the strip as coming to you, or going away.
 
 opengl
@@ -127,13 +127,15 @@ fvariable ox   fvariable oy   fvariable half-width
    dup 5 lshift xor $ffffffff and  dup to seed
    8 rshift s>f 16777216e f/ ;
 
-( ---- The crescent: a strip of the unit ball between two meridians ---- )
-\ The longitudes run from 0 to arc-span: the two edges are half circles from pole
-\ to pole, seen as half ellipses; the outer one, in the plane of the picture
-\ at spin 0, is a true half circle.
-6.2831853e fconstant two-pi
-0.55e fconstant flat          \ the depth of the strip, against its width: 1 is a ball
-1.35e fconstant arc-span          \ radians, about 77 degrees
+( ---- The crescent: a flat plate, turned round its vertical middle ---- )
+\ A crescent of the plane: along the height y (from -1 to 1) the strip bulges
+\ by bend * env, env = sqrt(1 - y y) (0 at the two tips), and is 2 * wide * env
+\ across, t going from -1 (inner edge) to 1 (outer edge). It turns round
+\ the vertical line x = xmid: seen from the front it is the crescent, edge
+\ on it is a line, then it is the crescent again, the other way round.
+0.72e fconstant bend
+0.28e fconstant wide
+0.45e fconstant xmid
 fvariable px   fvariable py   fvariable pz
 : place ( F: x y z -- sx sy )   \ turned by spin round the vertical, then projected
    pz sf!  py sf!  px sf!
@@ -141,24 +143,28 @@ fvariable px   fvariable py   fvariable pz
    py sf@
    px sf@ spin sf@ fsin f*  pz sf@ spin sf@ fcos f* f+
    project ;
-fvariable ey   fvariable er   fvariable ea
-: surface ( F: y a -- sx sy )   \ the point of the ball at height y and longitude a
-   ea sf!  ey sf!
-   1e ey sf@ fdup f* f- 0e fmax fsqrt er sf!
-   er sf@ ea sf@ fcos f*   ey sf@   er sf@ ea sf@ fsin f* flat f*   place ;
+fvariable ey   fvariable et   fvariable ep
+: envelope ( F: y -- env )   fdup f* 1e fswap f- 0e fmax fsqrt ;
+: strip-xyz ( F: y t -- x y z )   \ the point of the strip at height y, across t
+   et sf!  ey sf!
+   ey sf@ envelope ep sf!
+   ep sf@  bend et sf@ wide f* f+ f*  xmid f-   ey sf@   0e ;
+: surface ( F: y t -- sx sy )   strip-xyz place ;
 80 constant segments
 : level-y ( i -- ) ( F: -- y )   s>f 2e f* segments s>f f/ 1e f- ;
-: meridian ( F: a -- )   \ one edge, as a polyline
-   ea sf!
+fvariable edge-t
+: meridian ( F: t -- )   \ one edge, as a polyline
+   edge-t sf!
    segments 0 do
-      i level-y ea sf@ surface   i 1+ level-y ea sf@ surface   line
+      i level-y edge-t sf@ surface   i 1+ level-y edge-t sf@ surface   line
    loop ;
-: outline ( -- )   0e meridian  arc-span meridian ;
-: parallel ( F: y -- )   \ a faint circle of latitude across the strip
-   ey sf!
+: outline ( -- )   -1e meridian  1e meridian ;
+fvariable rib-y
+: parallel ( F: y -- )   \ a faint rib across the strip
+   rib-y sf!
    24 0 do
-      ey sf@  i s>f arc-span f* 24e f/  surface
-      ey sf@  i 1+ s>f arc-span f* 24e f/  surface  line
+      rib-y sf@  i s>f 12e f/ 1e f-  surface
+      rib-y sf@  i 1+ s>f 12e f/ 1e f-  surface  line
    loop ;
 : parallels ( -- )   -0.75e parallel -0.5e parallel -0.25e parallel 0e parallel
    0.25e parallel 0.5e parallel 0.75e parallel ;
@@ -172,11 +178,11 @@ fvariable d-x   fvariable d-y   fvariable d-z
    d-z sf!  d-y sf!  d-x sf!
    made 3 * sfloats dot-places +
    d-x sf@ dup sf!  d-y sf@ dup 4 + sf!  d-z sf@ 8 + sf!  1 +to made ;
-fvariable dy   fvariable da   fvariable dr
-: skin-dot ( -- )   \ a point of the ball, uniform, kept when in the strip
-   rnd 2e f* 1e f-  dy sf!   rnd arc-span f* da sf!
-   1e dy sf@ fdup f* f- fsqrt dr sf!
-   dr sf@ da sf@ fcos f*   dy sf@   dr sf@ da sf@ fsin f* flat f*   dot, ;
+fvariable dy   fvariable dt
+: skin-dot ( -- )   \ a point of the strip, kept in proportion to its width there
+   rnd 2e f* 1e f-  dy sf!   rnd 2e f* 1e f-  dt sf!
+   rnd dy sf@ envelope f> if exit then
+   dy sf@ dt sf@ strip-xyz dot, ;
 : make-dots ( -- )   0 to made   begin skin-dot made dots = until ;
 
 ( ---- Drawing the dots ---- )
