@@ -18,6 +18,9 @@ takes a few seconds).
   words in C on arrays of floats or in plain Forth (button `c`/`fth`),
   a finer mesh at each fall (WebGL 2), also
   [drawn with lines](demo/gfx_cloth.html)
+* [Crescent illusion](demo/gl_crescent.html): a speckled crescent that
+  turns one way or the other, as you look at it (WebGL 2); a bar sets
+  the arc, the width and the speed, a drag turns it by hand
 * [Raycaster](demo/gfx_raycaster.html) (touch controls on phones): a
   3D maze, steered with the mouse
 * [Chess](demo/chess.html) against the computer, also

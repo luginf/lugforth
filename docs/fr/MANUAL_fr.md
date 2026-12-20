@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.21.4
+Lugforth v2026.12.21.6
 =:;============>>
 type 'info' for help
  ok
@@ -3413,12 +3413,14 @@ donc elle peut tourner dans les deux sens. Mêmes touches que la flèche.
 plat, courbé en un arc de cercle régulier plus profond qu'un demi-cercle (de
 profil une demi-lune, de face un oeil), granuleux, au bord violet lumineux et aux nervures
 discrètes, tournant autour de la verticale. Rien ne dit quelle face est
-proche, donc il peut tourner dans les deux sens. Gauche et droite
+proche, donc il peut tourner dans les deux sens. Une barre en haut a des
+boutons - et + pour l'arc (degrés), la largeur (pour cent) et la
+vitesse. Gauche et droite
 changent la rotation par petits pas (une poussée contre elle l'arrête
 d'abord), Espace arrête puis repart dans l'autre sens, haut et bas
 inclinent, un glissé de souris le tourne et l'incline à la main, Échap
-quitte. Les quatre illusions sont dans
-`examples/graphics/spin_illusion/`.
+quitte. Sur le web, c'est la page `gl_crescent.html`. Les quatre
+illusions sont dans `examples/graphics/spin_illusion/`.
 
 `lugforth examples/graphics/spin_illusion/gl_arrow.fs` est la même illusion avec une
 flèche en 3D: un contour lumineux et un pointillé, rien ne dit quel

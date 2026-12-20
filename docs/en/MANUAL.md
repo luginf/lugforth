@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.21.4
+Lugforth v2026.12.21.6
 =:;============>>
 type 'info' for help
  ok
@@ -3298,10 +3298,12 @@ way. Same keys as the arrow.
 bent into a regular arc deeper than a half circle (edge on it is a
 half moon, face on an eye), speckled, with a glowing violet edge and faint ribs, turning
 round the vertical. Nothing says which side is near, so it may turn
-either way. Left and Right change the spin by small steps (a push
+either way. A bar at the top has - and + buttons for the arc (degrees), the width
+(percent) and the speed. Left and Right change the spin by small steps (a push
 against it stops it first), Space stops then starts the other way, Up
 and Down tilt, a drag with the mouse turns and tilts it by hand, Esc
-leaves. The four illusions live in `examples/graphics/spin_illusion/`.
+leaves. On the web it is the page `gl_crescent.html`. The four illusions
+live in `examples/graphics/spin_illusion/`.
 
 `lugforth examples/games/qaranta/gl_qaranta.fs` is the board game
 QARANTA in 3D, against the computer: drag to turn the board, click a

@@ -3086,3 +3086,34 @@ unit circle over the angle +-`arc-half` (2.0 rad, 115 degrees), the place
 are uniform on the arc); the tips curl round, as in the drawing. Ribs a
 little brighter. `arc-r` is gone. Seen under Xvfb at 8 angles; the
 shapes look like the drawing at the same angles.
+
+Crescent, ninth pass (2026-12-21): a bar at the top of the window, with -
+and + buttons for the arc (5 degrees, 30 to 175), the width (5 percent,
+5 to 150) and the speed (0.05 rad/s). `arc-half`, `half-depth` and `sag`
+are now words over two fvariables. The dots no longer hold the 3D place:
+they hold (u, t) and the vertex shader builds the point from the
+`shape` uniform (arc and depth), so a change reshapes the 45000 dots at
+once. The bar is drawn with the batch of triangles (`ui-box`) and
+`tiny_font.fs` (`tiny-box` set to `ui-box`); a press on the bar repeats
+after 0.4 s, every 0.09 s (`ticks`; `ms-ticks` does not exist here), and
+does not start a drag. Checked under Xvfb with xdotool clicks: ARC went
+115 to 130 in three clicks, the held SPEED button repeated.
+
+Crescent on the web (2026-12-21): page `gl_crescent.html` (WebGL 2),
+same `.fs` as on Linux, in `ports/web/BUILD`, `tools/make_pages.py`,
+`pages.yml` and the demo list. The web `opengl` words lack
+`glBufferData`, `glDrawArrays` (points), `glEnable`/`glDisable` and
+`gl-desktop`, and keep the depth test on, so the file was changed for
+both: each batch of triangles is a buffer of its own (`gl-buffer`, then
+`gl-delete-buffer`); each batch is a little nearer than the last
+(`size` z, 0.0003 a step, the dots at 0.99) instead of switching the
+depth test off; the dots are squares of two triangles made by the vertex
+shader from `gl_VertexID` (an integer hash gives u, t, the shade and the
+rejection with probability `1 - u u`; 68000 candidates, about 45000
+kept), so there is no array of dots (an array of 6 corners each, 3 MB in
+the dictionary, broke the web build in a way that depended on the size
+of the code). Trap: after the buffer of a batch is deleted, the enabled
+attribute 0 has no buffer and WebGL refuses every draw ("no buffer is
+bound to enabled attribute"): the dots bind a small `dummy` buffer
+first. Tested in headless Chrome (SwiftShader): the picture, and clicks
+over CDP (ARC 115 to 130, WIDTH 50 to 45).

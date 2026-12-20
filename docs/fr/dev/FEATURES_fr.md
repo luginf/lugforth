@@ -3084,3 +3084,37 @@ points, gardés avec `1 - u u`, sont uniformes sur l'arc) ; les pointes
 s'enroulent comme sur le dessin. Nervures un peu plus claires. `arc-r`
 a disparu. Vu sous Xvfb à 8 angles ; les formes ressemblent au dessin
 aux mêmes angles.
+
+Croissant, neuvième passe (2026-12-21) : une barre en haut de la fenêtre,
+avec des boutons - et + pour l'arc (5 degrés, de 30 à 175), la largeur
+(5 pour cent, de 5 à 150) et la vitesse (0,05 rad/s). `arc-half`,
+`half-depth` et `sag` sont maintenant des mots sur deux fvariables. Les
+points ne gardent plus la place 3D : ils gardent (u, t) et le vertex
+shader construit le point avec l'uniform `shape` (arc et profondeur),
+donc un changement remodèle les 45000 points d'un coup. La barre est
+dessinée avec le lot de triangles (`ui-box`) et `tiny_font.fs`
+(`tiny-box` vaut `ui-box`) ; un appui sur la barre se répète après
+0,4 s, puis toutes les 0,09 s (`ticks` ; `ms-ticks` n'existe pas ici),
+et ne démarre pas un glissé. Vérifié sous Xvfb avec des clics xdotool :
+ARC est passé de 115 à 130 en trois clics, le bouton SPEED tenu se
+répète.
+
+Le croissant sur le web (2026-12-21) : page `gl_crescent.html` (WebGL 2),
+le même `.fs` que sous Linux, dans `ports/web/BUILD`,
+`tools/make_pages.py`, `pages.yml` et la liste des démos. Les mots
+`opengl` du web n'ont pas `glBufferData`, `glDrawArrays` (points),
+`glEnable`/`glDisable` ni `gl-desktop`, et gardent le test de profondeur
+actif ; le fichier a donc changé pour les deux : chaque lot de triangles
+est un buffer à lui (`gl-buffer`, puis `gl-delete-buffer`) ; chaque lot
+est un peu plus proche que le précédent (z de `size`, 0,0003 par pas,
+les points à 0,99) au lieu de couper le test de profondeur ; les points
+sont des carrés de deux triangles faits par le vertex shader à partir de
+`gl_VertexID` (un hachage entier donne u, t, la teinte et le rejet avec
+la probabilité `1 - u u` ; 68000 candidats, environ 45000 gardés), donc
+plus de tableau de points (un tableau de 6 coins chacun, 3 Mo dans le
+dictionnaire, cassait le build web selon la taille du code). Piège :
+quand le buffer d'un lot est supprimé, l'attribut 0 resté actif n'a plus
+de buffer et WebGL refuse tout dessin (« no buffer is bound to enabled
+attribute ») : les points lient d'abord un petit buffer `dummy`. Essayé
+dans Chrome sans écran (SwiftShader) : l'image, et des clics par CDP
+(ARC de 115 à 130, WIDTH de 50 à 45).

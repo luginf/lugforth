@@ -18,6 +18,10 @@ prend quelques secondes).
   `shp`), avec des mots en C sur des tableaux de flottants ou en Forth seul
   (bouton `c`/`fth`), un maillage plus fin à chaque chute (WebGL 2),
   aussi [dessiné en lignes](demo/gfx_cloth.html)
+* [Illusion du croissant](demo/gl_crescent.html) : un croissant granuleux
+  qui tourne dans un sens ou dans l'autre, selon l'oeil (WebGL 2) ; une
+  barre règle l'arc, la largeur et la vitesse, un glissé le tourne à la
+  main
 * [Raycaster](demo/gfx_raycaster.html) (commandes tactiles sur
   téléphone) : un labyrinthe 3D, dirigé à la souris
 * [Échecs](demo/chess.html) contre l'ordinateur, aussi

@@ -59,6 +59,8 @@ WEB_ITEMS = [
   Copy('$dst/web/gl_cloth.html', '$src/ports/web/gl_cloth.html'),
   Copy('$dst/web/gfx_cloth.fs', '$src/examples/graphics/gfx_cloth.fs'),
   Copy('$dst/web/gl_cloth.fs', '$src/examples/graphics/gl_cloth.fs'),
+  Copy('$dst/web/gl_crescent.html', '$src/ports/web/gl_crescent.html'),
+  Copy('$dst/web/gl_crescent.fs', '$src/examples/graphics/spin_illusion/gl_crescent.fs'),
   Copy('$dst/web/cloth.fs', '$src/examples/graphics/cloth.fs'),
   Copy('$dst/web/cloth_controls.fs', '$src/examples/graphics/cloth_controls.fs'),
   Copy('$dst/web/tiny_font.fs', '$src/examples/graphics/tiny_font.fs'),
