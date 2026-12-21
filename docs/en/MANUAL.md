@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.21.7
+Lugforth v2026.12.21.9
 =:;============>>
 type 'info' for help
  ok
@@ -2814,6 +2814,46 @@ are stacked in a column; `ui-row[` ... `]ui-row` puts them side by side,
 | `ui-onchange` | `( xt -- )` | xt runs when the last widget changes |
 | `ui-ondouble` | `( xt -- )` | xt runs on a double click on a line of the last list (`ui-value@` is that line). A library older than this word ignores it |
 
+## More widgets
+
+Frames, radio buttons, tabs, a number box, a progress bar, a switch, a
+tree and a table. `examples/utils/ui_widgets.fs` shows all of them in one
+window (the layout of the "Sample" window of iup-go).
+
+| word | stack | what |
+|---|---|---|
+| `ui-frame[` | `( a n -- )` | a frame with this title round what follows, up to `]ui-frame` |
+| `ui-radio[` | `( -- )` | a group of radio buttons, up to `]ui-radio`: one of its `ui-option` is on at a time |
+| `ui-option` | `( a n -- w )` | a radio button of the group; `ui-value@` is true for the one that is on |
+| `ui-tabs[` | `( -- )` | tabs, up to `]ui-tabs`; each page is `ui-tab[` ... `]ui-tab` |
+| `ui-tab[` | `( a n -- )` | a page of the tabs with this title; the widgets declared up to `]ui-tab` are on it |
+| `ui-spin` | `( -- w )` | a box with a whole number and two arrows; `ui-value@`, `ui-value!` |
+| `ui-spin-range!` | `( lo hi w -- )` | the smallest and the largest number of a `ui-spin` (0 and 100 at first) |
+| `ui-progress` | `( -- w )` | a progress bar from 0 to 100; `ui-value!` moves it |
+| `ui-switch` | `( -- w )` | a switch, on or off like a check box: `ui-value@`, `ui-value!` |
+| `ui-tree` | `( -- w )` | a tree |
+| `ui-tree-add` | `( a n depth folder w -- )` | a line of the tree, in the order it is shown: depth 0 is the top, folder true for a line that holds others |
+| `ui-table` | `( cols -- w )` | a table of cols columns, with no row yet |
+| `ui-table-add` | `( w -- )` | a row more at the end |
+| `ui-table-cell!` | `( a n row col w -- )` | the text of a cell; row 0 is the header; rows and columns count from 1 |
+| `ui-label-colour!` | `( rgb w -- )` | the colour of the text of a label, `$RRGGBB` |
+| `ui-bold!` | `( w -- )` | the text of a label or button in bold |
+
+For the tabs, the tree and the table, `ui-value@` is the page, the line
+or the row chosen, from 1 (0 for none) and `ui-value!` chooses one;
+`ui-onchange` runs when the user chooses another. In a tree the lines
+are numbered in the order they are shown, a folder before what is in it.
+
+```forth
+s" Options" ui-frame[
+  ui-radio[
+    s" Small" ui-option drop   s" Large" ui-option drop
+  ]ui-radio
+]ui-frame
+ui-tree to tree
+s" Figures" 0 -1 tree ui-tree-add   s" triangle" 1 0 tree ui-tree-add
+```
+
 ## Reading and changing
 
 | word | stack | what |
@@ -3006,6 +3046,9 @@ usually draws everything again.
 
 * `examples/utils/ui_convert.fs`: temperatures, lengths and weights,
   chosen by a menu.
+* `examples/utils/ui_widgets.fs`: one of each widget in a window
+  (buttons, labels, ticks, a switch, radio buttons, text boxes, a number
+  box, lists, a table, tabs, a slider, a progress bar, a canvas, a tree).
 * `examples/graphics/ui_draw.fs`: freehand, lines, rectangles, circles;
   PNG files opened and saved.
 * `examples/games/pig/ui_pig.fs`: the dice game of Pig.
@@ -3062,8 +3105,8 @@ out/posix/lugforth examples/graphics/ui_draw.fs
 ```
 
 On the web they are `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
-`ui_pig.fs`, `ui_chess.fs`, `ui_draughts.fs`, `ui_live.fs` and
-`ui_desktop.fs`.
+`ui_pig.fs`, `ui_chess.fs`, `ui_draughts.fs`, `ui_live.fs`,
+`ui_widgets.fs` and `ui_desktop.fs`.
 
 ## In the browser
 
@@ -4008,7 +4051,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `alpha` | `( a -- )` | Sets the opacity of the drawing color, 0 to 255 (after `color`, which resets it). | - W |  |
 | `anew` | `( "name" -- )` | Like marker, but first forgets the word of that name and everything after it if it exists, so a file can be loaded again without piling up its words. | P W | lugforth |
 | `apps` | `( -- )` | The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm lib-needs`... (vocabulary): `also apps` adds it. | P W | forth |
-| `banner-off` | `( -- )` | A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only. | P - | lugforth |
+| `banner-off` | `( -- )` | A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only. | P W | lugforth |
 | `begin-structure` | `( "name" -- addr 0 )` |  | P W | forth |
 | `black` | `( -- $rrggbb )` | The color black, $000000: `black color`. | - W |  |
 | `blue` | `( -- $rrggbb )` | The color blue, $0000ff: `blue color`. | - W |  |
@@ -5015,6 +5058,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `isatty` |  | C function `isatty`, 1 argument. | P |
 | `lib-name` | `( z-linux a-mac n-mac -- z )` | the file name of a shared library on this system | P |
 | `lib-try` | `( file-a file-n prefix-a prefix-n -- z or 0 )` | the name made at here, when that library opens | P |
+| `library-missing` | `( z -- )` | says which library, instead of a silent "Error including" | P |
 | `lseek` |  | C function `lseek`, 3 arguments. | P |
 | `mac-lib` | `( a n -- z )` | a library of macOS: in the system, else in the Homebrew or MacPorts folders | P |
 | `malloc` | `( n -- a \| 0 )` | System malloc | P |

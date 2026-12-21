@@ -30,8 +30,14 @@ posix
    swap >r swap dlsym dup 0= -38 and throw create , r> cells calls + @ ,
    does> dup @ swap cell+ @ execute ;
 : sysfunc ( z n "name" -- ) 0 sofunc ;
+: library-missing ( z -- )   \ says which library, instead of a silent "Error including"
+   cr ." Cannot load the shared library " dup z>s type ." : it is not installed (or not found)." cr
+   dup 3 + c@ [char] S =  over 4 + c@ [char] D = and if   \ libSDL2...
+     ."   On Debian or Ubuntu: apt install libsdl2-2.0-0 libsdl2-image-2.0-0 libsdl2-ttf-2.0-0 libsdl2-mixer-2.0-0" cr
+   then drop ;
 : shared-library ( z "name" -- )
-   RTLD_NOW dlopen dup 0= -38 and throw create , does> @ sofunc ;
+   dup RTLD_NOW dlopen dup 0= if over library-missing then
+   nip dup 0= -38 and throw create , does> @ sofunc ;
 : sign-extend ( n -- n ) >r rp@ sl@ rdrop ;
 
 ( Major Syscalls )

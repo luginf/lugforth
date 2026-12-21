@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.21.7
+Lugforth v2026.12.21.9
 =:;============>>
 type 'info' for help
  ok
@@ -2919,6 +2919,48 @@ côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
 | `ui-onchange` | `( xt -- )` | xt s'exécute quand le dernier élément change |
 | `ui-ondouble` | `( xt -- )` | xt s'exécute sur un double clic sur une ligne de la dernière liste (`ui-value@` est cette ligne). Une bibliothèque plus ancienne l'ignore |
 
+## Plus d'éléments
+
+Des cadres, des boutons radio, des onglets, une boîte de nombre, une
+barre de progression, un interrupteur, un arbre et un tableau.
+`examples/utils/ui_widgets.fs` les montre tous dans une fenêtre (la
+disposition de la fenêtre "Sample" d'iup-go).
+
+| mot | pile | rôle |
+|---|---|---|
+| `ui-frame[` | `( a n -- )` | un cadre de ce titre autour de ce qui suit, jusqu'à `]ui-frame` |
+| `ui-radio[` | `( -- )` | un groupe de boutons radio, jusqu'à `]ui-radio`: un seul de ses `ui-option` est allumé à la fois |
+| `ui-option` | `( a n -- w )` | un bouton radio du groupe; `ui-value@` est vrai pour celui qui est allumé |
+| `ui-tabs[` | `( -- )` | des onglets, jusqu'à `]ui-tabs`; chaque page est `ui-tab[` ... `]ui-tab` |
+| `ui-tab[` | `( a n -- )` | une page des onglets, avec ce titre; les éléments déclarés jusqu'à `]ui-tab` sont dessus |
+| `ui-spin` | `( -- w )` | une boîte avec un nombre entier et deux flèches; `ui-value@`, `ui-value!` |
+| `ui-spin-range!` | `( lo hi w -- )` | le plus petit et le plus grand nombre d'un `ui-spin` (0 et 100 au départ) |
+| `ui-progress` | `( -- w )` | une barre de progression de 0 à 100; `ui-value!` la fait avancer |
+| `ui-switch` | `( -- w )` | un interrupteur, allumé ou éteint comme une case: `ui-value@`, `ui-value!` |
+| `ui-tree` | `( -- w )` | un arbre |
+| `ui-tree-add` | `( a n depth folder w -- )` | une ligne de l'arbre, dans l'ordre où elles s'affichent: la profondeur 0 est le haut, folder vrai pour une ligne qui en contient d'autres |
+| `ui-table` | `( cols -- w )` | un tableau de cols colonnes, sans ligne encore |
+| `ui-table-add` | `( w -- )` | une ligne de plus à la fin |
+| `ui-table-cell!` | `( a n row col w -- )` | le texte d'une cellule; la ligne 0 est l'en-tête; lignes et colonnes se comptent depuis 1 |
+| `ui-label-colour!` | `( rgb w -- )` | la couleur du texte d'une étiquette, `$RRGGBB` |
+| `ui-bold!` | `( w -- )` | le texte d'une étiquette ou d'un bouton en gras |
+
+Pour les onglets, l'arbre et le tableau, `ui-value@` est la page, la
+ligne ou la rangée choisie, à partir de 1 (0 pour aucune) et `ui-value!`
+en choisit une; `ui-onchange` s'exécute quand l'utilisateur en choisit
+une autre. Dans un arbre, les lignes sont numérotées dans l'ordre où
+elles s'affichent, un dossier avant ce qu'il contient.
+
+```forth
+s" Options" ui-frame[
+  ui-radio[
+    s" Petit" ui-option drop   s" Grand" ui-option drop
+  ]ui-radio
+]ui-frame
+ui-tree to arbre
+s" Figures" 0 -1 arbre ui-tree-add   s" triangle" 1 0 arbre ui-tree-add
+```
+
 ## Lire et changer
 
 | mot | pile | quoi |
@@ -3117,6 +3159,10 @@ redessine en général le tout.
 
 * `examples/utils/ui_convert.fs`: températures, longueurs et poids,
   choisis par un menu.
+* `examples/utils/ui_widgets.fs`: un de chaque élément dans une fenêtre
+  (boutons, étiquettes, cases, un interrupteur, des boutons radio, des
+  boîtes de texte, une boîte de nombre, des listes, un tableau, des
+  onglets, un curseur, une barre de progression, une toile, un arbre).
 * `examples/graphics/ui_draw.fs`: dessin libre, lignes, rectangles,
   cercles; fichiers PNG ouverts et enregistrés.
 * `examples/games/pig/ui_pig.fs`: le jeu de dés du cochon.
@@ -3175,8 +3221,8 @@ out/posix/lugforth examples/graphics/ui_draw.fs
 ```
 
 Sur le web ce sont `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
-`ui_pig.fs`, `ui_chess.fs`, `ui_draughts.fs`, `ui_live.fs` et
-`ui_desktop.fs`.
+`ui_pig.fs`, `ui_chess.fs`, `ui_draughts.fs`, `ui_live.fs`,
+`ui_widgets.fs` et `ui_desktop.fs`.
 
 ## Dans le navigateur
 
@@ -4101,7 +4147,7 @@ comme les primitives, avec leur code en C et en Forth.
 | `alpha` | `( a -- )` | Sets the opacity of the drawing color, 0 to 255 (after `color`, which resets it). | - W |  |
 | `anew` | `( "name" -- )` | Like marker, but first forgets the word of that name and everything after it if it exists, so a file can be loaded again without piling up its words. | P W | lugforth |
 | `apps` | `( -- )` | The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm lib-needs`... (vocabulary): `also apps` adds it. | P W | forth |
-| `banner-off` | `( -- )` | A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only. | P - | lugforth |
+| `banner-off` | `( -- )` | A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only. | P W | lugforth |
 | `begin-structure` | `( "name" -- addr 0 )` |  | P W | forth |
 | `black` | `( -- $rrggbb )` | The color black, $000000: `black color`. | - W |  |
 | `blue` | `( -- $rrggbb )` | The color blue, $0000ff: `blue color`. | - W |  |
@@ -5108,6 +5154,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `isatty` |  | C function `isatty`, 1 argument. | P |
 | `lib-name` | `( z-linux a-mac n-mac -- z )` | the file name of a shared library on this system | P |
 | `lib-try` | `( file-a file-n prefix-a prefix-n -- z or 0 )` | the name made at here, when that library opens | P |
+| `library-missing` | `( z -- )` | says which library, instead of a silent "Error including" | P |
 | `lseek` |  | C function `lseek`, 3 arguments. | P |
 | `mac-lib` | `( a n -- z )` | a library of macOS: in the system, else in the Homebrew or MacPorts folders | P |
 | `malloc` | `( n -- a \| 0 )` | System malloc | P |

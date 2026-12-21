@@ -3132,3 +3132,52 @@ barre. Sous Linux la fenêtre suivait déjà sa taille ; la barre étroite
 y est la même. Chrome sans écran à 390 sur 800 et 1000 sur 600, avec un
 clic sur ARC + dans la barre étroite (115 à 120). Un `)` dans un
 commentaire `( ... )` l'a encore terminé (« bar NOT FOUND »).
+
+### ui: cadres, radios, onglets, spin, progression, interrupteur, arbre, tableau - 2026-12-21
+
+Vingt mots ajoutés à la couche `ui`, demandés pour porter la fenêtre
+"Sample" d'iup-go (`examples/utils/ui_widgets.fs`): `ui-frame[`,
+`ui-radio[` et `ui-option`, `ui-tabs[` et `ui-tab[`, `ui-spin` et
+`ui-spin-range!`, `ui-progress`, `ui-switch`, `ui-tree` et
+`ui-tree-add`, `ui-table`, `ui-table-add` et `ui-table-cell!`,
+`ui-label-colour!`, `ui-bold!` (avec les mots de fermeture). Faits dans
+`ports/iup/lugiup.c` avec `ports/posix/ui.fs`, et dans
+`ports/web/ui.fs`. Pas encore dans `ports/haiku/lughaiku.cpp`: sur
+Haiku les constructeurs disent que la bibliothèque n'a pas cette
+fonction (`ui-missing`); le côté Haiku attend une machine pour tester.
+
+Ce qui a été trouvé en route:
+
+* iup-go a un vrai `IupTable` (cœur et pilote sur chaque plateforme):
+  pas besoin d'IupMatrix. L'arbre est un `IupTree` avec `ADDROOT=NO`.
+* IUP n'ajoute les nœuds d'un arbre qu'une fois celui-ci mappé.
+  `lug_tree_add` garde les lignes d'une fenêtre pas encore montrée et
+  les fait dans `lug_show` (`IupMap`, puis les lignes); montré, il les
+  fait aussitôt. Une ligne plus profonde que la précédente en devient
+  l'enfant, sinon elle est insérée après la dernière ligne de sa
+  profondeur (`LASTADDNODE` donne le numéro à retenir).
+* Un cadre, un groupe radio et un onglet enveloppent une colonne vide
+  mise sur la pile des boîtes: `]ui-frame`, `]ui-radio` et `]ui-tab`
+  sont tous `lug_end`. `ui-option` est la même fonction C que
+  `ui-check` (IUP décide d'après le parent). Sur le web les onglets ont
+  leur propre pile (`]ui-tabs` la dépile, `]ui-tab` dépile la page).
+* `ui-value@` sur un arbre, des onglets ou un tableau donne la ligne, la
+  page ou la rangée à partir de 1; la rangée d'un tableau se lit dans
+  `FOCUSCELL` ("ligne:colonne").
+* Le fichier web `ports/web/ui.fs` est une seule chaîne `r|`: pas un
+  seul `|` dans le JavaScript, donc `||` devient `!(a && b)`. Une
+  propriété `U.frame` existait déjà (le cadre de la toile): la nouvelle
+  est `U.titledFrame`.
+* Tests: `ports/iup/tests.fs` (`test-more`, fenêtre montrée, puisque les
+  lignes de l'arbre y sont faites); la page web vérifiée dans Chrome
+  sans écran en cliquant un onglet, une ligne d'arbre, une rangée,
+  l'interrupteur et un bouton radio.
+* Forth, dans l'exemple: un mot à sept `{ locals }` appelé depuis une
+  boucle `do` imbriquée a levé -9 (cause non trouvée: le même mot hors
+  boucle marchait); les pixels s'écrivent avec des mots de pile simples.
+  `r@` dans une boucle est l'indice de la boucle.
+
+Une bibliothèque partagée absente ne termine plus un chargement par un
+simple "Error including": `shared-library` (ports/posix/posix.fs)
+affiche le nom de la bibliothèque, et pour libSDL2... les paquets Debian
+à installer.

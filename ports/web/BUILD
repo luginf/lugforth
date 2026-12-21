@@ -140,7 +140,7 @@ for _name, _dir in [
 # that Pig loads with include.
 for _name, _dir in [('ui_convert', 'utils'), ('ui_draw', 'graphics'), ('ui_pig', 'games/pig'),
                     ('ui_live', 'utils'), ('ui_desktop', 'utils'), ('desk_icons', 'utils'),
-                    ('term_grid', 'utils')]:
+                    ('term_grid', 'utils'), ('ui_widgets', 'utils')]:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/%s/%s.fs' % (_dir, _name))]
 # lugforth-tiny in the browser (ports/tiny/tiny.js runs the image of the 8 primitives): tiny.html reads
 # tiny.img, tiny_core.fs and tiny_ans.fs beside it. The image and the sources are made by lugforth

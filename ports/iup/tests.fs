@@ -258,5 +258,52 @@ create t-pic 16 16 * 4 * allot   t-pic 16 16 * 4 * $80 fill
   0 ui-onclosed
   seen-win inner-win =assert   closed-win inner-win =assert   after-close 0 =assert ;
 
+( The widgets of the second batch: frame, radio group, tabs, spin box, progress bar, switch,
+  tree, table. Tree lines wait for the window to be shown, then are made in order. )
+0 value m-r1   0 value m-r2   0 value m-tabs   0 value m-spin   0 value m-prog   0 value m-sw
+0 value m-tree   0 value m-table   0 value m-lab   0 value m-ran
+: m-build
+  s" Plus" ui-window
+    s" Cadre" ui-frame[
+      s" etiquette" ui-label   ui-last to m-lab
+      ui-radio[ s" A" ui-option to m-r1   s" B" ui-option to m-r2 ]ui-radio
+    ]ui-frame
+    ui-tabs[
+      s" Un" ui-tab[ s" page un" ui-label ]ui-tab
+      s" Deux" ui-tab[ s" page deux" ui-label ]ui-tab
+    ]ui-tabs   ui-last to m-tabs
+    ui-spin to m-spin   5 50 m-spin ui-spin-range!   32 m-spin ui-value!
+    ui-progress to m-prog   70 m-prog ui-value!
+    ui-switch to m-sw
+    ui-tree to m-tree
+    s" Figures" 0 -1 m-tree ui-tree-add   s" Autre" 1 0 m-tree ui-tree-add
+    s" triangle" 1 -1 m-tree ui-tree-add  s" isocele" 2 0 m-tree ui-tree-add
+    s" Haut" 0 0 m-tree ui-tree-add
+    3 ui-table to m-table
+    s" ID" 0 1 m-table ui-table-cell!   s" Nom" 0 2 m-table ui-table-cell!
+    m-table ui-table-add   s" 1" 1 1 m-table ui-table-cell!   s" Alice" 1 2 m-table ui-table-cell!
+    m-table ui-table-add   s" 2" 2 1 m-table ui-table-cell!   s" Bob" 2 2 m-table ui-table-cell!
+    s" fin" ['] ui-quit ui-button   ui-last to t-b3 ;
+
+: m-act   ( runs with the window shown: the tree lines are there now )
+  -1 to m-ran
+  m-spin ui-value@ 32 =assert   m-prog ui-value@ 70 =assert
+  m-sw ui-value@ 0 =assert   -1 m-sw ui-value!   m-sw ui-value@ -1 =assert
+  m-r1 ui-value@ -1 =assert   m-r2 ui-value@ 0 =assert
+  -1 m-r2 ui-value!   m-r1 ui-value@ 0 =assert   m-r2 ui-value@ -1 =assert
+  m-tabs ui-value@ 1 =assert   2 m-tabs ui-value!   m-tabs ui-value@ 2 =assert
+  m-tree ui-value@ 1 =assert   4 m-tree ui-value!   m-tree ui-value@ 4 =assert
+  s" Nouveau" 1 -1 m-tree ui-tree-add   ( added while shown )
+  1 m-table ui-value!   m-table ui-value@ 1 =assert
+  2 m-table ui-value!   m-table ui-value@ 2 =assert
+  80 m-prog ui-value!   m-prog ui-value@ 80 =assert
+  10 m-spin ui-value!   m-spin ui-value@ 10 =assert
+  $c00000 m-lab ui-label-colour!   m-lab ui-bold!
+  ui-quit ;
+
+: test-more
+  0 to m-ran   m-build   20 ['] m-act ui-after
+  ui-run   m-ran -1 =assert ;
+
 run-tests
 bye

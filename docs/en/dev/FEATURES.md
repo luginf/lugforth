@@ -3130,3 +3130,49 @@ under the bar. On Linux the window already followed its size; the narrow
 bar is the same there. Headless Chrome at 390 by 800 and 1000 by 600,
 with a click on ARC + in the narrow bar (115 to 120). A `)` inside a
 `( ... )` comment again ended it ("bar NOT FOUND").
+
+### ui: frames, radio buttons, tabs, spin, progress, switch, tree, table - 2026-12-21
+
+Twenty words added to the `ui` layer, asked for to port the "Sample"
+window of iup-go (`examples/utils/ui_widgets.fs`): `ui-frame[`,
+`ui-radio[` and `ui-option`, `ui-tabs[` and `ui-tab[`, `ui-spin` and
+`ui-spin-range!`, `ui-progress`, `ui-switch`, `ui-tree` and
+`ui-tree-add`, `ui-table`, `ui-table-add` and `ui-table-cell!`,
+`ui-label-colour!`, `ui-bold!` (with the closing words). Done in
+`ports/iup/lugiup.c` with `ports/posix/ui.fs`, and in `ports/web/ui.fs`.
+Not in `ports/haiku/lughaiku.cpp` yet: on Haiku the constructors say the
+library has no such function (`ui-missing`); the Haiku side waits for a
+machine to test on.
+
+What was found on the way:
+
+* iup-go has a real `IupTable` (core and a driver on every platform):
+  no IupMatrix needed. The tree is `IupTree` with `ADDROOT=NO`.
+* IUP adds the nodes of a tree only once it is mapped. `lug_tree_add`
+  keeps the lines of a window not shown yet and makes them in `lug_show`
+  (`IupMap`, then the lines); shown, it makes them at once. A line is
+  added as a child of the line before when deeper, else inserted after
+  the last line of its depth (`LASTADDNODE` gives the number to keep).
+* A frame, a radio group and a tab wrap an empty column that goes on the
+  stack of boxes, so `]ui-frame`, `]ui-radio` and `]ui-tab` are all
+  `lug_end`. `ui-option` is the same C function as `ui-check` (IUP
+  decides by the parent). On the web the tabs keep a stack of their own
+  (`]ui-tabs` pops it, `]ui-tab` pops the page).
+* `ui-value@` on a tree, tabs or table gives the line, page or row from
+  1; the table row is read from `FOCUSCELL` ("line:column").
+* The web file `ports/web/ui.fs` is one `r|` string: not a single `|`
+  in the JavaScript, so `||` becomes `!(a && b)`. A property named
+  `U.frame` already existed (the frame of the canvas): the new one is
+  `U.titledFrame`.
+* Tests: `ports/iup/tests.fs` (`test-more`, with the window shown, since
+  the tree lines are made there); the web page checked in headless
+  Chrome by clicking a tab, a tree line, a table row, the switch and a
+  radio button.
+* Forth, in the example: a word with seven `{ locals }` called from a
+  nested `do` loop threw -9 (not found why: the same word outside a loop
+  was fine); the pixels are written with plain stack words instead.
+  `r@` in a loop is the loop index.
+
+A missing shared library no longer ends a load with only "Error
+including": `shared-library` (ports/posix/posix.fs) prints the name of
+the library, and for libSDL2... the Debian packages to install.

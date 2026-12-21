@@ -705,6 +705,225 @@ r~
     return U.add(e);
   };
 
+
+  // ---- More widgets: frame, radio group, tabs, spin box, progress bar, switch, tree, table ----
+  var radios = 0;
+  U.titledFrame = function(text) {
+    var e = el('fieldset', COLUMN + 'margin:0;padding:6px 8px;border:1px solid #aaa;border-radius:3px;');
+    e.appendChild(el('legend', 'padding:0 4px;', text));
+    e.setAttribute('data-ui', 'frame');
+    U.add(e);
+    U.box.push(e);
+  };
+  U.radio = function() {
+    var e = el('div', COLUMN);
+    e.uiGroup = 'lugradio' + (++radios);
+    e.setAttribute('data-ui', 'radio');
+    U.add(e);
+    U.box.push(e);
+  };
+  U.option = function(text) {   // a radio button of the group being filled
+    var e = el('label', ROW);
+    var box = el('input', '');
+    box.type = 'radio';
+    box.name = 'lugradio0';
+    if (U.box[U.box.length - 1].uiGroup) { box.name = U.box[U.box.length - 1].uiGroup; }
+    e.appendChild(box);
+    e.appendChild(el('span', '', text));
+    e.uiBox = box;
+    return U.add(e);
+  };
+  U.tabStack = [];
+  U.tabs = function() {
+    var e = el('div', COLUMN + 'gap:0;border:1px solid #aaa;background:#f6f6f6;');
+    var head = el('div', 'display:flex;flex-wrap:wrap;background:#e0e0e0;border-bottom:1px solid #aaa;');
+    e.appendChild(head);
+    e.uiHead = head;
+    e.uiPages = [];
+    e.uiSel = 0;
+    e.uiEvent = 'uichange';
+    e.uiSelect = function(i) {
+      if (!(i >= 0 && i < e.uiPages.length)) { return; }
+      e.uiSel = i;
+      for (var k = 0; k < e.uiPages.length; ++k) {
+        e.uiPages[k].style.display = k === i ? 'flex' : 'none';
+        head.children[k].style.background = k === i ? '#f6f6f6' : 'none';
+        head.children[k].style.fontWeight = k === i ? 'bold' : 'normal';
+      }
+    };
+    e.uiGetValue = function() { return e.uiSel + 1; };
+    e.uiSetValue = function(v) { e.uiSelect(v - 1); };
+    e.setAttribute('data-ui', 'tabs');
+    U.add(e);
+    U.tabStack.push(e);
+  };
+  U.tab = function(text) {
+    var t = U.tabStack[U.tabStack.length - 1];
+    if (!t) { return; }
+    var page = el('div', COLUMN + 'padding:6px;display:none;');
+    var b = el('button', 'font:inherit;border:none;border-right:1px solid #aaa;background:none;padding:4px 12px;cursor:pointer;color:#000;', text);
+    var i = t.uiPages.length;
+    b.onclick = function() { t.uiSelect(i); t.dispatchEvent(new Event('uichange')); };
+    t.uiHead.appendChild(b);
+    t.appendChild(page);
+    t.uiPages.push(page);
+    if (i === 0) { t.uiSelect(0); }
+    U.box.push(page);
+  };
+  U.tabsEnd = function() { U.tabStack.pop(); };
+  U.spin = function() {
+    var e = el('input', 'font:inherit;width:6em;');
+    e.type = 'number';
+    e.step = 1;
+    e.min = 0;
+    e.max = 100;
+    e.value = 0;
+    e.setAttribute('data-ui', 'spin');
+    return U.add(e);
+  };
+  U.spinRange = function(w, lo, hi) {
+    var e = U.get(w);
+    if (e) { e.min = lo; e.max = hi; }
+  };
+  U.progress = function() {
+    var e = el('progress', 'width:100%;height:16px;');
+    e.max = 100;
+    e.value = 0;
+    e.setAttribute('data-ui', 'progress');
+    return U.add(e);
+  };
+  U.switchOn = function() {
+    var e = el('label', 'display:inline-block;position:relative;width:46px;height:24px;align-self:flex-start;');
+    var box = el('input', 'position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;');
+    box.type = 'checkbox';
+    var track = el('span', 'position:absolute;left:0;top:0;right:0;bottom:0;border-radius:12px;background:#ccc;pointer-events:none;');
+    var knob = el('span', 'position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.4);pointer-events:none;');
+    track.appendChild(knob);
+    e.appendChild(box);
+    e.appendChild(track);
+    e.uiBox = box;
+    e.uiPaint = function() {
+      track.style.background = box.checked ? '#3584e4' : '#ccc';
+      knob.style.left = box.checked ? '24px' : '2px';
+    };
+    box.addEventListener('change', e.uiPaint);
+    e.setAttribute('data-ui', 'switch');
+    return U.add(e);
+  };
+  var BOXED = 'border:1px solid #999;background:#fff;color:#000;overflow:auto;';
+  var SELECTED = '#3584e4';
+  U.tree = function() {
+    var e = el('div', BOXED + 'min-height:120px;max-height:220px;padding:2px;');
+    e.uiRows = [];
+    e.uiSel = -1;
+    e.uiLast = -1;
+    e.uiEvent = 'uichange';
+    e.uiShow = function() {   // the lines under a closed branch are hidden
+      var below = -1;
+      for (var i = 0; i < e.uiRows.length; ++i) {
+        var r = e.uiRows[i];
+        if (below >= 0 && r.uiDepth > below) { r.style.display = 'none'; continue; }
+        below = -1;
+        r.style.display = 'flex';
+        if (r.uiBranch && r.uiClosed) { below = r.uiDepth; }
+      }
+    };
+    e.uiSelect = function(i) {
+      e.uiSel = i;
+      for (var k = 0; k < e.uiRows.length; ++k) {
+        e.uiRows[k].style.background = k === i ? SELECTED : '';
+        e.uiRows[k].style.color = k === i ? '#fff' : '#000';
+      }
+    };
+    e.uiGetValue = function() { return e.uiSel + 1; };
+    e.uiSetValue = function(v) { e.uiSelect(v - 1); };
+    e.setAttribute('data-ui', 'tree');
+    return U.add(e);
+  };
+  U.treeAdd = function(w, text, depth, branch) {
+    var e = U.get(w);
+    if (!(e && e.uiRows && depth >= 0)) { return; }
+    if (depth > e.uiLast + 1) { depth = e.uiLast + 1; }
+    e.uiLast = depth;
+    var r = el('div', 'display:flex;align-items:center;gap:4px;padding:1px 4px;cursor:pointer;white-space:nowrap;');
+    r.style.paddingLeft = (4 + depth * 16) + 'px';
+    var mark = el('span', 'display:inline-block;width:12px;font-size:10px;', branch ? String.fromCharCode(9660) : '');
+    r.appendChild(mark);
+    r.appendChild(el('span', '', (branch ? String.fromCodePoint(128193) + ' ' : '') + text));
+    r.uiDepth = depth;
+    r.uiBranch = !!branch;
+    r.uiClosed = false;
+    var index = e.uiRows.length;
+    mark.onclick = function(ev) {
+      if (!r.uiBranch) { return; }
+      ev.stopPropagation();
+      r.uiClosed = !r.uiClosed;
+      mark.textContent = r.uiClosed ? String.fromCharCode(9654) : String.fromCharCode(9660);
+      e.uiShow();
+    };
+    r.onclick = function() { e.uiSelect(index); e.dispatchEvent(new Event('uichange')); };
+    e.uiRows.push(r);
+    e.appendChild(r);
+    if (e.uiSel < 0) { e.uiSelect(0); }
+  };
+  U.table = function(cols) {
+    var wrap = el('div', BOXED + 'min-height:80px;max-height:220px;');
+    var t = document.createElement('table');
+    t.style.cssText = 'border-collapse:collapse;width:100%;font:inherit;color:#000;';
+    var head = document.createElement('tr');
+    var n = Math.max(1, Math.min(32, cols));
+    for (var c = 0; c < n; ++c) {
+      head.appendChild(el('th', 'text-align:left;padding:3px 8px;border-bottom:1px solid #999;background:#eee;font-weight:bold;'));
+    }
+    var thead = document.createElement('thead');
+    thead.appendChild(head);
+    var body = document.createElement('tbody');
+    t.appendChild(thead);
+    t.appendChild(body);
+    wrap.appendChild(t);
+    wrap.uiCols = n;
+    wrap.uiHead = head;
+    wrap.uiBody = body;
+    wrap.uiSel = -1;
+    wrap.uiEvent = 'uichange';
+    wrap.uiSelect = function(i) {
+      wrap.uiSel = i;
+      for (var k = 0; k < body.children.length; ++k) {
+        body.children[k].style.background = k === i ? SELECTED : '';
+        body.children[k].style.color = k === i ? '#fff' : '#000';
+      }
+    };
+    wrap.uiGetValue = function() { return wrap.uiSel + 1; };
+    wrap.uiSetValue = function(v) { wrap.uiSelect(v - 1); };
+    wrap.setAttribute('data-ui', 'table');
+    return U.add(wrap);
+  };
+  U.tableAdd = function(w) {
+    var e = U.get(w);
+    if (!(e && e.uiBody)) { return; }
+    var tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    for (var c = 0; c < e.uiCols; ++c) { tr.appendChild(el('td', 'padding:3px 8px;border-bottom:1px solid #eee;')); }
+    var index = e.uiBody.children.length;
+    tr.onclick = function() { e.uiSelect(index); e.dispatchEvent(new Event('uichange')); };
+    e.uiBody.appendChild(tr);
+    if (e.uiSel < 0) { e.uiSelect(0); }
+  };
+  U.tableCell = function(w, text, row, col) {
+    var e = U.get(w);
+    if (!(e && e.uiBody && col >= 1 && col <= e.uiCols && row >= 0)) { return; }
+    var tr = row === 0 ? e.uiHead : e.uiBody.children[row - 1];
+    if (tr) { tr.children[col - 1].textContent = text; }
+  };
+  U.labelColour = function(w, rgb) {
+    var e = U.get(w);
+    if (e) { e.style.color = U.rgb(rgb); }
+  };
+  U.bold = function(w) {
+    var e = U.get(w);
+    if (e) { e.style.fontWeight = 'bold'; }
+  };
+
   U.btnBg = -1;
   U.btnFg = -1;
   U.rgb = function(c) { return '#' + (0x1000000 + (c & 0xffffff)).toString(16).slice(1); };
@@ -951,6 +1170,7 @@ r~
   U.value = function(w) {   // check: -1 or 0; list, choice: the item from 1, 0 for none; slider
     var e = U.get(w);
     if (!e) { return 0; }
+    if (e.uiGetValue) { return e.uiGetValue(); }
     if (e.uiBox) { return e.uiBox.checked ? -1 : 0; }
     if (e.uiTick !== undefined) { return e.uiTick ? -1 : 0; }
     if (e.tagName === 'SELECT') { return e.selectedIndex + 1; }
@@ -960,7 +1180,8 @@ r~
   U.setValue = function(w, v) {
     var e = U.get(w);
     if (!e) { return; }
-    if (e.uiBox) { e.uiBox.checked = v !== 0; return; }
+    if (e.uiSetValue) { e.uiSetValue(v); return; }
+    if (e.uiBox) { e.uiBox.checked = v !== 0; if (e.uiPaint) { e.uiPaint(); } return; }
     if (e.uiTick !== undefined) { e.uiTick = v !== 0; e.uiShowTick(); return; }
     if (e.tagName === 'SELECT') { e.selectedIndex = v - 1; return; }
     e.value = v;
@@ -1637,6 +1858,57 @@ JSWORD: ui-choice { -- w }
 JSWORD: ui-slider { -- w }
   return context.ui.make('slider');
 ~
+JSWORD: ui-js-frame { a n }
+  context.ui.titledFrame(GetString(a, n));
+~
+JSWORD: ui-js-radio { }
+  context.ui.radio();
+~
+JSWORD: ui-option { a n -- w }
+  return context.ui.option(GetString(a, n));
+~
+JSWORD: ui-js-tabs { }
+  context.ui.tabs();
+~
+JSWORD: ui-js-tab { a n }
+  context.ui.tab(GetString(a, n));
+~
+JSWORD: ui-js-tabs-end { }
+  context.ui.tabsEnd();
+~
+JSWORD: ui-spin { -- w }
+  return context.ui.spin();
+~
+JSWORD: ui-spin-range! { lo hi w }
+  context.ui.spinRange(w, lo, hi);
+~
+JSWORD: ui-progress { -- w }
+  return context.ui.progress();
+~
+JSWORD: ui-switch { -- w }
+  return context.ui.switchOn();
+~
+JSWORD: ui-tree { -- w }
+  return context.ui.tree();
+~
+JSWORD: ui-tree-add { a n depth folder w }
+  context.ui.treeAdd(w, GetString(a, n), depth, folder !== 0);
+~
+JSWORD: ui-table { cols -- w }
+  return context.ui.table(cols);
+~
+JSWORD: ui-table-add { w }
+  context.ui.tableAdd(w);
+~
+JSWORD: ui-table-cell! { a n row col w }
+  context.ui.tableCell(w, GetString(a, n), row, col);
+~
+JSWORD: ui-label-colour! { rgb w }
+  context.ui.labelColour(w, rgb);
+~
+JSWORD: ui-bold! { w }
+  context.ui.bold(w);
+~
 JSWORD: ui-last { -- w }
   return context.ui.last();
 ~
@@ -1650,6 +1922,7 @@ JSWORD: ui-js-watch { w id }
   var e = context.ui.get(w);
   if (e) {
     var name = e.tagName === 'SELECT' ? 'change' : 'input';
+    if (e.uiEvent) { name = e.uiEvent; }
     context.ui.watch(e, name, id);
   }
 ~
@@ -1990,6 +2263,14 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 : ]ui-row ( -- )   ui-js-end ;
 : ui-col[ ( -- )   0 ui-js-row ;
 : ]ui-col ( -- )   ui-js-end ;
+: ui-frame[ ( a n -- )   ui-js-frame ;   \ a titled frame round what follows, up to ]ui-frame
+: ]ui-frame ( -- )   ui-js-end ;
+: ui-radio[ ( -- )   ui-js-radio ;   \ one of the ui-option inside is ticked at a time, up to ]ui-radio
+: ]ui-radio ( -- )   ui-js-end ;
+: ui-tabs[ ( -- )   ui-js-tabs ;   \ tabs: each ui-tab[ ... ]ui-tab is one page, up to ]ui-tabs
+: ]ui-tabs ( -- )   ui-js-tabs-end ;
+: ui-tab[ ( a n -- )   ui-js-tab ;
+: ]ui-tab ( -- )   ui-js-end ;
 : ui-menu[ ( a n -- )   ui-js-menu ;
 : ]ui-menu ( -- )   ui-js-menu-end ;
 \ a picture button that opens a menu: its ui-item and ui-menu[ follow, up to ]ui-picture-menu

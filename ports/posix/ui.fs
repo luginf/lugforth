@@ -138,6 +138,15 @@ z" lug_area_size" 2 ui-fn  lug-area-size   z" lug_title_colour" 1 ui-fn  lug-tit
 z" lug_poll" 0 ui-fn  lug-poll               z" lug_pixels" 0 ui-fn  ui-pixels
 z" lug_on_keys" 1 ui-fn  lug-on-keys          z" lug_pixels_from" 3 ui-fn  lug-pixels-from
 z" lug_icon" 6 ui-fn  lug-icon               z" lug_picture_menu" 3 ui-fn  lug-picture-menu
+\ more widgets (a library without them says so when the word runs)
+z" lug_frame" 2 ui-fn  lug-frame           z" lug_radio" 0 ui-fn  lug-radio
+z" lug_tabs" 0 ui-fn  lug-tabs             z" lug_tab" 2 ui-fn  lug-tab
+z" lug_spin" 0 ui-fn  ui-spin              z" lug_spin_range" 3 ui-fn  lug-spin-range
+z" lug_progress" 0 ui-fn  ui-progress      z" lug_switch" 0 ui-fn  ui-switch
+z" lug_tree" 0 ui-fn  ui-tree              z" lug_tree_add" 5 ui-fn  lug-tree-add
+z" lug_table" 1 ui-fn  ui-table            z" lug_table_cell" 5 ui-fn  lug-table-cell
+z" lug_table_add" 1 ui-fn  lug-table-add   z" lug_label_colour" 2 ui-fn  lug-label-colour
+z" lug_bold" 1 ui-fn  lug-bold
 \ without lug_code: a plain box of text, the code not in colours
 ' lugiup >body @ z" lug_code" ui-has? 0= [IF] : ui-code ( -- w )   ui-textarea ; [THEN]
 \ without lug_hand (nor lug_on_hover): the pointer does not change, the program runs
@@ -259,6 +268,21 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 : ]ui-row ( -- )   lug-end drop ;
 : ui-col[ ( -- )   lug-col drop ;
 : ]ui-col ( -- )   lug-end drop ;
+: ui-frame[ ( a n -- )   lug-frame drop ;   \ a titled frame round what follows, up to ]ui-frame
+: ]ui-frame ( -- )   lug-end drop ;
+: ui-radio[ ( -- )   lug-radio drop ;   \ one of the ui-option inside is ticked at a time, up to ]ui-radio
+: ]ui-radio ( -- )   lug-end drop ;
+: ui-option ( a n -- w )   ui-check ;   \ a radio button, in ui-radio[
+: ui-tabs[ ( -- )   lug-tabs drop ;   \ tabs: each ui-tab[ ... ]ui-tab is one page, up to ]ui-tabs
+: ]ui-tabs ( -- )   lug-end drop ;
+: ui-tab[ ( a n -- )   lug-tab drop ;
+: ]ui-tab ( -- )   lug-end drop ;
+: ui-spin-range! ( lo hi w -- )   lug-spin-range drop ;   \ the range of a ui-spin
+: ui-tree-add ( a n depth folder w -- )   lug-tree-add drop ;   \ a line of a tree: depth 0 is the top, folder true for a branch
+: ui-table-add ( w -- )   lug-table-add drop ;   \ a row more at the end
+: ui-table-cell! ( a n row col w -- )   lug-table-cell drop ;   \ row 0 is the header; rows and columns from 1
+: ui-label-colour! ( rgb w -- )   lug-label-colour drop ;   \ the colour of the text of a label, $RRGGBB
+: ui-bold! ( w -- )   lug-bold drop ;   \ the text of a label or button in bold
 : ui-menu[ ( a n -- )   lug-menu drop ;
 : ]ui-menu ( -- )   lug-menu-end drop ;
 \ a picture button that opens a menu: its ui-item and ui-menu[ follow, up to ]ui-picture-menu

@@ -779,6 +779,198 @@ Ihandle *lug_slider(void) {   // 0 to 100
 
 static int is(Ihandle *ih, const char *name) { return !strcmp(IupGetClassName(ih), name); }
 
+// ---- More widgets: frame, radio group, tabs, spin box, progress bar, switch, tree, table ----
+// The containers open a column like ui-col[ (lug_end closes any of them); the frame and the
+// radio group wrap a box made empty, the tabs hold one box a tab.
+static Ihandle *open_inner(Ihandle *wrap, Ihandle *inside) {
+  IupSetAttribute(inside, "GAP", "6");
+  if (box_top + 1 < DEPTH) { boxes[++box_top] = inside; }
+  return wrap;
+}
+
+void lug_frame(const char *a, intptr_t n) {
+  Ihandle *inside = empty(IupVboxv);
+  IupSetAttribute(inside, "MARGIN", "6x6");
+  Ihandle *ih = add(IupFrame(inside));
+  titled(ih, a, n);
+  IupSetAttribute(ih, "EXPAND", "HORIZONTAL");
+  open_inner(ih, inside);
+}
+
+void lug_radio(void) {
+  Ihandle *inside = empty(IupVboxv);
+  open_inner(add(IupRadio(inside)), inside);
+}
+
+void lug_tabs(void) {
+  Ihandle *ih = add(empty(IupTabsv));
+  IupSetAttribute(ih, "EXPAND", "HORIZONTAL");
+  if (box_top + 1 < DEPTH) { boxes[++box_top] = ih; }
+}
+
+void lug_tab(const char *a, intptr_t n) {
+  Ihandle *inside = empty(IupVboxv);
+  IupSetAttribute(inside, "MARGIN", "6x6");
+  set_str(inside, "TABTITLE", a, n);
+  add(inside);
+  open_inner(inside, inside);
+}
+
+Ihandle *lug_spin(void) {   // a number box with arrows, whole numbers
+  Ihandle *ih = add(field(IupText()));
+  IupSetAttribute(ih, "SPIN", "YES");
+  IupSetAttribute(ih, "SPINAUTO", "YES");
+  IupSetAttribute(ih, "SPINMIN", "0");
+  IupSetAttribute(ih, "SPINMAX", "100");
+  IupSetAttribute(ih, "VALUE", "0");
+  IupSetAttribute(ih, "VISIBLECOLUMNS", "4");
+  return ih;
+}
+
+void lug_spin_range(intptr_t lo, intptr_t hi, Ihandle *ih) {
+  if (!ih) { return; }
+  IupSetInt(ih, "SPINMIN", (int) lo);
+  IupSetInt(ih, "SPINMAX", (int) hi);
+}
+
+Ihandle *lug_progress(void) {   // 0 to 100
+  Ihandle *ih = add(IupProgressBar());
+  IupSetAttribute(ih, "MAX", "100");
+  IupSetAttribute(ih, "VALUE", "0");
+  IupSetAttribute(ih, "EXPAND", "HORIZONTAL");
+  IupSetAttribute(ih, "RASTERSIZE", "x16");
+  return ih;
+}
+
+Ihandle *lug_switch(void) {
+  Ihandle *ih = add(IupToggle(0));
+  IupSetAttribute(ih, "SWITCH", "YES");
+  return ih;
+}
+
+// The tree is filled in the order it is shown, each line with its depth (0 for the top):
+// the last node made at each depth is kept in LUGP<depth>.
+static int on_tree_select(Ihandle *ih, int id, int status) {
+  (void) id;
+  if (status == 1) { push(win_of(ih), IupGetInt(ih, "LUGID")); }
+  return IUP_DEFAULT;
+}
+
+Ihandle *lug_tree(void) {
+  Ihandle *ih = add(IupTree());
+  IupSetAttribute(ih, "ADDROOT", "NO");
+  IupSetAttribute(ih, "EXPAND", "YES");
+  IupSetAttribute(ih, "RASTERSIZE", "200x120");
+  IupSetInt(ih, "LUGLAST", -1);
+  return ih;
+}
+
+// IUP adds the nodes of a tree only once it is mapped: before the window is shown they wait here
+#define PENDING 1024
+static struct { Ihandle *ih; char *text; int depth, branch; } pending[PENDING];
+static int pending_count;
+
+static void tree_apply(Ihandle *ih, const char *z, int depth, int branch) {
+  int last = IupGetInt(ih, "LUGLAST");   // the depth of the line before, -1 for none
+  if (depth > last + 1) { depth = last + 1; }
+  char key[32];
+  const char *what;
+  int ref;
+  if (depth == 0 && last < 0) {
+    ref = -1;
+    what = branch ? "ADDBRANCH" : "ADDLEAF";
+  } else if (depth > last) {   // first child of the line before
+    snprintf(key, sizeof(key), "LUGP%d", depth - 1);
+    ref = IupGetInt(ih, key);
+    what = branch ? "ADDBRANCH" : "ADDLEAF";
+  } else {   // after the last line of its own depth
+    snprintf(key, sizeof(key), "LUGP%d", depth);
+    ref = IupGetInt(ih, key);
+    what = branch ? "INSERTBRANCH" : "INSERTLEAF";
+  }
+  IupSetStrAttributeId(ih, what, ref, z);
+  snprintf(key, sizeof(key), "LUGP%d", depth);
+  IupSetInt(ih, key, IupGetInt(ih, "LASTADDNODE"));
+  IupSetInt(ih, "LUGLAST", depth);
+}
+
+static void tree_flush(void) {   // the lines kept for the trees that are mapped now
+  int kept = 0;
+  for (int i = 0; i < pending_count; ++i) {
+    if (IupGetAttribute(pending[i].ih, "WID")) {
+      tree_apply(pending[i].ih, pending[i].text, pending[i].depth, pending[i].branch);
+      free(pending[i].text);
+    } else {
+      pending[kept++] = pending[i];
+    }
+  }
+  pending_count = kept;
+}
+
+void lug_tree_add(const char *a, intptr_t n, intptr_t depth, intptr_t branch, Ihandle *ih) {
+  if (!ih || !is(ih, "tree") || depth < 0 || depth > 30) { return; }
+  if (IupGetAttribute(ih, "WID")) {
+    char *z = text_of(a, n);
+    tree_apply(ih, z, (int) depth, branch != 0);
+    free(z);
+  } else if (pending_count < PENDING) {
+    pending[pending_count].ih = ih;
+    pending[pending_count].text = text_of(a, n);
+    pending[pending_count].depth = (int) depth;
+    pending[pending_count].branch = branch != 0;
+    ++pending_count;
+  }
+}
+
+Ihandle *lug_table(intptr_t columns) {
+  Ihandle *ih = add(IupTable());
+  if (columns < 1) { columns = 1; }
+  if (columns > 32) { columns = 32; }
+  IupSetInt(ih, "NUMCOL", (int) columns);
+  IupSetInt(ih, "NUMLIN", 0);
+  IupSetAttribute(ih, "EXPAND", "YES");
+  IupSetAttribute(ih, "RASTERSIZE", "320x120");
+  IupSetAttribute(ih, "SHOWGRID", "YES");
+  return ih;
+}
+
+// Row 0 is the header; the rows 1... are made by lug_table_add.
+void lug_table_cell(const char *a, intptr_t n, intptr_t row, intptr_t col, Ihandle *ih) {
+  if (!ih || !is(ih, "table") || col < 1 || row < 0) { return; }
+  char *z = text_of(a, n);
+  if (row == 0) {
+    IupSetStrAttributeId(ih, "TITLE", (int) col, z);
+  } else if (row <= IupGetInt(ih, "NUMLIN")) {
+    IupSetStrAttributeId2(ih, "IDVALUE", (int) row, (int) col, z);
+  }
+  free(z);
+}
+
+void lug_table_add(Ihandle *ih) {
+  if (!ih || !is(ih, "table")) { return; }
+  IupSetInt(ih, "NUMLIN", IupGetInt(ih, "NUMLIN") + 1);
+}
+
+void lug_label_colour(intptr_t rgb, Ihandle *ih) {
+  if (ih) { IupSetStrf(ih, "FGCOLOR", "%d %d %d", (int) (rgb >> 16 & 255), (int) (rgb >> 8 & 255), (int) (rgb & 255)); }
+}
+
+void lug_bold(Ihandle *ih) {
+  if (!ih) { return; }
+  const char *old = IupGetAttribute(ih, "FONT");
+  char family[96] = "Sans";
+  int pt = 10;
+  if (old) {
+    const char *comma = strchr(old, ',');
+    size_t n = comma ? (size_t) (comma - old) : strlen(old);
+    if (n > 0 && n < sizeof(family)) { memcpy(family, old, n); family[n] = 0; }
+    const char *size = strrchr(old, ' ');
+    if (size && atoi(size + 1) > 0) { pt = atoi(size + 1); }
+  }
+  IupSetStrf(ih, "FONT", "%s, Bold %d", family, pt);
+}
+
+
 // The items of a list or choice. LUGCOUNT counts them: before the window is shown the
 // list takes them by number, after it by APPENDITEM.
 void lug_add(Ihandle *ih, const char *a, intptr_t n) {
@@ -814,7 +1006,18 @@ void lug_on_double(Ihandle *ih, intptr_t id) {   // a double click on a line of 
 }
 void lug_on_change(Ihandle *ih, intptr_t id) {
   if (ih && ih == code_text) { code_change_id = id; return; }
-  if (ih) { watch(ih, "VALUECHANGED_CB", id); }
+  if (!ih) { return; }
+  if (is(ih, "tree")) {
+    tag(ih);
+    IupSetInt(ih, "LUGID", (int) id);
+    IupSetCallback(ih, "SELECTION_CB", (Icallback) (void *) on_tree_select);
+  } else if (is(ih, "table")) {
+    watch(ih, "CELLSELECTION_CB", id);
+  } else if (is(ih, "tabs")) {
+    watch(ih, "TABCHANGE_CB", id);
+  } else {
+    watch(ih, "VALUECHANGED_CB", id);
+  }
 }
 
 static Ihandle *open_box(Ihandle *(*make)(Ihandle **)) {
@@ -1006,6 +1209,12 @@ const char *lug_text(Ihandle *ih) {
 }
 
 intptr_t lug_value(Ihandle *ih) {   // check: -1 or 0; list, choice: the item from 1, 0 for none; slider
+  if (ih && is(ih, "tree")) { return IupGetInt(ih, "VALUE") + 1; }   // the line from 1
+  if (ih && is(ih, "tabs")) { return IupGetInt(ih, "VALUEPOS") + 1; }
+  if (ih && is(ih, "table")) {
+    const char *cell = IupGetAttribute(ih, "FOCUSCELL");   // "line:column"
+    return cell ? atoi(cell) : 0;
+  }
   const char *z = ih ? IupGetAttribute(ih, "VALUE") : 0;
   if (!z) { return 0; }
   if (!strcmp(z, "ON")) { return -1; }
@@ -1017,6 +1226,12 @@ void lug_set_value(Ihandle *ih, intptr_t v) {
   if (!ih) { return; }
   if (is(ih, "toggle") || is(ih, "menuitem")) {
     IupSetAttribute(ih, "VALUE", v ? "ON" : "OFF");
+  } else if (is(ih, "tree")) {
+    IupSetInt(ih, "VALUE", (int) v - 1);
+  } else if (is(ih, "tabs")) {
+    IupSetInt(ih, "VALUEPOS", (int) v - 1);
+  } else if (is(ih, "table")) {
+    IupSetStrf(ih, "FOCUSCELL", "%d:1", (int) v);
   } else {
     IupSetInt(ih, "VALUE", (int) v);
   }
@@ -1184,7 +1399,7 @@ static int on_android_resize(Ihandle *ih, int w, int h) {
 #endif
 
 intptr_t lug_show(void) {   // 0 when there is nothing to show
-  if (inner) { return frame_show(); }
+  if (inner) { intptr_t shown = frame_show(); tree_flush(); return shown; }
   if (!column || dialog) { return 0; }
   dialog = IupDialog(column);
   tag(dialog);
@@ -1206,6 +1421,7 @@ intptr_t lug_show(void) {   // 0 when there is nothing to show
   IupMap(dialog);
   rows_expand(dialog);
 #endif
+  if (pending_count) { IupMap(dialog); tree_flush(); }
   IupShowXY(dialog, IUP_CENTER, IUP_CENTER);
 #ifdef __ANDROID__
   IupRefresh(dialog);
