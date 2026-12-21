@@ -472,3 +472,21 @@ Better first: `zig cc` as a cross C compiler for the kernel that
 exists (ARM, RISC-V, Windows without a separate toolchain). A Zig
 kernel only to test `NEXT` with guaranteed tail calls, if the nightly
 Rust becomes a burden.
+
+## 64-bit cells on the web, to port applications more easily (2026-12-21, not done)
+
+The web build has 32-bit cells, the others 64. Programs written on
+Linux then break there, or must be changed: a 16.16 product goes
+through `*/` (`gfx_raycaster.fs`), and `examples/graphics/gfx_world.fs`
+(hash and noise of the coordinates) is left out of the web for that
+reason. 64-bit cells there would let the same `.fs` run on both.
+
+WebAssembly allows it: `i64` values exist from the start, and 64-bit
+memory (memory64, WebAssembly 3.0) is not needed, since a Forth does
+not use more than 4 GiB. Not checked online. Not known yet: how the web
+kernel codes its stack and cells (no `emcc` or `wasm` in
+`ports/web/BUILD`); in JavaScript a 64-bit integer is a `BigInt`, slow
+and heavy at the borders with `JSWORD:`. Read the web kernel first
+(`ports/web/`, `common/`) and measure before deciding. The cheaper
+way, if it is only a few programs: write them with 32-bit hashes and
+`*/`.

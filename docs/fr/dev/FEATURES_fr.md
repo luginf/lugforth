@@ -284,7 +284,8 @@ lance les tests de logique, `make smoke` celui de SDL2):
   carré passe à moins de 300 unités et gardées dans un cache de 64 places
   (une plante par image), qui s'estompent avec la distance. Souris: glisser
   à gauche pour regarder, molette pour zoomer, bouton droit pour avancer;
-  touches w a s d, flèches, espace pour courir. Vu sous Xvfb avec xdotool
+  `i` inverse le sens de la caméra à la souris (tourner la tête, par défaut
+  <-> saisir le monde); touches w a s d, flèches, espace pour courir. Vu sous Xvfb avec xdotool
   (marche, glisser, molette); 3 ms par image avec le pilote factice (sans
   vrai tracé); le hash et le bruit supposent des cellules de 64 bits, donc
   pas pour le web (cellules de 32 bits).

@@ -10,6 +10,7 @@
 \                  right button held to walk forward
 \   w s / up down  walk forward / back        a d  step left / right
 \   left / right   turn                       space  run
+\   i              invert the camera sense of the mouse (look like a head, the default <-> grab the world)
 \   esc            quits (or close the window)
 \ Needs libSDL2.
 
@@ -332,14 +333,16 @@ fvariable ddx  fvariable ddz
 
 \ ---- walking, looking ----
 0 value dragging   0 value last-mx   0 value last-my
+-1 value mouse-sign   0 value was-i          \ -1: look like a head (default), 1: grab the world
 : look ( -- )                              \ grab the world and drag it
   LEFT-BUTTON pressed? if
     dragging if
-      mouse-x last-mx - s>f 0.3e f* fnegate  yawd f@ f+ yawd f!
-      mouse-y last-my - s>f 0.25e f*         pitd f@ f+ 80e fmin -80e fmax pitd f!
+      mouse-x last-mx - mouse-sign * s>f 0.3e f* fnegate  yawd f@ f+ yawd f!
+      mouse-y last-my - mouse-sign * s>f 0.25e f*         pitd f@ f+ 80e fmin -80e fmax pitd f!
     then
     mouse-x to last-mx  mouse-y to last-my  -1 to dragging
   else 0 to dragging then
+  [char] i pressed? dup was-i 0= and if mouse-sign negate to mouse-sign then to was-i
   wheel if focal f@ wheel s>f 40e f* f+ 250e fmax 1400e fmin focal f! then ;
 
 fvariable fwd  fvariable side  fvariable stp

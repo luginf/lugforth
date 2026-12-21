@@ -259,7 +259,8 @@ runs the logic tests, `make smoke` the SDL2 one):
   coordinates) and plants per 100-unit square, grown when the square comes
   within 300 units and kept in a 64-slot cache (one plant grown per frame),
   fading with the distance. Mouse: left-drag looks around, wheel zooms,
-  right button walks forward; keys w a s d, arrows, space to run. Seen under
+  right button walks forward; `i` inverts the camera sense of the mouse
+  (look like a head, the default <-> grab the world); keys w a s d, arrows, space to run. Seen under
   Xvfb with xdotool (walk, drag, wheel); 3 ms a frame with the dummy driver
   (no real rasterising); floats of the hash and noise are 64-bit, so not for
   the web build (32-bit cells).

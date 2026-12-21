@@ -472,3 +472,22 @@ Mieux d'abord : `zig cc` comme compilateur C croisé pour le noyau qui
 existe (ARM, RISC-V, Windows sans chaîne séparée). Un noyau Zig
 seulement pour essayer `NEXT` avec des appels terminaux garantis, si le
 Rust nightly devient un fardeau.
+
+## Cellules de 64 bits sur le web, pour porter plus facilement les applications (2026-12-21, pas fait)
+
+Le web a des cellules de 32 bits, les autres builds de 64. Les
+programmes écrits sous Linux y cassent donc, ou doivent être changés:
+un produit 16.16 passe par `*/` (`gfx_raycaster.fs`), et
+`examples/graphics/gfx_world.fs` (hash et bruit des coordonnées) est
+laissé hors du web pour cette raison. Des cellules de 64 bits là-bas
+permettraient de faire tourner le même `.fs` des deux côtés.
+
+WebAssembly le permet: les valeurs `i64` existent dès l'origine, et la
+mémoire 64 bits (memory64, WebAssembly 3.0) n'est pas nécessaire, un
+Forth n'utilisant pas plus de 4 Gio. Pas vérifié en ligne. Pas encore
+su: comment le noyau web code sa pile et ses cellules (ni `emcc` ni
+`wasm` dans `ports/web/BUILD`); en JavaScript un entier de 64 bits est
+un `BigInt`, lent et lourd aux frontières avec `JSWORD:`. Lire d'abord
+le noyau web (`ports/web/`, `common/`) et mesurer avant de décider. Le
+chemin moins cher, s'il ne s'agit que de quelques programmes: les
+écrire avec des hash de 32 bits et `*/`.
