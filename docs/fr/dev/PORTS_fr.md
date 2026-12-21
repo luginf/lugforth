@@ -1329,4 +1329,15 @@ Darwin.
   échange plein (2 Gio) : donner sa RAM à la VM et garder Firefox
   fermé.
 
-Pas encore essayé : FreeBSD (le mainteneur va l'essayer).
+* **FreeBSD** (GhostBSD 26.3 sur FreeBSD 15.1, x86_64, VM quickemu,
+  2026-12-21) : `ninja posix` passe (tous les tests) et `ports/iup`
+  construit son pilote GTK3 et passe les 17 tests des mots `ui`. Il a
+  fallu trois changements au build : pas de `-no-pie` (un argument
+  inutile pour le clang de la base, une erreur avec `-Werror`), pas de
+  `-ldl` (dlopen est dans la libc) et `-pthread` (`pthread_create` est
+  dans libthr, que `lib/pthreads.fs` ne trouve pas sinon). Les outils à
+  installer avec `pkg` : `ninja`, `python3`, `git`, et pour IUP `gmake`
+  (le `make` de la base est le make BSD, qui ne lit pas nos Makefile),
+  `gtk3` et `pkgconf`. Pas essayé : les exemples SDL2 (`pkg install
+  sdl2 sdl2_image sdl2_ttf sdl2_mixer` ; les bibliothèques sont dans
+  `/usr/local/lib`), les éditeurs, le build web.

@@ -1243,4 +1243,15 @@ The core, the editors and the SDL2 examples run on the Darwin systems.
   network cut in the quickemu `.conf`), and the host had its swap full
   (2 GiB): give the VM its RAM and keep Firefox closed.
 
-Not tried yet: FreeBSD (the maintainer will try).
+* **FreeBSD** (GhostBSD 26.3 on FreeBSD 15.1, x86_64, quickemu VM,
+  2026-12-21): `ninja posix` passes (all the tests) and `ports/iup`
+  builds its GTK3 driver and passes the 17 tests of the `ui` words. It
+  took three changes of the build: no `-no-pie` (an unused argument for
+  the clang of the base, an error with `-Werror`), no `-ldl` (dlopen is
+  in libc) and `-pthread` (`pthread_create` is in libthr, not found by
+  `lib/pthreads.fs` otherwise). The tools to install with `pkg`: `ninja`,
+  `python3`, `git`, and for IUP `gmake` (the `make` of the base is BSD
+  make, which does not read our Makefiles), `gtk3` and `pkgconf`. Not
+  tried: the SDL2 examples (`pkg install sdl2 sdl2_image sdl2_ttf
+  sdl2_mixer`; the libraries are in `/usr/local/lib`), the editors, the
+  web build.
