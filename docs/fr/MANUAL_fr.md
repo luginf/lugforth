@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.22.1
+Lugforth v2026.12.22.3
 =:;============>>
 type 'info' for help
  ok

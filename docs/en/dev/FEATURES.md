@@ -2856,6 +2856,19 @@ level table comes from a formula (1.5 dB steps), given in the header.
   the quality by ear, a real VGM file (only one made by the test), the
   noise rate (taken as one shift of the register every 16 periods of
   clock), the levels of the AY-3-8910 (3 dB steps by formula), the web.
+- `ui_ymplayer.fs` (2026-12-22): the YM player in a `ui` window (file
+  selector, Play/Pause, Stop, progress bar). Tried under Xvfb with the
+  IUP library and the dummy audio driver: loading, time counter, pause;
+  the file selector dialog itself was not driven, only its result word.
+  Traps: a word named `play` or `stop` is the library's; a file given
+  first (`lugforth ymf.fs -e ...`) does not run the `-e` after it, use
+  `lugforth -e "include ymf.fs" -e ...`.
+- `ymf_play.fs` (2026-12-22): `ymf-play song.ym` plays a YM file
+  straight to the SDL2 audio queue (one 50 Hz frame at a time, 0.1 s
+  ahead, mono). Space pauses, another key stops. Tried with
+  `SDL_AUDIODRIVER=dummy` in a pty (python pty module: do not name the
+  script `pty.py`), not heard. `key?` is true at once when stdin is at
+  end of file, so it stops straight away there.
 - YM files (`ymf.fs`, `lha.fs`, 2026-12-22): the music files of the
   Atari ST scene, packed with LHA `-lh5-`. `lha.fs` unpacks them in
   plain Forth (canonical Huffman codes read bit by bit, 8 KiB window,

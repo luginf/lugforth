@@ -14,9 +14,10 @@
 
 \ A YM music file of the Atari ST scene (the registers of the YM2149 written 50 times a second,
 \ usually packed with LHA) played into a WAV file with the emulator of this folder.
-\   lugforth examples/music/ym2149/ymf.fs -e "ymf-wav song.ym song.wav" -e bye
+\   lugforth -e "include examples/music/ym2149/ymf.fs" -e "ymf-wav song.ym song.wav" -e bye
+\   (a file given first, `lugforth ymf.fs -e ...`, does not run the -e that follow it)
 \   gforth   examples/music/ym2149/ymf.fs -e "ymf-wav song.ym song.wav" -e bye
-\ `ymf-info` (after ymf-load) prints the name, author and format. `n ymf-loops !` plays the loop
+\ `ymf-info song.ym` prints the title, author, comment and length. `n ymf-loops !` plays the loop
 \ n more times (0 by default); `n ymf-limit !` stops after n seconds (0: the whole song).
 \ Formats: YM2! YM3! YM3b YM5! YM6! (the interleaved and the plain order of the registers), packed
 \ with LHA (-lh5-) or not. NOT played: the effects of YM5/YM6 (SID voices, sync buzzer, digidrums,
@@ -77,11 +78,13 @@ create ymf-empty 0 c,
    ymf-len !  ymf-a !
    ymf-parse ;
 
-: ymf-info ( -- )
+: ymf-print ( -- )
    ymf-name @ ymf-ztype  ymf-author @ c@ if ."  - " ymf-author @ ymf-ztype then cr
    ymf-comment @ c@ if ymf-comment @ ymf-ztype cr then
    ymf-frames @ . ." frames at " ymf-freq @ . ." Hz (" ymf-frames @ ymf-freq @ / . ." s), clock "
    ymf-clock @ . ." Hz, loop at frame " ymf-loopf @ . cr ;
+\ ymf-info song.ym : title, author, comment, length, clock (nothing is played)
+: ymf-info ( "in.ym" -- )   parse-name ymf-load ymf-print ;
 
 ( ---- Playing ---- )
 : ymf-reg ( frame reg -- v )
@@ -113,7 +116,7 @@ variable y-in-n   variable y-out-n
 : ymf-wav ( "in.ym" "out.wav" -- )
    parse-name dup y-in-n !  y-in swap move
    parse-name dup y-out-n !  y-out swap move
-   y-in y-in-n @ ymf-load  ymf-info
+   y-in y-in-n @ ymf-load  ymf-print
    ymf-clock @ ay-clock !  0 ay-model !  ay-reset
    y-out y-out-n @ ay-rate @ wav-open
    ymf-run

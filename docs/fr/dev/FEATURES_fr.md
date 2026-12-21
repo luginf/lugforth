@@ -2835,6 +2835,20 @@ vient d'une formule (pas de 1,5 dB), donnée dans l'en-tête.
   du test), le rythme du bruit (pris comme un décalage du registre tous
   les 16 périodes d'horloge), les niveaux de l'AY-3-8910 (pas de 3 dB par
   formule), le web.
+- `ui_ymplayer.fs` (2026-12-22): le lecteur YM dans une fenêtre `ui`
+  (sélecteur de fichier, Lecture/Pause, Stop, barre de progression).
+  Essayé sous Xvfb avec la bibliothèque IUP et le pilote audio factice:
+  chargement, compteur, pause; la boîte du sélecteur n'a pas été pilotée,
+  seulement le mot qui reçoit son résultat. Pièges: un mot nommé `play`
+  ou `stop` est celui de la bibliothèque; un fichier donné en premier
+  (`lugforth ymf.fs -e ...`) n'exécute pas les `-e` suivants, utiliser
+  `lugforth -e "include ymf.fs" -e ...`.
+- `ymf_play.fs` (2026-12-22): `ymf-play morceau.ym` joue un fichier YM
+  directement dans la file audio SDL2 (une image à 50 Hz à la fois, 0,1 s
+  d'avance, mono). Espace met en pause, une autre touche arrête. Essayé
+  avec `SDL_AUDIODRIVER=dummy` dans un pty (module Python pty: ne pas
+  nommer le script `pty.py`), pas écouté. `key?` est vrai aussitôt quand
+  stdin est en fin de fichier: ça s'arrête donc tout de suite.
 - Fichiers YM (`ymf.fs`, `lha.fs`, 2026-12-22): les fichiers de musique
   de la scène Atari ST, compressés en LHA `-lh5-`. `lha.fs` les
   décompresse en Forth simple (codes de Huffman canoniques lus bit à bit,
