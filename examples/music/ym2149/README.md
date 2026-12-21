@@ -29,7 +29,7 @@ not part of the interpreter. The sister of `../ym2612/`.
   Tried here with the dummy audio driver in a pty (time counter, pause, stop), not heard.
 * `ui_ymplayer.fs`: the player in a native window (`lugforth examples/music/ym2149/ui_ymplayer.fs`, needs
   the ui library and SDL2 sound): File > Open... or the Open button (file selector), Play / Pause, Stop,
-  progress bar and time, title, author, comment. `ymf-info song.ym` prints the tags only.
+  progress bar and time, title, author, comment; an Info menu (song info box, About). `ymf-info song.ym` prints the tags only.
 * `lha.fs`: the unpacker for the LHA archives of one file (`-lh5-` and `-lh0-`, level 0 headers) in which
   nearly every `.ym` file comes: `( addr len ) lha-unpack ( -- addr' len' )`. The CRC of the archive is
   checked. Compared byte for byte with `lhasa` on two real YM files of 50 and 130 KB.

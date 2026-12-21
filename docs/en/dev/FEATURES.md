@@ -2856,7 +2856,7 @@ level table comes from a formula (1.5 dB steps), given in the header.
   the quality by ear, a real VGM file (only one made by the test), the
   noise rate (taken as one shift of the register every 16 periods of
   clock), the levels of the AY-3-8910 (3 dB steps by formula), the web.
-- `ui_ymplayer.fs` (2026-12-22): the YM player in a `ui` window (file
+- `ui_ymplayer.fs` (2026-12-22): the YM player in a `ui` window (Info menu: song info box and About; file
   selector, Play/Pause, Stop, progress bar). Tried under Xvfb with the
   IUP library and the dummy audio driver: loading, time counter, pause;
   the file selector dialog itself was not driven, only its result word.

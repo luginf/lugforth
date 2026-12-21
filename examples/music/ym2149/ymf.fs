@@ -83,8 +83,16 @@ create ymf-empty 0 c,
    ymf-comment @ c@ if ymf-comment @ ymf-ztype cr then
    ymf-frames @ . ." frames at " ymf-freq @ . ." Hz (" ymf-frames @ ymf-freq @ / . ." s), clock "
    ymf-clock @ . ." Hz, loop at frame " ymf-loopf @ . cr ;
+\ what the words of this file and of ymf_play.fs do, said when one is called without a file name
+: ymf-usage ( -- )
+   cr ." YM files (Atari ST), plain or LHA packed:" cr
+   ."   ymf-info song.ym              title, author, comment, length" cr
+   ."   ymf-wav song.ym song.wav      render to a WAV file (n ymf-loops ! to repeat the loop)" cr
+   ."   ymf-play song.ym              play on the sound card (SDL2 build, ymf_play.fs)" cr
+   ."   ui_ymplayer.fs                the player in a window, with a file selector" cr
+   ."   e.g. lugforth -e 'include examples/music/ym2149/ymf_play.fs' -e 'ymf-play song.ym' -e bye" cr ;
 \ ymf-info song.ym : title, author, comment, length, clock (nothing is played)
-: ymf-info ( "in.ym" -- )   parse-name ymf-load ymf-print ;
+: ymf-info ( "in.ym" -- )   parse-name dup 0= if 2drop ymf-usage exit then  ymf-load ymf-print ;
 
 ( ---- Playing ---- )
 : ymf-reg ( frame reg -- v )
@@ -114,8 +122,10 @@ create ymf-empty 0 c,
 create y-in 256 allot   create y-out 256 allot
 variable y-in-n   variable y-out-n
 : ymf-wav ( "in.ym" "out.wav" -- )
-   parse-name dup y-in-n !  y-in swap move
-   parse-name dup y-out-n !  y-out swap move
+   parse-name dup 0= if 2drop ymf-usage exit then
+   dup y-in-n !  y-in swap move
+   parse-name dup 0= if 2drop ymf-usage exit then
+   dup y-out-n !  y-out swap move
    y-in y-in-n @ ymf-load  ymf-print
    ymf-clock @ ay-clock !  0 ay-model !  ay-reset
    y-out y-out-n @ ay-rate @ wav-open

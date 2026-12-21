@@ -29,6 +29,7 @@ also forth definitions previous   \ the words of ui are in forth, those of gfx a
 create fbuf 4096 allot
 create yname 512 allot   0 value yname#
 create tbuf 64 allot
+create ibuf 1024 allot   variable in
 
 : say ( a n w -- )   ui-text! ;
 : two ( n -- )   0 <# # # #> ;
@@ -95,11 +96,34 @@ defer next-feed
    20 ['] next-feed ui-after ;
 ' tick is next-feed
 
+\ the Info menu: the tags and the figures of the song in a message box, and a short About
+: i+ ( a n -- )   dup in @ + 1000 > if 2drop exit then  ibuf in @ + swap dup in +! cmove ;
+: i-nl ( -- )   10 ibuf in @ + c!  1 in +! ;
+: i-num ( n -- )   s>d <# #s #> i+ ;
+: song-info ( -- )
+   loaded 0= if s" No song loaded: open a .ym file first." ui-message exit then
+   0 in !
+   s" Title: " i+  ymf-name @ str-of i+  i-nl
+   s" Author: " i+  ymf-author @ str-of i+  i-nl
+   s" Comment: " i+  ymf-comment @ str-of i+  i-nl
+   s" File: " i+  yname yname# i+  i-nl
+   ymf-frames @ i-num s"  frames at " i+  ymf-freq @ i-num s"  Hz (" i+
+   ymf-frames @ ymf-freq @ / i-num s"  s)" i+  i-nl
+   s" Chip clock: " i+  ymf-clock @ i-num s"  Hz" i+  i-nl
+   s" Loop at frame " i+  ymf-loopf @ i-num
+   ibuf in @ ui-message ;
+: about ( -- )
+   s" YM player: YM2! to YM6! files, LHA packed or not, played by the YM2149 emulator of examples/music/ym2149. The effects of YM5/YM6 (SID voices, sync buzzer, digidrums) are not played. Mono." ui-message ;
+
 : build ( -- )
    s" YM player" ui-window
    s" File" ui-menu[
       s" Open..." ['] choose ui-item
       s" Quit" ['] ui-quit ui-item
+   ]ui-menu
+   s" Info" ui-menu[
+      s" Song info" ['] song-info ui-item
+      s" About" ['] about ui-item
    ]ui-menu
    ui-row[
       s" Open..." ['] choose ui-button

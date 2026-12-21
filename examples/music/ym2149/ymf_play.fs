@@ -65,10 +65,15 @@ variable yp-paused
    repeat ;
 
 : ymf-play ( "in.ym" -- )
-   parse-name dup y-in-n !  y-in swap move
+   parse-name dup 0= if 2drop ymf-usage exit then
+   dup y-in-n !  y-in swap move
    y-in y-in-n @ ymf-load  ymf-print
    audio-open audio-open? 0= if ." no sound device" cr exit then
    ymf-clock @ ay-clock !  0 ay-model !  ay-reset
    ymf-run-play
    begin audio-queued while 20 ms repeat       \ lets the last of the sound out
    cr ." done" cr ;
+
+\ loaded on its own (no -e after it), it says what to type
+ymf-usage
+.( At this prompt you can type:  ymf-play song.ym ) cr

@@ -2836,7 +2836,7 @@ vient d'une formule (pas de 1,5 dB), donnée dans l'en-tête.
   les 16 périodes d'horloge), les niveaux de l'AY-3-8910 (pas de 3 dB par
   formule), le web.
 - `ui_ymplayer.fs` (2026-12-22): le lecteur YM dans une fenêtre `ui`
-  (sélecteur de fichier, Lecture/Pause, Stop, barre de progression).
+  (menu Info: fiche du morceau et À propos; sélecteur de fichier, Lecture/Pause, Stop, barre de progression).
   Essayé sous Xvfb avec la bibliothèque IUP et le pilote audio factice:
   chargement, compteur, pause; la boîte du sélecteur n'a pas été pilotée,
   seulement le mot qui reçoit son résultat. Pièges: un mot nommé `play`
