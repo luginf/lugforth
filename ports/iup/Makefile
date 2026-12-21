@@ -8,7 +8,9 @@
 # Linux needs g++, git, pkg-config and the headers of GTK3 (Debian: libgtk-3-dev).
 # macOS needs the compiler of Xcode (xcode-select --install) and git, nothing else.
 
-REPO = https://github.com/gen2brain/iup-go
+# Our own fork (a copy of gen2brain/iup-go, in case the original goes away); IUP_REPO=url to change it.
+IUP_REPO ?= https://github.com/luginf/iup-go
+REPO = $(IUP_REPO)
 COMMIT = e9f69fbb44ee442d9ae8f323267f625967b20b12
 
 TOP = ../..
