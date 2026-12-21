@@ -9,12 +9,13 @@ TOP = ../..
 OUT = $(TOP)/out/haiku
 LIB = $(OUT)/liblughaiku.so
 LUGFORTH = $(TOP)/out/posix/lugforth
+PRIVATE = /boot/system/develop/headers/private
 
 all: $(LIB)
 
 $(LIB): lughaiku.cpp ../iup/canvas.h ../iup/pixels.h ../iup/forthcode.h ../baremetal/font8x8.h Makefile
 	@mkdir -p $(OUT)
-	g++ -Os -fPIC -shared -Wall -Wextra lughaiku.cpp -o $@ -lbe -ltracker -ltranslation
+	g++ -Os -fPIC -shared -Wall -Wextra -I$(PRIVATE)/interface -I$(PRIVATE)/shared lughaiku.cpp -o $@ -lbe -ltracker -ltranslation -lshared -lcolumnlistview
 	strip $@
 
 # the tests write ../../out/iup/test.png

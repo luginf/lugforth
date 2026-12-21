@@ -19,6 +19,7 @@
 // and a click only puts the number of its action in a queue that Forth reads.
 
 #include <Alert.h>
+#include <Box.h>
 #include <Application.h>
 #include <Bitmap.h>
 #include <BitmapStream.h>
@@ -48,13 +49,20 @@
 #include <NodeInfo.h>
 #include <OS.h>
 #include <Path.h>
+#include <OutlineListView.h>
 #include <PopUpMenu.h>
+#include <RadioButton.h>
 #include <Roster.h>
 #include <Screen.h>
 #include <ScrollView.h>
 #include <Slider.h>
+#include <StatusBar.h>
 #include <StringView.h>
+#include <TabView.h>
 #include <TextControl.h>
+#include <ColumnListView.h>
+#include <ColumnTypes.h>
+#include <Spinner.h>
 #include <TextView.h>
 #include <TranslationUtils.h>
 #include <TranslatorRoster.h>
@@ -1270,6 +1278,192 @@ long lug_slider(void) {   // 0 to 100
   return add(view);
 }
 
+static void open_box(orientation direction);
+
+// ---- More widgets: frame, radio group, tabs, spin box, progress bar, switch, tree, table ----
+// A frame, a radio group and a page of the tabs are boxes that go on the stack of boxes, so
+// that lug_end closes any of them (as ports/iup/lugiup.c).
+
+static std::map<BView *, BView *> wrapper;   // the box inside a frame or tabs -> the frame or tabs
+static void push_box(BView *box, BView *outer = 0) {
+  if (outer) { wrapper[box] = outer; }
+  if (box_top + 1 < DEPTH) { boxes[++box_top] = box; }
+}
+
+void lug_frame(const char *a, long n) {
+  BGroupView *inner = new BGroupView(B_VERTICAL, B_USE_SMALL_SPACING);
+  inner->GroupLayout()->SetInsets(B_USE_SMALL_INSETS);
+  BBox *box = new BBox("frame", B_WILL_DRAW | B_FRAME_EVENTS | B_NAVIGABLE_JUMP, B_FANCY_BORDER, inner);
+  box->SetLabel(text_of(a, n).c_str());
+  add(box);
+  push_box(inner, box);
+}
+
+void lug_radio(void) { open_box(B_VERTICAL); }   // the radio buttons of one parent go together
+
+long lug_option(const char *a, long n) {
+  BRadioButton *view = new BRadioButton("option", text_of(a, n).c_str(), 0);
+  view->SetMessage(change(view));
+  long handle = add(left(view));
+  // as IUP: the first button of a group is on
+  int radios = 0;
+  Locked locked(view);
+  for (int32 i = 0; i < boxes[box_top]->CountChildren(); ++i) {
+    if (dynamic_cast<BRadioButton *>(boxes[box_top]->ChildAt(i))) { ++radios; }
+  }
+  if (radios == 1) { view->SetValue(B_CONTROL_ON); }
+  return handle;
+}
+
+// The tabs: a box holds the tab view (a handle that lug_last gives); the pages are boxes.
+class LugTabs : public BTabView {
+ public:
+  BView *owner;
+  bool quiet;
+  LugTabs(BView *holder) : BTabView("tabs"), owner(holder), quiet(true) {}
+  virtual void Select(int32 index) {
+    BTabView::Select(index);
+    if (!quiet && owner && owner->Window()) { owner->Window()->PostMessage(change(owner)); }
+  }
+};
+static std::map<BView *, LugTabs *> tabviews;   // the box -> its tab view
+static LugTabs *tabs_now;
+static std::map<BView *, int> tree_depth;   // scroll view of a tree -> depth of its last line
+
+void lug_tabs(void) {
+  BGroupView *holder = new BGroupView(B_VERTICAL, 0);
+  tabs_now = new LugTabs(holder);
+  holder->GroupLayout()->AddView(tabs_now);
+  tabviews[holder] = tabs_now;
+  add(holder);
+  push_box(holder, holder);
+}
+
+void lug_tab(const char *a, long n) {
+  if (!tabs_now) { return; }
+  Locked locked(tabs_now);
+  BGroupView *page = new BGroupView(B_VERTICAL, B_USE_SMALL_SPACING);
+  page->GroupLayout()->SetInsets(B_USE_SMALL_INSETS);
+  BTab *tab = new BTab();
+  tabs_now->AddTab(page, tab);
+  tab->SetLabel(text_of(a, n).c_str());
+  tabs_now->quiet = false;
+  push_box(page);
+}
+
+long lug_spin(void) {
+  BSpinner *view = new BSpinner("spin", 0, 0);
+  view->SetRange(0, 100);
+  view->SetValue(0);
+  view->SetMessage(change(view));
+  return add(left(view));
+}
+
+void lug_spin_range(long lo, long hi, BView *view) {
+  BSpinner *spin = dynamic_cast<BSpinner *>(view);
+  if (!spin) { return; }
+  Locked locked(view);
+  spin->SetRange((int32) lo, (int32) hi);
+}
+
+long lug_progress(void) {   // 0 to 100
+  BStatusBar *view = new BStatusBar("progress");
+  view->SetMaxValue(100);
+  view->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+  return add(view);
+}
+
+long lug_switch(void) {   // Haiku has no switch: a box to tick, without a text
+  BCheckBox *view = new BCheckBox("switch", "", 0);
+  view->SetMessage(change(view));
+  return add(left(view));
+}
+
+long lug_tree(void) {
+  BOutlineListView *tree = new BOutlineListView("tree");
+  tree->SetExplicitMinSize(BSize(200, 120));
+  BScrollView *scroll = new BScrollView("treescroll", tree, 0, false, true);
+  tree->SetSelectionMessage(change(scroll));
+  lists[scroll] = tree;
+  tree_depth[scroll] = -1;
+  return add(scroll);
+}
+
+void lug_tree_add(const char *a, long n, long depth, long branch, BView *view) {
+  (void) branch;   // a line with lines under it shows its own arrow
+  if (!view || !lists.count(view) || !tree_depth.count(view) || depth < 0 || depth > 30) { return; }
+  Locked locked(view);
+  BOutlineListView *tree = dynamic_cast<BOutlineListView *>(lists[view]);
+  if (!tree) { return; }
+  if (depth > tree_depth[view] + 1) { depth = tree_depth[view] + 1; }
+  tree_depth[view] = (int) depth;
+  tree->AddItem(new BStringItem(text_of(a, n).c_str(), (uint32) depth, true));
+  if (tree->CountItems() == 1) {   // as IUP: the first line is chosen
+    tree->SetSelectionMessage(0);
+    tree->Select(0);
+    tree->SetSelectionMessage(change(view));
+  }
+}
+
+static std::map<BView *, int> table_columns;
+
+long lug_table(long columns) {
+  if (columns < 1) { columns = 1; }
+  if (columns > 32) { columns = 32; }
+  BColumnListView *table = new BColumnListView("table", B_NAVIGABLE, B_FANCY_BORDER, true);
+  for (long c = 0; c < columns; ++c) {
+    table->AddColumn(new BStringColumn("", 90, 30, 500, B_TRUNCATE_END), (int32) c);
+  }
+  table->SetSelectionMode(B_SINGLE_SELECTION_LIST);
+  table->SetSelectionMessage(change(table));
+  table->SetExplicitMinSize(BSize(320, 120));
+  table_columns[table] = (int) columns;
+  return add(table);
+}
+
+void lug_table_add(BView *view) {
+  BColumnListView *table = dynamic_cast<BColumnListView *>(view);
+  if (!table || !table_columns.count(view)) { return; }
+  Locked locked(view);
+  BRow *row = new BRow();
+  for (int c = 0; c < table_columns[view]; ++c) { row->SetField(new BStringField(""), c); }
+  table->AddRow(row);
+  if (table->CountRows() == 1) { table->AddToSelection(row); table->SetFocusRow(row, true); }   // as IUP
+}
+
+// Row 0 is the header; the rows and columns count from 1.
+void lug_table_cell(const char *a, long n, long row, long col, BView *view) {
+  BColumnListView *table = dynamic_cast<BColumnListView *>(view);
+  if (!table || !table_columns.count(view) || col < 1 || col > table_columns[view] || row < 0) { return; }
+  Locked locked(view);
+  std::string text = text_of(a, n);
+  if (row == 0) {
+    BTitledColumn *column = dynamic_cast<BTitledColumn *>(table->ColumnAt((int32) col - 1));
+    if (column) { column->SetTitle(text.c_str()); table->Invalidate(); }
+  } else if (BRow *line = table->RowAt((int32) row - 1)) {
+    BStringField *field = dynamic_cast<BStringField *>(line->GetField((int32) col - 1));
+    if (field) { field->SetString(text.c_str()); table->UpdateRow(line); }
+  }
+}
+
+void lug_label_colour(long rgb, BView *view) {
+  if (!view) { return; }
+  Locked locked(view);
+  rgb_color colour = {(uint8) (rgb >> 16 & 255), (uint8) (rgb >> 8 & 255), (uint8) (rgb & 255), 255};
+  view->SetHighColor(colour);
+  view->Invalidate();
+}
+
+void lug_bold(BView *view) {
+  if (!view) { return; }
+  Locked locked(view);
+  BFont font(be_bold_font);
+  font.SetSize(be_plain_font->Size());
+  view->SetFont(&font);
+  view->InvalidateLayout();
+  view->Invalidate();
+}
+
 void lug_add(BView *view, const char *a, long n) {
   Locked locked(view);
   std::string text = text_of(a, n);
@@ -1331,6 +1525,7 @@ void lug_end(void) {
     }
   }
   else if (boxes[box_top] != area_view) { boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue()); }
+  if (wrapper.count(boxes[box_top])) { last = wrapper[boxes[box_top]]; }   // ui-last: the frame, the tabs
   --box_top;
 }
 
@@ -1413,12 +1608,24 @@ long lug_value(BView *view) {   // check: -1 or 0; list, choice: the item from 1
   BMenuItem *tick = (BMenuItem *) (void *) view;
   if (ticks.count(tick)) { Locked locked(tick->Menu()); return tick->IsMarked() ? -1 : 0; }
   Locked locked(view);
+  if (BOutlineListView *tree = dynamic_cast<BOutlineListView *>(lists.count(view) ? lists[view] : 0)) {
+    return tree->FullListCurrentSelection() + 1;   // the line from 1, folded ones counted
+  }
   if (lists.count(view)) { return lists[view]->CurrentSelection() + 1; }
   if (BMenuField *field = dynamic_cast<BMenuField *>(view)) {
     BMenuItem *item = field->Menu()->FindMarked();
     return item ? field->Menu()->IndexOf(item) + 1 : 0;
   }
   if (BCheckBox *check = dynamic_cast<BCheckBox *>(view)) { return check->Value() ? -1 : 0; }
+  if (BRadioButton *radio = dynamic_cast<BRadioButton *>(view)) { return radio->Value() ? -1 : 0; }
+  if (BSpinner *spin = dynamic_cast<BSpinner *>(view)) { return spin->Value(); }
+  if (BStatusBar *progress = dynamic_cast<BStatusBar *>(view)) { return (long) (progress->CurrentValue() + 0.5f); }
+  if (tabviews.count(view)) { return tabviews[view]->Selection() + 1; }
+  if (BColumnListView *table = dynamic_cast<BColumnListView *>(view)) {
+    BRow *row = table->CurrentSelection();
+    for (int32 i = 0; row && i < table->CountRows(); ++i) { if (table->RowAt(i) == row) { return i + 1; } }
+    return 0;
+  }
   if (BSlider *slider = dynamic_cast<BSlider *>(view)) { return slider->Value(); }
   return 0;
 }
@@ -1431,7 +1638,12 @@ void lug_set_value(BView *view, long value) {
   if (lists.count(view)) {
     BListView *list = lists[view];
     list->SetSelectionMessage(0);
-    if (value > 0) { list->Select(value - 1); }
+    BOutlineListView *tree = dynamic_cast<BOutlineListView *>(list);
+    if (tree && value > 0) {   // the line of a tree counts the folded ones too
+      BListItem *item = tree->FullListItemAt((int32) value - 1);
+      int32 shown = item ? tree->IndexOf(item) : -1;
+      if (shown >= 0) { list->Select(shown); }
+    } else if (value > 0) { list->Select(value - 1); }
     else { list->DeselectAll(); }
     list->SetSelectionMessage(change(view));
   } else if (BMenuField *field = dynamic_cast<BMenuField *>(view)) {
@@ -1439,6 +1651,24 @@ void lug_set_value(BView *view, long value) {
     if (item) { item->SetMarked(true); }
   } else if (BCheckBox *check = dynamic_cast<BCheckBox *>(view)) {
     check->SetValue(value ? B_CONTROL_ON : B_CONTROL_OFF);
+  } else if (BRadioButton *radio = dynamic_cast<BRadioButton *>(view)) {
+    radio->SetValue(value ? B_CONTROL_ON : B_CONTROL_OFF);
+  } else if (BSpinner *spin = dynamic_cast<BSpinner *>(view)) {
+    spin->SetMessage(0);
+    spin->SetValue((int32) value);
+    spin->SetMessage(change(view));
+  } else if (BStatusBar *progress = dynamic_cast<BStatusBar *>(view)) {
+    progress->Reset();
+    progress->SetMaxValue(100);
+    progress->SetTo((float) value);
+  } else if (tabviews.count(view)) {
+    LugTabs *tabs = tabviews[view];
+    tabs->quiet = true;
+    tabs->Select((int32) value - 1);
+    tabs->quiet = false;
+  } else if (BColumnListView *table = dynamic_cast<BColumnListView *>(view)) {
+    table->DeselectAll();
+    if (BRow *row = table->RowAt((int32) value - 1)) { table->AddToSelection(row); table->SetFocusRow(row, true); }
   } else if (BSlider *slider = dynamic_cast<BSlider *>(view)) {
     slider->SetValue(value);
   }

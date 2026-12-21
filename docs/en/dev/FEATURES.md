@@ -3140,9 +3140,20 @@ window of iup-go (`examples/utils/ui_widgets.fs`): `ui-frame[`,
 `ui-tree-add`, `ui-table`, `ui-table-add` and `ui-table-cell!`,
 `ui-label-colour!`, `ui-bold!` (with the closing words). Done in
 `ports/iup/lugiup.c` with `ports/posix/ui.fs`, and in `ports/web/ui.fs`.
-Not in `ports/haiku/lughaiku.cpp` yet: on Haiku the constructors say the
-library has no such function (`ui-missing`); the Haiku side waits for a
-machine to test on.
+Also in `ports/haiku/lughaiku.cpp` (BBox, BRadioButton, BTabView,
+BSpinner and BColumnListView from the private headers, BStatusBar,
+BOutlineListView): the 17 tests of `make -C ports/haiku test` pass on
+the RenkuOS VM and `ui_widgets.fs` was seen there. Differences: the
+switch is a check box with no text; a tree line shows its own arrow
+(the folder flag is ignored); the slider is small in a frame. The
+Makefile of ports/haiku now has `-I` for the private headers of the
+interface kit and `-lshared -lcolumnlistview` (static libraries of the
+system, as the IUP build). IUP makes a radio button by its parent, Haiku
+by its class: `ui-option` is its own function (`lug_option`, the same as
+`lug_check` in IUP). As IUP, the first radio button of a group, the first
+line of a tree and the first row of a table are chosen at first, and
+`ui-last` after `]ui-frame` or `]ui-tabs` is the frame or the tabs
+(`wrapper` in lughaiku.cpp).
 
 What was found on the way:
 

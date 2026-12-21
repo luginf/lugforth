@@ -755,6 +755,8 @@ Ihandle *lug_code(void) {
 }
 
 Ihandle *lug_check(const char *a, intptr_t n) { return titled(add(IupToggle(0)), a, n); }
+// a radio button: IUP makes it one by its parent (lug_radio); the native Haiku library has its own
+Ihandle *lug_option(const char *a, intptr_t n) { return lug_check(a, n); }
 
 Ihandle *lug_list(void) {
   Ihandle *ih = add(field(IupList()));

@@ -3142,9 +3142,21 @@ Vingt mots ajoutés à la couche `ui`, demandés pour porter la fenêtre
 `ui-tree-add`, `ui-table`, `ui-table-add` et `ui-table-cell!`,
 `ui-label-colour!`, `ui-bold!` (avec les mots de fermeture). Faits dans
 `ports/iup/lugiup.c` avec `ports/posix/ui.fs`, et dans
-`ports/web/ui.fs`. Pas encore dans `ports/haiku/lughaiku.cpp`: sur
-Haiku les constructeurs disent que la bibliothèque n'a pas cette
-fonction (`ui-missing`); le côté Haiku attend une machine pour tester.
+`ports/web/ui.fs`. Aussi dans `ports/haiku/lughaiku.cpp` (BBox,
+BRadioButton, BTabView, BSpinner et BColumnListView des en-têtes privés,
+BStatusBar, BOutlineListView): les 17 tests de `make -C ports/haiku
+test` passent sur la VM RenkuOS et `ui_widgets.fs` y a été vu. Écarts:
+l'interrupteur est une case sans texte; une ligne d'arbre montre sa
+propre flèche (l'indicateur de dossier est ignoré); le curseur est petit
+dans un cadre. Le Makefile de ports/haiku a maintenant `-I` pour les
+en-têtes privés du kit d'interface et `-lshared -lcolumnlistview`
+(bibliothèques statiques du système, comme le build d'IUP). IUP fait un
+bouton radio d'après son parent, Haiku d'après sa classe: `ui-option` a
+sa propre fonction (`lug_option`, la même que `lug_check` dans IUP).
+Comme IUP, le premier bouton radio d'un groupe, la première ligne d'un
+arbre et la première rangée d'un tableau sont choisis au départ, et
+`ui-last` après `]ui-frame` ou `]ui-tabs` est le cadre ou les onglets
+(`wrapper` dans lughaiku.cpp).
 
 Ce qui a été trouvé en route:
 
