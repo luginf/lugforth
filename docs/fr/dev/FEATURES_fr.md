@@ -1362,6 +1362,33 @@ standard aussi), SDL2 (`gfx_reversi.fs`), les mots `ui`
   console et le jeu à la souris sont lus avec `layers-base`.
 - `gfx_reversi.fs` dans `make -C examples smoke`, joué sous Xvfb (un
   coup et la réponse); `ui_reversi.fs` joué sous Xvfb avec IUP.
+- `ui_reversi.fs` refait le 2026-12-21 avec les nouveaux éléments (cadres,
+  barre de progression pour le score, boutons radio, boîte numérique,
+  interrupteur, onglets et tableau des coups ; le tableau a 36 rangées
+  faites au départ, car on ne peut pas en retirer, et un coup écrit sa
+  cellule) et un retournement des pions pris (une ellipse de 10, 4, 4, 10
+  seizièmes de la largeur, 25 ms chacune, `flip-step` ; l'ordinateur
+  l'attend). Les éléments sont réglés d'après la partie avec `syncing`
+  vrai pour que leurs propres actions ne tournent pas ; un bouton radio
+  prévient aussi celui qu'on quitte, donc un gestionnaire n'agit que si
+  son option est allumée. Testé avec IUP sous Xvfb (un coup, les images du
+  retournement, les boutons radio, la boîte numérique, l'interrupteur) et
+  dans Chrome sans tête (un coup, le camp). Pas lancé sur Haiku, macOS ni
+  FreeBSD.
+- Menus de `ui_reversi.fs` (le même jour) : Game (jouer en, niveau en
+  sous-menus) et View (panneau de droite, retournement, points, 4
+  plateaux, 3 jeux de pions, mode sombre), tout gardé en préférences. Les
+  sous-menus (`ui-menu[` dans `ui-menu[`) et les lignes à cocher marchent
+  avec IUP (GTK) et dans le navigateur (une ligne cochée y est « ✓Nom » :
+  un test la trouve par le texte après la marque). Avec IUP,
+  `ui-visible!` cache un élément et la fenêtre se réduit à la taille
+  naturelle du reste ; le canevas de `ui-onresize` n'avait qu'une taille
+  naturelle de 160 (son MINSIZE), donc cacher puis montrer le panneau de
+  droite laissait un plateau minuscule. `lug_visible` fixe maintenant le
+  canevas à sa taille du moment avant (version 2026.12.21.16) : le plateau
+  garde sa taille et la fenêtre se réduit autour de lui (805 à 332
+  pixels de large puis 665 sous Xvfb). Dans le navigateur la fenêtre garde
+  sa taille et le plateau grandit. Haiku (`lughaiku.cpp`) pas regardé.
 - Web: `reversi.html` joue `gfx_reversi.fs`; la console et la fenêtre
   tournent avec `terminal.html?run=reversi_console.fs` et
   `?run=ui_reversi.fs` (captures sous Chrome sans tête: les trois

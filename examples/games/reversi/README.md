@@ -19,7 +19,7 @@ lugforth examples/games/reversi/reversi_tests.fs     # the tests, PASS at the en
 | `reversi_cursor.fs` | the terminal again, with a cursor: arrows (or hjkl), Enter plays, the `+` are your moves, `[ ]` the last move (ANSI escapes, `key?`) | standard + ANSI |
 | `reversi_play.fs` | the game played with the mouse: the last move, the discs turned, taking back, sides | standard |
 | `gfx_reversi.fs` | the SDL2 window, with sounds | `gfx` |
-| `ui_reversi.fs` | the native window: menus, buttons, a canvas | `ui` |
+| `ui_reversi.fs` | the native window: a canvas, a score, radio buttons, a spin box, a switch, a table of the moves | `ui` |
 | `reversi_tests.fs` | perft counts, rules, passes, the computer, the console, the mouse | |
 
 In the browser: `reversi.html` (the SDL2 version), and
@@ -62,3 +62,11 @@ hides them). The last move has a yellow mark, the discs it turned a red
 one. SDL2: `n` new game, `u` undo, `f` change sides, `t` two players,
 `1` to `8` the level, Esc quits. The native window has menus and buttons
 for the same, a dark mode, and its board follows the size of the window.
+At its right: the score (a frame and a bar), radio buttons for the side, a
+spin box for the level, a switch for the dots, and tabs with the table of
+the moves (two a row, d3 c5...) and a short help. The discs that turn over
+flip in a tenth of a second (`flip-width` in `ui_reversi.fs`). The menu Game
+has New game, Undo, Play as (black, white, two players), Level (1 to 8) and
+Quit; the menu View has Show right panel, Show animation, Show the moves, Board
+(green felt, walnut, marble, blue: `board_themes.fs`), Discs (black and white,
+red and yellow, wood) and Dark mode. The choices are kept between runs.

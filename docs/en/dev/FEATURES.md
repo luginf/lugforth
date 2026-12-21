@@ -1323,6 +1323,30 @@ mouse game they share (`reversi_play.fs`). Details in
   read with `layers-base`.
 - `gfx_reversi.fs` in `make -C examples smoke`, played under Xvfb (a
   move and the answer); `ui_reversi.fs` played under Xvfb with IUP.
+- `ui_reversi.fs` remade on 2026-12-21 with the new widgets (frames, a
+  progress bar for the score, radio buttons, a spin box, a switch, tabs
+  and a table of the moves; the table has 36 rows made at the start,
+  as rows cannot be taken away, and a move writes its cell) and a flip of
+  the turned discs (an ellipse of 10, 4, 4, 10 sixteenths of the width,
+  25 ms each, `flip-step`; the computer waits for it). The widgets are
+  set from the game with `syncing` true so that their own actions do not
+  run; a radio button tells the one that was left too, so a handler acts
+  only when its option is on. Tested with IUP under Xvfb (a move, the
+  flip frames, the radio buttons, the spin box, the switch) and in
+  headless Chrome (a move, the side). Not run on Haiku, macOS or FreeBSD.
+- Menus of `ui_reversi.fs` (same day): Game (play as, level in submenus)
+  and View (right panel, flip, dots, 4 boards, 3 sets of discs, dark
+  mode), all kept as preferences. Submenus (`ui-menu[` inside `ui-menu[`)
+  and check items work with IUP (GTK) and in the browser (a ticked item
+  reads "✓Name" there: a test finds it by the text after the mark).
+  With IUP, `ui-visible!` hides a widget and the window shrinks to the
+  natural size of the rest; the canvas of `ui-onresize` had a natural
+  size of 160 only (its MINSIZE), so hiding then showing the right panel
+  left a tiny board. `lug_visible` now sets the canvas to its size at
+  that moment first (version 2026.12.21.16): the board keeps its size
+  and the window shrinks around it (805 to 332 pixels wide and back to
+  665 under Xvfb). In the browser the window keeps its size and the
+  board grows. Haiku (`lughaiku.cpp`) not looked at.
 - Web: `reversi.html` plays `gfx_reversi.fs`; the console and the
   window run with `terminal.html?run=reversi_console.fs` and
   `?run=ui_reversi.fs` (screenshots in headless Chrome: the three show

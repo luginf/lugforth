@@ -70,11 +70,14 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
   under the logo, Live Forth, a Forth terminal, games
 * [Unit converter](demo/terminal.html?run=ui_convert.fs)
 * [Drawing](demo/terminal.html?run=ui_draw.fs): pictures saved as PNG
+* [All the widgets](demo/terminal.html?run=ui_widgets.fs): frames, radio
+  buttons, tabs, a table, a tree, a switch, a spin box
 * [The dice game of Pig](demo/terminal.html?run=ui_pig.fs)
 * [Chess](demo/terminal.html?run=ui_chess.fs), with menus and buttons
 * [Chess in 3D](demo/gl_chess.html) (WebGL 2): a drag turns the board
 * [Draughts](demo/terminal.html?run=ui_draughts.fs), with menus and buttons
-* [Reversi](demo/terminal.html?run=ui_reversi.fs), with menus and buttons
+* [Reversi](demo/terminal.html?run=ui_reversi.fs), with a score, a table of
+  the moves and flipping discs
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), the game of Steve
   Gardner: every step leaves a void behind (rules CC BY-NC 4.0)
 * [QARANTA in 3D](demo/gl_qaranta.html): the same game on a board of

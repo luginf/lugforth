@@ -75,11 +75,14 @@ Haiku.
 * [Convertisseur d'unités](demo/terminal.html?run=ui_convert.fs)
 * [Dessin](demo/terminal.html?run=ui_draw.fs) : les images s'enregistrent
   en PNG
+* [Tous les éléments](demo/terminal.html?run=ui_widgets.fs) : cadres, boutons
+  radio, onglets, tableau, arbre, interrupteur, boîte numérique
 * [Le jeu de dés du cochon](demo/terminal.html?run=ui_pig.fs)
 * [Les échecs](demo/terminal.html?run=ui_chess.fs), avec menus et boutons
 * [Les échecs en 3D](demo/gl_chess.html) (WebGL 2) : glisser tourne le plateau
 * [Les dames](demo/terminal.html?run=ui_draughts.fs), avec menus et boutons
-* [Reversi](demo/terminal.html?run=ui_reversi.fs), avec menus et boutons
+* [Reversi](demo/terminal.html?run=ui_reversi.fs), avec un score, un tableau
+  des coups et des pions qui se retournent
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), le jeu de Steve
   Gardner : chaque pas laisse un vide derrière lui (règles CC BY-NC 4.0)
 * [QARANTA en 3D](demo/gl_qaranta.html) : le même jeu sur un plateau de
