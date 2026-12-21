@@ -3118,3 +3118,17 @@ de buffer et WebGL refuse tout dessin (« no buffer is bound to enabled
 attribute ») : les points lient d'abord un petit buffer `dummy`. Essayé
 dans Chrome sans écran (SwiftShader) : l'image, et des clics par CDP
 (ARC de 115 à 130, WIDTH de 50 à 45).
+
+Le croissant, une fenêtre de toute forme (2026-12-21) : sur le web, le
+canvas était une image fixe de 800 sur 600 réduite à la largeur, petite
+sur un téléphone tenu droit. `gl_crescent.html` donne maintenant au
+canvas (et à `S.w`, `S.h`, puis `S.layout()`) la taille de la fenêtre,
+un pixel de dessin pour un pixel d'écran (240 à 1600), tout de suite et
+à chaque `resize` ; le fichier ne fait que lire `gl-size` à chaque
+image. Sous 700 pixels de large la barre a deux rangées (les noms au
+dessus, les boutons dessous, trois colonnes d'un tiers de la largeur),
+`bar-h` et `btn-y` sont des mots, et le croissant est centré sous la
+barre. Sous Linux la fenêtre suivait déjà sa taille ; la barre étroite
+y est la même. Chrome sans écran à 390 sur 800 et 1000 sur 600, avec un
+clic sur ARC + dans la barre étroite (115 à 120). Un `)` dans un
+commentaire `( ... )` l'a encore terminé (« bar NOT FOUND »).

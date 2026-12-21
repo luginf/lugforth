@@ -3117,3 +3117,16 @@ attribute 0 has no buffer and WebGL refuses every draw ("no buffer is
 bound to enabled attribute"): the dots bind a small `dummy` buffer
 first. Tested in headless Chrome (SwiftShader): the picture, and clicks
 over CDP (ARC 115 to 130, WIDTH 50 to 45).
+
+Crescent, a window of any shape (2026-12-21): on the web the canvas was
+a fixed 800 by 600 picture shrunk to the width, small on a phone held
+upright. `gl_crescent.html` now sets the size of the canvas (and
+`S.w`, `S.h`, then `S.layout()`) to the window, one drawing pixel for
+each screen pixel (240 to 1600), at once and at each `resize`; the
+file only reads `gl-size` at each frame. Under 700 pixels wide the bar
+has two rows (labels above, buttons below, three columns of a third of
+the width), `bar-h` and `btn-y` are words, and the crescent is centred
+under the bar. On Linux the window already followed its size; the narrow
+bar is the same there. Headless Chrome at 390 by 800 and 1000 by 600,
+with a click on ARC + in the narrow bar (115 to 120). A `)` inside a
+`( ... )` comment again ended it ("bar NOT FOUND").

@@ -112,6 +112,11 @@ create paint 4 sfloats allot
    then
    0 to used ;
 
+( ---- The window: wide, or narrow like a phone upright, the bar has two rows ---- )
+: narrow? ( -- f )   gl-size drop 700 < ;
+: bar-h ( -- n )   narrow? if 62 else 34 then ;
+: btn-y ( -- y )   narrow? if 31 else 5 then ;
+
 ( ---- The view: orthographic, seen a little from above ---- )
 fvariable spin        \ the angle of the crescent, radians
 fvariable tilt-cos   fvariable tilt-sin
@@ -126,8 +131,8 @@ fvariable wx   fvariable wy   fvariable wz
 : set-view ( -- )   \ the ball in the middle of the window, as big as it holds
    gl-size { w h }
    tilt s>f 3.14159265e f* 180e f/ fsincos tilt-cos sf! tilt-sin sf!
-   w s>f 2.6e f/  h s>f 2.6e f/  fmin unit sf!
-   w s>f 2e f/ mid-x sf!   h s>f 2e f/ mid-y sf! ;
+   w s>f 2.6e f/  h bar-h - s>f 2.6e f/  fmin unit sf!
+   w s>f 2e f/ mid-x sf!   h bar-h + s>f 2e f/ mid-y sf! ;
 
 ( ---- Shapes, in pixels ---- )
 fvariable ax   fvariable ay   fvariable bx   fvariable by
@@ -241,16 +246,17 @@ create view-v 4 sfloats allot
 0 value held   0 value down   0 value ui-grab   0 value last-x   0 value last-y   0 value rep-at
 
 ( ---- A bar of buttons at the top: - and + for the arc, the width and the speed ---- )
-34 constant bar-h
 : ui-box {: x y bw bh :}   \ a rectangle of pixels, in the current paint
    x s>f y s>f v,   x bw + s>f y s>f v,   x s>f y bh + s>f v,
    x bw + s>f y s>f v,   x bw + s>f y bh + s>f v,   x s>f y bh + s>f v, ;
 ' ui-box is tiny-box
 : say ( x y a n -- )   2 tiny-type ;
 : num-str ( n -- a n )   dup abs s>d <# #s rot sign #> ;
-: group-x ( g -- x )   262 * 8 + ;
-: minus-x ( g -- x )   group-x 76 + ;
-: plus-x ( g -- x )   group-x 170 + ;
+: group-x ( g -- x )   narrow? if gl-size drop 3 / * 6 + else 262 * 8 + then ;
+: minus-x ( g -- x )   group-x narrow? 0= if 76 + then ;
+: plus-x ( g -- x )   group-x narrow? if 66 else 170 then + ;
+: value-x ( g -- x )   group-x narrow? if 28 else 116 then + ;
+: text-y ( -- y )   btn-y 5 + ;
 : adjust ( g dir -- )   \ one step of a group, dir -1 or 1
    swap case
       0 of 5 * arc-deg + arc-set endof
@@ -260,7 +266,7 @@ create view-v 4 sfloats allot
    endcase ;
 : bar-press ( -- )
    mouse-x mouse-y {: mx my :}
-   my 5 30 within if
+   my btn-y dup 26 + within if
       3 0 do
          mx i minus-x dup 24 + within if i -1 adjust then
          mx i plus-x dup 24 + within if i 1 adjust then
@@ -269,13 +275,15 @@ create view-v 4 sfloats allot
 : draw-bar ( -- )
    0.07e 0.05e 0.11e 0e paint!   0 0 gl-size drop bar-h ui-box flush-batch
    0.30e 0.24e 0.40e 0e paint!
-   3 0 do  i minus-x 5 24 24 ui-box   i plus-x 5 24 24 ui-box  loop  flush-batch
+   3 0 do  i minus-x btn-y 24 24 ui-box   i plus-x btn-y 24 24 ui-box  loop  flush-batch
    0.95e 0.90e 1.0e 0e paint!
-   8 10 s" ARC" say   270 10 s" WIDTH" say   532 10 s" SPEED" say
    3 0 do
-      i minus-x 8 + 10 s" -" say   i plus-x 8 + 10 s" +" say
+      i group-x 10  i 0= if s" ARC" else i 1 = if s" WIDTH" else s" SPEED" then then  say
+      i minus-x 8 + text-y s" -" say   i plus-x 8 + text-y s" +" say
    loop
-   124 10 arc-deg num-str say   386 10 depth-pc num-str say   648 10 speed num-str say
+   0 value-x text-y arc-deg num-str say
+   1 value-x text-y depth-pc num-str say
+   2 value-x text-y speed num-str say
    flush-batch ;
 
 create black 4 sfloats allot   0.02e black sf!  0.01e black 4 + sf!  0.04e black 8 + sf!  1e black 12 + sf!

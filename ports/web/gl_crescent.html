@@ -26,7 +26,8 @@ limitations under the License.
   SDL2 and OpenGL ES. The bar at the top has - and + for the arc, the
   width and the speed; a drag with the mouse turns and tilts it by hand;
   space stops it, then goes the other way; left and right change the spin,
-  up and down tilt; Esc closes.
+  up and down tilt; Esc closes. The picture takes the shape of the window
+  (tall on a phone held upright).
   Serve it over http from out/web:
   ninja web && cd out/web && python3 -m http.server
 -->
@@ -52,6 +53,27 @@ limitations under the License.
       if (was && !open) { document.getElementById('again').style.display = 'flex'; }
       was = open;
     }, 300);
+  })();
+</script>
+<script>
+  // The drawing follows the shape of the window: a phone upright gets a tall
+  // canvas (one drawing pixel for each screen pixel, up to 1600), instead of an
+  // 800 by 600 picture shrunk to the width. The Forth file reads gl-size at
+  // each frame and lays out the bar and the crescent from it.
+  (function() {
+    function fit() {
+      var S = window.lugforth && window.lugforth.sdl;
+      if (!S || !S.open || !S.canvas) { return; }
+      var w = Math.max(240, Math.min(1600, Math.floor(window.innerWidth - 16)));
+      var h = Math.max(240, Math.min(1600, Math.floor(window.innerHeight - 16)));
+      if (S.canvas.width !== w || S.canvas.height !== h) {
+        S.canvas.width = w; S.canvas.height = h;
+        S.w = w; S.h = h; S.zoom = 1;
+        S.layout();
+      }
+    }
+    setInterval(fit, 200);
+    window.addEventListener('resize', fit);
   })();
 </script>
 <script type="text/forth" src="gl_crescent.fs"></script>
