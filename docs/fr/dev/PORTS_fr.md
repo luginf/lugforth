@@ -1287,3 +1287,46 @@ comme les anciens noms (`NSClockAndCalendarDatePickerStyle`,
 qui échouent, `EXTRA_FLAGS='-DNouveau=Ancien'` en ajoute. Pas essayé là-bas
 au-delà de la première erreur : d'autres fichiers peuvent demander la même
 chose.
+
+### macOS, PureDarwin et ce qui y tourne - 2026-12-21
+
+Le cœur, les éditeurs et les exemples SDL2 tournent sur les systèmes
+Darwin.
+
+* **macOS** : `ninja posix` et le job `macos` du workflow de release
+  (voir « macOS (ports/posix) » plus haut). Le changement de
+  `ports/iup/Makefile` du 2026-12-20 garde les compilateurs choisis
+  avant (le `gcc` et le `g++` d'Apple sont clang) et ne fixe `OLD_COCOA`
+  que si l'AppKit n'a pas les nouveaux noms ; pas relancé sur un vrai
+  Mac.
+* **PureDarwin 26.5** (x86_64, dans une VM quickemu ; celui du
+  mainteneur) : le cœur se construit avec `ninja posix` (clang, python3,
+  ninja, make et git y sont ; ni gcc, ni gestionnaire de paquets, ni
+  X11). `libSDL2` est installée et les exemples SDL2 (`gfx_chess.fs`...)
+  ouvrent une fenêtre. `libSDL2_image` manquait : un programme qui en a
+  besoin s'arrête, et depuis le 2026-12-21 `shared-library` dit quelle
+  bibliothèque elle n'a pas pu ouvrir. Son clang ne sait pas compiler et
+  lier en une seule commande (`-c`, puis l'édition de liens) : cela
+  compte pour une bibliothèque C construite à la main. Les fenêtres
+  `ui` n'y marchent pas encore, mais on n'en était pas loin : PureDarwin
+  fournit bien AppKit, donc le pilote Cocoa d'IUP va loin (les fichiers
+  `.m` compilent jusqu'aux premiers noms d'un AppKit plus récent, voir
+  « Construire IUP avec clang seul »), mais cet AppKit est trop vieux
+  pour le pilote. GTK3 demande un serveur X, qui n'y est pas.
+* **macOS Tahoe** (26, x86_64, VM quickemu, 2026-12-21) : tous les tests
+  passent, `ninja posix` et les tests `ui` de `ports/iup` (le pilote
+  Cocoa se construit avec `make -C ports/iup` et `ui_widgets.fs` ouvre
+  une fenêtre avec tous les éléments : cadres, boutons radio, onglets,
+  spin, tableau, arbre, barre de progression, interrupteur). Le premier
+  `ninja posix` a fait échouer deux tests de `posix_lug_test` parce que
+  macOS n'a pas `timeout(1)` ; corrigé en 2026.12.21.11 (`gtimeout` ou
+  rien). La VM elle-même a demandé du soin : sa session se terminait au
+  démarrage (barre de menus absente, puis la fenêtre se fermait) quand
+  macOS cherchait des mises à jour ; elle a redémarré après la remise à
+  zéro de la NVRAM du menu OpenCore et sans vérification des mises à
+  jour (`AutomaticCheckEnabled` à false dans `com.apple.SoftwareUpdate`,
+  réseau coupé dans le `.conf` de quickemu), et l'hôte avait son
+  échange plein (2 Gio) : donner sa RAM à la VM et garder Firefox
+  fermé.
+
+Pas encore essayé : FreeBSD (le mainteneur va l'essayer).

@@ -1207,3 +1207,40 @@ the old names (`NSClockAndCalendarDatePickerStyle`,
 `NSYearMonthDayDatePickerElementFlag`); `make -k` lists every file that
 fails, `EXTRA_FLAGS='-DNew=Old'` adds more. Not tried there beyond the
 first error: other files may need the same.
+
+### macOS, PureDarwin and what runs there - 2026-12-21
+
+The core, the editors and the SDL2 examples run on the Darwin systems.
+
+* **macOS**: `ninja posix` and the `macos` job of the release workflow
+  (see "macOS (ports/posix)" above). The change of `ports/iup/Makefile`
+  of 2026-12-20 keeps the compilers it chose before (Apple's `gcc` and
+  `g++` are clang) and sets `OLD_COCOA` only if the AppKit lacks the
+  new names; it was not run again on a real Mac.
+* **PureDarwin 26.5** (x86_64, in a quickemu VM; the maintainer's): the
+  core builds with `ninja posix` (clang, python3, ninja, make and git are
+  there; no gcc, no package manager, no X11). `libSDL2` is installed, and
+  the SDL2 examples (`gfx_chess.fs`...) open a window. `libSDL2_image`
+  was missing: a program that needs it stops, and since 2026-12-21
+  `shared-library` says which library it could not open. Its clang
+  cannot compile and link in one command (`-c`, then link): matters for
+  a C library built by hand. The `ui` windows do not work there yet,
+  but it was close: PureDarwin does ship AppKit, so the Cocoa driver of
+  IUP gets far (the `.m` files compile up to the first names of a newer
+  AppKit, see "Building IUP with clang only"), but this AppKit is too
+  old for the driver. GTK3 needs an X server, which is not there.
+* **macOS Tahoe** (26, x86_64, quickemu VM, 2026-12-21): all the tests
+  pass, `ninja posix` and the `ui` tests of `ports/iup` (the Cocoa
+  driver builds with `make -C ports/iup` and `ui_widgets.fs` opens a
+  window with every widget: frames, radio buttons, tabs, spin, table,
+  tree, progress bar, switch). The first run of `ninja posix` failed two
+  tests of `posix_lug_test` because macOS has no `timeout(1)`; fixed in
+  2026.12.21.11 (`gtimeout` or none). The VM itself needed care: its
+  session ended at start (menu bar missing, then the window closed)
+  while macOS was checking for updates; it started again after the
+  NVRAM reset of the OpenCore menu and with the update checks off
+  (`AutomaticCheckEnabled` false in `com.apple.SoftwareUpdate`, the
+  network cut in the quickemu `.conf`), and the host had its swap full
+  (2 GiB): give the VM its RAM and keep Firefox closed.
+
+Not tried yet: FreeBSD (the maintainer will try).
