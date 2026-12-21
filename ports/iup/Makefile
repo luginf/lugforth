@@ -6,6 +6,7 @@
 #   make -C ports/iup clean
 # IUP_SRC=folder uses a copy of https://github.com/gen2brain/iup-go already there.
 # Linux needs g++, git, pkg-config and the headers of GTK3 (Debian: libgtk-3-dev).
+# FreeBSD and GhostBSD: pkg install gmake gtk3 pkgconf git, then gmake (the make of the base is not GNU).
 # macOS needs the compiler of Xcode (xcode-select --install) and git, nothing else.
 
 # Our own fork (a copy of gen2brain/iup-go, in case the original goes away); IUP_REPO=url to change it.
@@ -45,7 +46,8 @@ DRIVER = $(E)/src/gtk/iupgtk_*.c
 UNIX = notify singleinstance keepawake sharedlg location sensor info help portal sni
 FLAGS = -DIUP_USE_GTK3 -DLUG_GTK -DGDK_DISABLE_DEPRECATED -DGTK_DISABLE_DEPRECATED \
         -DIUPDBUS_USE_DLOPEN -DIUPX11_USE_DLOPEN -I$(E)/src/gtk -I$(E)/src/unix $(shell pkg-config --cflags gtk+-3.0)
-LIBS = $(shell pkg-config --libs gtk+-3.0) -lz -ldl -lm
+# FreeBSD (GhostBSD) has dlopen in libc, no libdl; GNU make is gmake there (pkg install gmake)
+LIBS = $(shell pkg-config --libs gtk+-3.0) -lz $(if $(filter FreeBSD,$(UNAME)),,-ldl) -lm
 endif
 
 # macOS with GTK=1 (GTK3 of MacPorts or Homebrew, which wants an X server there: XQuartz
