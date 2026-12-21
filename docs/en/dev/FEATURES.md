@@ -249,6 +249,10 @@ runs the logic tests, `make smoke` the SDL2 one):
 - `3d.fs` (+ `3d_tests.fs`) and `gfx_3d.fs`: math, objects, rotation,
   perspective; SDL2 drawing checked only with the dummy video driver
   (pixel counts), not on a real screen.
+- `gfx_plants.fs`: 3D wireframe trees and ferns on a grid, grown at random
+  (explicit stack of branches, no recursion); arrows turn and tilt, `p`/`o`
+  near/far, space new plants. Seen under Xvfb (2026-12-21); SDL2 only, no
+  web page yet.
 - `inference/` (inference.fs, weather.fs, lamp_diagnosis.fs, tests,
   Makefile, READMEs): facts, rules, `infer`.
 - `gfx_2048.fs`: SDL2 front end of 2048.fs (bitmap digits,
