@@ -86,6 +86,12 @@ elif LINUX:
 if TERMUX:
   CFLAGS = [f for f in CFLAGS if f != '-no-pie'] + ['-fPIE', '-pie']
 
+# FreeBSD (and GhostBSD): clang of the base, LLVM linker, no -no-pie (an unused argument,
+# which -Werror turns into an error) and dlopen in libc (no libdl).
+FREEBSD = sys.platform.startswith('freebsd')
+if FREEBSD:
+  CFLAGS = [f for f in CFLAGS if f != '-no-pie']
+
 STRIP_ARGS = ['-S']
 if sys.platform == 'darwin':
   STRIP_ARGS += ['-x']
@@ -101,7 +107,7 @@ elif LINUX:
 
 # Haiku has dlopen in libroot (no libdl) and the sockets in libnetwork.
 HAIKU = sys.platform.startswith('haiku')
-LIBS = ['-lnetwork'] if HAIKU else ['-ldl']
+LIBS = ['-lnetwork'] if HAIKU else [] if FREEBSD else ['-ldl']
 
 # The C++ compiler and strip of the posix builds. Linux takes clang when it is there:
 # the same kernel runs 10 to 40 % faster than built by g++ (g++ 14 against clang 18,
