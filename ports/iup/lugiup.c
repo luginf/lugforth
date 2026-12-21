@@ -818,6 +818,39 @@ void lug_tab(const char *a, intptr_t n) {
   open_inner(inside, inside);
 }
 
+// A bar to drag between two panes: ui-split[ opens a row that waits for its two boxes (the
+// first two things added), and the end makes them the two sides of an IupSplit, which takes
+// the place of that row.
+static Ihandle *open_box(Ihandle *(*make)(Ihandle **));
+void lug_split(void) { open_box(IupHboxv); }
+
+void lug_split_end(void) {
+  if (box_top < 1) { return; }
+  Ihandle *holder = boxes[box_top];
+  Ihandle *parent = boxes[box_top - 1];
+  if (IupGetChildCount(holder) >= 2) {
+    Ihandle *left = IupGetChild(holder, 0);
+    Ihandle *right = IupGetChild(holder, 1);
+    IupDetach(left);
+    IupDetach(right);
+    IupSetAttribute(left, "EXPAND", "YES");
+    IupSetAttribute(right, "EXPAND", "YES");
+    Ihandle *split = IupSplit(left, right);
+    IupSetAttribute(split, "ORIENTATION", "VERTICAL");   // a vertical bar: the panes side by side
+    IupSetAttribute(split, "AUTOHIDE", "NO");
+    IupSetAttribute(split, "EXPAND", "YES");
+    IupSetAttribute(split, "MINMAX", "50:950");
+    IupSetAttribute(split, "BARSIZE", "6");
+    IupSetAttribute(split, "VALUE", "600");
+    IupSetAttribute(split, "COLOR", "190 190 190");
+    IupInsert(parent, holder, split);
+    tag(split);
+    IupDetach(holder);
+    IupDestroy(holder);
+  }
+  --box_top;
+}
+
 Ihandle *lug_spin(void) {   // a number box with arrows, whole numbers
   Ihandle *ih = add(field(IupText()));
   IupSetAttribute(ih, "SPIN", "YES");
@@ -1221,6 +1254,7 @@ const char *lug_text(Ihandle *ih) {
 intptr_t lug_value(Ihandle *ih) {   // check: -1 or 0; list, choice: the item from 1, 0 for none; slider
   if (ih && is(ih, "tree")) { return IupGetInt(ih, "VALUE") + 1; }   // the line from 1
   if (ih && is(ih, "tabs")) { return IupGetInt(ih, "VALUEPOS") + 1; }
+  if (ih && is(ih, "split")) { return IupGetInt(ih, "VALUE"); }   // thousandths of the width
   if (ih && is(ih, "table")) {
     const char *cell = IupGetAttribute(ih, "FOCUSCELL");   // "line:column"
     return cell ? atoi(cell) : 0;

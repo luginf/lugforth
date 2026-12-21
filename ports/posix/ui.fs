@@ -140,6 +140,7 @@ z" lug_on_keys" 1 ui-fn  lug-on-keys          z" lug_pixels_from" 3 ui-fn  lug-p
 z" lug_icon" 6 ui-fn  lug-icon               z" lug_picture_menu" 3 ui-fn  lug-picture-menu
 \ more widgets (a library without them says so when the word runs)
 z" lug_frame" 2 ui-fn  lug-frame           z" lug_radio" 0 ui-fn  lug-radio
+z" lug_split" 0 ui-fn  lug-split           z" lug_split_end" 0 ui-fn  lug-split-end
 z" lug_option" 2 ui-fn  ui-option
 z" lug_tabs" 0 ui-fn  lug-tabs             z" lug_tab" 2 ui-fn  lug-tab
 z" lug_spin" 0 ui-fn  ui-spin              z" lug_spin_range" 3 ui-fn  lug-spin-range
@@ -271,6 +272,8 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 : ]ui-col ( -- )   lug-end drop ;
 : ui-frame[ ( a n -- )   lug-frame drop ;   \ a titled frame round what follows, up to ]ui-frame
 : ]ui-frame ( -- )   lug-end drop ;
+: ui-split[ ( -- )   lug-split drop ;   \ a bar to drag between the two boxes that follow, up to ]ui-split
+: ]ui-split ( -- )   lug-split-end drop ;
 : ui-radio[ ( -- )   lug-radio drop ;   \ one of the ui-option inside is ticked at a time, up to ]ui-radio
 : ]ui-radio ( -- )   lug-end drop ;
 : ui-tabs[ ( -- )   lug-tabs drop ;   \ tabs: each ui-tab[ ... ]ui-tab is one page, up to ]ui-tabs

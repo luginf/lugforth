@@ -3226,3 +3226,11 @@ Une bibliothèque partagée absente ne termine plus un chargement par un
 simple "Error including": `shared-library` (ports/posix/posix.fs)
 affiche le nom de la bibliothèque, et pour libSDL2... les paquets Debian
 à installer.
+
+Séparateur (2026-12-21): `ui-split[` et `]ui-split` mettent une barre à
+tirer entre deux boîtes (`IupSplit` d'IUP, `BSplitView` sous Haiku, une
+ligne flex avec une barre sur le web). Utilisé par `ui_reversi.fs` entre
+le plateau et le panneau. Testé sous IUP (Xvfb, un glisser déplace la
+barre) et dans Chrome sans écran; la version Haiku compile et passe
+`make -C ports/haiku test`, mais le glisser n'y a pas été vu. Sous IUP la
+position est `VALUE` en millièmes.

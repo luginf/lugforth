@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.21.17
+Lugforth v2026.12.21.18
 =:;============>>
 type 'info' for help
  ok
@@ -2929,6 +2929,7 @@ disposition de la fenêtre "Sample" d'iup-go).
 | mot | pile | rôle |
 |---|---|---|
 | `ui-frame[` | `( a n -- )` | un cadre de ce titre autour de ce qui suit, jusqu'à `]ui-frame` |
+| `ui-split[` | `( -- )` | une barre à tirer entre les deux boîtes qui suivent (`ui-col[` ... `]ui-col`), jusqu'à `]ui-split`; `ui-last` est le séparateur, `ui-value@` et `ui-value!` donnent ou fixent la largeur de la première boîte en millièmes |
 | `ui-radio[` | `( -- )` | un groupe de boutons radio, jusqu'à `]ui-radio`: un seul de ses `ui-option` est allumé à la fois |
 | `ui-option` | `( a n -- w )` | un bouton radio du groupe; `ui-value@` est vrai pour celui qui est allumé |
 | `ui-tabs[` | `( -- )` | des onglets, jusqu'à `]ui-tabs`; chaque page est `ui-tab[` ... `]ui-tab` |

@@ -3216,3 +3216,11 @@ What was found on the way:
 A missing shared library no longer ends a load with only "Error
 including": `shared-library` (ports/posix/posix.fs) prints the name of
 the library, and for libSDL2... the Debian packages to install.
+
+Splitter (2026-12-21): `ui-split[` and `]ui-split` put a draggable bar
+between two boxes (IUP `IupSplit`, a `BSplitView` on Haiku, a flex row with
+a bar in the web build). Used by `ui_reversi.fs` between the board and the
+panel. Tested on IUP (Xvfb, a drag moves the bar) and in headless Chrome;
+the Haiku build compiles and passes `make -C ports/haiku test`, but the
+drag itself was not seen there. In IUP the position is `VALUE` in
+thousandths.

@@ -36,6 +36,7 @@
 #include <FilePanel.h>
 #include <GroupView.h>
 #include <SpaceLayoutItem.h>
+#include <SplitView.h>
 #include <LayoutBuilder.h>
 #include <ListItem.h>
 #include <ListView.h>
@@ -1301,6 +1302,13 @@ void lug_frame(const char *a, long n) {
 
 void lug_radio(void) { open_box(B_VERTICAL); }   // the radio buttons of one parent go together
 
+// A bar to drag between the two boxes that follow: a BSplitView is the box (lug_split_end below).
+void lug_split(void) {
+  BSplitView *split = new BSplitView(B_HORIZONTAL, B_USE_SMALL_SPACING);
+  add(split);
+  push_box(split);
+}
+
 long lug_option(const char *a, long n) {
   BRadioButton *view = new BRadioButton("option", text_of(a, n).c_str(), 0);
   view->SetMessage(change(view));
@@ -1524,10 +1532,20 @@ void lug_end(void) {
       }
     }
   }
-  else if (boxes[box_top] != area_view) { boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue()); }
+  else if (boxes[box_top] != area_view && !dynamic_cast<BSplitView *>(boxes[box_top])) { boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue()); }
   // ui-last after the end of a box is that box (as with IUP): the frame, the tabs, or the row or column
   last = wrapper.count(boxes[box_top]) ? wrapper[boxes[box_top]] : boxes[box_top];
   --box_top;
+}
+
+void lug_split_end(void) {   // the first box takes more of the room than the second
+  if (box_top > 0) {
+    if (BSplitView *split = dynamic_cast<BSplitView *>(boxes[box_top])) {
+      Locked locked;
+      if (split->CountChildren() >= 2) { split->SetItemWeight(0, 3.0f, false); split->SetItemWeight(1, 2.0f, false); }
+    }
+  }
+  lug_end();
 }
 
 void lug_menu(const char *a, long n) {   // a menu of the bar, or a submenu
@@ -1620,6 +1638,10 @@ long lug_value(BView *view) {   // check: -1 or 0; list, choice: the item from 1
   if (BCheckBox *check = dynamic_cast<BCheckBox *>(view)) { return check->Value() ? -1 : 0; }
   if (BRadioButton *radio = dynamic_cast<BRadioButton *>(view)) { return radio->Value() ? -1 : 0; }
   if (BSpinner *spin = dynamic_cast<BSpinner *>(view)) { return spin->Value(); }
+  if (BSplitView *split = dynamic_cast<BSplitView *>(view)) {   // thousandths of the width for the first box
+    float a = split->ItemWeight(0), b = split->ItemWeight(1);
+    return a + b > 0 ? (long) (a * 1000 / (a + b) + 0.5f) : 0;
+  }
   if (BStatusBar *progress = dynamic_cast<BStatusBar *>(view)) { return (long) (progress->CurrentValue() + 0.5f); }
   if (tabviews.count(view)) { return tabviews[view]->Selection() + 1; }
   if (BColumnListView *table = dynamic_cast<BColumnListView *>(view)) {
@@ -1654,6 +1676,11 @@ void lug_set_value(BView *view, long value) {
     check->SetValue(value ? B_CONTROL_ON : B_CONTROL_OFF);
   } else if (BRadioButton *radio = dynamic_cast<BRadioButton *>(view)) {
     radio->SetValue(value ? B_CONTROL_ON : B_CONTROL_OFF);
+  } else if (BSplitView *split = dynamic_cast<BSplitView *>(view)) {
+    if (value < 0) { value = 0; }
+    if (value > 1000) { value = 1000; }
+    split->SetItemWeight(0, value / 1000.0f, true);
+    split->SetItemWeight(1, (1000 - value) / 1000.0f, true);
   } else if (BSpinner *spin = dynamic_cast<BSpinner *>(view)) {
     spin->SetMessage(0);
     spin->SetValue((int32) value);
@@ -1997,6 +2024,13 @@ void lug_visible(BView *view, long f) {   // hidden, it takes no room
   Locked locked(view);
   if (f && view->IsHidden(view)) { view->Show(); }
   if (!f && !view->IsHidden(view)) { view->Hide(); }
+  // a pane of a split keeps its place when hidden: collapse it so that the other one takes the room
+  BView *at = view;
+  if (wrapper.count(view)) { at = wrapper[view]; }
+  if (BSplitView *split = dynamic_cast<BSplitView *>(at->Parent())) {
+    int32 index = split->GetLayout()->IndexOfView(at);
+    if (index >= 0) { split->SetItemCollapsed(index, !f); }
+  }
 }
 
 static long next_event(bool block) {

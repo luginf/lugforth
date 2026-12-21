@@ -349,11 +349,10 @@ KEYS
 : build ( -- )
    s" Reversi" ui-window
      s" " ui-label   ui-last to w-status
-     ui-row[
-       440 dup ['] on-mouse ui-canvas
-       ['] refresh ui-onresize
+     ui-split[
+       ui-col[ 440 dup ['] on-mouse ui-canvas   ['] refresh ui-onresize ]ui-col
        ui-col[ panel ]ui-col   ui-last to w-panel
-     ]ui-row
+     ]ui-split
      ui-row[
        s" New game" ['] new-game! ui-button
        s" Undo" ['] undo! ui-button

@@ -261,7 +261,7 @@ create t-pic 16 16 * 4 * allot   t-pic 16 16 * 4 * $80 fill
 ( The widgets of the second batch: frame, radio group, tabs, spin box, progress bar, switch,
   tree, table. Tree lines wait for the window to be shown, then are made in order. )
 0 value m-r1   0 value m-r2   0 value m-tabs   0 value m-spin   0 value m-prog   0 value m-sw
-0 value m-tree   0 value m-table   0 value m-lab   0 value m-ran
+0 value m-tree   0 value m-table   0 value m-lab   0 value m-ran   0 value m-split
 : m-build
   s" Plus" ui-window
     s" Cadre" ui-frame[
@@ -272,6 +272,10 @@ create t-pic 16 16 * 4 * allot   t-pic 16 16 * 4 * $80 fill
       s" Un" ui-tab[ s" page un" ui-label ]ui-tab
       s" Deux" ui-tab[ s" page deux" ui-label ]ui-tab
     ]ui-tabs   ui-last to m-tabs
+    ui-split[
+      ui-col[ s" gauche" ui-label ]ui-col
+      ui-col[ s" droite" ui-label ]ui-col
+    ]ui-split   ui-last to m-split
     ui-spin to m-spin   5 50 m-spin ui-spin-range!   32 m-spin ui-value!
     ui-progress to m-prog   70 m-prog ui-value!
     ui-switch to m-sw
@@ -298,6 +302,7 @@ create t-pic 16 16 * 4 * allot   t-pic 16 16 * 4 * $80 fill
   2 m-table ui-value!   m-table ui-value@ 2 =assert
   80 m-prog ui-value!   m-prog ui-value@ 80 =assert
   10 m-spin ui-value!   m-spin ui-value@ 10 =assert
+  m-split ui-value@ 1 1000 within -1 =assert   400 m-split ui-value!   m-split ui-value@ 1 1000 within -1 =assert
   $c00000 m-lab ui-label-colour!   m-lab ui-bold!
   ui-quit ;
 

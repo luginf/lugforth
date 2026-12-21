@@ -715,6 +715,52 @@ r~
     U.add(e);
     U.box.push(e);
   };
+  U.split = function() {   // two boxes side by side with a bar between: the first takes what the second leaves
+    var e = el('div', 'display:flex;flex-direction:row;align-items:stretch;gap:0;align-self:stretch;width:100%;');
+    e.setAttribute('data-ui', 'split');
+    U.add(e);
+    U.box.push(e);
+  };
+  U.splitEnd = function() {
+    var e = U.box.length > 1 ? U.box.pop() : null;
+    if (!e) { return; }
+    var a = e.children[0];
+    var b = e.children[1];
+    if (!(a && b)) { return; }
+    var bar = el('div', 'flex:0 0 6px;margin:0 2px;cursor:col-resize;background:#c4c4c4;border-radius:3px;touch-action:none;');
+    bar.setAttribute('data-ui', 'bar');
+    e.insertBefore(bar, b);
+    a.style.flex = '1 1 0';
+    a.style.minWidth = '40px';
+    b.style.flex = '0 0 auto';
+    b.style.minWidth = '40px';
+    b.style.overflow = 'hidden';
+    var setWidth = function(w) {   // the width of the second box
+      var r = e.getBoundingClientRect();
+      var max = r.width - 56;
+      if (w > max) { w = max; }
+      if (w < 40) { w = 40; }
+      b.style.flex = '0 0 auto';
+      b.style.width = w + 'px';
+    };
+    bar.onpointerdown = function(ev) {
+      ev.preventDefault();
+      bar.setPointerCapture(ev.pointerId);
+      var move = function(ev2) { setWidth(e.getBoundingClientRect().right - ev2.clientX - 5); };
+      var up = function() {
+        bar.removeEventListener('pointermove', move);
+        bar.removeEventListener('pointerup', up);
+      };
+      bar.addEventListener('pointermove', move);
+      bar.addEventListener('pointerup', up);
+    };
+    e.uiGetValue = function() {   // thousandths of the width for the first box
+      var r = e.getBoundingClientRect();
+      return r.width ? Math.round(a.getBoundingClientRect().width * 1000 / r.width) : 0;
+    };
+    e.uiSetValue = function(v) { setWidth(e.getBoundingClientRect().width * (1000 - v) / 1000 - 8); };
+    b.uiOnShow = function(f) { bar.style.display = f ? '' : 'none'; };
+  };
   U.radio = function() {
     var e = el('div', COLUMN);
     e.uiGroup = 'lugradio' + (++radios);
@@ -1807,6 +1853,7 @@ r~
   U.visible = function(w, f) {   // hidden, it takes no room
     var e = U.get(w);
     if (!e) { return; }
+    if (e.uiOnShow) { e.uiOnShow(f); }   // the bar of a split goes with its second box
     if (e.uiList) { e.uiList(f); return; }   // ui-code: only its list of words
     if (f) { e.style.display = e.uiDisplay !== undefined ? e.uiDisplay : ''; return; }
     if (e.style.display !== 'none') { e.uiDisplay = e.style.display; }
@@ -1860,6 +1907,12 @@ JSWORD: ui-slider { -- w }
 ~
 JSWORD: ui-js-frame { a n }
   context.ui.titledFrame(GetString(a, n));
+~
+JSWORD: ui-js-split { }
+  context.ui.split();
+~
+JSWORD: ui-js-split-end { }
+  context.ui.splitEnd();
 ~
 JSWORD: ui-js-radio { }
   context.ui.radio();
@@ -2265,6 +2318,8 @@ create ui-close-xts ui-windows cells allot   \ what the close box of each window
 : ]ui-col ( -- )   ui-js-end ;
 : ui-frame[ ( a n -- )   ui-js-frame ;   \ a titled frame round what follows, up to ]ui-frame
 : ]ui-frame ( -- )   ui-js-end ;
+: ui-split[ ( -- )   ui-js-split ;   \ a bar to drag between the two boxes that follow, up to ]ui-split
+: ]ui-split ( -- )   ui-js-split-end ;
 : ui-radio[ ( -- )   ui-js-radio ;   \ one of the ui-option inside is ticked at a time, up to ]ui-radio
 : ]ui-radio ( -- )   ui-js-end ;
 : ui-tabs[ ( -- )   ui-js-tabs ;   \ tabs: each ui-tab[ ... ]ui-tab is one page, up to ]ui-tabs
