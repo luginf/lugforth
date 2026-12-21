@@ -275,7 +275,19 @@ lance les tests de logique, `make smoke` celui de SDL2):
 - `gfx_plants.fs`: arbres et fougères 3D en fil de fer sur une grille,
   poussés au hasard (pile explicite de branches, sans récursion); les
   flèches tournent et inclinent, `p`/`o` près/loin, espace de nouvelles
-  plantes. Vu sous Xvfb (2026-12-21); SDL2 seulement, pas de page web.
+  plantes; la souris aussi (glisser avec le bouton gauche pour tourner et
+  incliner, molette pour zoomer). Vu sous Xvfb (2026-12-21); SDL2
+  seulement, pas de page web.
+- `gfx_world.fs`: dérivé de `gfx_plants.fs`, un monde en fil de fer sans
+  fin où marcher: sol vallonné (trois octaves de bruit de valeur, hash des
+  coordonnées) et des plantes par carré de 100 unités, poussées quand le
+  carré passe à moins de 300 unités et gardées dans un cache de 64 places
+  (une plante par image), qui s'estompent avec la distance. Souris: glisser
+  à gauche pour regarder, molette pour zoomer, bouton droit pour avancer;
+  touches w a s d, flèches, espace pour courir. Vu sous Xvfb avec xdotool
+  (marche, glisser, molette); 3 ms par image avec le pilote factice (sans
+  vrai tracé); le hash et le bruit supposent des cellules de 64 bits, donc
+  pas pour le web (cellules de 32 bits).
 - `inference/` (inference.fs, weather.fs, lamp_diagnosis.fs, tests,
   Makefile, READMEs): faits, règles, `infer`.
 - `gfx_2048.fs`: interface SDL2 de 2048.fs (chiffres en bitmap,

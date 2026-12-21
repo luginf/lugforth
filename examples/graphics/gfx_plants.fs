@@ -3,6 +3,7 @@
 \ 3D wireframe plants in an SDL2 window: trees that branch at random and ferns, on a grid.
 \ The look of the old vector plant demos (glowing lines on a dark blue floor).
 \ Idea: Jimmy Söderman. This code is new, written for Lugforth.
+\   mouse          drag with the left button to turn and tilt, wheel to zoom
 \   left / right   turn the scene
 \   up / down      look from higher / lower
 \   p / o          nearer / farther
@@ -200,8 +201,20 @@ fvariable px  fvariable py  fvariable pz  fvariable qx  fvariable qy  fvariable 
   $06061e color cls
   camera  1 to lthick draw-grid  draw-plants  flip ;
 
-0 value was-space
+0 value was-space   0 value dragging   0 value last-mx   0 value last-my
+: mouse-nav ( -- )                       \ grab the scene and drag it, the wheel zooms
+  LEFT-BUTTON pressed? if
+    dragging if
+      mouse-x last-mx - 2 * 5 / +to yaw
+      mouse-y last-my - 3 * 10 / +to pitch
+      pitch 85 min -5 max to pitch   0 to auto
+    then
+    mouse-x to last-mx  mouse-y to last-my  -1 to dragging
+  else 0 to dragging then
+  wheel if dist wheel 30 * - 120 max 1200 min to dist then ;
+
 : keys ( -- )
+  mouse-nav
   key-space pressed? dup was-space 0= and if new-plants then to was-space
   key-left pressed? if 2 +to yaw  0 to auto then
   key-right pressed? if -2 +to yaw  0 to auto then

@@ -251,8 +251,18 @@ runs the logic tests, `make smoke` the SDL2 one):
   (pixel counts), not on a real screen.
 - `gfx_plants.fs`: 3D wireframe trees and ferns on a grid, grown at random
   (explicit stack of branches, no recursion); arrows turn and tilt, `p`/`o`
-  near/far, space new plants. Seen under Xvfb (2026-12-21); SDL2 only, no
-  web page yet.
+  near/far, space new plants; the mouse too (drag with the left button to
+  turn and tilt, wheel to zoom). Seen under Xvfb (2026-12-21); SDL2 only,
+  no web page yet.
+- `gfx_world.fs`: derived from `gfx_plants.fs`, an endless wireframe world
+  to walk in: hilly ground (three octaves of value noise, a hash of the
+  coordinates) and plants per 100-unit square, grown when the square comes
+  within 300 units and kept in a 64-slot cache (one plant grown per frame),
+  fading with the distance. Mouse: left-drag looks around, wheel zooms,
+  right button walks forward; keys w a s d, arrows, space to run. Seen under
+  Xvfb with xdotool (walk, drag, wheel); 3 ms a frame with the dummy driver
+  (no real rasterising); floats of the hash and noise are 64-bit, so not for
+  the web build (32-bit cells).
 - `inference/` (inference.fs, weather.fs, lamp_diagnosis.fs, tests,
   Makefile, READMEs): facts, rules, `infer`.
 - `gfx_2048.fs`: SDL2 front end of 2048.fs (bitmap digits,
