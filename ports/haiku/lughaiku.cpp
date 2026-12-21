@@ -1525,7 +1525,8 @@ void lug_end(void) {
     }
   }
   else if (boxes[box_top] != area_view) { boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue()); }
-  if (wrapper.count(boxes[box_top])) { last = wrapper[boxes[box_top]]; }   // ui-last: the frame, the tabs
+  // ui-last after the end of a box is that box (as with IUP): the frame, the tabs, or the row or column
+  last = wrapper.count(boxes[box_top]) ? wrapper[boxes[box_top]] : boxes[box_top];
   --box_top;
 }
 

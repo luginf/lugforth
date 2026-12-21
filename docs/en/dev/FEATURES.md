@@ -1346,7 +1346,12 @@ mouse game they share (`reversi_play.fs`). Details in
   that moment first (version 2026.12.21.16): the board keeps its size
   and the window shrinks around it (805 to 332 pixels wide and back to
   665 under Xvfb). In the browser the window keeps its size and the
-  board grows. Haiku (`lughaiku.cpp`) not looked at.
+  board grows. Afterwards the canvas goes back to a
+  natural size of 160, or the window could no longer be made smaller (the
+  panel was cut at the right). On Haiku `ui-last` after `]ui-col` or
+  `]ui-row` was the last widget inside it, not the box, so the Reversi
+  switch hid only the tabs: `lug_end` of `lughaiku.cpp` now sets it to the
+  box, as IUP does (not compiled or run since: the VM was closed).
 - Web: `reversi.html` plays `gfx_reversi.fs`; the console and the
   window run with `terminal.html?run=reversi_console.fs` and
   `?run=ui_reversi.fs` (screenshots in headless Chrome: the three show

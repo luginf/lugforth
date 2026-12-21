@@ -1388,7 +1388,13 @@ standard aussi), SDL2 (`gfx_reversi.fs`), les mots `ui`
   canevas à sa taille du moment avant (version 2026.12.21.16) : le plateau
   garde sa taille et la fenêtre se réduit autour de lui (805 à 332
   pixels de large puis 665 sous Xvfb). Dans le navigateur la fenêtre garde
-  sa taille et le plateau grandit. Haiku (`lughaiku.cpp`) pas regardé.
+  sa taille et le plateau grandit. Ensuite le canevas
+  revient à une taille naturelle de 160, sinon on ne pouvait plus
+  réduire la fenêtre (le panneau était coupé à droite). Sous Haiku,
+  `ui-last` après `]ui-col` ou `]ui-row` était le dernier élément à
+  l'intérieur, pas la boîte, donc l'interrupteur de Reversi ne cachait que
+  les onglets : `lug_end` de `lughaiku.cpp` le fixe maintenant à la boîte,
+  comme IUP (pas recompilé ni lancé depuis : la VM était fermée).
 - Web: `reversi.html` joue `gfx_reversi.fs`; la console et la fenêtre
   tournent avec `terminal.html?run=reversi_console.fs` et
   `?run=ui_reversi.fs` (captures sous Chrome sans tête: les trois

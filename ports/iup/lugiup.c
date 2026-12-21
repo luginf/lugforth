@@ -1126,15 +1126,17 @@ void lug_visible(Ihandle *ih, intptr_t f) {
   IupSetAttribute(ih, "FLOATING", f ? "NO" : "IGNORE");
   if (IupGetAttribute(ih, "WID")) {
     Ihandle *dlg = IupGetDialog(ih);   // the window grows or shrinks with what it shows
-    if (canvas && resize_id && dlg && IupGetDialog(canvas) == dlg && IupGetAttribute(canvas, "WID")) {
-      // a canvas that follows the window is as large as it is now, not 160 pixels (its MINSIZE)
-      int cw = 0, ch = 0;
+    int cw = 0, ch = 0, fit = canvas && resize_id && dlg && IupGetDialog(canvas) == dlg && IupGetAttribute(canvas, "WID");
+    if (fit) {
+      // a canvas that follows the window is as large as it is now for this layout, not 160 pixels
+      // (its MINSIZE); afterwards back to 160, so that the window can be made smaller again
       IupGetIntInt(canvas, "RASTERSIZE", &cw, &ch);
-      if (cw > 0 && ch > 0) { IupSetStrf(canvas, "RASTERSIZE", "%dx%d", cw, ch); }
+      if (cw > 0 && ch > 0) { IupSetStrf(canvas, "RASTERSIZE", "%dx%d", cw, ch); } else { fit = 0; }
     }
     if (dlg && dlg != ih && IupGetAttribute(dlg, "WID") && !IupGetInt(dlg, "MAXIMIZED")) { IupSetAttribute(dlg, "SIZE", NULL); IupSetAttribute(dlg, "RASTERSIZE", NULL); }
     IupRefresh(ih);
     if (dlg && dlg != ih && IupGetAttribute(dlg, "WID") && !IupGetInt(dlg, "MAXIMIZED")) { IupShowXY(dlg, IUP_CURRENT, IUP_CURRENT); }
+    if (fit) { IupSetAttribute(canvas, "RASTERSIZE", "160x160"); }
   }
   if (code) {   // the list filled while it was hidden may not be there: made again, and the colours
     free(code_listed);
