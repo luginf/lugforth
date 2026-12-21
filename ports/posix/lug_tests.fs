@@ -28,7 +28,8 @@ variable lt-fail
 : lt-put ( d dn e en -- )   s" /tmp/lugforth-lug-test.lug" lug-put ;
 : lt-out ( -- a n )   \ the output of the container run by a copy of lugforth
    s" rm -f /tmp/lugforth-lug-test.out; " lt+
-   s" timeout -s KILL 20 " lt+  0 argv lt+
+   \ macOS has no timeout(1) (coreutils gives gtimeout): run without it there
+   s" T=$(command -v timeout || command -v gtimeout); ${T:+$T -s KILL 20} " lt+  0 argv lt+
    s"  /tmp/lugforth-lug-test.lug </dev/null > /tmp/lugforth-lug-test.out 2>&1" lt+ lt-run
    s" /tmp/lugforth-lug-test.out" r/o open-file throw >r
    here 4000 r@ read-file throw  r> close-file throw  here swap ;
