@@ -1515,6 +1515,13 @@ static void open_box(orientation direction) {
 }
 void lug_row(void) { open_box(B_HORIZONTAL); }
 void lug_col(void) { open_box(B_VERTICAL); }
+// The first pane of a split holds the canvas: no glue there, or it shares the height with the canvas.
+static bool first_of_split(BView *box) {
+  BView *at = wrapper.count(box) ? wrapper[box] : box;
+  BSplitView *split = dynamic_cast<BSplitView *>(at->Parent());
+  return split && split->GetLayout()->IndexOfView(at) == 0;
+}
+
 void lug_end(void) {
   if (box_top <= 0) { return; }
   // what is in a row stays together on the left, what is in a column at the top
@@ -1532,7 +1539,7 @@ void lug_end(void) {
       }
     }
   }
-  else if (boxes[box_top] != area_view && !dynamic_cast<BSplitView *>(boxes[box_top])) { boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue()); }
+  else if (boxes[box_top] != area_view && !dynamic_cast<BSplitView *>(boxes[box_top]) && !first_of_split(boxes[box_top])) { boxes[box_top]->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue()); }
   // ui-last after the end of a box is that box (as with IUP): the frame, the tabs, or the row or column
   last = wrapper.count(boxes[box_top]) ? wrapper[boxes[box_top]] : boxes[box_top];
   --box_top;
