@@ -8,7 +8,7 @@ and `gforth`. It is an example, not part of the interpreter.
 * `ym2612.fs`: the chip. Every word begins with `ym-`.
 * `ym2612_tests.fs`: 42 checks (tables, pitch, multiplier, detune, levels, release, attack, pan,
   the eight algorithms, feedback, LFO, SSG-EG, timer A, DAC). The last line says `PASS ym2612`.
-* `ym2612_wav.fs`: plays a few notes with two patches into `ym2612_demo.wav`.
+* `ym2612_wav.fs`: plays a few notes with two patches into `ym2612_demo.wav` (not kept in the repository: run the file to make it).
 * `sn76489.fs`: the SN76489 (the PSG of the Mega Drive: 3 squares and a noise).
 * `vgm.fs`: plays a VGM file (the log of what a game wrote to its chips) into a WAV file with both
   emulators: `lugforth -e "include examples/music/ym2612/vgm.fs" -e "vgm-wav song.vgm song.wav" -e bye`.

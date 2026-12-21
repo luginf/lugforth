@@ -2815,6 +2815,45 @@ disparaissait sans erreur : il est écrit en petits morceaux) ; un
 chapitre absent (`12_WORDS_fr.md` pas encore fait) arrêtait l'outil
 sans bruit sous `-e`, jusqu'à ce qu'il dise quel fichier il ne peut lire.
 
+## Émulateur YM2149 (examples/music/ym2149) - 2026-12-21
+
+La soeur de celui du YM2612, demandée par le mainteneur: `ym2149.fs`, le
+Yamaha YM2149 (Atari ST) et le General Instrument AY-3-8910 (ZX 128, MSX,
+CPC) en Forth simple (lugforth, lugforth-mini et gforth, même résultat):
+trois tons, le bruit (registre de 17 bits), le mélangeur, l'enveloppe et
+ses seize formes (32 pas pour le YM2149, 16 pour l'AY), les niveaux, une
+interface `ay-` par registres (`ay!`) et par `ay-note!`, `ay-vol!`,
+`ay-mixer!`, `ay-envelope!`. Écrit d'après les descriptions publiques de
+la puce, pas d'après le code d'un autre émulateur; la table des niveaux
+vient d'une formule (pas de 1,5 dB), donnée dans l'en-tête.
+- Tests: `ym2149_tests.fs` et `vgm_ay_tests.fs`, dans `make -C examples
+  test-ports`. `ym2149_wav.fs` écrit `ym2149_demo.wav` (7,7 s): la basse
+  et l'arpège ont été vérifiés au spectre (110 et 220 Hz). `vgm_ay.fs`
+  joue les commandes AY8910 d'un fichier VGM dans un WAV.
+- NON vérifié: le son face à une vraie puce ou à un émulateur de
+  référence, la qualité à l'oreille, un vrai fichier VGM (seulement celui
+  du test), le rythme du bruit (pris comme un décalage du registre tous
+  les 16 périodes d'horloge), les niveaux de l'AY-3-8910 (pas de 3 dB par
+  formule), le web.
+- Fichiers YM (`ymf.fs`, `lha.fs`, 2026-12-22): les fichiers de musique
+  de la scène Atari ST, compressés en LHA `-lh5-`. `lha.fs` les
+  décompresse en Forth simple (codes de Huffman canoniques lus bit à bit,
+  fenêtre de 8 Kio, en-tête de niveau 0, CRC vérifié): comparé octet par
+  octet à `lhasa` sur deux vrais fichiers (50 et 130 Ko); les tests du
+  dépôt utilisent deux archives faites par un petit encodeur Python à
+  moi, gardé hors du dépôt (lhasa les décompresse aussi). `ymf-wav` joue
+  YM2! à YM6! dans un WAV: un morceau de 203 s en 21 s avec lugforth.
+  NON joués: les effets de YM5/YM6 (SID, sync buzzer, digidrums); pas
+  écouté face à un autre lecteur. La valeur de `NC` est 510, pas 509
+  (le premier essai a échoué dessus). SNDH n'est pas fait: c'est un
+  programme 68000, il faut donc un émulateur 68000 et les timers de
+  l'ST (un projet à part).
+- Pièges rencontrés: Forth ignore la casse, donc une valeur `cap` entrait
+  en conflit avec une constante `CAP` (et `flip`, le mot SDL, dans
+  `gfx_world.fs`); `?dup if` ne laisse rien quand la valeur est 0 (prendre
+  `dup if` quand le 0 est la réponse); la branche par défaut d'un `case`
+  ne doit pas jeter le sélecteur, `endcase` le fait.
+
 ## Émulateur YM2612 (examples/music/ym2612) - 2026-12-20
 
 Demandé par le mainteneur pour tester des générateurs de son plus tard :

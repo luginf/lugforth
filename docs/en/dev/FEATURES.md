@@ -2837,6 +2837,42 @@ missing without an error: it is written in short pieces); a chapter
 missing (`12_WORDS_fr.md` was not made yet) stopped the tool silently
 under `-e` until it said which file it could not read.
 
+## YM2149 emulator (examples/music/ym2149) - 2026-12-21
+
+The sister of the YM2612 one, asked for by the maintainer: `ym2149.fs`,
+the Yamaha YM2149 (Atari ST) and General Instrument AY-3-8910 (ZX 128,
+MSX, CPC) in plain Forth (lugforth, lugforth-mini and gforth, the same
+result): three tones, the noise (a 17-bit register), the mixer, the
+envelope with its sixteen shapes (32 steps for the YM2149, 16 for the
+AY), the levels, an `ay-` interface by registers (`ay!`) and by `ay-note!`,
+`ay-vol!`, `ay-mixer!`, `ay-envelope!`. Written from the public
+descriptions of the chip, not from the code of another emulator; the
+level table comes from a formula (1.5 dB steps), given in the header.
+- Tests: `ym2149_tests.fs` and `vgm_ay_tests.fs`, in `make -C examples
+  test-ports`. `ym2149_wav.fs` writes `ym2149_demo.wav` (7.7 s): the
+  bass and the arpeggio were checked by spectrum (110 and 220 Hz).
+  `vgm_ay.fs` plays the AY8910 commands of a VGM file into a WAV.
+- NOT verified: the sound against a real chip or a reference emulator,
+  the quality by ear, a real VGM file (only one made by the test), the
+  noise rate (taken as one shift of the register every 16 periods of
+  clock), the levels of the AY-3-8910 (3 dB steps by formula), the web.
+- YM files (`ymf.fs`, `lha.fs`, 2026-12-22): the music files of the
+  Atari ST scene, packed with LHA `-lh5-`. `lha.fs` unpacks them in
+  plain Forth (canonical Huffman codes read bit by bit, 8 KiB window,
+  level 0 header, CRC checked): compared byte for byte with `lhasa` on
+  two real files (50 and 130 KB); the repo tests use two archives made
+  by a small Python encoder of mine, kept out of the repo (lhasa
+  unpacks them too). `ymf-wav` plays YM2! to YM6! into a WAV: a 203 s
+  song in 21 s with lugforth. NOT played: the effects of YM5/YM6 (SID,
+  sync buzzer, digidrums); not heard by ear against another player. The
+  value of `NC` is 510, not 509 (the first try failed on it). SNDH is
+  not done: it is a 68000 program, so it needs a 68000 emulator and the
+  timers of the ST (a project of its own).
+- Traps met: Forth ignores case, so a value `cap` clashed with a constant
+  `CAP` (also `flip`, the SDL word, in `gfx_world.fs`); `?dup if` leaves
+  nothing when the value is 0 (use `dup if` when the 0 is the answer);
+  a `case` default branch must not drop the selector, `endcase` does.
+
 ## YM2612 emulator (examples/music/ym2612) - 2026-12-20
 
 Asked by the maintainer to test sound generators later: `ym2612.fs`, a
