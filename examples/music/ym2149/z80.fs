@@ -28,6 +28,8 @@ variable zi    variable zrr   variable ziff1 variable ziff2   variable zim   var
 variable zpre                    \ 0 none, 1 after DD (IX), 2 after FD (IY)
 variable zy    variable zz    variable zp    variable zq
 create zpar 256 allot
+variable zt                      \ T-states (clock cycles) since z-reset
+create zcyc 256 allot            \ the T-states of each opcode, without prefix, a conditional not taken
 
 defer z-out ( byte port -- )   defer z-in ( port -- byte )
 :noname ( b p -- ) 2drop ; is z-out
@@ -49,6 +51,7 @@ defer z-out ( byte port -- )   defer z-in ( port -- byte )
 : z-a@ za@ ;  : z-f@ zf@ ;  : z-bc@ 0 zpair@ ;  : z-de@ 2 zpair@ ;  : z-hl@ 4 zpair@ ;
 : z-sp@ zsp @ ;  : z-pc@ zpc @ ;  : z-ix@ zix @ ;  : z-iy@ ziy @ ;  : z-iff@ ziff1 @ ;
 : z-halted? zhalt @ 0<> ;
+: z-t@ ( -- n ) zt @ ;   : z-t! ( n -- ) zt ! ;   : zt+ ( n -- ) zt +! ;
 : z-pc! ( a -- ) $ffff and zpc ! ;   : z-sp! ( a -- ) $ffff and zsp ! ;
 
 : z-parity-table ( -- )
@@ -66,7 +69,7 @@ z-parity-table
 
 : z-reset ( -- )
    zr 8 cells erase  zr2 8 cells erase
-   $ffff zsp !  0 zpc !  $ffff zix !  $ffff ziy !  0 zi !  0 zrr !  0 ziff1 !  0 ziff2 !  0 zim !  0 zhalt !  0 zpre !
+   $ffff zsp !  0 zpc !  $ffff zix !  $ffff ziy !  0 zi !  0 zrr !  0 ziff1 !  0 ziff2 !  0 zim !  0 zhalt !  0 zpre !  0 zt !
    $ff za!  $ff zf! ;
 
 \ ---- HL, IX and IY, (HL) and (IX+d) ----
@@ -74,7 +77,7 @@ z-parity-table
 : zxy! ( v -- ) $ffff and zpre @ 1 = if zix ! else ziy ! then ;
 : zea ( -- a )                       \ the address of (HL), (IX+d) or (IY+d); reads d after a prefix
    zpre @ 0= if 4 zpair@ exit then
-   zxy@ zf8 zsext + $ffff and ;
+   8 zt+  zxy@ zf8 zsext + $ffff and ;
 : zhl@ ( -- v )  zpre @ if zxy@ else 4 zpair@ then ;
 : zhl! ( v -- )  zpre @ if zxy! else 4 zpair! then ;
 : zrp@ ( p -- v ) dup 3 = if drop zsp @ exit then  dup 2 = if drop zhl@ exit then  2* zpair@ ;
@@ -192,7 +195,7 @@ z-parity-table
       4 of $04 and 0= endof   5 of $04 and 0<> endof
       6 of $80 and 0= endof   7 of $80 and 0<> endof
    endcase ;
-: zjr ( f -- )   zf8 zsext swap if zpc @ + $ffff and zpc ! else drop then ;
+: zjr ( f -- )   zf8 zsext swap if 5 zt+ zpc @ + $ffff and zpc ! else drop then ;
 
 \ ---- the CB prefix: op is the opcode, ea the address or -1 for the register z of op ----
 : zcb-run ( op ea -- )
@@ -213,8 +216,11 @@ z-parity-table
       ea 0< if r z zr! else  r ea zm!  z 6 <> if r z zr! then  then
    then ;
 : zcb ( -- )
-   zpre @ if  zea zf8 swap zcb-run exit then
-   zf8  dup 7 and 6 = if 4 zpair@ else -1 then  zcb-run ;
+   zpre @ if  zea zf8 swap  over 6 rshift 1 = if 8 else 11 then zt+  zcb-run exit then
+   zf8 dup 7 and 6 = if
+      dup 6 rshift 1 = if 12 else 15 then zt+  4 zpair@
+   else 8 zt+ -1 then
+   zcb-run ;
 
 \ ---- the ED prefix ----
 : zdir ( -- n ) zy @ 1 and if -1 else 1 then ;
@@ -253,7 +259,7 @@ z-parity-table
       3 of zouti endof
       0 swap
    endcase
-   zy @ 6 >= and if -2 zpc +!  zpc @ $ffff and zpc ! then ;
+   zy @ 6 >= and if 5 zt+ -2 zpc +!  zpc @ $ffff and zpc ! then ;
 : zim! ( -- )  zy @ 3 and  case  0 of 0 endof  1 of 0 endof  2 of 1 endof  3 of 2 endof  endcase  zim ! ;
 : zrdld ( -- )                           \ RRD (y 4) and RLD (y 5)
    4 zpair@ zm@ za@ 0 { m a n }
@@ -267,10 +273,24 @@ z-parity-table
    n za!  n zszp  zf@ 1 and or zf! ;
 : zld-ir ( v -- )                        \ LD A,I and LD A,R flags
    dup za!  zszxy  zf@ 1 and or  ziff2 @ if $04 or then  zf! ;
+\ the T-states of the ED opcodes (a repeating block instruction adds 5 in zblock)
+: zed-cyc ( x -- )
+   case
+      1 of
+         zz @ case
+            0 of 12 endof  1 of 12 endof  2 of 15 endof  3 of 20 endof
+            4 of 8 endof  5 of 14 endof  6 of 8 endof
+            7 of zy @ 4 < if 9 else zy @ 6 < if 18 else 8 then then endof
+         endcase
+      endof
+      2 of zy @ 4 >= zz @ 4 < and if 16 else 8 then endof
+      8 swap
+   endcase zt+ ;
 : zed ( -- )
    0 zpre !
    zf8 dup 3 rshift 7 and zy !  dup 7 and zz !
    zy @ 1 rshift zp !  zy @ 1 and zq !
+   dup 6 rshift zed-cyc
    6 rshift case
       1 of
          zz @ case
@@ -356,7 +376,7 @@ z-parity-table
       3 of zp @ zrp@  zq @ if 1- else 1+ then  zp @ zrp! endof
       4 of zy @ 6 = if zea dup zm@ zinc swap zm! else zy @ zget zinc zy @ zput then endof
       5 of zy @ 6 = if zea dup zm@ zdec swap zm! else zy @ zget zdec zy @ zput then endof
-      6 of zy @ 6 = if zea zf8 swap zm! else zf8 zy @ zput then endof
+      6 of zy @ 6 = if zea zf8 swap zm!  zpre @ if -3 zt+ then else zf8 zy @ zput then endof
       7 of zx0-7 endof
    endcase ;
 : zx1 ( -- )                             \ LD r,r' and HALT
@@ -368,7 +388,7 @@ z-parity-table
    zz @ 6 = if zea zm@ else zz @ zget then  zy @ swap zalu ;
 : zx3 ( -- )
    zz @ case
-      0 of zy @ zcc if zpop z-pc! then endof
+      0 of zy @ zcc if 6 zt+ zpop z-pc! then endof
       1 of
          zq @ 0= if zpop zp @ zrp2!
          else zp @ case
@@ -391,7 +411,7 @@ z-parity-table
             7 of 1 ziff1 ! 1 ziff2 ! endof
          endcase
       endof
-      4 of zf16 zy @ zcc if zpc @ zpush z-pc! else drop then endof
+      4 of zf16 zy @ zcc if 7 zt+ zpc @ zpush z-pc! else drop then endof
       5 of
          zq @ 0= if zp @ zrp2@ zpush
          else zp @ 0= if zf16 zpc @ zpush z-pc! then
@@ -402,12 +422,49 @@ z-parity-table
       7 of zpc @ zpush  zy @ 8 * z-pc! endof
    endcase ;
 
+
+\ the table of T-states of the main opcodes (a prefix adds 4, (IX+d) 8 more, see zea)
+: zcyc-calc ( op -- n )
+   dup 6 rshift over 3 rshift 7 and rot 7 and 0 { x y z n }
+   x 0 = if
+      z case
+         0 of y 4 < if y 2 = if 8 else y 3 = if 7 else 4 then then else 7 then to n endof
+         1 of y 1 and if 11 else 10 then to n endof
+         2 of y 1 rshift case 0 of 7 endof 1 of 7 endof 2 of 16 endof 3 of 13 endof endcase to n endof
+         3 of 6 to n endof
+         4 of y 6 = if 11 else 4 then to n endof
+         5 of y 6 = if 11 else 4 then to n endof
+         6 of y 6 = if 10 else 7 then to n endof
+         7 of 4 to n endof
+      endcase
+   then
+   x 1 = if
+      y 6 = z 6 = and if 4 else y 6 = z 6 = or if 7 else 4 then then to n
+   then
+   x 2 = if z 6 = if 7 else 4 then to n then
+   x 3 = if
+      z case
+         0 of 5 to n endof
+         1 of y 1 and if y 1 rshift case 0 of 10 endof 1 of 4 endof 2 of 4 endof 3 of 6 endof endcase else 10 then to n endof
+         2 of 10 to n endof
+         3 of y case 0 of 10 endof 1 of 0 endof 2 of 11 endof 3 of 11 endof 4 of 19 endof 5 of 4 endof 6 of 4 endof 7 of 4 endof endcase to n endof
+         4 of 10 to n endof
+         5 of y 1 and if y 1 rshift case 0 of 17 endof 1 of 4 endof 2 of 0 endof 3 of 4 endof endcase else 11 then to n endof
+         6 of 7 to n endof
+         7 of 11 to n endof
+      endcase
+   then
+   n ;
+: z-cycle-table ( -- )   256 0 do  i zcyc-calc  zcyc i + c!  loop ;
+z-cycle-table
+
 : z-step ( -- )                          \ one instruction (nothing when halted)
    zhalt @ if exit then
    0 zpre !  zf8  zrr @ 1+ zrr !
    begin dup $dd = over $fd = or while
-      $dd = if 1 else 2 then zpre !  zf8  zrr @ 1+ zrr !
+      $dd = if 1 else 2 then zpre !  zf8  zrr @ 1+ zrr !  4 zt+
    repeat
+   dup zcyc + c@ zt+
    dup 3 rshift 7 and zy !  dup 7 and zz !
    zy @ 1 rshift zp !  zy @ 1 and zq !
    6 rshift case
@@ -421,5 +478,5 @@ z-parity-table
    ziff1 @ 0= if 0 exit then
    0 zhalt !  0 ziff1 !  0 ziff2 !
    zpc @ zpush
-   zim @ 2 = if  zi @ 8 lshift $ff or zm16@ z-pc!  else  $38 z-pc!  then
+   zim @ 2 = if  19 zt+  zi @ 8 lshift $ff or zm16@ z-pc!  else  13 zt+  $38 z-pc!  then
    -1 ;

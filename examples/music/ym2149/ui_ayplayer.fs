@@ -20,7 +20,7 @@
 \   lugforth examples/music/ym2149/ui_ayplayer.fs
 \ Needs a ui library (make -C ports/iup, docs/en/10_UI.md) and the sound of the SDL2 build (the
 \ samples are queued to the sound card every 20 ms, 0.1 s ahead). Mono. The YM5/YM6 effects are not
-\ played (see ymf.fs); the .ay limits are those of ayf.fs (beeper tunes and Amstrad files).
+\ played (see ymf.fs); the .ay limits are those of ayf.fs (Amstrad files; the beeper has no contention).
 
 [undefined] ymf-load [if] include ymf.fs [then]
 [undefined] ayf-load [if] include ayf.fs [then]
@@ -44,7 +44,7 @@ create magic 8 allot
 
 \ what the two kinds of file have in common: the position, the length and the speed in frames
 : cur-song ( -- n )   ayf-song-n @ 0< if ayf-first @ else ayf-song-n @ then  dup ayf-nsongs @ >= if drop 0 then ;
-: total ( -- n )   kind if ayf-frames dup 0= if drop 9000 then else ymf-frames @ then ;
+: total ( -- n )   kind if ayf-frames dup 250 < ayf-free @ and if drop 0 then dup 0= if drop 9000 then else ymf-frames @ then ;
 : pos ( -- n )   kind if ay-pos @ else ymf-f @ then ;
 : fps ( -- n )   kind if 50 else ymf-freq @ dup 0= if drop 50 then then ;
 
@@ -75,7 +75,6 @@ variable tn
    0 ymf-done !
    kind if
       0 ay-pos !  ayf-start
-      ayf-alive @ 0= if s" INIT never returned: a beeper tune or a program that needs the whole machine" w-comment say then
    else
       0 ymf-f !  0 ymf-acc !  ymf-clock @ ay-clock !  0 ay-model !  ay-reset
    then ;
@@ -124,10 +123,14 @@ variable tn
    dup ymf-done +!
    dup 0 ?do  ay-step + 2/ fbuf i 2* + w!  loop
    fbuf swap audio-queue ;
+: put-ay-samples ( n -- )            \ the n samples of an .ay frame (chip and beeper), mixed to mono, queued
+   dup ymf-done +!
+   dup 0 ?do  i ayf-sample + 2/ fbuf i 2* + w!  loop
+   fbuf swap audio-queue ;
 : feed-frame ( -- )
    pos total >= if  stop-song exit  then
    kind if
-      z-int drop  200000 ayf-run  ay-rate @ 50 / put-samples  1 ay-pos +!
+      ayf-run-frame  ay-rate @ 50 / put-ay-samples  ayf-end-frame  1 ay-pos +!
    else
       ymf-f @ ymf-set-frame  ymf-samples put-samples  1 ymf-f +!
    then ;
@@ -173,7 +176,7 @@ defer next-feed
    kind if info-ay else info-ym then
    ibuf in @ ui-message ;
 : about ( -- )
-   s" AY / YM player: .ym files (YM2! to YM6!, LHA packed or not) and .ay files (ZX Spectrum, a Z80 program), played by the YM2149 emulator of examples/music/ym2149. Not played: the YM5/YM6 effects, beeper tunes. Mono." ui-message ;
+   s" AY / YM player: .ym files (YM2! to YM6!, LHA packed or not) and .ay files (ZX Spectrum, a Z80 program), played by the YM2149 emulator of examples/music/ym2149. Not played: the YM5/YM6 effects. The beeper of the Spectrum is played (square wave, no memory contention). Mono." ui-message ;
 
 : build ( -- )
    s" AY / YM player" ui-window

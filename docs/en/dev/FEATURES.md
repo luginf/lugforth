@@ -2857,7 +2857,7 @@ level table comes from a formula (1.5 dB steps), given in the header.
   noise rate (taken as one shift of the register every 16 periods of
   clock), the levels of the AY-3-8910 (3 dB steps by formula), the web.
 - Z80 and `.ay` files (`z80.fs`, `ayf.fs`, 2026-12-22): a Z80 in plain
-  Forth (about 450 lines, no cycle counting) and a player of ZXAYEMUL
+  Forth (about 500 lines, T-states counted) and a player of ZXAYEMUL
   files (the Spectrum 128 ports FFFD and BFFD; the Amstrad PPI ports
   F4xx and F6xx are written but NOT verified). The check that counts:
   the AY register writes of three Vortex Tracker songs (etendard,
@@ -2865,9 +2865,11 @@ level table comes from a formula (1.5 dB steps), given in the header.
   registers of the YM files made from the same songs: 0 differences in
   3120, 8320 and 5920 frames. `z80_tests.fs` (42 checks) has no
   reference emulator behind it: no zexdoc here, so the undocumented
-  flags and the block I/O flags are unchecked. Not done: the beeper
-  (OUT $FE: the files of that kind say "INIT never returned"), the
-  timing inside a frame, the Amstrad files (the one on the disk,
+  flags and the block I/O flags are unchecked. The beeper (OUT $FE,
+  bit 4) is played: its changes are stamped in T-states, a file whose
+  INIT never returns runs as it is, 69888 T-states a frame (3.5 MHz),
+  and the test checks a loop of 2649 T-states = 1321 Hz. The memory
+  contention of the Spectrum is not modelled. Not done: the Amstrad files (the one on the disk,
   View_To_A_Kill.ay, has a header this player reads wrongly). Traps:
   a `( ... )` comment with `(HL)` inside ends at the first `)`, then
   the rest runs as code; `ym2149.fs` included twice (by ymf.fs and

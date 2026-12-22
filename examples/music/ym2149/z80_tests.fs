@@ -101,6 +101,28 @@ variable out-n   variable out-p   variable out-b
    s" 21 34 12 11 78 56 EB 76" prog  z-hl@ $5678 = z-de@ $1234 = and   s" EX DE,HL" check
    s" 31 00 90 21 CD AB E5 21 34 12 E3 76" prog  z-hl@ $abcd = $8ffe zm16@ $1234 = and   s" EX (SP),HL" check ;
 
-t-arith t-16 t-flow t-ports t-block t-int t-ex
+
+\ T-states: the sum of the table of the Z80 manual for a short program, the last HALT (4) included
+: cyc ( a n expected -- )   >r prog z-t@ r> =  ;
+: t-cycles
+   s" 00 76" 8 cyc                                                 s" NOP, HALT: 8" check
+   s" 06 03 10 FE 76" 45 cyc                                       s" LD B,n; DJNZ taken twice, then not: 7+13+13+8+4" check
+   s" DD 21 34 12 DD 7E 05 DD 36 05 AB DD 34 05 76" 79 cyc         s" LD IX,nn 14; LD A,(IX+d) 19; LD (IX+d),n 19; INC (IX+d) 23" check
+   s" CB 47 CB 46 CB C6 76" 39 cyc                                 s" BIT r 8; BIT (HL) 12; SET (HL) 15" check
+   s" DD CB 05 46 DD CB 05 C6 76" 47 cyc                           s" BIT (IX+d) 20; SET (IX+d) 23" check
+   s" 01 03 00 21 00 81 11 00 82 ED B0 76" 92 cyc                  s" LDIR of 3 bytes: 21+21+16" check
+   s" ED 44 ED 56 ED 4A ED 43 00 90 76" 55 cyc                     s" NEG 8; IM 1 8; ADC HL,BC 15; LD (nn),BC 20" check
+   s" CD 06 80 76 00 00 C9" 31 cyc                                 s" CALL 17; RET 10" check
+   s" AF 28 00 76" 20 cyc                                          s" JR Z taken 12" check
+   s" 3E 01 B7 28 00 76" 22 cyc                                    s" JR Z not taken 7" check
+   s" 3E 01 B7 C8 76" 20 cyc                                       s" RET Z not taken 5" check
+   s" 3E 01 B7 CC 00 90 76" 25 cyc                                 s" CALL Z not taken 10" check
+   s" AF CC 06 80 76 00 C9" 35 cyc                                 s" CALL Z taken 17; RET 10" check
+   s" 3A 00 90 32 00 90 2A 00 90 22 00 90 76" 62 cyc               s" LD A,(nn) 13; LD (nn),A 13; LD HL,(nn) 16; LD (nn),HL 16" check
+   s" 21 00 90 31 00 A0 E3 76" 43 cyc                              s" LD rr,nn 10 twice; EX (SP),HL 19" check
+   s" D3 FE DB FE 76" 26 cyc                                       s" OUT (n),A 11; IN A,(n) 11" check
+   s" EB 09 23 34 36 05 F9 C5 C1 76" 73 cyc                        s" EX DE,HL 4; ADD HL 11; INC rr 6; INC (HL) 11; LD (HL),n 10; LD SP,HL 6; PUSH 11; POP 10" check ;
+
+t-arith t-16 t-flow t-ports t-block t-int t-ex t-cycles
 fails @ 0= [if] .( PASS z80) cr [else] .( FAIL z80) cr [then]
 bye

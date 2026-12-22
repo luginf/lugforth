@@ -90,8 +90,42 @@ variable ayf-sel   variable ayf-latch   variable ayf-writes   variable ayf-alive
    hi 8 lshift lo or dup zix !  ziy !
    3 zi !  0 zim !  ayf-sp @ z-sp!  0 z-pc! ;
 
+
+\ the beeper: bit 4 of any even port (OUT ($FE),A). The times of its changes are kept (in T-states
+\ from the start of the frame, with the level) and turned into samples at the end of the frame:
+\ the mean of the level over each sample, so the square wave is filtered by the sampling.
+variable ayf-cpu   3500000 ayf-cpu !       \ the clock of the Z80 (48K Spectrum; the 128K has 3546900)
+variable ayf-amp   6000 ayf-amp !          \ the height of the beeper square wave
+16384 constant bp-max
+create bp-ev bp-max cells allot            \ time * 2 + level
+variable bp-n   variable bp-ptr   variable bp-w   variable bp-r   variable bp-lp   variable ev-t   variable ev-l
+variable bp-count
+: ayf-ft ( -- n )   ayf-cpu @ 50 / ;       \ the T-states of one frame
+: bp-reset ( -- )   0 bp-n !  0 bp-ptr !  0 bp-w !  0 bp-r !  0 bp-lp !  0 bp-count ! ;
+: bp-out ( b -- )   4 rshift 1 and dup bp-w @ <> if
+      dup bp-w !  1 bp-count +!
+      bp-n @ bp-max < if  z-t@ 2* or bp-ev bp-n @ cells + !  1 bp-n +!  else drop then
+   else drop then ;
+: bp-next ( -- f )   bp-ptr @ bp-n @ <  dup if  bp-ev bp-ptr @ cells + @ dup 1 and ev-l !  1 rshift ev-t !  then ;
+: bp-sample ( t0 t1 -- v )     \ the beeper between the times t0 and t1 of the frame, -amp to +amp
+   0 0 { t0 t1 acc t }
+   t0 to t
+   begin  bp-next dup if drop ev-t @ t1 <  then  while
+      ev-t @ t - 0 max  bp-r @ *  +to acc
+      ev-t @ t max to t
+      ev-l @ bp-r !  1 bp-ptr +!
+   repeat
+   t1 t - bp-r @ * +to acc
+   acc 2* t1 t0 - -  ayf-amp @ *  t1 t0 - 1 max / ;
+: bp-end ( -- )                \ the events after this frame move to the start of the next
+   bp-ptr @ bp-n @ bp-ptr @ - 0 ?do
+      bp-ev bp-ptr @ i + cells + @  dup 1 and  swap 1 rshift ayf-ft - 2* or  bp-ev i cells + !
+   loop
+   bp-n @ bp-ptr @ - bp-n !  0 bp-ptr ! ;
+
 \ the ports of the chip
-: ayf-out-zx ( b port -- )    \ FFFD selects the register, BFFD writes it
+: ayf-out-zx ( b port -- )    \ FFFD selects the register, BFFD writes it; an even port is the ULA (the beeper)
+   dup 1 and 0= if over bp-out then
    dup $c002 and $c000 = if drop 15 and ayf-sel ! exit then
    $c002 and $8000 = if ayf-sel @ ay!  1 ayf-writes +! else drop then ;
 : ayf-out-cpc ( b port -- )   \ the PPI: F4xx the data, F6xx the function (C0 select, 80 write)
@@ -105,7 +139,8 @@ variable ayf-sel   variable ayf-latch   variable ayf-writes   variable ayf-alive
 : ayf-run ( n -- )            \ at most n instructions, until the CPU halts
    0 ?do  z-halted? if leave then  z-step  loop ;
 
-: ayf-start ( -- )
+variable ayf-free              \ true: INIT never returns, the program is the whole tune (a beeper player...)
+: ayf-setup ( -- )
    ayf-song-n @ 0< if ayf-first @ else ayf-song-n @ then
    dup ayf-nsongs @ >= if drop 0 then
    ayf-song-data ayf-sd !
@@ -118,12 +153,30 @@ variable ayf-sel   variable ayf-latch   variable ayf-writes   variable ayf-alive
    ayf-regs
    ayf-cpc @ if ['] ayf-out-cpc else ['] ayf-out-zx then is z-out
    ayf-cpc @ if 1000000 else 1773400 then ay-clock !
-   0 ay-model !  ay-reset  0 ayf-writes !
-   3000000 ayf-run  z-halted? ayf-alive ! ;                    \ INIT, up to the first HALT
+   0 ay-model !  ay-reset  0 ayf-writes !  bp-reset ;
+: ayf-start ( -- )
+   0 ayf-free !  ayf-setup
+   300000 ayf-run                                             \ INIT, up to the first HALT
+   z-halted? if  0 z-t!  bp-reset  else  -1 ayf-free !  ayf-setup  then   \ it does not return: run it as it is, frame by frame
+   -1 ayf-alive ! ;
 
-: ayf-frame ( -- )            \ one 20 ms: the interrupt, the routine, then the sound of it
-   z-int drop  200000 ayf-run
-   ay-rate @ 50 / 0 ?do  ay-step wav-frame  loop ;
+\ one 20 ms frame: the interrupt, the program until the end of the frame, then the samples
+: ayf-run-frame ( -- )
+   z-int drop
+   begin  z-halted? 0=  z-t@ ayf-ft <  and  while  z-step  repeat
+   z-halted? if  ayf-ft z-t@ max z-t!  then ;
+: clip ( n -- n' )   $7fff min -32768 max ;
+: ayf-mix ( b l r -- l' r' )   2 pick + clip >r + clip r> ;
+: ayf-sample ( j -- left right )                              \ sample j of the frame: the chip and the beeper
+   ay-rate @ 50 / { j n }
+   j ayf-ft * n /  j 1+ ayf-ft * n /  bp-sample
+   dup bp-lp @ - 256 / bp-lp +!  bp-lp @ -                    \ a high-pass: no DC from a duty cycle
+   ay-step ayf-mix ;
+: ayf-end-frame ( -- )   bp-end  z-t@ ayf-ft - z-t! ;
+: ayf-frame ( -- )            \ for the WAV
+   ayf-run-frame
+   ay-rate @ 50 / 0 ?do  i ayf-sample  wav-frame  loop
+   ayf-end-frame ;
 
 create ayf-in 256 allot   create ayf-out 256 allot   variable ayf-in-n   variable ayf-out-n
 : ayf-wav ( "in.ay" "out.wav" -- )
@@ -133,10 +186,9 @@ create ayf-in 256 allot   create ayf-out 256 allot   variable ayf-in-n   variabl
    dup ayf-out-n !  ayf-out swap move
    ayf-in ayf-in-n @ ayf-load
    ayf-start
-   ayf-alive @ 0= if ." INIT never returned (a beeper tune, or a program that needs the whole machine): nothing to play" cr exit then
    ayf-out ayf-out-n @ ay-rate @ wav-open
-   ayf-limit @ ?dup 0= if ayf-frames 50 / ?dup 0= if 180 then then  50 *
+   ayf-limit @ ?dup 0= if ayf-frames 50 / dup 5 < ayf-free @ and if drop 0 then ?dup 0= if 180 then then  50 *
    0 ?do  ayf-frame  loop
    wav-close
-   ayf-writes @ 0= if ." nothing was written to the AY chip: a beeper tune, or a file this player does not run" cr then
+   ayf-writes @ 0= bp-count @ 0= and if ." nothing was played: no write to the AY chip and no beeper: a file this player does not run" cr then
    ." wrote " ayf-out ayf-out-n @ type cr ;

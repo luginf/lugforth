@@ -2836,7 +2836,7 @@ vient d'une formule (pas de 1,5 dB), donnée dans l'en-tête.
   les 16 périodes d'horloge), les niveaux de l'AY-3-8910 (pas de 3 dB par
   formule), le web.
 - Z80 et fichiers `.ay` (`z80.fs`, `ayf.fs`, 2026-12-22): un Z80 en
-  Forth simple (environ 450 lignes, sans comptage de cycles) et un
+  Forth simple (environ 500 lignes, cycles comptés) et un
   lecteur de fichiers ZXAYEMUL (ports FFFD et BFFD du Spectrum 128; les
   ports PPI F4xx et F6xx de l'Amstrad sont écrits mais NON vérifiés). Le
   contrôle qui compte: les écritures AY de trois morceaux Vortex Tracker
@@ -2845,8 +2845,11 @@ vient d'une formule (pas de 1,5 dB), donnée dans l'en-tête.
   différence sur 3120, 8320 et 5920 images. `z80_tests.fs` (42 tests) n'a
   pas d'émulateur de référence derrière lui: pas de zexdoc ici, donc les
   drapeaux non documentés et ceux des E/S par blocs ne sont pas
-  vérifiés. Pas fait: le beeper (OUT $FE: ces fichiers disent « INIT
-  never returned »), le moment exact dans une image, les fichiers Amstrad
+  vérifiés. Le beeper (OUT $FE, bit 4) est joué: ses changements sont
+  datés en cycles, un fichier dont INIT ne rend jamais la main tourne tel
+  quel, 69888 cycles par image (3,5 MHz), et le test vérifie une boucle de
+  2649 cycles = 1321 Hz. La contention mémoire du Spectrum n'est pas
+  modélisée. Pas fait: les fichiers Amstrad
   (celui du disque, View_To_A_Kill.ay, a un en-tête que ce lecteur lit
   mal). Pièges: un commentaire `( ... )` qui contient `(HL)` s'arrête
   au premier `)` et la suite s'exécute comme du code; `ym2149.fs` inclus

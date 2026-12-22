@@ -76,7 +76,22 @@ variable cfrom
    s" /tmp/claude/ayf_test.ay" w/o create-file throw >r s" not an ay file" r@ write-file throw r> close-file throw
    ['] load-test catch 0<>                         s" a file that is not .ay is refused" check ;
 
+: c-file   0 bn !
+   s" 5A 58 41 59 45 4D 55 4C 00 00 00 00 00 0C 00 0C 00 00 00 02 00 07 00 08 54 00 00 6E 00 00" poke
+   s" 00 01 02 03 00 03 00 00 00 00 00 06 00 0A 00 00 C0 00 80 00 00 00 80 00 00 11 00 04 00 00" poke
+   s" 3E 10 D3 FE 06 64 10 FE AF D3 FE 06 64 10 FE 18 EF" poke
+   buf bn @ put-file ;
+: t-beeper
+   c-file load-test  3000000 0 drop
+   2 ayf-limit !
+   s" ayf-wav /tmp/claude/ayf_test.ay /tmp/claude/ayf_test.wav" evaluate  0 ayf-limit !
+   ayf-free @                                      s" INIT does not return: the program runs as it is" check
+   s" /tmp/claude/ayf_test.wav" r/o open-file throw >r
+   wavbuf 200000 r@ read-file throw wlen !  r> close-file throw
+   wlen @ 170000 >                                 s" two seconds of sound" check
+   22050 22050 crossings 1305 1337 within          s" a loop of 2649 T-states: 3500000 / 2649 = 1321 Hz" check ;
+
 s" mkdir -p /tmp/claude" system
-t-tone t-int t-bad
+t-tone t-int t-bad t-beeper
 fails @ 0= [if] .( PASS ayf) cr [else] .( FAIL ayf) cr [then]
 bye
