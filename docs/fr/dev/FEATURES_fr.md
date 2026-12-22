@@ -2835,6 +2835,23 @@ vient d'une formule (pas de 1,5 dB), donnée dans l'en-tête.
   du test), le rythme du bruit (pris comme un décalage du registre tous
   les 16 périodes d'horloge), les niveaux de l'AY-3-8910 (pas de 3 dB par
   formule), le web.
+- Z80 et fichiers `.ay` (`z80.fs`, `ayf.fs`, 2026-12-22): un Z80 en
+  Forth simple (environ 450 lignes, sans comptage de cycles) et un
+  lecteur de fichiers ZXAYEMUL (ports FFFD et BFFD du Spectrum 128; les
+  ports PPI F4xx et F6xx de l'Amstrad sont écrits mais NON vérifiés). Le
+  contrôle qui compte: les écritures AY de trois morceaux Vortex Tracker
+  (etendard, joy in sadness, ghost in the clearing) sont égales, image
+  par image, aux registres des fichiers YM faits des mêmes morceaux: 0
+  différence sur 3120, 8320 et 5920 images. `z80_tests.fs` (42 tests) n'a
+  pas d'émulateur de référence derrière lui: pas de zexdoc ici, donc les
+  drapeaux non documentés et ceux des E/S par blocs ne sont pas
+  vérifiés. Pas fait: le beeper (OUT $FE: ces fichiers disent « INIT
+  never returned »), le moment exact dans une image, les fichiers Amstrad
+  (celui du disque, View_To_A_Kill.ay, a un en-tête que ce lecteur lit
+  mal). Pièges: un commentaire `( ... )` qui contient `(HL)` s'arrête
+  au premier `)` et la suite s'exécute comme du code; `ym2149.fs` inclus
+  deux fois (par ymf.fs et ayf.fs) fait une seconde puce et le premier
+  lecteur écrit dans l'ancienne: les include testent `[undefined]`.
 - Format YM affiché (2026-12-22): `ymf-info` et la boîte Info donnent
   YM2! à YM6!. Pour YM5/YM6 ils disent que le support est incomplet et
   devinent si le morceau utilise des effets (bits que les morceaux
@@ -2843,14 +2860,16 @@ vient d'une formule (pas de 1,5 dB), donnée dans l'en-tête.
   sont signalés, aha.ym non). Les `.ay` (ZX Spectrum, ZXAYEMUL) ne sont
   pas lus: chaque fichier est un programme Z80, il faut donc un
   émulateur Z80, que le dépôt n'a pas.
-- `ui_ymplayer.fs` (2026-12-22): le lecteur YM dans une fenêtre `ui`
-  (menu Info: fiche du morceau et À propos; sélecteur de fichier, Lecture/Pause, Stop, barre de progression).
+- `ui_ayplayer.fs` (2026-12-22): le lecteur de fichiers YM et AY dans
+  une seule fenêtre `ui`, renommé depuis ui_ymplayer.fs (un bouton Next
+  pour les morceaux d'un .ay; (menu Info: fiche du morceau et À propos;
+  sélecteur de fichier, Lecture/Pause, Stop, barre de progression).
   Essayé sous Xvfb avec la bibliothèque IUP et le pilote audio factice:
-  chargement, compteur, pause; la boîte du sélecteur n'a pas été pilotée,
-  seulement le mot qui reçoit son résultat. Pièges: un mot nommé `play`
-  ou `stop` est celui de la bibliothèque; un fichier donné en premier
-  (`lugforth ymf.fs -e ...`) n'exécute pas les `-e` suivants, utiliser
-  `lugforth -e "include ymf.fs" -e ...`.
+  chargement, compteur, pause; la boîte du sélecteur n'a pas été
+  pilotée, seulement le mot qui reçoit son résultat. Pièges: un mot
+  nommé `play` ou `stop` est celui de la bibliothèque; un fichier donné
+  en premier (`lugforth ymf.fs -e ...`) n'exécute pas les `-e` suivants,
+  utiliser `lugforth -e "include ymf.fs" -e ...`.
 - `ymf_play.fs` (2026-12-22): `ymf-play morceau.ym` joue un fichier YM
   directement dans la file audio SDL2 (une image à 50 Hz à la fois, 0,1 s
   d'avance, mono). Espace met en pause, une autre touche arrête. Essayé

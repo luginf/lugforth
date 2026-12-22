@@ -2856,6 +2856,23 @@ level table comes from a formula (1.5 dB steps), given in the header.
   the quality by ear, a real VGM file (only one made by the test), the
   noise rate (taken as one shift of the register every 16 periods of
   clock), the levels of the AY-3-8910 (3 dB steps by formula), the web.
+- Z80 and `.ay` files (`z80.fs`, `ayf.fs`, 2026-12-22): a Z80 in plain
+  Forth (about 450 lines, no cycle counting) and a player of ZXAYEMUL
+  files (the Spectrum 128 ports FFFD and BFFD; the Amstrad PPI ports
+  F4xx and F6xx are written but NOT verified). The check that counts:
+  the AY register writes of three Vortex Tracker songs (etendard,
+  joy in sadness, ghost in the clearing) equal, frame by frame, the
+  registers of the YM files made from the same songs: 0 differences in
+  3120, 8320 and 5920 frames. `z80_tests.fs` (42 checks) has no
+  reference emulator behind it: no zexdoc here, so the undocumented
+  flags and the block I/O flags are unchecked. Not done: the beeper
+  (OUT $FE: the files of that kind say "INIT never returned"), the
+  timing inside a frame, the Amstrad files (the one on the disk,
+  View_To_A_Kill.ay, has a header this player reads wrongly). Traps:
+  a `( ... )` comment with `(HL)` inside ends at the first `)`, then
+  the rest runs as code; `ym2149.fs` included twice (by ymf.fs and
+  ayf.fs) makes a second chip and the first player writes into the
+  old one: the includes now test `[undefined]`.
 - YM format shown (2026-12-22): `ymf-info` and the Info box print YM2!
   to YM6!. For YM5/YM6 they say the support is incomplete, and guess
   whether the song uses effects (bits that plain songs leave at 0 in
@@ -2863,12 +2880,14 @@ level table comes from a formula (1.5 dB steps), given in the header.
   tigre.ym and silkworm.ym are flagged, aha.ym is not). `.ay` (ZX
   Spectrum, ZXAYEMUL) is not read: each file is a Z80 program, so it
   needs a Z80 emulator, which the repository does not have.
-- `ui_ymplayer.fs` (2026-12-22): the YM player in a `ui` window (Info menu: song info box and About; file
-  selector, Play/Pause, Stop, progress bar). Tried under Xvfb with the
-  IUP library and the dummy audio driver: loading, time counter, pause;
-  the file selector dialog itself was not driven, only its result word.
-  Traps: a word named `play` or `stop` is the library's; a file given
-  first (`lugforth ymf.fs -e ...`) does not run the `-e` after it, use
+- `ui_ayplayer.fs` (2026-12-22): the player of YM and AY files in one
+  `ui` window, renamed from ui_ymplayer.fs (a Next button for the songs
+  of an .ay file; Info menu: song info box and About; file selector,
+  Play/Pause, Stop, progress bar). Tried under Xvfb with the IUP library
+  and the dummy audio driver: loading, time counter, pause; the file
+  selector dialog itself was not driven, only its result word. Traps: a
+  word named `play` or `stop` is the library's; a file given first
+  (`lugforth ymf.fs -e ...`) does not run the `-e` after it, use
   `lugforth -e "include ymf.fs" -e ...`.
 - `ymf_play.fs` (2026-12-22): `ymf-play song.ym` plays a YM file
   straight to the SDL2 audio queue (one 50 Hz frame at a time, 0.1 s

@@ -27,9 +27,18 @@ not part of the interpreter. The sister of `../ym2612/`.
   `ymf-play song.ym` (Space pauses, any other key stops; `-1 ymf-loops !` loops until a key). It queues
   one 50 Hz frame at a time in the SDL2 audio queue, 0.1 s ahead, mono (the pan is dropped).
   Tried here with the dummy audio driver in a pty (time counter, pause, stop), not heard.
-* `ui_ymplayer.fs`: the player in a native window (`lugforth examples/music/ym2149/ui_ymplayer.fs`, needs
+* `ui_ayplayer.fs`: the player of .ym AND .ay files (it looks at the start of the file) in a native window (`lugforth examples/music/ym2149/ui_ayplayer.fs`, needs
   the ui library and SDL2 sound): File > Open... or the Open button (file selector), Play / Pause, Stop,
   progress bar and time, title, author, comment; an Info menu (song info box, About). `ymf-info song.ym` prints the tags only.
+* `z80.fs`: a **Z80** processor in plain Forth (all the documented instructions, the CB DD ED FD
+  prefixes, flags Y and X in the usual cases, no cycle counting), 64 KiB of memory, `z-in` / `z-out`
+  hooks for the ports. `z80_tests.fs`: 42 checks on small programs.
+* `ayf.fs`: **.ay files** (ZX Spectrum and Amstrad CPC music, a Z80 program): the file's own player is
+  imitated (INIT, then INTERRUPT every 20 ms) over `z80.fs` and the chip: `ayf-info song.ay`,
+  `ayf-wav song.ay song.wav` (`n ayf-song-n !` for another song of the file). The register writes of three
+  Vortex Tracker songs were compared with the YM files of the same songs: no difference in 17000 frames.
+  Beeper tunes and the Amstrad (ZXAYAMAD) files are not verified. `ayf_tests.fs`: two small .ay files made
+  by the test, played, and checked.
 * `lha.fs`: the unpacker for the LHA archives of one file (`-lh5-` and `-lh0-`, level 0 headers) in which
   nearly every `.ym` file comes: `( addr len ) lha-unpack ( -- addr' len' )`. The CRC of the archive is
   checked. Compared byte for byte with `lhasa` on two real YM files of 50 and 130 KB.

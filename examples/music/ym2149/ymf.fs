@@ -24,9 +24,9 @@
 \ the digital drums of YM2): their registers are written as plain values, so a song that uses
 \ them sounds without them. Plain standard Forth.
 
-include ym2149.fs
-include lha.fs
-include ../ym2612/wav.fs
+[undefined] ay-reset [if] include ym2149.fs [then]
+[undefined] lha-unpack [if] include lha.fs [then]
+[undefined] wav-open [if] include ../ym2612/wav.fs [then]
 
 variable ymf-a   variable ymf-len   variable ymf-loops   variable ymf-limit
 variable ymf-frames   variable ymf-clock   variable ymf-freq   variable ymf-loopf
@@ -107,7 +107,7 @@ create ymf-empty 0 c,
    ."   ymf-info song.ym              title, author, comment, length" cr
    ."   ymf-wav song.ym song.wav      render to a WAV file (n ymf-loops ! to repeat the loop)" cr
    ."   ymf-play song.ym              play on the sound card (SDL2 build, ymf_play.fs)" cr
-   ."   ui_ymplayer.fs                the player in a window, with a file selector" cr
+   ."   ui_ayplayer.fs                the player (.ym and .ay) in a window, with a file selector" cr
    ."   e.g. lugforth -e 'include examples/music/ym2149/ymf_play.fs' -e 'ymf-play song.ym' -e bye" cr ;
 \ ymf-info song.ym : title, author, comment, length, clock (nothing is played)
 : ymf-info ( "in.ym" -- )   parse-name dup 0= if 2drop ymf-usage exit then  ymf-load ymf-print ;
