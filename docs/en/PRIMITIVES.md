@@ -232,6 +232,29 @@ rp = (cell_t *) tos;
 DROP
 ```
 
+### `LOCAL@`
+
+```c
+tos += (cell_t) rp;
+tos = *(cell_t *) tos
+```
+
+### `LOCAL!`
+
+```c
+tos += (cell_t) rp;
+*(cell_t *) tos = *sp--;
+DROP
+```
+
+### `LOCAL+!`
+
+```c
+tos += (cell_t) rp;
+*((cell_t *) tos) += *sp--;
+DROP
+```
+
 ### `>R`
 
 ```c

@@ -649,6 +649,14 @@ prims! {
     p_spstore [L, "SP!"] |r| { r.sp = r.t as P; r.drop1(); }
     p_rpat [L, "RP@"] |r| { r.push(r.rp as Cell); }
     p_rpstore [L, "RP!"] |r| { r.rp = r.t as P; r.drop1(); }
+    p_localat [I, "LOCAL@"] |r| { r.t = rd(r.t.wrapping_add(r.rp as Cell)); }
+    p_localstore [I, "LOCAL!"] |r| { let a = r.under(); wr(r.t.wrapping_add(r.rp as Cell), a); r.drop1(); }
+    p_localplusstore [I, "LOCAL+!"] |r| {
+        let a = r.under();
+        let ad = r.t.wrapping_add(r.rp as Cell);
+        wr(ad, rd(ad).wrapping_add(a));
+        r.drop1();
+    }
     p_tor [F, ">R"] |r| { r.rpush(r.t); r.drop1(); }
     p_fromr [F, "R>"] |r| { let v = r.rpop(); r.push(v); }
     p_rat [F, "R@"] |r| { r.push(*r.rp); }

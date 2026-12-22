@@ -24,9 +24,7 @@ create locals-area locals-capacity allot
 variable locals-here  locals-area locals-here !
 : <>locals   locals-here @ here locals-here ! here - allot ;
 
-: local@ ( n -- ) rp@ + @ ;
-: local! ( n -- ) rp@ + ! ;
-: local+! ( n -- ) rp@ + +! ;
+\ local@ local! local+! ( offset -- ) are primitives (common/primitives.h), they add the offset to rp
 
 variable scope-depth
 variable local-op   ' local@ local-op !
@@ -35,7 +33,7 @@ variable local-op   ' local@ local-op !
    scope-exit
    scope-depth @ negate nest-depth +!
    0 scope-depth !   0 scope !   locals-area locals-here ! ;
-: do-local ( n -- ) nest-depth @ + cells negate aliteral
+: do-local ( n -- ) nest-depth @ + cells negate cell + aliteral   \ + cell: no return address of a colon word
                     local-op @ ,  ['] local@ local-op ! ;
 : scope-create ( a n -- )
    dup >r $place align ( name )

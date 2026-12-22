@@ -24,7 +24,7 @@ an example, not part of the interpreter. The sister of `../ym2149/` (YM2149, Z80
 * `psid_play.fs`: the same straight to the sound card (SDL2 build): `psid-play song.sid`.
 * `psid_pipe.fs`: plays a song with **gforth**, no WAV: the samples go through a pipe (`open-pipe`) to `aplay` (or
   `paplay`, `ffplay`: `s" command" psid-cmd!`). `psid-pipe-play song.sid`. The samples are the same as in the WAV
-  (checked); the audio device itself was not reachable from where it was written, so the sound is not heard.
+  (checked), and it was heard to work with aplay (by the maintainer, 2026-12-22).
 * `ui_sidplayer.fs`: the player in a native window, like `../ym2149/ui_ayplayer.fs`: file selector, Play / Pause,
   Stop, Next (the next song of the file), progress bar and time (over `psid-limit` seconds, 3 minutes: a SID
   file has no length), title, author, release, an Info menu (shown in the window, the music goes on).
@@ -33,6 +33,7 @@ an example, not part of the interpreter. The sister of `../ym2149/` (YM2149, Z80
 Checked against sidplayfp (reSID) on 14 songs, by the loudest pitch of each quarter second: the same in 74 to
 100 percent of the windows for 10 of them, at the same tempo (sidplayfp starts after 1.9 s of silence); 56,
 61 and 39 percent for three others (not looked into), and one reference was unusable. The sound is not the
-same: the filter and the combined waveforms differ, and the volume is only about right. Not done: the real RSID files (they
+same: the filter and the combined waveforms differ, and the volume is only about right. The chip model comes from the header of the file (6581 by default, 8580 when it says so) and only changes the filter
+cutoff curve: the combined waveforms, the DC offset and the resonance of each chip are not modelled. Not done: the real RSID files (they
 need the CIA and the VIC of a whole C64), the digis that play samples through the volume register, the
 reading of $D41B / $D41C is only refreshed once a frame.

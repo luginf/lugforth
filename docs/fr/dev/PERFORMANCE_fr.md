@@ -94,18 +94,26 @@ La même chose en multiples de `lugforth` :
 Le portage JavaScript n'était qu'une mesure, il n'est pas dans le
 dépôt.
 
-## Les variables locales sont lentes
+## Les variables locales
+
+Depuis 2026-12-22.14 `local@ local! local+!` sont des primitives C
+(avant : les chiffres de la deuxième colonne).
 
 | `lugforth` natif | temps |
 |---|---:|
-| `fib` de 32 | 78 ms |
-| le même avec une locale | 168 ms |
+| `fib` de 32 | 78 ms (84 maintenant) |
+| le même avec une locale | 168 ms, maintenant 110 ms |
 | 100 millions de `v @ +` (variable) ou `w +` (value) | environ 300 ms |
-| 100 millions de `s a + to s` (locales) | 1524 ms |
+| 100 millions de `s a + to s` (locales) | 1524 ms, maintenant 661 ms |
+| 60 millions de lectures d'une locale (`a b + +`), hors boucle | 244 ms, maintenant 35 ms |
 
-`local@`, `local!` et `local+!` (`common/locals.fs`) sont des mots
-Forth (`rp@ + @`), et chaque emploi d'un nom appelle un mot « deux-points »
-qui les appelle.
+`local@`, `local!` et `local+!` (`common/primitives.h`, 3 entrées, et
+aussi `ports/rust/prims.rs`) ajoutent le décalage à `rp` ; c'étaient des
+mots Forth (`rp@ + @`) appelés par un mot « deux-points » à chaque emploi
+d'un nom. Le décalage compilé par `do-local` est plus grand d'une cellule,
+car une primitive ne pose pas d'adresse de retour. Le lecteur SID
+(`examples/music/sid`, beaucoup de locales) passe de 3,8 s à 2,5 s pour
+10 s de musique (gforth : 2,2 s), avec le même WAV.
 
 ## Mots sur des tableaux de flottants
 
@@ -151,7 +159,7 @@ par valeur.
 Du plus petit travail au plus gros ; rien n'est commencé, aucun gain
 n'est mesuré.
 
-1. `local@ local! local+!` en primitives C (et dans le noyau web).
+1. (fait) `local@ local! local+!` en primitives C.
 2. `DO` et `LOOP` en primitives du noyau web.
 3. Les ports qui gèrent eux-mêmes les fautes (Windows, DOS, EFI, Pi,
    Android, ESP32) ont encore le `setjmp` à l'intérieur : mesurer là.

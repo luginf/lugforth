@@ -89,17 +89,25 @@ the same move and score everywhere:
 
 The JavaScript port was a measure only, it is not in the repository.
 
-## Locals are slow
+## Locals
+
+Since 2026-12-22.14 `local@ local! local+!` are C primitives (before:
+the figures in the second column).
 
 | native `lugforth` | time |
 |---|---:|
-| `fib` of 32 | 78 ms |
-| the same with one local | 168 ms |
+| `fib` of 32 | 78 ms (84 now) |
+| the same with one local | 168 ms, now 110 ms |
 | 100 million `v @ +` (variable) or `w +` (value) | about 300 ms |
-| 100 million `s a + to s` (locals) | 1524 ms |
+| 100 million `s a + to s` (locals) | 1524 ms, now 661 ms |
+| 60 million reads of a local (`a b + +`), net of the loop | 244 ms, now 35 ms |
 
-`local@`, `local!` and `local+!` (`common/locals.fs`) are Forth words
-(`rp@ + @`), and each use of a name calls a colon word which calls them.
+`local@`, `local!` and `local+!` (`common/primitives.h`, 3 entries, also
+in `ports/rust/prims.rs`) add the offset to `rp`; they used to be Forth
+words (`rp@ + @`) called through a colon word at each use of a name. The
+offset compiled by `do-local` is one cell larger, as a primitive pushes no
+return address. The SID player (`examples/music/sid`, many locals) went
+from 3.8 s to 2.5 s for 10 s of music (gforth: 2.2 s), the same WAV.
 
 ## Words on arrays of floats
 
@@ -144,7 +152,7 @@ pass is a loop of C, not a word of Forth for each value.
 From the smallest work to the largest; none is started, no gain is
 measured.
 
-1. `local@ local! local+!` as C primitives (and in the web kernel).
+1. (done) `local@ local! local+!` as C primitives.
 2. `DO` and `LOOP` as primitives of the web kernel.
 3. The ports with faults of their own (Windows, DOS, EFI, Pi, Android,
    ESP32) still have the `setjmp` inside: measure there.

@@ -185,6 +185,10 @@ typedef struct {
   XL("SP!", SPSTORE, sp = (cell_t *) tos; DROP) \
   XL("RP@", RPAT, DUP; tos = (cell_t) rp) \
   XL("RP!", RPSTORE, rp = (cell_t *) tos; DROP) \
+  /* locals (common/locals.fs): rp + offset, with no return address of a colon word: no Forth version */ \
+  XV(internals, "LOCAL@", LOCALAT, tos += (cell_t) rp; tos = *(cell_t *) tos) \
+  XV(internals, "LOCAL!", LOCALSTORE, tos += (cell_t) rp; *(cell_t *) tos = *sp--; DROP) \
+  XV(internals, "LOCAL+!", LOCALPLUSSTORE, tos += (cell_t) rp; *((cell_t *) tos) += *sp--; DROP) \
   X(">R", TOR, *++rp = tos; DROP) \
   X("R>", FROMR, DUP; tos = *rp; --rp) \
   X("R@", RAT, DUP; tos = *rp) \

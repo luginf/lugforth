@@ -2911,8 +2911,8 @@ level table comes from a formula (1.5 dB steps), given in the header.
   filter cutoff curve and the combined waveforms are guesses; RSID, the
   digis through the volume register and a real 6581 level are not done.
   `psid_pipe.fs`: gforth plays a song through a pipe to aplay (the samples
-  equal the WAV's; no sound device was reachable in the test, so not
-  heard). `ui_sidplayer.fs`: the same kind of `ui` window as ui_ayplayer.fs (Open,
+  equal the WAV's; heard to work with aplay by the maintainer). The
+  chip model (6581 or 8580, from the header) only changes the filter cutoff curve. `ui_sidplayer.fs`: the same kind of `ui` window as ui_ayplayer.fs (Open,
   Play/Pause, Stop, Next song, Info), tried under Xvfb with the dummy audio
   driver, not heard. Traps: `rshift` is logical, so a negative filter state exploded (use
   `/`); `last` and `0<=` are not what they seem in lugforth (`last` is

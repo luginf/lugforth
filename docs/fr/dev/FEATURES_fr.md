@@ -2894,8 +2894,9 @@ vient d'une formule (pas de 1,5 dB), donnée dans l'en-tête.
   filtre et les formes d'onde combinées sont des estimations; RSID, les
   digis par le registre de volume et le niveau d'un vrai 6581 ne sont
   pas faits. `psid_pipe.fs`: gforth joue un morceau par un tube vers
-  aplay (les échantillons égalent ceux du WAV; aucune carte son
-  joignable pendant l'essai, donc pas entendu). `ui_sidplayer.fs`: la même fenêtre `ui` que ui_ayplayer.fs
+  aplay (les échantillons égalent ceux du WAV; entendu fonctionner avec aplay par le
+  mainteneur). Le modèle de puce (6581 ou 8580, d'après l'en-tête) ne
+  change que la courbe de coupure du filtre. `ui_sidplayer.fs`: la même fenêtre `ui` que ui_ayplayer.fs
   (Open, Play/Pause, Stop, morceau suivant, Info), essayée sous Xvfb avec
   le pilote audio factice, pas écoutée. Pièges: `rshift` est logique, un état de filtre négatif
   explosait (utiliser `/`); `last` et `0<=` ne sont pas ce qu'on croit
