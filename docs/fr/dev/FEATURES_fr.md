@@ -3364,3 +3364,16 @@ le plateau et le panneau. Testé sous IUP (Xvfb, un glisser déplace la
 barre) et dans Chrome sans écran; la version Haiku compile et passe
 `make -C ports/haiku test`, mais le glisser n'y a pas été vu. Sous IUP la
 position est `VALUE` en millièmes.
+
+- `ui` sous gforth (2026-12-23, `ports/gforth/ui.fs`) : les mots de
+  fenêtre de `ports/posix/ui.fs` sur `liblugiup.so`, appelés par le
+  libcc de gforth (gforth 1.0.2, gcc à l'exécution ; la bibliothèque est
+  trouvée grâce à un rpath donné à libcc : sans lui le pont ne la
+  trouve pas). `ui_tests.fs` (une partie des tests d'IUP : texte,
+  valeurs, appuis, `ui-run`, `ui-after`, dessin) passe sous Xvfb.
+  `audio_pipe.fs` donne `audio-queue` et les autres par un tube vers
+  aplay (la file est calculée d'après l'horloge), et
+  `examples/music/sid/ui_sidplayer.fs` tourne sous gforth avec lui :
+  fenêtre et compteur vus sous Xvfb, échantillons cadencés en temps réel ;
+  pas entendu avec un vrai aplay. Non testé : les widgets au-delà des
+  tests, les autres lecteurs.

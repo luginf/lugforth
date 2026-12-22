@@ -25,6 +25,8 @@ an example, not part of the interpreter. The sister of `../ym2149/` (YM2149, Z80
 * `psid_pipe.fs`: plays a song with **gforth**, no WAV: the samples go through a pipe (`open-pipe`) to `aplay` (or
   `paplay`, `ffplay`: `s" command" psid-cmd!`). `psid-pipe-play song.sid`. The samples are the same as in the WAV
   (checked), and it was heard to work with aplay (by the maintainer, 2026-12-22).
+* `ui_sidplayer.fs` also runs under **gforth** 1.0 (`gforth examples/music/sid/ui_sidplayer.fs`): the window words
+  come from `ports/gforth/ui.fs` and the sound from `ports/gforth/audio_pipe.fs` (a pipe to aplay); needs gcc.
 * `ui_sidplayer.fs`: the player in a native window, like `../ym2149/ui_ayplayer.fs`: file selector, Play / Pause,
   Stop, Next (the next song of the file), progress bar and time (over `psid-limit` seconds, 3 minutes: a SID
   file has no length), title, author, release, an Info menu (shown in the window, the music goes on).

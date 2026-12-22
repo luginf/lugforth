@@ -109,11 +109,11 @@ Depuis 2026-12-22.14 `local@ local! local+!` sont des primitives C
 
 `local@`, `local!` et `local+!` (`common/primitives.h`, 3 entrées, et
 aussi `ports/rust/prims.rs`) ajoutent le décalage à `rp` ; c'étaient des
-mots Forth (`rp@ + @`) appelés par un mot « deux-points » à chaque emploi
-d'un nom. Le décalage compilé par `do-local` est plus grand d'une cellule,
-car une primitive ne pose pas d'adresse de retour. Le lecteur SID
-(`examples/music/sid`, beaucoup de locales) passe de 3,8 s à 2,5 s pour
-10 s de musique (gforth : 2,2 s), avec le même WAV.
+mots Forth (`rp@ + @`) appelés par un mot « deux-points » à chaque
+emploi d'un nom. Le décalage compilé par `do-local` est plus grand d'une
+cellule, car une primitive ne pose pas d'adresse de retour. Le lecteur
+SID (`examples/music/sid`, beaucoup de locales) passe de 3,8 s à 2,5 s
+pour 10 s de musique (gforth : 2,2 s), avec le même WAV.
 
 ## Mots sur des tableaux de flottants
 
@@ -153,6 +153,57 @@ par valeur.
   navigateur compile l'interpréteur, pas les mots Forth, qui ne sont
   pour lui que des données. Ses `DO` et boucles sont en Forth, ce qui
   peut expliquer que sa boucle soit le pire cas (non mesuré à part).
+
+## Face à gforth, PGO, superinstructions (2026-12-23)
+
+Même PC, un essai chacun (démarrage compris), `lugforth` après les
+primitives des locales contre `gforth` :
+
+| programme | lugforth | gforth |
+|---|---:|---:|
+| `do i + loop`, 100 millions de tours | 0,35 s | 0,37 s |
+| `fib` de 32 | 0,16 s | 0,10 s |
+| 10 millions de `x ! x @ 7 * 3 /` | 0,21 s | 0,12 s |
+| 30 millions de tours avec une locale `{ n }` | 0,32 s | 0,24 s |
+| lecteur SID, 10 s de musique | 2,5 s | 2,2 s |
+
+Les boucles sont à égalité ; les appels de mots et la mémoire laissent
+gforth environ 1,7 fois plus rapide, les locales 1,3 fois, le lecteur
+SID 1,15 fois.
+
+**PGO (compilation guidée par profil, clang) : aucun gain, pas fait.**
+Construit dans un dossier temporaire avec les options de `ninja posix`,
+entraîné sur les bancs d'essai, les tests des locales et un morceau SID :
+0 % sur la boucle, 6 à 30 % plus lent ailleurs. L'interpréteur est déjà
+fait de `goto` calculés avec `NEXT` dans chaque primitive ; la nouvelle
+disposition des blocs perd plus qu'elle ne gagne. gcc n'a pas été
+essayé (voir « Pourquoi » : il est plus lent sur ce noyau).
+
+**Superinstructions : comptées, pas faites (on reste simple).** Une
+copie de l'interpréteur a compté les paires de mots exécutés l'un après
+l'autre, sur 10 programmes (SID, YM2612, cloth, Z-machine, tests de
+QARANTA et `chess`, raycaster, 3d, rpn, inférence). Les paires les plus
+fréquentes, part moyenne des mots exécutés :
+
+| paire | part |
+|---|---:|
+| `lit local@` | 3,4 % (9 % pour SID et échecs) |
+| `=`, `0=`, `<`, `<>` puis `0branch` | 1,6, 1,1, 1,0, 0,8 % |
+| `+ c@`, `+ @` | 1,6, 1,5 % |
+| `cells +`, `r@ +` | 1,3, 1,2 % |
+| `lit =`, `lit and` | 1,0, 0,8 % |
+| `>r >r`, `rdrop rdrop` | 0,8 % chacune |
+
+La queue est longue et chaque programme a la sienne : SID et échecs
+`lit local@ / local!`, Z-machine `dup lit` et `lit and`, YM2612 `swap
+cells +`, les tests de graphismes et d'inférence `= 0branch`, `+ c@`.
+Fusionner les 20 meilleures paires supprimerait au plus 15 à 30 % des
+mots exécutés (des paires qui se chevauchent ne peuvent pas toutes être
+fusionnées), soit 8 à 15 % du temps : pas assez pour rejoindre gforth,
+dont l'avance vient aussi des appels et retours (`docol`, 3 à 10 % des
+mots) et de son code natif. Si on le fait un jour, commencer par `lit
+local@ / local!` (un décalage en ligne, dans `common/locals.fs`), puis
+une comparaison fusionnée avec `0branch`.
 
 ## Ce qu'on pourrait améliorer
 

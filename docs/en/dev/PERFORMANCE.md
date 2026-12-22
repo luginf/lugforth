@@ -105,9 +105,10 @@ the figures in the second column).
 `local@`, `local!` and `local+!` (`common/primitives.h`, 3 entries, also
 in `ports/rust/prims.rs`) add the offset to `rp`; they used to be Forth
 words (`rp@ + @`) called through a colon word at each use of a name. The
-offset compiled by `do-local` is one cell larger, as a primitive pushes no
-return address. The SID player (`examples/music/sid`, many locals) went
-from 3.8 s to 2.5 s for 10 s of music (gforth: 2.2 s), the same WAV.
+offset compiled by `do-local` is one cell larger, as a primitive pushes
+no return address. The SID player (`examples/music/sid`, many locals)
+went from 3.8 s to 2.5 s for 10 s of music (gforth: 2.2 s), the same
+WAV.
 
 ## Words on arrays of floats
 
@@ -146,6 +147,54 @@ pass is a loop of C, not a word of Forth for each value.
   compiles the interpreter, not the Forth words, which are data to it.
   Its `DO` and loops are in Forth, which may explain why its loop is
   the worst (not measured apart).
+
+## Against gforth, PGO, superinstructions (2026-12-23)
+
+Same PC, one run each (start-up included), `lugforth` after the local
+primitives against `gforth`:
+
+| program | lugforth | gforth |
+|---|---:|---:|
+| `do i + loop`, 100 million turns | 0.35 s | 0.37 s |
+| `fib` of 32 | 0.16 s | 0.10 s |
+| 10 million `x ! x @ 7 * 3 /` | 0.21 s | 0.12 s |
+| 30 million turns with one `{ n }` local | 0.32 s | 0.24 s |
+| SID player, 10 s of music | 2.5 s | 2.2 s |
+
+Loops are on a par; calls of words and memory words leave gforth about
+1.7 times faster, locals 1.3 times, the SID player 1.15 times.
+
+**PGO (profile guided build, clang): no gain, not done.** Built in a
+scratch folder with the options of `ninja posix`, trained on the
+benchmarks, the locals tests and a SID song: 0 % on the loop, 6 to 30 %
+slower elsewhere. The inner interpreter is already computed `goto`s with
+`NEXT` in every primitive; the new block layout loses more than it wins.
+gcc was not tried (see "Why": it is slower on this kernel).
+
+**Superinstructions: counted, not done (we keep it simple).** An
+interpreter copy counted the pairs of words executed one after the
+other, over 10 programs (SID, YM2612, cloth, Z-machine, QARANTA and
+`chess` tests, raycaster, 3d, rpn, inference). The most frequent pairs,
+mean share of the executed words:
+
+| pair | share |
+|---|---:|
+| `lit local@` | 3.4 % (9 % in SID and chess) |
+| `=`, `0=`, `<`, `<>` then `0branch` | 1.6, 1.1, 1.0, 0.8 % |
+| `+ c@`, `+ @` | 1.6, 1.5 % |
+| `cells +`, `r@ +` | 1.3, 1.2 % |
+| `lit =`, `lit and` | 1.0, 0.8 % |
+| `>r >r`, `rdrop rdrop` | 0.8 % each |
+
+The tail is long and each program has its own: SID and chess `lit local@
+/ local!`, Z-machine `dup lit` and `lit and`, YM2612 `swap cells +`, the
+tests of graphics and inference `= 0branch`, `+ c@`. Fusing the best 20
+pairs would remove 15 to 30 % of the executed words at most (overlapping
+pairs cannot all be fused), about 8 to 15 % of the time: not enough to
+reach gforth, whose gap also comes from calls and returns (`docol`, 3 to
+10 % of the words) and from its native code. If it is ever done, start
+with `lit local@ / local!` (an inline offset, in `common/locals.fs`),
+then a comparison fused with `0branch`.
 
 ## What could be improved
 

@@ -3343,3 +3343,15 @@ panel. Tested on IUP (Xvfb, a drag moves the bar) and in headless Chrome;
 the Haiku build compiles and passes `make -C ports/haiku test`, but the
 drag itself was not seen there. In IUP the position is `VALUE` in
 thousandths.
+
+- `ui` under gforth (2026-12-23, `ports/gforth/ui.fs`): the window words
+  of `ports/posix/ui.fs` over `liblugiup.so`, called through gforth's
+  libcc (gforth 1.0.2, gcc at run time; the library is found by an
+  rpath given to libcc: without it the bridge cannot find it).
+  `ui_tests.fs` (a part of the IUP tests: text, values, presses,
+  `ui-run`, `ui-after`, drawing) passes under Xvfb. `audio_pipe.fs` gives
+  `audio-queue` and the others through a pipe to aplay (the queue is
+  worked out from the clock), and `examples/music/sid/ui_sidplayer.fs`
+  runs under gforth with it: window and counter seen under Xvfb, the
+  samples paced in real time; not heard through a real aplay.
+  Not tested: widgets beyond the tests, the other players.

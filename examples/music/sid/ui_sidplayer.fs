@@ -17,14 +17,20 @@
 \ title, author and release, an Info menu. The program of the file runs on the 6502 of mos6502.fs and
 \ the sound is the chip of sid.fs (see psid.fs for what is and is not played).
 \   lugforth examples/music/sid/ui_sidplayer.fs
+\   gforth examples/music/sid/ui_sidplayer.fs     (gforth 1.0, gcc and aplay: see ports/gforth/ui.fs)
 \ Needs a ui library (make -C ports/iup, docs/en/10_UI.md) and the sound of the SDL2 build (the samples
 \ are queued to the sound card every 20 ms, 0.1 s ahead). Mono. A SID file does not say how long it
 \ lasts: the bar runs over `psid-limit` seconds (3 minutes here), then the song stops.
 
 [undefined] psid-load [if] include psid.fs [then]
+[defined] c-library [if]   \ gforth: the window words and a sound through a pipe (ports/gforth)
+   require ../../../ports/gforth/ui.fs
+   require ../../../ports/gforth/audio_pipe.fs
+[else]
 ui
 also gfx
 also forth definitions previous   \ the words of ui are in forth, those of gfx are only searched
+[then]
 
 180 psid-limit !
 0 value w-info   0 value w-title   0 value w-author   0 value w-comment   0 value w-time   0 value w-bar   0 value w-play-pause

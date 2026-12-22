@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.22.14
+Lugforth v2026.12.23.1
 =:;============>>
 type 'info' for help
  ok
@@ -3152,6 +3152,20 @@ words, with these differences:
   cells, as the converter does.
 * `include name` reads a file served beside the page (`include
   media/dice.f`); the other systems have it already.
+
+## In gforth
+
+The same words run under gforth 1.0 or later, over the same library
+`liblugiup.so`: `gforth ports/gforth/ui.fs your_program.fs` (or
+`require` it from the program). The library never calls Forth, so
+gforth only has to call its functions, which its C interface does (gcc
+is needed when the program is loaded the first time). The library is
+found in `$LUGFORTH_UI`, else in `out/iup`. The file is a copy of
+`ports/posix/ui.fs` with the list of the functions in gforth's form;
+`make -C ports/gforth test` runs its tests (a display or `xvfb-run`).
+The sound and the timer of SDL2 are not there: `ports/gforth/audio_pipe.fs`
+gives `audio-queue` and the others through a pipe to `aplay`, and
+`examples/music/sid/ui_sidplayer.fs` runs on it.
 
 ## Limits
 
