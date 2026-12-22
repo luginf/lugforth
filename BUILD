@@ -14,7 +14,7 @@
 # limitations under the License.
 
 SetVersions(
-    version='2026.12.22.8',
+    version='2026.12.22.9',
     date='2026-12-22',
     stable='7.0.9.0')
 

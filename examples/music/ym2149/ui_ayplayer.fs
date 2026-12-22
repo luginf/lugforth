@@ -28,7 +28,7 @@ ui
 also gfx
 also forth definitions previous   \ the words of ui are in forth, those of gfx are only searched
 
-0 value w-title   0 value w-author   0 value w-comment   0 value w-time   0 value w-bar   0 value w-play-pause
+0 value w-info   0 value w-title   0 value w-author   0 value w-comment   0 value w-time   0 value w-bar   0 value w-play-pause
 0 value loaded   0 value playing   0 value paused
 0 value kind                      \ 0 a YM file, 1 an AY file
 variable ay-pos                   \ the frames played of an AY file
@@ -144,7 +144,7 @@ defer next-feed
    20 ['] next-feed ui-after ;
 ' tick is next-feed
 
-\ the Info menu: the tags and the figures of the song in a message box, and a short About
+\ the Info menu: the tags and the figures of the song in a label under the time (not a message box: it would stop the music), and a short About
 : i+ ( a n -- )   dup in @ + 1000 > if 2drop exit then  ibuf in @ + swap dup in +! cmove ;
 : i-nl ( -- )   10 ibuf in @ + c!  1 in +! ;
 : i-num ( n -- )   s>d <# #s #> i+ ;
@@ -169,14 +169,22 @@ defer next-feed
    s" Song " i+  cur-song 1+ i-num s"  of " i+  ayf-nsongs @ i-num
    s"  (" i+  ayf-frames 50 / i-num s"  s)" i+  i-nl
    s" Chip clock: " i+  ay-clock @ i-num s"  Hz" i+  i-nl
-   s" A Z80 program: the timing inside a frame is lost" i+ ;
+   s" A Z80 program, with its beeper" i+ ;
+: show-info ( a n -- )                      \ the text goes in a label of the window, so the timer, hence the music, goes on
+   w-info ui-text!  -1 w-info ui-visible! ;
+: hide-info ( -- )   0 w-info ui-visible! ;
 : song-info ( -- )
    loaded 0= if s" No song loaded: open a .ym or .ay file first." ui-message exit then
    0 in !
    kind if info-ay else info-ym then
-   ibuf in @ ui-message ;
+   ibuf in @ show-info ;
 : about ( -- )
-   s" AY / YM player: .ym files (YM2! to YM6!, LHA packed or not) and .ay files (ZX Spectrum, a Z80 program), played by the YM2149 emulator of examples/music/ym2149. Not played: the YM5/YM6 effects. The beeper of the Spectrum is played (square wave, no memory contention). Mono." ui-message ;
+   0 in !
+   s" AY / YM player (examples/music/ym2149)" i+  i-nl
+   s" .ym files (YM2! to YM6!, LHA packed or not)" i+  i-nl
+   s" .ay files (ZX Spectrum: a Z80 program, with its beeper)" i+  i-nl
+   s" Not played: the YM5/YM6 effects. No memory contention. Mono." i+
+   ibuf in @ show-info ;
 
 : build ( -- )
    s" AY / YM player" ui-window
@@ -188,6 +196,7 @@ defer next-feed
    s" Info" ui-menu[
       s" Song info" ['] song-info ui-item
       s" About" ['] about ui-item
+      s" Hide info" ['] hide-info ui-item
    ]ui-menu
    ui-row[
       s" Open..." ['] choose ui-button
@@ -199,7 +208,8 @@ defer next-feed
    s" " ui-label  ui-last to w-author
    s" " ui-label  ui-last to w-comment
    ui-progress  to w-bar
-   s" 00:00 / 00:00" ui-label  ui-last to w-time ;
+   s" 00:00 / 00:00" ui-label  ui-last to w-time
+   s" " ui-label  ui-last to w-info  0 w-info ui-visible! ;
 
 build
 20 ' next-feed ui-after
