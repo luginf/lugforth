@@ -78,7 +78,25 @@ create ymf-empty 0 c,
    ymf-len !  ymf-a !
    ymf-parse ;
 
+: ymf-reg ( frame reg -- v )
+   ymf-inter @ if ymf-frames @ * + else swap ymf-regs @ * + then  ymf-base @ + yb ;
+\ the format (YM2! YM3! YM3b YM5! YM6!), and what is not played
+: ymf-fmt ( -- a n )   ymf-a @ 4 ;
+: ymf-v56? ( -- f )   0 yb [char] Y = 1 yb [char] M = and  2 yb [char] 5 [char] 7 within and ;
+: ymf-fx? ( -- f )   \ YM5/6: bits that a plain song leaves at 0 (high bits of 1 3 6 8 9 10, registers 14 15): a guess
+   ymf-v56? 0= if 0 exit then
+   ymf-frames @ 0 ?do
+      i 1 ymf-reg $f0 and  i 3 ymf-reg $f0 and or  i 6 ymf-reg $e0 and or
+      i 8 ymf-reg $e0 and or  i 9 ymf-reg $e0 and or  i 10 ymf-reg $e0 and or
+      i 14 ymf-reg i 15 ymf-reg or or
+      if -1 unloop exit then
+   loop 0 ;
+: ymf-note ( -- )
+   ymf-v56? if
+      ."  (support incomplete: the effects of YM5/YM6 are not played" ymf-fx? if ."  - this song seems to use some" else ."  - none detected in this song" then ." )"
+   then ;
 : ymf-print ( -- )
+   ." Format " ymf-fmt type ymf-note cr
    ymf-name @ ymf-ztype  ymf-author @ c@ if ."  - " ymf-author @ ymf-ztype then cr
    ymf-comment @ c@ if ymf-comment @ ymf-ztype cr then
    ymf-frames @ . ." frames at " ymf-freq @ . ." Hz (" ymf-frames @ ymf-freq @ / . ." s), clock "
@@ -95,8 +113,6 @@ create ymf-empty 0 c,
 : ymf-info ( "in.ym" -- )   parse-name dup 0= if 2drop ymf-usage exit then  ymf-load ymf-print ;
 
 ( ---- Playing ---- )
-: ymf-reg ( frame reg -- v )
-   ymf-inter @ if ymf-frames @ * + else swap ymf-regs @ * + then  ymf-base @ + yb ;
 : ymf-set-frame ( f -- )                                             \ the 14 registers; 255 in register 13: no new shape
    14 0 do
       dup i ymf-reg

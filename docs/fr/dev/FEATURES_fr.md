@@ -2835,6 +2835,14 @@ vient d'une formule (pas de 1,5 dB), donnée dans l'en-tête.
   du test), le rythme du bruit (pris comme un décalage du registre tous
   les 16 périodes d'horloge), les niveaux de l'AY-3-8910 (pas de 3 dB par
   formule), le web.
+- Format YM affiché (2026-12-22): `ymf-info` et la boîte Info donnent
+  YM2! à YM6!. Pour YM5/YM6 ils disent que le support est incomplet et
+  devinent si le morceau utilise des effets (bits que les morceaux
+  simples laissent à 0 dans les registres 1 3 6 8 9 10 14 15: une
+  estimation, vérifiée sur quelques fichiers; tigre.ym et silkworm.ym
+  sont signalés, aha.ym non). Les `.ay` (ZX Spectrum, ZXAYEMUL) ne sont
+  pas lus: chaque fichier est un programme Z80, il faut donc un
+  émulateur Z80, que le dépôt n'a pas.
 - `ui_ymplayer.fs` (2026-12-22): le lecteur YM dans une fenêtre `ui`
   (menu Info: fiche du morceau et À propos; sélecteur de fichier, Lecture/Pause, Stop, barre de progression).
   Essayé sous Xvfb avec la bibliothèque IUP et le pilote audio factice:

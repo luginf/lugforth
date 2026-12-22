@@ -103,6 +103,9 @@ defer next-feed
 : song-info ( -- )
    loaded 0= if s" No song loaded: open a .ym file first." ui-message exit then
    0 in !
+   s" Format: " i+  ymf-fmt i+
+   ymf-v56? if  s"  - support incomplete, effects not played" i+
+      ymf-fx? if s" ; this song seems to use some" else s" ; none detected here" then i+  then  i-nl
    s" Title: " i+  ymf-name @ str-of i+  i-nl
    s" Author: " i+  ymf-author @ str-of i+  i-nl
    s" Comment: " i+  ymf-comment @ str-of i+  i-nl

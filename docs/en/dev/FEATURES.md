@@ -2856,6 +2856,13 @@ level table comes from a formula (1.5 dB steps), given in the header.
   the quality by ear, a real VGM file (only one made by the test), the
   noise rate (taken as one shift of the register every 16 periods of
   clock), the levels of the AY-3-8910 (3 dB steps by formula), the web.
+- YM format shown (2026-12-22): `ymf-info` and the Info box print YM2!
+  to YM6!. For YM5/YM6 they say the support is incomplete, and guess
+  whether the song uses effects (bits that plain songs leave at 0 in
+  registers 1 3 6 8 9 10 14 15: a guess, checked on a few files only;
+  tigre.ym and silkworm.ym are flagged, aha.ym is not). `.ay` (ZX
+  Spectrum, ZXAYEMUL) is not read: each file is a Z80 program, so it
+  needs a Z80 emulator, which the repository does not have.
 - `ui_ymplayer.fs` (2026-12-22): the YM player in a `ui` window (Info menu: song info box and About; file
   selector, Play/Pause, Stop, progress bar). Tried under Xvfb with the
   IUP library and the dummy audio driver: loading, time counter, pause;
