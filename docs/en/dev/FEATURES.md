@@ -2863,9 +2863,12 @@ level table comes from a formula (1.5 dB steps), given in the header.
   the AY register writes of three Vortex Tracker songs (etendard,
   joy in sadness, ghost in the clearing) equal, frame by frame, the
   registers of the YM files made from the same songs: 0 differences in
-  3120, 8320 and 5920 frames. `z80_tests.fs` (42 checks) has no
-  reference emulator behind it: no zexdoc here, so the undocumented
-  flags and the block I/O flags are unchecked. The beeper (OUT $FE,
+  3120, 8320 and 5920 frames. `z80_tests.fs` (45 checks) was
+  completed by a one-off comparison with ZEsarUX 8.1 (ZRCP, one random
+  instruction per opcode, 2767 vectors: registers, flags, a memory
+  window and T-states): it found the wrong BIT n,r flags, now fixed.
+  What still differs is understood: reads of the ROM, contended
+  memory, X/Y of BIT and LDI (ZEsarUX differs), DD EB. No zexdoc here. The beeper (OUT $FE,
   bit 4) is played: its changes are stamped in T-states, a file whose
   INIT never returns runs as it is, 69888 T-states a frame (3.5 MHz),
   and the test checks a loop of 2649 T-states = 1321 Hz. The memory

@@ -51,6 +51,10 @@ variable zh-n   variable zh-addr
    s" AF 3E F0 E6 3C 76" prog  z-a@ $30 = z-f@ $10 and and    s" AND sets H" check
    s" AF 3E 01 ED 44 76" prog  z-a@ $ff = z-f@ $13 and $13 = and   s" NEG 1" check ;
 
+: t-bit
+   s" AF 06 80 CB 78 76" prog  z-f@ $90 =    s" BIT 7,B with the bit set: S and H" check
+   s" AF 06 01 CB 78 76" prog  z-f@ $54 =    s" BIT 7,B with the bit clear: Z, H and P" check
+   s" AF 06 28 CB 40 76" prog  z-f@ $7c =    s" BIT 0,B: Z, H, P and X Y of the register" check ;
 : t-16
    s" AF 21 FF 7F 11 01 00 ED 5A 76" prog  z-hl@ $8000 = $94 flags= and    s" ADC HL,DE 7FFF+1" check
    s" AF 21 00 00 01 FF FF 09 76" prog  z-hl@ $ffff = z-f@ 1 and 0= and   s" ADD HL,BC" check
@@ -123,6 +127,6 @@ variable out-n   variable out-p   variable out-b
    s" D3 FE DB FE 76" 26 cyc                                       s" OUT (n),A 11; IN A,(n) 11" check
    s" EB 09 23 34 36 05 F9 C5 C1 76" 73 cyc                        s" EX DE,HL 4; ADD HL 11; INC rr 6; INC (HL) 11; LD (HL),n 10; LD SP,HL 6; PUSH 11; POP 10" check ;
 
-t-arith t-16 t-flow t-ports t-block t-int t-ex t-cycles
+t-arith t-bit t-16 t-flow t-ports t-block t-int t-ex t-cycles
 fails @ 0= [if] .( PASS z80) cr [else] .( FAIL z80) cr [then]
 bye

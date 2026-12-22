@@ -2842,10 +2842,13 @@ vient d'une formule (pas de 1,5 dB), donnée dans l'en-tête.
   contrôle qui compte: les écritures AY de trois morceaux Vortex Tracker
   (etendard, joy in sadness, ghost in the clearing) sont égales, image
   par image, aux registres des fichiers YM faits des mêmes morceaux: 0
-  différence sur 3120, 8320 et 5920 images. `z80_tests.fs` (42 tests) n'a
-  pas d'émulateur de référence derrière lui: pas de zexdoc ici, donc les
-  drapeaux non documentés et ceux des E/S par blocs ne sont pas
-  vérifiés. Le beeper (OUT $FE, bit 4) est joué: ses changements sont
+  différence sur 3120, 8320 et 5920 images. `z80_tests.fs` (45 tests) a été
+  complété par une comparaison ponctuelle avec ZEsarUX 8.1 (ZRCP, une
+  instruction aléatoire par opcode, 2767 vecteurs: registres, drapeaux,
+  une fenêtre mémoire et cycles): elle a trouvé les drapeaux faux de
+  BIT n,r, corrigés. Les écarts restants sont compris: lectures de la
+  ROM, mémoire contendue, X/Y de BIT et LDI (ZEsarUX diffère), DD EB.
+  Pas de zexdoc ici. Le beeper (OUT $FE, bit 4) est joué: ses changements sont
   datés en cycles, un fichier dont INIT ne rend jamais la main tourne tel
   quel, 69888 cycles par image (3,5 MHz), et le test vérifie une boucle de
   2649 cycles = 1321 Hz. La contention mémoire du Spectrum n'est pas

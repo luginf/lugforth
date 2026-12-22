@@ -204,10 +204,8 @@ z-parity-table
    ea 0< if z zr@ else ea zm@ then to v
    x 0 = if y v zrot to r then
    x 1 = if
-      v 1 y lshift and 0=
       zf@ 1 and $10 or  v $28 and or
-      over if $44 or then
-      y 7 = if v $80 and  else 0 then  swap 0= if or else drop then
+      v 1 y lshift and 0= if $44 or else y 7 = if $80 or then then
       zf!  v to r
    then
    x 2 = if v 1 y lshift invert and to r then
