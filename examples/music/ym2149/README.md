@@ -31,8 +31,8 @@ not part of the interpreter. The sister of `../ym2612/`.
   the ui library and SDL2 sound): File > Open... or the Open button (file selector), Play / Pause, Stop,
   progress bar and time, title, author, comment; an Info menu (song info box, About). `ymf-info song.ym` prints the tags only.
 * `z80.fs`: a **Z80** processor in plain Forth (all the documented instructions, the CB DD ED FD
-  prefixes, flags Y and X in the usual cases, no cycle counting), 64 KiB of memory, `z-in` / `z-out`
-  hooks for the ports. `z80_tests.fs`: 42 checks on small programs.
+  prefixes, flags Y and X in the usual cases, T-states counted), 64 KiB of memory, `z-in` / `z-out`
+  hooks for the ports. `z80_tests.fs`: 45 checks on small programs.
 * `ayf.fs`: **.ay files** (ZX Spectrum and Amstrad CPC music, a Z80 program): the file's own player is
   imitated (INIT, then INTERRUPT every 20 ms) over `z80.fs` and the chip: `ayf-info song.ay`,
   `ayf-wav song.ay song.wav` (`n ayf-song-n !` for another song of the file). The register writes of three

@@ -2894,6 +2894,28 @@ level table comes from a formula (1.5 dB steps), given in the header.
   word named `play` or `stop` is the library's; a file given first
   (`lugforth ymf.fs -e ...`) does not run the `-e` after it, use
   `lugforth -e "include ymf.fs" -e ...`.
+- SID and 6502 (`examples/music/sid`, 2026-12-22): `mos6502.fs` (a 6502
+  with the documented opcodes, decimal mode, the usual undocumented
+  ones, cycles), `sid.fs` (three voices, ADSR, sync, ring, filter),
+  `psid.fs` (PSID/RSID player to a WAV, writes stamped in cycles inside
+  the frame) and `psid_play.fs` (to the sound card). The 6502 was
+  compared with py65 on 1800 random instructions (150 documented
+  opcodes: same registers, flags, memory and cycles; py65 is wrong on
+  the cycles of DEC abs) and on 400 decimal ADC/SBC. The undocumented
+  opcodes are not compared (the VICE monitor shows its registers one
+  instruction late: that attempt is dropped). The sound against
+  sidplayfp on 14 songs: the loudest pitch of each quarter second is the
+  same in 74 to 100 percent of the windows for 10 songs, 39 to 61
+  percent for three, one reference unusable; the three interpreters give
+  the same WAV byte for byte. Not heard by the maintainer yet. The
+  filter cutoff curve and the combined waveforms are guesses; RSID, the
+  digis through the volume register and a real 6581 level are not done.
+  `ui_sidplayer.fs`: the same kind of `ui` window as ui_ayplayer.fs (Open,
+  Play/Pause, Stop, Next song, Info), tried under Xvfb with the dummy audio
+  driver, not heard. Traps: `rshift` is logical, so a negative filter state exploded (use
+  `/`); `last` and `0<=` are not what they seem in lugforth (`last` is
+  a kernel word, `0<=` does not exist); a `{ }` list needs as many
+  values as names, the missing ones pushed as `0`.
 - `ymf_play.fs` (2026-12-22): `ymf-play song.ym` plays a YM file
   straight to the SDL2 audio queue (one 50 Hz frame at a time, 0.1 s
   ahead, mono). Space pauses, another key stops. Tried with

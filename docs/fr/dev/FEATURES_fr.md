@@ -2876,6 +2876,30 @@ vient d'une formule (pas de 1,5 dB), donnée dans l'en-tête.
   nommé `play` ou `stop` est celui de la bibliothèque; un fichier donné
   en premier (`lugforth ymf.fs -e ...`) n'exécute pas les `-e` suivants,
   utiliser `lugforth -e "include ymf.fs" -e ...`.
+- SID et 6502 (`examples/music/sid`, 2026-12-22): `mos6502.fs` (un 6502
+  avec les opcodes documentés, le mode décimal, les non documentés
+  usuels, les cycles), `sid.fs` (trois voix, ADSR, sync, ring, filtre),
+  `psid.fs` (lecteur PSID/RSID vers un WAV, écritures datées en cycles
+  dans l'image) et `psid_play.fs` (vers la carte son). Le 6502 a été
+  comparé à py65 sur 1800 instructions aléatoires (150 opcodes
+  documentés: mêmes registres, drapeaux, mémoire et cycles; py65 se
+  trompe sur les cycles de DEC abs) et sur 400 ADC/SBC décimaux. Les
+  opcodes non documentés ne sont comparés à rien (le moniteur de VICE
+  montre ses registres une instruction en retard: cet essai est
+  abandonné). Le son face à sidplayfp sur 14 morceaux: la hauteur la
+  plus forte de chaque quart de seconde est la même dans 74 à 100 % des
+  fenêtres pour 10 morceaux, 39 à 61 % pour trois, une référence
+  inutilisable; les trois interpréteurs donnent le même WAV octet pour
+  octet. Pas encore écouté par le mainteneur. La courbe de coupure du
+  filtre et les formes d'onde combinées sont des estimations; RSID, les
+  digis par le registre de volume et le niveau d'un vrai 6581 ne sont
+  pas faits. `ui_sidplayer.fs`: la même fenêtre `ui` que ui_ayplayer.fs
+  (Open, Play/Pause, Stop, morceau suivant, Info), essayée sous Xvfb avec
+  le pilote audio factice, pas écoutée. Pièges: `rshift` est logique, un état de filtre négatif
+  explosait (utiliser `/`); `last` et `0<=` ne sont pas ce qu'on croit
+  dans lugforth (`last` est un mot du noyau, `0<=` n'existe pas); une
+  liste `{ }` veut autant de valeurs que de noms, les manquantes
+  poussées en `0`.
 - `ymf_play.fs` (2026-12-22): `ymf-play morceau.ym` joue un fichier YM
   directement dans la file audio SDL2 (une image à 50 Hz à la fois, 0,1 s
   d'avance, mono). Espace met en pause, une autre touche arrête. Essayé
