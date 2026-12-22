@@ -22,6 +22,9 @@ an example, not part of the interpreter. The sister of `../ym2149/` (YM2149, Z80
   keep their timing. `psid-info song.sid`, `psid-wav song.sid song.wav` (`n psid-song !` for another song,
   `n psid-limit !` for the length in seconds, default 60; 2 to 4 times faster than real time on lugforth).
 * `psid_play.fs`: the same straight to the sound card (SDL2 build): `psid-play song.sid`.
+* `psid_pipe.fs`: plays a song with **gforth**, no WAV: the samples go through a pipe (`open-pipe`) to `aplay` (or
+  `paplay`, `ffplay`: `s" command" psid-cmd!`). `psid-pipe-play song.sid`. The samples are the same as in the WAV
+  (checked); the audio device itself was not reachable from where it was written, so the sound is not heard.
 * `ui_sidplayer.fs`: the player in a native window, like `../ym2149/ui_ayplayer.fs`: file selector, Play / Pause,
   Stop, Next (the next song of the file), progress bar and time (over `psid-limit` seconds, 3 minutes: a SID
   file has no length), title, author, release, an Info menu (shown in the window, the music goes on).
