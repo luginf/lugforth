@@ -3398,10 +3398,16 @@ position est `VALUE` en millièmes.
   atteinte sans erreur (aucun clic, aucune touche, rien vu pour la plupart) :
   les programmes `ui_*.fs`, 15 sur 17 tournent (`ui_desktop.fs` emploie
   `?do ... loop` hors définition, que gforth n'a pas ; `ui_filer.fs`
-  bute sur un autre `read-dir`), et les programmes `gfx_*.fs`, 26 sur 39
-  tournent. Les autres s'arrêtent sur des mots du boot de lugforth qui ne
-  sont pas dans la couche (`clear-to-eol`, `readdir`, `'tib`, `extend-line`,
-  `beep-volume`, les mots de sprites, le MIDI ALSA...). Pas fait : ce qui
+  bute sur un autre `read-dir`), et les programmes `gfx_*.fs`, 29 sur 39
+  tournent (deux des autres sont des fichiers de données de
+  sprites, pas des programmes). Les derniers s'arrêtent sur les fichiers
+  abc et soundfont (`abc-parser`, `dump-file` : `gfx_roguelike`,
+  `gfx_pianoroll`), `assert` de `common/testing.fs` (`gfx_fm_tests`),
+  `edit-sprites` et la démo du tissu (ses flottants). `to` sur `wave` et
+  `beep-volume` (des réglages faits avec `create ... does> !`) marche par
+  un `to` de la couche qui laisse les valeurs et les locales à celui de
+  gforth ; `argc`, `argv` et `option?` comptent comme dans lugforth (0
+  l'interpréteur, 1 le programme, puis ses arguments). Pas fait : ce qui
   demande le dictionnaire de lugforth (`see`, couches, `lib-needs`), les
   arguments flottants des appels C, et les autres fichiers de `common/`
   tels que le boot les lit.

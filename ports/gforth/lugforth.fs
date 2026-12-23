@@ -123,3 +123,43 @@ variable rand-seed   1 rand-seed !
 : fg ( n -- )   esc ." [38;5;" n. ." m" ;
 : bg ( n -- )   esc ." [48;5;" n. ." m" ;
 : normal   esc ." [0m" ;
+: clear-to-eol   esc ." [0K" ;
+: hide   esc ." [?25l" ;   : show   esc ." [?25h" ;
+: terminal-save   esc ." [?1049h" ;   : terminal-restore   esc ." [?1049l" ;
+: set-title ( a n -- )   esc ." ]0;" type bel ;
+: extend-line ( -- f )   refill ;
+: file-exists? ( a n -- f )   file-status nip 0= ;
+
+\ ---- The files of a folder: opendir, readdir (a pointer to a dirent) ----
+z" opendir" 1 sysfunc opendir   z" readdir" 1 sysfunc readdir   z" closedir" 1 sysfunc closedir
+: .d_type ( ent -- n )   18 + c@ ;   \ x86-64 Linux: d_ino 8, d_off 8, d_reclen 2, d_type 1, then the name
+: .d_name ( ent -- z )   19 + ;
+
+\ ---- Constants of the C library that programs use ----
+0 constant O_RDONLY   1 constant O_WRONLY   2 constant O_RDWR   $40 constant O_CREAT   $200 constant O_TRUNC
+$800 constant O_NONBLOCK   0 constant SEEK_SET   1 constant SEEK_CUR   2 constant SEEK_END
+z" open" 3 sysfunc open   z" close" 1 sysfunc close   z" read" 3 sysfunc read   z" write" 3 sysfunc write
+: $place ( a n dst -- )   2dup c! 1+ swap cmove ;   \ a counted string
+
+\ the input buffer words (their value is not kept in step; a program that saves and restores it works)
+variable 'tib   variable #tib
+\ argc and argv as lugforth has them: 0 the interpreter, 1 the program, then its arguments
+\ (gforth lugforth.fs program.fs args: gforth's own list has this layer one place before the program)
+: argc-n ( -- n )   argc @ ;
+: argc ( -- n )   argc-n 1- ;
+: argv ( i -- a n )   dup 0<> negate + arg ;
+: option? ( a n -- f )   {: a n :}   \ is the word among the arguments of the program
+   argc 2 max 2 ?do  a n i argv compare 0= if true unloop exit then  loop  false ;
+: gfx-abc ( -- )   s" ../../lib/sdl2_abc.fs" lug-load s" sdl2-abc" evaluate ;
+: sdl2-abc ( -- )   gfx-abc ;
+
+\ `to` on a setting of sdl2.fs (`3000 setting beep-volume`: a word made with create ... does> !): executing it
+\ stores; gforth's own `to` only knows values and is kept for them (and for the locals)
+: to-c ( -- )   postpone to ; immediate
+: to-i ( "name" -- )   ['] to execute ;
+: setting? ( a n -- f )   2dup s" wave" capscompare 0= >r  s" beep-volume" capscompare 0= r> or ;
+: to ( "name" -- )
+   >in @ >r  parse-name 2dup setting? if
+      find-name name>interpret  r> drop  state @ if compile, else execute then exit
+   then
+   2drop  r> >in !  state @ if postpone to-c else to-i then ; immediate

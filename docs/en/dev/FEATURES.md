@@ -3374,9 +3374,14 @@ thousandths.
   (no click, no key, nothing seen for most): the `ui_*.fs` programs, 15 of 17
   run (`ui_desktop.fs` uses `?do ... loop` outside a definition, which gforth
   does not have; `ui_filer.fs` hits another `read-dir`), and the `gfx_*.fs`
-  programs, 26 of 39 run. The others stop on words of the lugforth boot that
-  are not in the layer (`clear-to-eol`, `readdir`, `'tib`, `extend-line`,
-  `beep-volume`, the sprite words, ALSA MIDI...). Not done: anything that
+  programs, 29 of 39 run (two of the others are sprite data files, not
+  programs). The rest stop on the abc and soundfont files (`abc-parser`,
+  `dump-file`: `gfx_roguelike`, `gfx_pianoroll`), `assert` of
+  `common/testing.fs` (`gfx_fm_tests`), `edit-sprites` and the cloth demo
+  (its floats). `to` on `wave` and `beep-volume` (settings made with
+  `create ... does> !`) works through a `to` of the layer that leaves the
+  values and the locals to gforth's; `argc`, `argv` and `option?` count as
+  in lugforth (0 the interpreter, 1 the program, then its arguments). Not done: anything that
   needs the dictionary of lugforth (`see`, layers, `lib-needs`), floating
   arguments of C calls, and the other files of `common/` as the boot reads
   them.
