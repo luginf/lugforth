@@ -47,7 +47,7 @@ for ABI in $ABIS; do
   done | xargs -r -P"$(nproc)" -I{} sh -c "{}"
   $CC $FLAGS -Wall -Wextra -c ports/iup/lugiup.c -o $OBJ/lugiup.o
   # lugforth, its entry point IupEntryPoint
-  $BIN/$TRIPLE$API-clang++ -fPIC -x c++ -std=c++11 -O2 -w -DLUG_ANDROID_IUP \
+  $BIN/$TRIPLE$API-clang++ -fPIC -x c++ -std=c++11 -O2 -fwrapv -w -DLUG_ANDROID_IUP \
     -DLUGFORTH_MINIMAL -D__thread= -fno-exceptions -fno-stack-protector -I. -Iout \
     -c ports/android/app/native/main_android.cpp -o $OBJ/main.o
   $BIN/$TRIPLE$API-clang++ -shared -Wl,-soname,libiupapp.so -Wl,-z,max-page-size=16384 \

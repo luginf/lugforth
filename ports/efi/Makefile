@@ -34,7 +34,7 @@ EFILIB := /usr/lib
 VERSION := $(shell sed -n "s/.*version='\([^']*\)'.*/\1/p" $(ROOT)/BUILD | head -1)
 REVISION := $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
 
-CFLAGS := -O2 -Wall -Werror -Wno-missing-braces -std=gnu11 \
+CFLAGS := -O2 -fwrapv -Wall -Werror -Wno-missing-braces -std=gnu11 \
   -fpic -ffreestanding -fno-stack-protector -fno-stack-check -fshort-wchar -mno-red-zone \
   -maccumulate-outgoing-args -fno-builtin -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 \
   -DGNU_EFI_USE_MS_ABI -I $(EFIINC) -I $(EFIINC)/x86_64 -I $(ROOT) -I $(OUT)

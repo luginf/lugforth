@@ -558,6 +558,55 @@ BCM2835 DMA (the Pi's sound): a channel copies a control block's
 NEXTCONBK when it loads the block; linking the next one in memory while
 it plays does nothing, and the chain ends there. Link before the start.
 
+## Floats: the floating-point tests of the Forth 2012 suite (2026-12-23)
+
+`ninja forth2012` now also runs `src/fp/` of the suite, through
+`tools/forth2012_fp.fs` (Forth, as `tools/` asks; `paranoia.4th` is
+left out, it hunts for minutes with single floats). Running them by
+hand found, and 2026.12.23.8 fixed:
+
+- `environment?` did not answer `FLOATING`, `FLOATING-EXT`,
+  `FLOATING-STACK` nor `MAX-FLOAT`, so `ttester.fs` believed there were
+  no floats and skipped its own float checks: a test file can pass by
+  checking nothing.
+- A literal with a `+` (`+0e`, `+1.5e`) was not a number.
+- `>FLOAT` said true for `.`, `E`, `+`, `-` and `9 ` (a trailing
+  blank). Only a text of blanks is 0; a blank anywhere else makes it no
+  float. A sign alone may start the exponent (`2-1` is 0.2), and `d D`
+  are exponents like `e E`.
+- `F~` with 0 compares the bits: `+0` and `-0` differ, a NaN equals
+  itself.
+- `fconvert` scaled the digits in single floats, one `0.1f` product a
+  digit: `3.14159265e` was 2 ulp off, `1e-30` 8. It now gathers and
+  scales them in a double and rounds once. The same parser lives three
+  times: `fconvert` in `common/core.h`, `fconvert` in
+  `ports/rust/dict.rs`, `FConvert` in `ports/web/web.template.js`: change
+  all three together.
+- `DF@ DF! DFLOAT+ DFLOATS DFALIGN DFALIGNED DFFIELD:` and `REPRESENT`
+  were missing. `DF@` and `DF!` are Forth in `common/ansi_compat.fs`,
+  built from the bits with 32-bit arithmetic only, so the web build (32-bit
+  cells) runs the same code; checked against C on 20 000 values.
+  `REPRESENT` gives 7 exact digits, then zeros: the integer of 8 or 9
+  digits made in a single float is already wrong.
+
+Three failures stay, written in `tools/forth2012_fp.fs`, all from
+single floats: `d>f f>d` of 52 bits, `1.00005E` read as 1.0000499, and
+`1.00000005960464477550e0`, 1e-19 above a tie between two singles: the
+double it is read into lands on the tie, which goes to even. gforth
+(doubles) passes all three.
+
+## C: signed overflow is undefined, Forth wraps (2026-12-23)
+
+`+ - * negate lshift` and `+loop` overflow on purpose (Forth works
+modulo 2^cell), and in C that is undefined behaviour: clang and gcc
+wrap today, but may drop a test they think cannot fail. The kernel is
+built with `-fwrapv` (`configure.py`, the Makefiles of dos, efi, rpi,
+tic80, the Android scripts; same speed, measured). The builds of gba,
+pico and esp32 come from their SDKs and do not have it yet. UBSan
+(`-fsanitize=address,undefined`, then `common/all_tests.fs`) now finds
+only what is meant: division by zero (SIGFPE becomes a `throw`), the
+misaligned cells of the fault tests, `F>S` of an infinity.
+
 ## FROUND: a tie goes to the even integer (2026-12-23)
 
 `FROUND` rounds to nearest, and 12.3.2 of the standard says which of two
@@ -565,9 +614,9 @@ integers as near: the one whose last bit is zero, so `2.5e` gives `2e`,
 `3.5e` `4e`, `-2.5e` `-2e` (gforth does the same). Until 2026.12.23.5
 it was `0.5e f+ floor`: 2.5e gave 3e, and 0.49999997e gave 1e (the sum
 rounds up to 1). The Forth 2012 tests did not see it: `ninja forth2012`
-does not run `src/fp/`, and `ak-fp-test.fth` there stops at `df!`
-(Lugforth has no double floats) long before its `FROUND` lines, whose
-`2.5E` case is commented out anyway. The calculator of
+did not run `src/fp/` then, and `ak-fp-test.fth` there stopped at `df!`
+long before its `FROUND` lines, whose `2.5E` case is commented out
+anyway. The calculator of
 `examples/utils/rpn` keeps a half going away from zero, as calculators
 do, in its own `f-round`.
 

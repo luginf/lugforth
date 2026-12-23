@@ -394,44 +394,35 @@ function Convert(pos, n, base, ret) {
   return -1;
 }
 
+// The text of a float literal, as fconvert of common/core.h: [sign] digits
+// [. digits0] | [sign] . digits, then e or E, [sign], digits0. Gathered and
+// scaled in doubles, rounded once to a float.
 function FConvert(pos, n, ret) {
+  var end = pos + n, negate = 0, digits = 0, expNegate = 0, e = 0, scale = 0;
+  var m = 0, p = 1, k, c;
   f32[ret>>2] = 0;
-  var negate = 0;
-  var has_dot = 0;
-  var exp = 0;
-  var shift = 1;
-  if (!n) { return 0; }
-  if (u8[pos] == '-'.charCodeAt(0)) { negate = -1; ++pos; --n; }
-  for (; n; --n) {
-    if (u8[pos] >= 48 && u8[pos] <= 48 + 9) {
-      if (has_dot) {
-        shift = shift * 0.1;
-        f32[ret>>2] = f32[ret>>2] + (u8[pos] - 48) * shift;
-      } else {
-        f32[ret>>2] = f32[ret>>2] * 10 + (u8[pos] - 48);
-      }
-    } else if (u8[pos] == 'e'.charCodeAt(0) || u8[pos] == 'E'.charCodeAt(0)) {
-      break;
-    } else if (u8[pos] == '.'.charCodeAt(0)) {
-      if (has_dot) { return 0; }
-      has_dot = -1;
-    } else {
-      return 0;
+  if (pos < end && (u8[pos] == 45 || u8[pos] == 43)) { negate = u8[pos] == 45; ++pos; }
+  for (; pos < end && u8[pos] >= 48 && u8[pos] <= 57; ++pos, ++digits) {
+    if (m < 1e17) { m = m * 10 + (u8[pos] - 48); } else { ++scale; }
+  }
+  if (pos < end && u8[pos] == 46) {
+    for (++pos; pos < end && u8[pos] >= 48 && u8[pos] <= 57; ++pos, ++digits) {
+      if (m < 1e17) { m = m * 10 + (u8[pos] - 48); --scale; }
     }
-    ++pos;
   }
-  if (!n) { return 0; }  // must have E
-  ++pos; --n;
-  if (n) {
-    var tmp = f32[ret>>2];
-    if (!Convert(pos, n, 10, ret)) { return 0; }
-    exp = i32[ret>>2];
-    f32[ret>>2] = tmp;
+  if (!digits) { return 0; }
+  c = pos < end ? u8[pos] : 0;
+  if (c != 101 && c != 69) { return 0; }  // must have E
+  ++pos;
+  if (pos < end && (u8[pos] == 45 || u8[pos] == 43)) { expNegate = u8[pos] == 45; ++pos; }
+  for (; pos < end && u8[pos] >= 48 && u8[pos] <= 57; ++pos) {
+    if (e <= 128) { e = e * 10 + (u8[pos] - 48); }
   }
-  if (exp < -128 || exp > 128) { return 0; }
-  for (; exp < 0; ++exp) { f32[ret>>2] *= 0.1; }
-  for (; exp > 0; --exp) { f32[ret>>2] *= 10.0; }
-  if (negate) { f32[ret>>2] = -f32[ret>>2]; }
+  if (pos != end || e > 128) { return 0; }
+  scale += expNegate ? -e : e;
+  for (k = scale < 0 ? -scale : scale; k > 0 && p < 1e300; --k) { p *= 10; }
+  m = scale < 0 ? m / p : m * p;
+  f32[ret>>2] = negate ? -m : m;
   return -1;
 }
 

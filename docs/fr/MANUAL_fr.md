@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.23.7
+Lugforth v2026.12.23.8
 =:;============>>
 type 'info' for help
  ok
@@ -3532,7 +3532,7 @@ comme les primitives, avec leur code en C et en Forth.
 
 ## Le vocabulaire `forth`
 
-644 mots.
+652 mots.
 
 
 ### Arguments
@@ -3982,6 +3982,12 @@ comme les primitives, avec leur code en C et en Forth.
 | `defer!` | `( xt' xt -- )` | ANS. | P W | forth |
 | `defer@` | `( xt -- xt' )` | ANS. | P W | forth |
 | `depth` | `( -- n )` | ANS. | P W | forth |
+| `df!` | `( a -- )` | ANS. | P W | forth |
+| `df@` | `( a -- )` | ANS. | P W | forth |
+| `dfalign` | `( -- )` | ANS. | P W | forth |
+| `dfaligned` | `( a -- a' )` | ANS. | P W | forth |
+| `dfloat+` | `( a -- a' )` | ANS. | P W | forth |
+| `dfloats` | `( n -- n' )` | ANS. | P W | forth |
 | `dmax` | `( d1 d2 -- d )` | ANS. | P W | forth |
 | `dmin` | `( d1 d2 -- d )` | ANS. | P W | forth |
 | `dnegate` | `( d -- d )` | ANS. | P W | forth |
@@ -4039,14 +4045,14 @@ comme les primitives, avec leur code en C et en Forth.
 | `forget` | `( "name" )` | ANS. | P W | forth |
 | `free` | `( a -- ior )` | ANS. | P - | forth |
 | `FROT` |  | ANS. Primitive defined in C. | P W | forth |
-| `fround` | `( r -- r' )` | ANS. | P W | forth |
+| `fround` | `( r -- r' )` | ANS. "round to nearest" (12.3.2): of two integers as near, the one whose last bit is zero, the even one: 2.5e gives 2e, 3.5e 4e, -2.5e -2e; a negative r stays negative (-0.4e gives -0e) | P W | forth |
 | `fs.` | `( r -- )` | ANS. Scientific notation: one digit before the point. | P W | forth |
 | `FSIN` |  | ANS. Primitive defined in C. | P W | forth |
 | `FSINCOS` |  | ANS. Primitive defined in C. | P W | forth |
 | `fsinh` | `( r -- r' )` | ANS. | P W | forth |
 | `ftan` | `( r -- r' )` | ANS. | P W | forth |
 | `ftanh` | `( r -- r' )` | ANS. | P W | forth |
-| `f~` | `( r1 r2 r3 -- f )` | ANS. r3 > 0: \|r1-r2\| < r3; r3 = 0: r1 = r2; r3 < 0: \|r1-r2\| < \|r3\| * (\|r1\|+\|r2\|). | P W | forth |
+| `f~` | `( r1 r2 r3 -- f )` | ANS. r3 > 0: \|r1-r2\| < r3; r3 = 0: the same bits (+0 and -0 differ, a NaN equals its own bits); r3 < 0: \|r1-r2\| < \|r3\| * (\|r1\|+\|r2\|). | P W | forth |
 | `get-current` | `( -- wid )` | ANS. | P W | forth |
 | `get-order` | `( -- widn .. wid1 n )` | ANS. | P W | forth |
 | `here` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
@@ -4098,6 +4104,7 @@ comme les primitives, avec leur code en C et en Forth.
 | `rename-file` | `( a n b m -- ior )` | ANS. | P - | forth |
 | `repeat` |  | ANS. | P W | forth |
 | `replaces` | `( a1 n1 a2 n2 -- )` | ANS. Gives the name a2 n2 the text a1 n1, for SUBSTITUTE. | P W | forth |
+| `represent` | `( a u -- n flag1 flag2 )` | ANS. The u first digits of r rounded (a tie to even), its exponent n (r = 0.ddd x 10^n), its sign and whether it is a number. Past 7 digits the digits are 0: a single float holds about 7, and the integer of 8 or 9 digits made from it in a single float would already be wrong. | P W | forth |
 | `required` | `( a n -- )` | ANS. | P - | forth |
 | `resize` | `( a n -- a ior )` | ANS. | P - | forth |
 | `resize-file` | `( ud fh -- ior )` | ANS. | P - | forth |
@@ -4160,7 +4167,7 @@ comme les primitives, avec leur code en C et en Forth.
 | `+field` | `( n1 n2 "name" -- n3 )` |  | P W | forth |
 | `2+` | `( n -- n )` | Adds 2 to a number. | P W | lugforth |
 | `2-` | `( n -- n )` | Subtracts 2 from a number. | P W | lugforth |
-| `>float` | `( a n -- r true \| false )` | The standard text of a float: the exponent may be left out, a blank text is 0. | P W | forth |
+| `>float` | `( a n -- r true \| false )` | The standard text of a float (12.6.1.0558): [sign] digits [. digits0] or [sign] . digits, then an exponent that may be left out: e E d D, or a sign alone, then digits0. A text of blanks is 0; any other blank makes it no float. | P W | forth |
 | `>name-length` | `( xt -- n )` | The length in bytes of the name of a definition. | - W |  |
 | `[defined]` | `( "name" -- f )` | True when the next word is found in the dictionary. Mostly used with [if]: [defined] foo [if] ... [then]. As the standard has it, the flag is left on the stack in any state: in a definition it is for a [if] (or [ [defined] foo ] literal). | P W | forth |
 | `[undefined]` | `( "name" -- f )` | True when the next word is not found in the dictionary: the reverse of [defined]. | P W | forth |
@@ -4187,6 +4194,7 @@ comme les primitives, avec leur code en C et en Forth.
 | `d>` | `( d d -- f )` | True when the signed double d1 is greater than d2. | P W | lugforth |
 | `default-key` | `( -- c )` | The standard input `key` of the platform, what `key` does by default. | P - | lugforth |
 | `default-type` | `( a n -- )` | The standard output `type` of the platform, what `type` does by default. | P - | lugforth |
+| `dffield:` | `( n1 "name" -- n2 )` |  | P W | forth |
 | `disc` | `( cx cy r -- )` | Fills a disc. | - W |  |
 | `dot` | `( x y -- )` | Draws a pixel. At the web prompt it opens the drawing area first. | - W |  |
 | `ed` | `( "file" -- )` | The text editor written in Forth. See the manual. | P - | apps |
@@ -4351,6 +4359,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `0` |  |  | P |
 | `0BRANCH` |  | Primitive defined in C. | P |
 | `1` |  |  | P |
+| `10^n` | `( k -- u )` |  | P |
 | `2^cell` | `( -- r )` |  | P |
 | `2value-sample` |  |  | P |
 | `:}?` | `( a n -- f )` |  | P |
@@ -4371,6 +4380,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `arrow` |  |  | P |
 | `autoexec` |  |  | P |
 | `banner-hidden` |  |  | P |
+| `bits-df` | `( u -- )` |  | P |
 | `block-data` |  |  | P |
 | `block-dirty` |  |  | P |
 | `boot-prompt` |  |  | P |
@@ -4441,6 +4451,13 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `default-prompt` |  |  | P |
 | `default-remember-filename` |  |  | P |
 | `definer` | `( a -- xt \| 0 )` | the colon definition that holds this address | P |
+| `df-bits` | `( F: r -- )` |  | P |
+| `df-e` |  |  | P |
+| `df-m` |  |  | P |
+| `df-round?` | `( m rest half -- f )` | the rest past the kept bits rounds m up: to the nearest, a tie to even | P |
+| `df-s` |  |  | P |
+| `df-tiny` | `( -- u )` | below the smallest normal single: a subnormal single or zero | P |
+| `df-x` |  |  | P |
 | `digit` | `( u -- c )` |  | P |
 | `digit-at` | `( a n -- d -1 \| 0 )` |  | P |
 | `digit-char` | `( n -- ch )` | The character of a digit 0 to 35: 0-9 then A-Z. | P |
@@ -4450,7 +4467,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `dlit` | `( lo hi -- )` |  | P |
 | `dn` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `dnum?` | `( a n -- lo hi f )` |  | P |
-| `do-local` | `( n -- )` |  | P |
+| `do-local` | `( n -- )` | + cell: no return address of a colon word | P |
 | `do-notfound` | `( a n -- )` |  | P |
 | `DOCOL` |  | Primitive defined in C. | P |
 | `DOCON` |  | Primitive defined in C. | P |
@@ -4484,7 +4501,11 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `evaluate-buffer` |  |  | P |
 | `evaluate-lines` | `( a n fh -- )` | the text a n, one line at a time: SOURCE is the line being read | P |
 | `EVALUATE1` | `( -- )` | Primitive defined in C. | P |
+| `f*10^` | `( n -- )` | in two steps past 10^30, where 10^n alone would overflow | P |
+| `f10^` | `( n -- )` | 10 to the power n, read as the text 1En: the nearest float | P |
 | `fbuf` |  |  | P |
+| `fbuf#` |  |  | P |
+| `fbuf-c` | `( i -- c )` |  | P |
 | `fdir` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `fexp10` | `( r -- r' n )` |  | P |
 | `file-end` |  |  | P |
@@ -4512,6 +4533,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `flood-fill` | `( x y w h -- )` | the area of the color at x y, inside w h, through flood-get and flood-span | P |
 | `flood-get` | `( x y -- $rrggbb )` | Deferred: how `flood-fill` reads a pixel (each sdl2.fs points it at its own reading before `paint`). | P |
 | `flood-span` | `( x y w -- )` | Deferred: how `flood-fill` fills a run of w pixels (`hline` in each sdl2.fs). | P |
+| `fmarker` | `( -- i )` | where the exponent starts (e E d D or a sign past the first char), else the length | P |
 | `fmode` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `fname` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `fork-size` | `( voc -- n )` | the primitives of C that are in this vocabulary | P |
@@ -4757,10 +4779,10 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `line-pos` |  |  | P |
 | `line-width` |  |  | P |
 | `loader-text?` | `( a -- f )` | A loader keeps its source as a string and gives it to evaluate: a address, n length, then evaluate or ['] evaluate. a points at the first literal. | P |
-| `local!` | `( n -- )` |  | P |
-| `local+!` | `( n -- )` |  | P |
+| `LOCAL!` |  |  | P |
+| `LOCAL+!` |  |  | P |
 | `local-op` |  |  | P |
-| `local@` | `( n -- )` |  | P |
+| `LOCAL@` |  |  | P |
 | `locals-area` |  |  | P |
 | `locals-capacity` |  | Constant, 1280. | P |
 | `locals-gap` |  |  | P |
@@ -4854,6 +4876,9 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `refill-file` | `( -- f )` | the next line of the file is the input: false at the end of the file | P |
 | `refill-keys` |  |  | P |
 | `remember-filename` | `( -- a n )` | Deferred word specifying the platform specific default snapshot filename. | P |
+| `rep-digits` | `( k -- N )` | r rounded to k digits, as an integer; rep-e set right | P |
+| `rep-e` |  |  | P |
+| `rep-text` | `( a u a' n' -- )` |  | P |
 | `restore-name` | `( a n -- )` | Restore a snapshot from a file. | P |
 | `run-lines` |  |  | P |
 | `S>FLOAT?` |  |  | P |

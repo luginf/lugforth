@@ -276,10 +276,72 @@ fvariable tfvar
   -0.4999e fround -0e f= assert  -0.5001e fround -1e f= assert  2.5e fround 2e f= assert ;
 : test-f~   1e 1e 0e f~ assert   1e 1.01e 0.1e f~ assert   1e 2e 0.1e f~ 0 =assert
             1e 1.001e -0.01e f~ assert ;
+: test-f~-exact   \ r3 = 0 compares the bits: +0 and -0 differ, a NaN equals itself
+  0e -0e 0e f~ 0 =assert  -0e -0e 0e f~ assert  0e 0e f/ fdup 0e f~ assert ;
 : test->float   s" 1.5" >float assert 1.5e f= assert
                 s" 2E1" >float assert 20e f= assert
                 s" abc" >float 0 =assert
-                s"  " >float assert 0e f= assert ;
+                s"  " >float assert 0e f= assert
+                s" " >float assert 0e f= assert ;
+\ the syntax of 12.6.1.0558, after to-float-test.4th of the Forth 2012 suite
+: test->float-syntax
+  s" ." >float 0 =assert  s" E" >float 0 =assert  s" .E" >float 0 =assert
+  s" .E-" >float 0 =assert  s" +" >float 0 =assert  s" -" >float 0 =assert
+  s" 9 " >float 0 =assert  s"  9" >float 0 =assert  s" 1e5x" >float 0 =assert
+  s" +1.5" >float assert 1.5e f= assert  s" .5" >float assert 0.5e f= assert
+  s" 5." >float assert 5e f= assert  s" 1.5d2" >float assert 150e f= assert
+  s" 1.5D2" >float assert 150e f= assert  s" 2-1" >float assert 0.2e f= assert
+  s" 2+1" >float assert 20e f= assert  s" 1e" >float assert 1e f= assert
+  s" 1E+2" >float assert 100e f= assert ;
+fvariable tfb
+: fbits ( F: r -- ) ( -- u ) tfb sf! tfb ul@ ;
+\ a literal is the nearest float, as strtof gives it (the digits were scaled in floats)
+: test-float-literals
+  +0e fbits 0 =assert  -0e fbits $80000000 =assert  +1.5e 1.5e f= assert
+  1.5e+2 150e f= assert
+  3.14159265e fbits $40490FDB =assert  1e-30 fbits $0DA24260 =assert
+  1e38 fbits $7E967699 =assert  1.17549435e-38 fbits $00800000 =assert
+  0.1e fbits $3DCCCCCD =assert  3.40282347e38 fbits $7F7FFFFF =assert ;
+: test-environment-floating
+  s" FLOATING" environment? assert assert  s" FLOATING-EXT" environment? assert assert
+  s" FLOATING-STACK" environment? assert 0> assert
+  s" MAX-FLOAT" environment? assert fbits $7F7FFFFF =assert ;
+create tdf 16 allot
+: tdf-bits ( a -- lo hi ) dup ul@ swap 4 + ul@ ;
+: test-df!   \ a single becomes the double of the same value, exactly
+  1e tdf df! tdf tdf-bits $3FF00000 =assert 0 =assert
+  0.1e tdf df! tdf tdf-bits $3FB99999 =assert $A0000000 =assert
+  -0e tdf df! tdf tdf-bits $80000000 =assert 0 =assert
+  1e-40 tdf df! tdf tdf-bits $37A16C20 =assert 0 =assert           \ a subnormal single
+  1e 0e f/ tdf df! tdf tdf-bits $7FF00000 =assert 0 =assert ;
+: tdf! ( lo hi -- ) tdf 4 + l! tdf l! ;
+: test-df@   \ a double is rounded to the nearest single, a tie to even
+  0 $3FF00000 tdf! tdf df@ 1e f= assert
+  $10000000 $3FF00000 tdf! tdf df@ 1e f= assert                    \ a tie: to even, down
+  $30000000 $3FF00000 tdf! tdf df@ fbits $3F800002 =assert         \ a tie: to even, up
+  $10000001 $3FF00000 tdf! tdf df@ fbits $3F800001 =assert         \ past the tie
+  0 $47F00000 tdf! tdf df@ fbits $7F800000 =assert                  \ 2^128: infinity
+  0 $36A00000 tdf! tdf df@ fbits $00000001 =assert                  \ 2^-149, the least
+  0 $36900000 tdf! tdf df@ fbits 0 =assert                          \ 2^-150: a tie, to 0
+  0 $80000000 tdf! tdf df@ fbits $80000000 =assert
+  0 $7FF80000 tdf! tdf df@ fdup f= 0 =assert                        \ a NaN
+  0.1e tdf df! tdf df@ 0.1e f= assert ;
+4 dffield: tdf-x drop
+: test-dfloat   1 dfloats 8 =assert  tdf dfloat+ tdf 8 + =assert
+  9 dfaligned 16 =assert  16 dfaligned 16 =assert  0 tdf-x 8 =assert ;
+create trep 12 allot
+: test-represent   \ after ak-fp-test.fth, and gforth for 0, -0 and the ties
+  1e trep 5 represent assert 0 =assert 1 =assert  trep 5 s" 10000" str= assert
+  -1e trep 5 represent assert assert 1 =assert  trep 5 s" 10000" str= assert
+  100e 3e f/ trep 5 represent assert 0 =assert 2 =assert  trep 5 s" 33333" str= assert
+  0.02e 3e f/ trep 5 represent assert 0 =assert -2 =assert  trep 5 s" 66667" str= assert
+  0e trep 3 represent assert 0 =assert 1 =assert  trep 3 s" 000" str= assert
+  -0e trep 3 represent assert assert 1 =assert
+  2.5e trep 1 represent assert 0 =assert 1 =assert  trep 1 s" 2" str= assert
+  1.5e trep 1 represent 2drop drop  trep 1 s" 2" str= assert
+  99999.7e trep 5 represent 2drop 6 =assert  trep 5 s" 10000" str= assert
+  pi trep 9 represent 2drop drop  trep 9 s" 314159300" str= assert
+  1e 0e f/ trep 3 represent 0 =assert 0 =assert 0 =assert  trep 3 s" Inf" str= assert ;
 : test-d>f   5 0 d>f 5e f= assert  -5 -1 d>f -5e f= assert ;
 : test-trig   0.5e fasin fsin 0.5e 0.001e f~ assert
               1e fatan 4e f* pi 0.001e f~ assert

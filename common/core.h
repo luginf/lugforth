@@ -82,41 +82,36 @@ static cell_t convert(const char *pos, cell_t n, cell_t base, cell_t *ret) {
   return -1;
 }
 
+// The text of a float literal: [sign] digits [. digits0] | [sign] . digits, then
+// e or E, [sign], digits0 (Forth 2012, 12.3.7). The digits are gathered in a
+// double and scaled by a power of ten in double, then rounded once to a float:
+// the float nearest to the text, as strtof gives it (but for a rare double rounding).
 static cell_t fconvert(const char *pos, cell_t n, float *ret) {
+  const char *end = pos + n;
+  cell_t negate = 0, digits = 0, exp_negate = 0, e = 0, scale = 0, k;
+  double m = 0, p = 1;
   *ret = 0;
-  cell_t negate = 0;
-  cell_t has_dot = 0;
-  cell_t exp = 0;
-  float shift = 1.0;
-  if (!n) { return 0; }
-  if (*pos == '-') { negate = -1; ++pos; --n; }
-  for (; n; --n) {
-    if (*pos >= '0' && *pos <= '9') {
-      if (has_dot) {
-        shift = shift * 0.1f;
-        *ret = *ret + (*pos - '0') * shift;
-      } else {
-        *ret = *ret * 10 + (*pos - '0');
-      }
-    } else if (*pos == 'e' || *pos == 'E') {
-      break;
-    } else if (*pos == '.') {
-      if (has_dot) { return 0; }
-      has_dot = -1;
-    } else {
-      return 0;
+  if (pos < end && (*pos == '-' || *pos == '+')) { negate = *pos == '-'; ++pos; }
+  for (; pos < end && *pos >= '0' && *pos <= '9'; ++pos, ++digits) {
+    if (m < 1e17) { m = m * 10 + (*pos - '0'); } else { ++scale; }
+  }
+  if (pos < end && *pos == '.') {
+    for (++pos; pos < end && *pos >= '0' && *pos <= '9'; ++pos, ++digits) {
+      if (m < 1e17) { m = m * 10 + (*pos - '0'); --scale; }
     }
-    ++pos;
   }
-  if (!n) { return 0; }  // must have E
-  ++pos; --n;
-  if (n) {
-    if (!convert(pos, n, 10, &exp)) { return 0; }
+  if (!digits) { return 0; }
+  if (pos >= end || (*pos != 'e' && *pos != 'E')) { return 0; }  // must have E
+  ++pos;
+  if (pos < end && (*pos == '-' || *pos == '+')) { exp_negate = *pos == '-'; ++pos; }
+  for (; pos < end && *pos >= '0' && *pos <= '9'; ++pos) {
+    if (e <= 128) { e = e * 10 + (*pos - '0'); }
   }
-  if (exp < -128 || exp > 128) { return 0; }
-  for (; exp < 0; ++exp) { *ret *= 0.1f; }
-  for (; exp > 0; --exp) { *ret *= 10.0f; }
-  if (negate) { *ret = -*ret; }
+  if (pos != end || e > 128) { return 0; }
+  scale += exp_negate ? -e : e;
+  for (k = scale < 0 ? -scale : scale; k > 0 && p < 1e300; --k) { p *= 10; }
+  m = scale < 0 ? m / p : m * p;
+  *ret = (float) (negate ? -m : m);
   return -1;
 }
 

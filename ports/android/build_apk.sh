@@ -48,7 +48,7 @@ $NDK/ndk-build -j"$(nproc)" NDK_PROJECT_PATH=$PWD/$O/ndk APP_BUILD_SCRIPT=$PWD/$
 
 # 2. lugforth as libmain.so
 mkdir -p $O/lib/$ABI
-$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/$TRIPLE$API-clang++ -shared -fPIC -x c++ -std=c++11 -O2 -w \
+$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/$TRIPLE$API-clang++ -shared -fPIC -x c++ -std=c++11 -O2 -fwrapv -w \
   -DLUGFORTH_MINIMAL -D__thread= -fno-exceptions -fno-stack-protector -I. -Iout \
   ports/android/app/native/main_android.cpp -o $O/lib/$ABI/libmain.so -static-libstdc++ -ldl -llog
 

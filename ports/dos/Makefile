@@ -42,7 +42,7 @@ DOSBOX ?= dosbox
 VERSION := $(shell sed -n "s/.*version='\([^']*\)'.*/\1/p" $(ROOT)/BUILD | head -1)
 REVISION := $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
 
-CFLAGS := -O2 -Wall -Werror -Wno-unused-function -Wno-unused-variable -Wno-missing-braces -std=gnu11 -march=i386 -mtune=i686 -I $(ROOT) -I $(OUT)
+CFLAGS := -O2 -fwrapv -Wall -Werror -Wno-unused-function -Wno-unused-variable -Wno-missing-braces -std=gnu11 -march=i386 -mtune=i686 -I $(ROOT) -I $(OUT)
 SOURCES := main.c files.h builtins.h video.h sb16.h $(ROOT)/ports/baremetal/builtins.h \
   $(ROOT)/ports/baremetal/screen.h $(ROOT)/ports/baremetal/input.h $(ROOT)/ports/baremetal/mixer.h \
   $(ROOT)/ports/baremetal/font8x8.h $(ROOT)/ports/baremetal/term.h

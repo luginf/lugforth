@@ -32,7 +32,7 @@ DIRTY := $(shell git status --porcelain --untracked-files=no 2>/dev/null)
 REVISION := $(shell git rev-parse HEAD 2>/dev/null || echo unknown)$(if $(DIRTY),-dirty)
 REVSHORT := $(shell git rev-parse --short=7 HEAD 2>/dev/null || echo unknown)$(if $(DIRTY),-dirty)
 
-CFLAGS := --target=wasm32 -mcpu=mvp -O2 -Wall -Werror -Wno-missing-braces -std=gnu11 \
+CFLAGS := --target=wasm32 -mcpu=mvp -O2 -fwrapv -Wall -Werror -Wno-missing-braces -std=gnu11 \
   -ffreestanding -nostdlibinc -fno-builtin -I include -I $(ROOT) -I $(OUT)
 # The module may grow its memory to 16 MiB, no more: the limit is in the module,
 # where wasm2c and wasm3 both enforce it.

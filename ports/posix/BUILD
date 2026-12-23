@@ -144,10 +144,14 @@ Alias('posix', ' '.join([
 ]))
 
 # The Forth 2012 test suite (Hayes, Gerry Jackson): not part of `posix` as it is not in this repository.
-# ninja forth2012 uses $F2012_DIR or clones it into out/forth2012-suite (network). See tools/forth2012_test.py.
+# ninja forth2012 uses $F2012_DIR or clones it into out/forth2012-suite (network). See tools/forth2012_test.py,
+# then the floating point tests (src/fp/) with tools/forth2012_fp.fs (an absolute folder: include is relative).
 OneShot('forth2012',
         '$dst/posix/lugforth',
-        'python3 $src/tools/forth2012_test.py $dst/posix/lugforth',
+        'python3 $src/tools/forth2012_test.py $dst/posix/lugforth && '
+        '$dst/posix/lugforth -e ": fp-dir s\\" $$(cd $${F2012_DIR:-$dst/forth2012-suite} && pwd)/src/fp/\\" ;" '
+        '-e "include $src/tools/forth2012_fp.fs" >$dst/tests/forth2012_fp.out 2>&1; '
+        'grep "forth2012 fp:" $dst/tests/forth2012_fp.out && grep -q "fp: all pass" $dst/tests/forth2012_fp.out',
         pool='console')
 
 OneShot('install',

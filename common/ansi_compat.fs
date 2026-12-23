@@ -212,6 +212,10 @@ forth definitions
    2dup s" MAX-U" str= if 2drop -1 -1 exit then
    2dup s" MAX-N" str= if 2drop -1 1 rshift -1 exit then
    2dup s" #LOCALS" str= if 2drop 16 -1 exit then   \ the room for locals (locals-capacity in locals.fs) holds at least 16
+   2dup s" FLOATING" str= if 2drop -1 -1 exit then
+   2dup s" FLOATING-EXT" str= if 2drop -1 -1 exit then
+   2dup s" FLOATING-STACK" str= if 2drop [ internals ] 'stack-cells [ forth ] @ -1 exit then   \ as deep as the data stack
+   2dup s" MAX-FLOAT" str= if 2drop 3.40282347e38 -1 exit then   \ the floats are single (4 bytes)
    2drop 0 ;
 
 ( Pseudo random numbers, a linear congruential generator )
@@ -353,12 +357,58 @@ fvariable f~a   fvariable f~b   fvariable f~c
 : 2^cell ( -- r ) 2e cell 8 * s>f f** ;
 : u>f ( u -- r ) dup 0< if 1 rshift s>f 2e f* else s>f then ;
 forth definitions internals
-\ r3 > 0: |r1-r2| < r3; r3 = 0: r1 = r2; r3 < 0: |r1-r2| < |r3| * (|r1|+|r2|).
+\ r3 > 0: |r1-r2| < r3; r3 = 0: the same bits (+0 and -0 differ, a NaN equals
+\ its own bits); r3 < 0: |r1-r2| < |r3| * (|r1|+|r2|).
 : f~ ( r1 r2 r3 -- f )
    f~c sf! f~b sf! f~a sf!
-   f~c sf@ f0= if f~a sf@ f~b sf@ f= exit then
+   f~c sf@ f0= if f~a ul@ f~b ul@ = exit then
    f~a sf@ f~b sf@ f- fabs
    f~c sf@ f0< if f~a sf@ fabs f~b sf@ fabs f+ f~c sf@ fabs f* else f~c sf@ then f< ;
+( The doubles of memory: DF! and DF@ write and read the 8 bytes of an IEEE )
+( double, low half first, while the float stack holds single floats. A single )
+( becomes a double exactly; a double is rounded to the nearest single. 32-bit )
+( arithmetic only, so that the web build, with 32-bit cells, runs it too. )
+internals definitions
+variable df-s   variable df-e   variable df-m   variable df-x
+: df-bits ( F: r -- ) ( -- u ) f~a sf! f~a ul@ ;
+: bits-df ( u -- ) ( F: -- r ) f~a l! f~a sf@ ;
+: df-round? ( m rest half -- f )   \ the rest past the kept bits rounds m up: to the nearest, a tie to even
+   2dup swap u< if 2drop drop -1 exit then  = swap 1 and 0<> and ;
+: df-tiny ( -- u )   \ below the smallest normal single: a subnormal single or zero
+   1 df-e @ -  dup 25 > if drop df-s @ exit then  >r   \ the shift
+   df-m @ $800000 or  dup r@ rshift  swap 1 r@ lshift 1- and   ( m' rest )
+   1 r> 1- lshift                                     ( m' rest half )
+   2dup = df-x @ 0<> and if swap 1+ swap then          \ a bit below the rest breaks a tie upwards
+   >r >r dup r> r> df-round? if 1+ then  df-s @ or ;
+forth definitions internals
+: df! ( a -- ) ( F: r -- )
+   df-bits dup $80000000 and df-s !  dup 23 rshift 255 and df-e !  $7FFFFF and df-m !
+   df-e @ 0= if
+      df-m @ 0= if 0 over l!  df-s @ swap 4 + l! exit then
+      1 df-e !  begin df-m @ $800000 and 0= while df-m @ 2* df-m !  -1 df-e +! repeat
+      df-m @ $7FFFFF and df-m !
+   then
+   df-e @ 255 = if 2047 else df-e @ 896 + then 20 lshift  df-s @ or  df-m @ 3 rshift or
+   over 4 + l!  df-m @ 7 and 29 lshift swap l! ;
+: df@ ( a -- ) ( F: -- r )
+   dup ul@ df-x !  4 + ul@
+   dup $80000000 and df-s !  dup 20 rshift 2047 and df-e !
+   $FFFFF and 3 lshift  df-x @ 29 rshift or df-m !  df-x @ $1FFFFFFF and df-x !
+   df-e @ 0= if df-s @ bits-df exit then                \ zero, or a double far below the singles
+   df-e @ 2047 = if                                    \ infinity or NaN (a NaN stays one)
+      df-x @ if df-m @ $400000 or df-m ! then
+      df-s @ $7F800000 or df-m @ or bits-df exit then
+   -896 df-e +!
+   df-e @ 255 < 0= if df-s @ $7F800000 or bits-df exit then   \ too big: infinity
+   df-e @ 1 < if df-tiny bits-df exit then
+   df-m @ dup df-x @ $10000000 df-round? if 1+ then
+   dup $800000 = if drop 0 1 df-e +! then              \ rounded up to the next power of two
+   df-e @ 23 lshift or df-s @ or bits-df ;
+: dfloat+ ( a -- a' ) 8 + ;
+: dfloats ( n -- n' ) 8 * ;
+: dfaligned ( a -- a' ) 7 + -8 and ;
+: dfalign ( -- ) here dfaligned here - allot ;
+: dffield: ( n1 "name" -- n2 ) dfaligned 8 +field ;
 internals definitions
 0 0 2value 2value-sample   0e fvalue fvalue-sample
 : does-like? ( xt xt' -- f ) over @ over @ = >r cell+ @ swap cell+ @ = r> and ;
@@ -375,16 +425,28 @@ forth definitions internals
 : f>d ( r -- d ) f>s s>d ;
 internals definitions
 create fbuf 80 allot
+variable fbuf#
+: fbuf-c ( i -- c ) fbuf + c@ ;
+: fmarker ( -- i )   \ where the exponent starts (e E d D or a sign past the first char), else the length
+   fbuf# @ dup 1 ?do i fbuf-c  dup [char] e = over [char] E = or over [char] d = or
+      over [char] D = or over [char] + = or swap [char] - = or if drop i unloop exit then loop ;
 forth definitions internals
-\ The standard text of a float: the exponent may be left out, a blank text is 0.
+\ The standard text of a float (12.6.1.0558): [sign] digits [. digits0] or [sign]
+\ . digits, then an exponent that may be left out: e E d D, or a sign alone,
+\ then digits0. A text of blanks is 0; any other blank makes it no float.
 : >float ( a n -- r true | false )
-   -trailing dup 0= if 2drop 0e -1 exit then
+   2dup -trailing nip 0= if 2drop 0e -1 exit then
    dup 78 > if 2drop 0 exit then
-   over c@ [char] + = if 1 /string then
-   fbuf swap dup >r cmove r>
-   fbuf over [char] e scan nip 0= if fbuf over [char] E scan nip 0= if
-      [char] e over fbuf + c! 1+ then then
-   fbuf swap s>float? ;
+   dup fbuf# !  fbuf swap cmove
+   fmarker  dup fbuf# @ = if
+      [char] e swap fbuf + c!  1 fbuf# +!                     \ no exponent: e
+   else dup fbuf-c  dup [char] d = swap [char] D = or if
+      [char] e swap fbuf + c!                                 \ d D: e
+   else dup fbuf-c  dup [char] + = swap [char] - = or if
+      dup >r fbuf + dup 1+ fbuf# @ r@ - cmove>
+      [char] e fbuf r> + c!  1 fbuf# +!                       \ a sign alone: e before it
+   else drop then then then
+   fbuf fbuf# @ s>float? ;
 internals definitions
 : fexp10 ( r -- r' n ) 0 >r
    fdup f0= if r> exit then
@@ -396,6 +458,36 @@ forth definitions internals
 \ Engineering notation: an exponent that is a multiple of 3.
 : fe. ( r -- ) fexp10 begin dup 3 mod while 1- >r 10e f* r> repeat
    >r <# #fs #> type [char] E emit r> . ;
+internals definitions
+: f10^ ( n -- ) ( F: -- r )   \ 10 to the power n, read as the text 1En: the nearest float
+   s>d tuck dabs <# #s rot sign [char] e hold [char] 1 hold #> s>float? drop ;
+: f*10^ ( n -- ) ( F: r -- r' )   \ in two steps past 10^30, where 10^n alone would overflow
+   dup 30 > if 30 f10^ f* 30 - then  dup -30 < if -30 f10^ f* 30 + then  f10^ f* ;
+: rep-text ( a u a' n' -- ) 2over bl fill  rot min >r swap r> move ;
+variable rep-e
+: 10^n ( k -- u ) 1 swap 0 ?do 10 * loop ;
+: rep-digits ( k -- N ) ( F: r -- )   \ r rounded to k digits, as an integer; rep-e set right
+   begin fdup dup 1- rep-e @ - f*10^ fround f>s           ( k N )
+      over 10^n over <= if drop 1 rep-e +! 0 else
+      over 1- 10^n over > if drop -1 rep-e +! 0 else -1 then then
+   until nip fdrop ;
+forth definitions internals
+\ The u first digits of r rounded (a tie to even), its exponent n (r = 0.ddd x
+\ 10^n), its sign and whether it is a number. Past 7 digits the digits are 0:
+\ a single float holds about 7, and the integer of 8 or 9 digits made from it in
+\ a single float would already be wrong.
+: represent ( a u -- n flag1 flag2 ) ( F: r -- )
+   fdup df-bits dup $7F800000 and $7F800000 = if
+      fdrop $7FFFFF and if s" NaN" else s" Inf" then rep-text 0 0 0 exit then
+   $80000000 and 0<> >r fabs  2dup [char] 0 fill
+   fdup f0= if fdrop 2drop 1 r> -1 exit then
+   fdup fexp10 rep-e ! fdrop                               \ a first guess of the exponent
+   7 min dup if
+      dup rep-digits swap                                  ( a N k )
+      begin dup while 1- >r  10 /mod swap [char] 0 +  2 pick r@ + c!  r> repeat
+      2drop drop
+   else fdrop drop then
+   rep-e @ 1+ r> -1 ;
 forth definitions internals
 
 ( Locals of Forth 2012: {: in | uninitialized -- out :} and LOCALS| )

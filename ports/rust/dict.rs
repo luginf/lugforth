@@ -177,57 +177,56 @@ pub unsafe fn convert(pos: *const u8, n: Cell, mut base: Cell) -> Option<Cell> {
     Some(if negate { ret.wrapping_neg() } else { ret })
 }
 
+// The text of a float literal, as fconvert of common/core.h: [sign] digits
+// [. digits0] | [sign] . digits, then e or E, [sign], digits0. Gathered in an f64,
+// scaled in f64, rounded once to an f32.
 pub unsafe fn fconvert(pos: *const u8, n: Cell) -> Option<f32> {
-    let mut s = core::slice::from_raw_parts(pos, n.max(0) as usize);
-    let (mut ret, mut shift) = (0.0f32, 1.0f32);
-    let (mut negate, mut has_dot) = (false, false);
-    if s.is_empty() {
-        return None;
-    }
-    if s[0] == b'-' {
-        negate = true;
-        s = &s[1..];
-    }
-    let mut i = 0;
-    while i < s.len() {
-        let c = s[i];
-        if c.is_ascii_digit() {
-            if has_dot {
-                shift *= 0.1;
-                ret += (c - b'0') as f32 * shift;
-            } else {
-                ret = ret * 10.0 + (c - b'0') as f32;
-            }
-        } else if c == b'e' || c == b'E' {
-            break;
-        } else if c == b'.' {
-            if has_dot {
-                return None;
-            }
-            has_dot = true;
-        } else {
-            return None;
-        }
+    let s = core::slice::from_raw_parts(pos, n.max(0) as usize);
+    let (mut i, mut negate, mut digits, mut scale) = (0usize, false, 0, 0 as Cell);
+    let mut m = 0.0f64;
+    if i < s.len() && (s[i] == b'-' || s[i] == b'+') {
+        negate = s[i] == b'-';
         i += 1;
     }
-    if i == s.len() {
+    while i < s.len() && s[i].is_ascii_digit() {
+        if m < 1e17 { m = m * 10.0 + (s[i] - b'0') as f64; } else { scale += 1; }
+        i += 1;
+        digits += 1;
+    }
+    if i < s.len() && s[i] == b'.' {
+        i += 1;
+        while i < s.len() && s[i].is_ascii_digit() {
+            if m < 1e17 { m = m * 10.0 + (s[i] - b'0') as f64; scale -= 1; }
+            i += 1;
+            digits += 1;
+        }
+    }
+    if digits == 0 || i >= s.len() || (s[i] != b'e' && s[i] != b'E') {
         return None; // must have E
     }
-    let rest = &s[i + 1..];
-    let mut exp: Cell = 0;
-    if !rest.is_empty() {
-        exp = convert(rest.as_ptr(), rest.len() as Cell, 10)?;
+    i += 1;
+    let mut exp_negate = false;
+    if i < s.len() && (s[i] == b'-' || s[i] == b'+') {
+        exp_negate = s[i] == b'-';
+        i += 1;
     }
-    if !(-128..=128).contains(&exp) {
+    let mut e: Cell = 0;
+    while i < s.len() && s[i].is_ascii_digit() {
+        if e <= 128 { e = e * 10 + (s[i] - b'0') as Cell; }
+        i += 1;
+    }
+    if i != s.len() || e > 128 {
         return None;
     }
-    for _ in exp..0 {
-        ret *= 0.1;
+    scale += if exp_negate { -e } else { e };
+    let mut p = 1.0f64;
+    let mut k = scale.abs();
+    while k > 0 && p < 1e300 {
+        p *= 10.0;
+        k -= 1;
     }
-    for _ in 0..exp {
-        ret *= 10.0;
-    }
-    Some(if negate { -ret } else { ret })
+    let v = if scale < 0 { m / p } else { m * p };
+    Some((if negate { -v } else { v }) as f32)
 }
 
 unsafe fn same(a: *const u8, b: *const u8, len: usize) -> bool {

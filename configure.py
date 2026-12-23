@@ -64,6 +64,7 @@ if LINUX:
 
 CFLAGS = CFLAGS_COMMON + CFLAGS_MINIMIZE + [
   '-std=c++11',
+  '-fwrapv',  # Forth wraps around: + - * negate lshift overflow modulo 2^cell, no UB
   '-Wall',
   '-Werror',
   '-no-pie',
@@ -378,7 +379,7 @@ rule compile_static
   description = MUSL_CC $in
   depfile = $out.d
   deps = gcc
-  command = $MUSL_CC -O2 -fno-tree-vectorize -fno-tree-slp-vectorize -w -DLUGFORTH_MINIMAL -DLUGFORTH_STATIC -I $src -I $dst -static -no-pie -fno-stack-protector -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--build-id=none -s $in -o $out -lm -MD -MF $depfile
+  command = $MUSL_CC -O2 -fwrapv -fno-tree-vectorize -fno-tree-slp-vectorize -w -DLUGFORTH_MINIMAL -DLUGFORTH_STATIC -I $src -I $dst -static -no-pie -fno-stack-protector -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--build-id=none -s $in -o $out -lm -MD -MF $depfile
 
 rule static_syms
   description = STATIC_SYMS $out
@@ -393,13 +394,13 @@ rule compile_static_sdl
   description = MUSL_CC (SDL2) $in
   depfile = $out.d
   deps = gcc
-  command = $MUSL_CC -O2 -fno-tree-vectorize -fno-tree-slp-vectorize -w -DLUGFORTH_MINIMAL -DLUGFORTH_STATIC -DLUGFORTH_STATIC_SDL -I $src -I $dst -static -no-pie -fno-stack-protector -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--build-id=none -s $in -o $out -L$dst/musl-deps/stage/usr/lib/x86_64-linux-gnu -L$dst/musl-deps/stage/usr/lib -lSDL2_mixer -lSDL2_ttf -lSDL2_image -lfreetype -lSDL2 -lasound -lXext -lX11 -lxcb -lXau -lm -pthread -MD -MF $depfile
+  command = $MUSL_CC -O2 -fwrapv -fno-tree-vectorize -fno-tree-slp-vectorize -w -DLUGFORTH_MINIMAL -DLUGFORTH_STATIC -DLUGFORTH_STATIC_SDL -I $src -I $dst -static -no-pie -fno-stack-protector -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--build-id=none -s $in -o $out -L$dst/musl-deps/stage/usr/lib/x86_64-linux-gnu -L$dst/musl-deps/stage/usr/lib -lSDL2_mixer -lSDL2_ttf -lSDL2_image -lfreetype -lSDL2 -lasound -lXext -lX11 -lxcb -lXau -lm -pthread -MD -MF $depfile
 
 rule cc_mingw
   description = MINGW_CC $in
   depfile = $out.d
   deps = gcc
-  command = $MINGW_CC -O2 -w -DLUGFORTH_CONSOLE -I $src -I $dst -MD -MF $depfile -c $in -o $out
+  command = $MINGW_CC -O2 -fwrapv -w -DLUGFORTH_CONSOLE -I $src -I $dst -MD -MF $depfile -c $in -o $out
 
 rule link_mingw
   description = MINGW_LINK $out

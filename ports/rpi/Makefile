@@ -47,7 +47,7 @@ VERSION := $(shell sed -n "s/.*version='\([^']*\)'.*/\1/p" $(ROOT)/BUILD | head 
 REVISION := $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
 
 ZOOM ?= 2
-CFLAGS := -DCON_ZOOM=$(ZOOM) --specs=picolibc.specs -mcpu=cortex-a53 -O2 -Wall -Werror -Wno-missing-braces \
+CFLAGS := -DCON_ZOOM=$(ZOOM) --specs=picolibc.specs -mcpu=cortex-a53 -O2 -fwrapv -Wall -Werror -Wno-missing-braces \
   -ffreestanding -fno-stack-protector -fno-exceptions -fno-omit-frame-pointer \
   -I $(ROOT) -I $(OUT)
 LDFLAGS := -nostartfiles -T rpi.ld -Wl,--no-warn-rwx-segments

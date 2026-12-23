@@ -578,6 +578,58 @@ de contrôle quand il le charge ; chaîner le suivant en mémoire pendant
 qu'il joue ne fait rien, et la chaîne s'arrête là. Chaîner avant le
 départ.
 
+## Flottants : les tests flottants de la suite Forth 2012 (2026-12-23)
+
+`ninja forth2012` lance aussi `src/fp/` de la suite, par
+`tools/forth2012_fp.fs` (en Forth, comme le veut `tools/` ;
+`paranoia.4th` est laissé de côté, il cherche pendant des minutes avec
+des flottants simples). Les lancer à la main a trouvé, et 2026.12.23.8 a
+corrigé :
+
+- `environment?` ne répondait pas à `FLOATING`, `FLOATING-EXT`,
+  `FLOATING-STACK` ni `MAX-FLOAT` : `ttester.fs` croyait qu'il n'y avait
+  pas de flottants et sautait ses propres vérifications flottantes. Un
+  fichier de tests peut passer en ne vérifiant rien.
+- Un littéral avec un `+` (`+0e`, `+1.5e`) n'était pas un nombre.
+- `>FLOAT` répondait vrai pour `.`, `E`, `+`, `-` et `9 ` (un blanc à
+  la fin). Seul un texte de blancs vaut 0 ; un blanc ailleurs en fait un
+  non-flottant. Un signe seul peut commencer l'exposant (`2-1` vaut 0.2),
+  et `d D` sont des exposants comme `e E`.
+- `F~` avec 0 compare les bits : `+0` et `-0` diffèrent, un NaN est égal
+  à lui-même.
+- `fconvert` mettait les chiffres à l'échelle en flottants simples, un
+  produit par `0.1f` par chiffre : `3.14159265e` était faux de 2 ulp,
+  `1e-30` de 8. Il les rassemble et les met à l'échelle dans un double,
+  puis arrondit une fois. Le même lecteur existe trois fois : `fconvert`
+  dans `common/core.h`, `fconvert` dans `ports/rust/dict.rs`, `FConvert`
+  dans `ports/web/web.template.js` : changer les trois ensemble.
+- `DF@ DF! DFLOAT+ DFLOATS DFALIGN DFALIGNED DFFIELD:` et `REPRESENT`
+  manquaient. `DF@` et `DF!` sont en Forth dans `common/ansi_compat.fs`,
+  construits à partir des bits en arithmétique 32 bits seulement, pour
+  que le build web (cellules de 32 bits) passe par le même code ;
+  vérifiés contre le C sur 20 000 valeurs. `REPRESENT` donne 7 chiffres
+  exacts, puis des zéros : l'entier de 8 ou 9 chiffres fait dans un
+  flottant simple est déjà faux.
+
+Trois échecs restent, écrits dans `tools/forth2012_fp.fs`, tous dus aux
+flottants simples : `d>f f>d` sur 52 bits, `1.00005E` lu 1.0000499, et
+`1.00000005960464477550e0`, à 1e-19 au-dessus d'une égalité entre deux
+simples : le double où il est lu tombe sur l'égalité, qui va au pair.
+gforth (des doubles) passe les trois.
+
+## C : un débordement signé est indéfini, Forth fait le tour (2026-12-23)
+
+`+ - * negate lshift` et `+loop` débordent exprès (Forth calcule modulo
+2^cellule), et en C c'est un comportement indéfini : clang et gcc font
+le tour aujourd'hui, mais peuvent supprimer un test qu'ils croient
+toujours vrai. Le noyau est compilé avec `-fwrapv` (`configure.py`, les
+Makefile de dos, efi, rpi, tic80, les scripts Android ; même vitesse,
+mesurée). Les builds gba, pico et esp32 viennent de leurs SDK et ne l'ont
+pas encore. UBSan (`-fsanitize=address,undefined`, puis
+`common/all_tests.fs`) ne trouve plus que ce qui est voulu : la division
+par zéro (SIGFPE devient un `throw`), les cellules mal alignées des
+tests de fautes, `F>S` d'un infini.
+
 ## FROUND : une égalité va à l'entier pair (2026-12-23)
 
 `FROUND` arrondit au plus proche, et le 12.3.2 de la norme dit lequel de
@@ -585,10 +637,9 @@ deux entiers aussi proches : celui dont le dernier bit est zéro, donc
 `2.5e` donne `2e`, `3.5e` `4e`, `-2.5e` `-2e` (gforth fait de même).
 Jusqu'à 2026.12.23.5 c'était `0.5e f+ floor` : 2.5e donnait 3e, et
 0.49999997e donnait 1e (la somme s'arrondit à 1). Les tests Forth 2012
-ne l'ont pas vu : `ninja forth2012` ne lance pas `src/fp/`, et
-`ak-fp-test.fth` y bute sur `df!` (Lugforth n'a pas de flottants
-doubles) bien avant ses lignes `FROUND`, dont le cas `2.5E` est de toute
-façon en commentaire. La calculatrice de `examples/utils/rpn` garde une
+ne l'ont pas vu : `ninja forth2012` ne lançait pas alors `src/fp/`, et
+`ak-fp-test.fth` y butait sur `df!` bien avant ses lignes `FROUND`,
+dont le cas `2.5E` est de toute façon en commentaire. La calculatrice de `examples/utils/rpn` garde une
 moitié qui s'éloigne de zéro, comme les calculatrices, dans son propre
 `f-round`.
 

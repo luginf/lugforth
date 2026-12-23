@@ -15,7 +15,7 @@ esac
 CXX=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/$TRIPLE-clang++
 [ -f out/gen/posix_boot.h ] || { echo "run ninja first (out/gen/posix_boot.h missing)"; exit 1; }
 mkdir -p out/android
-$CXX -x c++ -std=c++11 -O2 -w -DLUGFORTH_MINIMAL -D__thread= -fno-exceptions -fno-stack-protector \
+$CXX -x c++ -std=c++11 -O2 -fwrapv -w -DLUGFORTH_MINIMAL -D__thread= -fno-exceptions -fno-stack-protector \
   -ffunction-sections -fdata-sections -Wl,--gc-sections -s \
   -I. -Iout ports/posix/main.c -o out/android/lugforth-$ABI -static-libstdc++ -ldl
 ls -l out/android/lugforth-$ABI
