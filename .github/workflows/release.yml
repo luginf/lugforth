@@ -149,6 +149,8 @@ jobs:
           dist/lugforth -e include tools/pack_lib.fs -e pack-lib dist/lugforth-lib.zip bye
           cp dist/lugforth "dist/lugforth-full-$VERSION-linux-x86_64"
           dist/lugforth -e include tools/pack_lib.fs -e pack-append "dist/lugforth-full-$VERSION-linux-x86_64" bye
+          # the layer that runs lugforth programs under gforth, in one file (ports/gforth)
+          dist/lugforth -e include tools/pack_gforth.fs -e pack-gforth "dist/lugforth-gforth-$VERSION.fs" bye
           rm dist/lugforth
 
       - uses: actions/upload-artifact@v4

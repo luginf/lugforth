@@ -34,9 +34,12 @@ forth-wordlist set-current
    over c@ [char] / = if exit then
    pad 512 get-dir s" /" s+ 2swap s+ ;
 : ui-lib? ( a n -- f )   s" /liblugiup.so" s+ file-status nip 0= ;
+: ui-here ( -- a n )   \ the folder of this file (of the layer, that may have it as a section)
+   [defined] lug-dir [if] lug-dir [else] sourcefilename dirname [then]  dup 0= if 2drop s" ./" then ;
 : ui-find-dir ( -- a n )
    s" LUGFORTH_UI" getenv dup if dirname ui-abs exit then 2drop
-   sourcefilename dirname dup 0= if 2drop s" ./" then s" ../../out/iup" s+ 2dup ui-lib? if ui-abs exit then 2drop
+   ui-here s" ../../out/iup" s+ 2dup ui-lib? if ui-abs exit then 2drop
+   ui-here 2dup ui-lib? if ui-abs exit then 2drop   \ beside it: the one file of tools/pack_gforth.fs
    s" out/iup" 2dup ui-lib? if ui-abs exit then
    ." ui: liblugiup.so not found: make -C ports/iup, or set LUGFORTH_UI to the file" cr -1 throw ;
 

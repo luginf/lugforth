@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.23.5
+Lugforth v2026.12.23.6
 =:;============>>
 type 'info' for help
  ok
@@ -3286,7 +3286,10 @@ programme.fs` est la couche générale, qui le charge à `ui` (un
 écran ou `xvfb-run`). Le son et le minuteur de SDL2 n'y sont pas :
 `ports/gforth/audio_pipe.fs` donne `audio-queue` et les autres par un
 tube vers `aplay`, et `examples/music/sid/ui_sidplayer.fs` tourne
-dessus.
+dessus. La couche existe aussi en un seul fichier,
+`lugforth-gforth-VERSION.fs` parmi les fichiers d'une release (ou
+`make -C ports/gforth one`) : `gforth lugforth-gforth.fs programme.fs`,
+avec `liblugiup.so` à côté pour `ui`.
 
 ## Limites
 

@@ -3366,6 +3366,25 @@ thousandths.
   `gfx` loads `ports/posix/sdl2.fs` itself (its text is evaluated as is)
   after `common/flood.fs`, and `gfx-image gfx-sound gfx-font` the other
   SDL2 files. Tests: `make -C ports/gforth test`.
+  The source is in parts (2026.12.23.6): `lugforth.fs` reads `base.fs`
+  (no C, gforth 0.7.9 is enough), `ccall.fs` (the libcc bridge) or,
+  without gcc or with `LUGFORTH_NO_CC` set, `nocc.fs` (the few C calls
+  of the editors, said in gforth), then `redefine.fs` (`to`, `if`...
+  outside a definition, `>name`, `read-dir`, `key`, `terminate`);
+  `compat.fs`, the layer of `writhdeck-gforth.fs`, is merged into it.
+  `tools/pack_gforth.fs` (ANS Forth: lugforth, lugforth-mini, gforth give
+  the same bytes) makes `out/gforth/lugforth-gforth.fs`, one file to give
+  away (`make -C ports/gforth one`; attached to the release): the parts in
+  the place of their `lug-include` line, then `ui.fs`, the SDL2 files,
+  `lib/sdl2_abc.fs` and `audio_pipe.fs` as sections after a
+  `lug-skip-rest` line. `lug-load` copies a section to a file of
+  `$TMPDIR` (or `/tmp`), includes it and deletes it. A trap: reading the
+  section straight from the one file with `include-file` went wrong as
+  soon as libcc ran gcc inside it (`ui.fs`): the reading went on past
+  the end of the section. The likely cause, not checked: child processes
+  share the offset of the file. Copied alone into another folder, with
+  `liblugiup.so` beside it (`ui` looks there too), it passes the tests
+  of the layer and of `ui`.
   A trap: a personal startup file of gforth may leave its own wordlist as
   the current one, so `vocabulary posix` went there and `forth also posix`
   failed: the files start with `forth-wordlist set-current`.

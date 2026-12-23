@@ -3389,6 +3389,25 @@ position est `VALUE` en millièmes.
   `ports/posix/sdl2.fs` (son texte est évalué tel quel) après
   `common/flood.fs`, et `gfx-image gfx-sound gfx-font` les autres fichiers
   SDL2. Tests : `make -C ports/gforth test`.
+  La source est en parties (2026.12.23.6) : `lugforth.fs` lit `base.fs`
+  (sans C, gforth 0.7.9 suffit), `ccall.fs` (le pont libcc) ou, sans gcc
+  ou avec `LUGFORTH_NO_CC`, `nocc.fs` (les quelques appels C des
+  éditeurs, dits en gforth), puis `redefine.fs` (`to`, `if`... hors
+  définition, `>name`, `read-dir`, `key`, `terminate`) ; `compat.fs`, la
+  couche de `writhdeck-gforth.fs`, y est fondu. `tools/pack_gforth.fs`
+  (Forth ANS : lugforth, lugforth-mini et gforth donnent les mêmes
+  octets) fait `out/gforth/lugforth-gforth.fs`, un seul fichier à
+  distribuer (`make -C ports/gforth one` ; joint à la release) : les
+  parties à la place de leur ligne `lug-include`, puis `ui.fs`, les
+  fichiers SDL2, `lib/sdl2_abc.fs` et `audio_pipe.fs` en sections après
+  une ligne `lug-skip-rest`. `lug-load` recopie une section dans un
+  fichier de `$TMPDIR` (ou `/tmp`), l'inclut et l'efface. Un piège :
+  lire la section directement dans le fichier unique avec `include-file`
+  dérapait dès que libcc lançait gcc dedans (`ui.fs`) : la lecture
+  continuait au-delà de la fin de la section. Cause probable, non
+  vérifiée : les processus enfants partagent la position du fichier.
+  Copié seul dans un autre dossier, avec `liblugiup.so` à côté (`ui` y
+  cherche aussi), il passe les tests de la couche et de `ui`.
   Un piège : un fichier de démarrage personnel de gforth peut laisser sa
   propre liste de mots comme liste courante ; `vocabulary posix` y allait
   et `forth also posix` échouait : les fichiers commencent par

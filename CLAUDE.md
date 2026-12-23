@@ -35,7 +35,7 @@ leave changes in the working tree, and do not remind them that they can read the
     ninja posix-static-sdl                  # out/posix/lugforth-static-sdl: static musl binary with SDL2 + X11 inside (builds them first, see docs/en/dev/PORTS.md)
     ninja windows-mingw                     # out/windows-mingw/lugforth.exe with MinGW, tested under wine (see docs/en/dev/PORTS.md)
     ninja web                               # out/web: pages and lugforth.js; serve from there (python3 -m http.server)
-    make -C ports/gforth test               # the `ui` words under gforth 1.0 (ports/gforth/ui.fs); needs gcc, out/iup/liblugiup.so and xvfb-run
+    make -C ports/gforth test               # the gforth layer (ports/gforth/lugforth.fs and its parts, ui.fs) and its one file out/gforth/lugforth-gforth.fs (tools/pack_gforth.fs, `make -C ports/gforth one`); needs gcc, out/iup/liblugiup.so and xvfb-run
     make -C ports/iup test                  # out/iup/liblugiup.so (IUP fetched at a fixed commit) and the tests of the `ui` window words; needs a display or xvfb-run
     ANDROID_NDK_HOME=... ports/android/build_iup_apk.sh   # out/android/lugforth-iup.apk: the `ui` words in native Android widgets (IUP's Android driver, NDK and Go only; ports/android/README.md)
     make -C ports/iup windows               # out/iup/liblugiup.dll (MinGW); copy it beside out/windows-mingw/lugforth.exe, or LUGFORTH_UI, to test under wine
@@ -73,7 +73,7 @@ with `lugforth`, `lugforth-mini` and `gforth` when it is installed.
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of the manual (`Lugforth vYYYY.MM.DD.N`: in the chapters `docs/en/03_LEARN.md` and `docs/fr/03_LEARN_fr.md`, then rebuild `MANUAL.md`, see "The manual is built from chapters" below; also `docs/en/dev/MANUAL-FULL.md`). Now 2026.12.23.5 (2026-12-23). The release tag is
+under the revision), and the banner of the manual (`Lugforth vYYYY.MM.DD.N`: in the chapters `docs/en/03_LEARN.md` and `docs/fr/03_LEARN_fr.md`, then rebuild `MANUAL.md`, see "The manual is built from chapters" below; also `docs/en/dev/MANUAL-FULL.md`). Now 2026.12.23.6 (2026-12-23). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)

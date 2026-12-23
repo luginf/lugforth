@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.23.5
+Lugforth v2026.12.23.6
 =:;============>>
 type 'info' for help
  ok
@@ -3166,7 +3166,10 @@ found in `$LUGFORTH_UI`, else in `out/iup`. The file is a copy of
 program.fs` is the general layer, which loads it at `ui` (a display or `xvfb-run`).
 The sound and the timer of SDL2 are not there: `ports/gforth/audio_pipe.fs`
 gives `audio-queue` and the others through a pipe to `aplay`, and
-`examples/music/sid/ui_sidplayer.fs` runs on it.
+`examples/music/sid/ui_sidplayer.fs` runs on it. The layer exists in
+one file too, `lugforth-gforth-VERSION.fs` among the files of a
+release (or `make -C ports/gforth one`): `gforth lugforth-gforth.fs
+program.fs`, with `liblugiup.so` beside it for `ui`.
 
 ## Limits
 

@@ -886,7 +886,10 @@ not measured.
 `writhdeck file` at the prompt; tested with gforth 0.7.9). The files of
 `ports/posix` are not changed: the loader cuts the Forth text between
 `r|` and the closing bar, writes it to `/tmp/lugforth-gforth-body.fs`
-and includes it. `ports/gforth/compat.fs` supplies what gforth lacks:
+and includes it, on top of the gforth layer `ports/gforth/lugforth.fs`
+(since 2026.12.23.6; before, `compat.fs`, now merged into it). Without
+gcc, or with `LUGFORTH_NO_CC` set, the layer reads `nocc.fs` in place of
+the C calls of `ccall.fs`. It supplies what gforth lacks:
 the vocabularies `ansi internals posix termios`, `z"` and `z>s`,
 `bytes`, `sysfunc` (mapped to `sf-*` words: getenv, mkdir, chdir,
 getcwd, remove, rename, time), `readdir` / `.d_name` / `.d_type` over

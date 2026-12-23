@@ -24,8 +24,8 @@
 
 [undefined] psid-load [if] include psid.fs [then]
 [defined] c-library [if]   \ gforth: the window words and a sound through a pipe (ports/gforth)
-   require ../../../ports/gforth/ui.fs
-   require ../../../ports/gforth/audio_pipe.fs
+   [defined] lug-packed [if]   ui audio-pipe   \ through the layer, lugforth.fs or its one file
+   [else]  require ../../../ports/gforth/ui.fs  require ../../../ports/gforth/audio_pipe.fs  [then]
 [else]
 ui
 also gfx

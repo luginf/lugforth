@@ -15,7 +15,7 @@
 \ ed and writhdeck of Lugforth under gforth (tested with 0.7.9), from the files of editors/, unchanged:
 \   gforth ports/gforth/writhdeck-gforth.fs -e "writhdeck notes.txt"
 \ The editors are Forth source held in a string between r| and a vertical bar. The loader cuts that text out,
-\ writes it to a temporary file and includes it, on top of compat.fs (the ueForth words gforth lacks).
+\ writes it to a temporary file and includes it, on top of lugforth.fs (the layer: the words of lugforth gforth lacks).
 
 \ The directory of this file, with its final slash, to find the other files
 create here-dir 300 allot   0 value here-n
@@ -27,7 +27,7 @@ find-here
 
 : in-here ( a n -- a' n' )   here-dir here-n + swap dup >r cmove  here-dir here-n r> + ;
 
-s" compat.fs" in-here included
+s" lugforth.fs" in-here included   \ the gforth layer: it needs no gcc for the editors
 
 create ed-arg 256 allot   0 value ed-arg-n
 defer ed-go ( a n -- )
