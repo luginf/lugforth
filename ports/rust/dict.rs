@@ -1,4 +1,5 @@
 // Copyright 2026 Luginfo10
+// https://luginf.github.io/lugforth/
 // The dictionary and the outer interpreter, after common/core.h and common/bits.h of
 // µEforth (Copyright 2021 Bradley D. Nelson).
 //

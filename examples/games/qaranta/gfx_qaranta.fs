@@ -1,6 +1,7 @@
 #! /usr/bin/env lugforth
 
 \ Copyright 2026 Luginfo10
+\ https://luginf.github.io/lugforth/
 \
 \ QARANTA, its rules and its pieces: (c) 2026 Steve Gardner (explaya),
 \ https://qarantagame.itch.io/qaranta. This port (the whole folder

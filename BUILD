@@ -1,5 +1,6 @@
 # Copyright 2023 Bradley D. Nelson
 # Modifications Copyright 2026 Luginfo10
+# https://luginf.github.io/lugforth/
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,7 +15,7 @@
 # limitations under the License.
 
 SetVersions(
-    version='2026.12.23.6',
+    version='2026.12.23.7',
     date='2026-12-23',
     stable='7.0.9.0')
 

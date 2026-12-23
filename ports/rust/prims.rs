@@ -1,4 +1,5 @@
 // Copyright 2026 Luginfo10
+// https://luginf.github.io/lugforth/
 // The primitives, after common/primitives.h, calls.h and interp.h of
 // µEforth (Copyright 2021 Bradley D. Nelson), in the same order.
 //

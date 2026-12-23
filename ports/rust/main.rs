@@ -1,4 +1,5 @@
 // Copyright 2026 Luginfo10
+// https://luginf.github.io/lugforth/
 // The kernel in Rust, after common/*.h of µEforth (Copyright 2021 Bradley D. Nelson).
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
