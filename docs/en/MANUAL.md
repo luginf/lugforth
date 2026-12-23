@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.23.1
+Lugforth v2026.12.23.2
 =:;============>>
 type 'info' for help
  ok
@@ -3162,7 +3162,8 @@ gforth only has to call its functions, which its C interface does (gcc
 is needed when the program is loaded the first time). The library is
 found in `$LUGFORTH_UI`, else in `out/iup`. The file is a copy of
 `ports/posix/ui.fs` with the list of the functions in gforth's form;
-`make -C ports/gforth test` runs its tests (a display or `xvfb-run`).
+`make -C ports/gforth test` runs its tests; `gforth ports/gforth/lugforth.fs
+program.fs` is the general layer, which loads it at `ui` (a display or `xvfb-run`).
 The sound and the timer of SDL2 are not there: `ports/gforth/audio_pipe.fs`
 gives `audio-queue` and the others through a pipe to `aplay`, and
 `examples/music/sid/ui_sidplayer.fs` runs on it.

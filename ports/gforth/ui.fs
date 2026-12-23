@@ -26,6 +26,7 @@
 \ and everything after it is a copy of it.
 
 [undefined] c-library [if] .( ui.fs needs gforth 1.0 or later (c-library) ) cr abort [then]
+forth-wordlist set-current
 : ui ;
 
 ( ---- Finding the library ---- )

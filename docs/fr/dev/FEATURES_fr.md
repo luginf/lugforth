@@ -3377,3 +3377,31 @@ position est `VALUE` en millièmes.
   fenêtre et compteur vus sous Xvfb, échantillons cadencés en temps réel ;
   pas entendu avec un vrai aplay. Non testé : les widgets au-delà des
   tests, les autres lecteurs.
+
+- Une couche générale pour gforth (2026-12-23, `ports/gforth/lugforth.fs`) :
+  `gforth ports/gforth/lugforth.fs programme.fs` fait tourner beaucoup de
+  programmes de lugforth sous gforth 1.0.2. Elle donne les appels C par nom
+  (`z" nom" n sysfunc`, `shared-library`, par un seul pont libcc à 6
+  arguments entiers au plus : `snprintf` marche aussi), `z"`, les `r| r" r~`
+  sur plusieurs lignes, les vocabulaires (`posix`, `internals`...),
+  `rand-seed`/`random` (même suite), `defined?`, `ms-ticks` et quelques
+  autres. `ui` charge `ports/gforth/ui.fs`, `gfx` charge lui-même
+  `ports/posix/sdl2.fs` (son texte est évalué tel quel) après
+  `common/flood.fs`, et `gfx-image gfx-sound gfx-font` les autres fichiers
+  SDL2. Tests : `make -C ports/gforth test`.
+  Un piège : un fichier de démarrage personnel de gforth peut laisser sa
+  propre liste de mots comme liste courante ; `vocabulary posix` y allait
+  et `forth also posix` échouait : les fichiers commencent par
+  `forth-wordlist set-current`.
+  Essayé sans écran (SDL_VIDEODRIVER=dummy pour gfx, Xvfb pour ui), 8 à 12
+  secondes chacun, « tourne » voulant dire que la boucle principale est
+  atteinte sans erreur (aucun clic, aucune touche, rien vu pour la plupart) :
+  les programmes `ui_*.fs`, 15 sur 17 tournent (`ui_desktop.fs` emploie
+  `?do ... loop` hors définition, que gforth n'a pas ; `ui_filer.fs`
+  bute sur un autre `read-dir`), et les programmes `gfx_*.fs`, 26 sur 39
+  tournent. Les autres s'arrêtent sur des mots du boot de lugforth qui ne
+  sont pas dans la couche (`clear-to-eol`, `readdir`, `'tib`, `extend-line`,
+  `beep-volume`, les mots de sprites, le MIDI ALSA...). Pas fait : ce qui
+  demande le dictionnaire de lugforth (`see`, couches, `lib-needs`), les
+  arguments flottants des appels C, et les autres fichiers de `common/`
+  tels que le boot les lit.

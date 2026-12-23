@@ -3355,3 +3355,28 @@ thousandths.
   runs under gforth with it: window and counter seen under Xvfb, the
   samples paced in real time; not heard through a real aplay.
   Not tested: widgets beyond the tests, the other players.
+
+- A general layer for gforth (2026-12-23, `ports/gforth/lugforth.fs`):
+  `gforth ports/gforth/lugforth.fs program.fs` runs many lugforth programs
+  under gforth 1.0.2. It gives the C calls by name (`z" name" n sysfunc`,
+  `shared-library`, through one libcc bridge of up to 6 integer arguments:
+  `snprintf` works too), `z"`, the multi-line `r| r" r~`, the vocabularies
+  (`posix`, `internals`...), `rand-seed`/`random` (same sequence),
+  `defined?`, `ms-ticks` and a few more. `ui` loads `ports/gforth/ui.fs`,
+  `gfx` loads `ports/posix/sdl2.fs` itself (its text is evaluated as is)
+  after `common/flood.fs`, and `gfx-image gfx-sound gfx-font` the other
+  SDL2 files. Tests: `make -C ports/gforth test`.
+  A trap: a personal startup file of gforth may leave its own wordlist as
+  the current one, so `vocabulary posix` went there and `forth also posix`
+  failed: the files start with `forth-wordlist set-current`.
+  Tried headless (SDL_VIDEODRIVER=dummy for gfx, Xvfb for ui), 8 to 12
+  seconds each, "runs" meaning the main loop is reached with no error
+  (no click, no key, nothing seen for most): the `ui_*.fs` programs, 15 of 17
+  run (`ui_desktop.fs` uses `?do ... loop` outside a definition, which gforth
+  does not have; `ui_filer.fs` hits another `read-dir`), and the `gfx_*.fs`
+  programs, 26 of 39 run. The others stop on words of the lugforth boot that
+  are not in the layer (`clear-to-eol`, `readdir`, `'tib`, `extend-line`,
+  `beep-volume`, the sprite words, ALSA MIDI...). Not done: anything that
+  needs the dictionary of lugforth (`see`, layers, `lib-needs`), floating
+  arguments of C calls, and the other files of `common/` as the boot reads
+  them.
