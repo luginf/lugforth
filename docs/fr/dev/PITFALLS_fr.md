@@ -578,6 +578,20 @@ de contrôle quand il le charge ; chaîner le suivant en mémoire pendant
 qu'il joue ne fait rien, et la chaîne s'arrête là. Chaîner avant le
 départ.
 
+## FROUND : une égalité va à l'entier pair (2026-12-23)
+
+`FROUND` arrondit au plus proche, et le 12.3.2 de la norme dit lequel de
+deux entiers aussi proches : celui dont le dernier bit est zéro, donc
+`2.5e` donne `2e`, `3.5e` `4e`, `-2.5e` `-2e` (gforth fait de même).
+Jusqu'à 2026.12.23.5 c'était `0.5e f+ floor` : 2.5e donnait 3e, et
+0.49999997e donnait 1e (la somme s'arrondit à 1). Les tests Forth 2012
+ne l'ont pas vu : `ninja forth2012` ne lance pas `src/fp/`, et
+`ak-fp-test.fth` y bute sur `df!` (Lugforth n'a pas de flottants
+doubles) bien avant ses lignes `FROUND`, dont le cas `2.5E` est de toute
+façon en commentaire. La calculatrice de `examples/utils/rpn` garde une
+moitié qui s'éloigne de zéro, comme les calculatrices, dans son propre
+`f-round`.
+
 ## AppImage : une bibliothèque embarquée a ses dépendances (2026-12-01)
 
 L'AppImage contenait les bibliothèques SDL2 de Debian 10 mais pas ce

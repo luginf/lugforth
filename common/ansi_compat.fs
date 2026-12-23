@@ -322,7 +322,17 @@ forth definitions internals
 : ffield: ( n1 "name" -- n2 ) faligned sfloat +field ;
 : fvalue ( r "name" -- ) create sf, align does> sf@ ;
 : ftrunc ( r -- r' ) fdup f0< if fnegate floor fnegate else floor then ;
-: fround ( r -- r' ) 0.5e f+ floor ;
+\ "round to nearest" (12.3.2): of two integers as near, the one whose last bit is zero, the even
+\ one: 2.5e gives 2e, 3.5e 4e, -2.5e -2e; a negative r stays negative (-0.4e gives -0e)
+: fround ( r -- r' )
+  fdup f0< dup if fnegate then >r            \ worked on |r|, the sign put back at the end
+  fdup floor fswap fover f-                  ( below fraction )
+  fdup 0.5e f< if fdrop else
+    0.5e f> if 1e f+ else
+      fdup 2e f/ floor 2e f* fover f= 0= if 1e f+ then   \ a tie: the even one
+    then
+  then
+  r> if fnegate then ;
 : ftan ( r -- r' ) fsincos f/ ;
 : fatan ( r -- r' ) 1e fatan2 ;
 : fasin ( r -- r' ) fdup fdup f* 1e fswap f- fsqrt fatan2 ;

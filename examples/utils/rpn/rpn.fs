@@ -50,6 +50,12 @@ create mbuf 48 allot   variable mlen
 : msg-clear ( -- )   0 mlen ! ;
 
 ( ---- Numbers as text: six digits, no useless zeros ---- )
+\ the round of a calculator: a half goes away from zero (2.5 gives 3, -2.5 -3), as the RND of HP
+\ calculators; FROUND, the standard word, gives the even integer of a tie (2.5 gives 2)
+: f-round ( f: a -- b )
+   fdup f0< dup if fnegate then >r
+   fdup floor fswap fover f-  0.5e f< 0= if 1e f+ then
+   r> if fnegate then ;
 create fbuf 40 allot   variable flen
 : fc+ ( c -- )   fbuf flen @ + c!  1 flen +! ;
 create dg 8 allot
@@ -72,7 +78,7 @@ fvariable fx
       loop
    then then ;
 : mantissa ( -- )   \ the six digits in dg, the power in fe
-   fx f@ 1e5 f* fround f>d drop
+   fx f@ 1e5 f* f-round f>d drop
    dup 999999 > if drop 100000 1 fe +! then
    dup 100000 < if drop 100000 then
    0 <# # # # # # # #> dg swap move ;
@@ -223,7 +229,7 @@ variable kd                 \ the kind of the function running
    s" neg" ['] f-neg 1 rpn-op!   s" inv" ['] f-inv 1 rpn-op!
    s" sqr" ['] f-sqr 1 rpn-op!   s" sqrt" ['] fsqrt 1 rpn-op!
    s" abs" ['] fabs 1 rpn-op!    s" floor" ['] floor 1 rpn-op!
-   s" round" ['] fround 1 rpn-op!
+   s" round" ['] f-round 1 rpn-op!
    s" sin" ['] fsin 1 rpn-op!    s" cos" ['] fcos 1 rpn-op!
    s" tan" ['] ftan 1 rpn-op!
    s" ln" ['] fln 1 rpn-op!      s" exp" ['] fexp 1 rpn-op!

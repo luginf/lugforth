@@ -3396,14 +3396,20 @@ position est `VALUE` en millièmes.
   Essayé sans écran (SDL_VIDEODRIVER=dummy pour gfx, Xvfb pour ui), 8 à 12
   secondes chacun, « tourne » voulant dire que la boucle principale est
   atteinte sans erreur (aucun clic, aucune touche, rien vu pour la plupart) :
-  les programmes `ui_*.fs`, 15 sur 17 tournent (`ui_desktop.fs` emploie
-  `?do ... loop` hors définition, que gforth n'a pas ; `ui_filer.fs`
-  bute sur un autre `read-dir`), et les programmes `gfx_*.fs`, 29 sur 39
-  tournent (deux des autres sont des fichiers de données de
-  sprites, pas des programmes). Les derniers s'arrêtent sur les fichiers
-  abc et soundfont (`abc-parser`, `dump-file` : `gfx_roguelike`,
-  `gfx_pianoroll`), `assert` de `common/testing.fs` (`gfx_fm_tests`),
-  `edit-sprites` et la démo du tissu (ses flottants). `to` sur `wave` et
+  les programmes `ui_*.fs`, 16 sur 17 tournent (`ui_dials.fs` est une
+  bibliothèque, non comptée ; `ui_desktop.fs` va jusqu'à sa ligne 849 et
+  bute sur l'éditeur de ligne de lugforth, `le-place`), les programmes
+  `gfx_*.fs`, 30 sur 39 tournent (deux des autres sont des fichiers de
+  données de sprites, pas des programmes), et les 29 tests de
+  `make -C examples test-ports` passent tous. Les derniers s'arrêtent sur
+  les fichiers abc et soundfont (`abc-parser`, `dump-file` :
+  `gfx_roguelike`, `gfx_pianoroll`), `assert` de `common/testing.fs`
+  (`gfx_fm_tests`), `edit-sprites` et la démo du tissu (ses flottants).
+  La couche donne aussi `if do ?do begin case` hors définition (un
+  `:noname` compilé jusqu'au `then loop` ... qui lui répond, puis lancé :
+  un mot qui lit la suite, `char`, y lit quand il tourne, donc écrire
+  `[char]`), les `>name ( xt -- a n )` et `read-dir ( dh -- a n )` de
+  lugforth, `key` et `terminate` en defer, `info`. `to` sur `wave` et
   `beep-volume` (des réglages faits avec `create ... does> !`) marche par
   un `to` de la couche qui laisse les valeurs et les locales à celui de
   gforth ; `argc`, `argv` et `option?` comptent comme dans lugforth (0

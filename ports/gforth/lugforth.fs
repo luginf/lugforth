@@ -157,9 +157,42 @@ variable 'tib   variable #tib
 \ stores; gforth's own `to` only knows values and is kept for them (and for the locals)
 : to-c ( -- )   postpone to ; immediate
 : to-i ( "name" -- )   ['] to execute ;
-: setting? ( a n -- f )   2dup s" wave" capscompare 0= >r  s" beep-volume" capscompare 0= r> or ;
+: setting-code ( -- a|0 )   \ the does> code of the settings of sdl2.fs, once it is loaded (wave is one)
+   s" wave" find-name dup if name>interpret >does-code then ;
+: setting? ( nt -- f )   name>interpret >does-code  setting-code  dup 0<> >r  =  r> and ;
 : to ( "name" -- )
-   >in @ >r  parse-name 2dup setting? if
-      find-name name>interpret  r> drop  state @ if compile, else execute then exit
-   then
-   2drop  r> >in !  state @ if postpone to-c else to-i then ; immediate
+   >in @ >r  parse-name find-name dup if dup setting? if
+      name>interpret  r> drop  state @ if compile, else execute then exit
+   then then
+   drop  r> >in !  state @ if postpone to-c else to-i then ; immediate
+
+\ ---- if, do, begin... outside a definition, as lugforth allows (common/interpret_control.fs) ----
+\ An opener typed while interpreting starts a nameless definition; the closer that ends the outermost
+\ structure ends it and runs it. The values on the stack before stay there for it.
+0 value ic-on   0 value ic-depth
+: ic-semi ( -- )   postpone ; ;
+: ic-open ( -- )   state @ 0= if  :noname  -1 to ic-on  0 to ic-depth  then  ic-on if 1 +to ic-depth then ;
+: ic-close ( -- )   ic-on if  -1 +to ic-depth  ic-depth 0= if  0 to ic-on  ic-semi execute  then then ;
+: if   ic-open postpone if ; immediate
+: do   ic-open postpone do ; immediate
+: ?do   ic-open postpone ?do ; immediate
+: begin   ic-open postpone begin ; immediate
+: case   ic-open postpone case ; immediate
+: then   postpone then ic-close ; immediate
+: loop   postpone loop ic-close ; immediate
+: +loop   postpone +loop ic-close ; immediate
+: repeat   postpone repeat ic-close ; immediate
+: until   postpone until ic-close ; immediate
+: again   postpone again ic-close ; immediate
+: endcase   postpone endcase ic-close ; immediate
+
+\ ---- Words of the same name that lugforth defines its own way ----
+: >name ( xt -- a n )   >name dup if name>string else 0 then ;
+' read-dir constant std-read-dir
+create rd-buf 256 allot
+: read-dir ( dh -- a n )   \ the next name of the folder, 0 at the end
+   >r rd-buf 256 r> std-read-dir execute throw  if rd-buf swap else drop rd-buf 0 then ;
+' key  defer key  is key   \ a defer as in lugforth (key? type emit are already deferred in gforth)
+defer terminate ( n -- )   ' (bye) is terminate   \ a defer, as common/io.fs: a program may take it over
+: sf, ( r -- )   here 1 sfloats allot sf! ;
+: info ( -- )   cr ." gforth " version-string type ."  with the lugforth layer (ports/gforth/lugforth.fs)" cr ;

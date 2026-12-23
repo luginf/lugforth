@@ -88,6 +88,8 @@ s" 9 sqrt" ev  top$ s" 3" t$   s" neg" ev  top$ s" -3" t$   s" abs" ev  top$ s" 
 s" sqr" ev  top$ s" 9" t$   s" 4 inv" ev  top$ s" 0.25" t$
 s" 7 3 min" ev  top$ s" 3" t$   s" 7 3 max" ev  top$ s" 7" t$
 s" 2.5 floor" ev  top$ s" 2" t$   s" 2.5 round" ev  top$ s" 3" t$
+\ round is the calculator's (a half away from zero), not FROUND (a tie to the even)
+rpn-clear  s" 3.5 round" ev  top$ s" 4" t$   s" 2.5 neg round" ev  top$ s" -3" t$   s" 2.4 round" ev  top$ s" 2" t$  rpn-clear
 s" pi" ev  top$ s" 3.14159" t$
 s" 0 sin" ev  top$ s" 0" t$   s" 0 cos" ev  top$ s" 1" t$
 s" 1 exp ln" ev  top$ s" 1" t$   s" 100 log" ev  top$ s" 2" t$   s" 2 10^" ev  top$ s" 100" t$
@@ -118,7 +120,7 @@ char 5 rpn-key  rpn-return  rpn-depth @ 1 t=  top$ s" 5" t$   \ typed: it pushes
 rpn-return  rpn-depth @ 2 t=  top$ s" 5" t$  2 level$ s" 5" t$   \ nothing typed: it duplicates
 char 7 rpn-key  bl rpn-key  rpn-depth @ 3 t=  top$ s" 7" t$   \ the space is Enter too
 rpn-clear
-20 0 do char 1 rpn-key loop 5 0 do char 2 rpn-key loop  elen @ 20 t=   \ the entry stops at 20
+20 0 do [char] 1 rpn-key loop 5 0 do [char] 2 rpn-key loop  elen @ 20 t=   \ the entry stops at 20
 
 ( ---- The history ---- )
 rpn-reset  hist# @ 0 t=

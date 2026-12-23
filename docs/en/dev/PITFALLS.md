@@ -558,6 +558,19 @@ BCM2835 DMA (the Pi's sound): a channel copies a control block's
 NEXTCONBK when it loads the block; linking the next one in memory while
 it plays does nothing, and the chain ends there. Link before the start.
 
+## FROUND: a tie goes to the even integer (2026-12-23)
+
+`FROUND` rounds to nearest, and 12.3.2 of the standard says which of two
+integers as near: the one whose last bit is zero, so `2.5e` gives `2e`,
+`3.5e` `4e`, `-2.5e` `-2e` (gforth does the same). Until 2026.12.23.5
+it was `0.5e f+ floor`: 2.5e gave 3e, and 0.49999997e gave 1e (the sum
+rounds up to 1). The Forth 2012 tests did not see it: `ninja forth2012`
+does not run `src/fp/`, and `ak-fp-test.fth` there stops at `df!`
+(Lugforth has no double floats) long before its `FROUND` lines, whose
+`2.5E` case is commented out anyway. The calculator of
+`examples/utils/rpn` keeps a half going away from zero, as calculators
+do, in its own `f-round`.
+
 ## AppImage: a bundled library needs its own dependencies (2026-12-01)
 
 The AppImage carried Debian 10's SDL2 libraries but not what they need:

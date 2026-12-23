@@ -3371,14 +3371,20 @@ thousandths.
   failed: the files start with `forth-wordlist set-current`.
   Tried headless (SDL_VIDEODRIVER=dummy for gfx, Xvfb for ui), 8 to 12
   seconds each, "runs" meaning the main loop is reached with no error
-  (no click, no key, nothing seen for most): the `ui_*.fs` programs, 15 of 17
-  run (`ui_desktop.fs` uses `?do ... loop` outside a definition, which gforth
-  does not have; `ui_filer.fs` hits another `read-dir`), and the `gfx_*.fs`
-  programs, 29 of 39 run (two of the others are sprite data files, not
-  programs). The rest stop on the abc and soundfont files (`abc-parser`,
+  (no click, no key, nothing seen for most): the `ui_*.fs` programs, 16 of
+  17 run (`ui_dials.fs` is a library, not counted; `ui_desktop.fs` gets to
+  its line 849 and stops on the line editor of lugforth, `le-place`), the
+  `gfx_*.fs` programs, 30 of 39 run (two of the others are sprite data
+  files, not programs), and the 29 tests of `make -C examples test-ports`
+  all pass. The rest stop on the abc and soundfont files (`abc-parser`,
   `dump-file`: `gfx_roguelike`, `gfx_pianoroll`), `assert` of
   `common/testing.fs` (`gfx_fm_tests`), `edit-sprites` and the cloth demo
-  (its floats). `to` on `wave` and `beep-volume` (settings made with
+  (its floats). The layer also gives `if do ?do begin case` outside a
+  definition (a `:noname` compiled up to the matching `then loop` ...,
+  then run: a parsing word inside one, `char`, parses when it runs, so
+  write `[char]`), the `>name ( xt -- a n )` and `read-dir ( dh -- a n )`
+  of lugforth, `key` and `terminate` as defers, `info`.
+  `to` on `wave` and `beep-volume` (settings made with
   `create ... does> !`) works through a `to` of the layer that leaves the
   values and the locals to gforth's; `argc`, `argv` and `option?` count as
   in lugforth (0 the interpreter, 1 the program, then its arguments). Not done: anything that

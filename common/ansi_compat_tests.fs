@@ -263,6 +263,16 @@ fvariable tfvar
 : test-f@   3e tfvar f! tfvar f@ 3e f= assert ;
 : test-ftrunc   -2.5e ftrunc -2e f= assert  2.5e ftrunc 2e f= assert ;
 : test-fround   2.4e fround 2e f= assert  2.6e fround 3e f= assert ;
+: test-fround-ties   \ round to nearest, a tie to the even integer (12.3.2)
+  0.5e fround 0e f= assert  1.5e fround 2e f= assert  2.5e fround 2e f= assert  3.5e fround 4e f= assert
+  -0.5e fround 0e f= assert  -1.5e fround -2e f= assert  -2.5e fround -2e f= assert  -3.7e fround -4e f= assert
+  0.49999997e fround 0e f= assert   \ 0.5e f+ floor gave 1e here
+  -0.4e fround 1e fswap f/ f0< assert   \ -0e: the sign stays
+  8388609e fround 8388609e f= assert  1e30 fround 1e30 f= assert ;
+\ the cases of ak-fp-test.fth (the Forth 2012 suite, fp/), its 2.5E line included
+: test-fround-ak
+  2e fround 2e f= assert  1.5e fround 2e f= assert  1.4999e fround 1e f= assert
+  -0.4999e fround -0e f= assert  -0.5001e fround -1e f= assert  2.5e fround 2e f= assert ;
 : test-f~   1e 1e 0e f~ assert   1e 1.01e 0.1e f~ assert   1e 2e 0.1e f~ 0 =assert
             1e 1.001e -0.01e f~ assert ;
 : test->float   s" 1.5" >float assert 1.5e f= assert
