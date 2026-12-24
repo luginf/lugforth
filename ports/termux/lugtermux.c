@@ -98,6 +98,7 @@ static intptr_t button_bg = -1, button_fg = -1;
 static int dark = -1, wide_dp = 360, high_dp = 700, landscape;
 static double density = 2.75;
 static int calls = -1, events = -1;   // the two sockets
+static int last_bid = -1, spare_bid = -1;   // the picture shared last, and whether it only waits: drop_buffer
 
 static long long ms_now(void) {
   struct timespec t;
@@ -210,7 +211,7 @@ static char *string_of(const char *p) {   // a JSON string as UTF-8, to be freed
 static void lost(void) {   // the plugin left: every window is closed, for Forth too
   if (calls >= 0) { close(calls); }
   if (events >= 0) { close(events); }
-  calls = events = -1;
+  calls = events = last_bid = spare_bid = -1;
   for (int i = 0; i < ALL_WINDOWS; ++i) {
     Window *w = &windows[i];
     if (w->used && w->shown) { push(i, CLOSE_ID); }
@@ -312,6 +313,15 @@ static const char *call_it(int *passed) {   // its answer, there until the next 
   answer = calls >= 0 ? message(calls, passed) : 0;
   if (!answer) { if (calls >= 0) { lost(); } answer = text_of("", 0); }
   return answer;
+}
+// The plugin joins the descriptor of the picture it shared last to all its later answers
+// (LocalSocket of Android never forgets setFileDescriptorsForSend). Once that picture is deleted
+// an answer fails with "Bad file descriptor", when its number is not taken again, and the
+// connection ends: the last picture is kept until a newer one is shared.
+static void drop_buffer(int bid) {
+  if (bid < 0 || calls < 0) { return; }
+  if (bid == last_bid) { spare_bid = bid; return; }
+  method("deleteBuffer"); with_int("bid", bid); send_it();
 }
 static void about(int win, int view, const char *name) {
   method(name); with_int("aid", windows[win].aid); with_int("id", view);
@@ -433,7 +443,7 @@ static void forget_window(int win) {
   Window *o = &windows[win];
   if (!o->used) { return; }
   if (o->aid >= 0 && calls >= 0) { method("finishActivity"); with_int("aid", o->aid); send_it(); }
-  if (o->bid >= 0 && calls >= 0) { method("deleteBuffer"); with_int("bid", o->bid); send_it(); }
+  drop_buffer(o->bid);
   if (o->shared) { munmap(o->shared, 4 * (size_t) o->bw * o->bh); }
   for (Widget **at = &living; *at;) {
     Widget *w = *at;
@@ -779,10 +789,13 @@ static int buffer(int w, int h, unsigned char **shared) {   // a picture shared 
   int bid = number(call_it(&fd), -1);
   *shared = 0;
   if (fd < 0) { return -1; }
+  int spare = spare_bid;
+  last_bid = bid; spare_bid = -1;
+  drop_buffer(spare);
   size_t n = 4 * (size_t) w * h;
   void *at = mmap(0, n, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
   close(fd);
-  if (at == MAP_FAILED) { return -1; }
+  if (at == MAP_FAILED) { drop_buffer(bid); return -1; }
   *shared = (unsigned char *) at;
   return bid;
 }
@@ -1181,7 +1194,7 @@ static void draw(void) {   // the canvas of the current window
     memcpy(o->shared, pixels, 4 * (size_t) width * height);
     method("blitBuffer"); with_int("bid", o->bid); send_it();
     show_buffer(current, o->canvas->view, o->bid);
-    if (old >= 0) { method("deleteBuffer"); with_int("bid", old); send_it(); }
+    drop_buffer(old);
     return;
   }
   if (!o->shared) { return; }

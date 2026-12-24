@@ -2566,6 +2566,29 @@ engine in standard Forth (`rpn.fs`) and three front ends, the terminal
   - `rpn_minos.fs` of forth-is-fun now draws the same calculator with
     MINOS2 (the engine and pad copied in `gforth/rpn/`).
 
+## The list of the games (examples/games/ui_games.fs) - 2026-12-24
+
+A window with a button for each game made with the `ui` words (chess,
+draughts, Reversi, QARANTA, Hexxataxx, Halebarde, Pig); in Termux the
+command `lugforth-games`. The files of the games are included as they
+are, inside the action of the button: their window opens beside the
+list, their `ui-run` returns at once, and their `bye` does nothing.
+
+- One game at a time: they share one Forth, and `ui_prefs.fs` keeps the
+  name of one program only (two games would mix their settings).
+- A game takes 100 to 600 KB of the 10 MB: the next one takes the place
+  of the last (`games-forget`), whose window, actions and timers are
+  gone. This holds while the games define words only in `forth`.
+- `ui_halebarde.fs` changes its language by making its window again
+  after its `ui-run`: from the list that had already returned, so it now
+  does it at once (`again-here`).
+- A new game: a line `game:`, a word, a button, `#g` and `g-games` in
+  the tests, and the loop of `ports/termux/install.sh`.
+- Tested: `ui_games_tests.fs` opens and closes each game twice, with IUP
+  (`make -C ports/iup test`) and the false plugin of Termux
+  (`make -C ports/termux test`), and by hand on a phone. Not tried:
+  Windows, Haiku, the web.
+
 ## Halebarde et Gonfanon (examples/games/halebarde) - 2026-12-16
 
 The board game of Éric Forgeot, rewritten from scratch from the Python

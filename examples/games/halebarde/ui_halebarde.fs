@@ -436,7 +436,14 @@ defer next-tick
 \ Here ui-run ends and the end of this file builds the window again;
 \ gfx_halebarde.fs makes its menus again in the window it has.
 0 value rebuild
+\ Started from another ui program (../ui_games.fs) its ui-run has returned long ago:
+\ ui-quit closes only its window, which is built again here.
+defer again-here   ' noop is again-here
+[defined] ui-main [if]
+: relaunch ( -- )   ui-this ui-main <>  -1 to rebuild  ui-quit  if again-here then ;
+[else]
 : relaunch ( -- )   -1 to rebuild  ui-quit ;
+[then]
 defer relabel   ' relaunch is relabel
 : lang! ( n -- )
    dup lang = if drop ticks exit then
@@ -574,6 +581,7 @@ On traverse ses pions, pas ceux de l'adversaire.|
    turn-rule s" rule" pref@  dup 0 4 within if to turn-rule else drop then ;
 \ the window again, in the other language: the game goes on where it was
 : again ( -- )   begin rebuild while  0 to rebuild  build refresh ticks tick ui-run  repeat ;
+' again is again-here
 
 [defined] halebarde-no-run [if] [else]
 ms-ticks halebarde-seed !

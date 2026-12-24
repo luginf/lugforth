@@ -11,13 +11,13 @@ CC := $(shell command -v clang || echo gcc)
 FAKE = PATH=$(OUT)/bin:$$PATH LUGFORTH=$(LUGFORTH) MOCK=$(abspath mock_plugin.fs) \
   LUGFORTH_LIB=$(abspath ../../lib) FAKE_LOG=$(OUT)/fake.log
 
-.PHONY: all test test-forth test-ui test-ui-all fakes
+.PHONY: all test test-forth test-ui test-ui-all test-games fakes
 all: $(LIB)
 $(LIB): lugtermux.c ../iup/canvas.h ../iup/pixels.h ../baremetal/font8x8.h
 	@mkdir -p $(OUT)
 	$(CC) -Wall -Wextra -O2 -shared -fPIC -o $@ lugtermux.c -lz
 
-test: test-forth test-ui test-ui-all
+test: test-forth test-ui test-ui-all test-games
 fakes:
 	@mkdir -p $(OUT)/bin
 	@install -m 755 fake/am $(OUT)/bin/am   # copies: a patch or a file manager may lose the x bit
@@ -34,3 +34,8 @@ test-ui-all: fakes $(LIB)
 	@mkdir -p ../../out/iup
 	$(FAKE) MOCK_LOG=$(OUT)/mock_all.log MOCK_SECONDS=30 LUGFORTH_UI=$(LIB) \
 	  timeout -s KILL 40 sh -c 'cd ../iup && exec $(LUGFORTH) -e : skip-desktop ";" include tests.fs' </dev/null
+
+test-games: fakes $(LIB)   # opens and closes each game of the list lugforth-games, twice
+	@mkdir -p $(OUT)/home
+	$(FAKE) MOCK_LOG=$(OUT)/mock_games.log MOCK_SECONDS=40 LUGFORTH_UI=$(LIB) LUGFORTH_HOME=$(OUT)/home \
+	  timeout -s KILL 50 $(LUGFORTH) ../../examples/games/ui_games_tests.fs </dev/null

@@ -92,6 +92,11 @@ the phone taught:
 - The picture of the canvas is shared memory: `addBuffer` passes its
   descriptor with the first byte of the answer, read with `recvmsg`.
   The false plugin answers -1 there: only the phone shows a canvas.
+- The picture shared last must not be deleted: the plugin joins its
+  descriptor to all its later answers (`LocalSocket` of Android never
+  forgets `setFileDescriptorsForSend`). Once it is closed an answer
+  fails ("Bad file descriptor") if its number was not taken again, and
+  the connection ends, now and then. `drop_buffer` waits for a newer one.
 - The `config` event (the phone turned) names no window.
 - `getDimensions` gives 0 before the first layout, and may change after
   it: asked again 0.5 s later.
@@ -116,9 +121,13 @@ Tried on the phone (2026-12-24):
   the window swept away from the recent apps.
 - Only seen to open and show well, not really used: chess, Qaranta, the
   calculator, `ui_filer`, `ui_live`, `ui_widgets`.
-- Not tried: the sound players, the other games, the permissions
-  (location, camera, SMS), and `install.sh` with its lines for
-  `liblugtermux.so` (the same commands were typed by hand).
+- `install.sh` (2026.12.24.7): the library built, the old link removed,
+  Reversi opened from the clone.
+- `lugforth-games` (2026.12.24.8): the seven games opened from the list
+  and closed by Back, a move at chess, the other language of Halebarde;
+  Hexxataxx then Halebarde 8 times in a row.
+- Not tried: the sound players, the permissions
+  (location, camera, SMS).
 
 ## Bare-metal AArch64 (ports/rpi) and shared code (ports/baremetal)
 

@@ -2551,6 +2551,30 @@ moteur en Forth standard (`rpn.fs`) et trois fronts, le terminal
   couleur. Mots nouveaux dans IUP, posix, web et Haiku (Haiku et web non
   testés).
 
+## La liste des jeux (examples/games/ui_games.fs) - 2026-12-24
+
+Une fenêtre avec un bouton par jeu fait avec les mots `ui` (échecs,
+dames, Reversi, QARANTA, Hexxataxx, Halebarde, Pig); dans Termux, la
+commande `lugforth-games`. Les fichiers des jeux sont inclus tels quels,
+dans l'action du bouton: leur fenêtre s'ouvre à côté de la liste, leur
+`ui-run` revient aussitôt, et leur `bye` ne fait rien.
+
+- Un jeu à la fois: ils partagent un seul Forth, et `ui_prefs.fs` ne
+  garde le nom que d'un programme (deux jeux mêleraient leurs réglages).
+- Un jeu prend 100 à 600 Ko sur les 10 Mo: le suivant prend la place du
+  dernier (`games-forget`), dont la fenêtre, les actions et les minuteurs
+  ont disparu. Cela tient tant que les jeux ne définissent des mots que
+  dans `forth`.
+- `ui_halebarde.fs` change de langue en refaisant sa fenêtre après son
+  `ui-run`: depuis la liste, celui-ci était déjà revenu; il la refait
+  donc tout de suite (`again-here`).
+- Un jeu de plus: une ligne `game:`, un mot, un bouton, `#g` et `g-games`
+  dans les tests, et la boucle de `ports/termux/install.sh`.
+- Testé: `ui_games_tests.fs` ouvre et ferme chaque jeu deux fois, avec
+  IUP (`make -C ports/iup test`) et le faux plugin de Termux
+  (`make -C ports/termux test`), et à la main sur un téléphone. Pas
+  essayé: Windows, Haiku, le web.
+
 ## Halebarde et Gonfanon (examples/games/halebarde) - 2026-12-16
 
 Le jeu de plateau d'Éric Forgeot, récrit de zéro d'après le

@@ -100,6 +100,12 @@ marche, et ce que le téléphone a appris:
 - L'image de la toile est en mémoire partagée: `addBuffer` passe son
   descripteur avec le premier octet de la réponse, lu par `recvmsg`. Le
   faux plugin répond -1: seul le téléphone montre une toile.
+- La dernière image partagée ne doit pas être effacée: le plugin joint
+  son descripteur à toutes ses réponses suivantes (`LocalSocket`
+  d'Android n'oublie jamais `setFileDescriptorsForSend`). Une fois fermé,
+  une réponse échoue ("Bad file descriptor") si son numéro n'a pas été
+  repris, et la connexion s'arrête, de temps en temps. `drop_buffer`
+  attend qu'il y en ait une plus récente.
 - L'événement `config` (téléphone tourné) ne nomme pas de fenêtre.
 - `getDimensions` donne 0 avant la première mise en page, et peut changer
   après: redemandé 0,5 s plus tard.
@@ -126,9 +132,13 @@ Essayé sur le téléphone (2026-12-24):
   récentes.
 - Seulement ouverts, bien affichés, pas vraiment utilisés: les échecs,
   Qaranta, la calculatrice, `ui_filer`, `ui_live`, `ui_widgets`.
-- Pas essayés: les lecteurs de musique, les autres jeux, les permissions
-  (position, appareil photo, SMS), et `install.sh` avec ses lignes pour
-  `liblugtermux.so` (les mêmes commandes ont été tapées à la main).
+- `install.sh` (2026.12.24.7): la bibliothèque compilée, l'ancien lien
+  enlevé, Reversi ouvert depuis le clone.
+- `lugforth-games` (2026.12.24.8): les sept jeux ouverts depuis la liste
+  et fermés par Retour, un coup aux échecs, l'autre langue de Halebarde;
+  Hexxataxx puis Halebarde 8 fois de suite.
+- Pas essayés: les lecteurs de musique, les permissions
+  (position, appareil photo, SMS).
 
 ## AArch64 en matériel nu (ports/rpi) et code partagé (ports/baremetal)
 

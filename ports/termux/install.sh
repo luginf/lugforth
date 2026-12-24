@@ -66,4 +66,15 @@ sh tools/release_lib.sh "$PREFIX/share/lugforth/lib"
 clang -O2 -shared -fPIC -o "$PREFIX/lib/liblugtermux.so" ports/termux/lugtermux.c -lz
 # the link of 2026.12.24.6, no longer needed; a real liblugiup.so is left alone
 [ "$(readlink "$PREFIX/lib/liblugiup.so")" != liblugtermux.so ] || rm "$PREFIX/lib/liblugiup.so"
+# lugforth-games: the list of the games made with the ui words; copied, the clone may go
+games="$PREFIX/share/lugforth/games"
+rm -rf "$games"
+mkdir -p "$games"
+cp examples/games/ui_games.fs examples/games/ui_prefs.fs examples/games/board_themes.fs "$games"
+for game in chess draughts reversi qaranta hexxataxx halebarde pig; do
+  cp -r "examples/games/$game" "$games"
+done
+printf '#!%s/bin/sh\nexec lugforth "%s/ui_games.fs"\n' "$PREFIX" "$games" > "$PREFIX/bin/lugforth-games"
+chmod 755 "$PREFIX/bin/lugforth-games"
 echo "Installed: $PREFIX/bin/lugforth (and lugforth-mini). Type lugforth."
+echo "The games in windows (they need the app Termux:GUI): lugforth-games"

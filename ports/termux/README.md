@@ -68,10 +68,14 @@ Android asks for the permissions (location, SMS...) the first time.
 The windows of `docs/en/10_UI.md`, in native Android widgets, with the
 app Termux:GUI (from the same shop as Termux). `install.sh` builds
 `liblugtermux.so` (`lugtermux.c`) into `$PREFIX/lib`, where `ui` finds
-it. The programs are those of the other
-systems, unchanged:
+it. The programs are those of the other systems, unchanged:
 
+    lugforth-games            # the list of the seven games in windows
     cd examples/games/reversi && lugforth ui_reversi.fs
+
+`lugforth-games` is `examples/games/ui_games.fs`, which `install.sh`
+copies with its games into `$PREFIX/share/lugforth/games`. Back on a
+game comes back to the list, Back on the list ends it.
 
 - The menu bar is the button at the top left; Back is the close box.
 - A row too wide for the screen goes on the next line. A canvas takes
@@ -134,8 +138,7 @@ permission.
 ## State
 
 Run on a phone on 2026-12-24 (arm64, Android 16, Termux 0.118.3):
-`install.sh --test` passes, and the pty tests of the editors; its later
-lines, for `liblugtermux.so`, were only typed by hand. Which `ui`
+`install.sh --test` passes, and the pty tests of the editors. Which `ui`
 programs were tried is in `docs/en/dev/PORTS.md`, "Termux". Android
 lets nobody write in `/tmp`: a program takes `$TMPDIR`. Bionic, the libc
 of Android, has the same layout as glibc on 64 bits for what the Forth

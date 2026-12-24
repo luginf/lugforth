@@ -127,6 +127,10 @@ XVFB = $(if $(DISPLAY)$(filter Haiku,$(shell uname -s)),,xvfb-run -a)
 test: $(LIB)
 	LUGFORTH_UI=$(abspath $(LIB)) timeout 60 $(XVFB) $(LUGFORTH) tests.fs </dev/null | tee $(OUT)/tests.out
 	grep -q "ALL TESTS PASSED" $(OUT)/tests.out
+	@mkdir -p $(OUT)/home   # the games: the settings of the user stay as they are
+	LUGFORTH_HOME=$(abspath $(OUT)/home) LUGFORTH_UI=$(abspath $(LIB)) timeout 60 $(XVFB) $(LUGFORTH) \
+	  ../../examples/games/ui_games_tests.fs </dev/null | tee $(OUT)/tests_games.out
+	grep -q "ALL TESTS PASSED" $(OUT)/tests_games.out
 
 clean:
 	rm -rf $(OUT)/obj $(LIB) $(OUT)/windows $(OUT)/liblugiup.dll
