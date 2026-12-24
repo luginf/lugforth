@@ -8,6 +8,7 @@ blocks of preformatted text.
 
 ```sh
 lugforth examples/utils/gemlug/gemlug_console.fs   # the terminal (Linux, libssl.so.3)
+lugforth examples/utils/gemlug/ui_gemlug.fs        # a native window (make -C ports/iup first)
 lugforth examples/utils/gemlug/gemlug_tests.fs     # the tests of the engine, PASS at the end
 ```
 
@@ -21,7 +22,9 @@ an input prompt: type the answer. A redirection is followed (5 at most).
 |---|---|---|
 | `gemlug.fs` | the engine: URLs and relative links, the answer, gemtext, history, trust of certificates; no network | standard |
 | `gemlug_tls.fs` | the network: a TCP socket and TLS by `libssl.so.3` and `libcrypto.so.3`; sets `transport` | Lugforth, Linux |
+| `gemlug_known.fs` | the known hosts kept in `$HOME/.gemlug_known_hosts` (not on the web: no files) | standard files |
 | `gemlug_console.fs` | the terminal browser | standard + `gemlug_tls.fs` |
+| `ui_gemlug.fs` | the window: address, Back, Reload, the text, a list of links (double click), a line to answer a question of the site | `ui` |
 | `gemlug_tests.fs` | URLs, gemtext, the answer, redirections, history, TOFU, with a mock `transport` | |
 
 ## Trust of the certificates
@@ -34,10 +37,14 @@ The console asks `y/n`; the default of `cert-changed` refuses.
 
 ## What was tested
 
-The engine with the 147 checks of `gemlug_tests.fs` (also under
+The engine with the 148 checks of `gemlug_tests.fs` (also under
 `lugforth-mini`). The network part only against a local `openssl
 s_server` with a self-signed certificate (a page, the new fingerprint
 saved, the same fingerprint again, a changed certificate refused): the
 hosts of Gemini are not reachable from the machine where it was written.
-Not done yet: client certificates (status 6x), IPv6 names, pages other
-than text shown (they are saved), the SDL2 and `ui` windows.
+`ui_gemlug.fs` was run only in the browser build (`terminal.html`) with
+a mock `transport` (a page, a link by double click, a question and its
+answer, Back): IUP could not be built there. The page is read while the
+window waits (10 seconds at most). Not done yet: client certificates
+(status 6x), IPv6 names, pages other than text shown (they are saved),
+the SDL2 window.

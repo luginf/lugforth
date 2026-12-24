@@ -288,19 +288,10 @@ s-buffer tofu-path
      then
    loop -1 ;
 : known-fp ( i -- a n )   known-slot s@ 2dup 32 index 1+ /string ;
-: tofu-save ( -- )   tofu-path @ 0= if exit then
-   tofu-path s@ w/o create-file if drop exit then
-   {: f :}   known-n 0 ?do i known-slot s@ f write-line drop loop   f close-file drop ;
-: tofu-load ( a n -- )   tofu-path s!   0 to known-n
-   tofu-path s@ r/o open-file if drop exit then
-   {: f | go :}   -1 to go
-   begin  go known-n max-known < and  while
-     known-n known-slot cell+ 400 f read-line  ( n flag ior )
-     if 2drop 0 to go else
-       0= if drop 0 to go else  known-n known-slot !  known-n 1+ to known-n then
-     then
-   repeat
-   f close-file drop ;
+\ writing the known hosts down is gemlug_known.fs (files): here nothing is kept
+defer tofu-save
+: no-save ( -- ) ;
+' no-save is tofu-save
 : tofu-trust ( ha hn fa fn -- )   {: ha hn fa fn | i :}
    ha hn known-find to i
    i 0< if known-n to i  known-n max-known < if known-n 1+ to known-n else exit then then

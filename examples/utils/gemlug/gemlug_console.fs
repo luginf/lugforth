@@ -21,6 +21,7 @@
 \ The display words (page, wrap, the commands) are standard Forth.
 
 include gemlug.fs
+[defined] open-file [if] include gemlug_known.fs [then]
 [defined] sockets [if] include gemlug_tls.fs [then]
 
 78 value width

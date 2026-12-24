@@ -1501,7 +1501,18 @@ navigateur en terminal (`gemlug_console.fs`). Détails dans
   d'un coup: je me suis trompé une fois sur chacun dans le moteur; les
   tests les ont trouvés et le moteur se charge maintenant avec
   `layers-base`.
-- Pas fait: les fenêtres SDL2 (`gfx`) et `ui` (il faut de l'UTF-8: la
+- `ui_gemlug.fs` (2026-12-24): l'adresse, Retour, Recharger et Go, une
+  zone de texte pour la page, une liste des liens (un double clic suit),
+  une ligne pour répondre à une question du site (état 1x), Fichier >
+  Enregistrer la page. Les hôtes connus sont passés dans
+  `gemlug_known.fs` (mots de fichiers): le web n'a ni mots de fichiers
+  ni `allocate`, le moteur les garde donc derrière `defer tofu-save`.
+  Essayé seulement dans Chrome sans écran (`terminal.html`) avec un
+  `transport` factice: une page, un lien suivi, la question et sa
+  réponse, Retour; pas avec IUP (pas d'en-têtes GTK ici). La page est
+  lue pendant que la fenêtre attend, 10 secondes au plus, après avoir
+  montré « Loading... » par `ui-after`.
+- Pas fait: la fenêtre SDL2 (`gfx`) (il faut de l'UTF-8: la
   police 3x5 de `gfx` est en ASCII seulement, `gfx-font` demande
   SDL2_ttf), les certificats client (6x), les noms IPv6
   (`gethostbyname`), pas de délai sur `connect`, le web (un navigateur

@@ -1451,7 +1451,17 @@ in `examples/utils/gemlug/README.md`; the plan in IDEAS.md.
   the locals `{: a n :}` take the arguments off the stack at once: I
   used each of them wrongly once in the engine; the tests found them
   and the engine now loads with `layers-base`.
-- Not done: the SDL2 (`gfx`) and `ui` windows (a window needs UTF-8: the
+- `ui_gemlug.fs` (2026-12-24): the address, Back, Reload and Go, a
+  text box for the page, a list of the links (a double click follows),
+  a line to answer a question of the site (status 1x), File > Save page.
+  The known hosts moved to `gemlug_known.fs` (file words): the web build
+  has no file words, nor `allocate`, so the engine keeps them behind
+  `defer tofu-save`. Run only in headless Chrome (`terminal.html`) with
+  a mock `transport`: a page, a link followed, the question and its
+  answer, Back; not with IUP (no GTK headers here). The page is read
+  while the window waits, up to 10 seconds, with "Loading..." shown
+  first by `ui-after`.
+- Not done: the SDL2 (`gfx`) window (it needs UTF-8: the
   3x5 font of `gfx` is ASCII only, `gfx-font` needs SDL2_ttf), client
   certificates (6x), IPv6 names (`gethostbyname`), no timeout on
   `connect`, the web (a browser opens no TCP socket).

@@ -40,8 +40,9 @@ create path-buf 80 allot
    r> close-file throw ;
 [defined] layers-base [if] layers-base [then]
 s" gemlug.fs" ' load-standard catch
+s" gemlug_known.fs" ' load-standard catch
 [defined] layers-all [if] layers-all [then]
-0 t=   \ 1: the engine loaded with the standard words alone
+0 t=  0 t=   \ 1, 2: the engine and the known hosts loaded with the standard words alone
 
 ( ---- URLs ---- )
 s" gemini://h.org:1966/a?b" url-authority s" h.org:1966" ts=
@@ -154,6 +155,7 @@ s" h.org" s" cc:dd" cert-check 2 t=
 s" other.org" s" cc:dd" cert-check 0 t=   known-n 2 t=
 s" h.org" s" cc:dd" tofu-trust   s" h.org" s" cc:dd" cert-check 1 t=   known-n 2 t=
 s" h.o" s" cc:dd" cert-check 0 t=   \ a host that starts the same is another host
+s" /tmp/gemlug_known_test" delete-file drop
 s" /tmp/gemlug_known_test" tofu-load   known-n 0 t=
 s" h.org" s" 11:22" cert-check 0 t=   s" h.org" s" 11:22" cert-check 1 t=
 s" /tmp/gemlug_known_test" tofu-load   known-n 1 t=   s" h.org" s" 11:22" cert-check 1 t=
