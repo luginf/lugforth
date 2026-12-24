@@ -1379,6 +1379,93 @@ mouse game they share (`reversi_play.fs`). Details in
 - Not done: an opening book. Level 8 takes about 3 seconds from the
   start position.
 
+## Hexxataxx (examples/games/hexxataxx) - done 2026-12-24
+
+Ataxx (7x7 squares) and Hexxagon (a hexagon of 61 cells) on one engine,
+made as Reversi was: `hexxataxx.fs` (standard Forth), the mouse game
+`hexxataxx_play.fs`, SDL2 (`gfx_hexxataxx.fs`) and the `ui` words
+(`ui_hexxataxx.fs`). The name is ours: "Ataxx" and "Hexxagon" may be
+trademarks (the rules are not protected). Details in
+`examples/games/hexxataxx/README.md`.
+
+- The engine knows no shape: neighbors at distance 1 and 2 are tables
+  built from the coordinates of the cells (`use-ataxx`, `use-hexxagon`).
+  A move is `to + 64 * from`, `from` = 63 for a clone. The hexagon uses
+  axial coordinates; the web build has 32-bit cells, so no bitboards.
+- Tested: `hexxataxx_tests.fs` (217 checks, in `make -C examples
+  test-ports`): perft 16, 256, 6460, 155888 on the squares and 24, 570,
+  16548, 476262 on the hexagon, the clone and the jump, the pieces turned
+  and taken back, passes, ends (full board, wiped out, a blocked cell),
+  notation, the computer (a self-play of two levels ends with every cell
+  counted) and the mouse game; the engine and the mouse game are read
+  with `layers-base`. Perft 5 of the squares (4752684) and perft 1 to 4
+  of the hexagon agree with a second program written in Python; the
+  figure I remembered for perft 5 was 4752668, so it was not used as a
+  reference.
+- An endgame search to the end (exact when 5 cells are empty) made the
+  search never end: a jump does not fill a cell, so the game can go on
+  for a long time; the search stops at the depth only.
+- `gfx_hexxataxx.fs` is in `make -C examples smoke`; played in Xvfb by
+  a script that sent the clicks to the game words (not real mouse
+  events): the lights (dots for clones, rings for jumps), a clone, the
+  hexagon board. `ui_hexxataxx.fs` was played only in headless Chrome
+  (`terminal.html?run=ui_hexxataxx.fs`: a clone and the answer, the
+  other board); IUP could not be built there (no GTK headers).
+- `case` in this Forth: the default branch must leave one value for
+  `endcase` (`drop 0`), not `drop` alone; I took one away and the stack
+  underflowed into a garbage word of the ui (JS: "objects[op] is not a
+  function") while the SDL2 version seemed to work.
+- Not done: the layout of the hexagon is from memory (the original has
+  several); no opening book; no flip of the pieces turned in the window.
+
+## Gemlug (examples/utils/gemlug) - engine and console done 2026-12-24
+
+A browser for the Gemini protocol (gemini://, TLS, port 1965): the
+engine in standard Forth (`gemlug.fs`: URLs and relative links, the
+status line, gemtext, history, TOFU), the network for Linux
+(`gemlug_tls.fs`) and a terminal browser (`gemlug_console.fs`). Details
+in `examples/utils/gemlug/README.md`; the plan in IDEAS.md.
+
+- Tested: `gemlug_tests.fs` (147 checks, in `make -C examples
+  test-ports`, also under `lugforth-mini`): the pieces of a URL and
+  IPv6 hosts, 15 relative links (`..`, `.`, `?q`, `//host`, other
+  schemes), percent-encoding, the answer line (status, meta, no meta,
+  malformed), every kind of gemtext line, redirections and their
+  loop, the history and the trust of fingerprints (a file written and
+  read again), all with a mock `transport`. Not tried under gforth (not
+  installed here).
+- The network: `gemlug_tls.fs` calls `libssl.so.3` and `libcrypto.so.3`
+  with `shared-library`, as the SDL2 words do (SNI by `SSL_ctrl` 55,
+  minimum TLS 1.2 by `SSL_CTX_ctrl` 123, the fingerprint by
+  `X509_digest`). Tried against `openssl s_server -quiet` with a
+  self-signed certificate: a page, the fingerprint the same as
+  `openssl x509 -fingerprint -sha256`, a second visit, a changed
+  certificate (refused, or asked in the console). No real Gemini host
+  was reached (the network of the machine allows none).
+- A call of a C function leaves its result on the stack even when the
+  function returns nothing: `X509_free` and `SSL_free` need a `drop`.
+  I forgot it twice: `2 =` then compared a stack leftover and a changed
+  certificate was accepted, and `close` got the result of `SSL_free` as
+  its file descriptor.
+- Standard Forth has no `>=`, `-rot` or `leave` outside a `do` loop, and
+  the locals `{: a n :}` take the arguments off the stack at once: I
+  used each of them wrongly once in the engine; the tests found them
+  and the engine now loads with `layers-base`.
+- `ui_gemlug.fs` (2026-12-24): the address, Back, Reload and Go, a
+  text box for the page, a list of the links (a double click follows),
+  a line to answer a question of the site (status 1x), File > Save page.
+  The known hosts moved to `gemlug_known.fs` (file words): the web build
+  has no file words, nor `allocate`, so the engine keeps them behind
+  `defer tofu-save`. Run only in headless Chrome (`terminal.html`) with
+  a mock `transport`: a page, a link followed, the question and its
+  answer, Back; not with IUP (no GTK headers here). The page is read
+  while the window waits, up to 10 seconds, with "Loading..." shown
+  first by `ui-after`.
+- Not done: the SDL2 (`gfx`) window (it needs UTF-8: the
+  3x5 font of `gfx` is ASCII only, `gfx-font` needs SDL2_ttf), client
+  certificates (6x), IPv6 names (`gethostbyname`), no timeout on
+  `connect`, the web (a browser opens no TCP socket).
+
 ## 3D, the `opengl` words (lib/gl.fs, ports/web/gl.fs) - 2026-11-30
 
 OpenGL ES 3.0 through SDL2 and WebGL 2, same words ([11_GL.md](../11_GL.md)).

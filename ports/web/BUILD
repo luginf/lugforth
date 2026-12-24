@@ -108,6 +108,12 @@ WEB_ITEMS += [Copy('$dst/web/reversi.html', '$src/ports/web/reversi.html')]
 for _name in ['gfx_reversi', 'reversi', 'reversi_play', 'reversi_console', 'ui_reversi']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/reversi/%s.fs' % _name)]
 
+# Hexxataxx (Ataxx and Hexxagon): hexxataxx.html plays gfx_hexxataxx.fs, and
+# terminal.html?run=ui_hexxataxx.fs.
+WEB_ITEMS += [Copy('$dst/web/hexxataxx.html', '$src/ports/web/hexxataxx.html')]
+for _name in ['gfx_hexxataxx', 'hexxataxx', 'hexxataxx_play', 'ui_hexxataxx']:
+  WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/hexxataxx/%s.fs' % _name)]
+
 # QARANTA (rules by Steve Gardner, CC BY-NC 4.0): terminal.html?run=ui_qaranta.fs.
 for _name in ['qaranta', 'qaranta_play', 'ui_qaranta', 'gl_qaranta']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/qaranta/%s.fs' % _name)]

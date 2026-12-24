@@ -31,6 +31,10 @@ At the prompt, `info` (or `help`) shows the revision, the memory and a few start
 Binaries (Linux tarball and AppImage, Android APK) are attached to each release. Builds for the other
 targets are in the [build notes](docs/en/dev/ARCHITECTURE.md#build-system).
 
+Already have gforth? `gforth ports/gforth/lugforth.fs program.fs` runs most text programs of Lugforth
+(gforth is as fast or faster; graphics, sound and windows only tried on Linux). The binary is for the
+rest: one file with SDL2 and windows, Android apps, the browser, DOS, EFI, boards.
+
 ## What is in it
 
 * **Interpreter**: line editing with history and Tab completion, a pager for long output, a console

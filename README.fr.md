@@ -31,6 +31,11 @@ out/posix/lugforth
 Les binaires (archive Linux et AppImage, APK Android) sont joints à chaque publication. Les compilations pour les
 autres cibles sont dans les [notes de construction](docs/fr/dev/ARCHITECTURE_fr.md#système-de-compilation).
 
+Vous avez déjà gforth ? `gforth ports/gforth/lugforth.fs programme.fs` exécute la plupart des programmes
+texte de Lugforth (gforth va aussi vite ou plus vite ; graphisme, son et fenêtres essayés sur Linux seulement).
+Le binaire sert pour le reste : un seul fichier avec SDL2 et les fenêtres, les applications Android, le
+navigateur, le DOS, l'EFI, les cartes.
+
 ## Ce qu'il contient
 
 * **Interpréteur**: édition de ligne avec historique et complétion par Tab, un pagineur pour les longues

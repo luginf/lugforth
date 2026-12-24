@@ -32,6 +32,8 @@ takes a few seconds).
 * [Reversi](demo/reversi.html) (Othello) on 8x8, also
   [in the terminal](demo/terminal.html?run=reversi_console.fs) (moves
   typed as d3)
+* [Hexxataxx](demo/hexxataxx.html): Ataxx on squares or Hexxagon on a
+  hexagon, against the computer
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
 * [Snake](demo/gfx_snake.html) (touch controls on phones)
 * [Tetris](demo/gfx_tetris.html) (touch controls on phones)
@@ -78,6 +80,8 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 * [Draughts](demo/terminal.html?run=ui_draughts.fs), with menus and buttons
 * [Reversi](demo/terminal.html?run=ui_reversi.fs), with a score, a table of
   the moves and flipping discs
+* [Hexxataxx](demo/terminal.html?run=ui_hexxataxx.fs), Ataxx and Hexxagon,
+  with a score and a table of the moves
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), the game of Steve
   Gardner: every step leaves a void behind (rules CC BY-NC 4.0)
 * [QARANTA in 3D](demo/gl_qaranta.html): the same game on a board of
