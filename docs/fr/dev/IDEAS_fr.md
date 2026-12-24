@@ -414,6 +414,46 @@ retournement animé des pièces comme à Reversi et un livre d'ouvertures
 n'ont pas été faits. Les noms « Ataxx » et « Hexxagon » peuvent être des
 marques, d'où le nom Hexxataxx.
 
+## Gemlug: un navigateur Gemini, en terminal, gfx et ui (2026-12-24, console faite)
+
+Gemini est un petit protocole pour le texte: `gemini://hôte/chemin` et
+une ligne envoyée en TLS sur le port 1965, une ligne d'état et un corps
+en retour, des pages en gemtext. Gemlug (`examples/utils/gemlug/`) se
+fait comme les jeux: un moteur en Forth standard, puis les interfaces.
+Le moteur et le terminal existent (FEATURES_fr.md); les fenêtres non.
+
+Le TLS est le seul point dur. Les options, dans l'ordre de ce qui a été
+essayé:
+
+1. `libssl.so.3` par `shared-library`, comme SDL2: essayé, ça marche en
+   30 lignes (SNI, TLS 1.2 et plus, le certificat par `X509_digest`).
+   Linux et macOS avec OpenSSL; le nom du fichier varie (`.so.1.1`).
+2. GnuTLS ou mbedTLS: de la même façon, ou dans le binaire statique
+   (`posix-static-sdl`): plus lourd, et une seconde liaison à écrire.
+3. `openssl s_client` comme processus: il faut savoir lancer un
+   processus, ce que le moteur ne sait pas; pas sous Windows non plus.
+4. Le web ne peut pas: un navigateur n'ouvre pas de socket TCP. Il
+   faudrait une passerelle (WebSocket ou HTTP vers Gemini) qui n'est
+   pas à nous; le site est servi en fichiers statiques. Donc pas de
+   page web, ou une page où l'on règle à la main l'adresse d'une
+   passerelle.
+
+Les certificats de Gemini sont auto-signés et acceptés à la première
+visite (TOFU, comme SSH): `cert-check` garde l'empreinte SHA-256 de
+chaque hôte dans `$HOME/.gemlug_known_hosts`, et la console demande
+quand elle change.
+
+Pour les fenêtres: `gfx` n'a qu'une police 3x5 en ASCII (`gfx-font`
+demande SDL2_ttf et un fichier de police), donc la fenêtre `ui` vient en
+premier (une étiquette pour la barre d'adresse, `ui-textarea` pour le
+texte ou un canvas pour des liens cliquables, `ui-list` pour les liens,
+l'historique dans un menu). La lecture du réseau bloque: une courte
+requête avec 10 secondes de délai va bien au terminal; dans une fenêtre
+il faut `NON-BLOCK` avec `poll` et `ui-after`, ou un fil
+(`lib/pthreads`), pour que la fenêtre ne gèle pas. Pas prévu: les
+certificats client (6x), les images, des signets au-delà d'un fichier
+d'adresses.
+
 ## Un noyau en Rattle : prouvé, mais x86-64 Linux seulement (2026-12-20, pas fait)
 
 [Rattle](https://github.com/anthropics/rattle) (Anthropic, un aperçu de

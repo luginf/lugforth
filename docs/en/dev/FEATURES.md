@@ -1418,6 +1418,44 @@ trademarks (the rules are not protected). Details in
 - Not done: the layout of the hexagon is from memory (the original has
   several); no opening book; no flip of the pieces turned in the window.
 
+## Gemlug (examples/utils/gemlug) - engine and console done 2026-12-24
+
+A browser for the Gemini protocol (gemini://, TLS, port 1965): the
+engine in standard Forth (`gemlug.fs`: URLs and relative links, the
+status line, gemtext, history, TOFU), the network for Linux
+(`gemlug_tls.fs`) and a terminal browser (`gemlug_console.fs`). Details
+in `examples/utils/gemlug/README.md`; the plan in IDEAS.md.
+
+- Tested: `gemlug_tests.fs` (147 checks, in `make -C examples
+  test-ports`, also under `lugforth-mini`): the pieces of a URL and
+  IPv6 hosts, 15 relative links (`..`, `.`, `?q`, `//host`, other
+  schemes), percent-encoding, the answer line (status, meta, no meta,
+  malformed), every kind of gemtext line, redirections and their
+  loop, the history and the trust of fingerprints (a file written and
+  read again), all with a mock `transport`. Not tried under gforth (not
+  installed here).
+- The network: `gemlug_tls.fs` calls `libssl.so.3` and `libcrypto.so.3`
+  with `shared-library`, as the SDL2 words do (SNI by `SSL_ctrl` 55,
+  minimum TLS 1.2 by `SSL_CTX_ctrl` 123, the fingerprint by
+  `X509_digest`). Tried against `openssl s_server -quiet` with a
+  self-signed certificate: a page, the fingerprint the same as
+  `openssl x509 -fingerprint -sha256`, a second visit, a changed
+  certificate (refused, or asked in the console). No real Gemini host
+  was reached (the network of the machine allows none).
+- A call of a C function leaves its result on the stack even when the
+  function returns nothing: `X509_free` and `SSL_free` need a `drop`.
+  I forgot it twice: `2 =` then compared a stack leftover and a changed
+  certificate was accepted, and `close` got the result of `SSL_free` as
+  its file descriptor.
+- Standard Forth has no `>=`, `-rot` or `leave` outside a `do` loop, and
+  the locals `{: a n :}` take the arguments off the stack at once: I
+  used each of them wrongly once in the engine; the tests found them
+  and the engine now loads with `layers-base`.
+- Not done: the SDL2 (`gfx`) and `ui` windows (a window needs UTF-8: the
+  3x5 font of `gfx` is ASCII only, `gfx-font` needs SDL2_ttf), client
+  certificates (6x), IPv6 names (`gethostbyname`), no timeout on
+  `connect`, the web (a browser opens no TCP socket).
+
 ## 3D, the `opengl` words (lib/gl.fs, ports/web/gl.fs) - 2026-11-30
 
 OpenGL ES 3.0 through SDL2 and WebGL 2, same words ([11_GL.md](../11_GL.md)).

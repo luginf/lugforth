@@ -1467,6 +1467,46 @@ peuvent être des marques (les règles ne sont pas protégées). Détails dans
   en a plusieurs); pas de livre d'ouvertures; pas de retournement animé
   des pièces dans la fenêtre.
 
+## Gemlug (examples/utils/gemlug) - moteur et console faits le 2026-12-24
+
+Un navigateur du protocole Gemini (gemini://, TLS, port 1965): le moteur
+en Forth standard (`gemlug.fs`: URL et liens relatifs, ligne d'état,
+gemtext, historique, TOFU), le réseau pour Linux (`gemlug_tls.fs`) et un
+navigateur en terminal (`gemlug_console.fs`). Détails dans
+`examples/utils/gemlug/README.md`; le plan dans IDEAS_fr.md.
+
+- Testé: `gemlug_tests.fs` (147 vérifications, dans `make -C examples
+  test-ports`, aussi sous `lugforth-mini`): les morceaux d'une URL et
+  les hôtes IPv6, 15 liens relatifs (`..`, `.`, `?q`, `//hôte`, autres
+  schémas), l'encodage en pourcentage, la ligne de réponse (état, meta,
+  sans meta, mal formée), chaque sorte de ligne gemtext, les
+  redirections et leur boucle, l'historique et la confiance des
+  empreintes (un fichier écrit puis relu), le tout avec un `transport`
+  factice. Pas essayé sous gforth (absent ici).
+- Le réseau: `gemlug_tls.fs` appelle `libssl.so.3` et `libcrypto.so.3`
+  par `shared-library`, comme les mots SDL2 (SNI par `SSL_ctrl` 55, TLS
+  1.2 au minimum par `SSL_CTX_ctrl` 123, l'empreinte par `X509_digest`).
+  Essayé contre `openssl s_server -quiet` avec un certificat
+  auto-signé: une page, une empreinte égale à celle de `openssl x509
+  -fingerprint -sha256`, une seconde visite, un certificat changé
+  (refusé, ou demandé dans la console). Aucun vrai hôte Gemini n'a été
+  atteint (le réseau de la machine n'en autorise aucun).
+- L'appel d'une fonction C laisse son résultat sur la pile même quand la
+  fonction ne renvoie rien: `X509_free` et `SSL_free` veulent un `drop`.
+  Je l'ai oublié deux fois: `2 =` comparait alors un reste de pile et un
+  certificat changé était accepté, et `close` recevait le résultat de
+  `SSL_free` comme descripteur de fichier.
+- Le Forth standard n'a ni `>=`, ni `-rot`, ni `leave` hors d'une boucle
+  `do`, et les locales `{: a n :}` retirent les arguments de la pile
+  d'un coup: je me suis trompé une fois sur chacun dans le moteur; les
+  tests les ont trouvés et le moteur se charge maintenant avec
+  `layers-base`.
+- Pas fait: les fenêtres SDL2 (`gfx`) et `ui` (il faut de l'UTF-8: la
+  police 3x5 de `gfx` est en ASCII seulement, `gfx-font` demande
+  SDL2_ttf), les certificats client (6x), les noms IPv6
+  (`gethostbyname`), pas de délai sur `connect`, le web (un navigateur
+  n'ouvre pas de socket TCP).
+
 ## Fils d'exécution et messages (lib/pthreads.fs) - 2026-12-01
 
 Le vocabulaire `threads` (dans lib/ depuis 2026.12.05.18: `lib-needs

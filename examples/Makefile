@@ -35,7 +35,7 @@ help:
 	@echo "make view-lines-c       bench_lines.c in a real SDL2 window (C)"
 	@echo "make view-lines-uxn     bench_lines.tal in uxnemu (real window)"
 	@echo "make view              all three of the above, one after another"
-	@echo "make test-ports         tests of the logic of 2048, 3d, inference, the r3 games, chess, draughts, reversi, hexxataxx, the lessons, the Uxntal assembler and the random ABC tunes"
+	@echo "make test-ports         tests of the logic of 2048, 3d, inference, the r3 games, chess, draughts, reversi, hexxataxx, gemlug, the lessons, the Uxntal assembler and the random ABC tunes"
 	@echo "make smoke              headless load-test of every SDL2 example (catches load/syntax errors)"
 	@echo "make clean              remove built binaries and .rom files"
 
@@ -107,7 +107,7 @@ view: view-lines view-lines-c view-lines-uxn
 # after r3forth (tetris, snake, minesweeper) and mastermind: each test prints PASS
 test-ports:
 	@mkdir -p /tmp/claude
-	@for t in games/2048_tests.fs graphics/3d_tests.fs utils/inference/inference_tests.fs utils/inference/lamp_diagnosis_tests.fs games/games_tests.fs games/raycaster_tests.fs graphics/turtle_tests.fs games/zmachine_tests.fs games/chess/chess_tests.fs games/draughts/draughts_tests.fs games/reversi/reversi_tests.fs games/hexxataxx/hexxataxx_tests.fs games/qaranta/qaranta_tests.fs games/halebarde/halebarde_tests.fs utils/filer_ops_tests.fs utils/rpn/rpn_tests.fs graphics/gl_obj_tests.fs graphics/cloth_tests.fs music/ym2612/ym2612_tests.fs music/ym2612/vgm_tests.fs music/ym2149/ym2149_tests.fs music/ym2149/vgm_ay_tests.fs music/ym2149/ymf_tests.fs music/ym2149/z80_tests.fs music/ym2149/ayf_tests.fs music/sid/mos6502_tests.fs music/sid/sid_tests.fs music/ym2612/glitch_tests.fs lessons/lessons_tests.fs system/varvara/uxntal_tests.fs; do \
+	@for t in games/2048_tests.fs graphics/3d_tests.fs utils/inference/inference_tests.fs utils/inference/lamp_diagnosis_tests.fs games/games_tests.fs games/raycaster_tests.fs graphics/turtle_tests.fs games/zmachine_tests.fs games/chess/chess_tests.fs games/draughts/draughts_tests.fs games/reversi/reversi_tests.fs games/hexxataxx/hexxataxx_tests.fs games/qaranta/qaranta_tests.fs games/halebarde/halebarde_tests.fs utils/filer_ops_tests.fs utils/rpn/rpn_tests.fs utils/gemlug/gemlug_tests.fs graphics/gl_obj_tests.fs graphics/cloth_tests.fs music/ym2612/ym2612_tests.fs music/ym2612/vgm_tests.fs music/ym2149/ym2149_tests.fs music/ym2149/vgm_ay_tests.fs music/ym2149/ymf_tests.fs music/ym2149/z80_tests.fs music/ym2149/ayf_tests.fs music/sid/mos6502_tests.fs music/sid/sid_tests.fs music/ym2612/glitch_tests.fs lessons/lessons_tests.fs system/varvara/uxntal_tests.fs; do \
 	  printf "%-20s " "$$t"; \
 	  out=$$(cd .. && SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy $(LUGFORTH:../%=%) examples/$$t 2>&1 | tail -1); echo "$$out"; \
 	  case "$$out" in PASS*) ;; *) exit 1;; esac; \
