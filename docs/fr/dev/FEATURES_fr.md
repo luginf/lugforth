@@ -1424,6 +1424,100 @@ standard aussi), SDL2 (`gfx_reversi.fs`), les mots `ui`
 - Pas fait: un livre d'ouvertures. Le niveau 8 prend environ 3 secondes
   depuis la position de départ.
 
+## Hexxataxx (examples/games/hexxataxx) - fait le 2026-12-24
+
+Ataxx (carrés 7x7) et Hexxagon (un hexagone de 61 cases) sur un seul
+moteur, fait comme Reversi: `hexxataxx.fs` (Forth standard), le jeu à la
+souris `hexxataxx_play.fs`, SDL2 (`gfx_hexxataxx.fs`) et les mots `ui`
+(`ui_hexxataxx.fs`). Le nom est le nôtre: « Ataxx » et « Hexxagon »
+peuvent être des marques (les règles ne sont pas protégées). Détails dans
+`examples/games/hexxataxx/README.md`.
+
+- Le moteur ne connaît aucune forme: les voisins à distance 1 et 2 sont
+  des tables construites à partir des coordonnées des cases
+  (`use-ataxx`, `use-hexxagon`). Un coup est `to + 64 * from`, `from` = 63
+  pour un clone. L'hexagone utilise des coordonnées axiales; le web a des
+  cellules de 32 bits, donc pas de bitboards.
+- Testé: `hexxataxx_tests.fs` (217 vérifications, dans `make -C examples
+  test-ports`): perft 16, 256, 6460, 155888 sur les carrés et 24, 570,
+  16548, 476262 sur l'hexagone, le clone et le saut, les pièces
+  retournées et reprises, les passes, les fins (plateau plein, plus de
+  pièces, une case bloquée), la notation, l'ordinateur (une partie de
+  deux niveaux contre lui-même finit, toutes les cases comptées) et le
+  jeu à la souris; le moteur et le jeu à la souris sont lus avec
+  `layers-base`. Le perft 5 des carrés (4752684) et les perft 1 à 4 de
+  l'hexagone concordent avec un second programme en Python; le chiffre
+  dont je me souvenais pour le perft 5 était 4752668: il n'a donc pas
+  servi de référence.
+- Une recherche jusqu'à la fin de partie (exacte avec 5 cases vides) ne
+  finissait jamais: un saut ne remplit pas de case, la partie peut durer
+  longtemps; la recherche s'arrête à la profondeur seulement.
+- `gfx_hexxataxx.fs` est dans `make -C examples smoke`; joué sous Xvfb par
+  un script qui envoyait les clics aux mots du jeu (pas de vrais
+  événements souris): les lumières (points pour les clones, anneaux pour
+  les sauts), un clone, le plateau hexagonal. `ui_hexxataxx.fs` n'a été
+  joué que dans Chrome sans écran (`terminal.html?run=ui_hexxataxx.fs`:
+  un clone et la réponse, l'autre plateau); IUP n'a pas pu être construit
+  là (pas d'en-têtes GTK).
+- `case` dans ce Forth: la branche par défaut doit laisser une valeur à
+  `endcase` (`drop 0`), pas `drop` seul; j'en avais retiré une et la pile
+  a débordé vers un mot parasite de l'ui (JS: « objects[op] is not a
+  function ») alors que la version SDL2 semblait marcher.
+- Pas fait: la disposition de l'hexagone vient de ma mémoire (l'original
+  en a plusieurs); pas de livre d'ouvertures; pas de retournement animé
+  des pièces dans la fenêtre.
+
+## Gemlug (examples/utils/gemlug) - moteur et console faits le 2026-12-24
+
+Un navigateur du protocole Gemini (gemini://, TLS, port 1965): le moteur
+en Forth standard (`gemlug.fs`: URL et liens relatifs, ligne d'état,
+gemtext, historique, TOFU), le réseau pour Linux (`gemlug_tls.fs`) et un
+navigateur en terminal (`gemlug_console.fs`). Détails dans
+`examples/utils/gemlug/README.md`; le plan dans IDEAS_fr.md.
+
+- Testé: `gemlug_tests.fs` (147 vérifications, dans `make -C examples
+  test-ports`, aussi sous `lugforth-mini`): les morceaux d'une URL et
+  les hôtes IPv6, 15 liens relatifs (`..`, `.`, `?q`, `//hôte`, autres
+  schémas), l'encodage en pourcentage, la ligne de réponse (état, meta,
+  sans meta, mal formée), chaque sorte de ligne gemtext, les
+  redirections et leur boucle, l'historique et la confiance des
+  empreintes (un fichier écrit puis relu), le tout avec un `transport`
+  factice. Pas essayé sous gforth (absent ici).
+- Le réseau: `gemlug_tls.fs` appelle `libssl.so.3` et `libcrypto.so.3`
+  par `shared-library`, comme les mots SDL2 (SNI par `SSL_ctrl` 55, TLS
+  1.2 au minimum par `SSL_CTX_ctrl` 123, l'empreinte par `X509_digest`).
+  Essayé contre `openssl s_server -quiet` avec un certificat
+  auto-signé: une page, une empreinte égale à celle de `openssl x509
+  -fingerprint -sha256`, une seconde visite, un certificat changé
+  (refusé, ou demandé dans la console). Aucun vrai hôte Gemini n'a été
+  atteint (le réseau de la machine n'en autorise aucun).
+- L'appel d'une fonction C laisse son résultat sur la pile même quand la
+  fonction ne renvoie rien: `X509_free` et `SSL_free` veulent un `drop`.
+  Je l'ai oublié deux fois: `2 =` comparait alors un reste de pile et un
+  certificat changé était accepté, et `close` recevait le résultat de
+  `SSL_free` comme descripteur de fichier.
+- Le Forth standard n'a ni `>=`, ni `-rot`, ni `leave` hors d'une boucle
+  `do`, et les locales `{: a n :}` retirent les arguments de la pile
+  d'un coup: je me suis trompé une fois sur chacun dans le moteur; les
+  tests les ont trouvés et le moteur se charge maintenant avec
+  `layers-base`.
+- `ui_gemlug.fs` (2026-12-24): l'adresse, Retour, Recharger et Go, une
+  zone de texte pour la page, une liste des liens (un double clic suit),
+  une ligne pour répondre à une question du site (état 1x), Fichier >
+  Enregistrer la page. Les hôtes connus sont passés dans
+  `gemlug_known.fs` (mots de fichiers): le web n'a ni mots de fichiers
+  ni `allocate`, le moteur les garde donc derrière `defer tofu-save`.
+  Essayé seulement dans Chrome sans écran (`terminal.html`) avec un
+  `transport` factice: une page, un lien suivi, la question et sa
+  réponse, Retour; pas avec IUP (pas d'en-têtes GTK ici). La page est
+  lue pendant que la fenêtre attend, 10 secondes au plus, après avoir
+  montré « Loading... » par `ui-after`.
+- Pas fait: la fenêtre SDL2 (`gfx`) (il faut de l'UTF-8: la
+  police 3x5 de `gfx` est en ASCII seulement, `gfx-font` demande
+  SDL2_ttf), les certificats client (6x), les noms IPv6
+  (`gethostbyname`), pas de délai sur `connect`, le web (un navigateur
+  n'ouvre pas de socket TCP).
+
 ## Fils d'exécution et messages (lib/pthreads.fs) - 2026-12-01
 
 Le vocabulaire `threads` (dans lib/ depuis 2026.12.05.18: `lib-needs

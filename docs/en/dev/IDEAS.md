@@ -397,6 +397,61 @@ Sketch:
   what a relative `include` means inside it, and whether the editors
   (`ed`, `writhdeck`) save into it.
 
+## Ataxx and Hexxagon: ported as Hexxataxx (2026-12-24, done)
+
+Studied, then done: `examples/games/hexxataxx/` (see FEATURES.md). Ataxx
+(Leland 1990, after *Infection* 1988) is a 7x7 board where a piece
+clones to a cell at distance 1 or jumps to distance 2, and turns the
+pieces around where it lands; Hexxagon (Argo Games 1993) is the same game
+on a hexagon of cells. One engine serves both, because it knows only two
+tables per cell (the neighbors at distance 1 and 2) built from the
+coordinates; the squares and the hexagon differ in that code only. It
+stays in standard Forth with arrays, no bitboards (the web cells are 32
+bits).
+
+Open: the layout of the hexagon (blocked cells, starting corners) was
+written from memory, and the original has several; a check against the
+real game would settle it. Perft 5 of the squares is 4752684 here and in
+a second program, not the 4752668 I remembered. A flip of the turned
+pieces as in Reversi, and an opening book, were not done. The names
+"Ataxx" and "Hexxagon" may be trademarks, hence the name Hexxataxx.
+
+## Gemlug: a Gemini browser, in the terminal, gfx and ui (2026-12-24, console done)
+
+Gemini is a small protocol for text: `gemini://host/path` and a line
+sent over TLS on port 1965, one status line and a body back, pages in
+gemtext. Gemlug (`examples/utils/gemlug/`) is done as the games were: an
+engine in standard Forth, and the front ends. The engine and the
+terminal exist (FEATURES.md); the windows do not.
+
+TLS is the one hard part. Options, in the order of what was tried:
+
+1. `libssl.so.3` by `shared-library`, as SDL2 is called: tried, works in
+   30 lines (SNI, TLS 1.2 and up, the certificate by `X509_digest`).
+   Linux and macOS with OpenSSL; the file name varies (`.so.1.1`).
+2. GnuTLS or mbedTLS: the same way, or built into the static binary
+   (`posix-static-sdl`): heavier, and a second binding to write.
+3. `openssl s_client` as a process: needs a way to start processes,
+   which the engine does not have; also not on Windows.
+4. The web build cannot: a browser opens no TCP socket. It would need a
+   gateway (WebSocket or HTTP to Gemini) that is not ours; the site is
+   served from static files. So no web page, or one with the address of
+   a gateway to set by hand.
+
+Certificates are self-signed in Gemini and trusted at the first visit
+(TOFU, as SSH): `cert-check` keeps the SHA-256 fingerprint of each host
+in `$HOME/.gemlug_known_hosts`, and the console asks when it changes.
+
+For the windows: `gfx` has only a 3x5 ASCII font (`gfx-font` needs
+SDL2_ttf and a font file), so the `ui` window comes first (a label for
+the address bar, `ui-textarea` for the text or a canvas for links that
+can be clicked, `ui-list` for the links, the history in a menu). Reading
+the network blocks: a short request with a 10 second limit is fine in
+the terminal; in a window `NON-BLOCK` with `poll` and `ui-after`, or a
+thread (`lib/pthreads`), so that the window does not freeze. Not
+planned: client certificates (6x), images, a bookmarks page beyond a
+file of addresses.
+
 ## A kernel in Rattle: proved, but x86-64 Linux only (2026-12-20, not done)
 
 [Rattle](https://github.com/anthropics/rattle) (Anthropic, a research
