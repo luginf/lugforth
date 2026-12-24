@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.24.5
+Lugforth v2026.12.24.6
 =:;============>>
 type 'info' for help
  ok
@@ -2711,6 +2711,11 @@ On Android, `ports/android/build_iup_apk.sh` builds a separate APK
 where lugforth, IUP with its Android driver and the relay are one
 library: the `ui` programs run in native Android widgets, chosen from
 a list (see ports/android/README.md).
+
+In Termux, on Android too, the library is `liblugtermux.so`
+(`ports/termux/lugtermux.c`), which `ports/termux/install.sh` builds; it
+draws with the app Termux:GUI. What differs there is in
+ports/termux/README.md: no `ui-area[` (no desktop), no keys, no bold.
 
 ## Building the library
 

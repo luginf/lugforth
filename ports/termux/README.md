@@ -63,7 +63,28 @@ GitHub, not one of each) and `pkg install termux-api`.
 There is no shell between Forth and the command: a text needs no quotes.
 Android asks for the permissions (location, SMS...) the first time.
 
-## Native windows: Termux:GUI
+## The `ui` words
+
+The windows of `docs/en/10_UI.md`, in native Android widgets, with the
+app Termux:GUI (from the same shop as Termux). `install.sh` builds
+`liblugtermux.so` (`lugtermux.c`) into `$PREFIX/lib`, with the link
+`liblugiup.so` that `ui` looks for. The programs are those of the other
+systems, unchanged:
+
+    cd examples/games/reversi && lugforth ui_reversi.fs
+
+- The menu bar is the button at the top left; Back is the close box.
+- A row too wide for the screen goes on the next line. A canvas takes
+  the room left; with a panel of settings under it, it has the width of
+  the screen and the panel scrolls. Turned, the panel goes beside it.
+- Light or dark as the phone, then as `ui-dark!` says.
+- Not there: the windows inside a window (`ui-area[`, so
+  `ui_desktop.fs`), the colours of `ui-code` (a plain box of text), bold
+  (the text is larger), the pictures other than PNG. The app tells no
+  key: `ui-onkey` never runs. `ui-width!` and `ui-stretch` do nothing.
+- While a menu, a list or a question is open, the timers wait.
+
+## Native windows in Forth: Termux:GUI
 
 Needs the app Termux:GUI, from the same shop too. No package.
 
@@ -107,13 +128,15 @@ text given by `json-text` or `tg-text@` lives until the fourth next one.
 
 Tests, on Linux and in Termux, without the apps: `make -C ports/termux
 test` (false commands, a false plugin). On the phone the real ones were
-tried by hand, rotation too; not tried: two windows, the commands that
-ask for a permission.
+tried by hand, rotation too; not tried: the commands that ask for a
+permission.
 
 ## State
 
 Run on a phone on 2026-12-24 (arm64, Android 16, Termux 0.118.3):
-`install.sh --test` passes, and the pty tests of the editors. Android
+`install.sh --test` passes, and the pty tests of the editors; its later
+lines, for `liblugtermux.so`, were only typed by hand. Which `ui`
+programs were tried is in `docs/en/dev/PORTS.md`, "Termux". Android
 lets nobody write in `/tmp`: a program takes `$TMPDIR`. Bionic, the libc
 of Android, has the same layout as glibc on 64 bits for what the Forth
 reads (`dirent`, `termios`, `winsize`, the `O_*` and `MAP_*` values),

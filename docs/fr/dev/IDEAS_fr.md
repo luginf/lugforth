@@ -454,43 +454,15 @@ il faut `NON-BLOCK` avec `poll` et `ui-after`, ou un fil
 certificats client (6x), les images, des signets au-delà d'un fichier
 d'adresses.
 
-## Les mots `ui` sur Termux:GUI (2026-12-24, étapes 1 et 2 faites)
+## Les mots `ui` sur Termux:GUI (2026-12-24, fait)
 
-Les étapes 1 et 2 de cette étude sont écrites et ont été essayées sur un
-téléphone: `lib/termux_api.fs` (les commandes `termux-*`) et
-`lib/termux_gui.fs` (le client de Termux:GUI). Les mots sont dans
-`ports/termux/README.md`, et ce que le téléphone a appris dans
-`PORTS_fr.md`, "Termux". Il reste:
-
-**Étape 3, un backend des mots `ui` sur Termux:GUI**
-(`ports/termux/ui_gui.fs`, choisi quand `TERMUX_VERSION` existe et qu'il
-n'y a pas de `liblugiup.so`): `ui-window`, `ui-label`, `ui-button`,
-`ui-entry`, `ui-textarea`, `ui-check`, `ui-list` (`setList`), `ui-spin`,
-`ui-progress`, les lignes et colonnes, le menu (une colonne de boutons:
-Termux:GUI n'a pas de barre de menus), `ui-message` et `ui-ask` (une
-activité `dialog`), `ui-after` (un minuteur fait avec l'attente des
-événements), `ui-text@ ui-text! ui-value@ ui-value!`, `ui-onchange
-ui-ondouble ui-onkey ui-ondark`. Voir `docs/fr/10_UI_fr.md` et
-`ports/posix/ui.fs` pour les mots, et la règle de CLAUDE.md: un mot `ui`
-changé va dans tous les backends. Au début sans le canevas (`ui-canvas`,
-`ui-ink`, `ui-line`...): les jeux en ont besoin. Un canevas demande
-`addBuffer` (un tampon `ARGB8888` en mémoire partagée; le module envoie
-le descripteur de fichier par `SCM_RIGHTS`, à lire avec `recvmsg` et à
-projeter avec `mmap`), un rastériseur en Forth pour les lignes, cercles
-et polygones (le `ui-polygon` des jeux), et `blitBuffer`; ou une WebView
-avec une page qui dessine, pilotée par `evaluateJS`. Une étape à part, à
-chiffrer avant de la commencer. Ensuite `ui_widgets.fs`, `ui_gemlug.fs`
-(sans canevas) et les autres fenêtres sans canevas devraient tourner
-dans Termux.
-
-À comparer avant l'étape 3: l'APK de `ports/android/build_iup_apk.sh`
-donne déjà des widgets natifs (le pilote Android d'IUP), avec un
-canevas; Termux:GUI sert à ceux qui font tourner Lugforth dans Termux
-sans installer d'APK de chez nous. Règles à garder: la version montée à
-chaque changement de code (`BUILD`, la bannière du manuel), des tests
-dans `make -C examples test-ports` ou `ports/termux`, le build web non
-touché (ces fichiers sont POSIX seulement), les 72 colonnes des docs et
-le jumeau français de chaque note.
+Les trois étapes de cette étude sont écrites: `lib/termux_api.fs`,
+`lib/termux_gui.fs` et `ports/termux/lugtermux.c`, une bibliothèque en C
+et non un backend en Forth, pour que `ui.fs` et le dessin de `canvas.h`
+servent tels quels. Voir `ports/termux/README.md` et `PORTS_fr.md`,
+"Termux". Il reste: le nom `liblugtermux.so` dans la recherche de
+`ui.fs` (aujourd'hui un lien nommé `liblugiup.so`), les images autres
+que PNG.
 
 ## Un noyau en Rattle : prouvé, mais x86-64 Linux seulement (2026-12-20, pas fait)
 

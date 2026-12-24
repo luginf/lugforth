@@ -22,6 +22,10 @@ lib-needs termux_gui
 also posix also sockets also internals also termux-internals also termux-gui-internals definitions
 
 variable mk-id   100 mk-id !
+variable mk-aid   0 mk-aid !   \ the next window: 0, 1...
+\ MOCK_PLAY=1, for the ui words: it plays the user. A button "!..." is clicked when it is
+\ made, an entry "!" gets the text typed, a view that asks for touches gets a finger
+z" MOCK_PLAY" lib-getenv constant mk-play
 : mk-connect ( a n -- fd )
    dup 3 + tg-addr# !  tg-addr 110 erase  AF_UNIX tg-addr c!  tg-addr 3 + swap cmove
    AF_UNIX SOCK_STREAM 0 socket sign-extend dup tg-addr tg-addr# @ connect sign-extend throw ;
@@ -32,13 +36,35 @@ variable mk-id   100 mk-id !
 : mk-event ( a n -- )   tg-events mk-send ;
 : mk-is? ( a n -- f )   te-a te-n s" method" json-get json-text compare 0= ;
 : mk-param ( key kn -- a n )   te-a te-n s" params" json-get 2swap json-get ;
+: mk-aid# ( n -- )   s>d <# #s #> jw+ ;
+: mk-life ( aid a n -- )   \ create, resume, destroy: "finishing" is true for the last
+   0 to jw-n  s\" {\"type\":" jw+ 2dup jw-text  s\" ,\"value\":{\"finishing\":" jw+
+   s" destroy" compare if s" false" else s" true" then jw+  s\" ,\"aid\":" jw+  mk-aid#  s" }}" jw+
+   jw-a jw-n mk-event ;
+: mk-does ( id a n -- )   \ an event of that view of the window of the call: the end of its JSON follows its id
+   0 to jw-n  s\" {\"type\":" jw+ jw-text  s\" ,\"value\":{\"aid\":" jw+  s" aid" mk-param jw+
+   s\" ,\"id\":" jw+  mk-aid# ;
+: mk-end ( a n -- )   jw+  jw-a jw-n mk-event ;
+: mk-finger ( -- )   \ down at 10 20, a move, up
+   s" id" mk-param json-number
+   dup s" touch" mk-does s\" ,\"action\":\"down\",\"pointers\":[{\"x\":10,\"y\":20,\"id\":0}]}}" mk-end
+   dup s" touch" mk-does s\" ,\"action\":\"move\",\"pointers\":[[{\"x\":12,\"y\":22,\"id\":0}]]}}" mk-end
+   s" touch" mk-does s\" ,\"action\":\"up\",\"pointers\":[{\"x\":12,\"y\":22,\"id\":0}]}}" mk-end ;
+: mk-user ( -- )   \ after the answer to a call
+   s" sendTouchEvent" mk-is? if mk-finger exit then
+   s" text" mk-param dup if json-text else 2drop s" " then  dup 0= if 2drop exit then
+   drop c@ [char] ! <> if exit then
+   s" createButton" mk-is? if mk-id @ s" click" mk-does s" }}" mk-end exit then
+   s" createEditText" mk-is? if mk-id @ s" text" mk-does s\" ,\"text\":\"typed \\u00e9\\u003c\"}}" mk-end then ;
 : mk-one ( -- )
    te-a te-n type cr
-   s" newActivity" mk-is? if s" [0,26720]" mk-answer
-     s\" {\"type\":\"create\",\"value\":{\"finishing\":false,\"aid\":0}}" mk-event
-     s\" {\"type\":\"resume\",\"value\":{\"finishing\":false,\"aid\":0}}" mk-event exit then
-   s" finishActivity" mk-is? if
-     s\" {\"type\":\"destroy\",\"value\":{\"finishing\":true,\"aid\":0}}" mk-event exit then
+   s" newActivity" mk-is? if   \ in the task of another window, its number alone
+     s" tid" mk-param nip if mk-aid @ mk-answer# else
+       0 to jw-n s" [" jw+ mk-aid @ mk-aid# s" ,26720]" jw+ jw-a jw-n mk-answer then
+     mk-aid @ s" create" mk-life  mk-aid @ s" resume" mk-life  1 mk-aid +! exit then
+   s" finishActivity" mk-is? if s" aid" mk-param json-number s" destroy" mk-life exit then
+   s" getDimensions" mk-is? if s" [100,200]" mk-answer exit then
+   s" addBuffer" mk-is? if -1 mk-answer# exit then   \ no shared memory here
    s" getVersion" mk-is? if s" 7" mk-answer
      s\" {\"type\":\"invalidMethod\",\"value\":\"invalid method\"}" mk-event exit then
    s" getText" mk-is? if s\" \"q \\\" \\\\ \\u00e9 \\ud83d\\ude00\\n\\u003c\"" mk-answer exit then
@@ -47,7 +73,8 @@ variable mk-id   100 mk-id !
    s" mockEvent" mk-is? if s" event" mk-param mk-event exit then
    s" mockLeave" mk-is? if bye then
    te-a te-n s" method" json-get json-text 6 min s" create" compare 0= if
-     1 mk-id +!  mk-id @ mk-answer# then ;
+     1 mk-id +!  mk-id @ mk-answer# then
+   mk-play if mk-user then ;
 : mk-run ( -- )
    z" MOCK_MAIN" lib-getenv z>s mk-connect to tg-main
    z" MOCK_EVENTS" lib-getenv z>s mk-connect to tg-events

@@ -225,6 +225,7 @@ create t-pixels 8 8 * 4 * allot
   0 t-label ui-visible!   -1 t-label ui-visible!
   ui-this 0 =assert ;
 
+[defined] skip-desktop 0= [if]   \ Termux:GUI has no windows inside a window
 ( A desktop: the windows made after ui-area[ are frames inside it )
 create t-pic 16 16 * 4 * allot   t-pic 16 16 * 4 * $80 fill
 0 value t-icon   0 value inner-win   0 value after-close
@@ -258,6 +259,7 @@ create t-pic 16 16 * 4 * allot   t-pic 16 16 * 4 * $80 fill
   ui-run
   0 ui-onclosed
   seen-win inner-win =assert   closed-win inner-win =assert   after-close 0 =assert ;
+[then]
 
 ( The widgets of the second batch: frame, radio group, tabs, spin box, progress bar, switch,
   tree, table. Tree lines wait for the window to be shown, then are made in order. )

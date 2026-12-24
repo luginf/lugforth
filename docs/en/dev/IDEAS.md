@@ -452,40 +452,14 @@ thread (`lib/pthreads`), so that the window does not freeze. Not
 planned: client certificates (6x), images, a bookmarks page beyond a
 file of addresses.
 
-## The `ui` words on Termux:GUI (2026-12-24, steps 1 and 2 done)
+## The `ui` words on Termux:GUI (2026-12-24, done)
 
-Steps 1 and 2 of this study are written and were tried on a phone:
-`lib/termux_api.fs` (the `termux-*` commands) and `lib/termux_gui.fs`
-(the client of Termux:GUI). See `ports/termux/README.md` for the words
-and `PORTS.md`, "Termux", for what the phone taught. Left:
-
-**Step 3, a backend of the `ui` words on Termux:GUI**
-(`ports/termux/ui_gui.fs`, chosen when `TERMUX_VERSION` is set and
-there is no `liblugiup.so`): `ui-window`, `ui-label`, `ui-button`,
-`ui-entry`, `ui-textarea`, `ui-check`, `ui-list` (`setList`),
-`ui-spin`, `ui-progress`, the rows and columns, the menu (a column of
-buttons: Termux:GUI has no menu bar), `ui-message` and `ui-ask` (a
-`dialog` activity), `ui-after` (a timer made with the event wait),
-`ui-text@ ui-text! ui-value@ ui-value!`, `ui-onchange ui-ondouble
-ui-onkey ui-ondark`. See `docs/en/10_UI.md` and `ports/posix/ui.fs` for
-the words, and the rule in CLAUDE.md that a changed `ui` word goes in
-every backend. At first without the canvas (`ui-canvas`, `ui-ink`,
-`ui-line`...): the games need it. A canvas means `addBuffer` (an
-`ARGB8888` buffer in shared memory; the plugin sends the file
-descriptor with `SCM_RIGHTS`, to read with `recvmsg` and to map with
-`mmap`), a rasterizer in Forth for lines, circles and polygons (the
-`ui-polygon` of the games), and `blitBuffer`; or a WebView with a page
-that draws, driven by `evaluateJS`. A separate step, to cost before it
-is started. Then `ui_widgets.fs`, `ui_gemlug.fs` (no canvas) and the
-other windows without a canvas should run in Termux.
-
-Compare before step 3: the APK of `ports/android/build_iup_apk.sh`
-already gives native widgets (IUP's Android driver), with a canvas;
-Termux:GUI is for those who run Lugforth in Termux and install no APK of
-ours. Rules to keep: the version raised at each code change (`BUILD`,
-the banner of the manual), tests in `make -C examples test-ports` or
-`ports/termux`, the web build not touched (these files are POSIX only),
-the 72 columns of the docs and the French twin of every note.
+The three steps of this study are written: `lib/termux_api.fs`,
+`lib/termux_gui.fs` and `ports/termux/lugtermux.c`, a library in C and
+not a backend in Forth, so that `ui.fs` and the drawing of `canvas.h`
+serve as they are. See `ports/termux/README.md` and `PORTS.md`,
+"Termux". Left: the name `liblugtermux.so` in the search of `ui.fs`
+(today a link named `liblugiup.so`), the pictures other than PNG.
 
 ## A kernel in Rattle: proved, but x86-64 Linux only (2026-12-20, not done)
 

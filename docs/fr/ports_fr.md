@@ -5,7 +5,7 @@
 | Linux, macOS | `ports/posix` | version principale ; binaire universel macOS, mots SDL2 testés |
 | Windows | `ports/windows` | exe compilé avec MSVC (CI) ou MinGW (`ninja windows-mingw`) ; console SDL2 (`--gui`), `ls`, éditeur de ligne, `ed`, `writhdeck` |
 | Haiku, RenkuOS | `ports/posix` | 64 bits ; testé sous RenkuOS (dérivé de Haiku, x86_64, dans VirtualBox) : terminal, éditeurs, la plupart des exemples SDL2 ; le MIDI est refusé ; sockets et threads non testés ; paquet sur [Spritz Depot](https://spritzdepot.desktoponfire.com/app/io.github.luginf.lugforth) ; sous Haiku, le `.hpkg` de la [dernière release](https://github.com/luginf/lugforth/releases/latest) l'installe |
-| Termux (Android) | `ports/posix`, `ports/termux` | le Lugforth du terminal, compilé sur le téléphone avec `sh ports/termux/install.sh` ; pas de mots SDL2 (l'APK les a) ; fenêtres natives et fonctions du téléphone (batterie, notifications...) avec Termux:GUI et Termux:API ; testé sur un téléphone arm64 |
+| Termux (Android) | `ports/posix`, `ports/termux` | le Lugforth du terminal, compilé sur le téléphone avec `sh ports/termux/install.sh` ; pas de mots SDL2 (l'APK les a) ; les fenêtres `ui` et les fonctions du téléphone (batterie, notifications...) avec Termux:GUI et Termux:API ; testé sur un téléphone arm64 |
 | DOS | `ports/dos` | 386 et plus, cellules de 32 bits, DJGPP ; invite en mode texte, fichiers, `ed`, `writhdeck`, mots `gfx` (VESA, clavier, souris, Sound Blaster 16) ; testé sous DOSBox et QEMU, pas sur un vrai PC |
 | TIC-80 | `ports/tic80` | un module wasm pour la console imaginaire TIC-80, cellules de 32 bits, avec les mots de son API ; testé sous node |
 | Web | `ports/web` | navigateur, mots SDL2 sur un canevas |

@@ -23,6 +23,12 @@ où lugforth, IUP avec son pilote Android et le relais forment une seule
 bibliothèque: les programmes `ui` tournent dans des widgets Android
 natifs, choisis dans une liste (voir ports/android/README.md).
 
+Dans Termux, sous Android aussi, la bibliothèque est `liblugtermux.so`
+(`ports/termux/lugtermux.c`), que `ports/termux/install.sh` compile; elle
+affiche avec l'app Termux:GUI. Ce qui change là est dans
+ports/termux/README.md: pas de `ui-area[` (pas de bureau), pas de
+touches, pas de gras.
+
 ## Compiler la bibliothèque
 
 La version web n'en a pas besoin: ses mots sont dans `lugforth.js`.

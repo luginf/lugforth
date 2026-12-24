@@ -85,10 +85,48 @@ téléphone a montré, parfois contre `Protocol.md`:
 - L'écriture du JSON ne doit pas utiliser `<# #>`: le texte de l'appelant
   peut être dans ce tampon (un label montrait 720 pour 57%).
 
-`make -C ports/termux test` essaie les deux sans téléphone: `fake/` a de
+`ports/termux/lugtermux.c` est une bibliothèque pour les mots `ui`, comme
+`lughaiku.cpp`: les fonctions de `lugiup.c`, `canvas.h` pour le dessin.
+`ports/posix/ui.fs` n'a pas changé: `install.sh` lui donne le lien
+`liblugiup.so`. Comment elle marche, et ce que le téléphone a appris:
+
+- Les widgets sont gardés ici, en arbre. Un changement marque le widget;
+  `flush` envoie les changements quand Forth attend un événement et que
+  la fenêtre se voit. Le plugin ne fait pas de vue dans une fenêtre
+  arrêtée (-1) et ne garde que 100 appels: la page est refaite entière au
+  retour.
+- L'image de la toile est en mémoire partagée: `addBuffer` passe son
+  descripteur avec le premier octet de la réponse, lu par `recvmsg`. Le
+  faux plugin répond -1: seul le téléphone montre une toile.
+- L'événement `config` (téléphone tourné) ne nomme pas de fenêtre.
+- `getDimensions` donne 0 avant la première mise en page, et peut changer
+  après: redemandé 0,5 s plus tard.
+- Une liste est un seul texte de plusieurs lignes, la ligne trouvée par
+  la hauteur du doigt: une vue par ligne coûte un appel chacune. Ses
+  signes doivent être dans la police habituelle, sinon les lignes ont des
+  hauteurs différentes.
+- Dans une page claire la partie vide d'une barre ne se voit pas: un
+  curseur est entre deux boutons.
+- Une fonction absente ici (`lug_area`) ne doit pas être exportée:
+  `ui.fs` le dit alors, ou s'en passe.
+
+`make -C ports/termux test` essaie tout sans téléphone: `fake/` a de
 fausses commandes `termux-*` et un faux `am`, qui lance
-`mock_plugin.fs`. Pas essayé: deux fenêtres, les
-permissions (position, appareil photo, SMS).
+`mock_plugin.fs`; `MOCK_PLAY=1` le fait cliquer, taper et toucher. Les
+tests de `ports/iup/tests.fs` y passent aussi, sauf le bureau.
+
+Essayé sur le téléphone (2026-12-24):
+
+- Utilisés: le convertisseur, Reversi (un coup et sa réponse), `ui_draw`
+  (un dessin au doigt, les couleurs, un PNG enregistré); les menus, les
+  questions, le thème sombre, le téléphone tourné, deux fenêtres, un
+  minuteur, le retour par l'accueil, la fenêtre balayée des applis
+  récentes.
+- Seulement ouverts, bien affichés, pas vraiment utilisés: les échecs,
+  Qaranta, la calculatrice, `ui_filer`, `ui_live`, `ui_widgets`.
+- Pas essayés: les lecteurs de musique, les autres jeux, les permissions
+  (position, appareil photo, SMS), et `install.sh` avec ses lignes pour
+  `liblugtermux.so` (les mêmes commandes ont été tapées à la main).
 
 ## AArch64 en matériel nu (ports/rpi) et code partagé (ports/baremetal)
 

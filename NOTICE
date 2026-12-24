@@ -200,7 +200,7 @@ the C library of https://github.com/gen2brain/iup-go (MIT License, Copyright (c)
 Copyright (C) 1994-2025 Tecgraf/PUC-Rio and 2022-2026 gen2brain, MIT license). Their texts are beside the
 DLL (IUP-GO-LICENSE.txt, IUP-LICENSE.txt). Nothing of them is in this repository.
 
-lib/termux_gui.fs and lib/termux_api.fs talk to two Android apps, Termux:GUI (https://github.com/termux/termux-gui)
+lib/termux_gui.fs, ports/termux/lugtermux.c and lib/termux_api.fs talk to two Android apps, Termux:GUI (https://github.com/termux/termux-gui)
 and Termux:API (https://github.com/termux/termux-api), both GPL 3.0, through a socket and through the termux-*
 commands (https://github.com/termux/termux-api-package, MIT). They are written from the protocol document and from
 what the apps answer; no code of these projects, nor of the Python bindings of Termux:GUI, is in this repository.

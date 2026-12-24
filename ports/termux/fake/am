@@ -19,4 +19,4 @@
 #   am broadcast --user 0 -n com.termux.gui/.GUIReceiver --es mainSocket A --es eventSocket B
 [ "$1 $5 $7 ${10}" = "broadcast com.termux.gui/.GUIReceiver mainSocket eventSocket" ] || { echo "am: bad call: $*" >&2; exit 1; }
 [ "$FAKE_AM" = dead ] && exit 0
-MOCK_MAIN=$8 MOCK_EVENTS=${11} timeout -s KILL 8 "$LUGFORTH" "$MOCK" </dev/null >"$MOCK_LOG" 2>&1 &
+MOCK_MAIN=$8 MOCK_EVENTS=${11} timeout -s KILL ${MOCK_SECONDS:-8} "$LUGFORTH" "$MOCK" </dev/null >"$MOCK_LOG" 2>&1 &

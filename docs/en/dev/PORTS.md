@@ -78,9 +78,45 @@ phone showed, some of it against `Protocol.md`:
 - The JSON writer must not use `<# #>`: the text of the caller may be in
   that buffer (a label showed 720 for 57%).
 
-`make -C ports/termux test` runs both without a phone: `fake/` has false
-`termux-*` commands and a false `am`, which starts `mock_plugin.fs`. Not
-tried: two windows, the permissions (location, camera, SMS).
+`ports/termux/lugtermux.c` is a library for the `ui` words, like
+`lughaiku.cpp`: the functions of `lugiup.c`, `canvas.h` for the drawing.
+`ports/posix/ui.fs` did not change: `install.sh` links the name
+`liblugiup.so` to it. How it works, and what the phone taught:
+
+- The widgets are kept here, in a tree. A change marks the widget;
+  `flush` sends the changes when Forth waits for an event and the window
+  is seen. The plugin makes no view in a stopped window (-1), and queues
+  only 100 calls: a page is made again whole at its next resume.
+- The picture of the canvas is shared memory: `addBuffer` passes its
+  descriptor with the first byte of the answer, read with `recvmsg`.
+  The false plugin answers -1 there: only the phone shows a canvas.
+- The `config` event (the phone turned) names no window.
+- `getDimensions` gives 0 before the first layout, and may change after
+  it: asked again 0.5 s later.
+- A list is one text of many lines, the line found from the height of
+  the finger: a view a line costs a call each. Its signs must be in the
+  usual font, or the lines have different heights.
+- In a light page the empty part of a progress bar cannot be seen: a
+  slider is between two buttons.
+- A function missing here (`lug_area`) must not be exported: `ui.fs`
+  then says so, or has a fallback.
+
+`make -C ports/termux test` runs all without a phone: `fake/` has false
+`termux-*` commands and a false `am`, which starts `mock_plugin.fs`;
+`MOCK_PLAY=1` makes it click, type and touch. The tests of
+`ports/iup/tests.fs` run there too, but the desktop.
+
+Tried on the phone (2026-12-24):
+
+- Used: the converter, Reversi (a move and its reply), `ui_draw` (a
+  drawing by finger, the colours, a PNG saved); menus, questions, dark
+  mode, the phone turned, two windows, a timer, away to Home and back,
+  the window swept away from the recent apps.
+- Only seen to open and show well, not really used: chess, Qaranta, the
+  calculator, `ui_filer`, `ui_live`, `ui_widgets`.
+- Not tried: the sound players, the other games, the permissions
+  (location, camera, SMS), and `install.sh` with its lines for
+  `liblugtermux.so` (the same commands were typed by hand).
 
 ## Bare-metal AArch64 (ports/rpi) and shared code (ports/baremetal)
 

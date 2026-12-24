@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.24.5
+Lugforth v2026.12.24.6
 =:;============>>
 type 'info' for help
  ok
@@ -2814,6 +2814,12 @@ Sous Android, `ports/android/build_iup_apk.sh` construit un APK à part
 où lugforth, IUP avec son pilote Android et le relais forment une seule
 bibliothèque: les programmes `ui` tournent dans des widgets Android
 natifs, choisis dans une liste (voir ports/android/README.md).
+
+Dans Termux, sous Android aussi, la bibliothèque est `liblugtermux.so`
+(`ports/termux/lugtermux.c`), que `ports/termux/install.sh` compile; elle
+affiche avec l'app Termux:GUI. Ce qui change là est dans
+ports/termux/README.md: pas de `ui-area[` (pas de bureau), pas de
+touches, pas de gras.
 
 ## Compiler la bibliothèque
 
