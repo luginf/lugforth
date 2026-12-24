@@ -460,6 +460,101 @@ not a backend in Forth, so that `ui.fs` and the drawing of `canvas.h`
 serve as they are. See `ports/termux/README.md` and `PORTS.md`,
 "Termux". Left: the pictures other than PNG.
 
+## CoSy (Bob Armstrong): APL on Forth, a notebook (2026-12-24, studied, not done)
+
+Read on 2026-12-24: cosy.com/CoSy/Simplicity.html, the pages `alphas`,
+`BobA/vita`, "Captain Picard's Log" (the 2006 diary of the start), the
+help `Iterators.txt` and the whole of `cosy.com/4thCoSy/CoSy.zip`
+(4.7 MB, 2024-10-23: the code, read, not run). No repository on GitHub
+was looked for: the code is only that zip.
+
+What it is: "4th.CoSy", an array language in the style of APL and K
+(Iverson, Whitney) made of Forth words, and a time-stamped notebook
+that is written in itself. It runs on Reva Forth (Ron Aaron, 2006-2007,
+Windows 32 bits, a core in FASM assembler; a Linux core exists in the
+Reva tree), with the IUP GUI. Not ANS: it uses Reva's `needs`, `with~`,
+`context:`, `|` comments, a text file of notes `CoSy.csy` that is read
+back and that is saved before each execution (F6 executes the line
+under the cursor).
+
+The ideas, from the code (`CoSy/CoSy.f`, 1300 lines, `Furniture.f`,
+`util.f`, `sort.f`, `math.f`):
+
+- **Everything is a list.** A header of 3 cells `( Type # Ref# )`: type,
+  count, reference count; type 0 is a list of pointers to lists, the
+  others are leaves (bytes, integers, floats). A string is a list of
+  characters. A dictionary is a list of two lists (names; values), the
+  root dictionary `R` holds the whole working environment and is saved.
+  Indexing is modulo; on two lists of different length the shorter is
+  used cyclically.
+- **Verbs of APL/K**: `iota`, `take` (reshape), `reverse`, `#` (count),
+  `,/` (disclose), sort, search (`hunt`, `con`, `VM`), arithmetic on
+  whole lists (`+ - * max`...), `i( 1 2 3 )i` to write an integer list.
+- **Iterators** take the address of a verb (`'`), as in `Iterators.txt`:
+  `'m` each (monadic), `'d` each pair, `'L` and `'R` each left or
+  right, `./` across (reduce: `i( 1 2 3 )i ' + ./` gives 6), `.\`
+  scan (1 3 6), `'..` each pair of neighbours (a difference), `Y./`
+  reduce from a start (a series of edits of a text), `aaply` on the
+  leaves.
+- **Text** by the same words: `R `text v@ "lf VM `cash con` cuts the
+  notes on line feeds and keeps the lines that contain "cash".
+- **The notebook**: lines starting with a time stamp ("daylines"),
+  split by `daylncut`; the files `y2015.txt`... are one year each.
+
+License, the point to settle before reusing anything. No file of the
+zip has a license of its own: `README`/`LICENSE` are Reva's (Ron Aaron
+dedicates it to the Public Domain, with a grant of unconditional,
+non-revocable use for countries that do not accept it; the credit is
+asked, not required), and the header of the CoSy files only says
+"Reva's license terms also apply to this file". The IUP files carry
+the copyright of Tecgraf/PUC-Rio and Petrobras (IUP is MIT). The site
+sells "Licensed Supported CoSy" memberships ($1200, with an equity
+share) for support, Zoom and a members' directory; its page says
+"(public open code)" and it does not say what the license of the code
+is. So Reva is free; CoSy's code is probably meant to be free to read,
+but nothing says it is free to copy. Rule: take the ideas and the names
+of the verbs (the APL/K ones, from Iverson, not from him), write our
+own code, and ask Bob Armstrong (his address is on his site) before
+copying a line; credit CoSy in the README and NOTICE.
+
+What to take (a library `lib/lists.fs`, `lib-needs lists`, and
+`lib/MANIFEST`):
+
+1. Lists with the header of 3 cells, a reference count and the
+   modulo indexing, over `allocate`/`free`; for the web build (32-bit
+   cells, no `allocate`) a pool in `create`d memory. Only if a count of
+   references is needed: otherwise plain vectors `( a n )` as in
+   `examples/utils/infix` are simpler and faster.
+2. The iterators as words that take an execution token: `each`, `each2`,
+   `across` (reduce), `scan`, `pairs`. These are small, standard
+   (`execute`) and useful alone, even without lists with headers. Check
+   `lib/` and `common/` for what exists before writing them.
+3. The APL/K verbs on integer and float vectors: `iota take reverse
+   sort find`, `+ - *` on whole vectors. Pair with the `floating` words.
+4. The notebook: our `ed` and `writhdeck` already save; missing is
+   "save, then execute the line under the cursor" on one key (F6) and a
+   time-stamped log file. A small tool, not a language.
+5. Not to take: the root dictionary saved as a whole (a reference
+   count and `allocate` everywhere cost a lot for a small gain), and
+   Reva's non-ANS syntax.
+
+Primitives and speed: the core of Reva is x86 32-bit assembler (FASM,
+`revacore.asm`, 1800 lines; `corelin.asm`, `corewin.asm`), the rest of
+Reva is Forth. CoSy itself is almost all Forth: about 370 colon
+definitions in `CoSy.f`, and only `code um*` and a few `asm{` blocks
+(`FloatsPlus.f`) of assembler. Its speed comes from verbs that work on
+whole lists, not from native code. So there is nothing to take on the
+side of primitives; `lib/lists.fs` can be standard Forth, and a loop
+that proves too slow becomes a C primitive after a measure, with a
+Forth fallback for the web build. Loading is cheap: measured on
+2026-12-24, `lugforth` starts in 76 ms and loads `lib/writhdeck.fs`
+(47 KB) in 118 ms; the size of the source does not change the speed of
+the compiled words.
+
+Tests: `gforth`, `lugforth`, `lugforth-mini` alike (standard words),
+a file `lib/lists_tests.fs` run by `ninja posix`. Rules: the version
+raised, the 72 columns, the French twin of the note.
+
 ## A kernel in Rattle: proved, but x86-64 Linux only (2026-12-20, not done)
 
 [Rattle](https://github.com/anthropics/rattle) (Anthropic, a research
