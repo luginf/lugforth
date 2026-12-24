@@ -458,8 +458,7 @@ The three steps of this study are written: `lib/termux_api.fs`,
 `lib/termux_gui.fs` and `ports/termux/lugtermux.c`, a library in C and
 not a backend in Forth, so that `ui.fs` and the drawing of `canvas.h`
 serve as they are. See `ports/termux/README.md` and `PORTS.md`,
-"Termux". Left: the name `liblugtermux.so` in the search of `ui.fs`
-(today a link named `liblugiup.so`), the pictures other than PNG.
+"Termux". Left: the pictures other than PNG.
 
 ## A kernel in Rattle: proved, but x86-64 Linux only (2026-12-20, not done)
 

@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.24.6
+Lugforth v2026.12.24.7
 =:;============>>
 type 'info' for help
  ok
@@ -2849,7 +2849,8 @@ Sous Haiku, `ninja posix` construit lui-même la bibliothèque native, et
 `ui` prend la bibliothèque nommée par `LUGFORTH_UI` (le nom complet du
 fichier). Sans cela, il cherche dans `../haiku/` et `../iup/` à côté de
 `lugforth`, dans le dossier de `lugforth`, puis dans les dossiers du
-système, la bibliothèque native avant IUP à chaque fois.
+système, la bibliothèque native (Haiku, Termux) avant IUP à chaque
+fois.
 
 Une bibliothèque plus ancienne que `lugforth` (celle d'un paquet plus
 ancien, par exemple) se charge quand même: un mot dont elle n'a pas la

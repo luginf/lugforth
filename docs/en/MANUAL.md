@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.24.6
+Lugforth v2026.12.24.7
 =:;============>>
 type 'info' for help
  ok
@@ -2745,7 +2745,7 @@ haiku-iup` the IUP one.
 `ui` takes the library named by `LUGFORTH_UI` (the full name of the
 file). Without it, it looks in `../haiku/` and `../iup/` beside
 `lugforth`, in the folder of `lugforth`, then in the folders of the
-system, the native library before IUP each time.
+system, the native library (Haiku, Termux) before IUP each time.
 
 A library older than `lugforth` (the one of an older package, say)
 still loads: a word whose function it lacks says so when it runs

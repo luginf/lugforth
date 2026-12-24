@@ -87,8 +87,10 @@ téléphone a montré, parfois contre `Protocol.md`:
 
 `ports/termux/lugtermux.c` est une bibliothèque pour les mots `ui`, comme
 `lughaiku.cpp`: les fonctions de `lugiup.c`, `canvas.h` pour le dessin.
-`ports/posix/ui.fs` n'a pas changé: `install.sh` lui donne le lien
-`liblugiup.so`. Comment elle marche, et ce que le téléphone a appris:
+`ports/posix/ui.fs` cherche son nom à côté de `lugforth` et dans le
+système, avant IUP, mais pas dans `../termux/`: les tests la compilent
+aussi sous Linux, où elle cacherait l'erreur "no library". Comment elle
+marche, et ce que le téléphone a appris:
 
 - Les widgets sont gardés ici, en arbre. Un changement marque le widget;
   `flush` envoie les changements quand Forth attend un événement et que

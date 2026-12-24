@@ -15,8 +15,8 @@
 
 \ Native windows, for Linux (GTK3), Haiku and Windows: `ui` loads the words, see
 \ docs/en/10_UI.md. The work is done in a library opened when `ui` is typed, nothing of it
-\ is in lugforth: liblugiup.so or liblugiup.dll (IUP, ports/iup) or, on Haiku,
-\ liblughaiku.so (ports/haiku). The Windows boot includes this file too.
+\ is in lugforth: liblugiup.so or liblugiup.dll (IUP, ports/iup), on Haiku
+\ liblughaiku.so (ports/haiku), in Termux liblugtermux.so (ports/termux). The Windows boot includes this file too.
 
 : ui r|
 
@@ -62,17 +62,22 @@ create ui-exe 800 allot
        dup RTLD_NOW dlopen if exit then
        ." ui: cannot open LUGFORTH_UI: " z>s type cr -1 throw
      then drop then
-   \ the native library of Haiku (ports/haiku), where it was built, before IUP
+   \ the native library of Haiku (ports/haiku), where it was built, before IUP; the one of
+   \ Termux not there: its tests build it on Linux too, where it has nothing to talk to
    s" ../haiku/liblughaiku.so" ui-beside? if ui-path exit then
    s" ../iup/liblugiup.so" ui-beside? if ui-path exit then
    s" liblughaiku.so" ui-beside? if ui-path exit then
+   s" liblugtermux.so" ui-beside? if ui-path exit then
    s" liblugiup.so" ui-beside? if ui-path exit then
    s" liblughaiku.so" ui-system? if ui-path exit then
+   s" liblugtermux.so" ui-system? if ui-path exit then
    s" liblugiup.so" ui-system? if ui-path exit then
-   ." ui: no library: liblugiup.so (or liblughaiku.so on Haiku) was looked for in" cr
+   ." ui: no library: liblugiup.so (liblughaiku.so on Haiku, liblugtermux.so in Termux)" cr
+   ."   was looked for in" cr
    ."   LUGFORTH_UI (not set), in the folder of lugforth" ui-exe-dir dup if ."  (" type ." )" else 2drop then cr
    ."   and its ../iup and ../haiku, then in the folders of the system." cr
    ."   Build it with make -C ports/iup (or ports/haiku), then put it beside lugforth" cr
+   ."   (in Termux: sh ports/termux/install.sh)," cr
    ."   or give its path: LUGFORTH_UI=/path/to/liblugiup.so (docs/en/10_UI.md)" cr
    -1 throw ;
 [THEN]

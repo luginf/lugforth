@@ -61,8 +61,9 @@ install -m 755 out/posix/lugforth "$PREFIX/bin/lugforth"
 install -m 755 out/posix/lugforth-mini "$PREFIX/bin/lugforth-mini"
 rm -rf "$PREFIX/share/lugforth/lib"   # lib/ (lib-needs, gfx-tic80): found from bin as ../share/lugforth/lib
 sh tools/release_lib.sh "$PREFIX/share/lugforth/lib"
-# the ui words on the app Termux:GUI; ui looks for the name liblugiup.so in the system
+# the ui words on the app Termux:GUI; ui looks for this name in the folders of the system
 [ -f "$PREFIX/include/zlib.h" ] || pkg install -y zlib
 clang -O2 -shared -fPIC -o "$PREFIX/lib/liblugtermux.so" ports/termux/lugtermux.c -lz
-ln -sf liblugtermux.so "$PREFIX/lib/liblugiup.so"
+# the link of 2026.12.24.6, no longer needed; a real liblugiup.so is left alone
+[ "$(readlink "$PREFIX/lib/liblugiup.so")" != liblugtermux.so ] || rm "$PREFIX/lib/liblugiup.so"
 echo "Installed: $PREFIX/bin/lugforth (and lugforth-mini). Type lugforth."

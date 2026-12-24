@@ -67,8 +67,8 @@ Android asks for the permissions (location, SMS...) the first time.
 
 The windows of `docs/en/10_UI.md`, in native Android widgets, with the
 app Termux:GUI (from the same shop as Termux). `install.sh` builds
-`liblugtermux.so` (`lugtermux.c`) into `$PREFIX/lib`, with the link
-`liblugiup.so` that `ui` looks for. The programs are those of the other
+`liblugtermux.so` (`lugtermux.c`) into `$PREFIX/lib`, where `ui` finds
+it. The programs are those of the other
 systems, unchanged:
 
     cd examples/games/reversi && lugforth ui_reversi.fs

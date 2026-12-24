@@ -460,9 +460,7 @@ Les trois étapes de cette étude sont écrites: `lib/termux_api.fs`,
 `lib/termux_gui.fs` et `ports/termux/lugtermux.c`, une bibliothèque en C
 et non un backend en Forth, pour que `ui.fs` et le dessin de `canvas.h`
 servent tels quels. Voir `ports/termux/README.md` et `PORTS_fr.md`,
-"Termux". Il reste: le nom `liblugtermux.so` dans la recherche de
-`ui.fs` (aujourd'hui un lien nommé `liblugiup.so`), les images autres
-que PNG.
+"Termux". Il reste: les images autres que PNG.
 
 ## Un noyau en Rattle : prouvé, mais x86-64 Linux seulement (2026-12-20, pas fait)
 
