@@ -1424,6 +1424,49 @@ standard aussi), SDL2 (`gfx_reversi.fs`), les mots `ui`
 - Pas fait: un livre d'ouvertures. Le niveau 8 prend environ 3 secondes
   depuis la position de départ.
 
+## Hexxataxx (examples/games/hexxataxx) - fait le 2026-12-24
+
+Ataxx (carrés 7x7) et Hexxagon (un hexagone de 61 cases) sur un seul
+moteur, fait comme Reversi: `hexxataxx.fs` (Forth standard), le jeu à la
+souris `hexxataxx_play.fs`, SDL2 (`gfx_hexxataxx.fs`) et les mots `ui`
+(`ui_hexxataxx.fs`). Le nom est le nôtre: « Ataxx » et « Hexxagon »
+peuvent être des marques (les règles ne sont pas protégées). Détails dans
+`examples/games/hexxataxx/README.md`.
+
+- Le moteur ne connaît aucune forme: les voisins à distance 1 et 2 sont
+  des tables construites à partir des coordonnées des cases
+  (`use-ataxx`, `use-hexxagon`). Un coup est `to + 64 * from`, `from` = 63
+  pour un clone. L'hexagone utilise des coordonnées axiales; le web a des
+  cellules de 32 bits, donc pas de bitboards.
+- Testé: `hexxataxx_tests.fs` (217 vérifications, dans `make -C examples
+  test-ports`): perft 16, 256, 6460, 155888 sur les carrés et 24, 570,
+  16548, 476262 sur l'hexagone, le clone et le saut, les pièces
+  retournées et reprises, les passes, les fins (plateau plein, plus de
+  pièces, une case bloquée), la notation, l'ordinateur (une partie de
+  deux niveaux contre lui-même finit, toutes les cases comptées) et le
+  jeu à la souris; le moteur et le jeu à la souris sont lus avec
+  `layers-base`. Le perft 5 des carrés (4752684) et les perft 1 à 4 de
+  l'hexagone concordent avec un second programme en Python; le chiffre
+  dont je me souvenais pour le perft 5 était 4752668: il n'a donc pas
+  servi de référence.
+- Une recherche jusqu'à la fin de partie (exacte avec 5 cases vides) ne
+  finissait jamais: un saut ne remplit pas de case, la partie peut durer
+  longtemps; la recherche s'arrête à la profondeur seulement.
+- `gfx_hexxataxx.fs` est dans `make -C examples smoke`; joué sous Xvfb par
+  un script qui envoyait les clics aux mots du jeu (pas de vrais
+  événements souris): les lumières (points pour les clones, anneaux pour
+  les sauts), un clone, le plateau hexagonal. `ui_hexxataxx.fs` n'a été
+  joué que dans Chrome sans écran (`terminal.html?run=ui_hexxataxx.fs`:
+  un clone et la réponse, l'autre plateau); IUP n'a pas pu être construit
+  là (pas d'en-têtes GTK).
+- `case` dans ce Forth: la branche par défaut doit laisser une valeur à
+  `endcase` (`drop 0`), pas `drop` seul; j'en avais retiré une et la pile
+  a débordé vers un mot parasite de l'ui (JS: « objects[op] is not a
+  function ») alors que la version SDL2 semblait marcher.
+- Pas fait: la disposition de l'hexagone vient de ma mémoire (l'original
+  en a plusieurs); pas de livre d'ouvertures; pas de retournement animé
+  des pièces dans la fenêtre.
+
 ## Fils d'exécution et messages (lib/pthreads.fs) - 2026-12-01
 
 Le vocabulaire `threads` (dans lib/ depuis 2026.12.05.18: `lib-needs

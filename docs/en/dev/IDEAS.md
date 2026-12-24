@@ -397,6 +397,25 @@ Sketch:
   what a relative `include` means inside it, and whether the editors
   (`ed`, `writhdeck`) save into it.
 
+## Ataxx and Hexxagon: ported as Hexxataxx (2026-12-24, done)
+
+Studied, then done: `examples/games/hexxataxx/` (see FEATURES.md). Ataxx
+(Leland 1990, after *Infection* 1988) is a 7x7 board where a piece
+clones to a cell at distance 1 or jumps to distance 2, and turns the
+pieces around where it lands; Hexxagon (Argo Games 1993) is the same game
+on a hexagon of cells. One engine serves both, because it knows only two
+tables per cell (the neighbors at distance 1 and 2) built from the
+coordinates; the squares and the hexagon differ in that code only. It
+stays in standard Forth with arrays, no bitboards (the web cells are 32
+bits).
+
+Open: the layout of the hexagon (blocked cells, starting corners) was
+written from memory, and the original has several; a check against the
+real game would settle it. Perft 5 of the squares is 4752684 here and in
+a second program, not the 4752668 I remembered. A flip of the turned
+pieces as in Reversi, and an opening book, were not done. The names
+"Ataxx" and "Hexxagon" may be trademarks, hence the name Hexxataxx.
+
 ## A kernel in Rattle: proved, but x86-64 Linux only (2026-12-20, not done)
 
 [Rattle](https://github.com/anthropics/rattle) (Anthropic, a research

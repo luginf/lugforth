@@ -33,6 +33,8 @@ prend quelques secondes).
 * [Reversi](demo/reversi.html) (Othello) sur 8x8, aussi
   [dans le terminal](demo/terminal.html?run=reversi_console.fs) (coups
   tapés comme d3)
+* [Hexxataxx](demo/hexxataxx.html) : Ataxx sur des carrés ou Hexxagon sur
+  un hexagone, contre l'ordinateur
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
 * [Snake](demo/gfx_snake.html) (commandes tactiles sur téléphone)
 * [Tetris](demo/gfx_tetris.html) (commandes tactiles sur téléphone)
@@ -83,6 +85,8 @@ Haiku.
 * [Les dames](demo/terminal.html?run=ui_draughts.fs), avec menus et boutons
 * [Reversi](demo/terminal.html?run=ui_reversi.fs), avec un score, un tableau
   des coups et des pions qui se retournent
+* [Hexxataxx](demo/terminal.html?run=ui_hexxataxx.fs), Ataxx et Hexxagon,
+  avec un score et un tableau des coups
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), le jeu de Steve
   Gardner : chaque pas laisse un vide derrière lui (règles CC BY-NC 4.0)
 * [QARANTA en 3D](demo/gl_qaranta.html) : le même jeu sur un plateau de

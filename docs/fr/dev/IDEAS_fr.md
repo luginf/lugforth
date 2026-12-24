@@ -394,6 +394,26 @@ Esquisse :
   un préfixe), le sens d'un `include` relatif à l'intérieur, et si les
   éditeurs (`ed`, `writhdeck`) sauvent dedans.
 
+## Ataxx et Hexxagon : portés sous le nom Hexxataxx (2026-12-24, fait)
+
+Étudié, puis fait: `examples/games/hexxataxx/` (voir FEATURES_fr.md).
+Ataxx (Leland 1990, d'après *Infection* 1988) est un plateau 7x7 où une
+pièce se clone sur une case à distance 1 ou saute à distance 2, et
+retourne les pièces autour de son arrivée; Hexxagon (Argo Games 1993) est
+le même jeu sur un hexagone de cases. Un seul moteur sert les deux, car il
+ne connaît que deux tables par case (les voisins à distance 1 et 2)
+construites à partir des coordonnées; les carrés et l'hexagone ne
+diffèrent que dans ce code. Il reste en Forth standard avec des tableaux,
+sans bitboards (les cellules du web font 32 bits).
+
+Ouvert: la disposition de l'hexagone (cases bloquées, coins de départ) a
+été écrite de mémoire, et l'original en a plusieurs; une vérification sur
+le vrai jeu trancherait. Le perft 5 des carrés vaut ici 4752684, comme
+dans un second programme, et non les 4752668 dont je me souvenais. Un
+retournement animé des pièces comme à Reversi et un livre d'ouvertures
+n'ont pas été faits. Les noms « Ataxx » et « Hexxagon » peuvent être des
+marques, d'où le nom Hexxataxx.
+
 ## Un noyau en Rattle : prouvé, mais x86-64 Linux seulement (2026-12-20, pas fait)
 
 [Rattle](https://github.com/anthropics/rattle) (Anthropic, un aperçu de

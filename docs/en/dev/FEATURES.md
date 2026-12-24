@@ -1379,6 +1379,45 @@ mouse game they share (`reversi_play.fs`). Details in
 - Not done: an opening book. Level 8 takes about 3 seconds from the
   start position.
 
+## Hexxataxx (examples/games/hexxataxx) - done 2026-12-24
+
+Ataxx (7x7 squares) and Hexxagon (a hexagon of 61 cells) on one engine,
+made as Reversi was: `hexxataxx.fs` (standard Forth), the mouse game
+`hexxataxx_play.fs`, SDL2 (`gfx_hexxataxx.fs`) and the `ui` words
+(`ui_hexxataxx.fs`). The name is ours: "Ataxx" and "Hexxagon" may be
+trademarks (the rules are not protected). Details in
+`examples/games/hexxataxx/README.md`.
+
+- The engine knows no shape: neighbors at distance 1 and 2 are tables
+  built from the coordinates of the cells (`use-ataxx`, `use-hexxagon`).
+  A move is `to + 64 * from`, `from` = 63 for a clone. The hexagon uses
+  axial coordinates; the web build has 32-bit cells, so no bitboards.
+- Tested: `hexxataxx_tests.fs` (217 checks, in `make -C examples
+  test-ports`): perft 16, 256, 6460, 155888 on the squares and 24, 570,
+  16548, 476262 on the hexagon, the clone and the jump, the pieces turned
+  and taken back, passes, ends (full board, wiped out, a blocked cell),
+  notation, the computer (a self-play of two levels ends with every cell
+  counted) and the mouse game; the engine and the mouse game are read
+  with `layers-base`. Perft 5 of the squares (4752684) and perft 1 to 4
+  of the hexagon agree with a second program written in Python; the
+  figure I remembered for perft 5 was 4752668, so it was not used as a
+  reference.
+- An endgame search to the end (exact when 5 cells are empty) made the
+  search never end: a jump does not fill a cell, so the game can go on
+  for a long time; the search stops at the depth only.
+- `gfx_hexxataxx.fs` is in `make -C examples smoke`; played in Xvfb by
+  a script that sent the clicks to the game words (not real mouse
+  events): the lights (dots for clones, rings for jumps), a clone, the
+  hexagon board. `ui_hexxataxx.fs` was played only in headless Chrome
+  (`terminal.html?run=ui_hexxataxx.fs`: a clone and the answer, the
+  other board); IUP could not be built there (no GTK headers).
+- `case` in this Forth: the default branch must leave one value for
+  `endcase` (`drop 0`), not `drop` alone; I took one away and the stack
+  underflowed into a garbage word of the ui (JS: "objects[op] is not a
+  function") while the SDL2 version seemed to work.
+- Not done: the layout of the hexagon is from memory (the original has
+  several); no opening book; no flip of the pieces turned in the window.
+
 ## 3D, the `opengl` words (lib/gl.fs, ports/web/gl.fs) - 2026-11-30
 
 OpenGL ES 3.0 through SDL2 and WebGL 2, same words ([11_GL.md](../11_GL.md)).
