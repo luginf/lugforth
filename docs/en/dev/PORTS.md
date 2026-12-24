@@ -452,6 +452,43 @@ notes alias much less. Each note also fades while it sounds
 only (levels of a block compared with a Python copy of the loop; the
 envelope values); the interrupt version was heard on a Maker Pi Pico V1: the tremolo of the block version is gone. Details in docs/fr/dev/ABC_fr.md.
 
+### Pico: the YM2612 and the SN76489 in C (ports/pico/ym.h)
+
+The words of `examples/music/ym2612/ym2612.fs` and `sn76489.fs` (`ym!`
+`ym2!` `ym-patch` `ym-note!` `ym-freq!` `ym-on` `ym-off` `ym-render`
+`psg-write`...) exist on the Pico with the same names and stack effects,
+in `ports/pico/ym.fs`, loaded on demand by `pico-ym` (like `pico-abc`: the words are text in the image, defined only when asked, so the other programs do not see a `ym!`, which could be taken for the YM2149 of the AY), made from C primitives of the vocabulary `pico`
+(`ym_reg`, `ym_patch`, `ym_start`...). The Forth emulator is 15 to 45
+times too slow for a Pico (six channels cost 3.4 times real time on a
+PC), so the chip is the same program in C: `ports/pico/ym2612_emu.h` and
+`sn76489_emu.h`, copied from the Garvuino project
+(github.com/luginf/garvuino, `arduino_sketches/libs/garvuino/`, same
+author, Apache-2.0), where `tools/ym_host/` compares it with this Forth
+emulator. `ports/pico/ym.h` is the glue, like `mixer.h`: a hardware
+alarm of the timer makes one stereo sample every N microseconds
+(`18 19 24000 ym-start`: GP18 left, GP19 right, the audio jack of the
+Cytron Maker Pi Pico, 24000 samples a second), two PWM levels of 10
+bits; the register writes of the Forth go through a queue of 256
+entries the interrupt empties between two samples (at most 32). The
+interrupt is on from `ym-start` to `ym-stop` and nothing stops it by
+itself; `ym-load` gives the share of the CPU it took, in 1/10 %.
+Counted for a Cortex-M0+ (Thumb-1 code under qemu-user): about 2750
+instructions a sample with six channels and the PSG, 3450 with the LFO,
+which is about 1.3 to 1.4 cycles each, so a Pico at 125 MHz does about
+24 kHz with 70 to 90 % of the CPU for the interrupt (the Forth gets the
+rest), and a Pico 2 does 44.1 kHz. Nothing was run on a board.
+
+In the simulator `ym-start` and `ym-stop` do nothing and the writes are
+applied at once; `ym-render` makes the samples. `sh tools/ym_pico_test.sh`
+runs one register script (six channels, LFO, key off, pan, DAC) in the
+Forth emulator and in `out/pico-sim` (`0 ym-hz !`, the native rate of the
+chip): the six hashes of the frames are the same, so `ym!` on the Pico
+gives the very samples of `ym2612.fs`. The SN76489 is not the same as
+`sn76489.fs`: it follows the same counters but computes the mean of each
+square over a sample from the toggle times instead of stepping every 16
+clocks (correlation 0.90 to 0.995 with the Forth one on random scripts,
+the difference is in the samples where an edge falls).
+
 ### Pico: files in the flash (ports/pico/flashfs.h)
 
 The file words of the Pico build (`REQUIRED_FILES_SUPPORT` in

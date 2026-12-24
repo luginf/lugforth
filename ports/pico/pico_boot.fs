@@ -23,5 +23,6 @@ needs ../../common/phase_visual.fs
 needs platform.fs
 needs ../../lib/abc.fs
 needs abc.fs
+needs ym.fs
 needs autoboot.fs
 needs ../../common/fini.fs

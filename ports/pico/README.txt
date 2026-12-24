@@ -43,6 +43,17 @@ store a file in the flash use tools/pico_put.py, see below):
 sets how much it fades (0 to 256, 90 by default, 0 gives the flat volume of the
 first version). Heard on a Maker Pi Pico V1: clearly better than the first Forth loop.
 
+The YM2612 and the SN76489 (the sound chips of the Sega Mega Drive), with the words of
+examples/music/ym2612/ (ym! ym-patch ym-note! ym-on psg-write...): the chip is in C,
+so it plays in real time. On a Cytron Maker Pi Pico (audio jack on GP18 + GP19):
+
+  pico-ym                     \ once: defines the words (not in the image until then)
+  18 19 24000 ym-start        \ stereo PWM, 24000 samples a second; ym-stop ends it
+  ym-load .                   \ the share of the CPU the sound takes, in 1/10 %
+  $f0 $28 ym!                 \ a register, as on the Mega Drive
+
+See examples/music/ym2612/README.md ("On the Pico"). Written without a board at hand.
+
 Random music with a button: examples/music/abc_random.fs makes a new tune of
 12 bars (arpeggio melody, chords or counterpoint) and plays it again and
 again; a button on GP20 (to ground) starts another one:

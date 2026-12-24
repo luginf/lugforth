@@ -33,6 +33,19 @@ and `gforth`. It is an example, not part of the interpreter.
   `glitch_tests.fs`: checks of the sound, the seed, the volumes, the voices, the density, the retuning and that a
   drone stays low whatever the seed.
 
+## On the Pico
+
+The Forth emulator is far too slow for a Pico (15 to 45 times), so the Pico build can define the same
+words (after `pico-ym`, once) (`ym!`, `ym2!`, `ym-patch`, `ym-note!`, `ym-freq!`, `ym-on`, `ym-off`, `ym-render`,
+`psg-write`, `psg-reset`, `ym-reset`, `ym-rate`, `ym-clock`) made from a C copy of the chip
+(`ports/pico/ym.h`): a program written for this emulator runs there unchanged, in real time.
+Three more words start and stop the sound: `18 19 24000 ym-start` (pins of the left and right
+channels, samples a second; GP18 + GP19 are the audio jack of the Cytron Maker Pi Pico), `ym-stop`,
+and `ym-load` (the share of the CPU taken by the sound, in 1/10 %). The loop of a VGM file can be
+written in Forth and send its bytes to `ym!`, `ym2!` and `psg-write`. `sh tools/ym_pico_test.sh`
+checks in the simulator that the C chip gives the very samples of `ym2612.fs`
+(`ym_pico_tests.fs`). Not run on a board. Cost and details: `docs/en/dev/PORTS.md`.
+
 Where it comes from: written from the public descriptions of the chip (register map, structure of the
 phase generator and of the envelope generator, the usual tables), **not** from the code of another
 emulator. The two tables of sines and exponentials come from their formulas (in the header of the

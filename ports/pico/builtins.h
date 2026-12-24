@@ -41,6 +41,7 @@
   OPTIONAL_GPIO_SUPPORT \
   OPTIONAL_PWM_SUPPORT \
   MIXER_SUPPORT \
+  YM_SUPPORT \
   OPTIONAL_ADC_SUPPORT \
   CALLING_OPCODE_LIST \
   FLOATING_POINT_LIST
@@ -68,6 +69,7 @@
 // 119 names of 23 characters, no folders; a file open for writing at a time.
 #include "ports/pico/flashfs.h"
 #include "ports/pico/mixer.h"
+#include "ports/pico/ym.h"
 
 #define REQUIRED_FILES_SUPPORT \
   X("R/O", R_O, PUSH 0) \
@@ -182,6 +184,23 @@
    YV(pico, mix_block, mix_block(n0); DROP) \
    YV(pico, mix_stop, mix_stop()) \
    MIXER_SIM_SUPPORT
+
+// The YM2612 and the SN76489 (ports/pico/ym.h), in the vocabulary pico; the words ym! ym-patch... of ports/pico/ym.fs
+// are made from them. In the simulator ym_start, ym_stop and ym_load do nothing: ym_render makes the samples.
+#define YM_SUPPORT \
+   YV(pico, ym_init, ym_hw_init((uint32_t) n2, (uint32_t) n1, (uint32_t) n0); DROPn(3)) \
+   YV(pico, ym_reg, ym_hw_reg(n0, n1, n2); DROPn(3)) \
+   YV(pico, ym_psg, ym_hw_psg(n0); DROP) \
+   YV(pico, ym_psg_init, ym_hw_psg_init((uint32_t) n0); DROP) \
+   YV(pico, ym_patch, ym_patch((const uint8_t *) a1, n0); DROPn(2)) \
+   YV(pico, ym_note, ym_note(n1, n0); DROPn(2)) \
+   YV(pico, ym_freq, ym_freq(n2, n1, n0); DROPn(3)) \
+   YV(pico, ym_on, ym_on(n0); DROP) \
+   YV(pico, ym_off, ym_off(n0); DROP) \
+   YV(pico, ym_start, ym_start(n2, n1, n0); DROPn(3)) \
+   YV(pico, ym_stop, ym_stop()) \
+   YV(pico, ym_load, PUSH ym_load()) \
+   YV(pico, ym_render, ym_hw_render((uint8_t *) a1, n0); DROPn(2))
 
 #ifdef LUGFORTH_SIM
 # define OPTIONAL_ADC_SUPPORT
