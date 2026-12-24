@@ -200,6 +200,11 @@ the C library of https://github.com/gen2brain/iup-go (MIT License, Copyright (c)
 Copyright (C) 1994-2025 Tecgraf/PUC-Rio and 2022-2026 gen2brain, MIT license). Their texts are beside the
 DLL (IUP-GO-LICENSE.txt, IUP-LICENSE.txt). Nothing of them is in this repository.
 
+lib/termux_gui.fs and lib/termux_api.fs talk to two Android apps, Termux:GUI (https://github.com/termux/termux-gui)
+and Termux:API (https://github.com/termux/termux-api), both GPL 3.0, through a socket and through the termux-*
+commands (https://github.com/termux/termux-api-package, MIT). They are written from the protocol document and from
+what the apps answer; no code of these projects, nor of the Python bindings of Termux:GUI, is in this repository.
+
 The 3D models examples/graphics/gl_house.obj and gl_tree.obj (with their .mtl) are building-type-a and
 tree-large of "City Kit Suburban" 2.0 by Kenney (www.kenney.nl), Creative Commons Zero (CC0 1.0), taken from
 https://opengameart.org/content/city-kit-suburban. Their texture of colors was turned into plain material

@@ -1,0 +1,58 @@
+\ Copyright 2026 Luginfo10
+\ https://luginf.github.io/lugforth/
+\
+\ Licensed under the Apache License, Version 2.0 (the "License");
+\ you may not use this file except in compliance with the License.
+\ You may obtain a copy of the License at
+\
+\     http://www.apache.org/licenses/LICENSE-2.0
+\
+\ Unless required by applicable law or agreed to in writing, software
+\ distributed under the License is distributed on an "AS IS" BASIS,
+\ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+\ See the License for the specific language governing permissions and
+\ limitations under the License.
+
+\ A false Termux:GUI, for the tests without a phone: started by ports/termux/fake/am, it
+\ connects to the two sockets named by MOCK_MAIN and MOCK_EVENTS, answers the calls as the
+\ plugin 0.1.6 did on a phone, and prints them (MOCK_LOG).
+\ Three methods of its own: mockEvent (sends its event), mockSilent (no answer), mockLeave.
+
+lib-needs termux_gui
+also posix also sockets also internals also termux-internals also termux-gui-internals definitions
+
+variable mk-id   100 mk-id !
+: mk-connect ( a n -- fd )
+   dup 3 + tg-addr# !  tg-addr 110 erase  AF_UNIX tg-addr c!  tg-addr 3 + swap cmove
+   AF_UNIX SOCK_STREAM 0 socket sign-extend dup tg-addr tg-addr# @ connect sign-extend throw ;
+: mk-send ( a n fd -- )   >r
+   4 0 do dup 24 i 8 * - rshift tg-len i + c! loop  r@ tg-len 4 write drop  r> -rot write drop ;
+: mk-answer ( a n -- )   tg-main mk-send ;
+: mk-answer# ( n -- )   dup abs 0 <# #s rot sign #> mk-answer ;
+: mk-event ( a n -- )   tg-events mk-send ;
+: mk-is? ( a n -- f )   te-a te-n s" method" json-get json-text compare 0= ;
+: mk-param ( key kn -- a n )   te-a te-n s" params" json-get 2swap json-get ;
+: mk-one ( -- )
+   te-a te-n type cr
+   s" newActivity" mk-is? if s" [0,26720]" mk-answer
+     s\" {\"type\":\"create\",\"value\":{\"finishing\":false,\"aid\":0}}" mk-event
+     s\" {\"type\":\"resume\",\"value\":{\"finishing\":false,\"aid\":0}}" mk-event exit then
+   s" finishActivity" mk-is? if
+     s\" {\"type\":\"destroy\",\"value\":{\"finishing\":true,\"aid\":0}}" mk-event exit then
+   s" getVersion" mk-is? if s" 7" mk-answer
+     s\" {\"type\":\"invalidMethod\",\"value\":\"invalid method\"}" mk-event exit then
+   s" getText" mk-is? if s\" \"q \\\" \\\\ \\u00e9 \\ud83d\\ude00\\n\\u003c\"" mk-answer exit then
+   s" getConfiguration" mk-is? if s\" {\"country\":\"FR\",\"dark_mode\":true,\"density\":2.75}" mk-answer exit then
+   s" createSpace" mk-is? if -1 mk-answer# exit then
+   s" mockEvent" mk-is? if s" event" mk-param mk-event exit then
+   s" mockLeave" mk-is? if bye then
+   te-a te-n s" method" json-get json-text 6 min s" create" compare 0= if
+     1 mk-id +!  mk-id @ mk-answer# then ;
+: mk-run ( -- )
+   z" MOCK_MAIN" lib-getenv z>s mk-connect to tg-main
+   z" MOCK_EVENTS" lib-getenv z>s mk-connect to tg-events
+   tg-main tg-len 1 read drop  tg-len c@ 1 <> if ." bad protocol" cr bye then
+   0 tg-len c!  tg-main tg-len 1 write drop
+   -1 to tg-ms
+   begin te-a tg-main tg-frame while to te-n to te-a mk-one repeat ;
+mk-run bye

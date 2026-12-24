@@ -454,88 +454,13 @@ il faut `NON-BLOCK` avec `poll` et `ui-after`, ou un fil
 certificats client (6x), les images, des signets au-delà d'un fichier
 d'adresses.
 
-## Liaisons Termux:API et Termux:GUI (2026-12-24, étudié, pas fait)
+## Les mots `ui` sur Termux:GUI (2026-12-24, étapes 1 et 2 faites)
 
-À faire par une autre session, en trois étapes, chacune testée sans
-téléphone puis, par le mainteneur, dans Termux. Sources lues le
-2026-12-24 (GitHub): `termux/termux-gui` (`Protocol.md`),
-`termux/termux-api`, `termux/termux-api-package` (`scripts/`),
-`tareksander/termux-gui-c-bindings` et `-python-bindings`. La page
-wiki.termux.com n'a pas pu être lue depuis la session. Rien de ce qui
-suit n'a été exécuté sur Android.
-
-Licences: les applications Termux:GUI et Termux:API sont en GPL (3.0);
-les scripts de `termux-api-package` en MIT; les liaisons C et Python de
-Termux:GUI en MPL-2.0. Notre code est écrit d'après le protocole, sans
-copie de code: le dire dans le README et citer les projets dans NOTICE.
-
-**Étape 1, `termux_api.fs`.** Chaque commande `termux-*` (une
-cinquantaine: toast, vibrate, battery-status, clipboard-get/set,
-tts-speak, notification, dialog, location, sensor, camera-photo, sms-*,
-wifi-*, torch, share, saf-*, volume, brightness...) est un script shell
-qui finit par `libexec/termux-api <Nom>`; l'aide lance l'application par
-`am broadcast` et deux sockets Unix abstraites, la réponse arrive sur la
-sortie standard. Les scripts ne montrent pas le format de la réponse: ce
-doit être du JSON pour la plupart, à vérifier sur un téléphone. La
-liaison lance donc les commandes: `system` (sans code de retour), la
-sortie envoyée dans un fichier temporaire par `>` puis lue avec les mots
-de fichiers (ou `pipe`, `fork`, `execvp`, qui existent comme appels C).
-Un mot par commande (`toast ( a n -- )`, `vibrate`, `battery`,
-`clipboard@`, `clipboard!`, `speak`, `notify`, `location`...) et un
-petit lecteur d'un champ d'un texte JSON. Le texte d'un toast passe par
-l'entrée standard, les options sont `-s -c -b -g`. Test sur Debian avec
-de faux scripts `termux-*` dans un dossier placé en tête du `PATH`, qui
-impriment du JSON et notent leurs arguments. Demande `pkg install
-termux-api` et l'application Termux:API.
-
-**Étape 2, `termux_gui.fs`: le client de Termux:GUI.** Le protocole
-(`Protocol.md`):
-
-1. Ouvrir deux sockets serveur `AF_UNIX` `SOCK_STREAM` dans l'espace de
-   noms abstrait (l'adresse est la famille (2 octets), un octet nul,
-   puis le nom; la longueur donnée à `bind` est 3 + la longueur du nom)
-   et faire `listen` sur les deux: la socket principale (les appels) et
-   celle des événements.
-2. `am broadcast --user 0 -n com.termux.gui/.GUIReceiver --es mainSocket
-   NOM1 --es eventSocket NOM2` (les noms sans l'octet nul). Le module
-   se connecte aux deux. Vérifier que son uid est le nôtre
-   (`SO_PEERCRED`).
-3. Octet de protocole: 4 bits bas 0 binaire (protobuf) ou 1 JSON, 4 bits
-   hauts la version, 0. Le module répond un octet, 0 pour accepté.
-   Prendre le JSON.
-4. Un message est 4 octets de longueur (non signée, gros-boutiste) puis
-   un objet JSON `{"method": "...", "params": {...}}`; la réponse est
-   encadrée de la même façon, une valeur ou un tableau. Les événements
-   arrivent sur la socket des événements sous la forme `{"type": "...",
-   "value": {...}}`.
-
-Méthodes rencontrées: `newActivity` (répond l'id de l'activité, -1 en
-cas d'erreur), `finishActivity`, une famille `create*` qui fait une vue
-et répond son id (le genre de vue est un paramètre: LinearLayout,
-FrameLayout, TextView, EditText, Button, Checkbox, Switch, Spinner,
-ImageView, ProgressBar, WebView...; paramètres `parent`, `aid`, `text`,
-`vertical`, `type`...), `setText`, `getText`, `setVisibility`,
-`setList`, `selectItem`, `setChecked`, `deleteView`, et les événements
-de cycle de vie et de saisie `create start resume pause stop destroy`,
-`click` (`id`, `aid`, et `set` pour une case ou un interrupteur),
-`longClick`, `text`, `itemselected`, `back`, `touch`. `Protocol.md` n'a
-aucun exemple JSON et ne dit pas les noms exacts des méthodes qui font
-un bouton ou une disposition: lire d'abord les liaisons Python
-(`tareksander/termux-gui-python-bindings`) pour avoir les bons noms et
-paramètres, et les écrire dans cette note.
-
-En Forth: `tg-connect`, `tg-call ( json-a n -- reply-a reply-n )`,
-`tg-wait-event` (`poll` sur les deux sockets; la socket des événements
-est aussi lue pendant qu'un appel attend sa réponse), des mots pour
-l'activité, les dispositions, les textes, les boutons, les champs, les
-cases et les listes. Les vues faites avant que l'activité soit affichée
-(événement `resume`) échouent: les créer après. Les méthodes qui
-répondent échouent tant que l'activité est cachée; au plus 100 méthodes
-sans réponse sont mises en file. Test avec un faux module: un programme
-Forth ou shell sous Debian qui écoute les deux noms, est « diffusé »
-par un faux `am` placé dans le `PATH` (il se connecte aux sockets),
-prend l'octet de protocole, et répond aux méthodes avec des ids et un
-scénario d'événements.
+Les étapes 1 et 2 de cette étude sont écrites et ont été essayées sur un
+téléphone: `lib/termux_api.fs` (les commandes `termux-*`) et
+`lib/termux_gui.fs` (le client de Termux:GUI). Les mots sont dans
+`ports/termux/README.md`, et ce que le téléphone a appris dans
+`PORTS_fr.md`, "Termux". Il reste:
 
 **Étape 3, un backend des mots `ui` sur Termux:GUI**
 (`ports/termux/ui_gui.fs`, choisi quand `TERMUX_VERSION` existe et qu'il

@@ -37,15 +37,88 @@ addresses of the code, so `restore` and `revive` refuse an image of
 another run ("This image was saved by another run") instead of jumping
 into it. Save the source and `include` it again.
 
+## The phone: Termux:API
+
+Needs the app Termux:API (from the same shop as Termux: F-Droid or
+GitHub, not one of each) and `pkg install termux-api`.
+
+    lib-needs termux_api
+    s" Hello" termux-toast
+    termux-battery% .
+    s" music" termux-volume@ .
+    s" Your name?" termux-ask type
+
+| words | |
+|---|---|
+| `termux-toast ( a n -- )` `termux-vibrate ( ms -- )` `termux-speak ( a n -- )` `termux-torch ( f -- )` | |
+| `termux-battery% ( -- n )` `termux-battery ( -- a n )` | the second one gives the JSON: temperature, status... |
+| `termux-clipboard@ ( -- a n )` `termux-clipboard! ( a n -- )` | |
+| `termux-notify ( text n title n id -- )` `termux-notify-remove ( id -- )` | the same id replaces it |
+| `termux-volume@ ( stream n -- n )` `termux-volume! ( n stream n -- )` | music, ring, alarm, notification, system, call |
+| `termux-ask ( title n -- a n )` `termux-confirm ( title n -- f )` | dialogs of Android |
+| `termux-cmd ( a n -- )` `termux-arg ( a n -- )` `termux-arg# ( n -- )` `termux-in ( a n -- )` `termux-run ( -- a n )` | any other command: `s" wifi-connectioninfo" termux-cmd termux-run` |
+| `termux-ms` `termux-status` | time limit (10000 ms, -1 for none); how the last command ended |
+| `json-get ( a n key n -- a n )` `json-nth ( a n i -- a n )` `json-text` `json-number` `json-true?` | reading the answers |
+
+There is no shell between Forth and the command: a text needs no quotes.
+Android asks for the permissions (location, SMS...) the first time.
+
+## Native windows: Termux:GUI
+
+Needs the app Termux:GUI, from the same shop too. No package.
+
+    lib-needs termux_gui
+    0 value name
+    : hello ( -- )   name tg-text@ tg-toast ;
+    : demo ( -- )
+       tg-open tg-activity
+       tg-page[
+         s" Your name" tg-label drop
+         s" " tg-entry to name
+         s" Hello" tg-button ['] hello swap tg-on
+       ]tg-page
+       tg-run ;
+
+`examples/system/termux_demo.fs` is a longer one.
+
+| words | |
+|---|---|
+| `tg-open` `tg-activity` `tg-run` `tg-quit` `tg-close` | connect, open a window, wait for its end (Back or `tg-quit`) |
+| `tg-page[ ]tg-page` `tg-col[ ]tg-col` `tg-row[ ]tg-row` `tg-scroll[ ]tg-scroll` | layouts; a page is a column that scrolls |
+| `tg-label` `tg-button` `tg-entry` `tg-textarea ( a n -- id )` `tg-check` `tg-switch ( a n f -- id )` `tg-spinner` `tg-progress ( -- id )` | the views |
+| `tg-text@ ( id -- a n )` `tg-text!` `tg-checked!` `tg-progress!` `tg-visible!` `tg-size!` `tg-margin!` `tg-colour!` `tg-background! ( x id -- )` `tg-focus` `tg-delete ( id -- )` | reading and changing them; colours are `$RRGGBB` |
+| `tg-dark! ( f -- )` `tg-dark@` `tg-phone-dark? ( -- f )` | a dark page (at first) or a light one, for the views made after it; the choice made in Android |
+| `tg-list[ ( id -- )` `tg-item ( a n -- )` `]tg-list` `tg-select ( i id -- )` | the lines of a spinner |
+| `tg-on ( xt id -- )` | xt runs at each event of the view |
+| `tg-type ( -- a n )` `tg-id` `tg-value ( key n -- a n )` | the event: `s" set" tg-value json-true?` for a check box |
+| `tg-notice ( f id a n -- )` | more events: `-1 id s" Text" tg-notice` (LongClick, FocusChange, Touch) |
+| `tg-wait ( ms -- f )` `tg-dispatch` `tg-done?` | a loop of your own, instead of `tg-run` |
+| `tg-method` `tg-for` `tg-int` `tg-text` `tg-bool` `tg-json` `tg-send` `tg-call` | any other method of the plugin: see its `Protocol.md` |
+
+To change the theme of a page that shows, make it again: `tg-page[`
+outside any layout replaces the page and forgets its actions (the switch
+"Dark" of the example does so, and keeps the name typed). In a light
+page `tg-check` makes a switch, since the plugin draws an empty box in
+white. `tg-background!` tints what the view draws (a button, the line of
+an entry, the arrow of a spinner): it does not fill a label.
+
+Filling a spinner sends an event `itemselected` for its first line. A
+text given by `json-text` or `tg-text@` lives until the fourth next one.
+
+Tests, on Linux and in Termux, without the apps: `make -C ports/termux
+test` (false commands, a false plugin). On the phone the real ones were
+tried by hand, rotation too; not tried: two windows, the commands that
+ask for a permission.
+
 ## State
 
-Not tried on a phone yet. Checked here: on Debian x86-64 a build
-configured as Termux (clang, PIE) passes `ninja posix`, the pty tests
-of the editors, of `blocks-editor` and of the pager, and `install.sh`.
-Bionic, Android's libc, has the same layout as glibc on 64 bits for
-what the Forth reads (`dirent`, `termios`, `winsize`, the `O_*` and
-`MAP_*` values), and `dlsym(RTLD_DEFAULT, ...)` finds its functions.
-32-bit phones (armv7) were not looked at.
+Run on a phone on 2026-12-24 (arm64, Android 16, Termux 0.118.3):
+`install.sh --test` passes, and the pty tests of the editors. Android
+lets nobody write in `/tmp`: a program takes `$TMPDIR`. Bionic, the libc
+of Android, has the same layout as glibc on 64 bits for what the Forth
+reads (`dirent`, `termios`, `winsize`, the `O_*` and `MAP_*` values),
+and `dlsym(RTLD_DEFAULT, ...)` finds its functions. 32-bit phones
+(armv7) were not looked at.
 
 The SDL2 words could run under Termux:X11 (`pkg install x11-repo sdl2`),
 but Termux names its libraries without the version suffix

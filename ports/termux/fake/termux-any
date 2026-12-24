@@ -1,0 +1,31 @@
+#!/bin/sh
+# Copyright 2026 Luginfo10
+# https://luginf.github.io/lugforth/
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# One script for all the termux-* commands, for the tests on Linux (copies of it have their
+# names). It writes how it was called in $FAKE_LOG, then answers as a phone did (2026-12-24).
+name=$(basename "$0"); { printf '%s' "$name"; for a; do printf ' [%s]' "$a"; done; } > "$FAKE_LOG"
+case $name in
+  termux-toast|termux-clipboard-set|termux-tts-speak|termux-notification)
+    printf ' <%s>' "$(cat)" >> "$FAKE_LOG" ;;
+  termux-battery-status) printf '{\n  "present": true,\n  "temperature": 22.7,\n  "current": -287597,\n  "percentage": 55\n}\n' ;;
+  termux-clipboard-get) printf 'l\303\251 "x"' ;;
+  termux-volume) [ $# = 0 ] && printf '[\n  {\n    "stream": "call",\n    "volume": 15,\n    "max_volume": 15\n  },\n  {\n    "stream": "music",\n    "volume": 4,\n    "max_volume": 15\n  }\n]' ;;
+  termux-dialog) if [ -n "$FAKE_CANCEL" ]; then printf '{\n  "code": -2,\n  "text": ""\n}\n'
+    elif [ "$1" = confirm ]; then printf '{\n  "code": 0,\n  "text": "yes"\n}\n'
+    else printf '{\n  "code": -1,\n  "text": "a \\"b\\""\n}\n'; fi ;;
+  termux-slow) sleep 5 ;;
+esac
+exit 0

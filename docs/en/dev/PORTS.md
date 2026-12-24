@@ -42,8 +42,45 @@ missing. Under ASLR a `save` image no longer matches the code:
 the image and `restore` refuses an image whose mark differs (the
 `posix_save_restore` test checks that refusal when `TERMUX` is set).
 Checked on Debian with `TERMUX_VERSION` set (clang, PIE): `ninja
-posix`, the editors, `blocks-editor` and pager pty tests. Not run on
-a phone. SDL2 under Termux:X11 not done (unversioned library names).
+posix`, the editors, `blocks-editor` and pager pty tests. SDL2 under
+Termux:X11 not done (unversioned library names).
+
+Run on a phone on 2026-12-24 (arm64, Android 16, Termux 0.118.3):
+`install.sh --test` passes, and `tools/editors_pty_test.py`. Android
+lets nobody write in `/tmp`: the tests that need a file there take
+`$TMPDIR` (`ports/posix/tmp_path.fs`, the word `tmp"`).
+
+`lib/termux_api.fs` and `lib/termux_gui.fs` (Termux:API 0.54.1,
+Termux:GUI 0.1.6) are described in `ports/termux/README.md`. What the
+phone showed, some of it against `Protocol.md`:
+
+- Connecting takes 0.25 s, a `termux-*` command 0.3 s.
+- Colours are `$AARRGGBB`, not blue first as the document says.
+- The plugin gives every view of a column the weight 1, so they share
+  the height of the screen: `tg-made` puts it back to 0.
+- `getVersion` answers, then also sends the event `invalidMethod` (a
+  missing `continue` in the plugin); the value of that event is a
+  string, not an object. An unknown method sends only that event, no
+  answer: `tg-call` gives up after `tg-ms` and closes the connection.
+- The lifecycle events have `finishing`, not `finish`. A view can be made
+  only after `resume`: `tg-activity` waits for it.
+- `setList` sends an `itemselected` nobody asked for, and `setText` a
+  `text` event when they are on. `selected` is the text of the line, not
+  its number.
+- `aid` 0 is a good activity, only -1 is an error.
+- `setTheme` colours only the text of the views made after it, and
+  `setBackgroundColor` is a tint. The plugin is drawn for a dark page:
+  the line chosen in a spinner and the outline of an empty box are always
+  white. In a light page (`tg-dark!`) `tg-spinner` lays a label over the
+  spinner, which `tg-wait` keeps up to date, and `tg-check` makes a
+  switch.
+- Ctrl+C in the terminal ends with "Error including": not a crash.
+- The JSON writer must not use `<# #>`: the text of the caller may be in
+  that buffer (a label showed 720 for 57%).
+
+`make -C ports/termux test` runs both without a phone: `fake/` has false
+`termux-*` commands and a false `am`, which starts `mock_plugin.fs`. Not
+tried: two windows, the permissions (location, camera, SMS).
 
 ## Bare-metal AArch64 (ports/rpi) and shared code (ports/baremetal)
 

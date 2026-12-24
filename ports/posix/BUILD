@@ -113,7 +113,7 @@ Alias('posix', ' '.join([
               'grep -q "lib_zip_test: all ok" $dst/tests/posix_lib_zip_test.out'),
   # project containers: lug-put writes files into a .lug, lugforth name.lug runs its main.fs
   TestCommand('$dst/tests/posix_lug_test.out',
-              '$dst/posix/lugforth $src/ports/posix/lug_tests.fs',
+              '$dst/posix/lugforth $src/ports/posix/lug_tests.fs $src/ports/posix/tmp_path.fs',
               '$dst/posix/lugforth ports/posix/lug_tests.fs '
               '< /dev/null > $dst/tests/posix_lug_test.out 2>&1 && '
               'grep -q "lug_tests: all ok" $dst/tests/posix_lug_test.out'),

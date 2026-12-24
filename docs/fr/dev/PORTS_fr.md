@@ -47,8 +47,48 @@ code de `dup` dans la quatrième cellule de l'image et `restore` refuse
 une image dont la marque diffère (le test `posix_save_restore` vérifie
 ce refus quand `TERMUX` est mis). Vérifié sur Debian avec
 `TERMUX_VERSION` (clang, PIE): `ninja posix`, les tests pty des
-éditeurs, de `blocks-editor` et du pager. Pas lancé sur un téléphone.
-SDL2 sous Termux:X11 pas fait (noms de bibliothèques sans version).
+éditeurs, de `blocks-editor` et du pager. SDL2 sous Termux:X11 pas fait
+(noms de bibliothèques sans version).
+
+Lancé sur un téléphone le 2026-12-24 (arm64, Android 16, Termux
+0.118.3): `install.sh --test` passe, et `tools/editors_pty_test.py`.
+Android ne laisse personne écrire dans `/tmp`: les tests qui y ont
+besoin d'un fichier prennent `$TMPDIR` (`ports/posix/tmp_path.fs`, le
+mot `tmp"`).
+
+`lib/termux_api.fs` et `lib/termux_gui.fs` (Termux:API 0.54.1,
+Termux:GUI 0.1.6) sont décrits dans `ports/termux/README.md`. Ce que le
+téléphone a montré, parfois contre `Protocol.md`:
+
+- La connexion prend 0,25 s, une commande `termux-*` 0,3 s.
+- Les couleurs sont `$AARRGGBB`, pas le bleu d'abord comme le dit le
+  document.
+- Le plugin donne le poids 1 à chaque vue d'une colonne, elles se
+  partagent donc la hauteur de l'écran: `tg-made` le remet à 0.
+- `getVersion` répond, puis envoie aussi l'événement `invalidMethod` (un
+  `continue` oublié dans le plugin); la valeur de cet événement est une
+  chaîne, pas un objet. Une méthode inconnue n'envoie que cet événement,
+  sans réponse: `tg-call` abandonne après `tg-ms` et ferme la connexion.
+- Les événements du cycle de vie ont `finishing`, pas `finish`. Une vue
+  ne se fait qu'après `resume`: `tg-activity` l'attend.
+- `setList` envoie un `itemselected` que personne n'a demandé, et
+  `setText` un événement `text` quand ils sont activés. `selected` est le
+  texte de la ligne, pas son numéro.
+- L'`aid` 0 est une bonne activité, seul -1 est une erreur.
+- `setTheme` ne colore que le texte des vues faites ensuite, et
+  `setBackgroundColor` est une teinte. Le plugin est dessiné pour une
+  page sombre: la ligne choisie d'un spinner et le contour d'une case
+  vide sont toujours blancs. Dans une page claire (`tg-dark!`),
+  `tg-spinner` pose sur le spinner une étiquette que `tg-wait` tient à
+  jour, et `tg-check` fait un interrupteur.
+- Ctrl+C dans le terminal finit par "Error including": pas un plantage.
+- L'écriture du JSON ne doit pas utiliser `<# #>`: le texte de l'appelant
+  peut être dans ce tampon (un label montrait 720 pour 57%).
+
+`make -C ports/termux test` essaie les deux sans téléphone: `fake/` a de
+fausses commandes `termux-*` et un faux `am`, qui lance
+`mock_plugin.fs`. Pas essayé: deux fenêtres, les
+permissions (position, appareil photo, SMS).
 
 ## AArch64 en matériel nu (ports/rpi) et code partagé (ports/baremetal)
 

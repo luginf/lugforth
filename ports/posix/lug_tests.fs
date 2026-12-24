@@ -21,24 +21,25 @@
 \
 \ It ends with "lug_tests: all ok", or lines that start with FAIL.
 
+include tmp_path.fs
 also internals also posix
 create lt-cmd 600 allot   variable lt-cmd#
 variable lt-fail
 : lt+ ( a n -- )   lt-cmd lt-cmd# @ + swap dup lt-cmd# +! cmove ;
 : lt-run ( -- )   lt-cmd lt-cmd# @ system  0 lt-cmd# ! ;
-: lt-put ( d dn e en -- )   s" /tmp/lugforth-lug-test.lug" lug-put ;
+: lt-put ( d dn e en -- )   tmp" /tmp/lugforth-lug-test.lug" lug-put ;
 : lt-out ( -- a n )   \ the output of the container run by a copy of lugforth
-   s" rm -f /tmp/lugforth-lug-test.out; " lt+
+   tmp" rm -f /tmp/lugforth-lug-test.out; " lt+
    \ macOS has no timeout(1) (coreutils gives gtimeout): run without it there
    s" T=$(command -v timeout || command -v gtimeout); ${T:+$T -s KILL 20} " lt+  0 argv lt+
-   s"  /tmp/lugforth-lug-test.lug </dev/null > /tmp/lugforth-lug-test.out 2>&1" lt+ lt-run
-   s" /tmp/lugforth-lug-test.out" r/o open-file throw >r
+   tmp"  /tmp/lugforth-lug-test.lug </dev/null > /tmp/lugforth-lug-test.out 2>&1" lt+ lt-run
+   tmp" /tmp/lugforth-lug-test.out" r/o open-file throw >r
    here 4000 r@ read-file throw  r> close-file throw  here swap ;
 : lt-has? ( a n key kn -- f )   search nip nip ;
 : lt-check ( key kn what wn -- )
    2>r  lt-out 2swap lt-has? if ." ok " 2r> type cr else 2r> ." FAIL " type cr 1 lt-fail +! then ;
 
-s" rm -f /tmp/lugforth-lug-test.lug" lt+ lt-run
+tmp" rm -f /tmp/lugforth-lug-test.lug" lt+ lt-run
 s" : lt-a 11 . ;" s" lib.fs" lt-put
 s" : lt-b 22 . ; include y.fs" s" sub/x.fs" lt-put
 s" : lt-c 33 . ;" s" sub/y.fs" lt-put
@@ -49,7 +50,7 @@ s" start 44 22 33" s" an entry written again replaces the old one" lt-check
 \ the file words, in this very lugforth, on a path inside the container
 create lt-buf 300 allot   variable lt-h
 : lt-say ( f what wn -- )   rot if ." ok " type cr else ." FAIL " type cr 1 lt-fail +! then ;
-: lt-f ( -- ) s" /tmp/lugforth-lug-test.lug/dir/note.txt" ;
+: lt-f ( -- ) tmp" /tmp/lugforth-lug-test.lug/dir/note.txt" ;
 : lt-write ( -- )
    lt-f w/o create-file throw >r
    s" first line" r@ write-line throw  s" second line" r@ write-line throw
@@ -66,21 +67,21 @@ lt-f r/o open-file throw dup file-size throw d>s 23 = swap close-file throw s" f
 lt-f r/w open-file throw dup 6 0 rot reposition-file throw  s" LINE!" 2 pick write-file throw  close-file throw
 lt-f r/o open-file throw dup lt-buf 11 rot read-file throw drop  close-file throw  lt-buf 11 s" first LINE!" compare 0= s" overwriting in the middle, after reposition-file" lt-say
 lt-f file-status nip 0= s" file-status of an entry" lt-say
-s" /tmp/lugforth-lug-test.lug/dir/none.txt" file-status nip 0<> s" file-status of a missing entry" lt-say
-lt-f s" /tmp/lugforth-lug-test.lug/dir/moved.txt" rename-file 0= s" rename-file inside the container" lt-say
+tmp" /tmp/lugforth-lug-test.lug/dir/none.txt" file-status nip 0<> s" file-status of a missing entry" lt-say
+lt-f tmp" /tmp/lugforth-lug-test.lug/dir/moved.txt" rename-file 0= s" rename-file inside the container" lt-say
 lt-f file-status nip 0<> s" the old name is gone" lt-say
-s" /tmp/lugforth-lug-test.lug/dir/moved.txt" file-status nip 0= s" the new name is there" lt-say
-s" /tmp/lugforth-lug-test.lug/dir/moved.txt" delete-file 0= s" delete-file" lt-say
-s" /tmp/lugforth-lug-test.lug/dir/moved.txt" file-status nip 0<> s" a deleted entry is gone" lt-say
+tmp" /tmp/lugforth-lug-test.lug/dir/moved.txt" file-status nip 0= s" the new name is there" lt-say
+tmp" /tmp/lugforth-lug-test.lug/dir/moved.txt" delete-file 0= s" delete-file" lt-say
+tmp" /tmp/lugforth-lug-test.lug/dir/moved.txt" file-status nip 0<> s" a deleted entry is gone" lt-say
 \ a long file (the buffer grows), then a copy to and from the disk
 : lt-long ( -- )   \ the handle waits in a variable: r@ in a do loop is the index
-   s" /tmp/lugforth-lug-test.lug/long.txt" w/o create-file throw lt-h !
+   tmp" /tmp/lugforth-lug-test.lug/long.txt" w/o create-file throw lt-h !
    100 0 do s" 0123456789012345678901234567890123456789" lt-h @ write-file throw loop  lt-h @ close-file throw ;
 lt-long
-s" /tmp/lugforth-lug-test.lug/long.txt" r/o open-file throw dup file-size throw d>s 4000 = swap close-file throw s" a file of 4000 bytes grown by writes" lt-say
-s" /tmp/lugforth-lug-test.lug/long.txt" s" /tmp/lugforth-lug-test.disk" rename-file 0= s" rename-file from the container to the disk" lt-say
-s" /tmp/lugforth-lug-test.disk" r/o open-file throw dup file-size throw d>s 4000 = swap close-file throw s" the copy on the disk has 4000 bytes" lt-say
-s" /tmp/lugforth-lug-test.lug/long.txt" file-status nip 0<> s" it left the container" lt-say
+tmp" /tmp/lugforth-lug-test.lug/long.txt" r/o open-file throw dup file-size throw d>s 4000 = swap close-file throw s" a file of 4000 bytes grown by writes" lt-say
+tmp" /tmp/lugforth-lug-test.lug/long.txt" tmp" /tmp/lugforth-lug-test.disk" rename-file 0= s" rename-file from the container to the disk" lt-say
+tmp" /tmp/lugforth-lug-test.disk" r/o open-file throw dup file-size throw d>s 4000 = swap close-file throw s" the copy on the disk has 4000 bytes" lt-say
+tmp" /tmp/lugforth-lug-test.lug/long.txt" file-status nip 0<> s" it left the container" lt-say
 \ folders: open-dir and read-dir (what ls, the file manager and the editors use)
 create lt-names 600 allot   variable lt-names#
 : lt-list ( a n -- ior )   \ the names of the folder, each followed by a space, in lt-names
@@ -89,36 +90,36 @@ create lt-names 600 allot   variable lt-names#
       lt-names lt-names# @ + swap dup >r cmove  r> lt-names# +!  32 lt-names lt-names# @ + c!  1 lt-names# +!
    repeat 2drop close-dir ;
 : lt-in? ( a n -- f )   lt-names lt-names# @ 2swap search nip nip ;
-s" /tmp/lugforth-lug-test.lug" lt-list 0=  s" lib.fs " lt-in? and  s" sub " lt-in? and  s" main.fs " lt-in? and  s" x.fs" lt-in? 0= and
+tmp" /tmp/lugforth-lug-test.lug" lt-list 0=  s" lib.fs " lt-in? and  s" sub " lt-in? and  s" main.fs " lt-in? and  s" x.fs" lt-in? 0= and
 s" the root of the container lists its files and folders, one level" lt-say
-s" /tmp/lugforth-lug-test.lug/sub" lt-list 0=  s" x.fs " lt-in? and  s" y.fs " lt-in? and  s" lib.fs" lt-in? 0= and
+tmp" /tmp/lugforth-lug-test.lug/sub" lt-list 0=  s" x.fs " lt-in? and  s" y.fs " lt-in? and  s" lib.fs" lt-in? 0= and
 s" a folder lists what is in it" lt-say
-s" /tmp/lugforth-lug-test.lug/nope" lt-list 0<> s" a folder that is not there cannot be opened" lt-say
-s" /tmp/lugforth-lug-test.lug/lib.fs" lt-list 0<> s" a file is not a folder" lt-say
+tmp" /tmp/lugforth-lug-test.lug/nope" lt-list 0<> s" a folder that is not there cannot be opened" lt-say
+tmp" /tmp/lugforth-lug-test.lug/lib.fs" lt-list 0<> s" a file is not a folder" lt-say
 \ cd into the container: relative names, mkdir, cd .. back out
 create lt-home 300 allot   variable lt-home#
 vfs-here dup lt-home# !  lt-home swap cmove
-s" cd /tmp/lugforth-lug-test.lug/sub" evaluate
-vfs-cwd vfs-cwd# @ s" /tmp/lugforth-lug-test.lug/sub" compare 0= s" cd into a folder of the container" lt-say
+tmp" cd /tmp/lugforth-lug-test.lug/sub" evaluate
+vfs-cwd vfs-cwd# @ tmp" /tmp/lugforth-lug-test.lug/sub" compare 0= s" cd into a folder of the container" lt-say
 s" x.fs" file-status nip 0= s" a relative name is looked for in the current folder of the container" lt-say
 s" newfile.txt" w/o create-file throw dup s" hi" rot write-file throw close-file throw
-s" /tmp/lugforth-lug-test.lug/sub/newfile.txt" file-status nip 0= s" a file made with a relative name is in the container" lt-say
+tmp" /tmp/lugforth-lug-test.lug/sub/newfile.txt" file-status nip 0= s" a file made with a relative name is in the container" lt-say
 s" deeper" vfs-mkdir   \ (the word mkdir: the vocabulary posix, first here, has the system call of that name)
 s" ." lt-list 0=  s" deeper " lt-in? and  s" newfile.txt " lt-in? and  s" x.fs " lt-in? and s" ls of . lists the current folder of the container" lt-say
 s" cd deeper" evaluate  s" cd .." evaluate  s" cd .." evaluate  s" cd .." evaluate
 vfs-cwd# @ 0= s" cd .. out of the container root leaves it" lt-say
-s" /tmp/lugforth-lug-test.lug/sub/newfile.txt" delete-file drop
-s" /tmp/lugforth-lug-test.lug/sub/deeper/" delete-file drop
+tmp" /tmp/lugforth-lug-test.lug/sub/newfile.txt" delete-file drop
+tmp" /tmp/lugforth-lug-test.lug/sub/deeper/" delete-file drop
 lt-home lt-home# @ vfs-sys-chdir
 \ no dead space: a file seen by a reader that goes through the entries one after the other (a file manager) must show each entry once
 create lt-raw 20000 allot
 : lt-locals ( -- n )   \ the local headers (PK 3 4) in the container file
-   s" /tmp/lugforth-lug-test.lug" r/o open-file throw >r
+   tmp" /tmp/lugforth-lug-test.lug" r/o open-file throw >r
    lt-raw 20000 r@ read-file throw  r> close-file throw
    0 swap 0 ?do lt-raw i + dup c@ $50 = over 1+ c@ $4b = and over 2 + c@ 3 = and swap 3 + c@ 4 = and if 1+ then loop ;
 lt-locals 4 = s" every entry is in the file once (4 files: lib.fs, main.fs, sub/x.fs, sub/y.fs, no dead space)" lt-say
-s" rm -f /tmp/lugforth-lug-test.disk" lt+ lt-run
-s" unzip -tq /tmp/lugforth-lug-test.lug > /tmp/lugforth-lug-test.chk 2>&1; grep -q 'No errors' /tmp/lugforth-lug-test.chk || echo FAIL unzip finds errors" lt+ lt-run
+tmp" rm -f /tmp/lugforth-lug-test.disk" lt+ lt-run
+tmp" unzip -tq /tmp/lugforth-lug-test.lug > /tmp/lugforth-lug-test.chk 2>&1; grep -q 'No errors' /tmp/lugforth-lug-test.chk || echo FAIL unzip finds errors" lt+ lt-run
 lt-fail @ 0= [IF] .( lug_tests: all ok) cr [THEN]
-s" rm -f /tmp/lugforth-lug-test.lug /tmp/lugforth-lug-test.out /tmp/lugforth-lug-test.chk" lt+ lt-run
+tmp" rm -f /tmp/lugforth-lug-test.lug /tmp/lugforth-lug-test.out /tmp/lugforth-lug-test.chk" lt+ lt-run
 bye

@@ -452,81 +452,12 @@ thread (`lib/pthreads`), so that the window does not freeze. Not
 planned: client certificates (6x), images, a bookmarks page beyond a
 file of addresses.
 
-## Termux:API and Termux:GUI bindings (2026-12-24, studied, not done)
+## The `ui` words on Termux:GUI (2026-12-24, steps 1 and 2 done)
 
-To be done by another session, in three steps, each tested without a
-phone and then, by the maintainer, in Termux. Sources read on
-2026-12-24 (GitHub): `termux/termux-gui` (`Protocol.md`),
-`termux/termux-api`, `termux/termux-api-package` (`scripts/`),
-`tareksander/termux-gui-c-bindings` and `-python-bindings`. The page
-wiki.termux.com could not be read from the session. Nothing below was
-run on Android.
-
-Licenses: the Termux:GUI and Termux:API apps are GPL (3.0); the scripts
-of `termux-api-package` are MIT; the C and Python bindings of
-Termux:GUI are MPL-2.0. Our code is written from the protocol, no code
-is copied: say it in the README and cite the projects in NOTICE.
-
-**Step 1, `termux_api.fs`.** Every `termux-*` command (about 55: toast,
-vibrate, battery-status, clipboard-get/set, tts-speak, notification,
-dialog, location, sensor, camera-photo, sms-*, wifi-*, torch, share,
-saf-*, volume, brightness, ...) is a shell script that ends with
-`libexec/termux-api <Name>`; the helper starts the app with `am
-broadcast` and two abstract Unix sockets, the answer comes on stdout.
-The scripts do not show the format of the answer: it is probably JSON
-for most, to be checked on a phone. So the binding runs the commands:
-`system` (no status), output sent to a temporary file with `>` and read
-with the file words (or `pipe`, `fork`, `execvp`, which exist as C
-calls). One word per command (`toast ( a n -- )`, `vibrate`, `battery`,
-`clipboard@`, `clipboard!`, `speak`, `notify`, `location`...) and a small
-reader of one field of a JSON text. The text of a toast goes by stdin,
-the options as `-s -c -b -g`. Test on Debian with fake `termux-*` scripts
-in a folder put first in `PATH` that print JSON and record their
-arguments. Needs `pkg install termux-api` and the Termux:API app.
-
-**Step 2, `termux_gui.fs`: the client of Termux:GUI.** The protocol
-(`Protocol.md`):
-
-1. Open two `AF_UNIX` `SOCK_STREAM` server sockets in the abstract
-   namespace (the address is the family (2 bytes), a zero byte, then the
-   name; the length given to `bind` is 3 + the length of the name) and
-   `listen` on both: the main socket (calls) and the event socket.
-2. `am broadcast --user 0 -n com.termux.gui/.GUIReceiver --es mainSocket
-   NAME1 --es eventSocket NAME2` (the names without the zero byte). The
-   plugin connects to both. Check that its uid is ours (`SO_PEERCRED`).
-3. Protocol byte: low 4 bits 0 binary (protobuf) or 1 JSON, high 4 bits
-   the version, 0. The plugin answers one byte, 0 for accepted. Use
-   JSON.
-4. A message is 4 bytes of length (unsigned, big endian) then a JSON
-   object `{"method": "...", "params": {...}}`; the answer is framed the
-   same way, one value or an array. Events come on the event socket as
-   `{"type": "...", "value": {...}}`.
-
-Methods met: `newActivity` (answers the activity id, -1 on error),
-`finishActivity`, a family `create*` that makes a view and answers its
-id (the kind of view is a parameter: LinearLayout, FrameLayout, TextView,
-EditText, Button, Checkbox, Switch, Spinner, ImageView, ProgressBar,
-WebView...; parameters `parent`, `aid`, `text`, `vertical`, `type`...),
-`setText`, `getText`, `setVisibility`, `setList`, `selectItem`,
-`setChecked`, `deleteView`, and the lifecycle and input events
-`create start resume pause stop destroy`, `click` (`id`, `aid`, and
-`set` for a check box or a switch), `longClick`, `text`, `itemselected`,
-`back`, `touch`. `Protocol.md` has no JSON example and does not say
-the exact method names that make a button or a layout: read the Python
-bindings (`tareksander/termux-gui-python-bindings`) first to get the
-names and parameters right, and write them in this note.
-
-In Forth: `tg-connect`, `tg-call ( json-a n -- reply-a reply-n )`,
-`tg-wait-event` (`poll` on the two sockets, the event socket is also
-read while a call waits for its answer), words for the activity, the
-layouts, texts, buttons, entries, check boxes and lists. Views made
-before the activity is shown (event `resume`) fail: create them after.
-Methods that answer fail while the activity is hidden; at most 100
-methods that answer nothing are queued. Test with a mock plugin: a
-Forth or shell program on Debian that listens on the two names, is
-"broadcast" by a fake `am` in `PATH` (it connects to the sockets), takes
-the protocol byte, and answers the methods with ids and a script of
-events.
+Steps 1 and 2 of this study are written and were tried on a phone:
+`lib/termux_api.fs` (the `termux-*` commands) and `lib/termux_gui.fs`
+(the client of Termux:GUI). See `ports/termux/README.md` for the words
+and `PORTS.md`, "Termux", for what the phone taught. Left:
 
 **Step 3, a backend of the `ui` words on Termux:GUI**
 (`ports/termux/ui_gui.fs`, chosen when `TERMUX_VERSION` is set and

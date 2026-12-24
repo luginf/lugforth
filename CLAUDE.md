@@ -45,6 +45,7 @@ leave changes in the working tree, and do not remind them that they can read the
     make -C ports/tic80 test                # out/tic80/lugforth-tic80.wasm, the module for TIC-80, tested under node
     ninja tiny; make -C ports/tiny test     # out/tiny: a Forth on 8 primitives (ports/tiny/README.md), its words taken from lib/didactic.fs and boot.fs: run after changing either
     sh ports/termux/install.sh              # inside Termux only: clang, PIE, into $PREFIX/bin (TERMUX_VERSION=x python3 configure.py imitates it here)
+    make -C ports/termux test               # lib/termux_api.fs and termux_gui.fs with false termux-* commands and a false Termux:GUI plugin (no phone)
     ninja rust                              # out/rust/lugforth-rs[-mini,-full], the kernel in Rust (nightly, see ports/rust/local.mk); make -C ports/rust test
     make -C ports/dos test                  # out/dos/lugforth.exe, 47 checks in DOSBox and QEMU; DOSBOX=dosbox-x [DOS_LFN=1] for DOSBox-X; no Debian DJGPP: make -C ports/dos djgpp
 
@@ -73,7 +74,7 @@ with `lugforth`, `lugforth-mini` and `gforth` when it is installed.
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of the manual (`Lugforth vYYYY.MM.DD.N`: in the chapters `docs/en/03_LEARN.md` and `docs/fr/03_LEARN_fr.md`, then rebuild `MANUAL.md`, see "The manual is built from chapters" below; also `docs/en/dev/MANUAL-FULL.md`). Now 2026.12.24.4 (2026-12-24). The release tag is
+under the revision), and the banner of the manual (`Lugforth vYYYY.MM.DD.N`: in the chapters `docs/en/03_LEARN.md` and `docs/fr/03_LEARN_fr.md`, then rebuild `MANUAL.md`, see "The manual is built from chapters" below; also `docs/en/dev/MANUAL-FULL.md`). Now 2026.12.24.5 (2026-12-24). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)
@@ -83,7 +84,7 @@ tags v0.5.x.)
 - `examples/` is split in `games/` (with `pinball/`, the tile sheet, their tests), `graphics/`, `music/` (with `fm/`), `utils/`
   (`inference/`, `infix/`, `gemini/`, txt2tags...), `system/` (network, assemblers, `varvara/`), `bench/`, `web/`. Tests stay
   beside the code they load (`include` is relative to the including file). Write paths as `examples/<folder>/name.fs`.
-- `lib/`: libraries left out of the binary (TIC-80, pthreads, httpd, telnetd, web_interface, gl, abc, sdl2_abc, x11, x11_graphics, visual, blocks_editor, writhdeck), found from any folder by `lib-needs name`, else from lugforth-lib.zip beside lugforth or a zip glued to it (lugforth-full, `tools/pack_lib.fs`)
+- `lib/`: libraries left out of the binary (TIC-80, pthreads, httpd, telnetd, web_interface, termux_api, termux_gui, gl, abc, sdl2_abc, x11, x11_graphics, visual, blocks_editor, writhdeck), found from any folder by `lib-needs name`, else from lugforth-lib.zip beside lugforth or a zip glued to it (lugforth-full, `tools/pack_lib.fs`)
   (`ports/posix/lib_path.fs`: beside lugforth, ../../lib, ../share/lugforth/lib...). Shipped by `tools/release_lib.sh`, `make_appimage.sh --lib`, the Haiku package.
   Not the `lib/` of the Windows package or of the EFI/Pi disks (editors, SDL bindings copied there).
   A word that must exist at once in the binary (`writhdeck`, `x11`, `visual`...) is a stub of `ports/posix/lib_stubs.fs` (or `lib_stubs_base.fs`, also in the mini): `lib-include`, then `lib-again` runs the word the file redefined (the boots without `lib-needs` read the files with `needs`, `common/phase_visual.fs`). A new library goes in `lib/MANIFEST` too (one name per line): Forth cannot list a folder, `tools/pack_lib.fs` reads that file, and `tools/lib_zip_test.fs` (run by `ninja posix`) fails with "X is not in lib/MANIFEST" when one is missing. Add it in the same change.
