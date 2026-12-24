@@ -454,6 +454,119 @@ il faut `NON-BLOCK` avec `poll` et `ui-after`, ou un fil
 certificats client (6x), les images, des signets au-delà d'un fichier
 d'adresses.
 
+## Liaisons Termux:API et Termux:GUI (2026-12-24, étudié, pas fait)
+
+À faire par une autre session, en trois étapes, chacune testée sans
+téléphone puis, par le mainteneur, dans Termux. Sources lues le
+2026-12-24 (GitHub): `termux/termux-gui` (`Protocol.md`),
+`termux/termux-api`, `termux/termux-api-package` (`scripts/`),
+`tareksander/termux-gui-c-bindings` et `-python-bindings`. La page
+wiki.termux.com n'a pas pu être lue depuis la session. Rien de ce qui
+suit n'a été exécuté sur Android.
+
+Licences: les applications Termux:GUI et Termux:API sont en GPL (3.0);
+les scripts de `termux-api-package` en MIT; les liaisons C et Python de
+Termux:GUI en MPL-2.0. Notre code est écrit d'après le protocole, sans
+copie de code: le dire dans le README et citer les projets dans NOTICE.
+
+**Étape 1, `termux_api.fs`.** Chaque commande `termux-*` (une
+cinquantaine: toast, vibrate, battery-status, clipboard-get/set,
+tts-speak, notification, dialog, location, sensor, camera-photo, sms-*,
+wifi-*, torch, share, saf-*, volume, brightness...) est un script shell
+qui finit par `libexec/termux-api <Nom>`; l'aide lance l'application par
+`am broadcast` et deux sockets Unix abstraites, la réponse arrive sur la
+sortie standard. Les scripts ne montrent pas le format de la réponse: ce
+doit être du JSON pour la plupart, à vérifier sur un téléphone. La
+liaison lance donc les commandes: `system` (sans code de retour), la
+sortie envoyée dans un fichier temporaire par `>` puis lue avec les mots
+de fichiers (ou `pipe`, `fork`, `execvp`, qui existent comme appels C).
+Un mot par commande (`toast ( a n -- )`, `vibrate`, `battery`,
+`clipboard@`, `clipboard!`, `speak`, `notify`, `location`...) et un
+petit lecteur d'un champ d'un texte JSON. Le texte d'un toast passe par
+l'entrée standard, les options sont `-s -c -b -g`. Test sur Debian avec
+de faux scripts `termux-*` dans un dossier placé en tête du `PATH`, qui
+impriment du JSON et notent leurs arguments. Demande `pkg install
+termux-api` et l'application Termux:API.
+
+**Étape 2, `termux_gui.fs`: le client de Termux:GUI.** Le protocole
+(`Protocol.md`):
+
+1. Ouvrir deux sockets serveur `AF_UNIX` `SOCK_STREAM` dans l'espace de
+   noms abstrait (l'adresse est la famille (2 octets), un octet nul,
+   puis le nom; la longueur donnée à `bind` est 3 + la longueur du nom)
+   et faire `listen` sur les deux: la socket principale (les appels) et
+   celle des événements.
+2. `am broadcast --user 0 -n com.termux.gui/.GUIReceiver --es mainSocket
+   NOM1 --es eventSocket NOM2` (les noms sans l'octet nul). Le module
+   se connecte aux deux. Vérifier que son uid est le nôtre
+   (`SO_PEERCRED`).
+3. Octet de protocole: 4 bits bas 0 binaire (protobuf) ou 1 JSON, 4 bits
+   hauts la version, 0. Le module répond un octet, 0 pour accepté.
+   Prendre le JSON.
+4. Un message est 4 octets de longueur (non signée, gros-boutiste) puis
+   un objet JSON `{"method": "...", "params": {...}}`; la réponse est
+   encadrée de la même façon, une valeur ou un tableau. Les événements
+   arrivent sur la socket des événements sous la forme `{"type": "...",
+   "value": {...}}`.
+
+Méthodes rencontrées: `newActivity` (répond l'id de l'activité, -1 en
+cas d'erreur), `finishActivity`, une famille `create*` qui fait une vue
+et répond son id (le genre de vue est un paramètre: LinearLayout,
+FrameLayout, TextView, EditText, Button, Checkbox, Switch, Spinner,
+ImageView, ProgressBar, WebView...; paramètres `parent`, `aid`, `text`,
+`vertical`, `type`...), `setText`, `getText`, `setVisibility`,
+`setList`, `selectItem`, `setChecked`, `deleteView`, et les événements
+de cycle de vie et de saisie `create start resume pause stop destroy`,
+`click` (`id`, `aid`, et `set` pour une case ou un interrupteur),
+`longClick`, `text`, `itemselected`, `back`, `touch`. `Protocol.md` n'a
+aucun exemple JSON et ne dit pas les noms exacts des méthodes qui font
+un bouton ou une disposition: lire d'abord les liaisons Python
+(`tareksander/termux-gui-python-bindings`) pour avoir les bons noms et
+paramètres, et les écrire dans cette note.
+
+En Forth: `tg-connect`, `tg-call ( json-a n -- reply-a reply-n )`,
+`tg-wait-event` (`poll` sur les deux sockets; la socket des événements
+est aussi lue pendant qu'un appel attend sa réponse), des mots pour
+l'activité, les dispositions, les textes, les boutons, les champs, les
+cases et les listes. Les vues faites avant que l'activité soit affichée
+(événement `resume`) échouent: les créer après. Les méthodes qui
+répondent échouent tant que l'activité est cachée; au plus 100 méthodes
+sans réponse sont mises en file. Test avec un faux module: un programme
+Forth ou shell sous Debian qui écoute les deux noms, est « diffusé »
+par un faux `am` placé dans le `PATH` (il se connecte aux sockets),
+prend l'octet de protocole, et répond aux méthodes avec des ids et un
+scénario d'événements.
+
+**Étape 3, un backend des mots `ui` sur Termux:GUI**
+(`ports/termux/ui_gui.fs`, choisi quand `TERMUX_VERSION` existe et qu'il
+n'y a pas de `liblugiup.so`): `ui-window`, `ui-label`, `ui-button`,
+`ui-entry`, `ui-textarea`, `ui-check`, `ui-list` (`setList`), `ui-spin`,
+`ui-progress`, les lignes et colonnes, le menu (une colonne de boutons:
+Termux:GUI n'a pas de barre de menus), `ui-message` et `ui-ask` (une
+activité `dialog`), `ui-after` (un minuteur fait avec l'attente des
+événements), `ui-text@ ui-text! ui-value@ ui-value!`, `ui-onchange
+ui-ondouble ui-onkey ui-ondark`. Voir `docs/fr/10_UI_fr.md` et
+`ports/posix/ui.fs` pour les mots, et la règle de CLAUDE.md: un mot `ui`
+changé va dans tous les backends. Au début sans le canevas (`ui-canvas`,
+`ui-ink`, `ui-line`...): les jeux en ont besoin. Un canevas demande
+`addBuffer` (un tampon `ARGB8888` en mémoire partagée; le module envoie
+le descripteur de fichier par `SCM_RIGHTS`, à lire avec `recvmsg` et à
+projeter avec `mmap`), un rastériseur en Forth pour les lignes, cercles
+et polygones (le `ui-polygon` des jeux), et `blitBuffer`; ou une WebView
+avec une page qui dessine, pilotée par `evaluateJS`. Une étape à part, à
+chiffrer avant de la commencer. Ensuite `ui_widgets.fs`, `ui_gemlug.fs`
+(sans canevas) et les autres fenêtres sans canevas devraient tourner
+dans Termux.
+
+À comparer avant l'étape 3: l'APK de `ports/android/build_iup_apk.sh`
+donne déjà des widgets natifs (le pilote Android d'IUP), avec un
+canevas; Termux:GUI sert à ceux qui font tourner Lugforth dans Termux
+sans installer d'APK de chez nous. Règles à garder: la version montée à
+chaque changement de code (`BUILD`, la bannière du manuel), des tests
+dans `make -C examples test-ports` ou `ports/termux`, le build web non
+touché (ces fichiers sont POSIX seulement), les 72 colonnes des docs et
+le jumeau français de chaque note.
+
 ## Un noyau en Rattle : prouvé, mais x86-64 Linux seulement (2026-12-20, pas fait)
 
 [Rattle](https://github.com/anthropics/rattle) (Anthropic, un aperçu de
