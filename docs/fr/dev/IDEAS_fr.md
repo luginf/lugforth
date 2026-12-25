@@ -536,7 +536,8 @@ citer CoSy dans le README et NOTICE.
 2. Les itérateurs comme mots qui prennent un jeton d'exécution: `each`,
    `each2`, `across` (réduire), `scan`, `pairs`. Ils sont petits,
    standard (`execute`) et utiles seuls, même sans listes à en-tête.
-   Regarder ce qui existe dans `lib/` et `common/` avant de les écrire.
+   Pour les flottants, les mots `v+ vdot vscale vscatter+`... existent
+   déjà (ci-dessous): s'appuyer dessus.
 3. Les verbes d'APL/K sur des vecteurs d'entiers et de flottants: `iota
    take reverse sort find`, `+ - *` sur des vecteurs entiers. À
    associer aux mots `floating`.
@@ -552,17 +553,37 @@ Primitives et vitesse: le noyau de Reva est en assembleur x86 32 bits
 reste de Reva est en Forth. CoSy lui-même est presque tout en Forth:
 environ 370 définitions `:` dans `CoSy.f`, et seulement `code um*` et
 quelques blocs `asm{` (`FloatsPlus.f`) d'assembleur. Sa vitesse vient de
-verbes qui travaillent sur des listes entières, pas de code natif. Il
-n'y a donc rien à prendre côté primitives; `lib/lists.fs` peut être du
-Forth standard, et une boucle trop lente devient une primitive de C
-après mesure, avec un repli en Forth pour le web. Le chargement coûte
-peu: mesuré le 2026-12-24, `lugforth` démarre en 76 ms et charge
-`lib/writhdeck.fs` (47 Ko) en 118 ms; la taille du source ne change pas
-la vitesse des mots compilés.
+verbes qui travaillent sur des listes entières, pas de code natif.
 
-Tests: `gforth`, `lugforth`, `lugforth-mini` pareil (mots standard), un
-fichier `lib/lists_tests.fs` lancé par `ninja posix`. Règles: la version
-montée, les 72 colonnes, le jumeau français de la note.
+Lugforth a déjà des mots sur des tableaux de flottants, les boucles en C
+et leur jumeau en JavaScript pour le web (`farray` dans
+`common/core.h`, `Farray` dans `ports/web/web.template.js`;
+`examples/graphics/cloth.fs` s'en sert): `vfill v+ v- v* v/ vscale vaxpy
+vsqrt vclamp vdot vgather vscatter+`, sur des flottants de 32 bits
+(`sfarray`, `sf@`, `sf!`). Vérifié le 2026-12-24: la moyenne est un
+`vdot` avec un vecteur de 1, l'écart-type un `vscale` (x - m) puis
+`vdot d d`, et l'histogramme est `vscatter+` (ajouter 1 à `h[idx[i]]`:
+un comptage sans boucle ni matrice 5 x 8 comme en K), ce qui donne 5, 2
+et `0 1 5 1 1` pour `2 4 4 4 5 5 7 9`. Ce qui manque pour les verbes
+d'APL/K: une somme simple (`vsum`), `vmax`, `vmin`, un balayage
+(`vscan+`), une partie entière et la conversion de flottants en cellules
+d'un index (`vfloor`, pour faire les numéros de classe d'un histogramme
+à partir des données: écrits ici à la main), des entiers et des doubles
+(les tableaux sont seulement des flottants de 32 bits), le tri et la
+recherche. Donc `lib/lists.fs` n'est pas du Forth standard seul: les
+verbes s'appuient sur ces primitives, celles qui manquent sont ajoutées
+en C (`common/primitives.h`, `farray`) et en JS pour le web, et `each`,
+`across`, `scan` avec un jeton d'exécution restent en Forth pour ce qui
+n'a pas de mot vectoriel. Mesurer avant d'ajouter une primitive. Le
+chargement coûte peu: mesuré le 2026-12-24, `lugforth` démarre en 76 ms
+et charge `lib/writhdeck.fs` (47 Ko) en 118 ms; la taille du source ne
+change pas la vitesse des mots compilés.
+
+Tests: `lugforth` et `lugforth-mini` (les nouvelles primitives ne sont
+pas dans gforth: les mots qui s'en servent demandent un repli en Forth
+si gforth doit lire le fichier), un fichier `lib/lists_tests.fs` lancé
+par `ninja posix`. Règles: la version montée, les 72 colonnes, le
+jumeau français de la note.
 
 ## Un noyau en Rattle : prouvé, mais x86-64 Linux seulement (2026-12-20, pas fait)
 
