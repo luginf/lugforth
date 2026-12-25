@@ -180,8 +180,9 @@ create text 80 allot   0 value text#
 ( ---- The computer: after the window has shown the last move ---- )
 defer next-think
 : think-step ( -- )
+   0 to thinking   \ before the move: when you must pass, ui-changed calls the computer again
    computer-turn? if computer-plays then
-   0 to thinking  refresh ;
+   refresh ;
 ' think-step is next-think
 : ui-changed ( -- )
    computer-turn? thinking 0= and if
