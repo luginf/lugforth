@@ -1415,6 +1415,12 @@ trademarks (the rules are not protected). Details in
   `endcase` (`drop 0`), not `drop` alone; I took one away and the stack
   underflowed into a garbage word of the ui (JS: "objects[op] is not a
   function") while the SDL2 version seemed to work.
+- Fixed 2026-12-25: in the `ui` window the game stopped when you had to
+  pass ("Blue passed. Red to play.", nobody plays): `think-step` cleared
+  `thinking` after the move of the computer, so `ui-changed` did not call
+  it again. Reversi had the same fault. `examples/games/ui_pass_tests.fs`
+  plays both cases (`make -C ports/termux test-games`, `make -C ports/iup
+  test`).
 - Not done: the layout of the hexagon is from memory (the original has
   several); no opening book; no flip of the pieces turned in the window.
 

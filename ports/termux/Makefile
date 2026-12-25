@@ -39,3 +39,5 @@ test-games: fakes $(LIB)   # opens and closes each game of the list lugforth-gam
 	@mkdir -p $(OUT)/home
 	$(FAKE) MOCK_LOG=$(OUT)/mock_games.log MOCK_SECONDS=40 LUGFORTH_UI=$(LIB) LUGFORTH_HOME=$(OUT)/home \
 	  timeout -s KILL 50 $(LUGFORTH) ../../examples/games/ui_games_tests.fs </dev/null
+	$(FAKE) MOCK_LOG=$(OUT)/mock_pass.log MOCK_SECONDS=30 LUGFORTH_UI=$(LIB) LUGFORTH_HOME=$(OUT)/home \
+	  timeout -s KILL 40 $(LUGFORTH) ../../examples/games/ui_pass_tests.fs </dev/null

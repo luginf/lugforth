@@ -131,6 +131,9 @@ test: $(LIB)
 	LUGFORTH_HOME=$(abspath $(OUT)/home) LUGFORTH_UI=$(abspath $(LIB)) timeout 60 $(XVFB) $(LUGFORTH) \
 	  ../../examples/games/ui_games_tests.fs </dev/null | tee $(OUT)/tests_games.out
 	grep -q "ALL TESTS PASSED" $(OUT)/tests_games.out
+	LUGFORTH_HOME=$(abspath $(OUT)/home) LUGFORTH_UI=$(abspath $(LIB)) timeout 60 $(XVFB) $(LUGFORTH) \
+	  ../../examples/games/ui_pass_tests.fs </dev/null | tee $(OUT)/tests_pass.out
+	grep -q "ALL TESTS PASSED" $(OUT)/tests_pass.out
 
 clean:
 	rm -rf $(OUT)/obj $(LIB) $(OUT)/windows $(OUT)/liblugiup.dll

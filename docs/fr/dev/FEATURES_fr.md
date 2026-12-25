@@ -1463,6 +1463,12 @@ peuvent être des marques (les règles ne sont pas protégées). Détails dans
   `endcase` (`drop 0`), pas `drop` seul; j'en avais retiré une et la pile
   a débordé vers un mot parasite de l'ui (JS: « objects[op] is not a
   function ») alors que la version SDL2 semblait marcher.
+- Corrigé le 2026-12-25: dans la fenêtre `ui`, la partie s'arrêtait quand
+  vous deviez passer (« Blue passed. Red to play. », personne ne joue):
+  `think-step` remettait `thinking` à zéro après le coup de l'ordinateur,
+  donc `ui-changed` ne le rappelait pas. Reversi avait le même défaut.
+  `examples/games/ui_pass_tests.fs` joue les deux cas (`make -C
+  ports/termux test-games`, `make -C ports/iup test`).
 - Pas fait: la disposition de l'hexagone vient de ma mémoire (l'original
   en a plusieurs); pas de livre d'ouvertures; pas de retournement animé
   des pièces dans la fenêtre.
