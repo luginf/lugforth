@@ -527,8 +527,9 @@ What to take (a library `lib/lists.fs`, `lib-needs lists`, and
    `examples/utils/infix` are simpler and faster.
 2. The iterators as words that take an execution token: `each`, `each2`,
    `across` (reduce), `scan`, `pairs`. These are small, standard
-   (`execute`) and useful alone, even without lists with headers. Check
-   `lib/` and `common/` for what exists before writing them.
+   (`execute`) and useful alone, even without lists with headers. For
+   floats the words `v+ vdot vscale vscatter+`... exist already (below):
+   build on them.
 3. The APL/K verbs on integer and float vectors: `iota take reverse
    sort find`, `+ - *` on whole vectors. Pair with the `floating` words.
 4. The notebook: our `ed` and `writhdeck` already save; missing is
@@ -543,17 +544,34 @@ Primitives and speed: the core of Reva is x86 32-bit assembler (FASM,
 Reva is Forth. CoSy itself is almost all Forth: about 370 colon
 definitions in `CoSy.f`, and only `code um*` and a few `asm{` blocks
 (`FloatsPlus.f`) of assembler. Its speed comes from verbs that work on
-whole lists, not from native code. So there is nothing to take on the
-side of primitives; `lib/lists.fs` can be standard Forth, and a loop
-that proves too slow becomes a C primitive after a measure, with a
-Forth fallback for the web build. Loading is cheap: measured on
-2026-12-24, `lugforth` starts in 76 ms and loads `lib/writhdeck.fs`
-(47 KB) in 118 ms; the size of the source does not change the speed of
-the compiled words.
+whole lists, not from native code.
 
-Tests: `gforth`, `lugforth`, `lugforth-mini` alike (standard words),
-a file `lib/lists_tests.fs` run by `ninja posix`. Rules: the version
-raised, the 72 columns, the French twin of the note.
+Lugforth already has words on arrays of floats, the loops in C and
+their twin in JavaScript for the web (`farray` in `common/core.h`,
+`Farray` in `ports/web/web.template.js`; `examples/graphics/cloth.fs`
+uses them): `vfill v+ v- v* v/ vscale vaxpy vsqrt vclamp vdot vgather
+vscatter+`, on 32-bit floats (`sfarray`, `sf@`, `sf!`). Checked on
+2026-12-24: the mean is `vdot` with a vector of ones, the deviation
+`vscale` (x - m) then `vdot d d`, and the histogram is `vscatter+` (add
+1 to `h[idx[i]]`: a count with no loop and no 5 x 8 matrix as in K),
+giving 5, 2 and `0 1 5 1 1` for `2 4 4 4 5 5 7 9`. What is missing
+for the verbs of APL/K: a plain sum (`vsum`), `vmax`, `vmin`, a scan
+(`vscan+`), a floor and a conversion of floats to the cells of an index
+(`vfloor`, to make the class numbers of a histogram from the data: now
+written by hand), integers and doubles (the arrays are only 32-bit
+floats), sort and search. So `lib/lists.fs` is not standard Forth
+alone: the verbs rest on these primitives, the missing ones are added
+in C (`common/primitives.h`, `farray`) and in JS for the web, and
+`each`, `across`, `scan` with an execution token stay in Forth for
+what has no vector word. Measure before adding a primitive. Loading
+is cheap: measured on 2026-12-24, `lugforth` starts in 76 ms and loads
+`lib/writhdeck.fs` (47 KB) in 118 ms; the size of the source does not
+change the speed of the compiled words.
+
+Tests: `lugforth` and `lugforth-mini` (the new primitives are not in
+gforth: the words that use them need a Forth fallback if gforth must
+run the file), a file `lib/lists_tests.fs` run by `ninja posix`.
+Rules: the version raised, the 72 columns, the French twin of the note.
 
 ## A kernel in Rattle: proved, but x86-64 Linux only (2026-12-20, not done)
 
