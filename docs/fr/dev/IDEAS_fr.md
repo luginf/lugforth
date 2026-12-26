@@ -682,3 +682,64 @@ un `BigInt`, lent et lourd aux frontières avec `JSWORD:`. Lire d'abord
 le noyau web (`ports/web/`, `common/`) et mesurer avant de décider. Le
 chemin moins cher, s'il ne s'agit que de quelques programmes: les
 écrire avec des hash de 32 bits et `*/`.
+
+## Lugforth en paquet de Termux (2026-12-26, étudié, pas fait)
+
+But: `pkg install lugforth`. Deux dépôts, lus le 2026-12-26 (leurs
+règles: `CONTRIBUTING.md` de termux/termux-packages, et la page du wiki
+"TUR package policy" de termux-user-repository/tur, datée de 2022):
+
+| | dépôt principal | TUR (dépôt des utilisateurs) |
+|---|---|---|
+| pour l'utilisateur | `pkg install lugforth` | d'abord `pkg install tur-repo`, une fois |
+| popularité | projets "actifs et bien connus", avec une communauté | "quelle que soit la popularité" |
+| doublons | doit différer de l'existant: `gforth` 0.7.3 et `pforth` 2.0.1 y sont | pas de règle |
+| licence | open source connue | open source |
+| aide d'une IA | à dire, `Assisted-by:` dans le commit | pas de règle trouvée: le dire aussi |
+
+**Conseil: TUR d'abord.** Lugforth est jeune (11 étoiles, dans aucune
+distribution Linux): le dépôt principal le refuserait très probablement.
+On peut le demander plus tard, avec des utilisateurs à montrer; la
+différence avec gforth est facile à dire (éditeurs, fenêtres sur
+Termux:GUI, mots pour Termux:API).
+
+Ce qui a été essayé: la recette de la version anglaise de cette page,
+ses trois étapes lancées hors du vrai système de construction, avec le
+NDK 26 (Termux a le NDK 30). Elle compile pour les quatre processeurs
+demandés (aarch64, arm, i686, x86_64), environ 280 Ko chacun une fois
+compressé, 1,4 Mo installé; le vérificateur de Termux
+(`scripts/lint-packages.sh`) l'accepte (avant que la ligne de licence
+dise `custom`, pas revérifié depuis). L'i686 est nouveau pour
+Lugforth: compilés avec g++ et la glibc, les primitives, `ed` et
+`writhdeck` passent, et 328 des 330 tests du moteur, le même compte que
+sur ARM 32 bits. Pas essayé: le vrai `build-package.sh`, le .deb, un
+téléphone.
+
+À faire avant une demande:
+
+1. **Dire la licence de Qaranta.** Son dossier est sous CC BY-NC 4.0:
+   on peut le partager en citant l'auteur, mais pas le vendre, donc pas
+   open source au sens strict. Rien n'interdit de le livrer à côté de
+   code sous Apache 2.0. TUR a des paquets marqués `non-free`
+   (zerotier-one, surreal) et beaucoup de `Apache-2.0, custom`: la
+   recette prend cette dernière forme et installe le README du jeu, qui
+   contient les conditions. Le dire aussi dans la demande; un relecteur
+   peut encore demander de retirer le jeu. Le dépôt principal examine
+   les conditions non libres au cas par cas.
+2. Un tag de release qui contient `ports/termux/files.sh` (le dernier,
+   v2026.12.18.11, ne l'a pas).
+3. La construction lit la révision avec git (`tools/revstamp.py`), donc
+   l'archive d'un tag ne se compile pas. Une source `git+https` l'évite,
+   comme dans d'autres recettes de TUR.
+4. `uninstall.sh`, `install.sh` et l'app Android doivent laisser les
+   fichiers d'un paquet (`dpkg -S $PREFIX/bin/lugforth`), sinon dpkg et
+   eux s'écrasent l'un l'autre.
+5. Lancer la recette dans l'image Docker de Termux, installer le .deb
+   sur un téléphone, puis ouvrir la pull request dans TUR (dossier
+   `tur/lugforth/`).
+
+Ensuite `TERMUX_PKG_AUTO_UPDATE` devrait suivre les tags: une release
+devient un paquet, donc des tags moins nombreux et plus réguliers
+seraient préférables. D'ici là l'APK et `install.sh` font le même
+travail. Un dépôt apt à nous est possible aussi, mais il demande une clé
+de signature à garder et n'apporte pas de visibilité.

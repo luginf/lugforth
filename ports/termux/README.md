@@ -24,6 +24,10 @@ Without building: the Android app of Lugforth (since 2026.12.26.1)
 carries this lugforth; its card "Termux version" copies the command that
 installs it (see ports/android/README.md).
 
+To remove it, however it was installed: `sh
+lugforth/ports/termux/uninstall.sh`. The settings (`~/.config/lugforth`),
+the clone and the packages stay.
+
 `CANNOT LINK EXECUTABLE "ninja": cannot locate symbol...`: a package just
 installed is newer than the libraries of a Termux that was not upgraded
 for long (seen on a Meebook M6). `pkg upgrade` cures it; `install.sh`
