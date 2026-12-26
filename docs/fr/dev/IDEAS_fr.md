@@ -743,3 +743,45 @@ devient un paquet, donc des tags moins nombreux et plus réguliers
 seraient préférables. D'ici là l'APK et `install.sh` font le même
 travail. Un dépôt apt à nous est possible aussi, mais il demande une clé
 de signature à garder et n'apporte pas de visibilité.
+
+## Choisir et nettoyer les exemples, puis une release (2026-12-26, à faire)
+
+Le mainteneur sélectionne les exemples avant la prochaine release;
+l'ordre: nettoyer `examples/`, essayer l'APK (la carte Termux, les
+fenêtres natives, celui de 32 bits sur la Meebook), faire la release,
+puis le paquet pour TUR (section ci-dessus). Le 2026-12-26 `examples/` a
+311 fichiers dans ses dossiers: games 104, music 52, utils 52, graphics
+39, system 32, lessons 20, bench 7, web 5.
+
+Un inventaire aide à choisir, avant de rien changer. Pour chaque
+exemple: ce qu'il fait, sa taille, sa licence (`NOTICE`), s'il a un
+test, qui l'utilise, les doublons probables (le même programme en texte,
+`gfx`, `gl` et `ui`: les garder exprès ou non). Un programme dont on ne
+veut plus mais qui mérite d'être gardé peut aller dans `attic/`.
+
+Supprimer ou déplacer un fichier casse ce qui le nomme. Où regarder
+(`grep -rn "nom" --exclude-dir=out --exclude-dir=.git .`):
+
+- les autres exemples (`include`, `needs`), `examples/Makefile` et
+  `examples/README.md`, `examples/games/ui_games.fs` (la liste des jeux
+  en fenêtres);
+- Android: `ports/android/iup/start.fs` et `start_tests.fs`, la page
+  `ports/android/app/assets/index.html`, `build_apk.sh` et
+  `build_iup_apk.sh` (ce qu'ils laissent de côté);
+- Termux: `ports/termux/files.sh` (seuls les 7 jeux en fenêtres et trois
+  fichiers communs vont dans le paquet, pas tout `examples/`);
+- le web: `ports/web/BUILD`, les pages `ports/web/*.html`,
+  `tools/make_pages.py`, `.github/workflows/pages.yml`,
+  `docs/pages/demos.md` et `docs/fr/demos_fr.md`;
+- les releases et les disques: `tools/release_examples.sh`,
+  `tools/make_appimage.sh`, `release.yml`, `tools/baremetal_*.py`, les
+  Makefile de `ports/efi`, `ports/rpi`, `ports/dos` et `ports/iup`;
+- les autres ports qui chargent ou copient un exemple: `ports/gforth`,
+  `ports/gba`, `ports/pico`;
+- les textes: `README.md`, `README.fr.md`, `NOTICE`, `CLAUDE.md`, les
+  chapitres du manuel (les deux langues, puis `make_manual.fs`),
+  `docs/*/dev/`, `.claude/skills/`.
+
+Ensuite: `ninja posix`, `ninja web`, `make -C examples smoke` et
+`test-ports`, `make -C ports/iup test`, `make -C ports/termux test`,
+`make -C ports/gforth test`.

@@ -753,3 +753,45 @@ visibility.
       install -Dm600 liblugtermux.so "$TERMUX_PREFIX/lib/liblugtermux.so"
       sh ports/termux/files.sh "$TERMUX_PREFIX"
     }
+
+## Choosing and cleaning the examples, then a release (2026-12-26, to do)
+
+The maintainer selects the examples before the next release; the order:
+clean `examples/`, try the APK (the Termux card, the native windows, the
+32-bit one on the Meebook), release, then the package for TUR (section
+above). On 2026-12-26 `examples/` has 311 files in its folders: games
+104, music 52, utils 52, graphics 39, system 32, lessons 20, bench 7,
+web 5.
+
+An inventory helps to choose, before anything is changed. For each
+example: what it does, its size, its license (`NOTICE`), whether it has
+a test, who uses it, the likely duplicates (the same program in text,
+`gfx`, `gl` and `ui`: keep them on purpose or not). A program that is no
+longer wanted but worth keeping can go to `attic/`.
+
+Removing or moving a file breaks what names it. Where to look
+(`grep -rn "name" --exclude-dir=out --exclude-dir=.git .`):
+
+- other examples (`include`, `needs`), `examples/Makefile` and
+  `examples/README.md`, `examples/games/ui_games.fs` (the list of the
+  games in windows);
+- Android: `ports/android/iup/start.fs` and `start_tests.fs`, the page
+  `ports/android/app/assets/index.html`, `build_apk.sh` and
+  `build_iup_apk.sh` (what they leave out);
+- Termux: `ports/termux/files.sh` (only the 7 games in windows and three
+  shared files go in the package, not all of `examples/`);
+- the web: `ports/web/BUILD`, the pages `ports/web/*.html`,
+  `tools/make_pages.py`, `.github/workflows/pages.yml`,
+  `docs/pages/demos.md` and `docs/fr/demos_fr.md`;
+- the releases and the disks: `tools/release_examples.sh`,
+  `tools/make_appimage.sh`, `release.yml`, `tools/baremetal_*.py`, the
+  Makefiles of `ports/efi`, `ports/rpi`, `ports/dos` and `ports/iup`;
+- the other ports that load or copy an example: `ports/gforth`,
+  `ports/gba`, `ports/pico`;
+- the texts: `README.md`, `README.fr.md`, `NOTICE`, `CLAUDE.md`, the
+  chapters of the manual (both languages, then `make_manual.fs`),
+  `docs/*/dev/`, `.claude/skills/`.
+
+Then: `ninja posix`, `ninja web`, `make -C examples smoke` and
+`test-ports`, `make -C ports/iup test`, `make -C ports/termux test`,
+`make -C ports/gforth test`.
