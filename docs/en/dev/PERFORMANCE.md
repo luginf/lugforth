@@ -207,7 +207,17 @@ measured.
    ESP32) still have the `setjmp` inside: measure there.
 4. Translate chosen Forth words to JavaScript or WebAssembly, mostly
    for the web: the largest gain, and a compiler to write. This is not
-   the same as adding C primitives, written one by one.
+   the same as adding C primitives, written one by one. A first step,
+   with C as the output, is made: forth2c, below.
 5. For `lugforth-tiny`, only to learn: a right shift primitive would
    help arithmetic (see its [README](../../../ports/tiny/README.md)
    and the middle level of [IDEAS.md](IDEAS.md)).
+
+## forth2c: words translated to C (2026-12-26)
+
+A prototype of idea 4, with C as the output:
+[examples/utils/forth2c](../../../examples/utils/forth2c/README.md).
+`compile-c name` replaces a compiled word by machine code made by `cc`.
+On the i5-4430: `fib` 32 from 89 to 9 ms, a sieve from 194 to 18 ms. The
+analysis (thread walk, depth of the stacks) is what a JavaScript or
+WebAssembly output would need too.

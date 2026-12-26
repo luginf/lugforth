@@ -47,6 +47,7 @@ leave changes in the working tree, and do not remind them that they can read the
     sh ports/termux/install.sh              # inside Termux only: clang, PIE, into $PREFIX/bin (TERMUX_VERSION=x python3 configure.py imitates it here)
     make -C ports/termux test               # lib/termux_api.fs, termux_gui.fs and liblugtermux.so (lugtermux.c: the ui words on Termux:GUI) with false termux-* commands and a false Termux:GUI plugin (no phone)
     ninja rust                              # out/rust/lugforth-rs[-mini,-full], the kernel in Rust (nightly, see ports/rust/local.mk); make -C ports/rust test
+    ninja asm                               # out/asm/lugforth-asm[-mini,-full], primitives in x86-64 NASM (ports/asm/README.md); make -C ports/asm test: run after changing a primitive
     make -C ports/dos test                  # out/dos/lugforth.exe, 47 checks in DOSBox and QEMU; DOSBOX=dosbox-x [DOS_LFN=1] for DOSBox-X; no Debian DJGPP: make -C ports/dos djgpp
 
 Xvfb and `xdotool` are installed: run `Xvfb :99 &`, then the SDL examples with `DISPLAY=:99` and screenshot with `import -window root`
@@ -74,7 +75,7 @@ with `lugforth`, `lugforth-mini` and `gforth` when it is installed.
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of the manual (`Lugforth vYYYY.MM.DD.N`: in the chapters `docs/en/03_LEARN.md` and `docs/fr/03_LEARN_fr.md`, then rebuild `MANUAL.md`, see "The manual is built from chapters" below; also `docs/en/dev/MANUAL-FULL.md`). Now 2026.12.26.3 (2026-12-26). The release tag is
+under the revision), and the banner of the manual (`Lugforth vYYYY.MM.DD.N`: in the chapters `docs/en/03_LEARN.md` and `docs/fr/03_LEARN_fr.md`, then rebuild `MANUAL.md`, see "The manual is built from chapters" below; also `docs/en/dev/MANUAL-FULL.md`). Now 2026.12.26.5 (2026-12-26). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)

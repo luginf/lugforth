@@ -1394,3 +1394,31 @@ The core, the editors and the SDL2 examples run on the Darwin systems.
   tried: the SDL2 examples (`pkg install sdl2 sdl2_image sdl2_ttf
   sdl2_mixer`; the libraries are in `/usr/local/lib`), the editors, the
   web build.
+
+## Assembly core (ports/asm) - 2026-12-26
+
+The inner interpreter and the primitives in x86-64 assembly (NASM), for
+experiments. Same boot, same memory layout, `ports/posix/main.c`
+unchanged. See [ports/asm/README.md](../../../ports/asm/README.md): what
+stays C, registers, speed, why Reva's core is not used.
+
+```sh
+ninja asm                   # out/asm/lugforth-asm, -mini, -full
+make -C ports/asm test
+```
+
+Checked on 2026-12-26: the common, primitives, line editor, pthreads,
+editor and writhdeck tests, the Forth 2012 suite (the 12 sets and the fp
+tests), `make -C examples smoke test-ports`, and a comparison with the C
+kernel of the outputs of arithmetic, comparisons, `*/mod` on edge
+values, floats with NaN and infinity, and C calls of 10 and 11
+arguments. Not tried: the SDL2 console and examples in a real window.
+
+- Built by `g++`: `faults.h` then puts its `setjmp` in a function around
+  `forth_run`, so a fault leaves the assembly by `longjmp`.
+- `rsp` stays aligned on 16 inside every primitive, ready for a call.
+- `common/core.h` has a constant `IMMEDIATE` (1): the C preprocessor
+  names the label of the word `IMMEDIATE` `OP_1`, and `kernel.asm` must
+  too.
+- A new primitive, or a change in the C of one, must be made in
+  `kernel.asm` as well (a missing one is a link error).

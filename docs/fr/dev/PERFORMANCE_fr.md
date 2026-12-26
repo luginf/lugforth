@@ -217,8 +217,18 @@ n'est mesuré.
 4. Traduire certains mots Forth en JavaScript ou WebAssembly, surtout
    pour le web : le plus gros gain, et un compilateur à écrire. Ce
    n'est pas la même chose qu'ajouter des primitives C, écrites une à
-   une.
+   une. Un premier pas, avec du C en sortie, est fait : forth2c, plus
+   bas.
 5. Pour `lugforth-tiny`, seulement pour apprendre : une primitive de
    décalage à droite aiderait le calcul (voir son
    [README](../../../ports/tiny/README.md) et le niveau intermédiaire
    dans [IDEAS_fr.md](IDEAS_fr.md)).
+
+## forth2c : des mots traduits en C (2026-12-26)
+
+Un prototype de l'idée 4, avec du C en sortie :
+[examples/utils/forth2c](../../../examples/utils/forth2c/README.md) (en
+anglais). `compile-c nom` remplace un mot compilé par du code machine
+produit par `cc`. Sur l'i5-4430 : `fib` 32 de 89 à 9 ms, un crible de 194
+à 18 ms. L'analyse (parcours du fil, profondeur des piles) est aussi celle
+qu'une sortie en JavaScript ou en WebAssembly demanderait.

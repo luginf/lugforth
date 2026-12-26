@@ -1490,3 +1490,37 @@ Darwin.
   `gtk3` et `pkgconf`. Pas essayé : les exemples SDL2 (`pkg install
   sdl2 sdl2_image sdl2_ttf sdl2_mixer` ; les bibliothèques sont dans
   `/usr/local/lib`), les éditeurs, le build web.
+
+## Noyau en assembleur (ports/asm) - 2026-12-26
+
+L'interpréteur interne et les primitives en assembleur x86-64 (NASM),
+pour expérimenter. Même démarrage, même disposition mémoire,
+`ports/posix/main.c` inchangé. Voir
+[ports/asm/README.md](../../../ports/asm/README.md) (en anglais) : ce qui
+reste en C, les registres, la vitesse, pourquoi le noyau de Reva n'est
+pas utilisé.
+
+```sh
+ninja asm                   # out/asm/lugforth-asm, -mini, -full
+make -C ports/asm test
+```
+
+Vérifié le 2026-12-26 : les tests communs, des primitives, de l'éditeur
+de ligne, des pthreads, des éditeurs et de writhdeck, la suite Forth 2012
+(les 12 jeux et les tests fp), `make -C examples smoke test-ports`, et la
+comparaison avec le noyau C des sorties de l'arithmétique, des
+comparaisons, de `*/mod` sur des valeurs limites, des flottants avec NaN
+et infini, et d'appels C à 10 et 11 arguments. Pas essayé : la console
+SDL2 et les exemples dans une vraie fenêtre.
+
+- Compilé par `g++` : `faults.h` met alors son `setjmp` dans une
+  fonction autour de `forth_run`, une faute quitte donc l'assembleur par
+  `longjmp`.
+- `rsp` reste aligné sur 16 dans toutes les primitives, prêt pour un
+  appel.
+- `common/core.h` a une constante `IMMEDIATE` (1) : le préprocesseur C
+  nomme `OP_1` l'étiquette du mot `IMMEDIATE`, `kernel.asm` doit faire de
+  même.
+- Une primitive nouvelle, ou un changement dans le C de l'une d'elles,
+  se fait aussi dans `kernel.asm` (une primitive absente est une erreur
+  d'édition de liens).
