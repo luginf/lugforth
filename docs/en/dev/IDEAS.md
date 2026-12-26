@@ -666,3 +666,90 @@ and heavy at the borders with `JSWORD:`. Read the web kernel first
 (`ports/web/`, `common/`) and measure before deciding. The cheaper
 way, if it is only a few programs: write them with 32-bit hashes and
 `*/`.
+
+## Lugforth as a package of Termux (2026-12-26, studied, not done)
+
+Aim: `pkg install lugforth`. Two repositories, read on 2026-12-26 (their
+rules: `CONTRIBUTING.md` of termux/termux-packages, and the wiki page
+"TUR package policy" of termux-user-repository/tur, dated 2022):
+
+| | main repository | TUR (user repository) |
+|---|---|---|
+| for the user | `pkg install lugforth` | `pkg install tur-repo` first, once |
+| popularity | "active, well-known projects", with a community | "irrespective of how popular" |
+| duplicates | must differ from what is there: `gforth` 0.7.3 and `pforth` 2.0.1 are | no rule |
+| license | a known open source one | open source |
+| help of an AI | must be said, `Assisted-by:` in the commit | no rule found: say it too |
+
+**Advice: TUR first.** Lugforth is young (11 stars, in no Linux
+distribution): the main repository would most likely refuse it. It can
+be asked later, with users to show; the difference from gforth is easy
+to say (editors, windows on Termux:GUI, words for Termux:API).
+
+What was tried: the recipe below, its three steps run outside the real
+build system, with NDK 26 (Termux has NDK 30). It builds for the four
+processors asked (aarch64, arm, i686, x86_64), about 280 KB each once
+compressed, 1.4 MB installed; the checker of Termux
+(`scripts/lint-packages.sh`) accepts it (before the license line said
+`custom`, not checked again since). i686 is new for Lugforth: built
+with g++ and glibc, the primitives, `ed` and `writhdeck` pass, and
+328 of the 330 engine tests, the same count as on 32-bit ARM. Not
+tried: the real `build-package.sh`, the .deb, a phone.
+
+To do before a request:
+
+1. **Say the license of Qaranta.** Its folder is under CC BY-NC 4.0:
+   free to share with credit, but not to sell, so not open source in the
+   strict sense. Nothing forbids to ship it beside code under Apache
+   2.0. TUR has packages marked `non-free` (zerotier-one, surreal) and
+   many `Apache-2.0, custom`: the recipe says the latter and installs
+   the README of the game, which holds the terms. Say it in the request
+   too; a reviewer may still ask to leave the game out. The main
+   repository looks at non-free terms case by case.
+2. A release tag that holds `ports/termux/files.sh` (the last one,
+   v2026.12.18.11, does not).
+3. The build reads the revision with git (`tools/revstamp.py`), so the
+   archive of a tag does not build. A `git+https` source avoids it, as
+   other recipes of TUR do.
+4. Done in 2026.12.26.3: `uninstall.sh`, `install.sh` and the Android
+   app leave the files of a package alone (`dpkg -S`, or `pacman -Qo`,
+   on `$PREFIX/bin/lugforth`; `ports/termux/package_tests.sh`).
+5. Run the recipe in the Docker image of Termux, install the .deb on a
+   phone, then open the pull request in TUR (folder `tur/lugforth/`).
+
+After that `TERMUX_PKG_AUTO_UPDATE` should follow the tags: a release is
+then a package, so fewer and steadier tags would be kinder. Until then
+the APK and `install.sh` do the same work. An apt repository of our own
+is possible too, but it asks for a signing key to keep and brings no
+visibility.
+
+    TERMUX_PKG_HOMEPAGE=https://luginf.github.io/lugforth/
+    TERMUX_PKG_DESCRIPTION="A Forth with editors, games and windows on Termux:GUI"
+    TERMUX_PKG_LICENSE="Apache-2.0, custom"
+    TERMUX_PKG_LICENSE_FILE="LICENSE, NOTICE, examples/games/qaranta/README.md"
+    TERMUX_PKG_MAINTAINER="@luginf"
+    TERMUX_PKG_VERSION="2026.12.26.2"
+    TERMUX_PKG_SRCURL=git+https://github.com/luginf/lugforth
+    TERMUX_PKG_DEPENDS="libc++, zlib"
+    TERMUX_PKG_AUTO_UPDATE=true
+    TERMUX_PKG_BUILD_IN_SRC=true
+
+    termux_step_configure() {
+      termux_setup_ninja
+      python3 configure.py -q
+      ninja out/gen/posix_boot.h
+    }
+
+    termux_step_make() {
+      $CXX -x c++ -std=c++11 $CPPFLAGS $CXXFLAGS -O2 -fwrapv -w -DLUGFORTH_MINIMAL \
+        -fno-exceptions -fPIE -pie -I. -Iout ports/posix/main.c -x none \
+        -o lugforth $LDFLAGS -ldl -lm
+      $CC $CPPFLAGS $CFLAGS -shared -fPIC ports/termux/lugtermux.c \
+        -o liblugtermux.so $LDFLAGS -lz
+    }
+
+    termux_step_make_install() {
+      install -Dm700 lugforth "$TERMUX_PREFIX/bin/lugforth"
+      install -Dm600 liblugtermux.so "$TERMUX_PREFIX/lib/liblugtermux.so"
+      sh ports/termux/files.sh "$TERMUX_PREFIX"
+    }

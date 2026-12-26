@@ -21,7 +21,8 @@
 #   A=/data/app/.../base.apk; unzip -p $A assets/termux/install.sh | sh -s $A && lugforth
 #
 # Termux can read the APK of another app, as any app. A lugforth already there is
-# replaced only by a newer version, so one built from git (install.sh) stays.
+# replaced only by a newer version, so one built from git (install.sh) stays. One that
+# belongs to a package (pkg install lugforth) is never replaced: pkg upgrade renews it.
 set -e
 apk=$1
 : "${PREFIX:?This is for Termux}"
@@ -39,6 +40,15 @@ if [ -x "$PREFIX/bin/lugforth" ]; then
 fi
 newest=$(printf '%s\n%s\n' "$here" "$version" | sort -V | tail -n 1)
 if [ -n "$here" ] && [ "$newest" = "$here" ]; then exit 0; fi
+
+# true when the lugforth of Termux belongs to a package (pkg install lugforth): dpkg, or pacman
+packaged() {
+  dpkg -S "$PREFIX/bin/lugforth" >/dev/null 2>&1 || pacman -Qo "$PREFIX/bin/lugforth" >/dev/null 2>&1
+}
+if packaged; then
+  echo "The lugforth of this Termux is a package${here:+ ($here)}: kept. The app has $version; pkg upgrade renews the package."
+  exit 0
+fi
 
 new=$PREFIX/tmp/lugforth-new.$$
 trap 'rm -rf "$new"' EXIT

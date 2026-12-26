@@ -11,17 +11,20 @@ CC := $(shell command -v clang || echo gcc)
 FAKE = PATH=$(OUT)/bin:$$PATH LUGFORTH=$(LUGFORTH) MOCK=$(abspath mock_plugin.fs) \
   LUGFORTH_LIB=$(abspath ../../lib) FAKE_LOG=$(OUT)/fake.log
 
-.PHONY: all test test-forth test-ui test-ui-all test-games fakes
+.PHONY: all test test-package test-forth test-ui test-ui-all test-games fakes
 all: $(LIB)
 $(LIB): lugtermux.c ../iup/canvas.h ../iup/pixels.h ../baremetal/font8x8.h
 	@mkdir -p $(OUT)
 	$(CC) -Wall -Wextra -O2 -shared -fPIC -o $@ lugtermux.c -lz
 
-test: test-forth test-ui test-ui-all test-games
+test: test-package test-forth test-ui test-ui-all test-games
 fakes:
 	@mkdir -p $(OUT)/bin
 	@install -m 755 fake/am $(OUT)/bin/am   # copies: a patch or a file manager may lose the x bit
 	@for f in $(FAKES); do install -m 755 fake/termux-any $(OUT)/bin/termux-$$f; done
+
+test-package:   # the install scripts, with a lugforth of their own and with one of a package
+	sh package_tests.sh $(OUT)/package
 
 test-forth: fakes
 	$(FAKE) MOCK_LOG=$(OUT)/mock.log timeout -s KILL 60 $(LUGFORTH) termux_tests.fs </dev/null
