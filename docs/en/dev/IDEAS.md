@@ -711,9 +711,9 @@ To do before a request:
 3. The build reads the revision with git (`tools/revstamp.py`), so the
    archive of a tag does not build. A `git+https` source avoids it, as
    other recipes of TUR do.
-4. `uninstall.sh`, `install.sh` and the Android app must leave the files
-   of a package alone (`dpkg -S $PREFIX/bin/lugforth`), or dpkg and they
-   overwrite each other.
+4. Done in 2026.12.26.3: `uninstall.sh`, `install.sh` and the Android
+   app leave the files of a package alone (`dpkg -S`, or `pacman -Qo`,
+   on `$PREFIX/bin/lugforth`; `ports/termux/package_tests.sh`).
 5. Run the recipe in the Docker image of Termux, install the .deb on a
    phone, then open the pull request in TUR (folder `tur/lugforth/`).
 

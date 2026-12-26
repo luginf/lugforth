@@ -27,6 +27,15 @@ case "$PREFIX" in
   *) echo "This is for Termux (Android)" >&2; exit 1 ;;
 esac
 
+# true when the lugforth of Termux belongs to a package (pkg install lugforth): dpkg, or pacman
+packaged() {
+  dpkg -S "$PREFIX/bin/lugforth" >/dev/null 2>&1 || pacman -Qo "$PREFIX/bin/lugforth" >/dev/null 2>&1
+}
+if packaged; then
+  echo "The lugforth of this Termux is a package; to remove it: pkg uninstall lugforth" >&2
+  exit 1
+fi
+
 found=
 for f in bin/lugforth bin/lugforth-mini bin/lugforth-games lib/liblugtermux.so share/lugforth; do
   [ -e "$PREFIX/$f" ] || continue

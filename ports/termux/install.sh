@@ -34,6 +34,16 @@ case "$TERMUX_VERSION$PREFIX" in
      exit 1 ;;
 esac
 
+# true when the lugforth of Termux belongs to a package (pkg install lugforth): dpkg, or pacman
+packaged() {
+  dpkg -S "$PREFIX/bin/lugforth" >/dev/null 2>&1 || pacman -Qo "$PREFIX/bin/lugforth" >/dev/null 2>&1
+}
+if packaged; then
+  echo "The lugforth of this Termux is a package; nothing was changed." >&2
+  echo "To build this one in its place: pkg uninstall lugforth, then this script again" >&2
+  exit 1
+fi
+
 case "$(uname -m)" in
   aarch64|x86_64) ;;
   *) echo "Note: $(uname -m) has 32-bit cells, as the web version." >&2 ;;

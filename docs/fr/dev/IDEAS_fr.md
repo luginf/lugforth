@@ -731,9 +731,9 @@ téléphone.
 3. La construction lit la révision avec git (`tools/revstamp.py`), donc
    l'archive d'un tag ne se compile pas. Une source `git+https` l'évite,
    comme dans d'autres recettes de TUR.
-4. `uninstall.sh`, `install.sh` et l'app Android doivent laisser les
-   fichiers d'un paquet (`dpkg -S $PREFIX/bin/lugforth`), sinon dpkg et
-   eux s'écrasent l'un l'autre.
+4. Fait en 2026.12.26.3: `uninstall.sh`, `install.sh` et l'app Android
+   laissent les fichiers d'un paquet (`dpkg -S`, ou `pacman -Qo`, sur
+   `$PREFIX/bin/lugforth`; `ports/termux/package_tests.sh`).
 5. Lancer la recette dans l'image Docker de Termux, installer le .deb
    sur un téléphone, puis ouvrir la pull request dans TUR (dossier
    `tur/lugforth/`).
