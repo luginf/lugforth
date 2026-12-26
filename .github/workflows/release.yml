@@ -541,6 +541,10 @@ jobs:
           VERSION=$(git describe --tags --always)
           mkdir -p dist
           cp out/android/lugforth-all.apk "dist/lugforth-$VERSION-android.apk"
+          # the devices whose Android is 32-bit (e-readers, old tablets); a failure keeps the first one
+          if SDL_SRC="$RUNNER_TEMP/SDL2-2.32.10" bash ports/android/build_all_apk.sh armeabi-v7a; then
+            cp out/android/lugforth-all.apk "dist/lugforth-$VERSION-android-arm32.apk"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:

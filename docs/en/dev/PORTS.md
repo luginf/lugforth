@@ -28,6 +28,21 @@ on the main thread: `lug_wait` pumps the Java messages with
 before the new width). Details and what was tested:
 ports/android/README.md.
 
+## Android, the start screen - 2026-12-26
+
+A fourth card, always shown, leads to Lugforth in Termux: without the
+app it says so and opens the F-Droid page; with it, it copies a command
+and opens Termux. The APK carries lugforth for Termux (`assets/termux`,
+`build_termux.sh`): the command reads it in the APK, installs it when it
+is newer than the one of Termux (`ports/termux/install_apk.sh`), runs it.
+Nothing is run in Termux from the app (`RUN_COMMAND` needs a permission
+and a setting of Termux). The SDL2 version now renews the examples the
+user did not change after an update (CRC of each, `Files.java`); the
+IUP list runs its programs with `games-run` of `ui_games.fs`, which
+gives the dictionary back. The desktop is apart there: it takes
+`ui-newest`, `ui-onclosed` and the dialogs, so its words stay. Details:
+ports/android/README.md.
+
 ## Termux (ports/termux) - 2026-11-03
 
 The terminal Lugforth built inside Termux with `ports/termux/install.sh`

@@ -134,6 +134,11 @@ test: $(LIB)
 	LUGFORTH_HOME=$(abspath $(OUT)/home) LUGFORTH_UI=$(abspath $(LIB)) timeout 60 $(XVFB) $(LUGFORTH) \
 	  ../../examples/games/ui_pass_tests.fs </dev/null | tee $(OUT)/tests_pass.out
 	grep -q "ALL TESTS PASSED" $(OUT)/tests_pass.out
+	@rm -rf $(OUT)/start; mkdir -p $(OUT)/start   # the list of the Android app, its files placed as in the APK
+	@ln -s $(abspath ../android/iup)/start*.fs $(abspath ../../examples) $(abspath ../../common) $(abspath ../../lib) $(OUT)/start/
+	cd $(OUT)/start && LUGFORTH_HOME=$(abspath $(OUT)/home) LUGFORTH_UI=$(abspath $(LIB)) timeout 60 $(XVFB) $(abspath $(LUGFORTH)) \
+	  start_tests.fs </dev/null | tee ../tests_start.out
+	grep -q "ALL TESTS PASSED" $(OUT)/tests_start.out
 
 clean:
 	rm -rf $(OUT)/obj $(LIB) $(OUT)/windows $(OUT)/liblugiup.dll

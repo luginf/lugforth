@@ -9,10 +9,12 @@ Run `ninja` and `ninja web` once first (they generate `out/gen/posix_boot.h` and
 
 One package. A start screen offers:
 
-* **Web version**: the web build in a WebView (terminal, Breakout, Drums, Roguelike).
+* **Web version**: the web build in a WebView (the terminal, the games and demos of the website).
 * **SDL2 version**: the native binary inside `SDLActivity`, with an on-screen console.
   The examples are copied on first start to `Android/data/org.lugforth.app/files/examples`
-  (never overwritten, so your files stay) and the console runs there.
+  and the console runs there. After an update of the app the examples you did not change
+  are renewed; the files you edited or added stay (see "Updated examples" below).
+* **Termux version**: a link to [Termux](https://termux.dev), see "The Termux card" below.
 
 Both have a hamburger bar at the top: arrows, Tab, Ctrl (tap it, then a letter: Ctrl+S, Ctrl+Q...),
 a ⋮ button for the examples, text size (A- A+) and help, and back to the
@@ -114,6 +116,50 @@ windows (UI)", shown when `io.github.gen2brain.iupgo.IupLaunchActivity` is in th
 starts the IUP version, whose own launcher entry is removed. The examples exist twice in the
 APK (`assets/examples` for web and SDL2, `assets/resources/examples` for IUP): about 8 MB for
 armeabi-v7a. The separate IUP APK (`org.lugforth.iup`) stays buildable; uninstall it once this
-one is installed. The release workflow publishes this APK (arm64-v8a) since 2026.12.16.2.
+one is installed. The release workflow publishes this APK (arm64-v8a) since 2026.12.16.2, and
+since 2026.12.26.1 a second one, `-android-arm32.apk` (armeabi-v7a), for the devices whose
+Android is 32-bit (`uname -m` in Termux says `armv8l` or `armv7l`: Meebook M6, old tablets).
 Built for armeabi-v7a (Nexus 7); the start screen and the three versions were
 not opened from here.
+
+**The Termux card** (2026-12-26)
+
+The fourth card of the start screen is always there. Without Termux it says so, and a tap
+explains what it is and opens its F-Droid page. With Termux it gives three choices: start
+`lugforth`, the games in windows `lugforth-games` (it asks for Termux:GUI when it is missing),
+and build the latest version from GitHub. Each one copies a command and opens Termux, where you
+paste it: nothing runs there by itself. Running a command in Termux from another app
+(`com.termux.RUN_COMMAND`) needs a permission and `allow-external-apps` in the settings of
+Termux, so it is not used. The manifests name both packages in `<queries>`, or Android 11 and
+later hide them.
+
+The APK carries lugforth for Termux: `build_termux.sh` builds it with the NDK (the flags of
+`configure.py` for Termux, `RUNPATH` on the libraries of Termux) and puts it in `assets/termux`
+with `liblugtermux.so`, `lib/` and the games, about 0.4 MB in the APK. Any app can read the
+APK of another, so the first two choices copy
+
+    A='/data/app/.../base.apk'; unzip -p "$A" assets/termux/install.sh | sh -s "$A" && lugforth
+
+which installs it (`ports/termux/install_apk.sh`, no network, nothing to compile) when Termux has no
+lugforth or an older one (`info` tells the version), then runs it. A newer one, built from
+git, stays. `lugforth-mini` is not in it.
+
+**Updated examples** (2026-12-26): the SDL2 version never replaced an example once copied, so
+a corrected program did not reach a phone that had the app. `Files.java` now keeps the CRC of
+each example as it was copied (`examples.crc` in the private files of the app) and, after an
+update, replaces those that are still the same. An app installed before kept no record: at the
+first update the examples that differ are kept beside the new ones as `name.fs.old`.
+
+**The list of the IUP version** (2026-12-26): `start.fs` uses `games-run` of
+`examples/games/ui_games.fs`, so the programs take the place of each other in the dictionary
+(10 MB) instead of piling up; Reversi, Hexxataxx, Halebarde and the calculator are new there.
+`start_tests.fs` opens and closes the twelve programs twice (`make -C ports/iup test`, on a PC).
+
+Tested on 2026-12-26 in the emulator (Android 11 x86_64, no KVM), with the APK of the three
+versions: the four cards, the Termux dialogs without it and with an empty package of that name,
+the IUP list (Hexxataxx, back, Halebarde, back), the SDL2 console and an old example kept as
+`.old`. Not tried: the commands pasted in the real Termux, a phone. On a phone held upright
+the panel at the right of Hexxataxx is cut and leaves half of the width to the board.
+The Termux copy was tried there too, as another application (`run-as` a debuggable package named
+`com.termux`): installed from the APK, run, not installed twice, an older version replaced, a
+newer one kept, `liblugtermux.so` found. Not yet in the real Termux.

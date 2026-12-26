@@ -9,7 +9,7 @@
 | DOS | `ports/dos` | 386 and up, 32-bit cells, DJGPP; text prompt, files, `ed`, `writhdeck`, `gfx` words (VESA, keyboard, mouse, Sound Blaster 16); tested in DOSBox and QEMU, not on a real PC |
 | TIC-80 | `ports/tic80` | a wasm module for the TIC-80 fantasy console, 32-bit cells, with its API words; tested under node |
 | Web | `ports/web` | browser, SDL2 words on a canvas |
-| Android | `ports/android` | one APK: web version, native SDL2 version or native `ui` windows; command line |
+| Android | `ports/android` | one APK: web version, native SDL2 version, native `ui` windows, or a link to Lugforth in Termux; command line |
 | ESP32 | `ports/esp32` | Arduino sketch |
 | Raspberry Pi Pico, Pico 2 | `ports/pico` | USB serial, `tools/pico_evaluate.py` loads a program |
 | pico-ice | `ports/pico-ice` | RP2040 with an FPGA |

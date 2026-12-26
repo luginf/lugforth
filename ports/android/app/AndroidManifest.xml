@@ -5,6 +5,11 @@
   <uses-feature android:glEsVersion="0x00020000" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
   <uses-permission android:name="android.permission.VIBRATE" />
+  <!-- the start screen looks whether Termux is there -->
+  <queries>
+    <package android:name="com.termux" />
+    <package android:name="com.termux.gui" />
+  </queries>
   <application android:label="lugforth" android:icon="@drawable/ic_launcher"
       android:allowBackup="false"
       android:hardwareAccelerated="true" android:extractNativeLibs="true"
