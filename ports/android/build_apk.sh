@@ -69,6 +69,7 @@ cp -R examples/. $W/assets/examples/
 (cd $W/assets/examples && rm -rf bench Makefile system/*xtensa* system/espnow.fs \
    music/*.sf2 music/*.mid music/gfx_pianoroll* games/gfx_roguelike.fs games/gfx_tiles*.png games/*.py)
 cp ports/android/app/assets/forth/main.fs $W/assets/forth/
+bash ports/android/build_termux.sh $W/assets/termux $ABI   # the terminal lugforth, installed in Termux from the start screen
 # the font of the console (DejaVu Sans Mono, free license); without it the bitmap font stays
 DEJAVU=/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf
 if [ -f $DEJAVU ]; then

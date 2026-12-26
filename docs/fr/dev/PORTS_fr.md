@@ -32,6 +32,22 @@ les messages Java avec `IupMainLoop` jusqu'à ce qu'un rappel mette un
 deux pièges: EXPAND perdu au map, et RESIZE_CB avant la nouvelle
 largeur). Détails et ce qui a été testé: ports/android/README.md.
 
+## Android, l'écran de départ - 2026-12-26
+
+Une quatrième carte, toujours affichée, mène à Lugforth dans Termux:
+sans l'application, elle le dit et ouvre la page F-Droid; avec elle,
+elle copie une commande et ouvre Termux. L'APK contient lugforth pour
+Termux (`assets/termux`, `build_termux.sh`): la commande le lit dans
+l'APK, l'installe s'il est plus récent que celui de Termux
+(`ports/termux/install_apk.sh`), puis le lance. Rien n'est lancé dans Termux depuis
+l'application (`RUN_COMMAND` demande une permission et un réglage de
+Termux). La version SDL2 renouvelle maintenant, après une mise à jour,
+les exemples que l'utilisateur n'a pas changés (CRC de chacun,
+`Files.java`); la liste IUP lance ses programmes avec `games-run` de
+`ui_games.fs`, qui rend le dictionnaire. Le bureau y est à part: il
+prend `ui-newest`, `ui-onclosed` et les dialogues, donc ses mots
+restent. Détails: ports/android/README.md.
+
 ## Termux (ports/termux) - 2026-11-03
 
 Le Lugforth du terminal compilé dans Termux avec

@@ -20,6 +20,19 @@ runs `configure.py` and `ninja`, and copies `lugforth` and
 `lugforth-mini` into `$PREFIX/bin`. By hand it is the same as on
 Debian: `python3 configure.py && ninja posix`.
 
+Without building: the Android app of Lugforth (since 2026.12.26.1)
+carries this lugforth; its card "Termux version" copies the command that
+installs it (see ports/android/README.md).
+
+`CANNOT LINK EXECUTABLE "ninja": cannot locate symbol...`: a package just
+installed is newer than the libraries of a Termux that was not upgraded
+for long (seen on a Meebook M6). `pkg upgrade` cures it; `install.sh`
+now does it when one of its tools does not start.
+
+With a 32-bit Android (`uname -m` says `armv8l` or `armv7l`) the cells
+have 32 bits, as in the browser. The engine tests were run as 32-bit ARM
+under qemu (glibc), not in a 32-bit Termux.
+
 ## What differs from Debian
 
 `configure.py` sees Termux (`TERMUX_VERSION`, a `PREFIX` in

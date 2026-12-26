@@ -36,7 +36,7 @@ esac
 
 case "$(uname -m)" in
   aarch64|x86_64) ;;
-  *) echo "Warning: $(uname -m) has 32-bit cells; only aarch64 and x86_64 were looked at." >&2 ;;
+  *) echo "Note: $(uname -m) has 32-bit cells, as the web version." >&2 ;;
 esac
 
 need=
@@ -46,6 +46,24 @@ done
 if [ -n "$need" ]; then
   echo "Installing$need"
   pkg install -y $need
+fi
+
+# A tool newer than the libraries beside it does not start ("CANNOT LINK EXECUTABLE ninja:
+# cannot locate symbol..."): a Termux that was not upgraded for long, seen on a Meebook M6.
+broken() {
+  for tool in clang++ python3 ninja git; do
+    "$tool" --version >/dev/null 2>&1 || { echo "$tool"; return; }
+  done
+}
+if [ -n "$(broken)" ]; then
+  echo "$(broken) does not start: the packages of Termux are not of the same age. Upgrading them"
+  pkg upgrade -y
+  if [ -n "$(broken)" ]; then
+    echo "$(broken) still does not start:" >&2
+    "$(broken)" --version >&2 || true
+    echo "Try: termux-change-repo, then pkg upgrade, then this script again" >&2
+    exit 1
+  fi
 fi
 
 cd "$(dirname "$0")/../.."
@@ -59,22 +77,11 @@ else
 fi
 install -m 755 out/posix/lugforth "$PREFIX/bin/lugforth"
 install -m 755 out/posix/lugforth-mini "$PREFIX/bin/lugforth-mini"
-rm -rf "$PREFIX/share/lugforth/lib"   # lib/ (lib-needs, gfx-tic80): found from bin as ../share/lugforth/lib
-sh tools/release_lib.sh "$PREFIX/share/lugforth/lib"
+sh ports/termux/files.sh "$PREFIX"   # lib/, the games and lugforth-games
 # the ui words on the app Termux:GUI; ui looks for this name in the folders of the system
 [ -f "$PREFIX/include/zlib.h" ] || pkg install -y zlib
 clang -O2 -shared -fPIC -o "$PREFIX/lib/liblugtermux.so" ports/termux/lugtermux.c -lz
 # the link of 2026.12.24.6, no longer needed; a real liblugiup.so is left alone
 [ "$(readlink "$PREFIX/lib/liblugiup.so")" != liblugtermux.so ] || rm "$PREFIX/lib/liblugiup.so"
-# lugforth-games: the list of the games made with the ui words; copied, the clone may go
-games="$PREFIX/share/lugforth/games"
-rm -rf "$games"
-mkdir -p "$games"
-cp examples/games/ui_games.fs examples/games/ui_prefs.fs examples/games/board_themes.fs "$games"
-for game in chess draughts reversi qaranta hexxataxx halebarde pig; do
-  cp -r "examples/games/$game" "$games"
-done
-printf '#!%s/bin/sh\nexec lugforth "%s/ui_games.fs"\n' "$PREFIX" "$games" > "$PREFIX/bin/lugforth-games"
-chmod 755 "$PREFIX/bin/lugforth-games"
 echo "Installed: $PREFIX/bin/lugforth (and lugforth-mini). Type lugforth."
 echo "The games in windows (they need the app Termux:GUI): lugforth-games"

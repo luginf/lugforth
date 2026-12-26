@@ -147,8 +147,8 @@ public class SdlActivity extends SDLActivity implements MenuBar.Target {
         + "They are kept for the next start. The words fg and bg only color what is printed after them.\n\n"
         + "Try:\n  1 2 + .\n  words\n  ls\n  include games/gfx_breakout.fs\n\n"
         + "The examples are in\n" + new File(home, "examples").getPath() + "\n"
-        + "Files you add there are kept. Edit them with any editor and "
-        + "include them.\n\n"
+        + "Edit them with any editor and include them: an update of the app keeps "
+        + "the files you changed or added, and renews the others.\n\n"
         + "Back quits the running program and returns to the start screen.";
   }
 
