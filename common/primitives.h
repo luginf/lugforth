@@ -59,8 +59,12 @@ typedef uintptr_t ucell_t;
 #define DUP (*++sp = tos)
 #define PUSH DUP; tos = (cell_t)
 
+#ifdef WEB_DUMP
+# define flt_t float   // the text of the primitives, which fuse_web.js turns into JavaScript
+#endif
+
 #define PARK   *++rp = (cell_t) ip; *++rp = (cell_t) fp; DUP; *++rp = (cell_t) sp;
-#define UNPARK sp = (cell_t *) *rp--; DROP; fp = (float *) *rp--; ip = (cell_t *) *rp--;
+#define UNPARK sp = (cell_t *) *rp--; DROP; fp = (flt_t *) *rp--; ip = (cell_t *) *rp--;
 
 #define THROWIT(n) \
   rp = *g_sys->throw_handler; *g_sys->throw_handler = (cell_t *) *rp--; UNPARK; tos = (n);
@@ -461,9 +465,11 @@ typedef struct {
 
 #define FLOATING_POINT_LIST \
   GROUP("Floating point: stack and memory", "Flottants : pile et mémoire") \
-  YV(internals, DOFLIT, *++fp = *(float *) ip; ++ip) \
+  YV(internals, DOFLIT, *++fp = *(flt_t *) ip; ++ip) \
   XL("FP@", FPAT, DUP; tos = (cell_t) fp) \
-  XL("FP!", FPSTORE, fp = (float *) tos; DROP) \
+  XL("FP!", FPSTORE, fp = (flt_t *) tos; DROP) \
+  X("F@", FLAT, *++fp = *(flt_t *) tos; DROP) \
+  X("F!", FLSTORE, *(flt_t *) tos = *fp--; DROP) \
   X("SF@", FAT, *++fp = *(float *) tos; DROP) \
   X("SF!", FSTORE, *(float *) tos = *fp--; DROP) \
   Y(FDUP, fp[1] = *fp; ++fp) \
@@ -494,7 +500,7 @@ typedef struct {
   X("F/", FSLASH, fp[-1] = fp[-1] / *fp; --fp) \
   FORTH(": 1/F ( F: a -- 1/a )   1e fswap f/ ;") \
   XL("1/F", FINVERSE, *fp = 1.0f / *fp) \
-  X("S>F", STOF, *++fp = (float) tos; DROP) \
+  X("S>F", STOF, *++fp = (flt_t) tos; DROP) \
   X("F>S", FTOS, DUP; tos = (cell_t) *fp--) \
   XV(internals, "S>FLOAT?", FCONVERT, \
       ++fp; tos = fconvert((const char *) *sp, tos, fp)|0; if (!tos) --fp; --sp) \
@@ -506,7 +512,7 @@ typedef struct {
   X("SFLOAT+", SFLOATPLUS, tos += sizeof(float)) \
   GROUP("Floating point: functions", "Flottants : fonctions") \
   FORTH(": PI ( F: -- pi )   3.14159265359e ;") \
-  XL("PI", PI_CONST, *++fp = (float) 3.14159265359) \
+  XL("PI", PI_CONST, *++fp = (flt_t) 3.14159265358979323846) \
   Y(FSIN, *fp = sin(+*fp)) \
   Y(FCOS, *fp = cos(+*fp)) \
   Y(FSINCOS, fp[1] = cos(+*fp); *fp = sin(+*fp); ++fp) \

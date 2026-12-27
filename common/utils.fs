@@ -136,7 +136,7 @@ variable indent
                      dup @ known-xt? if ." ['] " dup @ see. cell+ exit then
                       dup @ . cell+ exit then
    dup ['] DOSET = if drop ." TO " dup @ cell - see. cell+ icr exit then
-   dup ['] DOFLIT = if drop dup sf@ <# [char] e hold #fs #> type space cell+ exit then
+   dup ['] DOFLIT = if drop dup f@ <# [char] e hold #fs #> type space cell+ exit then
    dup ['] $@ = if drop ['] s" see.
                    dup @ dup >r >r dup cell+ r> type cell+ r> 1+ aligned +
                    [char] " emit space exit then

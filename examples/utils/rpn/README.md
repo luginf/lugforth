@@ -38,8 +38,8 @@ back. The history is folded at first: on the pages of FN the yellow key
 HIST (in place of SWP; the key `h` anywhere) unfolds it, and the window
 grows. In the SDL2 window the mouse wheel or Up and Down scroll it.
 
-Floats are those of the system: single precision on Lugforth, so seven
-digits, six of them shown. A result that is not a number (`5 0 /`,
+Floats are those of the system: about 15 digits on a 64-bit Lugforth, 7
+where its floats are single (the web, the boards). Six are shown. A result that is not a number (`5 0 /`,
 `-4 sqrt`) leaves the stack as it was and says "math error".
 
 ## Adding functions

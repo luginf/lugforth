@@ -97,9 +97,8 @@ Quelques pièges attrapent tous les nouveaux venus :
   sauf sur les plus petits microcontrôleurs ;
 * sur le web les cellules font 32 bits : un produit en virgule fixe
   passe par `*/` ;
-* un `include` qui s'arrête sur un simple « Error including: file »
-  cache une exception levée dans le fichier : coupez le fichier en deux
-  jusqu'à voir la ligne fautive.
+* une erreur nomme les mots en cours, le dernier appelé en premier :
+  `throw` copie la pile de retour avant de la défaire.
 
 ## Ce qui reste à faire
 

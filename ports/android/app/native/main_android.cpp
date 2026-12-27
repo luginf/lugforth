@@ -20,6 +20,7 @@
 # define DIV0_CHECK if (tos == 0) raise(SIGFPE);
 #endif
 
+#define LUGFORTH_DOUBLE_FLOATS   // on arm64; singles on 32 bits (see bits.h)
 #include "common/primitives.h"
 #include "common/calls.h"
 

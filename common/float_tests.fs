@@ -33,7 +33,7 @@ e: test-f*
 
 e: test-1/f
   100e 1/f f. cr
-  out: 0.009999 
+  out: 0.010000 
 ;e
 
 e: test-f/
@@ -115,4 +115,11 @@ e: test-sfloat+
 
 e: test-sfloat
   sfloat 4 =assert
+;e
+
+e: test-f.-rounds   ( to the last digit shown, not cut )
+  0.29e f. -0.0000005e f. 0.9999999e f. 1e9 f. cr
+  2 set-precision 1.257e f. 0.999e f. 9.999e fs. cr 6 set-precision
+  out: 0.290000 -0.000001 1.000000 1000000000.000000 
+  out: 1.26 1.00 1.00E1 
 ;e

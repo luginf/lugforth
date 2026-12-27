@@ -89,7 +89,7 @@ layer{
   save streams start-task task pause? pause tasks random rand-seed anew skip
   scan place ud. d> cell- 2- 2+ noop not +to { vlist startswith? str= assert
   ok banner-off ms-ticks READ-DIR CLOSE-DIR OPEN-DIR NON-BLOCK default-key default-type
-  posix structures f.s #fs afliteral sf, recognizers internals sealed
+  posix structures f.s #fs afliteral f, sf, recognizers internals sealed
   vocabulary DEFINED? tib echo z>s s>zt s>z r~
   r| r" z" parse-name-more parse-more extend-line n. binary octal str extract
   hld script-bye prompt terminate K used remaining next for postpone, aft fp0
@@ -132,7 +132,7 @@ internals definitions
    catch
    \ still 1: the file did not choose; back to the layers it started with
    layers-on 1 = if 0 to layers-on  lay-mask lay-link then
-   throw ;
+   rethrow ;
 ' lay-with 'with-layers !
 : lay. { wid a n bit -- count }   \ one line of layers
    2 spaces  wid lay-forth =  wid lay-in-order? or  lay-now bit and 0<> or if ." + " else ." - " then

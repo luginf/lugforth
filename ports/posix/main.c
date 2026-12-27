@@ -16,9 +16,9 @@
 
 #include <dlfcn.h>
 #include <signal.h>
-#if defined(__aarch64__)
-// arm64 does not trap an integer division by zero: raise the signal that x86 gets (see faults.h).
-# define DIV0_CHECK if (tos == 0) raise(SIGFPE);
+// ARM does not trap an integer division by zero as x86 does (see faults.h): it is thrown here.
+#if defined(__aarch64__) || defined(__arm__)
+# define DIV0_CHECK if (tos == 0) { note_place(-10, ip, rp); THROWIT(-10); NEXT; }
 #endif
 #include <errno.h>
 #include <fcntl.h>
@@ -74,6 +74,10 @@ static void *lug_static_dlsym(void *h, const char *n) {
 
 // Layers (common/layers.fs): the non-standard primitives go in the vocabulary lugforth.
 #define LUGFORTH_VOC lugforth
+// Doubles, where a cell has 64 bits (see bits.h). The assembly kernel asks for singles.
+#ifndef LUGFORTH_SINGLE_FLOATS
+# define LUGFORTH_DOUBLE_FLOATS
+#endif
 #include "common/primitives.h"
 #include "common/calls.h"
 
@@ -109,6 +113,7 @@ static void *lug_dlsym(void *h, const char *n) {
   YL(DLSYM, tos = (cell_t) LUG_DLSYM(a1 ? a1 : RTLD_DEFAULT, c0); NIP) \
   HOST_OPCODE_LIST \
   XV(internals, "errno", ERRNO_INTERNAL, DUP; tos = (cell_t) errno) \
+  XV(internals, "fault-trace", FAULT_TRACE, DUP; tos = (cell_t) g_fault_trace) \
   CALLING_OPCODE_LIST \
   FLOATING_POINT_LIST
 
@@ -238,6 +243,7 @@ int main(int argc, char *argv[]) {
                 MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
   }
   forth_init(argc, argv, heap, HEAP_SIZE, boot, sizeof(boot));
+  forth_guard_stacks();
   g_sys->runner = FORTH_RUNNER;   // also where a new thread starts (lib/pthreads.fs)
   for (;;) { g_sys->rp = FORTH_RUNNER(g_sys->rp); }
   return 1;

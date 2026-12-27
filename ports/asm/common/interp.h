@@ -79,6 +79,7 @@ extern "C" {
 cell_t lug_find(const char *name, cell_t len) { return find(name, len); }
 cell_t lug_parse(cell_t sep, cell_t *ret) { return parse(sep, ret); }
 cell_t lug_convert(const char *pos, cell_t n, cell_t base, cell_t *ret) { return convert(pos, n, base, ret); }
+cell_t lug_fault_trace_word(void) { return (cell_t) g_fault_trace; }
 cell_t *lug_evaluate1(cell_t *rp) { return evaluate1(rp); }
 cell_t lug_fconvert(const char *pos, cell_t n, float *ret) { return fconvert(pos, n, ret) | 0; }
 cell_t *lug_farray(cell_t k, cell_t *sp, float *fp) { return farray(k, sp, fp); }

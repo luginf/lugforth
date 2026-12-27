@@ -1749,7 +1749,7 @@ Forth :
 ### `DOFLIT`
 
 ```c
-*++fp = *(float *) ip;
+*++fp = *(flt_t *) ip;
 ++ip
 ```
 
@@ -1763,7 +1763,21 @@ tos = (cell_t) fp
 ### `FP!`
 
 ```c
-fp = (float *) tos;
+fp = (flt_t *) tos;
+DROP
+```
+
+### `F@`
+
+```c
+*++fp = *(flt_t *) tos;
+DROP
+```
+
+### `F!`
+
+```c
+*(flt_t *) tos = *fp--;
 DROP
 ```
 
@@ -1976,7 +1990,7 @@ Forth :
 ### `S>F`
 
 ```c
-*++fp = (float) tos;
+*++fp = (flt_t) tos;
 DROP
 ```
 
@@ -2034,7 +2048,7 @@ Forth :
 ### `PI` `( F: -- pi )`
 
 ```c
-*++fp = (float) 3.14159265359
+*++fp = (flt_t) 3.14159265358979323846
 ```
 
 Forth :

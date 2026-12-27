@@ -30,8 +30,8 @@
 \ numbers (a b -- r), 3 for a word that works on the calculator's own stack
 \ (swap, dup...). Every front end then shows the new function (the buttons
 \ of the windows, the list of the console).
-\ Floats are those of the system: 7 digits on Lugforth (single precision),
-\ 15 on gforth. Six digits are shown.
+\ Floats are those of the system: about 15 digits on gforth and on a 64-bit
+\ Lugforth, 7 where its floats are single (the web, the boards). Six are shown.
 
 16 constant levels#        \ the depth of the stack
 200 constant hist-max      \ the operations remembered: raise it for a longer history

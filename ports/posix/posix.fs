@@ -56,6 +56,7 @@ z" munmap" 2 sysfunc munmap
 z" mprotect" 3 sysfunc mprotect
 z" unlink" 1 sysfunc unlink
 z" rename" 2 sysfunc rename
+z" strerror" 1 sysfunc strerror
 z" malloc" 1 sysfunc malloc
 z" free" 1 sysfunc sysfree
 z" realloc" 2 sysfunc realloc

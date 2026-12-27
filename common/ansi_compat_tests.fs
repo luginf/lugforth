@@ -305,16 +305,35 @@ fvariable tfb
 : test-environment-floating
   s" FLOATING" environment? assert assert  s" FLOATING-EXT" environment? assert assert
   s" FLOATING-STACK" environment? assert 0> assert
-  s" MAX-FLOAT" environment? assert fbits $7F7FFFFF =assert ;
+  s" MAX-FLOAT" environment? assert 3.4e38 f>= assert ;
 create tdf 16 allot
 : tdf-bits ( a -- lo hi ) dup ul@ swap 4 + ul@ ;
+: tdf! ( lo hi -- ) tdf 4 + l! tdf l! ;
+1 floats 8 = [IF]   \ the floats are doubles: the 8 bytes as they are
+: test-df!
+  1e tdf df! tdf tdf-bits $3FF00000 =assert 0 =assert
+  0.1e tdf df! tdf tdf-bits $3FB99999 =assert $9999999A =assert
+  -0e tdf df! tdf tdf-bits $80000000 =assert 0 =assert
+  1e 0e f/ tdf df! tdf tdf-bits $7FF00000 =assert 0 =assert ;
+: test-df@
+  0 $3FF00000 tdf! tdf df@ 1e f= assert
+  1 $3FF00000 tdf! tdf df@ 1e f= 0 =assert
+  0.1e tdf df! tdf df@ 0.1e f= assert ;
+: test-doubles   \ what a single cannot hold
+  1 floats 8 =assert
+  16777217e f>s 16777217 =assert
+  9007199254740991e f>s 9007199254740991 =assert
+  0.1e 0.2e f+ 0.3e f= 0 =assert   0.1e 0.2e f+ 0.3e f- fabs 1e-15 f< assert
+  1.7976931348623157e308 tdf f! tdf tdf-bits $7FEFFFFF =assert $FFFFFFFF =assert
+  2.2250738585072014e-308 tdf f! tdf tdf-bits $00100000 =assert 0 =assert
+  0.1e tdf sf! tdf ul@ $3DCCCCCD =assert   tdf sf@ 0.1e f= 0 =assert ;
+[ELSE]
 : test-df!   \ a single becomes the double of the same value, exactly
   1e tdf df! tdf tdf-bits $3FF00000 =assert 0 =assert
   0.1e tdf df! tdf tdf-bits $3FB99999 =assert $A0000000 =assert
   -0e tdf df! tdf tdf-bits $80000000 =assert 0 =assert
   1e-40 tdf df! tdf tdf-bits $37A16C20 =assert 0 =assert           \ a subnormal single
   1e 0e f/ tdf df! tdf tdf-bits $7FF00000 =assert 0 =assert ;
-: tdf! ( lo hi -- ) tdf 4 + l! tdf l! ;
 : test-df@   \ a double is rounded to the nearest single, a tie to even
   0 $3FF00000 tdf! tdf df@ 1e f= assert
   $10000000 $3FF00000 tdf! tdf df@ 1e f= assert                    \ a tie: to even, down
@@ -326,6 +345,7 @@ create tdf 16 allot
   0 $80000000 tdf! tdf df@ fbits $80000000 =assert
   0 $7FF80000 tdf! tdf df@ fdup f= 0 =assert                        \ a NaN
   0.1e tdf df! tdf df@ 0.1e f= assert ;
+[THEN]
 4 dffield: tdf-x drop
 : test-dfloat   1 dfloats 8 =assert  tdf dfloat+ tdf 8 + =assert
   9 dfaligned 16 =assert  16 dfaligned 16 =assert  0 tdf-x 8 =assert ;
@@ -340,9 +360,16 @@ create trep 12 allot
   2.5e trep 1 represent assert 0 =assert 1 =assert  trep 1 s" 2" str= assert
   1.5e trep 1 represent 2drop drop  trep 1 s" 2" str= assert
   99999.7e trep 5 represent 2drop 6 =assert  trep 5 s" 10000" str= assert
-  pi trep 9 represent 2drop drop  trep 9 s" 314159300" str= assert
+  pi trep 9 represent 2drop drop  trep 9
+  1 floats 4 = if s" 314159300" else s" 314159265" then str= assert
   1e 0e f/ trep 3 represent 0 =assert 0 =assert 0 =assert  trep 3 s" Inf" str= assert ;
 : test-d>f   5 0 d>f 5e f= assert  -5 -1 d>f -5e f= assert ;
+1 floats 8 = [IF]
+: test-represent-doubles
+  0.1e trep 16 represent assert 0 =assert 0 =assert  trep 16 s" 1000000000000000" str= assert
+  pi trep 16 represent assert 0 =assert 1 =assert  trep 16 s" 3141592653589793" str= assert
+  1e300 trep 3 represent assert 0 =assert 301 =assert  trep 3 s" 100" str= assert ;
+[THEN]
 : test-trig   0.5e fasin fsin 0.5e 0.001e f~ assert
               1e fatan 4e f* pi 0.001e f~ assert
               100e flog 2e 0.001e f~ assert  2e falog 100e 0.01e f~ assert ;

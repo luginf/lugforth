@@ -28,7 +28,7 @@ typedef cell_t (CALLTYPE *call_t)();
 // Apple arm64 passes the arguments of a call through a (...) pointer on the stack, not in registers:
 // each call is made through a pointer typed with its exact number of arguments.
 #define CALLING_OPCODE_LIST \
-  YV(internals, CALLCODE, float *t_fp = fp; DUP; \
+  YV(internals, CALLCODE, flt_t *t_fp = fp; DUP; \
       sp = (cell_t *) (*(call_t*) (w + sizeof(cell_t)))(sp, &t_fp); \
       fp = t_fp; DROP) \
   YV(internals, CALL0, n0 = ((cell_t (*)(void)) n0)()) \
@@ -49,7 +49,7 @@ typedef cell_t (CALLTYPE *call_t)();
   YV(internals, CALL15, n0 = ((cell_t (*)(cell_t, cell_t, cell_t, cell_t, cell_t, cell_t, cell_t, cell_t, cell_t, cell_t, cell_t, cell_t, cell_t, cell_t, cell_t)) n0)(n15, n14, n13, n12, n11, n10, n9, n8, n7, n6, n5, n4, n3, n2, n1); sp -= 15)
 #else
 #define CALLING_OPCODE_LIST \
-  YV(internals, CALLCODE, float *t_fp = fp; DUP; \
+  YV(internals, CALLCODE, flt_t *t_fp = fp; DUP; \
       sp = (cell_t *) (*(call_t*) (w + sizeof(cell_t)))(sp, &t_fp); \
       fp = t_fp; DROP) \
   YV(internals, CALL0, n0 = ct0()) \

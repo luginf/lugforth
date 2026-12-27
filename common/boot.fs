@@ -106,7 +106,8 @@ create RECSTACK 0 , bl 2/ ( 16 no numbers yet ) cells allot
 
 ( Useful stack/heap words )
 : depth ( -- n ) sp@ sp0 - cell/ ;
-: fdepth ( -- n ) fp@ fp0 - 4 / ;
+fp@ 0 s>f fp@ swap - fdrop constant /float   ( the bytes of a float: 8 for a double, 4 for a single )
+: fdepth ( -- n ) fp@ fp0 - /float / ;
 : remaining ( -- n ) 'heap-start @ 'heap-size @ + 'heap @ - ;
 : used ( -- n ) 'heap @ sp@ 'stack-cells @ cells + - 28 + ;
 
@@ -149,9 +150,12 @@ handler 'throw-handler !
 : catch ( xt -- n )
   fp@ >r sp@ >r handler @ >r rp@ handler ! execute
   r> handler ! rdrop rdrop 0 ;
-: throw ( n -- )
+: rethrow ( n -- )   ( pass on what catch gave: the words noted by the first throw stay )
   dup if handler @ rp! r> handler !
          r> swap >r sp! drop r> r> fp! else drop then ;
+variable 'throw-hook   ( n -- , run before the return stack is unwound, see errors.fs )
+: throw ( n -- )
+  dup if 'throw-hook @ if dup 'throw-hook @ execute then then rethrow ;
 ' throw 'notfound !
 
 ( Values )

@@ -286,7 +286,7 @@ The words of Forth 2012 still missing, checked word set by word set
 against the lists of the standard with `[defined]`: CORE EXT, DOUBLE,
 LOCALS, SEARCH, STRING, MEMORY and EXCEPTION are now complete; FACILITY
 lacks only TIME&DATE (a clock per port), FLOATING only REPRESENT and the
-double precision words (the floats here are single, F@ is SF@), TOOLS
+double precision words (the floats were single then, F@ was SF@), TOOLS
 only CODE ;CODE ASSEMBLER, FILE five words that belong with the files
 (READ-LINE WRITE-LINE INCLUDE-FILE FILE-STATUS REQUIRE). Choices: `TO`
 is redefined last, to store in a 2VALUE and an FVALUE too (it recognizes
@@ -2399,7 +2399,7 @@ engine in standard Forth (`rpn.fs`) and three front ends, the terminal
   one shows in the console list, in the `fn` pages of the SDL2 window
   and in the drop down list of the `ui` window. The history keeps one
   line per operation (`3 4 + = 7`), `hist-max` lines (200) in `rpn.fs`.
-- Numbers: Lugforth floats are single precision, so six digits are
+- Numbers: the floats are single on some builds, so six digits are
   shown (`fnum$`, own formatting: no `represent` here); an operation
   that gives an infinity or a NaN is undone, with "math error".
 - Tested: `rpn_tests.fs` (99 checks, in `make -C examples test-ports`),

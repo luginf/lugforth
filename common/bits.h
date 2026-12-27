@@ -17,6 +17,18 @@
 #define BUILTIN_FORK 4
 #define BUILTIN_MARK 8
 
+// The floats of the float stack, of F@ F! and of the literals. A port that defines
+// LUGFORTH_DOUBLE_FLOATS has doubles where a cell has 64 bits, so that a literal still takes one
+// cell. SF@ SF! and the words on arrays (V+...) always have singles in memory.
+#ifndef WEB_DUMP
+# if defined(LUGFORTH_DOUBLE_FLOATS) && __SIZEOF_POINTER__ == 8
+typedef double flt_t;
+#  define FLOATS_ARE_DOUBLES
+# else
+typedef float flt_t;
+# endif
+#endif
+
 typedef struct {
   cell_t *heap, **current, ***context;
   cell_t *latestxt, notfound;

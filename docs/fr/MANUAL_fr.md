@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.27.1
+Lugforth v2026.12.27.3
 =:;============>>
 type 'info' for help
  ok
@@ -564,6 +564,13 @@ les littéraux:
 4.000000  ok
 ```
 
+Sous Linux 64 bits, Termux ou Android 64 bits, un flottant a environ 16
+chiffres (double précision) ; dans le navigateur et sur les cartes,
+environ 7 (simple). `fvariable` avec `f!` et `f@` les garde tous ; `sf!`
+et `sf@` n'en gardent que 7 partout. Sur une même variable, prenez une
+paire ou l'autre, pas les deux. `17 set-precision` fait afficher plus de
+chiffres à `f.`.
+
 Les tableaux de flottants (4 octets chacun, `sfloats` pour l'indice) ont
 des mots en C qui parcourent tout un tableau d'un coup, bien plus vite
 qu'une boucle en Forth : `vfill v+ v- v* v/ vscale vaxpy vsqrt vclamp
@@ -616,10 +623,13 @@ L'ancienne façon de Forth, les sources gardées dans des blocs
 numérotés de 1024 caractères et éditées avec `blocks-editor`, marche
 aussi: voir [Blocs](#blocs).
 
-Si un fichier produit `Error including: file` et rien d'autre, une
-erreur a été levée pendant le chargement: procédez par dichotomie en
-mettant des lignes `.` ou `.s` dans le fichier pour trouver où il
-s'arrête.
+Si une erreur interrompt le chargement, Lugforth dit à quelle ligne et
+pourquoi:
+
+    Error including: squares.fs, line 7: division by zero (-10) in half < squares
+
+Ici la ligne 7 a appelé `squares`, qui a appelé `half`, où se trouve la
+division.
 
 ### Conteneurs de projet (.lug)
 
@@ -659,7 +669,14 @@ disque) et les dossiers avec `open-dir`. Détails et limites :
 |---|---|
 | `ERROR: foo NOT FOUND!` | le mot `foo` n'est pas défini (faute de frappe, ou pas encore chargé) |
 | `STACK UNDERFLOW` | un mot voulait plus de nombres que la pile n'en contenait |
-| `Error including: file` | une erreur a interrompu le chargement de ce fichier |
+| `ERROR: division by zero (-10) in half < squares` | ce qui s'est passé, son code `throw`, et où: dans `half`, appelé par `squares` |
+| `ERROR: return stack overflow (-5) in r` | un mot s'est appelé trop de fois, le plus souvent sans fin: `: r recurse ;` (Linux, Termux) |
+| `ERROR: exception 99` | un `throw` avec un nombre qui n'a pas de texte à lui |
+| `Error including: file, line 7` | une erreur a interrompu le chargement de ce fichier à cette ligne |
+
+Les mots après `in` ne sont connus que sur certains systèmes pour une
+mauvaise adresse ou une division par zéro (Linux et Termux); pour un
+`throw`, ils le sont partout.
 
 Après une erreur, Lugforth vide la pile et rend l'invite. Quelques
 habitudes font gagner des heures:
@@ -3539,7 +3556,7 @@ comme les primitives, avec leur code en C et en Forth.
 
 ## Le vocabulaire `forth`
 
-652 mots.
+653 mots.
 
 
 ### Arguments
@@ -3676,6 +3693,7 @@ comme les primitives, avec leur code en C et en Forth.
 | `afliteral` | `( r -- )` | Compiles a float as a literal. Immediate. | P W | lugforth |
 | `F*` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
 | `F+` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `f,` | `( r -- )` |  | P W | lugforth |
 | `F-` | `( F: a b -- a-b )` | ANS. Primitive defined in C. | P W | forth |
 | `f.s` | `( -- )` | Print float stack. | P W | lugforth |
 | `F/` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
@@ -4012,11 +4030,11 @@ comme les primitives, avec leur code en C et en Forth.
 | `evaluate` | `( a n -- )` | ANS. | P W | forth |
 | `EXECUTE` |  | ANS. Primitive defined in C. | P W | forth |
 | `exit` |  | ANS. Primitive defined in C. | P W | forth |
-| `f!` | `( r a -- )` | ANS. | P W | forth |
+| `F!` |  | ANS. Primitive defined in C. | P W | forth |
 | `F**` |  | ANS. Primitive defined in C. | P W | forth |
 | `f.` | `( r -- )` | ANS. | P W | forth |
 | `f>d` | `( r -- d )` | ANS. Within the range of a cell. | P W | forth |
-| `f@` | `( a -- r )` | ANS. | P W | forth |
+| `F@` |  | ANS. Primitive defined in C. | P W | forth |
 | `FABS` |  | ANS. Primitive defined in C. | P W | forth |
 | `facos` | `( r -- r' )` | ANS. | P W | forth |
 | `facosh` | `( r -- r' )` | ANS. | P W | forth |
@@ -4111,7 +4129,7 @@ comme les primitives, avec leur code en C et en Forth.
 | `rename-file` | `( a n b m -- ior )` | ANS. | P - | forth |
 | `repeat` |  | ANS. | P W | forth |
 | `replaces` | `( a1 n1 a2 n2 -- )` | ANS. Gives the name a2 n2 the text a1 n1, for SUBSTITUTE. | P W | forth |
-| `represent` | `( a u -- n flag1 flag2 )` | ANS. The u first digits of r rounded (a tie to even), its exponent n (r = 0.ddd x 10^n), its sign and whether it is a number. Past 7 digits the digits are 0: a single float holds about 7, and the integer of 8 or 9 digits made from it in a single float would already be wrong. | P W | forth |
+| `represent` | `( a u -- n flag1 flag2 )` | ANS. The u first digits of r rounded (a tie to even), its exponent n (r = 0.ddd x 10^n), its sign and whether it is a number. Past the digits that a float holds, 7 for a single and 16 for a double, the digits are 0. | P W | forth |
 | `required` | `( a n -- )` | ANS. | P - | forth |
 | `resize` | `( a n -- a ior )` | ANS. | P - | forth |
 | `resize-file` | `( ud fh -- ior )` | ANS. | P - | forth |
@@ -4321,6 +4339,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | Word | Stack | What it does | P |
 |------|-------|--------------|---|
 | `#f+s` | `( r -- )` |  | P |
+| `#places` | `( u -- u' )` | the digits after the point, and the point: u' is what is left | P |
 | `$@` |  |  | P |
 | `$copy` | `( a n -- a' n )` |  | P |
 | `$place` | `( a n -- )` |  | P |
@@ -4343,10 +4362,12 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `'stack-cells` | `( -- a )` |  | P |
 | `'SYS` |  |  | P |
 | `'throw-handler` | `( -- a )` |  | P |
+| `'throw-hook` |  |  | P |
 | `'tib` | `( -- a )` |  | P |
 | `'with-layers` |  |  | P |
 | `(+LOOP)` |  |  | P |
 | `(+to)` | `( xt -- )` |  | P |
+| `(.where)` | `( -- )` |  | P |
 | `(?DO)` |  |  | P |
 | `(defined?)` | `( "name" -- xt\|0 )` | the xt of the next word, in any state | P |
 | `(DO)` |  |  | P |
@@ -4363,10 +4384,15 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `--?` | `( a n -- )` |  | P |
 | `-1` |  |  | P |
 | `-TAB` |  | Constant, 64. | P |
+| `.error` | `( n -- )` |  | P |
+| `.where` | `( n -- )` | the words that were running at the throw n, the last one called first | P |
+| `.why` | `( n -- )` |  | P |
+| `/float` |  |  | P |
 | `0` |  |  | P |
 | `0BRANCH` |  | Primitive defined in C. | P |
 | `1` |  |  | P |
 | `10^n` | `( k -- u )` |  | P |
+| `10^places` | `( -- u )` |  | P |
 | `2^cell` | `( -- r )` |  | P |
 | `2value-sample` |  |  | P |
 | `:}?` | `( a n -- f )` |  | P |
@@ -4379,6 +4405,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `?room` |  |  | P |
 | `?see-flags` |  |  | P |
 | `?stack` |  |  | P |
+| `?where` | `( -- )` |  | P |
 | `@line` | `( n -- )` |  | P |
 | `[SKIP]` |  |  | P |
 | `[SKIP]'` |  |  | P |
@@ -4387,7 +4414,6 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `arrow` |  |  | P |
 | `autoexec` |  |  | P |
 | `banner-hidden` |  |  | P |
-| `bits-df` | `( u -- )` |  | P |
 | `block-data` |  |  | P |
 | `block-dirty` |  |  | P |
 | `boot-prompt` |  |  | P |
@@ -4429,8 +4455,10 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `close-throw` | `( n ior -- )` | Throws the first error of the two (n from the work, ior from closing the file), else does nothing. | P |
 | `cn` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `code-mark` | `( -- n )` |  | P |
+| `code.` | `( n -- )` |  | P |
 | `colon-holding?` | `( a xt -- f )` | is a inside the body of this colon definition | P |
 | `common-default-use` |  |  | P |
+| `count-lines` | `( a a' -- n )` | the number of the line that holds a', in a text that starts at a | P |
 | `cremit` | `( ch -- )` |  | P |
 | `crtype` | `( a n -- )` |  | P |
 | `ctl-abort` | `( -- )` | an error left an unnamed word half built | P |
@@ -4458,13 +4486,6 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `default-prompt` |  |  | P |
 | `default-remember-filename` |  |  | P |
 | `definer` | `( a -- xt \| 0 )` | the colon definition that holds this address | P |
-| `df-bits` | `( F: r -- )` |  | P |
-| `df-e` |  |  | P |
-| `df-m` |  |  | P |
-| `df-round?` | `( m rest half -- f )` | the rest past the kept bits rounds m up: to the nearest, a tie to even | P |
-| `df-s` |  |  | P |
-| `df-tiny` | `( -- u )` | below the smallest normal single: a subnormal single or zero | P |
-| `df-x` |  |  | P |
 | `digit` | `( u -- c )` |  | P |
 | `digit-at` | `( a n -- d -1 \| 0 )` |  | P |
 | `digit-char` | `( n -- ch )` | The character of a digit 0 to 35: 0-9 then A-Z. | P |
@@ -4504,17 +4525,25 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `eol-char` |  |  | P |
 | `ep` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `errno` | `( -- err )` | -- ESP32 only as of v7.0.7.2 | P |
+| `error-line` |  | where the file being read failed, see evaluate-lines | P |
+| `error-said?` | `( n -- f )` | abort says nothing, abort" ?stack and notfound have already spoken | P |
+| `error-text` | `( n -- a n \| 0 0 )` |  | P |
+| `error-told` |  | include has already explained the -38 it throws | P |
 | `evaluate&fill` |  |  | P |
 | `evaluate-buffer` |  |  | P |
 | `evaluate-lines` | `( a n fh -- )` | the text a n, one line at a time: SOURCE is the line being read | P |
 | `EVALUATE1` | `( -- )` | Primitive defined in C. | P |
-| `f*10^` | `( n -- )` | in two steps past 10^30, where 10^n alone would overflow | P |
+| `explain-throw` |  |  | P |
+| `f*10^` | `( n -- )` | in steps past 10^30, where 10^n alone could overflow | P |
 | `f10^` | `( n -- )` | 10 to the power n, read as the text 1En: the nearest float | P |
+| `f>s-near` | `( r -- n )` | to the nearest integer | P |
+| `fault-trace` |  |  | P |
 | `fbuf` |  |  | P |
 | `fbuf#` |  |  | P |
 | `fbuf-c` | `( i -- c )` |  | P |
 | `fdir` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
-| `fexp10` | `( r -- r' n )` |  | P |
+| `fexp10` | `( r -- r' n )` | r' from 1 up to 10; the power of ten in one step, not one digit at a time | P |
+| `fexponent` | `( r -- n )` |  | P |
 | `file-end` |  |  | P |
 | `fill32` | `( a n v )` | 4 bytes each: l!, not ! | P |
 | `first-lines` | `( a n -- )` | the first lines of a text, and how many there are | P |
@@ -4537,6 +4566,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `fl-step` | `( x y -- )` |  | P |
 | `fl-target` |  |  | P |
 | `fl-w` |  |  | P |
+| `float-digits` |  |  | P |
 | `flood-fill` | `( x y w h -- )` | the area of the color at x y, inside w h, through flood-get and flood-span | P |
 | `flood-get` | `( x y -- $rrggbb )` | Deferred: how `flood-fill` reads a pixel (each sdl2.fs points it at its own reading before `paint`). | P |
 | `flood-span` | `( x y w -- )` | Deferred: how `flood-fill` fills a run of w pixels (`hline` in each sdl2.fs). | P |
@@ -4576,6 +4606,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `image-ok?` | `( a n -- f )` | the image was saved where the code is now | P |
 | `immediate?` | `( xt -- f )` |  | P |
 | `IMMEDIATE_MARK` |  | Constant, 1. | P |
+| `in-voc?` | `( xt voc -- f )` | is this word in the list of that vocabulary | P |
 | `iname=` | `( a n b m -- f )` | the same name, case ignored | P |
 | `include+` |  |  | P |
 | `include-fid` | `( fh -- )` |  | P |
@@ -4584,6 +4615,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `indent+!` | `( n -- )` |  | P |
 | `input-buffer` |  |  | P |
 | `input-limit` |  | Constant, 200. | P |
+| `int-max` | `( -- r )` |  | P |
+| `internal?` | `( xt -- f )` | the words of the interpreter itself, of no use to the reader | P |
 | `internalized` |  |  | P |
 | `internals-builtins` |  |  | P |
 | `interpret0` |  |  | P |
@@ -4827,6 +4860,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `NONAMED` |  | Constant, 16. | P |
 | `nonvoc?` | `( xt -- f )` |  | P |
 | `NOP` |  | Primitive defined in C. | P |
+| `note-throw` | `( n -- )` |  | P |
 | `notfound` | `( a n n -- )` |  | P |
 | `nr-ret` |  |  | P |
 | `onlines` | `( xt -- xt )` |  | P |
@@ -4863,6 +4897,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `pg-type` | `( a n -- )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
 | `pg-wait` | `( -- c )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
 | `pl` | `( a n -- )` | Prints the text a n on the next row of the outline in writhdeck. | P |
+| `places` | `( -- n )` |  | P |
+| `places-max` |  |  | P |
 | `pm-start` |  |  | P |
 | `pool` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
 | `pool-cnt` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
@@ -4887,6 +4923,9 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `rep-e` |  |  | P |
 | `rep-text` | `( a u a' n' -- )` |  | P |
 | `restore-name` | `( a n -- )` | Restore a snapshot from a file. | P |
+| `rethrow` | `( n -- )` | pass on what catch gave: the words noted by the first throw stay | P |
+| `return-word` | `( x -- xt \| 0 )` | the word that x returns to; the return stack holds loop counters too | P |
+| `rounds-to-10?` | `( r -- f )` |  | P |
 | `run-lines` |  |  | P |
 | `S>FLOAT?` |  |  | P |
 | `S>NUMBER?` | `( a n -- n f \| 0 )` |  | P |
@@ -4953,6 +4992,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `text-lines` |  | Constant, 12. | P |
 | `thrown` | `( -- a )` | Variable: the last value passed to `throw`, kept for the prompt. | P |
 | `tib-setup` |  |  | P |
+| `trace,` | `( x -- )` |  | P |
+| `trace-max` |  | TRACE_MAX of faults.h | P |
 | `u>f` | `( u -- r )` |  | P |
 | `ud/base` | `( lo hi -- rem lo hi )` | divide by the current base | P |
 | `ud>s` | `( lo hi -- a n )` | Converts an unsigned double to a string in the current base, in a buffer of 80 characters. | P |
@@ -5264,6 +5305,7 @@ System calls and constants of Linux and macOS, reached with `sysfunc`. `also pos
 | `stdin-key` | `( -- n )` |  | P |
 | `stdout` |  | Constant, 1. | P |
 | `stdout-write` | `( a n -- )` |  | P |
+| `strerror` |  | C function `strerror`, 1 argument. | P |
 | `sysconst` | `( "name" -- )` | Defines a constant of that name with the value of the C headers of this system. | P |
 | `sysexit` |  | C function `exit`, 1 argument. | P |
 | `sysfree` | `( a -- )` | System free | P |
@@ -5562,7 +5604,6 @@ A small HTTP server, in `lib/httpd.fs`: `lib-needs httpd.fs` reads it, then `htt
 | `crnl=` | `( n -- f )` |  | P |
 | `eat` | `( n ch -- n a n )` |  | P |
 | `end<` | `( n -- f )` |  | P |
-| `ERROR` |  |  | P |
 | `goal` |  |  | P |
 | `goal#` |  |  | P |
 | `handleClient` | `( -- )` | Get next request. | P |
@@ -5597,7 +5638,6 @@ A Telnet server, in `lib/telnetd.fs`: `lib-needs telnetd.fs`, then `telnetd`.
 | `client-len` |  |  | P |
 | `clientfd` |  |  | P |
 | `connection` | `( n -- )` |  | P |
-| `ERROR` |  |  | P |
 | `server` | `( port -- )` | Start telnet daemon on port. | P |
 | `sockfd` |  |  | P |
 | `telnet-emit` | `( ch -- )` |  | P |
@@ -5613,7 +5653,6 @@ A Forth prompt in a web page, served by httpd, in `lib/web_interface.fs`: `lib-n
 | Word | Stack | What it does | P |
 |------|-------|--------------|---|
 | `do-serve` |  |  | P |
-| `ERROR` |  |  | P |
 | `handle-index` |  |  | P |
 | `handle-input` |  |  | P |
 | `handle1` |  |  | P |
@@ -5796,6 +5835,14 @@ Words that run at the same time on several cores, and their messages (`lib/pthre
 | Word | Stack | What it does | W |
 |------|-------|--------------|---|
 | `abc-parser` | `( -- )` | The source of the reader of ABC notation (lib/abc.fs), a string compiled when `sdl2-abc` or `abc` is first used. | W |
+| `bits-df` | `( u -- )` |  | W |
+| `df-bits` | `( F: r -- )` |  | W |
+| `df-e` |  |  | W |
+| `df-m` |  |  | W |
+| `df-round?` | `( m rest half -- f )` | the rest past the kept bits rounds m up: to the nearest, a tie to even | W |
+| `df-s` |  |  | W |
+| `df-tiny` | `( -- u )` | below the smallest normal single: a subnormal single or zero | W |
+| `df-x` |  |  | W |
 | `web-boot` | `( -- )` | The boot prompt hook of the web build: a page with no Forth script starts with the layers of a bare lugforth (forth, shell, apps). See `ports/web/layers_start.fs`. | W |
 
 # Sous le capot
@@ -5897,9 +5944,8 @@ Quelques pièges attrapent tous les nouveaux venus :
   sauf sur les plus petits microcontrôleurs ;
 * sur le web les cellules font 32 bits : un produit en virgule fixe
   passe par `*/` ;
-* un `include` qui s'arrête sur un simple « Error including: file »
-  cache une exception levée dans le fichier : coupez le fichier en deux
-  jusqu'à voir la ligne fautive.
+* une erreur nomme les mots en cours, le dernier appelé en premier :
+  `throw` copie la pile de retour avant de la défaire.
 
 ## Ce qui reste à faire
 

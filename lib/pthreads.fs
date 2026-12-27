@@ -129,7 +129,7 @@ also threads definitions previous
    thread-cells cells zalloc over t.sp-lo !
    dup t.sp-lo @ thread-cells cells + over t.sp-hi !
    thread-cells cells zalloc over t.rs !
-   thread-floats 4 * zalloc over t.fs !
+   thread-floats /float * zalloc over t.fs !
    2 cells zalloc over t.code !
    ['] thread-run over t.code @ !  ['] yield over t.code @ cell+ !
    dup dup t.sp-lo @ cell+ !                   \ the data stack: t, for thread-run

@@ -795,3 +795,13 @@ Removing or moving a file breaks what names it. Where to look
 Then: `ninja posix`, `ninja web`, `make -C examples smoke` and
 `test-ports`, `make -C ports/iup test`, `make -C ports/termux test`,
 `make -C ports/gforth test`.
+
+## Double precision floats (2026-12-27, done on 64-bit POSIX)
+
+Done for `ports/posix` (Linux, Termux) and the Android app where a cell
+has 64 bits: see "Floats" in ARCHITECTURE.md. Left single: the web, the
+boards, DOS, 32-bit ARM, Windows, EFI, Raspberry Pi, the assembly and
+Rust kernels. To give doubles to another 64-bit port, define
+`LUGFORTH_DOUBLE_FLOATS` before `common/primitives.h`; the port needs
+`strtod`. With 32-bit cells a literal would take two cells (`DOFLIT`,
+`see`, `afliteral`): not written.

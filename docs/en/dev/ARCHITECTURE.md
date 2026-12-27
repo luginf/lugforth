@@ -206,6 +206,60 @@ A comment inside `layer{ ... }layer` is read as names to move: a `\`
 there takes `\` itself out of `forth` (the Pi and DOS lists had one
 until 2026.12.03.1).
 
+### Error messages (`common/errors.fs`)
+
+`throw` runs a hook (`'throw-hook`) before it unwinds the return stack:
+`note-throw` copies the addresses above the frame of `catch` in a table,
+`fault-trace`. `quit` and `included` then print the text of the code
+and the words that hold these addresses (`definer`, the word of `see`),
+without those of `internals`. `rethrow` passes an error on without
+noting again: `evaluate`, `included` and `with-layers` use it.
+
+A fault (bad address, division by zero) goes from the signal handler
+to `catch` without running `throw`. In `ports/posix/faults.h` the
+handler fills the same table: it looks for `ip` and `rp` among the saved
+registers, as the compiler chooses which ones hold them. Checked on
+x86-64 with clang, gcc (the callers can be missing) and the assembly
+kernel, on arm64 and 32-bit arm under qemu; i386 is written, not tried.
+ARM does not trap a division by zero: `DIV0_CHECK` of
+`ports/posix/main.c` throws it. The other ports, the Rust kernel and the
+Android app give the text of a fault, not the words.
+On the web a division by zero raises nothing.
+
+A stack that fills up (`: r recurse ;`, `begin 1 again`) used to run
+over the next one, then the dictionary, and Lugforth hung. In the POSIX
+build one page near the end of each stack is now forbidden (`mprotect`,
+`forth_guard_stacks` in `ports/posix/faults.h`): touching it is a fault,
+turned into a throw (-5 return, -3 data, -44 floats). Nothing is checked
+at each call, so it costs no time. Not guarded: the stacks of the
+threads of `lib/pthreads.fs`, the Rust kernel, the Android app, Windows,
+the web and the boards.
+
+### Floats: doubles or singles (`flt_t`, `common/bits.h`)
+
+A port that defines `LUGFORTH_DOUBLE_FLOATS` has doubles on the float
+stack where a cell has 64 bits; the others have singles.
+`-DLUGFORTH_SINGLE_FLOATS` gives singles to the POSIX build. It is a
+choice of the build, not of a running program. The boot finds the size
+by itself (`/float`, 8 or 4), so the same Forth serves both.
+
+- `f@ f! f, floats float+ fvariable fconstant fvalue ffield:` and the
+  literals follow the size. `sf@ sf! sf, sfloats` are always 4 bytes in
+  memory, `df@ df!` always 8.
+- The words on arrays (`v+`, `vdot`...), SDL2 and OpenGL take singles:
+  arrays made with `sfloats`, never with `floats`.
+- Do not mix `f!` and `sf@` on one variable, nor compare with `f=` a
+  value read by `sf@` and a literal: `0.9e x sf!  x sf@ 0.9e f=` is
+  false with doubles.
+- `f.` rounds to the last digit shown (it used to cut: `100e 1/f f.`
+  gave 0.009999).
+- With doubles `fconvert` calls `strtod`, without the decimal point,
+  which depends on the locale.
+
+Speed, POSIX x86-64, doubles against singles: `f* f+` in a loop about
+the same, `sf@ f* sf!` some 25 % slower, `fsin fsqrt` up to 45 %; the
+cloth (`cloth-step-forth`) shows no difference beyond the noise.
+
 ### The `importation.py` Tool
 
 `tools/importation.py` is the build-time preprocessor. It:

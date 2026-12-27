@@ -12,7 +12,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.27.1
+Lugforth v2026.12.27.3
 =:;============>>
 type 'info' for help
  ok
@@ -472,6 +472,13 @@ les littéraux:
 4.000000  ok
 ```
 
+Sous Linux 64 bits, Termux ou Android 64 bits, un flottant a environ 16
+chiffres (double précision) ; dans le navigateur et sur les cartes,
+environ 7 (simple). `fvariable` avec `f!` et `f@` les garde tous ; `sf!`
+et `sf@` n'en gardent que 7 partout. Sur une même variable, prenez une
+paire ou l'autre, pas les deux. `17 set-precision` fait afficher plus de
+chiffres à `f.`.
+
 Les tableaux de flottants (4 octets chacun, `sfloats` pour l'indice) ont
 des mots en C qui parcourent tout un tableau d'un coup, bien plus vite
 qu'une boucle en Forth : `vfill v+ v- v* v/ vscale vaxpy vsqrt vclamp
@@ -524,10 +531,13 @@ L'ancienne façon de Forth, les sources gardées dans des blocs
 numérotés de 1024 caractères et éditées avec `blocks-editor`, marche
 aussi: voir [Blocs](#blocs).
 
-Si un fichier produit `Error including: file` et rien d'autre, une
-erreur a été levée pendant le chargement: procédez par dichotomie en
-mettant des lignes `.` ou `.s` dans le fichier pour trouver où il
-s'arrête.
+Si une erreur interrompt le chargement, Lugforth dit à quelle ligne et
+pourquoi:
+
+    Error including: squares.fs, line 7: division by zero (-10) in half < squares
+
+Ici la ligne 7 a appelé `squares`, qui a appelé `half`, où se trouve la
+division.
 
 ### Conteneurs de projet (.lug)
 
@@ -567,7 +577,14 @@ disque) et les dossiers avec `open-dir`. Détails et limites :
 |---|---|
 | `ERROR: foo NOT FOUND!` | le mot `foo` n'est pas défini (faute de frappe, ou pas encore chargé) |
 | `STACK UNDERFLOW` | un mot voulait plus de nombres que la pile n'en contenait |
-| `Error including: file` | une erreur a interrompu le chargement de ce fichier |
+| `ERROR: division by zero (-10) in half < squares` | ce qui s'est passé, son code `throw`, et où: dans `half`, appelé par `squares` |
+| `ERROR: return stack overflow (-5) in r` | un mot s'est appelé trop de fois, le plus souvent sans fin: `: r recurse ;` (Linux, Termux) |
+| `ERROR: exception 99` | un `throw` avec un nombre qui n'a pas de texte à lui |
+| `Error including: file, line 7` | une erreur a interrompu le chargement de ce fichier à cette ligne |
+
+Les mots après `in` ne sont connus que sur certains systèmes pour une
+mauvaise adresse ou une division par zéro (Linux et Termux); pour un
+`throw`, ils le sont partout.
 
 Après une erreur, Lugforth vide la pile et rend l'invite. Quelques
 habitudes font gagner des heures:

@@ -40,8 +40,9 @@ also recognizers also internals
 : zconstant   create z, does> z@ ;
 : zvariable   create 0i0 z, ;
 
-: f>r   r> fp@ ul@ fdrop >r >r ;
-: r>f   r> r> fdup fp@ l! >r ;
+fvariable f>r-cell   ( a float of 4 or 8 bytes, moved as a cell )
+: f>r   r> f>r-cell f! f>r-cell @ >r >r ;
+: r>f   r> r> f>r-cell ! f>r-cell f@ >r ;
 : -frot   frot frot ;
 : zdup   fover fover ;
 : zswap    f>r fswap f>r fswap r>f r>f fswap f>r fswap r>f ;
