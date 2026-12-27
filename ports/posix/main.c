@@ -233,8 +233,11 @@ int main(int argc, char *argv[]) {
     signal(SIGTERM, restore_and_die);
     signal(SIGHUP, restore_and_die);
   }
+  // The same address at each run, so that `restore` can take back the image of another run. On 64
+  // bits, above the malloc heap of the C library (brk), which Linux puts anywhere in the first
+  // GB: at 0x8000000 it was in the way once in a hundred runs or so.
   void *heap = mmap(
-      (void *) 0x8000000, HEAP_SIZE,
+      (void *) (cell_t) (sizeof(cell_t) == 8 ? 0x70000000 : 0x8000000), HEAP_SIZE,
       PROT_EXEC | PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
   if (heap == MAP_FAILED) {
     // Some systems (macOS on Apple silicon) refuse a writable and executable

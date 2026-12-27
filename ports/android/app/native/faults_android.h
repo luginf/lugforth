@@ -1,52 +1,32 @@
-// Same as ports/posix/faults.h, but logs each fault to logcat (with the address).
-#include <setjmp.h>
+// The faults of ports/posix/faults.h (the place of an error, the guarded stacks), and each fault
+// goes to logcat too, with its address. Forth runs in one thread here: no __thread, which the
+// older Androids emulate with malloc, out of place in a signal handler.
 #include <signal.h>
-
-static jmp_buf g_forth_fault;
-static int g_forth_signal;
-
-#define FAULT_ENTRY \
-  if (setjmp(g_forth_fault)) { THROWIT(g_forth_signal); }
+#include <ucontext.h>
 
 // the program counter of the fault, which depends on the processor
 #if defined(__aarch64__)
-# define FAULT_PC(c) ((unsigned long) (c)->uc_mcontext.pc)
+# define LOG_PC(c) ((unsigned long) (c)->uc_mcontext.pc)
 #elif defined(__arm__)
-# define FAULT_PC(c) ((unsigned long) (c)->uc_mcontext.arm_pc)
+# define LOG_PC(c) ((unsigned long) (c)->uc_mcontext.arm_pc)
 #elif defined(__x86_64__)
-# define FAULT_PC(c) ((unsigned long) (c)->uc_mcontext.gregs[REG_RIP])
+# define LOG_PC(c) ((unsigned long) (c)->uc_mcontext.gregs[REG_RIP])
 #elif defined(__i386__)
-# define FAULT_PC(c) ((unsigned long) (c)->uc_mcontext.gregs[REG_EIP])
+# define LOG_PC(c) ((unsigned long) (c)->uc_mcontext.gregs[REG_EIP])
 #else
-# define FAULT_PC(c) 0UL
+# define LOG_PC(c) 0UL
 #endif
 
-static void forth_signal_handler(int sig, siginfo_t *si, void *ctx) {
+static cell_t *forth_run(cell_t *init_rp);
+
+static void log_fault(int sig, siginfo_t *info, void *context) {
   static int logged = 0;
   if (logged++ < 20) {
-    __android_log_print(ANDROID_LOG_ERROR, "lugforth", "signal %d addr %p pc-handler %lx", sig,
-        si->si_addr, (long) (FAULT_PC((ucontext_t *) ctx) - (unsigned long) forth_signal_handler));
+    __android_log_print(ANDROID_LOG_ERROR, "lugforth", "signal %d addr %p pc-forth_run %lx", sig,
+        info->si_addr, (long) (LOG_PC((ucontext_t *) context) - (unsigned long) forth_run));
   }
-  switch (sig) {
-    case SIGSEGV: g_forth_signal = -9; break;
-    case SIGBUS: g_forth_signal = -23; break;
-    case SIGINT: g_forth_signal = -28; break;
-    case SIGFPE: g_forth_signal = -10; break;
-    default: g_forth_signal = -256 - sig; break;
-  }
-  sigset_t ss;
-  sigemptyset(&ss);
-  sigprocmask(SIG_SETMASK, &ss, 0);
-  longjmp(g_forth_fault, 1);
 }
 
-static void forth_faults_setup(void) {
-  struct sigaction sa;
-  memset(&sa, 0, sizeof(sa));
-  sa.sa_sigaction = forth_signal_handler;
-  sa.sa_flags = SA_SIGINFO;
-  sigaction(SIGSEGV, &sa, 0);
-  sigaction(SIGBUS, &sa, 0);
-  sigaction(SIGINT, &sa, 0);
-  sigaction(SIGFPE, &sa, 0);
-}
+#define FAULT_THREAD
+#define FAULT_LOG(sig, info, context) log_fault(sig, info, context)
+#include "ports/posix/faults.h"

@@ -88,15 +88,17 @@ internals definitions
 ( An image holds the addresses of the code: a binary loaded elsewhere at
   each run, position independent with ASLR as Android wants it, cannot
   take back an image of another run. The code address of dup tells. )
+( The addresses of the dictionary are in it too: it must be where it was. )
+: heap-mark ( -- a ) saving-base 4 cells + ;
 : code-mark ( -- n ) ['] dup @ ;
-create image-head 4 cells allot
+create image-head 5 cells allot
 : setup-saving-base
   here to saving-base  16 cells allot  0 'cold ! ;
 
 ' forth >body constant forth-wordlist
 
 : save-name
-  code-mark park-code !
+  code-mark park-code !  saving-base heap-mark !
   'heap @ park-heap !
   forth-wordlist @ park-forth !
   w/o create-file throw >r
@@ -105,12 +107,12 @@ create image-head 4 cells allot
 
 : image-ok? ( a n -- f )   ( the image was saved where the code is now )
   r/o open-file throw >r
-  image-head 4 cells r@ read-file throw drop
+  image-head 5 cells r@ read-file throw drop
   r> close-file throw
-  image-head 3 cells + @ code-mark = ;
+  image-head 3 cells + @ code-mark =  image-head 4 cells + @ saving-base = and ;
 : restore-name ( "name" -- )
   2dup image-ok? 0= if
-    ." This image was saved by another run: the code is not at the same address." cr
+    ." This image was saved by another run: it is not at the same address." cr
     -1 throw
   then
   r/o open-file throw >r

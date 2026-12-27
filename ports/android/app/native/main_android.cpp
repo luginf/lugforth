@@ -15,9 +15,9 @@
 #include <sys/mman.h>
 #include <unistd.h>
 #include <signal.h>
-#if defined(__aarch64__)
-// arm64 does not trap an integer division by zero: raise the signal that x86 gets.
-# define DIV0_CHECK if (tos == 0) raise(SIGFPE);
+// ARM does not trap an integer division by zero as x86 does: thrown here, as in ports/posix/main.c.
+#if defined(__aarch64__) || defined(__arm__)
+# define DIV0_CHECK if (tos == 0) { note_place(-10, ip, rp); THROWIT(-10); NEXT; }
 #endif
 
 #define LUGFORTH_DOUBLE_FLOATS   // on arm64; singles on 32 bits (see bits.h)
@@ -49,6 +49,7 @@ static void *android_dlsym(void *h, const char *name) {
 #define PLATFORM_OPCODE_LIST \
   Y(DLSYM, tos = (cell_t) android_dlsym(a1 ? a1 : RTLD_DEFAULT, c0); NIP) \
   XV(internals, "errno", ERRNO_INTERNAL, DUP; tos = (cell_t) errno) \
+  XV(internals, "fault-trace", FAULT_TRACE, DUP; tos = (cell_t) g_fault_trace) \
   HOST_OPCODE_LIST \
   CALLING_OPCODE_LIST \
   FLOATING_POINT_LIST
@@ -136,6 +137,7 @@ void IupEntryPoint(void) {
   void *heap = forth_heap();
   if (!heap) { return; }
   forth_init(2, argv, heap, HEAP_SIZE, boot, sizeof(boot));
+  forth_guard_stacks();
   for (;;) { g_sys->rp = forth_run(g_sys->rp); }
 }
 #else
@@ -155,6 +157,7 @@ int SDL_main(int argc, char *argv[]) {
   void *heap = forth_heap();
   if (!heap) { return 1; }
   forth_init(argc, argv, heap, HEAP_SIZE, boot, sizeof(boot));
+  forth_guard_stacks();
   __android_log_print(ANDROID_LOG_INFO, "lugforth", "forth_init done");
   for (;;) { g_sys->rp = forth_run(g_sys->rp); }
   return 1;
