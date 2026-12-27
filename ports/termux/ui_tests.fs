@@ -48,6 +48,20 @@ ui
   s" A" 0 1 u-w ui-table-cell!   10 0 do u-w ui-table-add  s" cell" i 1+ 2 u-w ui-table-cell! loop
   100 ['] u-read ui-after   ui-run   u-seen 2 =assert   u-hits 1 =assert ;
 
+\ the false plugin clicks the menu button, then each line that begins with !
+: test-menu
+  0 to u-hits   s" Bar" ui-window   s" File" ui-menu[  s" Not" ['] u-hit ui-item  s" !Open" ['] u-hit ui-item  ]ui-menu
+  100 ['] ui-quit ui-after   ui-run   u-hits 1 =assert ;
+
+0 value u-tick
+: u-ticked   u-tick ui-value@ to u-seen  ui-quit ;
+: test-menu-deeper   \ two menus, one inside the first, a ticked line in it
+  0 to u-hits   s" Deeper" ui-window
+  s" !File" ui-menu[  s" !Level" ui-menu[  s" !Hard" ['] u-hit ui-check-item to u-tick  ]ui-menu  ]ui-menu
+  s" Help" ui-menu[  s" About" ['] u-hit ui-item  ]ui-menu
+  u-late   200 ['] u-ticked ui-after   ui-run
+  u-hits 1 =assert   u-seen -1 =assert ;
+
 e: test-missing-area   \ says so, the program can go on
   ui  ' ui-area[ catch -1 =assert
   out: ui: the library has no lug_area, it is older than lugforth: build it again (docs/en/10_UI.md)

@@ -98,7 +98,8 @@ it. The programs are those of the other systems, unchanged:
 copies with its games into `$PREFIX/share/lugforth/games`. Back on a
 game comes back to the list, Back on the list ends it.
 
-- The menu bar is the button at the top left; Back is the close box.
+- The menu bar is the button at the top left; its menus open under it
+  (a tap outside or Back closes them). Back is the close box.
 - A row too wide for the screen goes on the next line. A canvas takes
   the room left; with a panel of settings under it, it has the width of
   the screen and the panel scrolls. Turned, the panel goes beside it.
@@ -107,7 +108,8 @@ game comes back to the list, Back on the list ends it.
   `ui_desktop.fs`), the colours of `ui-code` (a plain box of text), bold
   (the text is larger), the pictures other than PNG. The app tells no
   key: `ui-onkey` never runs. `ui-width!` and `ui-stretch` do nothing.
-- While a menu, a list or a question is open, the timers wait.
+- While the list of a choice, a question or a file is open, the timers
+  wait. An open menu does not stop them.
 
 ## Native windows in Forth: Termux:GUI
 
