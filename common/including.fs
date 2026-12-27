@@ -41,12 +41,15 @@ internals definitions
 : sourcefilename! ( a n -- ) to sourcefilename# to sourcefilename& ;
 : sourcedirname ( -- a n ) sourcefilename dirname ;
 
+: count-lines ( a a' -- n )   ( the number of the line that holds a', in a text that starts at a )
+   1 -rot swap ?do i c@ 10 = if 1+ then loop ;
 : run-lines   begin refill-file while evaluate-buffer repeat ;
 : evaluate-lines ( a n fh -- )   ( the text a n, one line at a time: SOURCE is the line being read )
    'tib @ >r #tib @ >r >in @ >r file-end @ >r src-fid @ >r
-   src-fid !  over + file-end !  1- 'tib !  0 #tib !
+   src-fid !  over + file-end !  dup >r  1- 'tib !  0 #tib !
    ['] run-lines catch
-   r> src-fid ! r> file-end ! r> >in ! r> #tib ! r> 'tib !  throw ;
+   r> over if 'tib @ >in @ + count-lines error-line ! else drop then
+   r> src-fid ! r> file-end ! r> >in ! r> #tib ! r> 'tib !  rethrow ;
 
 : include-fid ( fh -- )
    dup file-size throw d>s
@@ -93,10 +96,13 @@ forth definitions internals
 : included ( a n -- )
    sourcefilename >r >r
    >r >r sourcedirname r> r> path-join 2dup sourcefilename!
-   ['] raw-included ['] with-layers catch if   \ a file sees every layer (common/layers.fs)
-      ." Error including: " sourcefilename type cr
+   0 error-line !  0 error-told !
+   ['] raw-included ['] with-layers catch ?dup if   \ a file sees every layer (common/layers.fs)
+      ." Error including: " sourcefilename type
+      error-line @ ?dup if ." , line " n. then
+      .why cr  -1 error-told !
       r> r> sourcefilename!   \ the caller's file name back, or later relative includes resolve against this one
-      -38 throw
+      -38 rethrow
    then
    sourcefilename& include+
    r> r> sourcefilename! ;

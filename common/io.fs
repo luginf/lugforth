@@ -169,19 +169,20 @@ sp0 'stack-cells @ 2 3 */ cells + constant sp-limit
                       0 file-end ! #tib ! 'tib ! 0 >in !
                       ['] evaluate-buffer catch
                       r> file-end ! r> >in ! r> #tib ! r> 'tib !   \ the input back in place, after an error too
-                      throw ;
+                      rethrow ;
 variable blk   ( the block being loaded, 0 when the input is not a block )
 : \   blk @ if >in @ 63 + -64 and >in ! exit then   ( a block line has 64 characters )
       nl parse drop drop ; immediate
-: evaluate ( a n -- ) blk @ >r 0 blk ! ['] (evaluate) catch r> blk ! throw ;
+: evaluate ( a n -- ) blk @ >r 0 blk ! ['] (evaluate) catch r> blk ! rethrow ;
 : evaluate&fill
    begin >in @ #tib @ >= if prompt refill-keys drop then evaluate-buffer again ;
 variable thrown
+defer explain-throw ( n -- )   ' drop is explain-throw   ( what the code n means, and where: errors.fs )
 : quit
    #tib @ >in !
    begin ['] evaluate&fill catch dup thrown !
          if 0 state ! 0 file-end ! sp0 sp! fp0 fp! rp0 rp!
-            thrown @ -28 = 0= if ."  ERROR " cr then   \ -28: stopped from the pager
+            thrown @ -28 = 0= if ."  ERROR" thrown @ explain-throw space cr then   \ -28: stopped from the pager
          then
    again ;
 variable boot-prompt

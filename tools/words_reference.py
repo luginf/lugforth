@@ -97,7 +97,8 @@ def run_posix(vocab):
     out = subprocess.run([ROOT + 'out/posix/lugforth'], input='layers-all %s." @@" also %s words previous ." @@" cr bye\n' % (lib, vocab),
                          capture_output=True, text=True, timeout=60).stdout.replace('\r', '')
     parts = out.split('@@')
-    return parts[-2].split() if len(parts) >= 4 else None
+    # an error message (previous refuses to leave the last vocabulary) is not a list of words
+    return re.sub(r'(?m)^ ERROR.*$', '', parts[-2]).split() if len(parts) >= 4 else None
 
 def version():
     out = subprocess.run([ROOT + 'out/posix/lugforth'], input='info bye\n', capture_output=True,

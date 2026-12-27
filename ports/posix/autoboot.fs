@@ -58,7 +58,9 @@ previous
    i ;
 : e-run ( -- )   \ lugforth -e words... [-e words...]: each -e starts a line, run in order
    1 begin dup argc < while
-      1+ e-line >r  ['] evaluate catch if 1 terminate then  r>
+      1+ e-line >r  ['] evaluate catch ?dup if
+         ."  ERROR" explain-throw cr 1 terminate
+      then  r>
    repeat drop ;
 DEFINED? lay-bare [IF]
 : mark-bare ( f -- )   to lay-bare ;

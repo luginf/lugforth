@@ -466,7 +466,11 @@ is added in one of the three `sdl2.fs`.
   the top of the word.
 - A `|` inside an `r|` block ends it. `[char]` only inside definitions.
   `?do` with start > limit runs away.
-- A silent "Error including: file" is a throw somewhere: bisect with a
+- "Error including: file, line N: ... in a < b" tells the line and the
+  words that were running (`common/errors.fs`). Pass on an error you
+  only caught to clean up with `rethrow` (internals), not `throw`:
+  `throw` notes the place again and hides the first one. When no word
+  is named (a fault on a port without `fault-trace`), bisect with a
   scratch file using `.` prints.
 
 - An opcode used by a shared Forth file must exist in every `main*.c`

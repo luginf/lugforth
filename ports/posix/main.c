@@ -109,6 +109,7 @@ static void *lug_dlsym(void *h, const char *n) {
   YL(DLSYM, tos = (cell_t) LUG_DLSYM(a1 ? a1 : RTLD_DEFAULT, c0); NIP) \
   HOST_OPCODE_LIST \
   XV(internals, "errno", ERRNO_INTERNAL, DUP; tos = (cell_t) errno) \
+  XV(internals, "fault-trace", FAULT_TRACE, DUP; tos = (cell_t) g_fault_trace) \
   CALLING_OPCODE_LIST \
   FLOATING_POINT_LIST
 

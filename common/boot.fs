@@ -149,9 +149,12 @@ handler 'throw-handler !
 : catch ( xt -- n )
   fp@ >r sp@ >r handler @ >r rp@ handler ! execute
   r> handler ! rdrop rdrop 0 ;
-: throw ( n -- )
+: rethrow ( n -- )   ( pass on what catch gave: the words noted by the first throw stay )
   dup if handler @ rp! r> handler !
          r> swap >r sp! drop r> r> fp! else drop then ;
+variable 'throw-hook   ( n -- , run before the return stack is unwound, see errors.fs )
+: throw ( n -- )
+  dup if 'throw-hook @ if dup 'throw-hook @ execute then then rethrow ;
 ' throw 'notfound !
 
 ( Values )

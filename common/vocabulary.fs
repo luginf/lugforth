@@ -68,7 +68,7 @@ transfer{
   tib-setup input-limit sp-limit ?stack edit-accept
   [SKIP] [SKIP]' raw-ok boot-prompt banner-hidden free.
   $place zplace BUILTIN_MARK
-  nest-depth handler thrown +evaluate1 do-notfound interpret0
+  nest-depth handler rethrow 'throw-hook explain-throw thrown +evaluate1 do-notfound interpret0
   'with-layers
 }transfer
 

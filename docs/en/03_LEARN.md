@@ -11,7 +11,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.27.1
+Lugforth v2026.12.27.2
 =:;============>>
 type 'info' for help
  ok
@@ -502,9 +502,12 @@ The older way of Forth, source kept in numbered blocks of 1024
 characters and edited with `blocks-editor`, works too: see
 [Blocks](#blocks).
 
-If a file produces `Error including: file` and nothing else, an error
-was thrown while loading: bisect by putting `.` or `.s` lines in the
-file to find where it stops.
+If an error stops the loading, Lugforth says which line and why:
+
+    Error including: squares.fs, line 7: division by zero (-10) in half < squares
+
+Here line 7 called `squares`, which called `half`, where the division
+is.
 
 ### Project containers (.lug)
 
@@ -543,7 +546,13 @@ and written with `open-file`, `read-line`, `write-file`, `delete-file`,
 |---|---|
 | `ERROR: foo NOT FOUND!` | the word `foo` is not defined (typo, or not loaded yet) |
 | `STACK UNDERFLOW` | a word wanted more numbers than the stack held |
-| `Error including: file` | an error stopped the loading of that file |
+| `ERROR: division by zero (-10) in half < squares` | what happened, its `throw` code, and where: in `half`, called by `squares` |
+| `ERROR: exception 99` | a `throw` with a number that has no text of its own |
+| `Error including: file, line 7` | an error stopped the loading of that file at this line |
+
+The words after `in` are only known on some systems for a bad address
+or a division by zero (Linux and Termux); for a `throw` they are known
+everywhere.
 
 After an error Lugforth empties the stack and gives the prompt back. A
 few habits save hours:

@@ -132,7 +132,7 @@ internals definitions
    catch
    \ still 1: the file did not choose; back to the layers it started with
    layers-on 1 = if 0 to layers-on  lay-mask lay-link then
-   throw ;
+   rethrow ;
 ' lay-with 'with-layers !
 : lay. { wid a n bit -- count }   \ one line of layers
    2 spaces  wid lay-forth =  wid lay-in-order? or  lay-now bit and 0<> or if ." + " else ." - " then

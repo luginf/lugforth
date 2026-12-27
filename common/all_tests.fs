@@ -30,6 +30,7 @@ needs forth_namespace_tests.fs
 [defined] layers [if] needs layers_tests.fs [then]   \ the boots that load common/layers.fs
 needs structures_tests.fs
 needs fault_tests.fs
+needs errors_tests.fs
 needs including_tests/including_tests.fs
 needs modules_tests.fs
 run-tests

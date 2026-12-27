@@ -57,7 +57,7 @@ default rel
 
 extern lug_find, lug_parse, lug_convert, lug_evaluate1, lug_fconvert, lug_farray
 extern lug_create, lug_variable, lug_constant, lug_colon, lug_does, lug_immediate, lug_semicolon
-extern lug_dlsym_word, lug_host_const_word, lug_opcode_source_word, lug_dirent_type_word
+extern lug_dlsym_word, lug_host_const_word, lug_opcode_source_word, lug_dirent_type_word, lug_fault_trace_word
 extern __errno_location
 extern sinf, cosf, atan2f, powf, floorf, expf, logf, fminf, fmaxf
 
@@ -209,6 +209,11 @@ CODE ERRNO_INTERNAL
   DUPT
   call __errno_location
   movsxd TOS, dword [rax]
+  NEXT
+CODE FAULT_TRACE
+  DUPT
+  call lug_fault_trace_word
+  mov TOS, rax
   NEXT
 
 ; ---------------------------------------------------------------------------

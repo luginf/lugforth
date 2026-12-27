@@ -16,6 +16,7 @@
 
 #include <setjmp.h>
 #include <signal.h>
+#include <ucontext.h>
 
 static __thread jmp_buf g_forth_fault;
 static __thread int g_forth_signal;
@@ -44,7 +45,65 @@ static cell_t *forth_run_guarded(cell_t *rp) {
 
 static int g_faults_debug;
 
-static void forth_signal_handler(int sig) {
+// Where the program was when it faulted, for the error message (common/errors.fs): how many
+// addresses, the throw code, the addresses, innermost first. ip and rp live in registers whose
+// numbers the compiler chose, so they are looked for among the saved ones: rp is the nearest
+// address above the frame of catch, ip an address of the heap that follows the xt of the
+// primitive whose code holds the program counter. Nothing found, or another system or processor:
+// the message says what happened without saying where.
+#define TRACE_MAX 24   // trace-max of errors.fs
+#if defined(__linux__) && defined(__x86_64__)
+# define FAULT_REGS(m) (m)->gregs
+# define FAULT_NREGS 16   // r8 to r15, rdi, rsi, rbp, rbx, rdx, rax, rcx, rsp
+# define FAULT_PC(m) (m)->gregs[16]
+#elif defined(__linux__) && defined(__aarch64__)
+# define FAULT_REGS(m) (m)->regs
+# define FAULT_NREGS 31
+# define FAULT_PC(m) (m)->pc
+#elif defined(__linux__) && defined(__arm__)
+# define FAULT_REGS(m) &(m)->arm_r0
+# define FAULT_NREGS 15
+# define FAULT_PC(m) (m)->arm_pc
+#elif defined(__linux__) && defined(__i386__)
+# define FAULT_REGS(m) (m)->gregs
+# define FAULT_NREGS 12   // gs to eax: the segments are too small to pass for an address
+# define FAULT_PC(m) (m)->gregs[14]
+#endif
+static cell_t g_fault_trace[TRACE_MAX + 2];
+
+static void note_fault(cell_t code, void *context) {
+  g_fault_trace[0] = 0;
+  g_fault_trace[1] = code;
+#ifdef FAULT_REGS
+  if (!g_sys || !g_sys->throw_handler || !*g_sys->throw_handler) { return; }
+  mcontext_t *m = &((ucontext_t *) context)->uc_mcontext;
+  const cell_t *regs = (const cell_t *) FAULT_REGS(m);
+  uintptr_t pc = (uintptr_t) FAULT_PC(m), nearest = 1024;
+  cell_t n = 0;
+  cell_t *base = *g_sys->throw_handler;
+  cell_t *heap = g_sys->heap_start, *heap_end = g_sys->heap;
+  cell_t *rp = 0, *ip = 0;
+  const BUILTIN_WORD *last = g_sys->builtins;
+  while (last->name) { ++last; }
+  for (int i = 0; i < FAULT_NREGS; ++i) {
+    cell_t *r = (cell_t *) regs[i];
+    if ((cell_t) r & (sizeof(cell_t) - 1)) { continue; }
+    if (r >= base && r < base + g_sys->stack_cells && (!rp || r < rp)) { rp = r; continue; }
+    if (r > heap && r <= heap_end) {
+      cell_t xt = r[-1];
+      if (xt <= (cell_t) g_sys->builtins || xt >= (cell_t) last ||
+          (xt & (sizeof(cell_t) - 1))) { continue; }
+      uintptr_t into = pc - *(uintptr_t *) xt;
+      if (into < nearest) { nearest = into; ip = r; }
+    }
+  }
+  if (ip) { g_fault_trace[2 + n++] = (cell_t) ip; }
+  for (; rp && rp > base + 1 && n < TRACE_MAX; --rp) { g_fault_trace[2 + n++] = *rp; }
+  g_fault_trace[0] = n;
+#endif
+}
+
+static void forth_signal_handler(int sig, siginfo_t *info, void *context) {
   if (g_faults_debug) {  // LUGFORTH_FAULTS=1: say that a fault happened
     char m[] = "lugforth: fault, signal 00\n";
     m[24] = '0' + (sig / 10) % 10; m[25] = '0' + sig % 10;
@@ -57,6 +116,7 @@ static void forth_signal_handler(int sig) {
     case SIGFPE: g_forth_signal = -10; break;
     default: g_forth_signal = -256 - sig; break;
   }
+  note_fault(g_forth_signal, context);
   sigset_t ss;
   sigemptyset(&ss);
   sigprocmask(SIG_SETMASK, &ss, 0);
@@ -67,7 +127,8 @@ static void forth_faults_setup(void) {
   g_faults_debug = getenv("LUGFORTH_FAULTS") != 0;
   struct sigaction sa;
   memset(&sa, 0, sizeof(sa));
-  sa.sa_handler = forth_signal_handler;
+  sa.sa_sigaction = forth_signal_handler;
+  sa.sa_flags = SA_SIGINFO;
   sigaction(SIGSEGV, &sa, 0);
   sigaction(SIGBUS, &sa, 0);
   sigaction(SIGINT, &sa, 0);

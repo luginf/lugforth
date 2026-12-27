@@ -93,9 +93,8 @@ A few traps catch every newcomer to this system:
   definition), except on the smallest microcontroller builds;
 * on the web the cells have 32 bits: a fixed-point product goes through
   `*/`;
-* an `include` that stops with only "Error including: file" hides an
-  exception thrown inside the file: cut the file in two until the
-  failing line shows up.
+* an error names the words that were running, the last one called
+  first: `throw` copies the return stack before it unwinds it.
 
 ## What is left to do
 

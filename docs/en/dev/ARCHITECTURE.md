@@ -206,6 +206,24 @@ A comment inside `layer{ ... }layer` is read as names to move: a `\`
 there takes `\` itself out of `forth` (the Pi and DOS lists had one
 until 2026.12.03.1).
 
+### Error messages (`common/errors.fs`)
+
+`throw` runs a hook (`'throw-hook`) before it unwinds the return stack:
+`note-throw` copies the addresses above the frame of `catch` in a table,
+`fault-trace`. `quit` and `included` then print the text of the code
+and the words that hold these addresses (`definer`, the word of `see`),
+without those of `internals`. `rethrow` passes an error on without
+noting again: `evaluate`, `included` and `with-layers` use it.
+
+A fault (bad address, division by zero) goes from the signal handler
+to `catch` without running `throw`. In `ports/posix/faults.h` the
+handler fills the same table: it looks for `ip` and `rp` among the saved
+registers, as the compiler chooses which ones hold them. Checked on
+x86-64 with clang, gcc (the callers can be missing) and the assembly
+kernel; arm64, arm and i386 are written, not tried. The other ports, the
+Rust kernel and the Android app give the text of a fault, not the words.
+On the web a division by zero raises nothing.
+
 ### The `importation.py` Tool
 
 `tools/importation.py` is the build-time preprocessor. It:
