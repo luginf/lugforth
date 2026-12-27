@@ -106,7 +106,8 @@ create RECSTACK 0 , bl 2/ ( 16 no numbers yet ) cells allot
 
 ( Useful stack/heap words )
 : depth ( -- n ) sp@ sp0 - cell/ ;
-: fdepth ( -- n ) fp@ fp0 - 4 / ;
+fp@ 0 s>f fp@ swap - fdrop constant /float   ( the bytes of a float: 8 for a double, 4 for a single )
+: fdepth ( -- n ) fp@ fp0 - /float / ;
 : remaining ( -- n ) 'heap-start @ 'heap-size @ + 'heap @ - ;
 : used ( -- n ) 'heap @ sp@ 'stack-cells @ cells + - 28 + ;
 

@@ -14,8 +14,8 @@ Site: [luginf.github.io/lugforth](https://luginf.github.io/lugforth/) -
 > (John Hayes, Gerry Jackson) on the POSIX build, with no failure in its 12 word sets: Core
 > (with the extra Core tests), Core Extension, Block, Double-Number, Exception, Facility, File-Access,
 > Locals, Memory-Allocation, Programming-Tools, Search-Order and String. Its floating-point tests pass
-> too, but for three cases that need double floats (Lugforth's floats are single, 4 bytes). Check it
-> yourself with `ninja forth2012` (needs the network the first time).
+> too (the floats are doubles on 64-bit Linux, Termux and Android, singles elsewhere, where three
+> cases that need doubles fail). Check it yourself with `ninja forth2012` (needs the network the first time).
 
 ## Quick start
 

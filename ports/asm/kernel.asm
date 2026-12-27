@@ -301,12 +301,14 @@ CODE FPSTORE
   mov FSP, TOS
   DROPT
   NEXT
+CODE FLAT   ; the floats are single: F@ is SF@
 CODE FAT
   mov eax, [TOS]
   add FSP, 4
   mov [FSP], eax
   DROPT
   NEXT
+CODE FLSTORE
 CODE FSTORE
   mov eax, [FSP]
   mov [TOS], eax

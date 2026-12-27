@@ -36,7 +36,7 @@ static cell_t *forth_run(cell_t *init_rp) {
     return 0;
   }
   register cell_t *ip, *rp, *sp, tos, w;
-  register float *fp, ft;
+  register flt_t *fp, ft;
   rp = init_rp; UNPARK; FAULT_ENTRY; NEXT;
 #define Z(flags, name, op, code) OP_ ## op: { code; } NEXT;
   PLATFORM_OPCODE_LIST

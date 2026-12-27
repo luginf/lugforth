@@ -71,6 +71,50 @@ static int g_faults_debug;
 #endif
 static cell_t g_fault_trace[TRACE_MAX + 2];
 
+// A page that nothing may touch near the end of each of the three stacks: a word that calls
+// itself for ever, or a loop that never stops pushing, faults there and becomes a throw, instead
+// of running over the next stack and the dictionary. Nothing is checked at each call: it costs
+// no time. A few cells are left after the page, so that taking too much from the next stack
+// still reads plain memory (?stack tells it).
+#define GUARD_MARGIN 64
+static struct { char *start, *end; cell_t code; } g_guards[3] = {
+  { 0, 0, -44 }, { 0, 0, -5 }, { 0, 0, -3 },   // in the order of forth_init: floats, return, data
+};
+
+static void forth_guard_stacks(void) {
+  uintptr_t page = (uintptr_t) sysconf(_SC_PAGESIZE);
+  uintptr_t bytes = g_sys->stack_cells * sizeof(cell_t);
+  if (page * 4 > bytes) { return; }   // pages too large for these stacks
+  cell_t *stacks = g_sys->heap_start + sizeof(G_SYS) / sizeof(cell_t) + 4;   // see forth_init
+  for (int i = 0; i < 3; ++i) {
+    uintptr_t end = (uintptr_t) (stacks + (i + 1) * g_sys->stack_cells - GUARD_MARGIN);
+    end &= ~(page - 1);
+    if (mprotect((void *) (end - page), page, PROT_NONE) == 0) {
+      g_guards[i].start = (char *) (end - page);
+      g_guards[i].end = (char *) end;
+    }
+  }
+}
+
+static int guard_of(const void *a) {   // the stack whose guard page holds a, or -1
+  for (int i = 0; i < 3; ++i) {
+    if ((const char *) a >= g_guards[i].start && (const char *) a < g_guards[i].end) { return i; }
+  }
+  return -1;
+}
+
+static void note_place(cell_t code, cell_t *ip, cell_t *rp) {   // ip 0: not known
+  cell_t *base = g_sys->throw_handler ? *g_sys->throw_handler : 0;
+  cell_t n = 0;
+  // a return stack overflow happens on entering a word: ip is not in the caller any more, and the
+  // return stack says it all
+  if (code != -5) { g_fault_trace[2 + n++] = (cell_t) ip; }
+  if (rp && guard_of(rp) >= 0) { rp = (cell_t *) g_guards[guard_of(rp)].start - 1; }
+  for (; base && rp > base + 1 && n < TRACE_MAX; --rp) { g_fault_trace[2 + n++] = *rp; }
+  g_fault_trace[1] = code;
+  g_fault_trace[0] = n;
+}
+
 static void note_fault(cell_t code, void *context) {
   g_fault_trace[0] = 0;
   g_fault_trace[1] = code;
@@ -79,7 +123,6 @@ static void note_fault(cell_t code, void *context) {
   mcontext_t *m = &((ucontext_t *) context)->uc_mcontext;
   const cell_t *regs = (const cell_t *) FAULT_REGS(m);
   uintptr_t pc = (uintptr_t) FAULT_PC(m), nearest = 1024;
-  cell_t n = 0;
   cell_t *base = *g_sys->throw_handler;
   cell_t *heap = g_sys->heap_start, *heap_end = g_sys->heap;
   cell_t *rp = 0, *ip = 0;
@@ -89,17 +132,18 @@ static void note_fault(cell_t code, void *context) {
     cell_t *r = (cell_t *) regs[i];
     if ((cell_t) r & (sizeof(cell_t) - 1)) { continue; }
     if (r >= base && r < base + g_sys->stack_cells && (!rp || r < rp)) { rp = r; continue; }
-    if (r > heap && r <= heap_end) {
-      cell_t xt = r[-1];
+    // the compiler may fetch the next word before the primitive has done its work (arm64): the
+    // xt is then one cell further back
+    for (int back = 1; back <= 2; ++back) {
+      if (r <= heap + back || r > heap_end || guard_of(r - back) >= 0) { break; }
+      cell_t xt = r[-back];
       if (xt <= (cell_t) g_sys->builtins || xt >= (cell_t) last ||
           (xt & (sizeof(cell_t) - 1))) { continue; }
       uintptr_t into = pc - *(uintptr_t *) xt;
-      if (into < nearest) { nearest = into; ip = r; }
+      if (into < nearest) { nearest = into; ip = r - back + 1; }
     }
   }
-  if (ip) { g_fault_trace[2 + n++] = (cell_t) ip; }
-  for (; rp && rp > base + 1 && n < TRACE_MAX; --rp) { g_fault_trace[2 + n++] = *rp; }
-  g_fault_trace[0] = n;
+  if (ip || rp) { note_place(code, ip, rp); }
 #endif
 }
 
@@ -115,6 +159,9 @@ static void forth_signal_handler(int sig, siginfo_t *info, void *context) {
     case SIGINT: g_forth_signal = -28; break;
     case SIGFPE: g_forth_signal = -10; break;
     default: g_forth_signal = -256 - sig; break;
+  }
+  if ((sig == SIGSEGV || sig == SIGBUS) && guard_of(info->si_addr) >= 0) {
+    g_forth_signal = g_guards[guard_of(info->si_addr)].code;
   }
   note_fault(g_forth_signal, context);
   sigset_t ss;

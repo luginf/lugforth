@@ -55,6 +55,7 @@ e: check-highlevel-floats
   out: fconstant 
   out: fliteral 
   out: afliteral 
+  out: f, 
   out: sf, 
 ;e
 
@@ -296,6 +297,8 @@ e: check-tier0-opcodes
 e: check-float-opcodes
   out: FP@ 
   out: FP! 
+  out: F@ 
+  out: F! 
   out: SF@ 
   out: SF! 
   out: FDUP 
@@ -618,8 +621,6 @@ e: check-ansi-compat
   out: sfaligned 
   out: floats 
   out: float+ 
-  out: f! 
-  out: f@ 
   out: emit? 
   out: ekey>char 
   out: ekey? 

@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.27.2
+Lugforth v2026.12.27.3
 =:;============>>
 type 'info' for help
  ok
@@ -543,6 +543,12 @@ literals:
 4.000000  ok
 ```
 
+On a 64-bit Linux, Termux or Android a float has about 16 digits
+(double precision); in the browser and on the boards about 7 (single).
+`fvariable` with `f!` and `f@` keeps them all; `sf!` and `sf@` keep 7
+everywhere. Use one pair or the other on a variable, not both. `17
+set-precision` makes `f.` show more digits.
+
 Arrays of floats (4 bytes each, `sfloats` to index) have words in C
 that run over a whole array at once, much faster than a loop in Forth:
 `vfill v+ v- v* v/ vscale vaxpy vsqrt vclamp vdot vgather vscatter+`
@@ -636,6 +642,7 @@ and written with `open-file`, `read-line`, `write-file`, `delete-file`,
 | `ERROR: foo NOT FOUND!` | the word `foo` is not defined (typo, or not loaded yet) |
 | `STACK UNDERFLOW` | a word wanted more numbers than the stack held |
 | `ERROR: division by zero (-10) in half < squares` | what happened, its `throw` code, and where: in `half`, called by `squares` |
+| `ERROR: return stack overflow (-5) in r` | a word called itself too deep, most often without end: `: r recurse ;` (Linux, Termux) |
 | `ERROR: exception 99` | a `throw` with a number that has no text of its own |
 | `Error including: file, line 7` | an error stopped the loading of that file at this line |
 
@@ -3449,7 +3456,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 
 ## The `forth` vocabulary
 
-652 words. 61 are described by the reference pages, 184 by the notes, 212 are standard words the project leaves to the standard, 189 have only a stack comment or binding, 6 have no description yet.
+653 words. 61 are described by the reference pages, 184 by the notes, 210 are standard words the project leaves to the standard, 192 have only a stack comment or binding, 6 have no description yet.
 
 
 ### Arguments
@@ -3586,6 +3593,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `afliteral` | `( r -- )` | Compiles a float as a literal. Immediate. | P W | lugforth |
 | `F*` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
 | `F+` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `f,` | `( r -- )` |  | P W | lugforth |
 | `F-` | `( F: a b -- a-b )` | ANS. Primitive defined in C. | P W | forth |
 | `f.s` | `( -- )` | Print float stack. | P W | lugforth |
 | `F/` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
@@ -3922,11 +3930,11 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `evaluate` | `( a n -- )` | ANS. | P W | forth |
 | `EXECUTE` |  | ANS. Primitive defined in C. | P W | forth |
 | `exit` |  | ANS. Primitive defined in C. | P W | forth |
-| `f!` | `( r a -- )` | ANS. | P W | forth |
+| `F!` |  | ANS. Primitive defined in C. | P W | forth |
 | `F**` |  | ANS. Primitive defined in C. | P W | forth |
 | `f.` | `( r -- )` | ANS. | P W | forth |
 | `f>d` | `( r -- d )` | ANS. Within the range of a cell. | P W | forth |
-| `f@` | `( a -- r )` | ANS. | P W | forth |
+| `F@` |  | ANS. Primitive defined in C. | P W | forth |
 | `FABS` |  | ANS. Primitive defined in C. | P W | forth |
 | `facos` | `( r -- r' )` | ANS. | P W | forth |
 | `facosh` | `( r -- r' )` | ANS. | P W | forth |
@@ -4021,7 +4029,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `rename-file` | `( a n b m -- ior )` | ANS. | P - | forth |
 | `repeat` |  | ANS. | P W | forth |
 | `replaces` | `( a1 n1 a2 n2 -- )` | ANS. Gives the name a2 n2 the text a1 n1, for SUBSTITUTE. | P W | forth |
-| `represent` | `( a u -- n flag1 flag2 )` | ANS. The u first digits of r rounded (a tie to even), its exponent n (r = 0.ddd x 10^n), its sign and whether it is a number. Past 7 digits the digits are 0: a single float holds about 7, and the integer of 8 or 9 digits made from it in a single float would already be wrong. | P W | forth |
+| `represent` | `( a u -- n flag1 flag2 )` | ANS. The u first digits of r rounded (a tie to even), its exponent n (r = 0.ddd x 10^n), its sign and whether it is a number. Past the digits that a float holds, 7 for a single and 16 for a double, the digits are 0. | P W | forth |
 | `required` | `( a n -- )` | ANS. | P - | forth |
 | `resize` | `( a n -- a ior )` | ANS. | P - | forth |
 | `resize-file` | `( ud fh -- ior )` | ANS. | P - | forth |
@@ -4231,6 +4239,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | Word | Stack | What it does | P |
 |------|-------|--------------|---|
 | `#f+s` | `( r -- )` |  | P |
+| `#places` | `( u -- u' )` | the digits after the point, and the point: u' is what is left | P |
 | `$@` |  |  | P |
 | `$copy` | `( a n -- a' n )` |  | P |
 | `$place` | `( a n -- )` |  | P |
@@ -4278,10 +4287,12 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `.error` | `( n -- )` |  | P |
 | `.where` | `( n -- )` | the words that were running at the throw n, the last one called first | P |
 | `.why` | `( n -- )` |  | P |
+| `/float` |  |  | P |
 | `0` |  |  | P |
 | `0BRANCH` |  | Primitive defined in C. | P |
 | `1` |  |  | P |
 | `10^n` | `( k -- u )` |  | P |
+| `10^places` | `( -- u )` |  | P |
 | `2^cell` | `( -- r )` |  | P |
 | `2value-sample` |  |  | P |
 | `:}?` | `( a n -- f )` |  | P |
@@ -4294,6 +4305,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `?room` |  |  | P |
 | `?see-flags` |  |  | P |
 | `?stack` |  |  | P |
+| `?where` | `( -- )` |  | P |
 | `@line` | `( n -- )` |  | P |
 | `[SKIP]` |  |  | P |
 | `[SKIP]'` |  |  | P |
@@ -4302,7 +4314,6 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `arrow` |  |  | P |
 | `autoexec` |  |  | P |
 | `banner-hidden` |  |  | P |
-| `bits-df` | `( u -- )` |  | P |
 | `block-data` |  |  | P |
 | `block-dirty` |  |  | P |
 | `boot-prompt` |  |  | P |
@@ -4375,13 +4386,6 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `default-prompt` |  |  | P |
 | `default-remember-filename` |  |  | P |
 | `definer` | `( a -- xt \| 0 )` | the colon definition that holds this address | P |
-| `df-bits` | `( F: r -- )` |  | P |
-| `df-e` |  |  | P |
-| `df-m` |  |  | P |
-| `df-round?` | `( m rest half -- f )` | the rest past the kept bits rounds m up: to the nearest, a tie to even | P |
-| `df-s` |  |  | P |
-| `df-tiny` | `( -- u )` | below the smallest normal single: a subnormal single or zero | P |
-| `df-x` |  |  | P |
 | `digit` | `( u -- c )` |  | P |
 | `digit-at` | `( a n -- d -1 \| 0 )` |  | P |
 | `digit-char` | `( n -- ch )` | The character of a digit 0 to 35: 0-9 then A-Z. | P |
@@ -4430,14 +4434,16 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `evaluate-lines` | `( a n fh -- )` | the text a n, one line at a time: SOURCE is the line being read | P |
 | `EVALUATE1` | `( -- )` | Primitive defined in C. | P |
 | `explain-throw` |  |  | P |
-| `f*10^` | `( n -- )` | in two steps past 10^30, where 10^n alone would overflow | P |
+| `f*10^` | `( n -- )` | in steps past 10^30, where 10^n alone could overflow | P |
 | `f10^` | `( n -- )` | 10 to the power n, read as the text 1En: the nearest float | P |
+| `f>s-near` | `( r -- n )` | to the nearest integer | P |
 | `fault-trace` |  |  | P |
 | `fbuf` |  |  | P |
 | `fbuf#` |  |  | P |
 | `fbuf-c` | `( i -- c )` |  | P |
 | `fdir` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
-| `fexp10` | `( r -- r' n )` |  | P |
+| `fexp10` | `( r -- r' n )` | r' from 1 up to 10; the power of ten in one step, not one digit at a time | P |
+| `fexponent` | `( r -- n )` |  | P |
 | `file-end` |  |  | P |
 | `fill32` | `( a n v )` | 4 bytes each: l!, not ! | P |
 | `first-lines` | `( a n -- )` | the first lines of a text, and how many there are | P |
@@ -4460,6 +4466,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `fl-step` | `( x y -- )` |  | P |
 | `fl-target` |  |  | P |
 | `fl-w` |  |  | P |
+| `float-digits` |  |  | P |
 | `flood-fill` | `( x y w h -- )` | the area of the color at x y, inside w h, through flood-get and flood-span | P |
 | `flood-get` | `( x y -- $rrggbb )` | Deferred: how `flood-fill` reads a pixel (each sdl2.fs points it at its own reading before `paint`). | P |
 | `flood-span` | `( x y w -- )` | Deferred: how `flood-fill` fills a run of w pixels (`hline` in each sdl2.fs). | P |
@@ -4508,6 +4515,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `indent+!` | `( n -- )` |  | P |
 | `input-buffer` |  |  | P |
 | `input-limit` |  | Constant, 200. | P |
+| `int-max` | `( -- r )` |  | P |
 | `internal?` | `( xt -- f )` | the words of the interpreter itself, of no use to the reader | P |
 | `internalized` |  |  | P |
 | `internals-builtins` |  |  | P |
@@ -4789,6 +4797,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `pg-type` | `( a n -- )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
 | `pg-wait` | `( -- c )` | Internal helper of the pager (common/pager.fs), which stops the output of a typed line at each screenful. Not meant to be called. | P |
 | `pl` | `( a n -- )` | Prints the text a n on the next row of the outline in writhdeck. | P |
+| `places` | `( -- n )` |  | P |
+| `places-max` |  |  | P |
 | `pm-start` |  |  | P |
 | `pool` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
 | `pool-cnt` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
@@ -4815,6 +4825,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `restore-name` | `( a n -- )` | Restore a snapshot from a file. | P |
 | `rethrow` | `( n -- )` | pass on what catch gave: the words noted by the first throw stay | P |
 | `return-word` | `( x -- xt \| 0 )` | the word that x returns to; the return stack holds loop counters too | P |
+| `rounds-to-10?` | `( r -- f )` |  | P |
 | `run-lines` |  |  | P |
 | `S>FLOAT?` |  |  | P |
 | `S>NUMBER?` | `( a n -- n f \| 0 )` |  | P |
@@ -5724,6 +5735,14 @@ Words that run at the same time on several cores, and their messages (`lib/pthre
 | Word | Stack | What it does | W |
 |------|-------|--------------|---|
 | `abc-parser` | `( -- )` | The source of the reader of ABC notation (lib/abc.fs), a string compiled when `sdl2-abc` or `abc` is first used. | W |
+| `bits-df` | `( u -- )` |  | W |
+| `df-bits` | `( F: r -- )` |  | W |
+| `df-e` |  |  | W |
+| `df-m` |  |  | W |
+| `df-round?` | `( m rest half -- f )` | the rest past the kept bits rounds m up: to the nearest, a tie to even | W |
+| `df-s` |  |  | W |
+| `df-tiny` | `( -- u )` | below the smallest normal single: a subnormal single or zero | W |
+| `df-x` |  |  | W |
 | `web-boot` | `( -- )` | The boot prompt hook of the web build: a page with no Forth script starts with the layers of a bare lugforth (forth, shell, apps). See `ports/web/layers_start.fs`. | W |
 
 # Under the hood

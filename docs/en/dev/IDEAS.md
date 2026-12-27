@@ -796,25 +796,12 @@ Then: `ninja posix`, `ninja web`, `make -C examples smoke` and
 `test-ports`, `make -C ports/iup test`, `make -C ports/termux test`,
 `make -C ports/gforth test`.
 
-## Double precision floats (2026-12-27, prototype measured, not done)
+## Double precision floats (2026-12-27, done on 64-bit POSIX)
 
-The floats are single (about 7 digits). A prototype of the POSIX build
-with doubles on the float stack: 9 files, about 100 lines. The memory
-words split as in the standard: `sf@ sf! sfloats` stay 4 bytes (SDL2,
-GL, the array words `v+`...), `f@ f! floats fvariable fvalue fconstant`
-and the literals take 8, `df@ df!` become plain copies.
-
-- Precision: `0.1e 0.2e f+` gives 0.30000000000000004, and `16777217e
-  f>s` is exact (a single cannot hold it).
-- Speed, milliseconds, 3 runs: `f* f+` in a loop 92 against 92 to 106;
-  `sf@ f* sf!` 157 against 204 to 234; `fsin fsqrt` 58 against 85 to 97.
-- `common/all_tests.fs`: 5 tests out of 330 to look at (`df@ df!`, the
-  largest float, the list of the standard words).
-- `test-ports` stops at `cloth_tests.fs` (check 37); what follows it was
-  not run. `make smoke` fails on no other example than without doubles.
-
-What is left is the real work: the literal takes two cells where a cell
-has 32 bits (web, DOS, ESP32, GBA), the web, assembly and Rust kernels
-have their own float code, and a program that mixes `f!` and `sf@` on
-the same variable breaks. The ESP32 computes singles in hardware and
-doubles in software: keep singles there and on the small boards.
+Done for `ports/posix` (Linux, Termux) and the Android app where a cell
+has 64 bits: see "Floats" in ARCHITECTURE.md. Left single: the web, the
+boards, DOS, 32-bit ARM, Windows, EFI, Raspberry Pi, the assembly and
+Rust kernels. To give doubles to another 64-bit port, define
+`LUGFORTH_DOUBLE_FLOATS` before `common/primitives.h`; the port needs
+`strtod`. With 32-bit cells a literal would take two cells (`DOFLIT`,
+`see`, `afliteral`): not written.

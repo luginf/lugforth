@@ -56,11 +56,12 @@ DEFINED? fault-trace 0= [IF] create fault-trace trace-max 2 + cells allot [THEN]
      -37 of s" file error" endof
      -38 of s" file or library not found" endof
      -39 of s" unexpected end of file" endof
+     -44 of s" floating-point stack overflow" endof
      -59 of s" out of memory" endof
      >r 0 0 r>
    endcase ;
 : error-said? ( n -- f )   \ abort says nothing, abort" ?stack and notfound have already spoken
-   dup -4 0 within swap -13 = or ;
+   dup -1 = over -2 = or over -4 = or swap -13 = or ;
 : code. ( n -- )   base @ swap decimal str type base ! ;
 DEFINED? posix [IF] also posix [THEN]
 : .error ( n -- )
@@ -85,8 +86,11 @@ DEFINED? posix [IF] previous [THEN]
    dup cell-mask and over 'heap-start @ here within 0= or if drop 0 exit then
    dup cell - @ known-xt? 0= if drop 0 exit then
    cell - definer dup if dup internal? if drop 0 then then ;
+: ?where ( -- )   ."  in ?" ;
 : (.where) ( -- )
-   0 0 fault-trace @ 0 ?do   ( last shown )
+   0 0   \ a fault whose place was not found, only what called it: the first address is 0
+   fault-trace @ if fault-trace 2 cells + @ 0= if ?where 2drop 0 1 then then
+   fault-trace @ 0 ?do   ( last shown )
      fault-trace i 2 + cells + @ return-word
      dup 0= over 4 pick = or if drop else   \ a word that calls itself is named once
        over 0= if ."  in " else ."  < " then

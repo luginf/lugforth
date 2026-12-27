@@ -61,7 +61,8 @@ ys middle at sf@ 0.25e f> 12 check
 ( a fall of 5 s with a finer mesh stays sane too )
 20 cloth-side!  300 fall  survey  sane 15 check  most sf@ 5e f< 16 check
 
-( the two ways to compute a step give the same cloth )
+( the two ways to compute a step give the same cloth, but for the rounding: the words on arrays
+  compute in singles, the others in doubles on a 64-bit Lugforth )
 [defined] cloth-step-arrays [if]
 max-points sfarray x2   max-points sfarray y2   max-points sfarray z2
 fvariable gap
@@ -76,8 +77,8 @@ fvariable gap
 : both-ways ( side frames -- F: r )
   over cloth-side!  ['] cloth-step-forth is cloth-step  dup fall  keep
   swap cloth-side!  ['] cloth-step-arrays is cloth-step  fall  apart ;
-10 60 both-ways 1e-3 f< 17 check
-12 30 both-ways 1e-3 f< 18 check
+10 60 both-ways 2e-3 f< 17 check
+12 30 both-ways 2e-3 f< 18 check
 ( the arrays alone: a larger cloth, a whole fall, stays sane )
 max-side 40 > [if] 64 [else] 40 [then] cloth-side!  300 fall  survey  sane 19 check  most sf@ 5e f< 20 check
 
@@ -92,15 +93,15 @@ max-side 40 > [if] 64 [else] 40 [then] cloth-side!  300 fall  survey  sane 19 ch
 ( each shape: the two ways agree, and a fall of 5 s stays sane )
 : shape-fall ( shape -- )
   to shape  20 cloth-side!  300 fall  survey  sane 32 check  most sf@ 5e f< 33 check ;
-1 to shape  10 60 both-ways 1e-3 f< 34 check  1 shape-fall  ys middle at sf@ 0.25e f> 35 check
-2 to shape  10 60 both-ways 1e-3 f< 36 check  2 shape-fall
-3 to shape  10 60 both-ways 1e-3 f< 37 check  3 shape-fall
-4 to shape  10 60 both-ways 1e-3 f< 38 check  4 shape-fall  ys middle at sf@ -0.2e f> 39 check
+1 to shape  10 60 both-ways 2e-3 f< 34 check  1 shape-fall  ys middle at sf@ 0.25e f> 35 check
+2 to shape  10 60 both-ways 2e-3 f< 36 check  2 shape-fall
+3 to shape  10 60 both-ways 2e-3 f< 37 check  3 shape-fall
+4 to shape  10 60 both-ways 2e-3 f< 38 check  4 shape-fall  ys middle at sf@ -0.2e f> 39 check
 ( a shape moved: both ways still agree; the cube 0.9 m away lets the middle fall to the floor )
-1 to shape  0.25e shape-x sf!  -0.15e shape-z sf!  10 60 both-ways 1e-3 f< 40 check
+1 to shape  0.25e shape-x sf!  -0.15e shape-z sf!  10 60 both-ways 2e-3 f< 40 check
 0.9e shape-x sf!  0e shape-z sf!  20 cloth-side!  120 fall  survey  sane 41 check
 ys middle at sf@ -0.5e f< 42 check
--2e -2e move-shape  shape-x sf@ -0.9e f= shape-z sf@ -0.9e f= and 43 check
+-2e -2e move-shape  shape-x sf@ 0.9e f+ fabs 1e-5 f<  shape-z sf@ 0.9e f+ fabs 1e-5 f< and 43 check
 0e shape-x sf!  0e shape-z sf!  0 to shape
 [then]
 

@@ -18,7 +18,7 @@ NASM ?= nasm
 # g++, not clang: faults.h then puts its setjmp outside forth_run, which the assembly needs.
 ASM_CXX ?= g++
 FLAGS := -O2 -I ports/asm -I . -I out -std=c++11 -fwrapv -Wall -Werror -Wno-unused-function -no-pie -s \
-         -fno-exceptions -fno-stack-protector -fomit-frame-pointer -DLUGFORTH_MINIMAL -DLUGFORTH_NO_SEE_SOURCE
+         -fno-exceptions -fno-stack-protector -fomit-frame-pointer -DLUGFORTH_MINIMAL -DLUGFORTH_NO_SEE_SOURCE -DLUGFORTH_SINGLE_FLOATS
 BOOT := $(ROOT)/out/gen/posix_boot.h
 MINI_BOOT := $(ROOT)/out/gen/posix_mini_boot.h
 SOURCES := common/interp.h Makefile $(ROOT)/ports/posix/main.c $(wildcard $(ROOT)/common/*.h $(ROOT)/ports/posix/*.h)

@@ -593,8 +593,8 @@ hand found, and 2026.12.23.8 fixed:
   `REPRESENT` gives 7 exact digits, then zeros: the integer of 8 or 9
   digits made in a single float is already wrong.
 
-Three failures stay, written in `tools/forth2012_fp.fs`, all from
-single floats: `d>f f>d` of 52 bits, `1.00005E` read as 1.0000499, and
+With doubles (64-bit POSIX, since 2026-12-27) every test passes. With
+singles three failures stay, written in `tools/forth2012_fp.fs`: `d>f f>d` of 52 bits, `1.00005E` read as 1.0000499, and
 `1.00000005960464477550e0`, 1e-19 above a tie between two singles: the
 double it is read into lands on the tie, which goes to even. gforth
 (doubles) passes all three.

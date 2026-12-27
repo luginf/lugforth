@@ -159,7 +159,7 @@ defer edit-accept   ' accept is edit-accept
 ( Stack Guards )
 sp0 'stack-cells @ 2 3 */ cells + constant sp-limit
 : ?stack   sp@ sp0 < if ." STACK UNDERFLOW " -4 throw then
-           sp-limit sp@ < if ." STACK OVERFLOW " -3 throw then ;
+           sp-limit sp@ < if -3 throw then ;
 
 ( REPL )
 : default-prompt   ."  ok" cr raw.s ;  ' default-prompt is prompt

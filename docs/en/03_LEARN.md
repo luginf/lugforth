@@ -11,7 +11,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.27.2
+Lugforth v2026.12.27.3
 =:;============>>
 type 'info' for help
  ok
@@ -454,6 +454,12 @@ literals:
 4.000000  ok
 ```
 
+On a 64-bit Linux, Termux or Android a float has about 16 digits
+(double precision); in the browser and on the boards about 7 (single).
+`fvariable` with `f!` and `f@` keeps them all; `sf!` and `sf@` keep 7
+everywhere. Use one pair or the other on a variable, not both. `17
+set-precision` makes `f.` show more digits.
+
 Arrays of floats (4 bytes each, `sfloats` to index) have words in C
 that run over a whole array at once, much faster than a loop in Forth:
 `vfill v+ v- v* v/ vscale vaxpy vsqrt vclamp vdot vgather vscatter+`
@@ -547,6 +553,7 @@ and written with `open-file`, `read-line`, `write-file`, `delete-file`,
 | `ERROR: foo NOT FOUND!` | the word `foo` is not defined (typo, or not loaded yet) |
 | `STACK UNDERFLOW` | a word wanted more numbers than the stack held |
 | `ERROR: division by zero (-10) in half < squares` | what happened, its `throw` code, and where: in `half`, called by `squares` |
+| `ERROR: return stack overflow (-5) in r` | a word called itself too deep, most often without end: `: r recurse ;` (Linux, Termux) |
 | `ERROR: exception 99` | a `throw` with a number that has no text of its own |
 | `Error including: file, line 7` | an error stopped the loading of that file at this line |
 

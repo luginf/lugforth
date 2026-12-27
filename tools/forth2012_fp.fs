@@ -19,9 +19,9 @@
 \   lugforth -e ': fp-dir s" SUITE/src/fp/" ;' -e 'include tools/forth2012_fp.fs'
 \
 \ Each file must give the number of errors written below: 0, but for three
-\ cases the single floats of Lugforth cannot pass. The last line says
-\ "forth2012 fp: all pass" or "forth2012 fp: FAILED". gforth runs it too (its
-\ floats are doubles: it passes those three and so ends with FAILED).
+\ cases that single floats cannot pass (the 32-bit builds, the web). The last line says
+\ "forth2012 fp: all pass" or "forth2012 fp: FAILED". The floats of a 64-bit Lugforth on
+\ Linux are doubles, as those of gforth: no error is expected there.
 \ paranoia.4th is not run: with single floats it hunts for the overflow
 \ threshold for minutes.
 
@@ -40,6 +40,7 @@ variable fp-errors
 ' error1 error-xt !
 
 variable fp-bad
+: single-floats? ( -- f )   1 floats 4 = ;
 : fp-run ( known a n -- )
    0 fp-errors !  cr ." === " 2dup type cr
    fp-file ['] included catch decimal
@@ -54,9 +55,9 @@ variable fp-bad
 0 s" to-float-test.4th" fp-run
 \ 1.00000005960464477550e0 lies 1e-19 above a tie between two singles:
 \ the double the text is read into rounds it onto the tie, then to even.
-1 s" fpio-test.4th" fp-run
+single-floats? 1 and s" fpio-test.4th" fp-run
 \ d>f f>d of 52 bits, and 1.00005E read as 1.0000499 (a 5e-5 tolerance).
-2 s" ak-fp-test.fth" fp-run
+single-floats? 2 and s" ak-fp-test.fth" fp-run
 
 cr fp-bad @ [if] .( forth2012 fp: FAILED) [else] .( forth2012 fp: all pass) [then] cr
 bye

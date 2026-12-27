@@ -12,13 +12,16 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
+forth definitions internals
+
 : sf, ( r -- ) here sf! sfloat allot ;
 
-: afliteral ( r -- ) ['] DOFLIT , sf, align ;
+: f, ( r -- ) here f! /float allot ;
+: afliteral ( r -- ) ['] DOFLIT , f, align ;
 : fliteral   afliteral ; immediate
 
-: fconstant ( r "name" ) create sf, align does> sf@ ;
-: fvariable ( "name" ) create sfloat allot align ;
+: fconstant ( r "name" ) create f, align does> f@ ;
+: fvariable ( "name" ) create /float allot align ;
 
 6 value precision
 : set-precision ( n -- ) to precision ;
@@ -36,14 +39,29 @@ also recognizers definitions
 previous definitions
 
 internals definitions
-: #f+s ( r -- ) fdup precision for aft 10e f* then next
-                precision for aft fdup f>s 10 mod [char] 0 + hold 0.1e f* then next
-                [char] . hold fdrop f>s 0 #s ;
+: f>s-near ( r -- n )   ( to the nearest integer )
+  fdup f>s dup s>f f- 0.5e f< 0= if 1+ then ;
+cell 8 = [IF] 18 [ELSE] 9 [THEN] constant places-max   ( the powers of ten that a cell holds )
+: places ( -- n ) precision 0 max places-max min ;
+: 10^places ( -- u ) 1 places for aft 10 * then next ;
+( the largest value that goes through one integer: past 2^30 a single is too coarse for its last digits )
+: int-max ( -- r ) 1 /float 8 * 2 - lshift s>f ;
+: #places ( u -- u' )   ( the digits after the point, and the point: u' is what is left )
+  precision places - 0 max for aft [char] 0 hold then next
+  places for aft 10 /mod swap [char] 0 + hold then next  [char] . hold ;
+( r is rounded to the last digit shown. All the digits go through one integer when it fits; )
+( past that, the integer part is apart from the others. )
+: #f+s ( r -- ) fdup 10^places s>f f* fdup int-max f< if
+    fnip f>s-near #places
+  else
+    fdrop fdup f>s dup s>f f- 10^places s>f f* f>s-near
+    dup 10^places = if drop 1+ 0 then  #places drop
+  then 0 #s ;
 forth definitions internals
 : #fs ( r -- ) fdup f0< if fnegate #f+s [char] - hold else #f+s then ;
 : f. ( r -- ) <# #fs #> type space ;
 internals definitions
-: rawf.s   fdepth 0 max for aft fp@ r@ sfloats - sf@ f. then next ;
+: rawf.s   fdepth 0 max for aft fp@ r@ /float * - f@ f. then next ;
 : default-fprompt default-prompt fdepth if ."  F: " rawf.s then ;
 ' default-fprompt is prompt
 forth definitions internals

@@ -297,6 +297,8 @@ prims! {
     p_doflit [I, "DOFLIT"] |r| { r.fpush(*(r.ip as *const f32)); r.ip = r.ip.add(1); }
     p_fpat [L, "FP@"] |r| { r.push(r.fp as Cell); }
     p_fpstore [L, "FP!"] |r| { r.fp = r.t as *mut f32; r.drop1(); }
+    p_fat [F, "F@"] |r| { r.fpush((r.t as *const f32).read_unaligned()); r.drop1(); }
+    p_fstore [F, "F!"] |r| { let v = r.fpop(); (r.t as *mut f32).write_unaligned(v); r.drop1(); }
     p_sfat [F, "SF@"] |r| { r.fpush((r.t as *const f32).read_unaligned()); r.drop1(); }
     p_sfstore [F, "SF!"] |r| { let v = r.fpop(); (r.t as *mut f32).write_unaligned(v); r.drop1(); }
     p_fdup [F, "FDUP"] |r| { r.fpush(r.f(0)); }

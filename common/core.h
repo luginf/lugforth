@@ -83,10 +83,47 @@ static cell_t convert(const char *pos, cell_t n, cell_t base, cell_t *ret) {
 }
 
 // The text of a float literal: [sign] digits [. digits0] | [sign] . digits, then
-// e or E, [sign], digits0 (Forth 2012, 12.3.7). The digits are gathered in a
-// double and scaled by a power of ten in double, then rounded once to a float:
-// the float nearest to the text, as strtof gives it (but for a rare double rounding).
-static cell_t fconvert(const char *pos, cell_t n, float *ret) {
+// e or E, [sign], digits0 (Forth 2012, 12.3.7).
+#ifdef FLOATS_ARE_DOUBLES
+// The digits go to strtod without their point, which depends on the locale: 3.14e0 is given as
+// 314e-2. Past DIGITS_MAX digits, a last 1 stands for all those left out (they only tell on
+// which side of a tie the number is).
+#include <stdlib.h>
+#include <stdio.h>
+#define DIGITS_MAX 800
+static cell_t fconvert(const char *pos, cell_t n, flt_t *ret) {
+  const char *end = pos + n;
+  cell_t negate = 0, digits = 0, exp_negate = 0, e = 0, scale = 0, kept = 0, more = 0, point = 0;
+  char text[DIGITS_MAX + 32];
+  *ret = 0;
+  if (pos < end && (*pos == '-' || *pos == '+')) { negate = *pos == '-'; ++pos; }
+  for (; pos < end && ((*pos >= '0' && *pos <= '9') || (*pos == '.' && !point)); ++pos) {
+    if (*pos == '.') { point = 1; continue; }
+    ++digits;
+    if (kept == DIGITS_MAX) { more |= *pos != '0'; scale += !point; continue; }
+    if (kept || *pos != '0') { text[kept++] = *pos; }
+    scale -= point;
+  }
+  if (!digits) { return 0; }
+  if (pos >= end || (*pos != 'e' && *pos != 'E')) { return 0; }  // must have E
+  ++pos;
+  if (pos < end && (*pos == '-' || *pos == '+')) { exp_negate = *pos == '-'; ++pos; }
+  for (; pos < end && *pos >= '0' && *pos <= '9'; ++pos) {
+    if (e <= 400) { e = e * 10 + (*pos - '0'); }
+  }
+  if (pos != end || e > 400) { return 0; }
+  scale += exp_negate ? -e : e;
+  if (more) { text[kept++] = '1'; --scale; }
+  if (!kept) { text[kept++] = '0'; }
+  snprintf(text + kept, sizeof(text) - kept, "e%ld", (long) scale);
+  *ret = strtod(text, 0);
+  if (negate) { *ret = -*ret; }
+  return -1;
+}
+#else
+// The digits are gathered in a double and scaled by a power of ten in double, then rounded once
+// to a float: the float nearest to the text, as strtof gives it (but for a rare double rounding).
+static cell_t fconvert(const char *pos, cell_t n, flt_t *ret) {
   const char *end = pos + n;
   cell_t negate = 0, digits = 0, exp_negate = 0, e = 0, scale = 0, k;
   double m = 0, p = 1;
@@ -114,13 +151,14 @@ static cell_t fconvert(const char *pos, cell_t n, float *ret) {
   *ret = (float) (negate ? -m : m);
   return -1;
 }
+#endif
 
 // The words on arrays of floats (vfill v+ v- v* v/ vscale vaxpy vsqrt vclamp
 // vdot vgather vscatter+): the loops in C, one case a word, numbered as in
 // FARRAY of primitives.h. sp holds their cells (n on top), fp their floats.
 // Gives sp once the cells are taken; the floats are moved by the entry.
 // The web has the same in JavaScript (Farray, ports/web/web.template.js).
-static cell_t *farray(cell_t k, cell_t *sp, float *fp) {
+static cell_t *farray(cell_t k, cell_t *sp, flt_t *fp) {
   cell_t n = sp[0], i;
   float *a, *b, *c, s;
   cell_t *idx;
@@ -157,9 +195,8 @@ static cell_t *farray(cell_t k, cell_t *sp, float *fp) {
     return sp - 3;
   case 9:  // vdot ( a b n -- F: r )
     a = (float *) sp[-2]; b = (float *) sp[-1];
-    s = 0;
-    for (i = 0; i < n; ++i) { s += a[i] * b[i]; }
-    *fp = s;
+    *fp = 0;
+    for (i = 0; i < n; ++i) { *fp += (flt_t) a[i] * b[i]; }
     return sp - 3;
   case 10: case 11:  // vgather vscatter+ ( src idx dst n -- )
     a = (float *) sp[-3]; idx = (cell_t *) sp[-2]; c = (float *) sp[-1];
@@ -244,7 +281,7 @@ static cell_t parse(cell_t sep, cell_t *ret) {
 static cell_t *evaluate1(cell_t *rp) {
   cell_t call = 0;
   cell_t tos, *sp, *ip;
-  float *fp;
+  flt_t *fp;
   UNPARK;
   cell_t name;
   cell_t len = parse(' ', &name);
@@ -285,7 +322,7 @@ static void forth_init(int argc, char *argv[],
   g_sys->heap += 4;  // Leave a little room.
 
   // Allocate stacks.
-  float *fp = (float *) (g_sys->heap + 1); g_sys->heap += STACK_CELLS;
+  flt_t *fp = (flt_t *) (g_sys->heap + 1); g_sys->heap += STACK_CELLS;
   cell_t *rp = g_sys->heap + 1; g_sys->heap += STACK_CELLS;
   cell_t *sp = g_sys->heap + 1; g_sys->heap += STACK_CELLS;
 

@@ -84,3 +84,18 @@ e: test-error-line
   error-line @ 5 =assert
 ;e
 [THEN]
+
+\ A stack that fills up is a throw, not a crash, and Lugforth goes on (ports/posix/faults.h)
+\ fault-trace is a primitive only in the kernels that have these guards: elsewhere this would hang.
+also internals  ' fault-trace >flags BUILTIN_MARK and  previous [IF]
+e: test-endless-recursion
+  : err-r recurse 1 ;
+  ' err-r catch -5 =assert
+  : err-i begin 1 again ;
+  ' err-i catch -3 =assert
+  : err-f begin 1e again ;
+  ' err-f catch -44 =assert
+  : err-a dup if 1- recurse 1 drop then ;   \ deep, but it ends
+  5000 err-a 0 =assert
+;e
+[THEN]
