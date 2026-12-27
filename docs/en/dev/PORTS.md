@@ -120,6 +120,14 @@ the phone taught:
   usual font, or the lines have different heights.
 - In a light page the empty part of a progress bar cannot be seen: a
   slider is between two buttons.
+- A menu is a panel over the page, in the same window, placed under the
+  button by its margins (2026-12-27): Android puts a dialog in the
+  middle of the screen and the plugin cannot say otherwise. The root of
+  a window with a menu bar is a `FrameLayout`: the page, then the menu.
+  `setBackgroundColor` only tints a background that exists: a button
+  without text is behind the lines. The lists of the choices and the
+  questions are still dialogs. Seen in the emulator (Android 11) with
+  Termux:GUI built from its sources, light, dark and turned.
 - A function missing here (`lug_area`) must not be exported: `ui.fs`
   then says so, or has a fallback.
 

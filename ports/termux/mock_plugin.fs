@@ -22,6 +22,7 @@ lib-needs termux_gui
 also posix also sockets also internals also termux-internals also termux-gui-internals definitions
 
 variable mk-id   100 mk-id !
+variable mk-line   0 mk-line !   \ the last text that begins with !, a line of a menu
 variable mk-aid   0 mk-aid !   \ the next window: 0, 1...
 \ MOCK_PLAY=1, for the ui words: it plays the user. A button "!..." is clicked when it is
 \ made, an entry "!" gets the text typed, a view that asks for touches gets a finger
@@ -52,8 +53,12 @@ z" MOCK_PLAY" lib-getenv constant mk-play
    s" touch" mk-does s\" ,\"action\":\"up\",\"pointers\":[{\"x\":12,\"y\":22,\"id\":0}]}}" mk-end ;
 : mk-user ( -- )   \ after the answer to a call
    s" sendTouchEvent" mk-is? if mk-finger exit then
+   s" sendClickEvent" mk-is? if s" id" mk-param json-number dup mk-line @ = if
+     s" click" mk-does s" }}" mk-end else drop then exit then
    s" text" mk-param dup if json-text else 2drop s" " then  dup 0= if 2drop exit then
+   2dup s" ☰" compare 0= if 2drop mk-id @ s" click" mk-does s" }}" mk-end exit then
    drop c@ [char] ! <> if exit then
+   s" createTextView" mk-is? if mk-id @ mk-line ! exit then
    s" createButton" mk-is? if mk-id @ s" click" mk-does s" }}" mk-end exit then
    s" createEditText" mk-is? if mk-id @ s" text" mk-does s\" ,\"text\":\"typed \\u00e9\\u003c\"}}" mk-end then ;
 : mk-one ( -- )
@@ -64,6 +69,7 @@ z" MOCK_PLAY" lib-getenv constant mk-play
      mk-aid @ s" create" mk-life  mk-aid @ s" resume" mk-life  1 mk-aid +! exit then
    s" finishActivity" mk-is? if s" aid" mk-param json-number s" destroy" mk-life exit then
    s" getDimensions" mk-is? if s" [100,200]" mk-answer exit then
+   s" getScrollPosition" mk-is? if s" [0,55]" mk-answer exit then
    s" addBuffer" mk-is? if -1 mk-answer# exit then   \ no shared memory here
    s" getVersion" mk-is? if s" 7" mk-answer
      s\" {\"type\":\"invalidMethod\",\"value\":\"invalid method\"}" mk-event exit then

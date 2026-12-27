@@ -78,6 +78,8 @@ typedef struct {
   char title[256];
   Widget *page, *bar, *boxes[DEPTH], *menus[DEPTH], *canvas;
   int box_top, menu_top, menu_view;
+  int root, scroller, drop, drop_back;   // under them all; the page when it scrolls; the open menu, its first line
+  Widget *dropped;
   intptr_t key_id, keys_id, resize_id, hover_id;
   int asked_w, asked_h, bid, bw, bh, no_buffer;
   unsigned char *shared;
@@ -400,6 +402,7 @@ static Widget *widget(int kind, const char *a, intptr_t n) {
   w->kind = kind;
   w->win = current;
   w->bg = w->fg = w->bid = -1;
+  w->view = w->outer = w->more = w->less = -1;
   w->hi = 100;
   w->text = text_of(a, n);
   w->live = living;
@@ -477,6 +480,7 @@ static int window_at(int slot, int end, const char *a, intptr_t n) {
   pixels = kept = 0;
   width = height = dirty = 0;
   o->used = 1;
+  o->root = o->scroller = o->drop = o->drop_back = o->menu_view = -1;
   o->aid = o->tid = o->bid = -1;
   snprintf(o->title, sizeof(o->title), "%.*s", (int) (n < 0 ? 0 : n), a);
   o->page = o->boxes[0] = widget(COL, "", 0);
@@ -1078,8 +1082,76 @@ static void configuration(const char *c) {
   if (d && atof(d) > 0) { density = atof(d); }
   if (dark < 0) { dark = is_true(member(c, "dark_mode")); }
 }
+
+static int size_of(int win, int id, int *w, int *h) {   // in pixels; false before the first layout
+  about(win, id, "getDimensions");
+  const char *p = call_it(0);
+  *w = *h = 0;
+  return sscanf(p, "[%d,%d]", w, h) == 2 && *w > 0 && *h > 0;
+}
+
+// A menu is a panel of its window, under the button: a dialog would be in the middle of the
+// screen, the plugin cannot say where. Behind it a view that shows nothing takes the taps outside.
+static void close_menu(int win) {
+  Window *o = &windows[win];
+  if (o->dropped) { for (Widget *c = o->dropped->first; c; c = c->next) { c->view = -1; } }
+  if (o->drop >= 0 && o->built) { about(win, o->drop, "deleteView"); send_it(); }
+  o->drop = o->drop_back = -1;
+  o->dropped = 0;
+}
+static int menu_line(int win, int parent, const char *before, const char *text, const char *after) {
+  char *z = (char *) malloc(strlen(before) + strlen(text) + strlen(after) + 1);
+  sprintf(z, "%s%s%s", before, text, after);
+  int id = simple(win, parent, "createTextView", z);
+  free(z);
+  set_int(win, id, "setTextSize", "size", 18);
+  set_int(win, id, "setPadding", "padding", 12);
+  notice(win, id, "sendClickEvent");
+  return id;
+}
+static void open_menu(int win, Widget *menu) {
+  Window *o = &windows[win];
+  int w, h, y = 0;   // 8 of padding above the button, less what both buttons leave empty
+  close_menu(win);
+  if (size_of(win, o->menu_view, &w, &h)) { y += (int) (h / density); }
+  if (o->scroller >= 0) {   // the button goes up with the page
+    int x = 0, up = 0;
+    about(win, o->scroller, "getScrollPosition");
+    if (sscanf(call_it(0), "[%d,%d]", &x, &up) == 2) { y -= (int) (up / density); }
+  }
+  in_col = 0;
+  o->drop = simple(win, o->root, "createFrameLayout", 0);
+  notice(win, o->drop, "sendClickEvent");
+  int panel = simple(win, o->drop, "createFrameLayout", 0);
+  set_text(win, panel, "setWidth", "width", "WRAP_CONTENT");
+  set_text(win, panel, "setHeight", "height", "WRAP_CONTENT");
+  about(win, panel, "setMargin"); with_int("margin", 8); send_it();
+  about(win, panel, "setMargin"); with_int("margin", y < 0 ? 0 : y); with_text("dir", "top"); send_it();
+  // Only a button has a background that can be coloured: one without text, behind the lines. It
+  // is raised, so alone in a box of its own, or it would hide them. It draws 4 dp inside its
+  // sides, 6 inside its top and bottom.
+  int back = simple(win, simple(win, panel, "createFrameLayout", 0), "createButton", "");
+  set_int(win, back, "setBackgroundColor", "color", opaque(dark ? 0x424242 : 0xffffff));
+  panel = simple(win, panel, "createNestedScrollView", 0);
+  static const char *const sides[] = {"left", "right", "top", "bottom"};
+  for (int i = 0; i < 4; ++i) {
+    about(win, panel, "setMargin"); with_int("margin", i < 2 ? 4 : 6); with_text("dir", sides[i]); send_it();
+  }
+  panel = linear(win, panel, 1);
+  if (menu->up && (menu->up->up || menu->up->first->next)) {   // the way back to the menu it comes from
+    o->drop_back = menu_line(win, panel, "\xe2\x80\xb9 ", menu->text, "");
+    set_int(win, o->drop_back, "setTextColor", "color", opaque(ACCENT));
+  }
+  o->dropped = menu;
+  for (Widget *c = menu->first; c; c = c->next) {
+    c->view = menu_line(win, panel, c->kind == TICK && c->value ? "\xe2\x80\xa2 " : "", c->text, c->kind == MENU ? " \xe2\x80\xba" : "");
+  }
+  if (o->built < 0) { o->built = o->up = 0; }   // hidden meanwhile: without its menu at its next resume
+}
+
 static void build_window(int win) {
   Window *o = &windows[win];
+  close_menu(win);   // the new page takes the place of all
   o->built = 1;
   o->built_at = ms_now();
   method("getConfiguration"); with_int("aid", o->aid);
@@ -1092,10 +1164,12 @@ static void build_window(int win) {
   send_it();
   int big = holds_canvas(o->page), top;
   in_col = 0;
+  o->root = o->bar->first ? simple(win, -1, "createFrameLayout", 0) : -1;   // the page, then the open menu over it
+  o->scroller = -1;
   if (big) {   // no scrolling: it would take the moves of the finger on the canvas
-    top = linear(win, -1, 1);
+    top = linear(win, o->root, 1);
   } else {
-    top = simple(win, -1, "createNestedScrollView", 0);
+    top = o->scroller = simple(win, o->root, "createNestedScrollView", 0);
     in_col = 0;
     top = linear(win, top, 1);
   }
@@ -1128,7 +1202,7 @@ static void line_seen(Widget *w) {   // a long list goes to the line the program
 static void change(Widget *w) {   // the view of a widget says what changed
   int c = w->changed;
   w->changed = 0;
-  if (w->view < 0) { return; }
+  if (w->view < 0 || w->kind >= MENU) { return; }
   if (c & D_VISIBLE) { set_int(w->win, w->outer >= 0 ? w->outer : w->view, "setVisibility", "vis", w->hidden ? 0 : 2); }
   if (c & D_LOOK) { w->changed = D_LOOK; colour_it(w); w->changed = 0; }
   if (!(c & (D_TEXT | D_VALUE))) { return; }
@@ -1156,12 +1230,6 @@ static void change(Widget *w) {   // the view of a widget says what changed
     if (c & D_TEXT) { list_height(w); }
     if (c & D_VALUE) { line_seen(w); }
   }
-}
-static int size_of(int win, int id, int *w, int *h) {   // in pixels; false before the first layout
-  about(win, id, "getDimensions");
-  const char *p = call_it(0);
-  *w = *h = 0;
-  return sscanf(p, "[%d,%d]", w, h) == 2 && *w > 0 && *h > 0;
 }
 static void resized(intptr_t w, intptr_t h) {   // the canvas of the current window
   if (!resize_pixels(w, h)) { return; }
@@ -1259,36 +1327,21 @@ static void chosen(Widget *w, intptr_t v) {   // by the user
   if (w->value != v) { w->value = v; w->changed |= D_VALUE; push(w->win, w->change); }
   if (again) { push(w->win, w->twice); }
 }
-static void run_menu(int win, Widget *menu) {
-  while (menu) {
-    int n = 0;
-    char **lines = 0;
-    for (Widget *c = menu->first; c; c = c->next) {
-      lines = (char **) realloc(lines, (n + 1) * sizeof(char *));
-      lines[n] = (char *) malloc(strlen(c->text) + 8);
-      sprintf(lines[n++], "%s%s%s", c->kind == TICK && c->value ? "\xe2\x80\xa2 " : "", c->text, c->kind == MENU ? " \xe2\x80\xba" : "");
-    }
-    int k = popup(menu->text[0] ? menu->text : windows[win].title, lines, n, 0);
-    for (int i = 0; i < n; ++i) { free(lines[i]); }
-    free(lines);
-    if (!k || !windows[win].used) { return; }
-    Widget *c = menu->first;
-    while (--k) { c = c->next; }
-    if (c->kind == TICK) { c->value = ~c->value; }
-    if (c->kind != MENU) { push(win, c->id); return; }
-    menu = c;
-  }
-}
 static void clicked(int win, int id, const char *value) {
   Widget *w = of_view(win, id);
   if (id == windows[win].menu_view) {
     Widget *bar = windows[win].bar;   // a single menu opens at once
-    run_menu(win, bar->first && !bar->first->next ? bar->first : bar);
+    open_menu(win, bar->first && !bar->first->next ? bar->first : bar);
     return;
   }
+  if (windows[win].drop >= 0 && id == windows[win].drop) { close_menu(win); return; }   // a tap outside
+  if (windows[win].drop_back >= 0 && id == windows[win].drop_back) { open_menu(win, windows[win].dropped->up); return; }
   if (!w) { return; }
   switch (w->kind) {
     case BUTTON: case PICTURE: push(win, w->id); break;
+    case MENU: open_menu(win, w); break;
+    case TICK: w->value = ~w->value;   // then as an item
+    case ITEM: close_menu(win); push(win, w->id); break;
     case CHECK: case SWITCH: w->value = is_true(member(value, "set")) ? -1 : 0; push(win, w->change); break;
     case OPTION:
       if (!w->value) {
@@ -1365,7 +1418,9 @@ static void told(const char *e) {
       push(win, w->change);
     } else { free(z); }
   }
-  else if (says(type, "back")) { push(win, CLOSE_ID); }
+  else if (says(type, "back")) {   // closes the open menu first
+    if (o->drop >= 0) { close_menu(win); } else { push(win, CLOSE_ID); }
+  }
   else if (says(type, "create")) { o->built = 0; }
   else if (says(type, "start") || says(type, "resume")) { o->up = 1; }
   else if (says(type, "stop")) { o->up = 0; }
@@ -1400,7 +1455,7 @@ static int step(int block) {
     if (!k) { return 1; }
     char *e = message(events, 0);
     if (!e) { lost(); return 1; }
-    told(e);   // may open a menu, and wait there
+    told(e);   // may open the list of a choice, and wait there
     free(e);
     if (events < 0) { return 1; }
     wait = 0;

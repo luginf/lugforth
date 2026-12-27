@@ -131,6 +131,15 @@ marche, et ce que le téléphone a appris:
   hauteurs différentes.
 - Dans une page claire la partie vide d'une barre ne se voit pas: un
   curseur est entre deux boutons.
+- Un menu est un panneau par-dessus la page, dans la même fenêtre, placé
+  sous le bouton par ses marges (2026-12-27): Android met un dialogue au
+  milieu de l'écran et le plugin ne peut pas dire autrement. La racine
+  d'une fenêtre qui a une barre de menus est un `FrameLayout`: la page,
+  puis le menu. `setBackgroundColor` ne fait que teinter un fond qui
+  existe: un bouton sans texte est derrière les lignes. Les listes des
+  choix et les questions restent des dialogues. Vu dans l'émulateur
+  (Android 11) avec Termux:GUI compilé de ses sources, en clair, en
+  sombre et tourné.
 - Une fonction absente ici (`lug_area`) ne doit pas être exportée:
   `ui.fs` le dit alors, ou s'en passe.
 
