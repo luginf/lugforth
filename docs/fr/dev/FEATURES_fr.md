@@ -1473,6 +1473,60 @@ peuvent être des marques (les règles ne sont pas protégées). Détails dans
   en a plusieurs); pas de livre d'ouvertures; pas de retournement animé
   des pièces dans la fenêtre.
 
+## Mortelle (examples/games/mortelle) - fait le 2026-12-27
+
+Un jeu de stratégie trouvé comme « abandonware de 1958 » sur l'AlephNet
+Archive (<https://alephnetarchive.org/mortelle>; une fiction, à coup sûr), porté comme les autres jeux de
+plateau: `mortelle.fs` (Forth standard), le jeu à la souris
+`mortelle_play.fs`, SDL2 (`gfx_mortelle.fs`) et les mots `ui`
+(`ui_mortelle.fs`). La première
+version a été écrite d'après le seul texte de la page et a deviné le
+plateau; la page porte aussi son moteur de règles en JavaScript (l'«
+émulateur » « Doorframe v0.62 » est un canvas de 388x448 pixels avec une
+palette EGA, sans DOS ni WebAssembly; l'ordinateur est un petit réseau
+de neurones avec une mémoire du joueur gardée dans `localStorage`). Les
+règles ont été lues là et les nôtres les suivent: un losange de 41
+cases (rangées de 1, 3, 5, 7, 9, 7, 5, 3, 1), Monstres et Maçons vont et
+prennent en diagonale, un Maçon construit sur ses 8 voisines près de son
+Monarque, un Monstre détruit toute Structure (la sienne aussi), à égalité
+quand un Monarque est pris la victoire va à celui qui l'a pris, 200
+demi-coups au plus. Seul l'ordinateur est à nous (une recherche
+alpha-bêta). La page ne donne ni nom de développeur ni licence (seulement
+l'inventé « Hecate Software, 1958 »): aucun code ni dessin n'en est
+repris; la mention qu'elle donne (« COPYRIGHT (C) 1958 HECATE
+SOFTWARE », « public domain works and abandonware ») et son adresse sont
+gardées dans `NOTICE` et `examples/games/mortelle/README.md`.
+
+- Prendre le Monarque en étant derrière aux Structures fait perdre: la
+  recherche le voit tout de suite (la fin est exacte, sans heuristique),
+  vérifié par un test.
+- Testé: `mortelle_tests.fs` (250 vérifications, dans `make -C examples
+  test-ports`): le losange et ses voisines, les 18 coups du départ
+  (comptés à la main), chaque pièce (le Monarque ne prend
+  rien, un Monstre prend et détruit, un Ministre saute et n'atterrit
+  jamais sur une Structure, un Maçon ne construit que près de son
+  Monarque), les coups repris avec les comptes, la fin par Monarque
+  pris, par manque de coups et par `plies-limit`, les passes, les coups en
+  texte, l'ordinateur (il prend le Monarque quand il est devant, pas
+  derrière) et le jeu à la souris; le moteur et le jeu à la souris sont
+  lus avec `layers-base`. Perft 2 et 3 (324, 7506) ne sont que des
+  chiffres de non-régression: aucun autre programme ne les compte.
+- `gfx_mortelle.fs` est dans `make -C examples smoke`; joué sous Xvfb
+  avec `xdotool` (les lumières, le mode construction avec `b`, une
+  construction) et de même `ui_mortelle.fs` avec IUP (un clic sur une
+  pièce, un pas, la réponse de l'ordinateur, le tableau des coups). Il
+  est aussi dans la liste de `ui_games.fs`.
+- `gfx_mortelle.fs` est en noir et blanc avec contours par défaut (un
+  camp blanc, un camp noir, le plateau en deux gris, les lumières en
+  noir); `c` rend les couleurs. La page web `mortelle.html` joue ce
+  fichier, et `terminal.html?run=ui_mortelle.fs` celui en `ui`. La
+  fenêtre `ui` a le même aspect dans View, « Black and white » (en
+  couleurs au départ): pièces cernées, plateau gris; vérifié sous Xvfb.
+- Pas fait: pas d'entrée dans la liste Android; pas de livre d'ouvertures; les pièces sont dessinées avec des
+  rectangles et des disques, pas des sprites.
+- `case` et les mots de ce Forth: `>=` et `<=` n'existent pas ici (`<`
+  et `0=`); un commentaire `(` ne peut pas contenir de `)`.
+
 ## Gemlug (examples/utils/gemlug) - moteur et console faits le 2026-12-24
 
 Un navigateur du protocole Gemini (gemini://, TLS, port 1965): le moteur

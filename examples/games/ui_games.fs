@@ -73,6 +73,7 @@ game: play-qaranta qaranta/ui_qaranta.fs
 game: play-hexxataxx hexxataxx/ui_hexxataxx.fs
 game: play-halebarde halebarde/ui_halebarde.fs
 game: play-pig pig/ui_pig.fs
+game: play-mortelle mortelle/ui_mortelle.fs
 
 : chess ( -- )   s" Chess" play-chess ;
 : draughts ( -- )   s" Draughts" play-draughts ;
@@ -81,6 +82,7 @@ game: play-pig pig/ui_pig.fs
 : hexxataxx ( -- )   s" Hexxataxx" play-hexxataxx ;
 : halebarde ( -- )   s" Halebarde" play-halebarde ;
 : pig ( -- )   s" Pig" play-pig ;
+: mortelle ( -- )   s" Mortelle" play-mortelle ;
 
 : games-dark! ( -- )   games-dark ui-value@ ui-dark! ;
 : games-build ( -- )
@@ -94,6 +96,7 @@ game: play-pig pig/ui_pig.fs
    s" Hexxataxx" ['] hexxataxx ui-button
    s" Halebarde et Gonfanon" ['] halebarde ui-button
    s" Pig (dice)" ['] pig ui-button
+   s" Mortelle" ['] mortelle ui-button
    0 ui-button-width
    s"  " ui-label   ui-last to games-say
    s" View" ui-menu[

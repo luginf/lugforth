@@ -1424,6 +1424,56 @@ trademarks (the rules are not protected). Details in
 - Not done: the layout of the hexagon is from memory (the original has
   several); no opening book; no flip of the pieces turned in the window.
 
+## Mortelle (examples/games/mortelle) - done 2026-12-27
+
+A strategy game found as "abandonware of 1958" on the AlephNet Archive
+(<https://alephnetarchive.org/mortelle>; a fiction, for sure), ported as the other board games: `mortelle.fs`
+(standard Forth), the mouse game `mortelle_play.fs`, SDL2
+(`gfx_mortelle.fs`) and the `ui` words (`ui_mortelle.fs`). The first
+version was written from the text of the page alone and guessed the
+board; the page also carries its rules engine in JavaScript (the
+"Doorframe v0.62" emulator is a canvas of 388x448 pixels with an EGA
+palette, no DOS and no WebAssembly; the computer is a small neural
+network with a memory of the player kept in `localStorage`). The rules
+were then read there and ours follow them: a diamond of 41 cells (rows
+of 1, 3, 5, 7, 9, 7, 5, 3, 1), the Monsters and Masons go and take
+diagonally, a Mason builds on any of its 8 neighbors beside its Monarch,
+a Monster destroys any Structure (its own too), a tie when a Monarch is
+taken goes to the taker, 200 plies at most. Only the computer is ours
+(an alpha-beta search). No developer's name and no license appear on
+the page (only the invented "Hecate Software, 1958"), so no code or
+picture is taken from it; the notice it gives ("COPYRIGHT (C) 1958
+HECATE SOFTWARE", "public domain works and abandonware") and its address
+are kept in `NOTICE` and `examples/games/mortelle/README.md`.
+
+- Taking the Monarch while behind in Structures loses: the search sees
+  it at once (the end is exact, no heuristic), checked by a test.
+- Tested: `mortelle_tests.fs` (250 checks, in `make -C examples
+  test-ports`): the diamond and its neighbors, the 18 moves at the start
+  (worked out by hand), each piece (the Monarch takes
+  nothing, a Monster takes and destroys, a Minister jumps and never
+  lands on a Structure, a Mason builds only beside its own Monarch),
+  moves taken back with the counts, the end by a Monarch taken, by lack
+  of moves and by `plies-limit`, passes, the moves as text, the computer
+  (it takes the Monarch when ahead, not when behind) and the mouse game;
+  the engine and the mouse game are read with `layers-base`. Perft 2 and 3
+  (324, 7506) are regression figures, no other program counts them.
+- `gfx_mortelle.fs` is in `make -C examples smoke`; played in Xvfb with
+  `xdotool` (the lights, build mode with `b`, a building) and the same
+  for `ui_mortelle.fs` with IUP (a click on a piece, a step, the answer
+  of the computer, the table of the moves). It is also in the list of
+  `ui_games.fs`.
+- `gfx_mortelle.fs` is black and white with outlines by default (a
+  white side and a black side, the board in two greys, the lights in
+  black); `c` gives the colors back. The web page `mortelle.html` plays
+  that file, and `terminal.html?run=ui_mortelle.fs` the `ui` one. The
+  `ui` window has the same look under View, "Black and white" (colors
+  at first): outlined pieces, the board in grey; checked in Xvfb.
+- Not done: no Android list entry; no
+  opening book; the pieces are drawn with boxes and discs, not sprites.
+- `{: :}` and `case` in this Forth: `>=` and `<=` are not words here
+  (`<` and `0=`); a `(` comment cannot hold a `)`.
+
 ## Gemlug (examples/utils/gemlug) - engine and console done 2026-12-24
 
 A browser for the Gemini protocol (gemini://, TLS, port 1965): the
