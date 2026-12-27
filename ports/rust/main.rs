@@ -68,7 +68,7 @@ fn main() {
     let argv = argv.leak().as_mut_ptr();
     unsafe {
         save_terminal(argc, argv);
-        let mut heap = mmap(0x8000000 as *mut c_void, HEAP_SIZE, 7, 0x22, -1, 0);
+        let mut heap = mmap(0x70000000 as *mut c_void, HEAP_SIZE, 7, 0x22, -1, 0);
         if heap as isize == -1 {
             heap = mmap(core::ptr::null_mut(), HEAP_SIZE, 3, 0x22, -1, 0);
         }

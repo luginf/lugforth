@@ -18,8 +18,11 @@
 #include <signal.h>
 #include <ucontext.h>
 
-static __thread jmp_buf g_forth_fault;
-static __thread int g_forth_signal;
+#ifndef FAULT_THREAD
+# define FAULT_THREAD __thread
+#endif
+static FAULT_THREAD jmp_buf g_forth_fault;
+static FAULT_THREAD int g_forth_signal;
 
 // A fault comes back as a throw, by longjmp. With clang, forth_run itself does the
 // setjmp. gcc then treats every register of forth_run with care and stores ip at
@@ -153,6 +156,9 @@ static void forth_signal_handler(int sig, siginfo_t *info, void *context) {
     m[24] = '0' + (sig / 10) % 10; m[25] = '0' + sig % 10;
     if (write(2, m, sizeof(m) - 1) < 0) { /* nothing to do */ }
   }
+#ifdef FAULT_LOG
+  FAULT_LOG(sig, info, context);
+#endif
   switch (sig) {
     case SIGSEGV: g_forth_signal = -9; break;
     case SIGBUS: g_forth_signal = -23; break;

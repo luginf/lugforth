@@ -222,18 +222,33 @@ registers, as the compiler chooses which ones hold them. Checked on
 x86-64 with clang, gcc (the callers can be missing) and the assembly
 kernel, on arm64 and 32-bit arm under qemu; i386 is written, not tried.
 ARM does not trap a division by zero: `DIV0_CHECK` of
-`ports/posix/main.c` throws it. The other ports, the Rust kernel and the
-Android app give the text of a fault, not the words.
+`ports/posix/main.c` throws it. The Android app has the same code
+(`faults_android.h` includes `faults.h` and adds a line to logcat),
+tried in an x86-64 emulator: 341 of the 342 tests pass there, the other
+asks for the layers of the C primitives, which the app has not. The
+other ports and the Rust kernel give the text of a fault, not the words.
 On the web a division by zero raises nothing.
 
 A stack that fills up (`: r recurse ;`, `begin 1 again`) used to run
 over the next one, then the dictionary, and Lugforth hung. In the POSIX
-build one page near the end of each stack is now forbidden (`mprotect`,
-`forth_guard_stacks` in `ports/posix/faults.h`): touching it is a fault,
+build and the Android app one page near the end of each stack is now
+forbidden (`mprotect`, `forth_guard_stacks` in `ports/posix/faults.h`):
+touching it is a fault,
 turned into a throw (-5 return, -3 data, -44 floats). Nothing is checked
 at each call, so it costs no time. Not guarded: the stacks of the
-threads of `lib/pthreads.fs`, the Rust kernel, the Android app, Windows,
-the web and the boards.
+threads of `lib/pthreads.fs`, the Rust kernel, Windows, the web and the
+boards.
+
+### The place of the dictionary, and `restore`
+
+`save` writes the dictionary with its addresses, so `restore` needs it at
+the same place. The POSIX build asks `mmap` for 0x70000000 on 64 bits
+(0x8000000 on 32). It was 0x8000000 until 2026.12.27.4: Linux puts the
+heap of the C library anywhere in the first GB after the program, so the
+place was taken in 1 or 2 % of the runs, and `restore` then jumped into
+nothing (`ninja posix` failed now and then). The image now holds the
+address too (fifth cell), and `restore` refuses one from elsewhere. An
+image saved by an older version is refused.
 
 ### Floats: doubles or singles (`flt_t`, `common/bits.h`)
 

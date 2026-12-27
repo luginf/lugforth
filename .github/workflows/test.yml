@@ -1,0 +1,39 @@
+name: Tests
+
+# Builds Lugforth for Linux and runs its tests on each pull request and on main:
+# `ninja posix` (all the .fs tests, on lugforth and lugforth-mini) and the Forth 2012
+# suite. The packages of the other systems are built by release.yml.
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang and ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang ninja-build
+      - name: Build and test
+        run: |
+          python3 configure.py
+          ninja posix
+      - name: Forth 2012 test suite
+        run: ninja forth2012
+      - name: Editors in a pseudo terminal
+        run: python3 tools/editors_pty_test.py out/posix/lugforth
+      - name: The output of the tests that failed
+        if: failure()
+        run: grep -l FAILED out/tests/*.out | xargs -r tail -n 60
