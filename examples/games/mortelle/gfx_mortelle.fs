@@ -25,6 +25,7 @@
 \   1 to 6  the level    t  two players, or against the computer again
 \   b  walk or build (the chosen Mason)    h  show or hide the lights
 \   c  black and white (the default) or colors
+\   r  the rules (r, space, esc or a click closes them)
 \   esc  quit
 
 include mortelle.fs
@@ -62,6 +63,7 @@ apply-style
 
 -1 value dirty         \ something to draw again
 0 value thinking       \ the computer is about to think: the screen says so first
+0 value showing       \ the rules are on the screen
 -1 value hints         \ the lights of the cells that can be reached
 
 ( ---- Text: a font of 3x5 pixels, the capitals, digits and a few signs ---- )
@@ -203,8 +205,30 @@ create count-text 24 allot   0 value count#
    s" N NEW  U UNDO" panel-x 146 say  s" F SIDES  T TWO" panel-x 154 say
    s" B BUILD  H LIGHTS" panel-x 162 say  s" 1-6 LEVEL" panel-x 170 say
    s" RIGHT CLICK BUILD" panel-x 178 say  s" ESC QUIT" panel-x 186 say  s" C STYLE" panel-x 194 say
+   s" R RULES" panel-x 202 say
    2 to tscale ;
+: rl ( a n -- )   8 text-y say  8 +to text-y ;
+: draw-rules ( -- )   \ the rules on a plain screen, in the font of the panel
+   bg-col color cls  1 to tscale  8 to text-y
+   head-col color s" RULES OF MORTELLE" rl  4 +to text-y
+   txt-col color
+   s" BOARD OF 41 CELLS. RED (BOTTOM) PLAYS FIRST." rl  4 +to text-y
+   s" MONARCH: 1 STEP IN ANY DIRECTION. TAKES NOTHING." rl  4 +to text-y
+   s" MONSTER: 1 STEP DIAGONALLY. TAKES A PIECE OR" rl
+   s"    DESTROYS ANY STRUCTURE (EVEN ITS OWN)." rl  4 +to text-y
+   s" MASON: 1 STEP OR TAKES DIAGONALLY. BUILDS ON ANY EMPTY" rl
+   s"    NEIGHBOR WHEN ITS OWN MONARCH IS NEXT TO IT." rl  4 +to text-y
+   s" MINISTER: 1 OR 2 CELLS IN ANY DIRECTION. JUMPS OVER" rl
+   s"    ANYTHING. LANDS ON AN EMPTY CELL OR AN ENEMY." rl
+   s"    NEVER ON A STRUCTURE." rl  4 +to text-y
+   s" END: WHEN A MONARCH IS TAKEN. MORE STRUCTURES WINS." rl
+   s"    ON A TIE THE ONE WHO TOOK THE MONARCH WINS." rl  4 +to text-y
+   s" NO MOVE: THE SIDE PASSES. IF NEITHER CAN MOVE OR AFTER" rl
+   s" 200 PLIES THE STRUCTURES DECIDE. A TIE IS A DRAW." rl
+   dim-col color  8 +to text-y  s" R  BACK TO THE GAME" rl
+   2 to tscale  flip ;
 : draw-all ( -- )
+   showing if draw-rules 0 to dirty exit then
    bg-col color cls
    cells# 0 do i draw-cell loop
    cells# 0 do i draw-mark loop
@@ -236,6 +260,11 @@ create was 256 allot   was 256 erase
 : just ( k -- f )   \ pressed now, not at the last look
    dup pressed? swap 255 and was + 2dup c@ 0= and >r c! r> ;
 : handle-keys ( -- )
+   showing if
+      [char] r just  32 just or  LEFT-BUTTON just or  RIGHT-BUTTON just or
+      if 0 to showing -1 to dirty then exit
+   then
+   [char] r just if -1 to showing -1 to dirty then
    [char] h just if hints 0= to hints -1 to dirty then
    [char] n just if restart then
    [char] u just if take-back then
@@ -249,7 +278,7 @@ create was 256 allot   was 256 erase
 
 : step ( -- )
    events
-   key-esc pressed? if quit! then
+   key-esc pressed? if showing if 0 to showing -1 to dirty 300 delay else quit! then then
    handle-keys
    thinking if think-now exit then   \ the screen says THINKING meanwhile
    computer-turn? if -1 to thinking -1 to dirty then
