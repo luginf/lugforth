@@ -221,3 +221,13 @@ A prototype of idea 4, with C as the output:
 On the i5-4430: `fib` 32 from 89 to 9 ms, a sieve from 194 to 18 ms. The
 analysis (thread walk, depth of the stacks) is what a JavaScript or
 WebAssembly output would need too.
+
+A JIT without a change to the program, `examples/utils/forth2c/jit.fs`
+(2026-12-28): `out/posix/lugforth-jit program.fs` (forth2c and the JIT
+are in its boot; `lugforth jit.fs program.fs` does the same) counts
+the calls of every colon word and compiles the hot ones, all together, with
+one `cc`. `forth2c` learned `{: :}` locals and `?dup if` for it. On
+QARANTA at level 5 the search goes from 4.9 s to 1.1 s, with no change to
+the program (a `case` with no default leaves a path with another stack
+depth: the JIT does not follow the minority paths of a join): gforth-fast
+takes 0.95 s. See the README of the folder for the limits.

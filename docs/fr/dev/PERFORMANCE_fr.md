@@ -232,3 +232,14 @@ anglais). `compile-c nom` remplace un mot compilé par du code machine
 produit par `cc`. Sur l'i5-4430 : `fib` 32 de 89 à 9 ms, un crible de 194
 à 18 ms. L'analyse (parcours du fil, profondeur des piles) est aussi celle
 qu'une sortie en JavaScript ou en WebAssembly demanderait.
+
+Un JIT sans changer le programme, `examples/utils/forth2c/jit.fs`
+(2026-12-28) : `out/posix/lugforth-jit programme.fs` (forth2c et le JIT
+sont dans son démarrage ; `lugforth jit.fs programme.fs` fait pareil)
+compte les appels de chaque mot et compile les mots chauds, tous ensemble,
+avec un seul `cc`. `forth2c` a appris pour cela les locales `{: :}` et
+`?dup if`. Sur QARANTA au niveau 5, la recherche passe de 4,9 s à 1,1 s
+sans changer le programme (un `case` sans cas par défaut laisse un chemin
+avec une autre profondeur de pile : le JIT ne suit pas les chemins
+minoritaires d'une jonction) : gforth-fast met 0,95 s. Les limites sont dans le
+README du dossier.

@@ -14,39 +14,5 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-needs ../../common/phase1.fs
-needs posix.fs
-needs allocation.fs
-needs ../../common/phase2.fs
-needs ../../common/interpret_control.fs
-\ the files of common/phase_filetools.fs, with common/vfs.fs (name.lug/ paths) before the code that opens files
-needs ../../common/tasks.fs
-needs ../../common/streams.fs
-needs ../../common/fileops.fs
-needs ../../common/vfs.fs
-needs ../../common/filetools.fs
-needs ../../common/including.fs
-needs ../../common/blocks.fs
-needs ../../common/ansi.fs
-needs ../../common/phase_desktop.fs
-needs lib_path.fs
-needs lib_stubs_base.fs
-needs termios.fs
-needs ../../common/lineedit.fs
-needs ../../common/pager.fs
-needs sdl2.fs
-needs sdl2_image.fs
-needs sdl2_ttf.fs
-needs sdl2_mixer.fs
-needs lib_stubs.fs
-needs ../../common/tic80.fs
-needs spleen_font.fs
-needs sdl2_console_ttf.fs
-needs sdl2_console.fs
-needs ui.fs
-needs ../../editors/editor.fs
-needs sockets.fs
-needs see.fs
-needs ../../common/layers.fs
-needs autoboot.fs
+needs posix_boot_body.fs
 needs ../../common/fini.fs

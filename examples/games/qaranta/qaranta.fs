@@ -88,13 +88,12 @@ create used 8 cells allot      \ the moves each piece has made
 create all-dirs -10 , 10 , 1 , -1 , -9 , -11 , 9 , 11 ,  \ orthogonal, then diagonal
 create up-dirs -10 , 1 , -1 ,      \ the white Triangle: forward, right, left
 create down-dirs 10 , 1 , -1 ,     \ the black one
-: dirs ( p -- a n )
-   dup piece-kind case
-     0 of drop all-dirs 4 endof
-     1 of piece-side if down-dirs else up-dirs then 3 endof
-     2 of drop all-dirs 4 cells + 4 endof
-     3 of drop all-dirs 8 endof
-   endcase ;
+: dirs ( p -- a n )   \ no CASE: its default leaves another depth, which forth2c refuses
+   dup piece-kind
+   dup 1 = if drop piece-side if down-dirs else up-dirs then 3 exit then
+   dup 0 = if 2drop all-dirs 4 exit then
+   2 = if drop all-dirs 4 cells + 4 exit then
+   drop all-dirs 8 ;
 
 ( ---- Moves: piece * 16384 + from * 128 + to, on the grid ---- )
 : m-piece ( m -- p )   14 rshift ;

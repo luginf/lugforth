@@ -128,6 +128,8 @@ static void *lug_dlsym(void *h, const char *n) {
 
 #ifdef LUGFORTH_MINI
 #include "gen/posix_mini_boot.h"
+#elif defined(LUGFORTH_JIT)
+#include "gen/posix_jit_boot.h"
 #else
 #include "gen/posix_boot.h"
 #endif

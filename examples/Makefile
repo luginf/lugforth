@@ -114,6 +114,8 @@ test-ports:
 	done
 	@printf "%-20s " music/abc_random_tests.fs; \
 	out=$$(cd .. && $(LUGFORTH:../%=%) examples/music/abc_random_tests.fs 2>&1 | grep 'ALL TESTS PASSED'); echo "$${out:-FAILED}"; test -n "$$out"
+	@printf "%-20s " utils/forth2c/jit_tests.fs; \
+	out=$$(cd .. && $(LUGFORTH:../%=%)-jit examples/utils/forth2c/jit_tests.fs 2>&1 | tail -1); echo "$$out"; case "$$out" in PASS*) ;; *) exit 1;; esac
 
 smoke:
 	@for f in $(SDL2_EXAMPLES); do \

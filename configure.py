@@ -347,6 +347,12 @@ rule compile_sim
   deps = gcc
   command = $CXX -DLUGFORTH_SIM=1 $CFLAGS $in -o $out $LIBS -MD -MF $depfile && $STRIP $STRIP_ARGS $out
 
+rule compile_jit
+  description = CXX_JIT $in
+  depfile = $out.d
+  deps = gcc
+  command = $CXX -DLUGFORTH_JIT=1 $CFLAGS $in -o $out $LIBS -MD -MF $depfile && $STRIP $STRIP_ARGS $out
+
 rule compile_mini
   description = CXX_MINI $in
   depfile = $out.d
@@ -503,6 +509,10 @@ def Simple(op, target, source, implicit=[]):
 
 def Compile(target, source, implicit=[]):
   return Simple('compile', target, source, implicit)
+
+
+def CompileJit(target, source, implicit=[]):
+  return Simple('compile_jit', target, source, implicit)
 
 
 def CompileMini(target, source, implicit=[]):

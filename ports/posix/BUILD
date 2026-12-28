@@ -23,6 +23,12 @@ Importation('$dst/gen/posix_mini_boot.h', '$src/ports/posix/posix_mini_boot.fs',
 CompileMini('$dst/posix/lugforth-mini', '$src/ports/posix/main.c',
             implicit=['$dst/gen/posix_mini_boot.h'])
 
+# lugforth-jit: lugforth with forth2c and the JIT in its boot (examples/utils/forth2c): the hot colon
+# words of any program are compiled to C by themselves. Linux 64 bits, needs cc at run time.
+Importation('$dst/gen/posix_jit_boot.h', '$src/ports/posix/posix_jit_boot.fs', name='boot')
+CompileJit('$dst/posix/lugforth-jit', '$src/ports/posix/main.c',
+           implicit=['$dst/gen/posix_jit_boot.h'])
+
 # lugforth-static: one executable with no library (musl), for any Linux whatever its libc.
 # No SDL2, sound or window (they are shared libraries loaded at run time): the terminal Forth, ed, writhdeck.
 # ninja posix-static; needs the package musl-dev (x86_64-linux-musl-gcc).
@@ -72,6 +78,11 @@ Command('$dst/posix/lugforth-full', '$dst/posix/lugforth',
         'cp $dst/posix/lugforth $dst/posix/lugforth-full && '
         '$dst/posix/lugforth -e include tools/pack_lib.fs -e pack-append $dst/posix/lugforth-full bye '
         '< /dev/null > /dev/null', implicit=LIB_FILES)
+# lugforth-jit-full: the same for lugforth-jit (the JIT in its boot, and the libraries glued to it)
+Command('$dst/posix/lugforth-jit-full', '$dst/posix/lugforth-jit',
+        'cp $dst/posix/lugforth-jit $dst/posix/lugforth-jit-full && '
+        '$dst/posix/lugforth -e include tools/pack_lib.fs -e pack-append $dst/posix/lugforth-jit-full bye '
+        '< /dev/null > /dev/null', implicit=LIB_FILES + ['$dst/posix/lugforth'])
 
 # On Haiku `ninja posix` also builds the native library of the `ui` words (make does the work,
 # ports/haiku/Makefile). The IUP one fetches its sources: only on request, `ninja haiku-iup`.
@@ -86,7 +97,7 @@ if HAIKU:
                              'make -C $src/ports/iup'))
 
 Alias('posix', ' '.join([
-  '$dst/posix/lugforth-lib.zip', '$dst/posix/lugforth-full', *HAIKU_UI,
+  '$dst/posix/lugforth-lib.zip', '$dst/posix/lugforth-full', '$dst/posix/lugforth-jit', '$dst/posix/lugforth-jit-full', *HAIKU_UI,
   ForthTest('$dst/tests/posix_all_tests.out',
             '$dst/posix/lugforth', '$src/common/all_tests.fs'),
   ForthTest('$dst/tests/posix_primitives_tests.out',

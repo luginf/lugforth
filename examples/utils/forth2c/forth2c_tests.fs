@@ -34,6 +34,13 @@ create blk 32 allot
 : t-?do ( a b -- n ) 0 -rot ?do 1+ loop ;
 : t-case ( n -- m ) case 1 of 10 endof 2 of 20 endof dup negate swap endcase ;
 
+: t-loc ( a b -- n ) {: a b :} a b + a * ;
+: t-loc2 ( n -- s ) {: n | s :} 0 to s n 0 ?do s i + to s loop s ;
+: t-loc3 ( n -- m n ) {: n :} n 1+ +to n n ;
+: t-locrec ( n -- m ) {: n :} n 2 < if n exit then n 1- recurse n 2 - recurse + ;
+: t-qd ( acc x -- acc' ) ?dup if + then ;
+: t-qdloop ( n -- s ) 0 swap 0 ?do i 3 and ?dup if i swap t-qd + then loop ;
+
 \ A case is run when it is read (threaded code) and again once everything is compiled.
 create cases 200 cells allot   variable #cases
 : results ( i*x d0 -- addr )   \ count, then the cells, kept in the dictionary
@@ -95,6 +102,14 @@ t: 5 5 t-?do
 t: 1 t-case
 t: 2 t-case
 t: 3 t-case
+t: 3 4 t-loc
+t: 100 t-loc2
+t: 0 t-loc2
+t: 5 t-loc3
+t: 15 t-locrec
+t: 10 3 t-qd
+t: 10 0 t-qd
+t: 50 t-qdloop
 
 ' 0> @ constant before-0>
 compile-c t-arith    compile-c t-logic    compile-c t-unary    compile-c t-stack
@@ -104,6 +119,8 @@ compile-c t-for      compile-c t-r        compile-c t-mem      compile-c t-fib
 compile-c t-call     compile-c t-value    compile-c t-muldiv   compile-c t-?do
 compile-c t-case     compile-c t-block     compile-c t-shift    compile-c t-cmp
 compile-c t-scale    compile-c t-3dup     compile-c t-half     compile-c square     compile-c t-fib
+compile-c t-loc      compile-c t-loc2     compile-c t-loc3     compile-c t-locrec
+compile-c t-qd       compile-c t-qdloop
 verify
 
 \ a fault in compiled code is still a throw
@@ -123,6 +140,9 @@ verify
   ['] compile-c catch 0= if 1 failures +! ." was accepted" then  @ r> <> if 1 failures +! then ;
 refused t-print
 refused t-qdup
+\ a CASE with no default leaves another depth on the path of no match: refused
+: t-nodefault ( p -- a n ) dup 3 and case 0 of drop 10 4 endof 1 of drop 20 3 endof endcase ;
+refused t-nodefault
 
 cr
 failures @ [if] .( forth2c tests: ) failures @ . .( FAILED) cr 1 posix sysexit
