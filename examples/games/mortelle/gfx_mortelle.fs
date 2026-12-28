@@ -208,24 +208,30 @@ create count-text 24 allot   0 value count#
    s" R RULES" panel-x 202 say
    2 to tscale ;
 : rl ( a n -- )   8 text-y say  8 +to text-y ;
+: rl2 ( a n -- )   txt-col color  28 text-y say  8 +to text-y ;     \ beside a drawing
+0 value icon-y
+: icon ( v -- )   text-y to icon-y  14 text-y 7 + draw-piece ;
+: after ( -- )   icon-y 17 + text-y max 3 + to text-y ;   \ room for the drawing
 : draw-rules ( -- )   \ the rules on a plain screen, in the font of the panel
-   bg-col color cls  1 to tscale  8 to text-y
-   head-col color s" RULES OF MORTELLE" rl  4 +to text-y
+   bg-col color cls  1 to tscale  6 to text-y
+   head-col color s" RULES OF MORTELLE" rl  2 +to text-y
    txt-col color
-   s" BOARD OF 41 CELLS. RED (BOTTOM) PLAYS FIRST." rl  4 +to text-y
-   s" MONARCH: 1 STEP IN ANY DIRECTION. TAKES NOTHING." rl  4 +to text-y
-   s" MONSTER: 1 STEP DIAGONALLY. TAKES A PIECE OR" rl
-   s"    DESTROYS ANY STRUCTURE (EVEN ITS OWN)." rl  4 +to text-y
-   s" MASON: 1 STEP OR TAKES DIAGONALLY. BUILDS ON ANY EMPTY" rl
-   s"    NEIGHBOR WHEN ITS OWN MONARCH IS NEXT TO IT." rl  4 +to text-y
-   s" MINISTER: 1 OR 2 CELLS IN ANY DIRECTION. JUMPS OVER" rl
-   s"    ANYTHING. LANDS ON AN EMPTY CELL OR AN ENEMY." rl
-   s"    NEVER ON A STRUCTURE." rl  4 +to text-y
-   s" END: WHEN A MONARCH IS TAKEN. MORE STRUCTURES WINS." rl
-   s"    ON A TIE THE ONE WHO TOOK THE MONARCH WINS." rl  4 +to text-y
+   s" BOARD OF 41 CELLS. THE PIECES OF THE BOTTOM PLAY FIRST." rl  4 +to text-y
+   1 icon  s" MONARCH: 1 STEP IN ANY DIRECTION." rl2
+   s" TAKES NOTHING. IF IT IS TAKEN THE GAME ENDS." rl2  after
+   2 icon  s" MONSTER: 1 STEP DIAGONALLY. TAKES A PIECE" rl2
+   s" OR DESTROYS ANY STRUCTURE (EVEN ITS OWN)." rl2  after
+   3 icon  s" MASON: 1 STEP OR TAKES DIAGONALLY. BUILDS ON" rl2
+   s" AN EMPTY NEIGHBOR IF ITS MONARCH IS NEXT TO IT." rl2  after
+   4 icon  s" MINISTER: 1 OR 2 CELLS IN ANY DIRECTION." rl2
+   s" JUMPS OVER ANYTHING. LANDS ON AN EMPTY CELL OR" rl2
+   s" AN ENEMY. NEVER ON A STRUCTURE." rl2  after
+   5 icon  s" STRUCTURE: A WALL. WHEN A MONARCH FALLS" rl2
+   s" THE SIDE WITH MORE STRUCTURES WINS. A TIE:" rl2
+   s" THE ONE WHO TOOK THE MONARCH WINS." rl2  after
    s" NO MOVE: THE SIDE PASSES. IF NEITHER CAN MOVE OR AFTER" rl
    s" 200 PLIES THE STRUCTURES DECIDE. A TIE IS A DRAW." rl
-   dim-col color  8 +to text-y  s" R  BACK TO THE GAME" rl
+   dim-col color  4 +to text-y  s" R  BACK TO THE GAME" rl
    2 to tscale  flip ;
 : draw-all ( -- )
    showing if draw-rules 0 to dirty exit then
