@@ -114,6 +114,12 @@ WEB_ITEMS += [Copy('$dst/web/hexxataxx.html', '$src/ports/web/hexxataxx.html')]
 for _name in ['gfx_hexxataxx', 'hexxataxx', 'hexxataxx_play', 'ui_hexxataxx']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/hexxataxx/%s.fs' % _name)]
 
+# Mortelle (the game of https://alephnetarchive.org/mortelle): mortelle.html
+# plays gfx_mortelle.fs, and terminal.html?run=ui_mortelle.fs.
+WEB_ITEMS += [Copy('$dst/web/mortelle.html', '$src/ports/web/mortelle.html')]
+for _name in ['gfx_mortelle', 'mortelle', 'mortelle_play', 'ui_mortelle']:
+  WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/mortelle/%s.fs' % _name)]
+
 # QARANTA (rules by Steve Gardner, CC BY-NC 4.0): terminal.html?run=ui_qaranta.fs.
 for _name in ['qaranta', 'qaranta_play', 'ui_qaranta', 'gl_qaranta']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/qaranta/%s.fs' % _name)]

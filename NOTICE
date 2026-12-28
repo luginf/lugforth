@@ -32,6 +32,14 @@ invented by Steve Gardner (explaya). "Qaranta Game Rules & Pen-and-Paper Sheet (
 search and the drawings are new, Copyright 2026 Luginfo10, and the whole folder is under the same license as
 the rules, CC BY-NC 4.0, not the Apache License 2.0: do not sell it or ship it in a commercial product.
 
+examples/games/mortelle/ is a port of Mortelle, the game shown at https://alephnetarchive.org/mortelle as
+"Mortelle (1958), Hecate Software, Doorway OS 2.0" in the "Abandonware" collection of the AlephNet Archive.
+The page gives no license text and the name of no person. What it says: the screen of the game reads "COPYRIGHT (C)
+1958 HECATE SOFTWARE", and the archive calls itself "the Globe's biggest repository of public domain works and
+abandonware" (a fiction, as is Doorway OS). Only the rules (the pieces and their names, the moves, the aim) are taken
+from its help text; no code, drawing, sound or network of the page is copied. The engine, the search and the
+drawings are new, Copyright 2026 Luginfo10, under the Apache License 2.0 like the rest.
+
 examples/graphics/gfx_turtle.fs is written after forthtoise.fs of Eric Forgeot (https://gitlab.com/garvalf/forth-is-fun),
 MIT license, which itself builds on gforth-turtle (Robert Coffey) and WAForth (Remko Troncon); it keeps the
 names of the words, the code is new and under the Apache License 2.0 like the rest.
