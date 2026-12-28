@@ -14,7 +14,7 @@ lugforth examples/games/mortelle/mortelle_tests.fs  # the tests, PASS at the end
 |---|---|---|
 | `mortelle.fs` | the engine: board, moves, search | standard |
 | `mortelle_play.fs` | the game played with the mouse: choose a piece, then a cell; building, taking back, sides | standard |
-| `gfx_mortelle.fs` | the SDL2 window, with sounds; black and white with outlines by default, `c` for colors (also the web page `mortelle.html`) | `gfx` |
+| `gfx_mortelle.fs` | the SDL2 window, with sounds; black and white with outlines by default, `c` for colors, `r` for the rules (also the web page `mortelle.html`) | `gfx` |
 | `ui_mortelle.fs` | the native window: a canvas, the Structures, radio buttons, a spin box, a table of the moves | `ui` |
 | `mortelle_tests.fs` | cells, every piece, takes, buildings, the end, the computer, the mouse | |
 
