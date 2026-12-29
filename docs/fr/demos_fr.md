@@ -38,6 +38,8 @@ prend quelques secondes).
 * [Mortelle](demo/mortelle.html) : le jeu de stratégie d'un abandonware
   (fictif) de 1958, en noir et blanc ; règles tirées de
   [alephnetarchive.org/mortelle](https://alephnetarchive.org/mortelle)
+* [Jeu royal d'Ur](demo/ur.html) : la course sur 20 cases, vieille de
+  quelque 4500 ans, contre l'ordinateur
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
 * [Snake](demo/gfx_snake.html) (commandes tactiles sur téléphone)
 * [Tetris](demo/gfx_tetris.html) (commandes tactiles sur téléphone)
@@ -92,6 +94,8 @@ Haiku.
   avec un score et un tableau des coups
 * [Mortelle](demo/terminal.html?run=ui_mortelle.fs), avec un score et un
   tableau des coups
+* [Jeu royal d'Ur](demo/terminal.html?run=ui_ur.fs), avec un tableau des
+  tours
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), le jeu de Steve
   Gardner : chaque pas laisse un vide derrière lui (règles CC BY-NC 4.0)
 * [QARANTA en 3D](demo/gl_qaranta.html) : le même jeu sur un plateau de

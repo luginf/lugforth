@@ -39,6 +39,8 @@ program: run-reversi examples/games/reversi/ui_reversi.fs
 program: run-hexxataxx examples/games/hexxataxx/ui_hexxataxx.fs
 program: run-halebarde examples/games/halebarde/ui_halebarde.fs
 program: run-pig examples/games/pig/ui_pig.fs
+program: run-ur examples/games/ur/ui_ur.fs
+program: run-mortelle examples/games/mortelle/ui_mortelle.fs
 program: run-draw examples/graphics/ui_draw.fs
 program: run-convert examples/utils/ui_convert.fs
 program: run-rpn examples/utils/rpn/ui_rpn.fs
@@ -51,6 +53,8 @@ program: run-desktop examples/utils/ui_desktop.fs
 : hexxataxx ( -- )   s" Hexxataxx" run-hexxataxx ;
 : halebarde ( -- )   s" Halebarde" run-halebarde ;
 : pig ( -- )   s" Pig" run-pig ;
+: ur ( -- )   s" Royal Game of Ur" run-ur ;
+: mortelle ( -- )   s" Mortelle" run-mortelle ;
 : draw ( -- )   s" Draw" run-draw ;
 : convert ( -- )   s" Converter" run-convert ;
 : rpn ( -- )   s" Calculator" run-rpn ;
@@ -72,7 +76,7 @@ program: run-desktop examples/utils/ui_desktop.fs
      ui-newest to desk-window   ui-closed-xt to desk-closed   ['] desktop-closed ui-onclosed
    then ;
 
-: build ( -- )   \ two buttons a row: a column of twelve is too high for a phone
+: build ( -- )   \ two buttons a row: one column is too high for a phone
    s" Lugforth" ui-window   ui-this to games-win
    s" Lugforth: programs in native windows (IUP)" ui-label
    s"  " ui-label   ui-last to games-say
@@ -83,6 +87,7 @@ program: run-desktop examples/utils/ui_desktop.fs
    ui-row[ s" Pig (dice)" ['] pig ui-button   s" Draw" ['] draw ui-button ]ui-row
    ui-row[ s" Converter" ['] convert ui-button   s" Calculator" ['] rpn ui-button ]ui-row
    ui-row[ s" Lugforth live" ['] live ui-button   s" Desktop" ['] desktop ui-button ]ui-row
+   ui-row[ s" Royal Game of Ur" ['] ur ui-button   s" Mortelle" ['] mortelle ui-button ]ui-row
    0 ui-button-width
    s" View" ui-menu[
      s" Dark mode" ['] games-dark! ui-check-item to games-dark

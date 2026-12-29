@@ -8,8 +8,8 @@ needs common/testing.fs
 include start.fs
 
 create s-programs  ' qaranta , ' chess , ' draughts , ' reversi , ' hexxataxx , ' halebarde ,
-   ' pig , ' draw , ' convert , ' rpn , ' live , ' desktop ,
-12 constant #programs
+   ' pig , ' draw , ' convert , ' rpn , ' live , ' desktop , ' ur , ' mortelle ,
+14 constant #programs
 0 value s-i   0 value s-good   0 value s-most   0 value s-left   0 value s-depth
 defer s-next
 : s-close ( -- )
@@ -30,7 +30,7 @@ build   10 ' s-next ui-after   ui-run
 games-forget
 
 e: test-every-program-twice
-   s-good 24 =assert   s-left 0 =assert   s-depth 0 =assert ;e
+   s-good 28 =assert   s-left 0 =assert   s-depth 0 =assert ;e
 e: test-memory   \ one program at a time in the dictionary of 10 MB
    s-most 100000 2000000 within -1 =assert ;e
 ." largest program: " s-most . cr

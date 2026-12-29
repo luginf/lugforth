@@ -1473,6 +1473,31 @@ peuvent être des marques (les règles ne sont pas protégées). Détails dans
   en a plusieurs); pas de livre d'ouvertures; pas de retournement animé
   des pièces dans la fenêtre.
 
+## Jeu royal d'Ur (examples/games/ur) - fait le 2026-12-29
+
+Les règles d'Irving Finkel (4 dés, 7 pions, parcours de 14 cases,
+rosaces en 4, 8 et 14, celle du milieu est un refuge), découpé comme les
+autres jeux de plateau: `ur.fs` (Forth standard), le jeu à la souris
+`ur_play.fs`, SDL2 (`gfx_ur.fs`) et les mots `ui` (`ui_ur.fs`). Règles
+et fichiers: son `README.md`.
+
+- L'ordinateur est un expectiminimax sur les cinq lancers, la profondeur
+  comptée en tours, niveau 1 à 4. Sur 200 parties aux deux couleurs,
+  le niveau 2 en a gagné 130 contre le niveau 1, et le niveau 3 en a
+  gagné 135. Le niveau 4 prend environ 0,1 s
+  en natif, 2 s sur le web (le niveau 5 y prenait 30 s : écarté).
+- Un lancer fait une entrée de l'historique, et les lancers sont gardés:
+  annuler rejoue les mêmes dés.
+- Testé: `ur_tests.fs` (dans `make -C examples test-ports`) sous
+  lugforth, lugforth-mini et gforth; `gfx_ur.fs` et `ui_ur.fs` joués
+  sous Xvfb.
+- Piège rencontré: un local nommé `to` masque le mot `to`.
+- Web: `ur.html` joue `gfx_ur.fs`, `terminal.html?run=ui_ur.fs` celui en
+  `ui`. Les mots du panneau sont cliquables, pour les téléphones. Un
+  bouton dans `ports/android/iup/start.fs` et dans `ui_games.fs`.
+- Pas fait: pas d'autre jeu de règles (Masters, Bell); pas essayé sur un
+  téléphone.
+
 ## Mortelle (examples/games/mortelle) - fait le 2026-12-27
 
 Un jeu de stratégie trouvé comme « abandonware de 1958 » sur l'AlephNet
@@ -1522,7 +1547,9 @@ gardées dans `NOTICE` et `examples/games/mortelle/README.md`.
   fichier, et `terminal.html?run=ui_mortelle.fs` celui en `ui`. La
   fenêtre `ui` a le même aspect dans View, « Black and white » (en
   couleurs au départ): pièces cernées, plateau gris; vérifié sous Xvfb.
-- Pas fait: pas d'entrée dans la liste Android; pas de livre d'ouvertures; les pièces sont dessinées avec des
+- Dans la liste Android (`ports/android/iup/start.fs`) depuis le
+  2026-12-29.
+- Pas fait: pas de livre d'ouvertures; les pièces sont dessinées avec des
   rectangles et des disques, pas des sprites.
 - `case` et les mots de ce Forth: `>=` et `<=` n'existent pas ici (`<`
   et `0=`); un commentaire `(` ne peut pas contenir de `)`.

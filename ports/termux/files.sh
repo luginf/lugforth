@@ -29,7 +29,7 @@ games="$to/share/lugforth/games"
 rm -rf "$games"
 mkdir -p "$games"
 cp examples/games/ui_games.fs examples/games/ui_prefs.fs examples/games/board_themes.fs "$games"
-for game in chess draughts reversi qaranta hexxataxx halebarde pig mortelle; do
+for game in chess draughts reversi qaranta hexxataxx halebarde pig mortelle ur; do
   cp -r "examples/games/$game" "$games"
 done
 termux=/data/data/com.termux/files/usr

@@ -37,6 +37,8 @@ takes a few seconds).
 * [Mortelle](demo/mortelle.html): the strategy game of a (fictional) 1958
   abandonware, in black and white; rules from
   [alephnetarchive.org/mortelle](https://alephnetarchive.org/mortelle)
+* [Royal Game of Ur](demo/ur.html): the race of 20 squares, some 4500
+  years old, against the computer
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
 * [Snake](demo/gfx_snake.html) (touch controls on phones)
 * [Tetris](demo/gfx_tetris.html) (touch controls on phones)
@@ -87,6 +89,8 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
   with a score and a table of the moves
 * [Mortelle](demo/terminal.html?run=ui_mortelle.fs), with a score and a
   table of the moves
+* [Royal Game of Ur](demo/terminal.html?run=ui_ur.fs), with a table of
+  the turns
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), the game of Steve
   Gardner: every step leaves a void behind (rules CC BY-NC 4.0)
 * [QARANTA in 3D](demo/gl_qaranta.html): the same game on a board of

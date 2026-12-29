@@ -6,8 +6,8 @@
 needs ../../common/testing.fs
 include ui_games.fs
 
-create g-games  ' chess , ' draughts , ' reversi , ' qaranta , ' hexxataxx , ' halebarde , ' pig , ' mortelle ,
-8 constant #g
+create g-games  ' chess , ' draughts , ' reversi , ' qaranta , ' hexxataxx , ' halebarde , ' pig , ' mortelle , ' ur ,
+9 constant #g
 0 value g-i   0 value g-good   0 value g-refused   0 value g-most   0 value g-depth
 0 value g-other   \ Halebarde in its other language: the window is another one, still open
 defer g-next
@@ -35,8 +35,8 @@ games-build   10 ' g-next ui-after   ui-run
 games-forget
 
 e: test-every-game-twice
-   g-good 16 =assert   g-refused 16 =assert   g-other 1 =assert   g-depth 0 =assert ;e
-e: test-memory   \ one game at a time in the dictionary, not the sixteen
+   g-good 18 =assert   g-refused 18 =assert   g-other 1 =assert   g-depth 0 =assert ;e
+e: test-memory   \ one game at a time in the dictionary, not the eighteen
    g-most 100000 1000000 within -1 =assert ;e
 
 ." largest game: " g-most . cr

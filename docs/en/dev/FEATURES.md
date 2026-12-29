@@ -1424,6 +1424,28 @@ trademarks (the rules are not protected). Details in
 - Not done: the layout of the hexagon is from memory (the original has
   several); no opening book; no flip of the pieces turned in the window.
 
+## Royal Game of Ur (examples/games/ur) - done 2026-12-29
+
+The rules of Irving Finkel (4 dice, 7 pieces, path of 14, rosettes at 4,
+8 and 14, the middle one safe), cut as the other board games: `ur.fs`
+(standard Forth), the mouse game `ur_play.fs`, SDL2 (`gfx_ur.fs`) and
+the `ui` words (`ui_ur.fs`). Rules and layout: its `README.md`.
+
+- The computer is an expectiminimax over the five rolls, depth counted
+  in turns, level 1 to 4. In 200 games with both colors, level 2 won 130
+  against level 1, and level 3 won 135. Level 4 takes about 0.1 s
+  natively, 2 s on the web (level 5 took 30 s there: left out).
+- One roll is one history entry, and the rolls are kept on a tape: undo
+  plays the same rolls again.
+- Tested: `ur_tests.fs` (in `make -C examples test-ports`) under
+  lugforth, lugforth-mini and gforth; `gfx_ur.fs` and `ui_ur.fs` played
+  in Xvfb.
+- Trap met: a local named `to` hides the word `to`.
+- Web: `ur.html` plays `gfx_ur.fs`, `terminal.html?run=ui_ur.fs` the
+  `ui` one. The words of the panel can be clicked, for phones. A button
+  in `ports/android/iup/start.fs` and in `ui_games.fs`.
+- Not done: no other rule set (Masters, Bell); not tried on a phone.
+
 ## Mortelle (examples/games/mortelle) - done 2026-12-27
 
 A strategy game found as "abandonware of 1958" on the AlephNet Archive
@@ -1469,7 +1491,8 @@ are kept in `NOTICE` and `examples/games/mortelle/README.md`.
   that file, and `terminal.html?run=ui_mortelle.fs` the `ui` one. The
   `ui` window has the same look under View, "Black and white" (colors
   at first): outlined pieces, the board in grey; checked in Xvfb.
-- Not done: no Android list entry; no
+- In the Android list (`ports/android/iup/start.fs`) since 2026-12-29.
+- Not done: no
   opening book; the pieces are drawn with boxes and discs, not sprites.
 - `{: :}` and `case` in this Forth: `>=` and `<=` are not words here
   (`<` and `0=`); a `(` comment cannot hold a `)`.

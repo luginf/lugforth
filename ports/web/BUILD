@@ -120,6 +120,11 @@ WEB_ITEMS += [Copy('$dst/web/mortelle.html', '$src/ports/web/mortelle.html')]
 for _name in ['gfx_mortelle', 'mortelle', 'mortelle_play', 'ui_mortelle']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/mortelle/%s.fs' % _name)]
 
+# The Royal Game of Ur: ur.html plays gfx_ur.fs, and terminal.html?run=ui_ur.fs.
+WEB_ITEMS += [Copy('$dst/web/ur.html', '$src/ports/web/ur.html')]
+for _name in ['gfx_ur', 'ur', 'ur_play', 'ui_ur']:
+  WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/ur/%s.fs' % _name)]
+
 # QARANTA (rules by Steve Gardner, CC BY-NC 4.0): terminal.html?run=ui_qaranta.fs.
 for _name in ['qaranta', 'qaranta_play', 'ui_qaranta', 'gl_qaranta']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/qaranta/%s.fs' % _name)]

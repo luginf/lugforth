@@ -1,0 +1,116 @@
+\ Copyright 2026 Luginfo10
+\ https://luginf.github.io/lugforth/
+\
+\ Licensed under the Apache License, Version 2.0 (the "License");
+\ you may not use this file except in compliance with the License.
+\ You may obtain a copy of the License at
+\
+\     http://www.apache.org/licenses/LICENSE-2.0
+\
+\ Unless required by applicable law or agreed to in writing, software
+\ distributed under the License is distributed on an "AS IS" BASIS,
+\ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+\ See the License for the specific language governing permissions and
+\ limitations under the License.
+\ A game of Ur played with the mouse, for gfx_ur.fs and ui_ur.fs: rolling,
+\ choosing a piece, who the computer is, the turns it plays by itself, taking
+\ back. Standard Forth, on top of ur.fs.
+\
+\ A turn: roll (roll-it), then click a lit piece (or the square it goes to).
+\ The front end calls auto-step after a pause while auto? is true: the turns of
+\ the computer (one step each time: the roll, then the move) and a turn lost.
+\
+\ The board on the screen is 3 rows of 8 cells: black's own row (0), the middle
+\ (1), white's own row (2). In the two own rows the cells 4 and 5 are not part
+\ of the board: the start box (the pieces waiting) and the out box stand there.
+\ A front end gives the two deferred words: moved ( kind -- ) after a roll (0)
+\ or a turn (1 step, 2 takes, 3 rosette, 4 out, 5 lost), changed ( -- ) when
+\ the board is to be drawn again.
+
+-1 value computer      \ the side of the computer, 0 for two players
+1 value dice-side      \ who rolled the dice shown
+-1 value last-from     \ the last piece moved: its places, -1 for none
+-1 value last-to
+0 value last-side
+0 value last-lost      \ the side whose turn was just lost, 0 for none
+defer moved ( kind -- )
+defer changed ( -- )
+
+4 constant start-col
+5 constant out-col
+: own-row ( p -- row )   0< if 0 else 2 then ;
+: place-col {: n :}   ( n -- col )
+   n 0= if start-col exit then
+   n 15 = if out-col exit then
+   n 5 < if 4 n - exit then
+   n 13 < if n 5 - exit then
+   20 n - ;
+: place-row {: p n :}   ( p n -- row )
+   n shared? if 1 else p own-row then ;
+: cell-place {: p col row :}   ( p col row -- n ) \ -1: not a place of side p
+   row 1 = if col 5 + exit then
+   row p own-row <> if -1 exit then
+   col 4 < if 4 col - exit then
+   col start-col = if 0 exit then
+   col out-col = if 15 exit then
+   20 col - ;
+
+: over-game? ( -- f )   outcome 0<> ;
+: computer-turn? ( -- f )   side computer =  over-game? 0=  and ;
+: need-roll? ( -- f )   die 0<  over-game? 0=  and ;
+: stuck? ( -- f )   die 0< if 0 exit then  moves-left 0=  over-game? 0=  and ;
+: auto? ( -- f )   computer-turn? stuck? or ;
+: choosing? ( -- f )   \ a human has to choose a piece
+   die 0< 0=  auto? 0=  and  over-game? 0=  and ;
+
+: roll-it ( -- )
+   need-roll? 0= if exit then
+   roll-dice  side to dice-side  0 to last-lost  0 moved changed ;
+: ur-move {: from | kind :}   ( from -- )   \ -1 loses the turn
+   from 0< if
+      side to last-lost   -1 make-move   5 moved
+   else
+      from move-kind to kind
+      side to last-side   from to last-from   from die + to last-to
+      from make-move   kind moved
+   then
+   changed ;
+: auto-step ( -- )
+   auto? 0= if exit then
+   need-roll? if roll-it exit then
+   stuck? if -1 ur-move exit then
+   think ur-move ;
+
+\ the cells to light: 0 nothing, 1 a piece that may move, 2 where it may go
+: target {: col row | n :}   ( col row -- k )
+   choosing? 0= if 0 exit then
+   side col row cell-place to n
+   n 0< if 0 exit then
+   n 15 < if n can? if 1 exit then then
+   n die < if 0 exit then
+   n die - can? if 2 else 0 then ;
+: click-cell {: col row | n :}   ( col row -- )   \ a click on a cell of the board
+   choosing? 0= if exit then
+   col row target 0= if exit then
+   side col row cell-place to n
+   col row target 1 = if n ur-move else n die - ur-move then ;
+
+: forget-last ( -- )   -1 to last-from  -1 to last-to  0 to last-lost ;
+: show-dice ( -- )   \ the dice of the turn to play again, after taking back
+   die 0< if 0 to dice-mask exit then
+   moves# taped < if moves# tape-slot @ set-mask then
+   side to dice-side ;
+: take-back ( -- )   \ to the last choice of a human, with the same roll
+   moves# 0= if exit then
+   begin
+      unmake-move
+      moves# 0>
+      moves# ply-from 0<   computer if side computer = or then
+      and
+   while repeat
+   forget-last  show-dice  changed ;
+: restart ( -- )   new-game  forget-last  changed ;
+: play-as ( color -- )   negate to computer  restart ;
+: change-sides ( -- )   computer if computer else side negate then play-as ;
+: two-players ( -- )   \ or against the computer again, which takes the other side
+   computer if 0 else side negate then to computer  changed ;
