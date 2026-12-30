@@ -21,7 +21,7 @@
 \ Down: look from higher or lower. Mouse: drag to turn the view; the buttons
 \ at the top: - and + for the speed. T, or the button at the bottom right:
 \ glass, as the other illusions here (grains seen through, glowing edges, no
-\ light, a cavalier projection, no line under another: nothing says what is in
+\ light, a parallel projection, no line under another: nothing says what is in
 \ front, so which way does it turn?) and back. R: the first view. Esc leaves.
 \
 \ How: a point of a ribbon at the distance r from the middle is turned by the
@@ -81,20 +81,14 @@ void main() {
   }
   uv = vec2(u, w);
   which = k;
-  // glass: a cavalier projection, face on at the first view (a drag still turns)
-  bool flatly = state.w > 0.5;
-  float yaw = flatly ? state.y - 0.55 : state.y, pitch = flatly ? state.z - 0.45 : state.z;
-  float cy = cos(yaw), sy = sin(yaw), cp = cos(pitch), sp = sin(pitch);
+  float cy = cos(state.y), sy = sin(state.y), cp = cos(state.z), sp = sin(state.z);
   p = vec3(p.x * cy + p.z * sy, p.y, p.z * cy - p.x * sy);
   p = vec3(p.x, p.y * cp - p.z * sp, p.y * sp + p.z * cp);
   where = p;
   float free_h = size.y - size.z;
   float unit = min(size.x, free_h) / 4.5;            // pixels for one unit
   float wide = 1.0 - p.z * 0.09;                      // a little perspective
-  if (flatly) {                                        // none: depth slants, at 45, by half
-    wide = 1.0;
-    p.xy -= vec2(0.354, 0.354) * p.z;
-  }
+  if (state.w > 0.5) wide = 1.0;   // glass: a parallel projection, none
   vec2 px = vec2(size.x * 0.5, size.z + free_h * 0.5) + vec2(p.x, -p.y) * unit / wide;
   gl_Position = vec4(px.x / size.x * 2.0 - 1.0, 1.0 - px.y / size.y * 2.0, -p.z * 0.2, 1.0);
 }
