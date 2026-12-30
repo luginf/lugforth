@@ -19,7 +19,9 @@
 \   lugforth examples/graphics/spin_illusion/gl_dirac.fs
 \ Space: stop, go. Left, Right: the speed (through zero: the other way). Up,
 \ Down: look from higher or lower. Mouse: drag to turn the view; the buttons
-\ at the top: - and + for the speed. R: the first view. Esc leaves.
+\ at the top: - and + for the speed. T, or the button at the bottom right:
+\ glass, as the other illusions here (grains seen through, glowing edges, no
+\ light: nothing says what is in front) and back. R: the first view. Esc leaves.
 \
 \ How: a point of a ribbon at the distance r from the middle is turned by the
 \ rotation q(s), s going from 0 at the cube to 1 at the fixed end:
@@ -37,7 +39,7 @@ include ../tiny_font.fs
 ( ---- The shaders ---- )
 : vertex-source r|
 layout(location = 0) in vec4 place;   // u along (0..1), w across (-1..1), which, 0
-uniform vec4 state;                   // the cube's angle, yaw, pitch, 0
+uniform vec4 state;                   // the cube's angle, yaw, pitch, glass
 uniform vec4 size;                    // width, height, height of the bar, 0
 out vec2 uv;
 flat out int which;
@@ -94,10 +96,31 @@ in vec2 uv;
 flat in int which;
 in vec3 where;
 out vec4 color;
+uniform vec4 state;
+float hash(vec2 p) {
+  highp uint h = uint(int(p.x) + 4096) * 747796405u + uint(int(p.y) + 4096) * 2891336453u
+           + uint(which) * 1181783497u;
+  h = ((h >> ((h >> 28u) + 4u)) ^ h) * 277803737u;
+  return float((h >> 22u) ^ h) / 4294967296.0;
+}
+// grains fixed on the surface, the rest left open; the edges glow
+void glass() {
+  float rim = which < 6 ? (1.0 - abs(uv.y)) / fwidth(uv.y)
+                        : min((1.0 - abs(uv.y)) / fwidth(uv.y),
+                              (1.0 - abs(uv.x * 2.0 - 1.0)) / (2.0 * fwidth(uv.x)));
+  if (which < 6 && uv.x > 0.975) rim = 0.0;
+  if (rim < 1.3) { color = vec4(1.00, 0.86, 1.00, 1.0); return; }
+  if (rim < 2.6) { color = vec4(0.55, 0.30, 0.62, 1.0); return; }
+  vec2 cell = floor(uv * (which < 6 ? vec2(80.0, 7.0) : vec2(34.0, 17.0)));
+  if (hash(cell) > 0.34) discard;
+  float k = hash(cell + 137.0);
+  color = vec4(mix(vec3(0.22, 0.17, 0.32), vec3(0.97, 0.94, 1.0), k * k), 1.0);
+}
 const vec3 paints[6] = vec3[6](vec3(0.72, 0.16, 0.17), vec3(0.45, 0.18, 0.68),
                                vec3(0.15, 0.55, 0.53), vec3(0.62, 0.70, 0.90),
                                vec3(0.92, 0.79, 0.55), vec3(0.24, 0.62, 0.36));
 void main() {
+  if (state.w > 0.5) { glass(); return; }
   vec3 n = normalize(cross(dFdx(where), dFdy(where)));
   if (n.z < 0.0) n = -n;
   float light = 0.72 + 0.28 * max(dot(n, normalize(vec3(-0.3, 0.6, 0.75))), 0.0);
@@ -158,6 +181,9 @@ fvariable angle        \ the cube, radians, 0 to 4 pi
 fvariable yaw   fvariable pitch
 60 value speed         \ degrees a second, negative: the other way
 0 value resume
+0 value glassy
+create night 4 sfloats allot
+0.02e night sf!  0.01e night 4 + sf!  0.04e night 8 + sf!  1e night 12 + sf!
 : first-view ( -- )   0.55e yaw sf!   0.45e pitch sf! ;
 first-view
 12.5663706e fconstant two-turns
@@ -188,6 +214,8 @@ fvariable depth-now
    then
    0 to used ;
 36 constant bar-h
+: glass-x ( -- x )   gl-size drop 80 - ;   \ the button, at the bottom right
+: glass-y ( -- y )   gl-size nip 34 - ;
 : num-str ( n -- a n )   dup abs s>d <# #s rot sign #> ;
 : say ( x y a n -- )   2 tiny-type ;
 : draw-bar ( -- )
@@ -197,13 +225,18 @@ fvariable depth-now
    0.96e 0.96e 0.94e paint!
    10 13 s" SPEED" say   94 13 s" -" say   176 13 s" +" say   120 13 speed num-str say
    210 13 degrees num-str say   262 13 s" OF 720" say
+   flush-bar
+   0.30e 0.36e 0.50e paint!   glass-x glass-y 72 26 ui-box  flush-bar
+   0.96e 0.96e 0.94e paint!
+   glass-x 16 +  glass-y 8 +  glassy if s" SOLID" else s" GLASS" then say
    flush-bar ;
 
 ( ---- Drawing ---- )
 : draw ( -- )
-   paper gl-clear
+   glassy if night else paper then gl-clear
    gl-size swap s>f size sf!  s>f size 4 + sf!  bar-h s>f size 8 + sf!  0e size 12 + sf!
    angle sf@ state sf!  yaw sf@ state 4 + sf!  pitch sf@ state 8 + sf!
+   glassy if 1e else 0e then state 12 + sf!
    program gl-use
    u-state state gl-vec4   u-size size gl-vec4
    mesh-buffer gl-bind   0 4 16 0 gl-pointer
@@ -222,14 +255,17 @@ fvariable depth-now
 : key-hit ( k -- f )   dup pressed? if unpress -1 else drop 0 then ;
 : faster ( n -- )   speed + 360 min -360 max to speed ;
 0 value down   0 value turning   0 value last-x   0 value last-y
+: other-look ( -- )   glassy 0= to glassy ;
 : bar-press {: mx :}
    mx 86 110 within if -15 faster then
    mx 168 192 within if 15 faster then ;
+: on-button? ( x y -- f )   glass-y >=  swap glass-x >=  and ;
 : mouse-turn ( -- )
    LEFT-BUTTON pressed? if
       down 0= if
          -1 to down
-         mouse-y bar-h < if mouse-x bar-press else -1 to turning then
+         mouse-y bar-h < if mouse-x bar-press else
+            mouse-x mouse-y on-button? if other-look else -1 to turning then then
       else
          turning if
             mouse-x last-x - s>f 0.01e f* yaw sf@ f+ yaw sf!
@@ -245,13 +281,14 @@ fvariable depth-now
    key-right key-hit if 15 faster then
    key-up key-hit if pitch sf@ 0.1e f+ 1.5e fmin pitch sf! then
    key-down key-hit if pitch sf@ 0.1e f- -1.5e fmax pitch sf! then
+   [char] t key-hit if other-look then
    [char] r key-hit if first-view then ;
 : step ( -- )   dt 0 max 100 min s>f 1000e f/ advance ;
 
 : demo ( -- )
    800 700 gl-screen   s" It turns for ever and never tangles" title
    prepare  0e angle sf!
-   ." Space: stop, go. Left Right: speed. Up Down, or drag: the view. R: first view. Esc: leave." cr
+   ." Space: stop, go. Left Right: speed. Up Down, or drag: the view. T: glass. R: first view. Esc: leave." cr
    begin
       events control step draw gl-flip
    key-esc pressed? quit? or until

@@ -24,7 +24,8 @@ prend quelques secondes).
   main
 * [Le tour de Dirac](demo/gl_dirac.html) : un cube tenu par six rubans
   tourne sans fin et ils ne s'emmêlent jamais ; après deux tours tout
-  est revenu (WebGL 2) ; un glissé tourne la vue
+  est revenu (WebGL 2) ; un glissé tourne la vue, un bouton le rend
+  transparent
 * [Raycaster](demo/gfx_raycaster.html) (commandes tactiles sur
   téléphone) : un labyrinthe 3D, dirigé à la souris
 * [Échecs](demo/chess.html) contre l'ordinateur, aussi
