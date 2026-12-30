@@ -123,6 +123,21 @@ create region 64 24 * 4 * allot
   close-screen
 ;
 
+: test-image-lug   ( a picture inside a .lug container: read by the file words, decoded from memory )
+  bmp-build
+  s" /tmp/lugforth_sdl2_test.lug" delete-file drop
+  bmp 70 s" /tmp/lugforth_sdl2_test.lug/pictures/two.bmp" dump-file
+  64 48 screen
+  s" /tmp/lugforth_sdl2_test.lug/pictures/two.bmp" load-image { img }
+  img image-size 2 =assert 2 =assert
+  img free-image
+  s" /tmp/lugforth_sdl2_test.lug/pictures/none.bmp" ['] load-image catch
+  if 2drop else drop 0 assert then
+  expect-reset
+  s" /tmp/lugforth_sdl2_test.lug" delete-file drop
+  close-screen
+;
+
 : test-text
   64 48 screen
   black color cls

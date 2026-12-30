@@ -29,11 +29,33 @@ sdl2 definitions also posix
 sdl2-image-lib shared-library sdlimg
 
 z" IMG_LoadTexture" 2 sdlimg IMG_LoadTexture ( a z -- a )
+z" IMG_LoadTexture_RW" 3 sdlimg IMG_LoadTexture_RW ( a a n -- a )
+z" SDL_RWFromMem" 2 sdl SDL_RWFromMem ( a n -- a )
 
 create srect 4 cells allot   ( source rectangle for sprite sheets )
 create isize 2 cells allot
 
-: try-image ( a n -- img, or 0 ) s>z renderer swap IMG_LoadTexture ;
+\ SDL opens real files only. What it cannot open is read with the file words, which also read
+\ inside a .lug container, and decoded from memory (SDL reads the buffer: it is freed after).
+: image-of { fid } ( -- img, or 0 )   \ from an open file
+  0 0 0 { buf len img }
+  fid file-size 0= if drop to len else 2drop then
+  len 0> if
+    len allocate 0= if
+      to buf
+      buf len fid read-file 0= swap len = and if
+        renderer buf len SDL_RWFromMem 1 IMG_LoadTexture_RW to img
+      then
+      buf free drop
+    else drop then
+  then
+  img ;
+: image-from-memory ( a n -- img, or 0 )
+  r/o bin open-file if drop 0 exit then
+  dup image-of  swap close-file drop ;
+: try-image ( a n -- img, or 0 )
+  2dup s>z renderer swap IMG_LoadTexture  ?dup if nip nip exit then
+  image-from-memory ;
 \ A name with directories that is not found is tried again without them.
 : load-image ( a n -- img )
   2dup try-image  dup if nip nip exit then  drop

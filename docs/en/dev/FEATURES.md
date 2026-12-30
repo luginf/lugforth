@@ -3654,10 +3654,16 @@ because many end with `bye` and their names would collide.
 the menu (lines end in CR LF): that list was used to run every entry from
 the bundle, from a folder outside the tree, under Xvfb.
 
-Libraries in C read real files only: `gfx_roguelike.fs` copies its tile
-sheet out of the container (`/tmp/lugforth-$USER-gfx_tiles.png`) before
-`load-image`. A program that writes beside itself writes into the `.lug`;
-one that writes in the current folder writes there as usual.
+SDL opens real files only, so `try-image` (`ports/posix/sdl2_image.fs`,
+under `load-image`), when `IMG_LoadTexture` gives nothing, reads the name
+with the file words (which also read inside a `.lug`) and decodes it from
+memory: `SDL_RWFromMem`, `IMG_LoadTexture_RW` (2026.12.30.13, test
+`test-image-lug` of `sdl2_media_tests.fs`, run by hand). The roguelike
+gives the path beside its own file. Sounds and soundfonts still need real
+files. A program that writes beside itself writes into the `.lug`; one
+that writes in the current folder writes there as usual. The release
+v2026.12.30.7 has no such fallback: its roguelike finds no tiles in a
+bundle made after it.
 
 With a bare `lugforth` binary and the bundle alone: games, lessons and
 console programs run; those that load a library (OpenGL, ABC music: the
@@ -3676,8 +3682,7 @@ old `graphics` words) show only a white square under Xvfb;
 `heart_game.fs` works on a real screen (the maintainer), the four others
 are listed on that ground. The Varvara boot ROM shows a black window
 under Xvfb, so the launcher starts it with `breakout.rom` and `xo5.rom`.
-Not tried: macOS, Haiku, Termux (where `/tmp` cannot be written: the
-roguelike's copy of its tiles would fail), sound. Windows: does not work,
+Not tried: macOS, Haiku, Termux, sound. Windows: does not work,
 `common/vfs.fs` is in the two POSIX boots only (under wine, release
 v2026.12.30.7: the MinGW binary says "exception 3" for `x.lug/main.fs`,
 the MSVC one prints nothing).
