@@ -21,6 +21,9 @@ takes a few seconds).
 * [Crescent illusion](demo/gl_crescent.html): a speckled crescent that
   turns one way or the other, as you look at it (WebGL 2); a bar sets
   the arc, the width and the speed, a drag turns it by hand
+* [Dirac's belt trick](demo/gl_dirac.html): a cube held by six ribbons
+  turns for ever and they never tangle; after two turns everything is
+  back (WebGL 2); a drag turns the view
 * [Raycaster](demo/gfx_raycaster.html) (touch controls on phones): a
   3D maze, steered with the mouse
 * [Chess](demo/chess.html) against the computer, also

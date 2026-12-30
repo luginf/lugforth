@@ -1,0 +1,78 @@
+<!--
+Copyright 2026 Luginfo10
+https://luginf.github.io/lugforth/
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lugforth: Dirac's belt trick</title>
+<!--
+  A cube held by six ribbons turns for ever and they never tangle: after two
+  turns everything is back (Dirac's belt trick), with the opengl words (WebGL 2
+  here). The very same file, examples/graphics/spin_illusion/gl_dirac.fs, runs
+  on Linux with SDL2 and OpenGL ES. A drag turns the view; - and + at the top
+  change the speed; space stops it; R gives the first view; Esc closes. The
+  picture takes the shape of the window.
+  Serve it over http from out/web:
+  ninja web && cd out/web && python3 -m http.server
+-->
+<style>
+  body { background: #101830; color: #fff; font-family: sans-serif; }
+  #again { position: fixed; inset: 0; display: none; align-items: center;
+           justify-content: center; flex-direction: column; gap: 1em;
+           z-index: 200000; background: #101830; color: #fff; }
+  #again button { font-size: 1.5em; padding: 0.5em 1.5em; cursor: pointer; }
+</style>
+<div id="again">
+  <div>Closed.</div>
+  <button onclick="location.reload()">Open again</button>
+</div>
+<script>
+  // Show "Open again" when the game closes its screen (Esc). The Forth
+  // interpreter stops there because the file ends with bye.
+  (function() {
+    var was = false;
+    setInterval(function() {
+      var s = window.lugforth && window.lugforth.sdl;
+      var open = !!(s && s.open);
+      if (was && !open) { document.getElementById('again').style.display = 'flex'; }
+      was = open;
+    }, 300);
+  })();
+</script>
+<script>
+  // The drawing follows the shape of the window: a phone upright gets a tall
+  // canvas (one drawing pixel for each screen pixel, up to 1600), instead of an
+  // 800 by 600 picture shrunk to the width. The Forth file reads gl-size at
+  // each frame and lays out the bar and the cube from it.
+  (function() {
+    function fit() {
+      var S = window.lugforth && window.lugforth.sdl;
+      if (!S || !S.open || !S.canvas) { return; }
+      var w = Math.max(240, Math.min(1600, Math.floor(window.innerWidth - 16)));
+      var h = Math.max(240, Math.min(1600, Math.floor(window.innerHeight - 16)));
+      if (S.canvas.width !== w || S.canvas.height !== h) {
+        S.canvas.width = w; S.canvas.height = h;
+        S.w = w; S.h = h; S.zoom = 1;
+        S.layout();
+      }
+    }
+    setInterval(fit, 200);
+    window.addEventListener('resize', fit);
+  })();
+</script>
+<script type="text/forth" src="gl_dirac.fs"></script>
+<script src="lugforth.js"></script>

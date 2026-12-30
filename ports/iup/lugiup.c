@@ -880,7 +880,9 @@ Ihandle *lug_progress(void) {   // 0 to 100
 
 Ihandle *lug_switch(void) {
   Ihandle *ih = add(IupToggle(0));
-  IupSetAttribute(ih, "SWITCH", "YES");
+#ifndef _WIN32   // IUP's switch is an owner drawn button there: Windows keeps no state for it,
+  IupSetAttribute(ih, "SWITCH", "YES");   // it would read 0 for ever: a check box instead
+#endif
   return ih;
 }
 

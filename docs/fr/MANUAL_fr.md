@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.30.6
+Lugforth v2026.12.30.7
 =:;============>>
 type 'info' for help
  ok
@@ -2961,7 +2961,7 @@ disposition de la fenêtre "Sample" d'iup-go).
 | `ui-spin` | `( -- w )` | une boîte avec un nombre entier et deux flèches; `ui-value@`, `ui-value!` |
 | `ui-spin-range!` | `( lo hi w -- )` | le plus petit et le plus grand nombre d'un `ui-spin` (0 et 100 au départ) |
 | `ui-progress` | `( -- w )` | une barre de progression de 0 à 100; `ui-value!` la fait avancer |
-| `ui-switch` | `( -- w )` | un interrupteur, allumé ou éteint comme une case: `ui-value@`, `ui-value!` |
+| `ui-switch` | `( -- w )` | un interrupteur, allumé ou éteint comme une case (dessiné ainsi sous Windows): `ui-value@`, `ui-value!` |
 | `ui-tree` | `( -- w )` | un arbre |
 | `ui-tree-add` | `( a n depth folder w -- )` | une ligne de l'arbre, dans l'ordre où elles s'affichent: la profondeur 0 est le haut, folder vrai pour une ligne qui en contient d'autres |
 | `ui-table` | `( cols -- w )` | un tableau de cols colonnes, sans ligne encore |

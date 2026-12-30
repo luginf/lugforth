@@ -2733,6 +2733,17 @@ disagreed, levels and the self play tool: its `README.md`.
   playing after, Quitter), SDL under Xvfb (English rules fit the box),
   the web page in headless Chromium. Not tried: Haiku, Windows.
 
+## Dirac's belt trick (examples/graphics/spin_illusion/gl_dirac.fs) - 2026-12-30
+
+A cube held by six ribbons that turns for ever without tangling (the
+"antitwister"), after a still image from the maintainer. A point at the
+distance r is turned by `a b(r) a b(r)^-1`: `a` a quarter of the cube's
+angle round the upright axis, `b` going from 1 to a half turn round a
+level one between the cube and the held ends. Each sphere turns as one
+piece, so the ribbons cannot cross. The vertex shader does it all (the
+mesh is made once; the uniforms are the angle and the view). Keep `||`
+out of the shaders: a `|` ends an `r|` block. Page `gl_dirac.html`.
+
 ## The carousel illusion (examples/graphics/spin_illusion/gl_carousel.fs) - 2026-12-16
 
 A carousel that seems to turn one way or the other, after a video
