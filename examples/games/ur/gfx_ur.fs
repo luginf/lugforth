@@ -16,14 +16,14 @@
 \ the game of ur_play.fs, sounds made by gfx (only libSDL2 is needed).
 \   lugforth examples/games/ur/gfx_ur.fs
 \ Space (or a click on the dice) rolls; then click a lit piece, or the square
-\ with a dot where it goes. A new piece enters from the start box (left of the
+\ with a dot where it goes (one colour for each move). A new piece enters from the start box (left of the
 \ pair of boxes of your row), a piece leaves by the out box (right of it).
 \   space  roll          n  a new game        u  take back your choice
 \   f  change sides      t  two players, or against the computer again
 \   1 to 4  the level    h  show or hide the lights
 \   r  the rules (r, space, esc or a click closes them)      esc  quit
 \ The keys of the panel can be clicked too (no keyboard on a phone).
-\   b  another board     p  the board upright or flat
+\   b  another board     p  the board upright or flat     m  mirrored
 \ The drawings (ur_art.fs) are redrawn after the board of the British Museum.
 
 include ur.fs
@@ -39,7 +39,7 @@ gfx
 : board-x ( -- x )   tall if 58 else 12 then ;
 : board-y ( -- y )   tall if 42 else 100 then ;
 : scr-w ( -- n )   tall if 260 else 510 then ;
-: scr-h ( -- n )   tall if 508 else 304 then ;
+: scr-h ( -- n )   tall if 524 else 304 then ;
 414 constant panel-x       \ flat
 : panel-y ( -- y )   tall if 442 else 96 then ;    \ the first key line of the panel
 16 constant panel-step
@@ -48,16 +48,16 @@ gfx
 0 value die-owner          \ whose place die-place gives
 : die-place ( i -- x y )
    tall if
-      die-owner 0> if 232 else 28 then
+      die-owner on-left? if 28 else 232 then
       swap dice-step * board-y 126 + +
    else
       dice-step * 34 +
-      die-owner 0> if 282 else 74 then
+      die-owner on-top? if 74 else 282 then
    then ;
 600 constant pause-ms      \ between two steps of the computer
 
 $4c3a2c constant bg-col    $ffffff constant txt-col   $f0d870 constant head-col
-$c8bca8 constant dim-col   $30d860 constant lit-col   $ff6040 constant warn-col
+$c8bca8 constant dim-col   $ff6040 constant warn-col
 $ff8020 constant last-col
 
 -1 value dirty
@@ -132,8 +132,8 @@ create font35 0 , 9346 , 0 , 0 , 0 , 0 , 0 , 0 , 5265 , 17556 , 0 , 0 ,
       p start-col p 0 at@ s" IN" -16 -5 draw-box
       p out-col p 15 at@ s" OUT" 11 -17 draw-box
    else
-      p start-col p 0 at@ s" IN"  p 0< if -37 -14 else 27 -12 then draw-box
-      p out-col p 15 at@ s" OUT"  p 0< if -37 -14 else 27 -12 then draw-box
+      p start-col p 0 at@ s" IN"  p on-top? if -37 -14 else 27 -12 then draw-box
+      p out-col p 15 at@ s" OUT"  p on-top? if -37 -14 else 27 -12 then draw-box
    then ;
 : draw-pieces ( p -- )
    {: p :}
@@ -145,8 +145,8 @@ create font35 0 , 9346 , 0 , 0 , 0 , 0 , 0 , 0 , 5265 , 17556 , 0 , 0 ,
 : draw-light {: col row :}   ( col row -- )
    hints if
       col row target case
-        1 of col row at-cell lit-col art-corners endof
-        2 of col row at-cell lit-col art-spot endof
+        1 of col row at-cell col row move-rank move-colour art-corners endof
+        2 of col row at-cell col row move-rank move-colour art-spot endof
       endcase
    then ;
 : draw-lights ( -- )   3 0 do 8 0 do i j draw-light loop loop ;
@@ -170,7 +170,7 @@ create num 4 allot
    dice-mask mask>die [char] 0 + num c!
    3 to tscale  head-col color  num 1  x tall if 5 - then  y say
    tall 0= if
-      die-owner 0< if y 8 - to y then   \ clear of "IN"
+      die-owner on-top? if y 8 - to y then   \ clear of "IN"
       2 to tscale  dim-col color
       dice-owner x 18 + y .side  s" ROLLED" x 18 + y 14 + say
    then ;
@@ -178,7 +178,7 @@ create num 4 allot
 : draw-ask {: | x y :}   \ ROLL: at the empty place when the dice are across
    side to die-owner
    tall if 0 die-place drop 16 - to x  board-y 187 + to y
-   else 34 to x  die-owner 0> if 278 else 70 then to y then
+   else 34 to x  die-owner on-top? if 70 else 278 then to y then
    2 to tscale  head-col color  s" ROLL" x y say ;
 : draw-mine {: | x y :}   \ ROLL beside the dice already there
    beside-dice to y to x
@@ -240,7 +240,7 @@ create level-text 8 allot
    s" SPACE ROLL" key-line   s" N NEW" key-line   s" U UNDO" key-line
    s" F SIDES" key-line  s" T TWO" key-line  s" 1-4 LEVEL" key-line
    s" H LIGHTS" key-line  s" R RULES" key-line  s" B BOARD" key-line
-   s" P TURN" key-line  s" ESC QUIT" key-line
+   s" P TURN" key-line  s" M MIRROR" key-line  s" ESC QUIT" key-line
    tall if txt-col color level-line key-line then ;
 
 :noname ( a n x y rgb -- )   color  2 to tscale  say ; is art-text
@@ -299,6 +299,7 @@ create was 256 allot   was 256 erase
    1 to zoom  scr-w 2*  scr-h 2*  screen  s" Royal Game of Ur" title  -1 to dirty ;
 : released ( -- )   \ a screen opened anew never sees the release
    begin events  LEFT-BUTTON pressed?  [char] p pressed? or while 10 delay repeat ;
+: mirror-board ( -- )   mirrored 0= to mirrored  -1 to dirty ;
 : turn-board ( -- )   released  tall 0= to tall  open-board ;
 : other-board ( -- )   next-style  -1 to dirty ;
 : panel-key ( k -- )   \ the key line k of the panel
@@ -313,7 +314,8 @@ create was 256 allot   was 256 erase
      7 of show-rules endof
      8 of other-board endof
      9 of turn-board endof
-     11 of next-level endof   \ upright only: the level itself
+     10 of mirror-board endof
+     12 of next-level endof   \ upright only: the level itself
    endcase ;
 : panel-click {: x y | row :}
    y panel-y 4 - < if
@@ -321,7 +323,7 @@ create was 256 allot   was 256 erase
    then
    y panel-y 4 - - panel-step / to row
    tall if x panel-col / 2 min  row 3 * +
-   else row dup 11 = if drop 10 then then
+   else row then
    panel-key ;
 : click-at {: x y | sx sy col row :}
    x y on-dice? if human-roll exit then
@@ -330,7 +332,7 @@ create was 256 allot   was 256 erase
    stuck? if pass-turn exit then   \ a click anywhere else
    x board-x < y board-y < or if exit then
    x board-x - sq-size /  to sx   y board-y - sq-size /  to sy
-   sx sy screen-cell to row to col
+   sx sy cell-at to row to col
    col 8 <  row 3 < and  if col row click-cell then ;
 : handle-keys ( -- )
    showing if
@@ -341,6 +343,7 @@ create was 256 allot   was 256 erase
    [char] h just if flip-hints then
    [char] b just if other-board then
    [char] p just if turn-board then
+   [char] m just if mirror-board then
    [char] n just if restart then
    [char] u just if take-back then
    [char] f just if change-sides then

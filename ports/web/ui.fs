@@ -140,7 +140,7 @@ r~
     st.textContent = 'html.lugdark .lugbox{background:#1c1c1c !important;border-color:#666 !important;box-shadow:none !important;}' +
       'html.lugdark .lugbox>*' + keep + ':not(.lugbody),' +
       'html.lugdark .lugbody>*' + keep + ',' +
-      'html.lugdark .lugbody>:has(canvas,.lugkeep)>*:not(canvas):not(.lugkeep)' + flip +
+      'html.lugdark .lugbody :has(canvas,.lugkeep)>*' + keep + flip +
       'html.lugdark .lugbox .lugnote{color:#ccc !important;}' +
       // a filter makes a box of its own: the menus open from the bar and from a picture button
       // must stay above what comes after them

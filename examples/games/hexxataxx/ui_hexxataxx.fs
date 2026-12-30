@@ -28,6 +28,7 @@ ui
 include hexxataxx.fs
 include hexxataxx_play.fs
 include ../board_themes.fs
+include ../ui_panel.fs
 
 40 value cell-w       \ the distance between two neighbors, in pixels
 0 value board-x   0 value board-y   \ the middle of the board on the canvas
@@ -173,6 +174,7 @@ create text 80 allot   0 value text#
    hexagon? if s" Hexagon board. " else s" Square board. " then text+
    computer if s" You play " text+ computer negate color+ else s" Two players" text+ then
    s" , level " text+  level text-n
+   s" . Red " text+ 1 discs text-n  s" , Blue " text+ -1 discs text-n
    w-info show   ticks ;
 : redraw ( -- )   layout ui-erase board-backdrop draw-board ;
 : refresh ( -- )   redraw status score moves-table ;
@@ -337,7 +339,7 @@ KEYS
      s" " ui-label   ui-last to w-status
      ui-split[
        ui-col[ 440 dup ['] on-mouse ui-canvas   ['] refresh ui-onresize ]ui-col
-       ui-col[ panel ]ui-col
+       ui-col[ panel-cross panel ]ui-col  ui-last panel-is
      ]ui-split
      ui-row[
        s" New game" ['] new-game! ui-button
@@ -370,6 +372,7 @@ KEYS
        s" Squares (Ataxx)" ['] squares-board ui-check-item 10 tick-at !
        s" Hexagons (Hexxagon)" ['] hexagon-board ui-check-item 11 tick-at !
      ]ui-menu
+     s" Side panel" ['] side-panel! ui-check-item to panel-tick
      s" Dark mode" ['] toggle-dark ui-check-item to w-dark
    ]ui-menu
    s" Help" ui-menu[
@@ -378,7 +381,8 @@ KEYS
      s" Website" ['] website ui-item
    ]ui-menu
    ['] on-key ui-onkey
-   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value! ;
+   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value!
+   s" hexxataxx" prefs-app  panel-load ;
 
 [defined] hexxataxx-no-run [if] [else]
 ms-ticks hexxataxx-seed !

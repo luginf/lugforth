@@ -42,7 +42,8 @@ The game is lost in part: these are the reconstruction of Irving Finkel
 ## Playing
 
 Roll (space), then click a lit piece, or the square with a dot where it
-goes. The two boxes in your row are not squares of the board: a new piece
+goes. When several pieces can move, each one and its square have their
+own colour (green, blue, magenta...). The two boxes in your row are not squares of the board: a new piece
 enters from the first (the start box), a piece leaves by the second (the
 out box). With the mouse (or a finger), a click on the dice rolls, and
 the lines of the SDL2 panel do what they say (but Esc). On the web:
@@ -61,6 +62,12 @@ level 1 to 4 (3 at first).
 
 `b` changes the board: the one of Ur (its drawings redrawn after the board
 kept at the British Museum), a plain ivory one and a wooden one, where only
-the rosettes are drawn. `p` turns the board upright (8 rows of 3 squares),
-for a phone, or flat again; in the window, also the menu View. On the web,
-`ur.html` starts upright when the screen is taller than wide.
+the rosettes are drawn, and the drawings of Ur in black and white. `p` turns the board upright (8 rows of 3 squares),
+for a phone, or flat again; in the window, also the menu View. Upright is
+the flat board turned a quarter: white's row, at the bottom, goes to the
+left. `m` mirrors the board (white on top, or on the right). In the window
+the panel at the right is closed at first: menu View, Side panel; its cross
+closes it (the other games with a panel do the same). On the web,
+`ur.html` starts upright when the screen is taller than wide, and so does
+the window version on a phone, with the panel under the game (in the Android
+app, no panel: the level is in the menu Game).

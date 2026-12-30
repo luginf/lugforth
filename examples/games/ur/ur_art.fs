@@ -23,8 +23,9 @@ defer art-poly ( a n rgb -- )     \ a convex polygon, n points x y
 defer art-circle ( x y r rgb -- )
 
 0 value tall               \ the board upright: 8 rows of 3 cells
-0 value board-style        \ 0 the board of Ur, 1 plain, 2 wood
-3 constant board-styles
+0 value board-style        \ 0 the board of Ur, 1 plain, 2 wood, 3 black and white
+4 constant board-styles
+: bw? ( -- f )   board-style 3 = ;   \ the drawings of Ur in black and white
 : next-style ( -- )   board-style 1+ board-styles mod to board-style ;
 
 0 value art-x   0 value art-y   48 value art-size
@@ -64,9 +65,12 @@ create styles
 $e8d6b0 , $dcc598 , $24408c , $14100e ,
 $f0e6cc , $f0e6cc , $9c8a68 , $4a3c30 ,
 $d0a264 , $bc8c50 , $5c3a1e , $3a2414 ,
+$ffffff , $ffffff , $101010 , $101010 ,
 : style@ ( i -- rgb )   board-style 4 * + cells styles + @ ;
-$181008 constant line-col      $1f3c90 constant blue-col
-$a8321e constant red-col       $f4ead0 constant ivory-col
+$181008 constant line-col
+: blue-col ( -- rgb )   bw? if line-col else $1f3c90 then ;
+: ivory-col ( -- rgb )   bw? if $ffffff else $f4ead0 then ;
+$a8321e constant red-col
 
 ( ---- The squares ---- )
 : ringed {: u v :}   u v 13 line-col dsc  u v 10 ivory-col dsc  u v 6 blue-col dsc ;
@@ -133,7 +137,7 @@ $a8321e constant red-col       $f4ead0 constant ivory-col
 : petals {: w tip rgb :}   \ the eight of them, between the axes and the diagonals
    -1 to slant   8 0 do  i to turns  w tip rgb petal  loop
    0 to turns  0 to slant ;
-: rosette   \ a gold ground and frame, eight petals red and blue, outlined twice
+: rosette-gold   \ a gold ground and frame, eight petals red and blue, outlined twice
    -23 -23 46 46 $a86810 rct   -21 -21 42 42 $ffd458 rct
    9 23 line-col petals   7 21 $ffeeb0 petals   5 19 line-col petals
    -1 to slant
@@ -142,6 +146,11 @@ $a8321e constant red-col       $f4ead0 constant ivory-col
    loop
    0 to turns  0 to slant
    0 0 13 line-col dsc  0 0 9 red-col dsc ;
+: rosette-bw   \ a flower drawn in black lines
+   9 23 line-col petals   7 21 ivory-col petals
+   5 19 line-col petals   3 17 ivory-col petals
+   0 0 13 line-col dsc  0 0 9 ivory-col dsc  0 0 4 line-col dsc ;
+: rosette ( -- )   bw? if rosette-bw else rosette-gold then ;
 : rosette-at? {: col row :}   ( col row -- f )
    row 1 = if col 3 = else col 0=  col 6 = or then ;
 
@@ -163,7 +172,7 @@ create motifs
    -24 -24 48 48 2 style@ rct
    -22 -22 44 44  col row + 1 and if 1 else 0 then style@ rct
    col row rosette-at? if rosette exit then
-   board-style 0= if col row motif then ;
+   board-style 0= bw? or if col row motif then ;
 
 ( ---- The frame, around the two blocks and the bridge ---- )
 : bpt {: u v :}   \ a point of the board, from its top left, turned when tall
@@ -177,9 +186,15 @@ create motifs
 : diamonds-down {: u v n :}    n 0 ?do  u v i 12 * + i bdiamond  loop ;
 : art-frame ( x y size -- )   \ x y the top left of the board, in pixels
    art-at
-   -7 -7 206 158 3 style@ brct
-   281 -7 110 158 3 style@ brct
-   185 41 110 62 3 style@ brct
+   bw? if   \ only a black edge around the squares
+      -3 -3 198 150 3 style@ brct
+      285 -3 102 150 3 style@ brct
+      189 45 102 54 3 style@ brct
+   else
+      -7 -7 206 158 3 style@ brct
+      281 -7 110 158 3 style@ brct
+      185 41 110 62 3 style@ brct
+   then
    board-style if exit then
    6 -4 16 diamonds-along    294 -4 8 diamonds-along
    6 148 16 diamonds-along   294 148 8 diamonds-along
@@ -235,11 +250,22 @@ create die-v -20 , 13 , 13 , 2 ,
 : art-corners ( rgb -- )
    {: c :}
    -23 -23 46 3 c rct  -23 20 46 3 c rct  -23 -23 3 46 c rct  20 -23 3 46 c rct ;
-: art-spot ( rgb -- )   >r 0 0 12 r> dsc ;
+: art-spot ( rgb -- )   >r  0 0 15 line-col dsc  0 0 12 r> dsc ;
+create move-colours   \ one per possible move: a piece and its spot alike
+$20c040 , $2090ff , $e838d0 , $00d0d8 , $9050ff , $f0e000 , $f03028 ,   \ red last: rosettes
+: move-colour ( i -- rgb )   cells move-colours + @ ;
 : art-mark ( rgb -- )   >r 13 -22 9 9 r> rct ;
 
 ( ---- Where a square is on the screen, in cells ---- )
-: screen-cell ( col row -- sx sy )   tall if swap then ;
+\ Upright is the flat board turned a quarter: white's row, at the bottom, goes to
+\ the left. Mirrored swaps the two sides (white on top, or on the right).
+0 value mirrored
+: screen-cell ( col row -- sx sy )
+   mirrored if 2 swap - then  tall if 2 swap - swap then ;
+: cell-at ( sx sy -- col row )   \ the other way
+   tall if swap 2 swap - then  mirrored if 2 swap - then ;
+: on-top? ( p -- f )   0< mirrored 0<> xor ;     \ flat: the side is above
+: on-left? ( p -- f )   0> mirrored 0<> xor ;    \ upright: the side is at the left
 
 ( ---- The dice stay by who threw them, until the other side rolls ---- )
 : dice-owner ( -- p )   dice-side if dice-side else side then ;

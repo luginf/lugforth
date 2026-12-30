@@ -140,6 +140,8 @@ for _name in ['rpn', 'rpn_font', 'rpn_pad', 'rpn_console', 'ui_rpn']:
 WEB_ITEMS += [Copy('$dst/web/board_themes.fs', '$src/examples/games/board_themes.fs')]
 # The settings they keep (localStorage on the web), included as ../ui_prefs.fs; Lugforth live too.
 WEB_ITEMS += [Copy('$dst/web/ui_prefs.fs', '$src/examples/games/ui_prefs.fs')]
+# The panel at the right of the games, closed at first.
+WEB_ITEMS += [Copy('$dst/web/ui_panel.fs', '$src/examples/games/ui_panel.fs')]
 
 # Other games and demos: no page of their own, they run with
 # terminal.html?run=<file>.fs (the pages of the site link them like that).

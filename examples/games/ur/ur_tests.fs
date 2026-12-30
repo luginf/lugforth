@@ -145,10 +145,29 @@ fuzz   bad 0 t=
 1 cells-back -1 t=   -1 cells-back -1 t=
 4 place-col 0 t=   5 place-col 0 t=   12 place-col 7 t=   13 place-col 7 t=   14 place-col 6 t=
 
+\ several moves: one colour each, the same for the piece and its square, out too
+: seat ( p n -- )   2dup 1 -rot at+!  drop -1 swap 0 at+! ;   \ from the start box
+new-game  1 2 seat  1 14 seat  1 set-die   \ three moves: in, 2 to 3, 14 out
+4 2 move-rank 0 t=   3 2 move-rank 0 t=
+2 2 move-rank 1 t=   1 2 move-rank 1 t=
+6 2 move-rank 2 t=   5 2 move-rank 2 t=
+5 2 target 2 t=
+\ the board on the screen: flat, upright (white at the left), mirrored
+include ur_art.fs
+: screen-back ( -- f )   -1  3 0 do 8 0 do
+   i j screen-cell cell-at  j <> swap i <> or if drop 0 then loop loop ;
+: turned {: t m :}   t to tall  m to mirrored ;
+0 0 turned  0 2 screen-cell 2 t= 0 t=   screen-back -1 t=
+-1 0 turned  0 2 screen-cell 0 t= 0 t=   screen-back -1 t=   1 on-left? -1 t=
+-1 -1 turned  0 2 screen-cell 0 t= 2 t=   screen-back -1 t=   1 on-left? 0 t=
+0 -1 turned  0 2 screen-cell 0 t= 0 t=   screen-back -1 t=   1 on-top? -1 t=
+0 0 turned
+
 -1 to computer  restart
 need-roll? -1 t=   choosing? 0 t=   roll-it   heard 0 t=   die 0< 0 t=
 new-game  1 set-die
 4 2 target 1 t=   3 2 target 2 t=   4 0 target 0 t=   0 1 target 0 t=
+4 2 move-rank 0 t=   3 2 move-rank 0 t=   \ a piece and its spot: one colour
 3 2 click-cell   \ the square it goes to
 1 1 at@ 1 t=   side -1 t=   last-from 0 t=   last-to 1 t=
 computer-turn? -1 t=   auto? -1 t=   auto-step   die 0< 0 t=   auto-step   moves# 2 t=

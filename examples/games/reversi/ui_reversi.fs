@@ -32,7 +32,7 @@ ui
 include reversi.fs
 include reversi_play.fs
 include ../board_themes.fs
-include ../ui_prefs.fs
+include ../ui_panel.fs
 
 44 value sq-size      \ a square: it follows the size of the window
 0 value board-x   0 value board-y   \ the top left of the board on the canvas
@@ -49,7 +49,7 @@ create piece-table
   $2c1a0c , $4a2e16 , $5c3a1c ,   $b8935a , $e2c58e , $efd8a8 ,
 : disc-col ( p ring -- rgb )   \ p > 0 is black
    swap 0> if 0 else 3 then +  piece-set 6 * +  cells piece-table + @ ;
--1 value anim-on?   -1 value panel-on?   0 value w-panel
+-1 value anim-on?
 
 0 value w-status   0 value w-info   0 value w-dark   \ w-dark: the tick of Dark mode
 0 value thinking
@@ -137,7 +137,7 @@ create text 80 allot   0 value text#
    then
    dup 3 = if drop hints 0<> exit then
    dup 12 < if 3 - level = exit then
-   dup 12 = if drop panel-on? 0<> exit then
+   dup 12 = if drop panel-open 0<> exit then
    dup 13 = if drop anim-on? 0<> exit then
    dup 18 < if 14 - board-style = exit then
    18 - piece-set = ;
@@ -168,6 +168,7 @@ create text 80 allot   0 value text#
    text0
    computer if s" You play " text+ computer negate color+ else s" Two players" text+ then
    s" , level " text+  level text-n
+   s" . Black " text+ 1 discs text-n  s" , White " text+ -1 discs text-n
    last-n 0< 0= if s" . Last move: " text+ last-n move>s text+ then
    w-info show   ticks ;
 : redraw ( -- )   layout ui-erase board-backdrop draw-board ;
@@ -207,8 +208,7 @@ defer anim-again   \ the timer of the flip: anim-step is not known inside itself
    then ;
 : keep ( n a n -- )   pref! ;
 : level! ( n -- )   dup to level  s" level" keep  status ;
-: panel! ( -- )   panel-on? 0= to panel-on?  panel-on? 1 and s" panel" keep
-   panel-on? w-panel ui-visible!  refresh ;
+: panel! ( -- )   side-panel!  refresh ;
 : anim! ( -- )   anim-on? 0= to anim-on?  anim-on? 1 and s" anim" keep  0 to flip-step  refresh ;
 : style! ( n -- )   dup to board-style  dup cells style-theme + @ to board-theme
    s" board" keep  refresh ;
@@ -295,7 +295,7 @@ KEYS
    s" reversi" prefs-app
    level s" level" pref@  dup 1 9 within if to level else drop then
    1 s" hints" pref@  0<> to hints
-   -1 s" anim" pref@  0<> to anim-on?   -1 s" panel" pref@  0<> to panel-on?
+   -1 s" anim" pref@  0<> to anim-on?
    0 s" board" pref@  dup 0 4 within if dup to board-style  cells style-theme + @ to board-theme else drop then
    0 s" pieces" pref@  dup 0 3 within if to piece-set else drop then
    dark-01 s" dark" pref@  dup dark-01 <> if 0<> ui-dark! else drop then ;
@@ -353,7 +353,7 @@ KEYS
      s" " ui-label   ui-last to w-status
      ui-split[
        ui-col[ 440 dup ['] on-mouse ui-canvas   ['] refresh ui-onresize ]ui-col
-       ui-col[ panel ]ui-col   ui-last to w-panel
+       ui-col[ panel-cross panel ]ui-col  ui-last panel-is
      ]ui-split
      ui-row[
        s" New game" ['] new-game! ui-button
@@ -382,7 +382,7 @@ KEYS
      s" Quit" ['] ui-quit ui-item
    ]ui-menu
    s" View" ui-menu[
-     s" Show right panel" ['] panel! ui-check-item 12 tick-at !
+     s" Side panel" ['] panel! ui-check-item  dup to panel-tick  12 tick-at !
      s" Show animation" ['] anim! ui-check-item 13 tick-at !
      s" Show the moves" ['] hints! ui-check-item 3 tick-at !
      s" Board" ui-menu[
@@ -405,7 +405,7 @@ KEYS
    ]ui-menu
    ['] on-key ui-onkey
    ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value!   load-prefs
-   panel-on? w-panel ui-visible! ;
+   panel-load ;
 
 [defined] reversi-no-run [if] [else]
 ms-ticks reversi-seed !

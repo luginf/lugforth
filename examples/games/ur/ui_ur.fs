@@ -18,7 +18,7 @@
 \   lugforth examples/games/ur/ui_ur.fs
 \ Needs a ui library (make -C ports/iup, docs/en/10_UI.md).
 \ Roll (the button, space, or a click on the dice), then click a lit piece, or
-\ the square with a dot where it goes. A new piece enters from the start box of
+\ the square with a dot where it goes (one colour for each move). A new piece enters from the start box of
 \ your row (the pieces waiting stand there), a piece leaves by the out box
 \ (beside it). Keys: n new, u undo, f sides, t two players, h the lights, 1 to
 \ 4 the level, b another board, p the board upright or flat. The rules are in
@@ -31,10 +31,33 @@ include ur.fs
 include ur_play.fs
 include ur_art.fs
 include ../board_themes.fs
+include ../ui_panel.fs
+
+\ a phone held upright: the canvas that fits it (0: not a phone, a window)
+0 value phone-w   0 value phone-h
+[defined] web [if]
+also web
+JSWORD: ur-page-w { -- n }
+  return window.innerWidth;
+~
+JSWORD: ur-page-h { -- n }
+  return window.innerHeight;
+~
+previous
+: phone-size ( -- )
+   ur-page-w 700 >=  ur-page-w ur-page-h >= or if exit then
+   ur-page-w 40 - to phone-w
+   phone-w 404 260 */  ur-page-h 210 - min  240 max to phone-h
+   -1 to tall ;
+phone-size
+[then]
+\ native widgets (ports/android/iup/start.fs defines android?): the canvas takes
+\ what the rest leaves
+[defined] android? [if]  360 to phone-w  520 to phone-h  -1 to tall  [then]
 
 40 value cell-w
 0 value board-x   0 value board-y     \ the top left of the board on the canvas
-$28b848 constant lit-col      $f08020 constant last-col
+$f08020 constant last-col
 
 600 constant pause-ms
 -1 value hints
@@ -43,7 +66,8 @@ $28b848 constant lit-col      $f08020 constant last-col
 0 value w-status   0 value w-info   0 value w-dark   0 value w-roll
 0 value w-opt-w    0 value w-opt-b  0 value w-opt-2
 0 value w-spin     0 value w-hints  0 value w-moves
-0 value w-tall
+0 value w-tall     0 value w-mirror
+create w-levels 4 cells allot
 
 ( ---- The board on the canvas, the dice under it or beside it ---- )
 : fill-ink ( a n rgb -- )   ui-ink ui-polygon ;
@@ -74,8 +98,8 @@ $28b848 constant lit-col      $f08020 constant last-col
 ( ---- The lights and the dice ---- )
 : draw-light {: col row :}
    col row target case
-     1 of col row at-cell lit-col art-corners endof
-     2 of col row at-cell lit-col art-spot endof
+     1 of col row at-cell col row move-rank move-colour art-corners endof
+     2 of col row at-cell col row move-rank move-colour art-spot endof
    endcase ;
 : draw-lights
    hints 0= if exit then
@@ -87,11 +111,11 @@ $28b848 constant lit-col      $f08020 constant last-col
 : ch-mid ( -- y )   board-y cell-w 4 * + ;       \ the middle of an upright board
 : die-place {: i p :}   ( i p -- x y )   \ by the side p
    tall if
-      p 0> if board-x cell-w 3 * + cell-w 2 3 */ + else board-x cell-w 2 3 */ - then
+      p on-left? if board-x cell-w 2 3 */ - else board-x cell-w 3 * + cell-w 2 3 */ + then
       ch-mid cell-w 3 2 */ - i cell-w * +
    else
       board-x cell-w 2/ + i cell-w * +
-      p 0> if board-y cell-w 3 * + cell-w 35 48 */ + else board-y cell-w 27 48 */ - then
+      p on-top? if board-y cell-w 27 48 */ - else board-y cell-w 3 * + cell-w 35 48 */ + then
    then ;
 : draw-die {: i :}
    i dice-owner die-place cell-w art-at
@@ -169,6 +193,7 @@ create text 96 allot   0 value text#
    computer 1 = if -1 w-opt-b ui-value! then
    computer 0= if -1 w-opt-2 ui-value! then
    level w-spin ui-value!   hints 0<> w-hints ui-value!
+   4 0 do level i 1+ =  w-levels i cells + @  ui-value! loop
    0 to syncing ;
 : refresh ( -- )
    draw-all  status-line w-status show  info-line w-info show  turns-table  ticks ;
@@ -193,7 +218,7 @@ defer next-step
    x y on-dice? if human-roll exit then
    y board-y < x board-x < or if exit then
    x board-x - cell-w / to sx   y board-y - cell-w / to sy
-   sx sy screen-cell to row to col
+   sx sy cell-at to row to col
    col 8 <  row 3 < and  if col row click-cell then ;
 : on-mouse   ui-mouse-kind ui-down = if ui-mouse click-at then ;
 : undo!   take-back ;
@@ -204,6 +229,10 @@ defer next-step
 : hints!   hints 0= to hints  refresh ;
 : spin-changed   syncing if exit then
    w-spin ui-value@ dup 1 5 within if level! else drop then ;
+: level-1!   1 level! ;
+: level-2!   2 level! ;
+: level-3!   3 level! ;
+: level-4!   4 level! ;
 : hints-changed   syncing if exit then   w-hints ui-value@ 0<> to hints  refresh ;
 : opt-on? ( w -- f )   syncing if drop 0 exit then  ui-value@ 0<> ;
 : opt-white   w-opt-w opt-on? if computer -1 <> if 1 play-as then then ;
@@ -211,6 +240,8 @@ defer next-step
 : opt-two   w-opt-2 opt-on? if computer if two-players then then ;
 : other-board   next-style refresh ;
 : turn-board   tall 0= to tall  syncing 0= if tall w-tall ui-value! then  refresh ;
+: mirror-changed   syncing if exit then  w-mirror ui-value@ 0<> to mirrored  refresh ;
+: flip-mirror   mirrored 0= to mirrored  mirrored w-mirror ui-value!  refresh ;
 : tall-changed   syncing if exit then  w-tall ui-value@ 0<> to tall  refresh ;
 : no-mouse ;
 : title-line ( a n -- )   ui-label  ui-last ui-bold! ;
@@ -266,6 +297,7 @@ defer next-step
      [char] h of hints! endof
      [char] b of other-board endof
      [char] p of turn-board endof
+     [char] m of flip-mirror endof
      [char] r of details endof
      dup [char] 1 [char] 5 within if dup [char] 0 - level! then
    endcase ;
@@ -275,6 +307,7 @@ r| KEYS
   f change sides  t two players
   h the lights    1 to 4 level
   b other board   p upright or flat
+  m mirrored
   r the rules| ui-message ;
 : website   s" https://luginf.github.io/lugforth/" ui-browse ;
 : wikipedia   s" https://en.wikipedia.org/wiki/Royal_Game_of_Ur" ui-browse ;
@@ -306,10 +339,14 @@ r| KEYS
 : build
    s" Royal Game of Ur" ui-window
      s" " ui-label   ui-last to w-status
-     ui-split[
-       ui-col[ 440 360 ['] on-mouse ui-canvas   ['] refresh ui-onresize ]ui-col
-       ui-col[ panel ]ui-col
-     ]ui-split
+     phone-w if   \ the panel under the game, not beside it
+       phone-w phone-h ['] on-mouse ui-canvas   ['] refresh ui-onresize
+     else
+       ui-split[
+         ui-col[ 440 360 ['] on-mouse ui-canvas   ['] refresh ui-onresize ]ui-col
+         ui-col[ panel-cross panel ]ui-col  ui-last panel-is
+       ]ui-split
+     then
      ui-row[
        s" Roll" ['] human-roll ui-button
        s" Undo" ['] undo! ui-button
@@ -317,17 +354,26 @@ r| KEYS
        s" Board" ['] other-board ui-button
      ]ui-row
      s" " ui-label   ui-last to w-info
+     phone-w if   ui-col[ panel-cross panel ]ui-col  ui-last panel-is   then
    s" Game" ui-menu[
      s" New game" ['] new-game! ui-item
      s" Undo" ['] undo! ui-item
      s" Change sides" ['] sides! ui-item
      s" Two players" ['] two! ui-item
+     s" Level" ui-menu[
+       s" 1 (quick)" ['] level-1! ui-check-item  w-levels !
+       s" 2" ['] level-2! ui-check-item  w-levels cell+ !
+       s" 3" ['] level-3! ui-check-item  w-levels 2 cells + !
+       s" 4 (slow)" ['] level-4! ui-check-item  w-levels 3 cells + !
+     ]ui-menu
      s" Quit" ['] ui-quit ui-item
    ]ui-menu
    s" View" ui-menu[
      s" Lights" ['] hints! ui-item
      s" Other board" ['] other-board ui-item
      s" Upright board" ['] tall-changed ui-check-item to w-tall
+     s" Mirror" ['] mirror-changed ui-check-item to w-mirror
+     s" Side panel" ['] side-panel! ui-check-item to panel-tick
      s" Dark mode" ['] toggle-dark ui-check-item to w-dark
    ]ui-menu
    s" Help" ui-menu[
@@ -338,7 +384,8 @@ r| KEYS
    ]ui-menu
    ['] on-key ui-onkey
    ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value!
-   tall 0<> w-tall ui-value! ;
+   tall 0<> w-tall ui-value!   mirrored 0<> w-mirror ui-value!
+   ticks   s" ur" prefs-app  panel-load ;
 
 [defined] ur-no-run [if] [else]
 ms-ticks ur-seed !

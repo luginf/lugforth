@@ -91,6 +91,10 @@ defer changed ( -- )
    n 15 < if n can? if 1 exit then then
    n die < if 0 exit then
    n die - can? if 2 else 0 then ;
+: move-rank {: col row | n from r :}   ( col row -- i )   \ for a lit cell
+   side col row cell-place to n
+   col row target 2 = if n die - else n then to from
+   0  from 0 ?do  i can? if 1+ then  loop ;
 : click-cell {: col row | n :}   ( col row -- )   \ a click on a cell of the board
    choosing? 0= if exit then
    col row target 0= if exit then
