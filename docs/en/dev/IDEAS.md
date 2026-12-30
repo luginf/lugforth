@@ -806,48 +806,26 @@ Rust kernels. To give doubles to another 64-bit port, define
 `strtod`. With 32-bit cells a literal would take two cells (`DOFLIT`,
 `see`, `afliteral`): not written.
 
-## `.lug` containers and the launcher under Windows (study, 2026-12-30)
+## The launcher and the pictures of `.lug` under Windows (2026-12-30)
 
-Not done. What was seen, with the release v2026.12.30.7 and a MinGW
-binary rebuilt from the tree, under wine only (no real Windows):
+Reading and writing `.lug` files works since 2026.12.30.15 (FEATURES,
+"Project containers"), tried under wine with the MinGW binary only. The
+MSVC binary prints nothing under wine even for a plain `.fs`, so nothing
+is known about it, and a real Windows is still needed.
 
-- MinGW: `lugforth x.lug` says "exception 3"; a program run from the
-  unzipped folder works (`examples/games/gfx_snake.fs`, a lesson);
-  `examples/main.fs` stops at `lib-exe-dir NOT FOUND`; the roguelike
-  stops at `gfx-image NOT FOUND`.
-- MSVC: prints nothing under wine even for a plain `.fs`, so nothing is
-  known about it.
+Left:
 
-So a Windows user can today unzip the `.lug` into the folder of the
-release (it is a zip) and start the programs one by one, from that folder
-(`lib/` is found from the current folder there).
-
-Three separate steps would be needed:
-
-1. **Reading `.lug`** (the largest). `common/vfs.fs` is in the two POSIX
-   boots only, between `fileops.fs` and `filetools.fs`, so that
-   `include` and everything after binds to the new file words. Windows
-   takes these two through `common/phase_filetools.fs`, but its folder
-   words come much later (`windows_dirs.fs`, in the extra boot). So
-   `vfs.fs` must be split: files (`open-file`...) early, folders
-   (`open-dir`, `cd`, `pwd`, `mkdir`, which use `getcwd`, `chdir`,
-   `readdir` of the `posix` vocabulary) after `windows_dirs.fs`. The zip
-   code itself (inflate, reader, writer, `lug-get`, `lug-put`, `lug-del`,
-   `lug-list`, about 290 lines of `ports/posix/lib_path.fs`) uses only
-   file words and could move to `common/`, leaving `getenv`, `readlink`,
-   `realpath` and `system` behind. Paths need work: `vfs-split` looks for
-   `.lug/` only (not `.lug\`), and `vfs-abs` knows an absolute path by a
-   leading `/`, not by `C:`. `autoboot.fs` already runs `main.fs` of a
-   `.lug` on every system that has these words.
-2. **The launcher** (small, after 1). It needs `system` (none on
-   Windows: `CreateProcessA` of kernel32, or `system` of msvcrt), the path
-   of the running binary (`GetModuleFileNameA`), an environment variable,
-   and quoting with `"` for `cmd.exe` instead of `'`.
-3. **Pictures** (small, separate). Windows names `SDL2_image.dll` but
-   loads no `sdl2_image.fs` and the release does not ship the DLL: add
-   both for `load-image` (the roguelike). `try-image` then reads inside a
-   `.lug` as on POSIX.
-
-A test of each step can run under wine; a real Windows is still needed at
-the end.
-
+1. **Folders**: `common/vfs_dirs.fs` (`open-dir`, `read-dir`, `cd`,
+   `pwd`, `mkdir` in a container) is POSIX only. Windows needs it after
+   the `open-dir` of `windows_dirs.fs` and before its `ls`, with
+   equivalents of `getcwd`, `chdir`, `mkdir` and `readdir`, the
+   trailing `/` kept on folder names as its `read-dir` does, and drive
+   letters in `vfs-normalize` and `vfs-cd`.
+2. **The launcher** (`examples/main.fs`, stops at `lib-exe-dir`). It
+   needs `system` (`CreateProcessA` of kernel32, or `system` of msvcrt),
+   the path of the running binary (`GetModuleFileNameA`), an environment
+   variable, and quoting with `"` for `cmd.exe` instead of `'`.
+3. **Pictures**: Windows names `SDL2_image.dll` but loads no
+   `sdl2_image.fs` and the release does not ship the DLL: add both for
+   `load-image` (the roguelike). `try-image` then reads inside a `.lug`
+   as on POSIX.

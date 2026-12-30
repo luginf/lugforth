@@ -1071,6 +1071,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `gui-start` | `( -- )` | Starts the console window at boot for `lugforth --gui`; prints a message and ends when the build has no window (lugforth-mini). | P |
 | `ha` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `handler` |  |  | P |
+| `heap-mark` | `( -- a )` |  | P |
 | `hist` |  | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
 | `hist-add` | `( a n -- )` | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
 | `hist-avail` | `( -- n )` | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
@@ -1484,9 +1485,15 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `upc` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `use?!` |  |  | P |
 | `value-bind` | `( xt-val xt )` |  | P |
-| `vfs-abs` | `( a n -- a2 n2 )` | a relative path while the current folder is in a container: made whole | P |
+| `vfs-abs` | `( a n -- a2 n2 )` |  | P |
+| `vfs-abs-cwd` | `( a n -- a2 n2 )` | a relative path while the current folder is in a container: made whole | P |
+| `vfs-backslash` |  |  | P |
 | `vfs-bb` |  |  | P |
 | `vfs-blk` |  |  | P |
+| `vfs-bs-a` |  |  | P |
+| `vfs-bs-b` |  |  | P |
+| `vfs-bs-flip` |  |  | P |
+| `vfs-bs-turn` | `( a n -- )` |  | P |
 | `vfs-buf` | `( r -- a )` |  | P |
 | `vfs-cap` | `( r -- a )` |  | P |
 | `vfs-cd` | `( a n -- )` |  | P |
@@ -1518,6 +1525,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-flush-file` | `( fh -- ior )` |  | P |
 | `vfs-get` |  |  | P |
 | `vfs-grow` | `( want r -- )` | the buffer gets want bytes | P |
+| `vfs-has\` | `( a n -- f )` |  | P |
 | `vfs-head` |  | an open file: a record, which is its handle cells: 0 next, 1 buffer, 2 size, 3 capacity, 4 position, 5 flags (1 may write, 2 changed), 6 names, 7 length of the container name, 8 of the entry name | P |
 | `vfs-here` | `( -- a n )` | the current folder of the system | P |
 | `vfs-i` |  |  | P |
@@ -1563,10 +1571,12 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-reposition-file` | `( ud fh -- ior )` |  | P |
 | `vfs-resize-file` | `( ud fh -- ior )` |  | P |
 | `vfs-room` | `( n r -- )` |  | P |
+| `vfs-sep?` | `( c -- f )` |  | P |
 | `vfs-set-size` | `( n r -- )` |  | P |
 | `vfs-size` | `( r -- a )` |  | P |
 | `vfs-sl` |  |  | P |
 | `vfs-slash` | `( a n -- a2 n2 )` | the folder entry of a zip ends with a slash | P |
+| `vfs-slashes` | `( a n -- a2 n2 )` | Windows: the entries of a zip are named with /. A copy, only when needed | P |
 | `vfs-split` | `( a n -- c cn e en true \| false )` | the container and the entry of a path, as name.lug/entry | P |
 | `vfs-src` |  |  | P |
 | `vfs-sys-chdir` | `( a n -- )` |  | P |

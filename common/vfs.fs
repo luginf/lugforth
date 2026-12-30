@@ -13,15 +13,16 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-( Project containers as folders. A path with name.lug/ in it is a file inside the zip name.lug:
-  open-file, create-file, read-file, write-file, close-file, file-size, file-position,
+( Project containers as folders: the files. A path with name.lug/ in it is a file inside the zip
+  name.lug: open-file, create-file, read-file, write-file, close-file, file-size, file-position,
   reposition-file, resize-file, flush-file, delete-file and rename-file take it like any other
   path, so include, needs, the editors and every program that works with files see the container
   as a folder. A file opened there is a buffer in memory: it goes back into the zip at close-file
-  or flush-file, when it was written. The zip itself is read and written by three deferred words
-  that ports/posix/lib_path.fs sets; where they are not set, no path is taken for a container.
+  or flush-file, when it was written. The zip itself is read and written by deferred words
+  that common/lug.fs sets; where they are not set, no path is taken for a container.
   This file comes after fileops.fs, before everything that opens a file, so that their code
-  calls these words. )
+  calls these words. The folders, open-dir, cd..., are in vfs_dirs.fs.
+  Where vfs-backslash is true, on Windows, name.lug\ and \ inside the container are accepted. )
 
 internals definitions
 
@@ -36,11 +37,16 @@ defer vfs-list ( c cn d dn -- a n f )  ( the names in the folder d of the contai
 ' vfs-no-list is vfs-list
 ' vfs-no-get is vfs-get   ' vfs-no-put is vfs-put   ' vfs-no-del is vfs-del
 
+
+0 value vfs-backslash
+: vfs-sep? ( c -- f )   dup [char] / = swap 92 = vfs-backslash and or ;
 : vfs-split ( a n -- c cn e en true | false )   ( the container and the entry of a path, as name.lug/entry )
    0 { a n k }
    begin k 5 + n <= while
       a k + c@ [char] . = if
-         a k + 5 s" .lug/" compare 0= if a k 4 + a k 5 + + n k - 5 - -1 exit then
+         a k + 4 s" .lug" compare 0= a k 4 + + c@ vfs-sep? and if
+            a k 4 + a k 5 + + n k - 5 - -1 exit
+         then
       then
       1 +to k
    repeat 0 ;
@@ -59,13 +65,6 @@ defer vfs-list ( c cn d dn -- a n f )  ( the names in the folder d of the contai
 : vfs-flush-file ( fh -- ior )   flush-file ;
 : vfs-delete-file ( a n -- ior )   delete-file ;
 : vfs-rename-file ( a n b m -- ior )   rename-file ;
-: vfs-open-dir ( a n -- dh ior )   open-dir ;
-: vfs-read-dir ( dh -- a n )   read-dir ;
-: vfs-close-dir ( dh -- ior )   close-dir ;
-also posix   ( readdir and closedir are the system calls, in the vocabulary posix )
-: vfs-readdir ( dh -- ent )   readdir ;
-: vfs-closedir ( dh -- n )   closedir ;
-previous
 
 \ an open file: a record, which is its handle
 \ cells: 0 next, 1 buffer, 2 size, 3 capacity, 4 position, 5 flags (1 may write, 2 changed), 6 names, 7 length of the container name, 8 of the entry name
@@ -170,17 +169,21 @@ variable vfs-i   2variable vfs-src
    [char] / vfs-j vfs-jn @ + c!  1 vfs-jn +!
    dup >r  vfs-j vfs-jn @ + swap cmove  r> vfs-jn +!
    vfs-j vfs-jn @ vfs-normalize vfs-keep ;
-: vfs-abs ( a n -- a2 n2 )   ( a relative path while the current folder is in a container: made whole )
+: vfs-abs-cwd ( a n -- a2 n2 )   ( a relative path while the current folder is in a container: made whole )
    vfs-cwd# @ 0= if exit then
    dup 0= if exit then  over c@ [char] / = if exit then
    vfs-cwd vfs-cwd# @ vfs-join ;
-also posix
-: vfs-here ( -- a n )   ( the current folder of the system )
-   vfs-bb 4000 getcwd drop vfs-bb z>s ;
-: vfs-sys-chdir ( a n -- )   s>z chdir throw ;
-: vfs-sys-mkdir ( a n -- )   s>z 0777 mkdir throw ;
-previous
-: vfs-pwd ( -- )   pwd ;
+create vfs-bs-a 4200 allot   create vfs-bs-b 4200 allot   variable vfs-bs-flip   ( two: rename-file has two paths )
+: vfs-has\ ( a n -- f )   begin dup while over c@ 92 = if 2drop -1 exit then 1- swap 1+ swap repeat nip ;
+: vfs-bs-turn ( a n -- )   0 ?do dup i + c@ 92 = if [char] / over i + c! then loop drop ;
+: vfs-slashes ( a n -- a2 n2 )   ( Windows: the entries of a zip are named with /. A copy, only when needed )
+   vfs-backslash 0= if exit then
+   2dup vfs-path? 0= if exit then
+   2dup vfs-has\ 0= if exit then
+   vfs-bs-flip @ 0= dup vfs-bs-flip !  if vfs-bs-a else vfs-bs-b then
+   swap 2dup 2>r cmove 2r>  2dup vfs-bs-turn ;
+: vfs-abs ( a n -- a2 n2 )   vfs-abs-cwd vfs-slashes ;
+
 forth definitions internals
 
 : open-file ( a n fam -- fh ior )
@@ -198,29 +201,6 @@ forth definitions internals
 : delete-file ( a n -- ior )
    vfs-abs 2dup vfs-split if 2>r 2>r 2drop 2r> 2r> 2swap vfs-del if 0 else -37 then exit then vfs-delete-file ;
 internals definitions
-
-\ folders: open-dir on name.lug or name.lug/folder lists the entries one level down (and . and ..)
-\ cells of a folder handle: 0 next, 1 the names (one per line), 2 their size, 3 the place of the next one, 4 the last one was a folder
-0 value vfs-dirs
-: vfs-dir? ( dh -- f )   vfs-dirs if vfs-dirs begin 2dup <> over and while @ repeat nip 0<> else drop 0 then ;
-: vfs-lug? ( a n -- f )   dup 4 < if 2drop 0 exit then  + 4 - 4 s" .lug" compare 0= ;
-: vfs-newdir ( a n -- dh )   ( the names a n )
-   5 cells allocate throw >r
-   vfs-dirs r@ !  r@ to vfs-dirs   r@ 2 cells + !  r@ cell+ !  0 r@ 3 cells + !  0 r@ 4 cells + !  r> ;
-: vfs-opendir ( c cn d dn -- dh ior )
-   vfs-list if vfs-newdir 0 else 2drop 0 -37 then ;
-: vfs-readdir-virtual { r -- a n }
-   r 3 cells + @  r 2 cells + @ >= if 0 0 exit then
-   r cell+ @ r 3 cells + @ +  dup 0 begin 2dup + c@ 10 <> while 1+ repeat nip
-   dup 1+ r 3 cells + +!
-   2dup + 1- c@ [char] / = dup r 4 cells + !   ( a folder is listed as name/ inside: the slash goes, the flag stays )
-   if 1- then ;
-: vfs-last-dir? ( dh -- f )   ( the last name read-dir gave is a folder )
-   dup vfs-dir? if 4 cells + @ else drop 0 then ;
-: vfs-unlink-dir { r -- }
-   vfs-dirs r = if r @ to vfs-dirs exit then
-   vfs-dirs begin dup @ r <> while @ repeat  r @ swap ! ;
-: vfs-closedir-virtual ( r -- )   dup vfs-unlink-dir  dup cell+ @ free drop  free drop ;
 
 variable vfs-f   variable vfs-t   2variable vfs-old
 create vfs-blk 4096 allot
@@ -242,41 +222,3 @@ forth definitions internals
 : rename-file ( a n b m -- ior )
    2>r vfs-abs 2r> vfs-abs
    2over vfs-path? >r 2dup vfs-path? r> or if vfs-rename else vfs-rename-file then ;
-
-: open-dir ( a n -- dh ior )
-   vfs-abs 2dup vfs-split if 2>r 2>r 2drop 2r> 2r> vfs-opendir exit then
-   2dup vfs-open-dir dup 0= if 2swap 2drop exit then
-   >r drop  2dup vfs-lug? if 0 0 vfs-opendir r> drop exit then  2drop 0 r> ;
-: read-dir ( dh -- a n )   dup vfs-dir? if vfs-readdir-virtual else vfs-read-dir then ;
-: close-dir ( dh -- ior )   dup vfs-dir? if vfs-closedir-virtual 0 else vfs-close-dir then ;
-also posix definitions
-: readdir ( dh -- ent )   dup vfs-dir? if drop 0 else vfs-readdir then ;
-: closedir ( dh -- n )   dup vfs-dir? if vfs-closedir-virtual 0 else vfs-closedir then ;
-previous forth definitions internals
-
-internals definitions
-: vfs-in? ( a n -- f )   2dup vfs-lug? if 2drop -1 exit then vfs-path? ;
-: vfs-cd ( a n -- )
-   2dup 2>r
-   over c@ [char] / = if vfs-normalize vfs-keep
-   else vfs-cwd# @ if vfs-cwd vfs-cwd# @ else vfs-here then vfs-join then
-   2dup vfs-in? if
-      2dup open-dir if drop -37 throw then close-dir drop
-      vfs-cwd swap dup vfs-cwd# ! cmove  2r> 2drop
-   else
-      vfs-cwd# @ if 0 vfs-cwd# !  vfs-sys-chdir 2r> 2drop
-      else 2drop 2r> vfs-sys-chdir then
-   then ;
-: vfs-slash ( a n -- a2 n2 )   ( the folder entry of a zip ends with a slash )
-   dup >r vfs-sl swap cmove
-   r> dup vfs-sl + 1- c@ [char] / <> if [char] / over vfs-sl + c! 1+ then
-   vfs-sl swap ;
-: vfs-mkdir ( a n -- )
-   vfs-abs 2dup vfs-split 0= if vfs-sys-mkdir exit then
-   2>r 2>r 2drop 2r> 2r>
-   dup 0= if 2drop 2drop exit then
-   vfs-slash 2swap  2>r 0 0 2swap 2r> vfs-put ;
-forth definitions internals
-: cd ( "path" -- )   bl parse vfs-cd ;
-: pwd ( -- )   vfs-cwd# @ if vfs-cwd vfs-cwd# @ type cr else vfs-pwd then ;
-: mkdir ( "path" -- )   bl parse vfs-mkdir ;

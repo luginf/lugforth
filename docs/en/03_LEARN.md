@@ -11,7 +11,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.30.14
+Lugforth v2026.12.30.15
 =:;============>>
 type 'info' for help
  ok
@@ -564,7 +564,11 @@ lessons. A number starts one, `bye` or Esc comes back to the menu, `q`
 leaves. From the source tree the same menu is `lugforth
 examples/main.fs`, and `sh tools/make_examples_lug.sh` makes the file in
 `out/`. It is made for Linux. macOS and Haiku read `.lug` files too but
-the menu is not tried there; the Windows versions cannot read them.
+the menu is not tried there. Under Windows the menu does not work yet,
+but programs can be started one by one from the file, with `/` or `\`:
+`lugforth lugforth-examples.lug\lessons\01_hello.fs`. Start it from the
+folder of the release, where `lib/` is; those that load pictures (the
+roguelike) do not work there yet.
 
 What a program needs is what it needs anywhere. With the `lugforth`
 binary alone, the lessons, the console games and the plain SDL2 games

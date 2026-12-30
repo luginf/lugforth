@@ -12,7 +12,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.30.14
+Lugforth v2026.12.30.15
 =:;============>>
 type 'info' for help
  ok
@@ -590,8 +590,11 @@ et les leçons. Un nombre en démarre un, `bye` ou Échap revient au menu,
 `q` quitte. Depuis les sources, le même menu est `lugforth
 examples/main.fs`, et `sh tools/make_examples_lug.sh` fabrique le fichier
 dans `out/`. Il est fait pour Linux. macOS et Haiku lisent aussi les
-`.lug`, mais le menu n'y est pas essayé ; les versions Windows ne les
-lisent pas.
+`.lug`, mais le menu n'y est pas essayé. Sous Windows le menu ne marche
+pas encore, mais les programmes se lancent un par un depuis le fichier,
+avec `/` ou `\` : `lugforth lugforth-examples.lug\lessons\01_hello.fs`.
+Lancez-le depuis le dossier de la version, là où est `lib/` ; ceux qui
+chargent des images (le roguelike) n'y marchent pas encore.
 
 Un programme demande ce qu'il demande ailleurs. Avec le seul binaire
 `lugforth`, les leçons, les jeux en console et les jeux SDL2 simples

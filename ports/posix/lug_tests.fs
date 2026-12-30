@@ -13,7 +13,7 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-\ Project containers (ports/posix/lib_path.fs): lug-put writes files into a .lug (a zip), then
+\ Project containers (common/vfs.fs, common/lug.fs): lug-put writes files into a .lug (a zip), then
 \ a copy of lugforth runs it: lugforth name.lug includes name.lug/main.fs, which includes its
 \ neighbours by their short names, in folders too. Run from the root of the source tree:
 \

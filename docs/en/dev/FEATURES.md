@@ -2978,14 +2978,14 @@ editors therefore work in it with no change, and `lugforth project.lug`
 runs its `main.fs`; a relative `include y.fs` inside goes to
 `project.lug/y.fs`, because the including file is `project.lug/main.fs`.
 
-How it is built: `common/vfs.fs` (loaded by the two POSIX boots between
-`fileops.fs` and `filetools.fs`, so that all the code after it calls the
-new words) redefines the file words. A path with `.lug/` in it goes to
+How it is built: `common/vfs.fs` (loaded by the two POSIX boots and the
+Windows boot between `fileops.fs` and `including.fs`, so that all the
+code after it calls the new words) redefines the file words. A path with `.lug/` in it goes to
 a record in memory: the whole entry is read into a buffer at open, and
 a file written goes back into the zip at `close-file` or `flush-file`.
-The zip is read and written by three deferred words that
-`ports/posix/lib_path.fs` sets: `lug-get` (the reader of `lib-needs`:
-stored or inflated), `lug-put` and `lug-del`. A write makes the whole
+The zip is read and written by deferred words that `common/lug.fs`
+sets: `lug-get` (stored or inflated), `lug-put`, `lug-del` and
+`lug-list`. `lib-needs` reads `lugforth-lib.zip` with the same code. A write makes the whole
 file again, in memory then on the disk: what lay before the zip, the
 entries kept, the new one (stored, CRC-32 made here), the directory, the
 end record. No dead space is left: a first version only appended the new
@@ -2999,7 +2999,7 @@ is inside it. `open-dir` on `name.lug` or `name.lug/folder` lists the
 entries one level down, with `.` and `..`.
 
 `cd name.lug` enters the container: `cd`, `pwd` and `mkdir`
-(`common/vfs.fs`) keep a current folder of their own (`vfs-cwd`), and
+(`common/vfs_dirs.fs`, POSIX only) keep a current folder of their own (`vfs-cwd`), and
 every file word makes a relative path whole with it before use, so
 `ls`, `include x.fs`, `ed lib/x.fs` and `create-file` work from there;
 `cd ..` at the root of the container goes back out to the folder that
@@ -3009,6 +3009,14 @@ an empty folder stays. Completion with Tab (`lineedit.fs`) lists a
 container like a folder (`le-virtual`) and ends a `.lug` name with `/`,
 also after `cd`. Not done: `rmdir` in a container (delete the `dir/`
 entry with `delete-file`).
+
+Windows (2026.12.30.15, tried under wine with the MinGW binary only, not
+with MSVC nor on a real Windows): files are read and written, `include`,
+`lugforth x.lug\sub\prog.fs` and `lugforth Z:\...\x.lug\prog.fs` work,
+`\` is turned into `/` for the zip (`vfs-backslash`). Not there: folders
+(`open-dir`, `ls`, `dir`, `cd`, `pwd`, `mkdir` do not see a container),
+because `vfs_dirs.fs` needs calls Windows does not give yet. Test:
+`ports/windows/lug_test.fs` (in `ninja windows-mingw`).
 
 Test: `ports/posix/lug_tests.fs` (in `ninja posix`): a container made
 with the file words only, run by a copy of lugforth, entries written
@@ -3682,8 +3690,14 @@ old `graphics` words) show only a white square under Xvfb;
 `heart_game.fs` works on a real screen (the maintainer), the four others
 are listed on that ground. The Varvara boot ROM shows a black window
 under Xvfb, so the launcher starts it with `breakout.rom` and `xo5.rom`.
-Not tried: macOS, Haiku, Termux, sound. Windows: does not work (see the
-study in `IDEAS.md`).
+Not tried: macOS, Haiku, Termux, sound. Windows: the menu does not work
+(see `IDEAS.md`), but a program starts from the `.lug` itself. Under
+wine: a lesson, `gfx_snake`, chess and Halebarde run that way, as does
+`--gui` with a `.lug`; the SDL2 DLLs are beside `lugforth.exe` and the
+current folder is the one that holds `lib/` (from another folder, `sdl2`
+stops with "exception 3", as before this change); the roguelike stops at
+`gfx-image NOT FOUND`. The terminal games and the `ui` programs were not
+tried from the `.lug`.
 
 In the SDL console (2026.12.30.14): the entry "Lugforth in its own
 window" (kind `gui`) opens `lugforth --gui`. `lugforth --gui x.lug` runs

@@ -23,9 +23,12 @@ Importation('$dst/gen/windows_boot_extra.h', '$src/ports/windows/windows_boot_ex
 # MinGW on Linux, no Visual Studio needed: ninja windows-mingw -> out/windows-mingw/lugforth.exe
 # (a console program, so that pipes work; wine runs it: wine out/windows-mingw/lugforth.exe file.fs).
 if MINGW_ENABLED:
-  Alias('windows-mingw', ForthTest('$dst/tests/windows_mingw_test.out',
-                                   '$dst/windows-mingw/lugforth.exe', '$src/ports/windows/mingw_test.fs',
-                                   interp='wine'))
+  Alias('windows-mingw', ' '.join([
+    ForthTest('$dst/tests/windows_mingw_test.out',
+              '$dst/windows-mingw/lugforth.exe', '$src/ports/windows/mingw_test.fs', interp='wine'),
+    ForthTest('$dst/tests/windows_mingw_lug_test.out',
+              '$dst/windows-mingw/lugforth.exe', '$src/ports/windows/lug_test.fs', interp='wine'),
+  ]))
   CompileMingw('$dst/windows-mingw/main.o', '$src/ports/windows/main.c',
                implicit=['$dst/gen/windows_boot.h', '$dst/gen/windows_boot_extra.h'])
   Copy('$dst/resources/eforth.ico', 'docs/images/eforth.ico')

@@ -26,6 +26,7 @@ needs ../../common/tasks.fs
 needs ../../common/streams.fs
 needs ../../common/fileops.fs
 needs ../../common/vfs.fs
+needs ../../common/vfs_dirs.fs
 needs ../../common/filetools.fs
 needs ../../common/including.fs
 needs ../../common/blocks.fs
