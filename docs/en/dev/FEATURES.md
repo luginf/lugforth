@@ -3640,3 +3640,46 @@ thousandths.
   needs the dictionary of lugforth (`see`, layers, `lib-needs`), floating
   arguments of C calls, and the other files of `common/` as the boot reads
   them.
+
+## Launcher of the examples and their bundle (2026-12-30)
+
+`examples/main.fs` is a two level menu in the terminal (no SDL2 nor ui
+library needed to show it) of the programs of `examples/catalogue.txt`.
+Each one runs in a lugforth of its own (`system`, the running binary),
+because many end with `bye` and their names would collide.
+`tools/make_examples_lug.sh` (sh: it needs `zip`) makes
+`out/lugforth-examples.lug` from the tracked files of `examples/`, with
+`main.fs` at its root, and fails when the catalogue names a missing file.
+`LUGFORTH_LAUNCHER_LIST=1` prints the command of each entry instead of
+the menu (lines end in CR LF): that list was used to run every entry from
+the bundle, from a folder outside the tree, under Xvfb.
+
+Libraries in C read real files only: `gfx_roguelike.fs` copies its tile
+sheet out of the container (`/tmp/lugforth-$USER-gfx_tiles.png`) before
+`load-image`. A program that writes beside itself writes into the `.lug`;
+one that writes in the current folder writes there as usual.
+
+With a bare `lugforth` binary and the bundle alone: games, lessons and
+console programs run; those that load a library (OpenGL, ABC music: the
+3D programs, the roguelike, the random tunes) stop with "no X.fs in
+lib/" (use `lugforth-full`, or put `lugforth-lib.zip` beside it); the
+native windows need `liblugiup.so`.
+
+Left out of the catalogue: tests (except `bezier_test.fs` and
+`gfx_mouse_test.fs`, which are demos), libraries, tools that need a file
+of yours (uxncli, uxntal, txt2tags, the YM, VGM and SID players of the
+terminal), forth2c (needs cc), `make_gfx_tiles.fs`, `gfx_landscape.fs`
+(writes files, needs ImageMagick), the other boards (Pico, ESP32, bare
+metal, Termux, web) and the network samples. `boxes.fs`,
+`heart_graph.fs`, `min_grf.fs`, `bezier_test.fs` and `heart_game.fs` (the
+old `graphics` words) show only a white square under Xvfb;
+`heart_game.fs` works on a real screen (the maintainer), the four others
+are listed on that ground. The Varvara boot ROM shows a black window
+under Xvfb, so the launcher starts it with `breakout.rom` and `xo5.rom`.
+Not tried: macOS, Haiku, Termux (where `/tmp` cannot be written: the
+roguelike's copy of its tiles would fail), sound. Windows: does not work,
+`common/vfs.fs` is in the two POSIX boots only (under wine, release
+v2026.12.30.7: the MinGW binary says "exception 3" for `x.lug/main.fs`,
+the MSVC one prints nothing).
+The release workflow (job `release`) makes
+`lugforth-VERSION-examples.lug` with that script and attaches it.

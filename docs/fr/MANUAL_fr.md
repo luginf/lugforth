@@ -104,7 +104,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.30.11
+Lugforth v2026.12.30.12
 =:;============>>
 type 'info' for help
  ok
@@ -662,6 +662,36 @@ fichiers se lisent et s'écrivent avec `open-file`, `read-line`,
 `write-file`, `delete-file`, `rename-file` (aussi depuis ou vers le
 disque) et les dossiers avec `open-dir`. Détails et limites :
 `docs/fr/dev/FEATURES_fr.md`.
+
+### Tous les exemples en un fichier
+
+`lugforth-VERSION-examples.lug`, joint à chaque release, est un tel
+conteneur : les exemples de Lugforth avec un lanceur. Téléchargez-le et
+lancez
+
+```
+lugforth lugforth-VERSION-examples.lug
+```
+
+Un menu dans le terminal range les programmes par genre : jeux (terminal,
+fenêtre SDL2, fenêtre native, 3D), graphisme, musique, histoires, outils
+et les leçons. Un nombre en démarre un, `bye` ou Échap revient au menu,
+`q` quitte. Depuis les sources, le même menu est `lugforth
+examples/main.fs`, et `sh tools/make_examples_lug.sh` fabrique le fichier
+dans `out/`. Il est fait pour Linux. macOS et Haiku lisent aussi les
+`.lug`, mais le menu n'y est pas essayé ; les versions Windows ne les
+lisent pas.
+
+Un programme demande ce qu'il demande ailleurs. Avec le seul binaire
+`lugforth`, les leçons, les jeux en console et les jeux SDL2 simples
+marchent. Les programmes en 3D, le roguelike et les airs aléatoires
+chargent une bibliothèque de Lugforth : utilisez `lugforth-full`, ou
+posez `lugforth-lib.zip` à côté de `lugforth`. Les fenêtres natives
+demandent `liblugiup.so` (voir le chapitre des mots `ui`). La banque de
+sons des exemples de musique n'est pas dans le fichier.
+
+La liste est `catalogue.txt`, une ligne par programme ; son en-tête dit
+les champs. Un programme ajouté aux exemples y prend une ligne.
 
 ## 9. Quand ça tourne mal
 

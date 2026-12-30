@@ -11,7 +11,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.30.11
+Lugforth v2026.12.30.12
 =:;============>>
 type 'info' for help
  ok
@@ -545,6 +545,33 @@ file to copy or send; `unzip -l demo.lug` reads it too. Files are read
 and written with `open-file`, `read-line`, `write-file`, `delete-file`,
 `rename-file` (also to or from the disk) and the folders with
 `open-dir`. Details and limits: `docs/en/dev/FEATURES.md`.
+
+### All the examples in one file
+
+`lugforth-VERSION-examples.lug`, attached to each release, is such a
+container: the examples of Lugforth with a launcher. Download it and run
+
+```
+lugforth lugforth-VERSION-examples.lug
+```
+
+A menu in the terminal lists the programs by kind: games (terminal, SDL2
+window, native window, 3D), graphics, music, stories, tools and the
+lessons. A number starts one, `bye` or Esc comes back to the menu, `q`
+leaves. From the source tree the same menu is `lugforth
+examples/main.fs`, and `sh tools/make_examples_lug.sh` makes the file in
+`out/`. It is made for Linux. macOS and Haiku read `.lug` files too but
+the menu is not tried there; the Windows versions cannot read them.
+
+What a program needs is what it needs anywhere. With the `lugforth`
+binary alone, the lessons, the console games and the plain SDL2 games
+run. The 3D programs, the roguelike and the random tunes load a library
+of Lugforth: use `lugforth-full`, or put `lugforth-lib.zip` beside
+`lugforth`. The native windows need `liblugiup.so` (see the chapter on
+the `ui` words). The soundfont of the music examples is not in the file.
+
+The list is `catalogue.txt`, one line per program; its header says the
+fields. A program added to the examples takes a line there.
 
 ## 9. When it goes wrong
 

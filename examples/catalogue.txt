@@ -1,0 +1,135 @@
+# The programs of examples/ that main.fs (the launcher) lists, one per line:
+#   kind|path|title|start
+# kind|path|title|start|file
+# kind: term (terminal), gfx (SDL2 window), gl (OpenGL), ui (native window).
+# path: the file to load (several, with a space between, are loaded in order).
+# start: Forth words run after it, when loading it does not start it.
+# file: given to the program as its argument (only without start words).
+# A line in [brackets] starts a group. A new program: add its line here.
+[Games in a window]
+gfx|games/gfx_2048.fs|2048
+gfx|games/gfx_breakout.fs|Breakout
+gfx|games/gfx_corridor.fs|Corridor, a 3D rail shooter
+gfx|games/gfx_digger.fs|Digger
+gfx|games/gfx_dungeon.fs|Dungeon crawler
+gfx|games/gfx_dungeon_edit.fs|Dungeon level editor
+gfx|games/gfx_invaders.fs|Space Invaders
+gfx|games/gfx_loderunner.fs|Lode Runner
+gfx|games/gfx_mastermind.fs|Mastermind
+gfx|games/gfx_minesweeper.fs|Minesweeper
+gfx|games/gfx_pacman.fs|Pac-Man
+gfx|games/gfx_raycaster.fs|Raycaster maze
+gfx|games/gfx_roguelike.fs|Roguelike
+gfx|games/gfx_snake.fs|Snake
+gfx|games/gfx_tetris.fs|Tetris
+gfx|games/heart_game.fs|Heart game
+gfx|games/pinball/pinball.fs|Pinball
+gfx|games/chess/gfx_chess.fs|Chess
+gfx|games/draughts/gfx_draughts.fs|Draughts
+gfx|games/halebarde/gfx_halebarde.fs|Halebarde et Gonfanon
+gfx|games/hexxataxx/gfx_hexxataxx.fs|Hexxataxx
+gfx|games/mortelle/gfx_mortelle.fs|Mortelle
+gfx|games/qaranta/gfx_qaranta.fs|Qaranta
+gfx|games/reversi/gfx_reversi.fs|Reversi
+gfx|games/ur/gfx_ur.fs|Royal Game of Ur
+[Games in native windows]
+ui|games/ui_games.fs|The list of the games
+ui|games/pig/ui_pig.fs|Pig (dice)
+ui|games/chess/ui_chess.fs|Chess
+ui|games/draughts/ui_draughts.fs|Draughts
+ui|games/halebarde/ui_halebarde.fs|Halebarde et Gonfanon
+ui|games/hexxataxx/ui_hexxataxx.fs|Hexxataxx
+ui|games/mortelle/ui_mortelle.fs|Mortelle
+ui|games/qaranta/ui_qaranta.fs|Qaranta
+ui|games/reversi/ui_reversi.fs|Reversi
+ui|games/ur/ui_ur.fs|Royal Game of Ur
+[Games in 3D]
+gl|games/chess/gl_chess.fs|Chess
+gl|games/qaranta/gl_qaranta.fs|Qaranta
+gl|games/ur/gl_ur.fs|Royal Game of Ur
+[Games in the terminal]
+term|games/2048.fs|2048|2048-play
+term|games/chess/chess_console.fs|Chess
+term|games/chess/chess_cursor.fs|Chess with a cursor
+term|games/draughts/draughts_console.fs|Draughts
+term|games/draughts/draughts_cursor.fs|Draughts with a cursor
+term|games/reversi/reversi_console.fs|Reversi
+term|games/reversi/reversi_cursor.fs|Reversi with a cursor
+term|games/halebarde/halebarde_selfplay.fs|Halebarde plays itself
+[Graphics]
+gfx|graphics/gfx_3d.fs|3D wireframes
+gfx|graphics/gfx_cloth.fs|Cloth
+gfx|graphics/gfx_demo.fs|Demo of the gfx words
+gfx|graphics/gfx_leaves.fs|Falling leaves
+gfx|graphics/gfx_magnoquill.fs|Magnoquill, a cloud of points
+gfx|graphics/gfx_plants.fs|Wireframe plants
+gfx|graphics/gfx_turtle.fs|Turtle graphics (type in the terminal)
+gfx|graphics/gfx_world.fs|Wireframe world
+gfx|graphics/gfx_sprited.fs|Sprite editor
+gfx|graphics/boxes.fs|Boxes
+gfx|graphics/heart_graph.fs|Heart curve
+gfx|graphics/min_grf.fs|Small drawing
+gfx|graphics/sapin.fs|Turtle fir tree
+gfx|graphics/bezier_test.fs|Bezier curves
+gfx|graphics/gfx_mouse_test.fs|Mouse test
+gfx|graphics/tic80_hello.fth|The words of TIC-80
+ui|graphics/ui_draw.fs|Drawing program
+[3D with OpenGL]
+gl|graphics/gl_demo.fs|Demo
+gl|graphics/gl_cloth.fs|Cloth
+gl|graphics/gl_viewer.fs|Model viewer
+gl|graphics/spin_illusion/gl_arrow.fs|Spin illusion: arrow
+gl|graphics/spin_illusion/gl_bowl.fs|Spin illusion: bowl
+gl|graphics/spin_illusion/gl_carousel.fs|Spin illusion: carousel
+gl|graphics/spin_illusion/gl_crescent.fs|Spin illusion: crescent
+gl|graphics/spin_illusion/gl_dirac.fs|Dirac's belt trick
+[Stories and programs]
+term|games/zmachine.fs|A cave adventure (Z-machine story)||games/zmachine/cave.z5
+term|games/zmachine.fs|The cave adventure in French||games/zmachine/cave_fr.z5
+gfx|system/varvara/launch.fs|Varvara/Uxn machine: breakout||system/varvara/breakout.rom
+gfx|system/varvara/launch.fs|Varvara/Uxn machine: xo5||system/varvara/xo5.rom
+term|utils/inference/inference.fs utils/inference/weather.fs|Inference: the weather|also facts  -1 to rain  -1 to cold  infer  .facts
+term|utils/inference/inference.fs utils/inference/lamp_diagnosis.fs|Inference: the lamp|also facts  -1 to no-light  -1 to socket-ok  infer  .facts
+[Music]
+term|music/abc_random.fs|Random tunes|random-music
+gfx|music/gfx_drums.fs|Drum machine
+gfx|music/gfx_pianoroll.fs|Piano roll
+gfx|music/fm/gfx_fm.fs|FM synthesizer
+ui|music/sid/ui_sidplayer.fs|SID player (C64)
+ui|music/ym2149/ui_ayplayer.fs|YM and AY player
+ui|music/ym2612/ui_glitch.fs|Glitch drone
+term|music/ym2149/ym2149_wav.fs|YM2149 demo, writes a WAV file here
+term|music/ym2612/ym2612_wav.fs|YM2612 demo, writes a WAV file here
+[Tools]
+gfx|utils/desktop.fs|Desktop
+gfx|utils/filer.fs|File manager
+gfx|utils/rpn/gfx_rpn.fs|RPN calculator
+ui|utils/rpn/ui_rpn.fs|RPN calculator
+ui|utils/ui_convert.fs|Unit converter
+ui|utils/ui_desktop.fs|Desktop
+ui|utils/ui_dials_demo.fs|Round dials
+ui|utils/ui_filer.fs|File manager
+ui|utils/ui_live.fs|Lugforth live, a Forth editor
+ui|utils/ui_widgets.fs|The widgets
+ui|utils/gemlug/ui_gemlug.fs|Gemlug, a Gemini browser
+term|utils/gemlug/gemlug_console.fs|Gemlug, a Gemini browser
+term|utils/rpn/rpn_console.fs|RPN calculator
+[Lessons: type bye to come back]
+term|lessons/01_hello.fs|Hello
+term|lessons/02_f.fs|The letter F
+term|lessons/03_fig.fs|FIG
+term|lessons/04_loops.fs|Loops
+term|lessons/05_text.fs|A poem
+term|lessons/06_help.fs|Help
+term|lessons/07_money.fs|Money
+term|lessons/08_temperature.fs|Temperature
+term|lessons/09_weather.fs|Weather
+term|lessons/10_multiply.fs|Multiplication table
+term|lessons/11_calendar.fs|Calendar
+term|lessons/12_trig.fs|Sines
+term|lessons/13_sqrt.fs|Square root
+term|lessons/14_radix.fs|Number bases
+term|lessons/15_ascii.fs|ASCII table
+term|lessons/16_random.fs|Random numbers
+term|lessons/17_array.fs|Arrays
+term|lessons/18_does.fs|create does>

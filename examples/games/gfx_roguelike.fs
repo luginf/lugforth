@@ -359,10 +359,29 @@ s" Roguelike" title
 : tiles-name ( -- a n )   ( the browser and the boards find it by its name alone )
   s" gfx_tiles.png" ;
 [defined] posix [if]
+\ Else beside this file. SDL reads real files only: out of a .lug container the
+\ sheet is first copied to a file of its own.
+also internals
+create tiles-file 1024 allot   variable tiles-len
+: tiles+ ( a n -- )   dup >r tiles-file tiles-len @ + swap cmove r> tiles-len +! ;
+sourcedirname tiles+  tiles-name tiles+
+create tiles-copy 1024 allot   variable copy-len
+create tiles-bytes 65536 allot
+: copy+ ( a n -- )   dup >r tiles-copy copy-len @ + swap cmove r> copy-len +! ;
+: tiles-beside ( -- a n )
+   tiles-file tiles-len @ s" .lug/" search nip nip 0= if tiles-file tiles-len @ exit then
+  s" /tmp/lugforth-" copy+  z" USER" lib-env copy+  s" -" copy+  tiles-name copy+
+   tiles-file tiles-len @ r/o open-file throw >r
+   tiles-bytes 65536 r@ read-file throw  r> close-file throw
+   tiles-copy copy-len @ w/o create-file throw >r
+   tiles-bytes swap r@ write-file throw  r> close-file throw
+   tiles-copy copy-len @ ;
+previous
 : tiles-path ( -- a n )
   s" examples/games/gfx_tiles.png" 2dup file-exists? if exit then 2drop
   s" games/gfx_tiles.png" 2dup file-exists? if exit then 2drop
-  tiles-name ;
+  tiles-name 2dup file-exists? if exit then 2drop
+  tiles-beside ;
 [else]
 : tiles-path ( -- a n ) tiles-name ;
 [then]

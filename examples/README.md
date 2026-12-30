@@ -1,5 +1,17 @@
 # Examples
 
+## The launcher
+
+`lugforth examples/main.fs` lists the programs in a menu in the terminal and starts each one in a lugforth of its own
+(Linux; macOS not tried; `bye` or Esc comes back to the menu). The list is `catalogue.txt`, one line per program
+(`kind|path|title|start words`): a new program goes there. `sh tools/make_examples_lug.sh` packs the examples and the
+launcher into one file, `out/lugforth-examples.lug`, run with `lugforth lugforth-examples.lug`. It holds only the files git
+knows, so without the soundfont (the music then uses the plain synthesizer). Each program still needs its library (SDL2,
+OpenGL ES, `liblugiup.so` for the native windows). The 3D programs, the roguelike and the random tunes also need the
+libraries of Lugforth (`lugforth-full`, or `lugforth-lib.zip` beside `lugforth`).
+
+## The folders
+
 The examples are in folders by kind (SDL2 words, see `docs/en/07_GFX.md`):
 
 | folder | what |

@@ -470,6 +470,11 @@ previous
 
 [defined] sprited-no-run [if] [else]
 s" examples/games/gfx_digger_sprites.fs" 2dup sed-exists? 0= [if] 2drop s" games/gfx_digger_sprites.fs" [then]
+also internals
+[defined] sourcedirname [if]   \ else from the folder of this file
+  2dup sed-exists? 0= [if] 2drop sourcedirname s" ../games/gfx_digger_sprites.fs" path-join [then]
+[then]
+previous
 edit-sprites
 script-bye
 [then]
