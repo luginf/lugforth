@@ -38,7 +38,7 @@ takes a few seconds).
   abandonware, in black and white; rules from
   [alephnetarchive.org/mortelle](https://alephnetarchive.org/mortelle)
 * [Royal Game of Ur](demo/ur.html): the race of 20 squares, some 4500
-  years old, against the computer
+  years old, against the computer (upright board on phones)
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
 * [Snake](demo/gfx_snake.html) (touch controls on phones)
 * [Tetris](demo/gfx_tetris.html) (touch controls on phones)

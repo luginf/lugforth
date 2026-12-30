@@ -14,6 +14,7 @@ lugforth examples/games/ur/ur_tests.fs  # the tests, PASS at the end
 |---|---|
 | `ur.fs` | the engine: rules, dice, the computer |
 | `ur_play.fs` | the game played with the mouse: rolling, choosing, taking back, sides |
+| `ur_art.fs` | the drawings: boards, pieces, dice |
 | `gfx_ur.fs` | the SDL2 front end |
 | `ui_ur.fs` | the native window |
 | `ur_tests.fs` | tests of the engine and of the mouse game |
@@ -45,9 +46,21 @@ goes. The two boxes in your row are not squares of the board: a new piece
 enters from the first (the start box), a piece leaves by the second (the
 out box). With the mouse (or a finger), a click on the dice rolls, and
 the lines of the SDL2 panel do what they say (but Esc). On the web:
-`ur.html` (SDL2) and `terminal.html?run=ui_ur.fs`. `u` takes back your last choice; the dice then give the same
+`ur.html` (SDL2) and `terminal.html?run=ui_ur.fs`. The dice stand by the side that threw them: under the board for white,
+over it for black (right and left when the board is upright). They stay
+there, with their value, until the other side rolls: click them, or your
+side of the board (marked ROLL; in the window, four empty dice). When no piece can move, yours or the computer's, the dice stay on the
+screen with their roll until you click (or space): then the turn is lost.
+`r` shows a presentation of the game, then the
+rules with the two paths drawn (in the window, in the fonts of the system).
+`u` takes back your last choice; the dice then give the same
 rolls again, so it is not a way to try another one.
 
 The computer looks a few turns ahead over all the rolls (expectiminimax),
-level 1 to 4 (3 at first). The drawings of the squares are ours; they do
-not copy those of an ancient board.
+level 1 to 4 (3 at first).
+
+`b` changes the board: the one of Ur (its drawings redrawn after the board
+kept at the British Museum), a plain ivory one and a wooden one, where only
+the rosettes are drawn. `p` turns the board upright (8 rows of 3 squares),
+for a phone, or flat again; in the window, also the menu View. On the web,
+`ur.html` starts upright when the screen is taller than wide.

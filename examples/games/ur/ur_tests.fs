@@ -153,12 +153,17 @@ new-game  1 set-die
 1 1 at@ 1 t=   side -1 t=   last-from 0 t=   last-to 1 t=
 computer-turn? -1 t=   auto? -1 t=   auto-step   die 0< 0 t=   auto-step   moves# 2 t=
 new-game  2 set-die  4 2 click-cell   1 2 at@ 1 t=   \ the start box
-\ a turn lost is played by auto-step
-new-game  0 set-die   stuck? -1 t=   auto-step   heard 5 t=   side -1 t=   last-lost 1 t=
+\ a turn with no move waits for a click, then is lost
+new-game  0 set-die   stuck? -1 t=   auto? 0 t=   auto-step   moves# 0 t=
+pass-turn   heard 5 t=   side -1 t=   last-lost 1 t=
+\ the computer too: it waits
+-1 to computer  restart  side negate to side  0 set-die
+computer-turn? -1 t=   auto? 0 t=   auto-step   die 0 t=   pass-turn   side 1 t=
+pass-turn   moves# 1 t=   \ nothing to pass before a roll
 \ taking back: the same roll again
 0 to computer  restart  777 ur-seed !
 : take-test {: | d m :}
-   begin roll-it  stuck? while auto-step repeat
+   begin roll-it  stuck? while pass-turn repeat
    die to d  moves# to m
    15 0 do i can? if i ur-move leave then loop
    roll-it

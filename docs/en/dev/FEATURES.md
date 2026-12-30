@@ -1444,7 +1444,26 @@ the `ui` words (`ui_ur.fs`). Rules and layout: its `README.md`.
 - Web: `ur.html` plays `gfx_ur.fs`, `terminal.html?run=ui_ur.fs` the
   `ui` one. The words of the panel can be clicked, for phones. A button
   in `ports/android/iup/start.fs` and in `ui_games.fs`.
-- Not done: no other rule set (Masters, Bell); not tried on a phone.
+- Drawings (2026-12-30): `ur_art.fs`, shared by both front ends, in
+  units of 48 per cell, on two deferred words (convex polygon and disc in
+  sixteenths of a pixel; SDL2 fills the polygons by lines). Redrawn after
+  the board of the British Museum; two plainer boards where only the
+  rosettes are drawn (`b`); the board upright for phones (`p`, and by
+  itself in `ur.html` when the window is taller than wide: a `JSWORD:`
+  in the page). The motifs follow close crops of the photograph. The
+  dice stay by who threw them until the other side rolls. The rules are
+  two pages (a presentation, then the rules); the `ui` one opens windows
+  with native labels, its canvas holding no text (`ui-print` is a pixel
+  font). They have drawings (`rules-page` in `ur_art.fs`, on a deferred
+  `art-text`), after the way royalur.net explains them; the words and
+  drawings are ours. In `ur.html` the canvas fills the polygons
+  (`ur-poly`): in Forth a redraw took 0.7 s with the CPU slowed 4 times,
+  0.11 s now. A turn with no move (either side) waits for a click
+  (`pass-turn`), so that its roll is read. `gfx_ur.fs` lays out in points of two
+  pixels and draws the motifs at the pixel; a screen opened again (`p`)
+  waits for the button to be up first, else the next click is lost. Checked in Xvfb and headless Chrome.
+- Not done: no other rule set (Masters, Bell); not tried on a phone (nor
+  the reopening of the SDL2 screen by `p` on Android).
 
 ## Mortelle (examples/games/mortelle) - done 2026-12-27
 

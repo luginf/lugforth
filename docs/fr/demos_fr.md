@@ -39,7 +39,8 @@ prend quelques secondes).
   (fictif) de 1958, en noir et blanc ; règles tirées de
   [alephnetarchive.org/mortelle](https://alephnetarchive.org/mortelle)
 * [Jeu royal d'Ur](demo/ur.html) : la course sur 20 cases, vieille de
-  quelque 4500 ans, contre l'ordinateur
+  quelque 4500 ans, contre l'ordinateur (plateau en hauteur sur
+  téléphone)
 * [2048](demo/terminal.html?run=2048.fs,gfx_2048.fs)
 * [Snake](demo/gfx_snake.html) (commandes tactiles sur téléphone)
 * [Tetris](demo/gfx_tetris.html) (commandes tactiles sur téléphone)

@@ -22,11 +22,11 @@ limitations under the License.
 <!--
   The Royal Game of Ur, against the computer. The SDL2 version: the very
   same file, examples/games/ur/gfx_ur.fs, runs on Linux with SDL2. It
-  includes the engine ur.fs (standard Forth) and the mouse game
-  ur_play.fs, read beside this page. Rules: examples/games/ur/README.md.
+  includes the engine ur.fs (standard Forth), the mouse game
+  ur_play.fs and the drawings ur_art.fs, read beside this page. Rules: examples/games/ur/README.md.
   Click the dice (or space) to roll, then a lit piece. n new game, u undo,
   f change sides, t two players, h the lights, r the rules, 1 to 4 the
-  level, Esc quits; the words of the panel can be clicked too.
+  level, b another board, p the board upright or flat, Esc quits; the words of the panel can be clicked too.
   Serve it over http from out/web, where ninja web copies this page, its
   .fs files and lugforth.js:
   ninja web && cd out/web && python3 -m http.server
@@ -54,6 +54,24 @@ limitations under the License.
       was = open;
     }, 300);
   })();
+</script>
+<script type="text/forth">
+also web
+JSWORD: ur-tall? { -- f }
+  return window.innerHeight > window.innerWidth ? -1 : 0;
+~
+JSWORD: ur-poly { a n }
+  var S = context.sdl;
+  if (S.need()) {   // the points of the drawings, in sixteenths of a pixel
+    S.ctx.beginPath();
+    for (var i = 0; i < n; ++i) {
+      var x = i32[(a >> 2) + 2 * i] / 16, y = i32[(a >> 2) + 2 * i + 1] / 16;
+      if (i) { S.ctx.lineTo(x, y); } else { S.ctx.moveTo(x, y); }
+    }
+    S.ctx.fill();
+  }
+~
+previous
 </script>
 <script type="text/forth" src="gfx_ur.fs"></script>
 <script src="lugforth.js"></script>

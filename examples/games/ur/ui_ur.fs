@@ -19,24 +19,22 @@
 \ Needs a ui library (make -C ports/iup, docs/en/10_UI.md).
 \ Roll (the button, space, or a click on the dice), then click a lit piece, or
 \ the square with a dot where it goes. A new piece enters from the start box of
-\ your row (the pale one), a piece leaves by the out box (beside it). Keys:
-\ n new, u undo, f sides, t two players, h the lights, 1 to 4 the level. The
-\ rules are in README.md; the drawings of the squares are ours.
+\ your row (the pieces waiting stand there), a piece leaves by the out box
+\ (beside it). Keys: n new, u undo, f sides, t two players, h the lights, 1 to
+\ 4 the level, b another board, p the board upright or flat. The rules are in
+\ README.md; the drawings (ur_art.fs) are redrawn after the board of the
+\ British Museum.
 
 ui
 
 include ur.fs
 include ur_play.fs
+include ur_art.fs
 include ../board_themes.fs
 
 40 value cell-w
 0 value board-x   0 value board-y     \ the top left of the board on the canvas
-$7a5230 constant wood-col     $5a3a20 constant edge-col
-$e0c890 constant cell-col     $d4b878 constant cell2-col
-$2c4a8c constant lapis-col    $a83c28 constant red-col
-$f4efe0 constant white-col    $181410 constant black-col
 $28b848 constant lit-col      $f08020 constant last-col
-$b0a088 constant box-col      $d8ccb0 constant start-box-col
 
 600 constant pause-ms
 -1 value hints
@@ -45,115 +43,83 @@ $b0a088 constant box-col      $d8ccb0 constant start-box-col
 0 value w-status   0 value w-info   0 value w-dark   0 value w-roll
 0 value w-opt-w    0 value w-opt-b  0 value w-opt-2
 0 value w-spin     0 value w-hints  0 value w-moves
+0 value w-tall
 
-( ---- Cells on the canvas: the board, and the dice under it ---- )
+( ---- The board on the canvas, the dice under it or beside it ---- )
+: fill-ink ( a n rgb -- )   ui-ink ui-polygon ;
+' fill-ink is art-poly
+' board-disc is art-circle
 : layout {: | cw ch :}
    ui-canvas-size to ch to cw
-   cw 8 /  ch 4 /  min 4 - 20 max to cell-w
-   cw cell-w 8 * - 2/ to board-x   ch cell-w 4 * - 2/ to board-y ;
-: cell-x ( col -- x )   cell-w * board-x + ;
-: cell-y ( row -- y )   cell-w * board-y + ;
-: unit ( n -- px )   cell-w * 32 / ;       \ a cell is 32 units
-: disc-at {: x y r rgb :}   \ x y in pixels, r in units
-   x 16 *  y 16 *  r cell-w * 2/  rgb board-disc ;
-
-( ---- The squares ---- )
-0 value mx   0 value my                    \ the middle of the square drawn
-: sdisc {: dx dy r rgb :}   mx dx unit +  my dy unit +  r rgb disc-at ;
-: rosette
-   0 -9 3 lapis-col sdisc   0 9 3 lapis-col sdisc   -9 0 3 lapis-col sdisc   9 0 3 lapis-col sdisc
-   -6 -6 3 red-col sdisc   6 -6 3 red-col sdisc   -6 6 3 red-col sdisc   6 6 3 red-col sdisc
-   0 0 6 lapis-col sdisc   0 0 3 white-col sdisc ;
-: eyes
-   -7 -7 4 lapis-col sdisc   7 -7 4 lapis-col sdisc   -7 7 4 lapis-col sdisc   7 7 4 lapis-col sdisc
-   -7 -7 2 red-col sdisc   7 -7 2 red-col sdisc   -7 7 2 red-col sdisc   7 7 2 red-col sdisc
-   0 0 2 red-col sdisc ;
-: dots5
-   0 0 5 red-col sdisc   -8 -8 2 lapis-col sdisc   8 -8 2 lapis-col sdisc
-   -8 8 2 lapis-col sdisc   8 8 2 lapis-col sdisc ;
-: stripes
-   5 0 do  mx 10 unit -  my 10 unit - i 5 * unit +  21 unit  2 unit 1 max  lapis-col board-rect  loop
-   0 0 4 red-col sdisc ;
-: rosette-at? {: col row :}   ( col row -- f )
-   row 1 = if col 3 = else col 0=  col 6 = or then ;
-: draw-square {: col row | x y :}
-   col cell-x to x   row cell-y to y
-   x y cell-w cell-w edge-col board-rect
-   x 1+ y 1+ cell-w 2 - cell-w 2 -  col row + 1 and if cell2-col else cell-col then board-rect
-   x cell-w 2/ + to mx   y cell-w 2/ + to my
-   col row rosette-at? if rosette exit then
-   col row 2* + 3 mod case
-     0 of eyes endof
-     1 of dots5 endof
-     drop stripes 0
-   endcase ;
-
-( ---- The pieces ---- )
-: mark-dot {: x y dx dy rgb :}   x dx unit +  y dy unit +  2 rgb disc-at ;
-: piece {: x y p | main mark :}
-   p 0> if white-col to main black-col to mark else black-col to main white-col to mark then
-   x y 11 mark disc-at   x y 10 main disc-at
-   x y 0 0 mark mark-dot   x y -5 0 mark mark-dot   x y 5 0 mark mark-dot
-   x y 0 -5 mark mark-dot   x y 0 5 mark mark-dot ;
-: centre-x ( col -- x )   cell-x cell-w 2/ + ;
-: centre-y ( row -- y )   cell-y cell-w 2/ + ;
-: small {: x y p :}   \ a piece waiting or out, with its outline
-   x y 5 p 0> if black-col else white-col then disc-at
-   x y 4 p 0> if white-col else black-col then disc-at ;
-: draw-boxes {: p | row y n x :}   \ the pieces waiting and out, as small discs
-   p own-row to row   row cell-y to y
-   start-col cell-x 2 + y 2 + cell-w 4 - cell-w 4 -  start-box-col board-rect
-   out-col cell-x 2 + y 2 + cell-w 4 - cell-w 4 -  box-col board-rect
-   p 0 at@ to n
-   n 0 ?do
-      start-col cell-x i 4 mod 7 * 5 + unit +  y i 4 / 10 * 9 + unit +  p small
-   loop
-   p 15 at@ to n
-   n 0 ?do
-      out-col cell-x i 4 mod 7 * 5 + unit +  y i 4 / 10 * 9 + unit +  p small
-   loop ;
+   tall if
+      cw 48 * 260 /  ch 48 * 404 /  min 20 max to cell-w     \ 3 cells and the dice beside
+      cw cell-w 3 * - 2/ to board-x
+      ch cell-w 8 * - 2/ to board-y
+   else
+      cw 48 * 408 /  ch 48 * 260 /  min 20 max to cell-w     \ 8 cells, 3 rows and the dice
+      cw cell-w 8 * - 2/ to board-x
+      ch cell-w 3 * - 2/ to board-y
+   then ;
+: cell-centre ( col row -- x y )
+   screen-cell  cell-w * board-y + cell-w 2/ +  swap cell-w * board-x + cell-w 2/ +  swap ;
+: at-cell ( col row -- )   cell-centre cell-w art-at ;
+: draw-boxes {: p :}   \ the pieces waiting and out, on the bare canvas
+   start-col p own-row at-cell  p p 0 at@ -10 art-pile
+   out-col p own-row at-cell  p p 15 at@ -10 art-pile ;
 : draw-pieces {: p :}
    15 1 do
-      p i at@ if p i place-col centre-x  p i place-row centre-y  p piece then
+      p i at@ if p i place-col  p i place-row at-cell  p art-piece then
    loop ;
 
 ( ---- The lights and the dice ---- )
-: corners {: x y :}   \ a frame just inside the square at x y
-   x 1+ y 1+ cell-w 2 - 3 lit-col board-rect
-   x 1+ y cell-w + 4 - cell-w 2 - 3 lit-col board-rect
-   x 1+ y 1+ 3 cell-w 2 - lit-col board-rect
-   x cell-w + 4 - y 1+ 3 cell-w 2 - lit-col board-rect ;
 : draw-light {: col row :}
    col row target case
-     1 of col cell-x row cell-y corners endof
-     2 of col centre-x row centre-y 4 lit-col disc-at endof
+     1 of col row at-cell lit-col art-corners endof
+     2 of col row at-cell lit-col art-spot endof
    endcase ;
 : draw-lights
    hints 0= if exit then
    3 0 do 8 0 do i j draw-light loop loop ;
 : draw-last
    last-to 0< last-to 15 = or if exit then
-   last-side last-to place-col cell-x cell-w + 7 unit -
-   last-side last-to place-row cell-y 3 +  4 unit 3 max dup last-col board-rect ;
-: triangle {: x y | n :}   \ its tip at x y
-   17 unit to n
-   n 0 ?do  x i 2/ 1+ -  y i +  i 2/ 1+ 2* 1+  1  lapis-col board-rect  loop ;
-: draw-die {: i | x y :}
-   board-x i 28 * unit + 14 unit + to x   3 cell-y 8 unit + to y
-   x y triangle
-   dice-mask i rshift 1 and if x y 8 unit + 3 white-col disc-at then ;
-: draw-dice   4 0 do i draw-die loop ;
+   last-side last-to place-col  last-side last-to place-row  at-cell
+   last-col art-mark ;
+: ch-mid ( -- y )   board-y cell-w 4 * + ;       \ the middle of an upright board
+: die-place {: i p :}   ( i p -- x y )   \ by the side p
+   tall if
+      p 0> if board-x cell-w 3 * + cell-w 2 3 */ + else board-x cell-w 2 3 */ - then
+      ch-mid cell-w 3 2 */ - i cell-w * +
+   else
+      board-x cell-w 2/ + i cell-w * +
+      p 0> if board-y cell-w 3 * + cell-w 35 48 */ + else board-y cell-w 27 48 */ - then
+   then ;
+: draw-die {: i :}
+   i dice-owner die-place cell-w art-at
+   dice-mask i rshift 1 and  i art-die ;
+: draw-ask {: | x y :}   \ empty dice at your place when the dice are across
+   need-roll? computer-turn? 0= and  dice-owner side <> and 0= if exit then
+   4 0 do
+      i side die-place to y to x   x y cell-w art-at  ghost-die
+   loop ;
+: draw-dice   4 0 do i draw-die loop  draw-ask ;
+: on-dice? {: x y | hit :}   ( x y -- f )
+   0 to hit
+   4 0 do
+     i dice-owner die-place y - abs cell-w 2/ <=  swap x - abs cell-w 2/ <= and if -1 to hit then
+     i side die-place y - abs cell-w 2/ <=  swap x - abs cell-w 2/ <= and if -1 to hit then
+   loop
+   hit ;
 
-: draw-all
+: draw-board
    layout ui-erase board-backdrop
-   0 cell-x 3 -  0 cell-y 3 -  4 cell-w * 6 +  cell-w 3 * 6 +  wood-col board-rect
-   6 cell-x 3 -  0 cell-y 3 -  2 cell-w * 6 +  cell-w 3 * 6 +  wood-col board-rect
-   0 cell-x 3 -  1 cell-y 3 -  8 cell-w * 6 +  cell-w 6 +  wood-col board-rect
+   ui-dark@ if $6c645c else 0 then to art-rim
+   board-x board-y cell-w art-frame
    3 0 do
-      8 0 do  j 1 =  i 4 < or  i 5 > or  if i j draw-square then  loop
+      8 0 do  j 1 =  i 4 < or  i 5 > or  if i j at-cell i j art-square then  loop
    loop
    1 draw-boxes  -1 draw-boxes
    1 draw-pieces  -1 draw-pieces  draw-last  draw-lights  draw-dice ;
+: draw-all   draw-board ;
 
 ( ---- What the labels say ---- )
 create text 96 allot   0 value text#
@@ -167,15 +133,16 @@ create text 96 allot   0 value text#
    last-lost if last-lost side+ s"  lost the turn. " text+ then
    outcome if outcome 1 = if 1 else -1 then side+ s"  wins!" text+ exit then
    side side+
+   stuck? if s"  rolled " text+ die text-n s" : no move. Click to go on." text+ exit then
    computer-turn? if s"  plays..." text+ exit then
    die 0< if s"  to roll." text+ exit then
    s"  rolled " text+ die text-n
-   stuck? if s" : no move." text+ else s" , choose a piece." text+ then ;
+   s" , choose a piece." text+ ;
 : info-line
    text0
    computer if s" You play " text+ computer negate side+ else s" Two players" text+ then
    s" , level " text+ level text-n
-   die 0< dice-mask 0<> and if
+   die 0< dice-side 0<> and if
      s" . " text+ dice-side side+ s"  rolled " text+ dice-mask mask>die text-n then ;
 40 constant rows           \ the last turns in the table
 -1 value shown
@@ -218,13 +185,16 @@ defer next-step
 ' ui-moved is moved
 
 ( ---- The mouse, the keys, the menus ---- )
-: human-roll   computer-turn? 0= if roll-it then ;
-: click-at {: x y | col row :}
+: human-roll
+   stuck? if pass-turn exit then
+   computer-turn? 0= if roll-it then ;
+: click-at {: x y | sx sy col row :}
+   stuck? if pass-turn exit then
+   x y on-dice? if human-roll exit then
    y board-y < x board-x < or if exit then
-   x board-x - cell-w / to col   y board-y - cell-w / to row
-   col 8 < 0= if exit then
-   row 3 < if col row click-cell exit then
-   row 3 = col 4 < and if human-roll then ;
+   x board-x - cell-w / to sx   y board-y - cell-w / to sy
+   sx sy screen-cell to row to col
+   col 8 <  row 3 < and  if col row click-cell then ;
 : on-mouse   ui-mouse-kind ui-down = if ui-mouse click-at then ;
 : undo!   take-back ;
 : new-game!   restart ;
@@ -239,6 +209,53 @@ defer next-step
 : opt-white   w-opt-w opt-on? if computer -1 <> if 1 play-as then then ;
 : opt-black   w-opt-b opt-on? if computer 1 <> if -1 play-as then then ;
 : opt-two   w-opt-2 opt-on? if computer if two-players then then ;
+: other-board   next-style refresh ;
+: turn-board   tall 0= to tall  syncing 0= if tall w-tall ui-value! then  refresh ;
+: tall-changed   syncing if exit then  w-tall ui-value@ 0<> to tall  refresh ;
+: no-mouse ;
+: title-line ( a n -- )   ui-label  ui-last ui-bold! ;
+: draw-diagram   \ the board and the two ways, on the canvas of the rules
+   ui-erase board-backdrop
+   ui-canvas-size drop dup 8 -  8 /  32 min 16 max  1 diagram ;
+: rules-window
+   s" Ur: how to play" ui-window
+     336 128 ['] no-mouse ui-canvas   ['] draw-diagram ui-onresize
+     s" The way of a piece" title-line
+     s" 4 squares of your row, the 8 of the middle," ui-label
+     s" then 2 of your row. White below, black (red)" ui-label
+     s" above." ui-label
+     s" 1. Roll" title-line
+     s" Count the marked tips on top: 0 to 4. Move one" ui-label
+     s" piece that far, never onto one of your own." ui-label
+     s" 2. Capture" title-line
+     s" Land on an enemy in the middle row: it goes" ui-label
+     s" back to the start." ui-label
+     s" 3. Rosettes" title-line
+     s" Roll again. On the middle one, a piece is safe." ui-label
+     s" 4. The way out" title-line
+     s" A piece leaves with the exact roll. The first" ui-label
+     s" with its 7 pieces out wins. No move possible:" ui-label
+     s" the turn is lost." ui-label
+     s" Play" ['] ui-quit ui-button
+   draw-diagram
+   ui-run ;
+: to-rules   ui-this  rules-window  ui-close ;
+: details
+   s" The Royal Game of Ur" ui-window
+     s" A game some 4500 years old" title-line
+     s" Its board was found at Ur, in Iraq, by Leonard" ui-label
+     s" Woolley in the 1920s. It is kept at the British" ui-label
+     s" Museum." ui-label
+     s" A race" title-line
+     s" It is one of the oldest board games known. Each" ui-label
+     s" side brings 7 pieces along the board: the dice" ui-label
+     s" give the luck, your choices the rest." ui-label
+     s" Lost rules, found again" title-line
+     s" Irving Finkel, of the Museum, rebuilt them with" ui-label
+     s" a Babylonian clay tablet, 2000 years younger" ui-label
+     s" than the board. Those are the ones played here." ui-label
+     s" How to play" ['] to-rules ui-button
+   ui-run ;
 : on-key
    ui-key case
      32 of human-roll endof
@@ -247,34 +264,18 @@ defer next-step
      [char] f of sides! endof
      [char] t of two! endof
      [char] h of hints! endof
+     [char] b of other-board endof
+     [char] p of turn-board endof
+     [char] r of details endof
      dup [char] 1 [char] 5 within if dup [char] 0 - level! then
    endcase ;
-: details
-r| THE ROYAL GAME OF UR
-  A race of two sides, some 4500 years old.
-  Its rules are lost in part: these are the
-  reconstruction of Irving Finkel (British
-  Museum).
-
-  Each side has 7 pieces and a path of 14
-  squares: 4 in its own row, the 8 of the
-  middle row, then the 2 last squares of its
-  own row.
-  Four dice give 0 to 4. Move one piece that
-  far: a new one from the start, or one on
-  the board, never onto one of your own. You
-  must move if you can.
-  A piece of the other side you land on, in
-  the middle row, goes back to the start.
-  Rosettes: roll again. A piece on the middle
-  rosette cannot be taken.
-  A piece leaves with the exact roll. The
-  first to bring its 7 pieces out wins.
-
-KEYS
+: keys-help
+r| KEYS
   space roll      n new game    u undo
   f change sides  t two players
-  h the lights    1 to 4 level| ui-message ;
+  h the lights    1 to 4 level
+  b other board   p upright or flat
+  r the rules| ui-message ;
 : website   s" https://luginf.github.io/lugforth/" ui-browse ;
 : wikipedia   s" https://en.wikipedia.org/wiki/Royal_Game_of_Ur" ui-browse ;
 : dark-changed   ui-dark@ w-dark ui-value!  refresh ;
@@ -306,13 +307,14 @@ KEYS
    s" Royal Game of Ur" ui-window
      s" " ui-label   ui-last to w-status
      ui-split[
-       ui-col[ 480 260 ['] on-mouse ui-canvas   ['] refresh ui-onresize ]ui-col
+       ui-col[ 440 360 ['] on-mouse ui-canvas   ['] refresh ui-onresize ]ui-col
        ui-col[ panel ]ui-col
      ]ui-split
      ui-row[
        s" Roll" ['] human-roll ui-button
        s" Undo" ['] undo! ui-button
        s" New game" ['] new-game! ui-button
+       s" Board" ['] other-board ui-button
      ]ui-row
      s" " ui-label   ui-last to w-info
    s" Game" ui-menu[
@@ -324,15 +326,19 @@ KEYS
    ]ui-menu
    s" View" ui-menu[
      s" Lights" ['] hints! ui-item
+     s" Other board" ['] other-board ui-item
+     s" Upright board" ['] tall-changed ui-check-item to w-tall
      s" Dark mode" ['] toggle-dark ui-check-item to w-dark
    ]ui-menu
    s" Help" ui-menu[
      s" Rules" ['] details ui-item
+     s" Keys" ['] keys-help ui-item
      s" History (Wikipedia)" ['] wikipedia ui-item
      s" Website" ['] website ui-item
    ]ui-menu
    ['] on-key ui-onkey
-   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value! ;
+   ['] dark-changed ui-ondark  ui-dark@ w-dark ui-value!
+   tall 0<> w-tall ui-value! ;
 
 [defined] ur-no-run [if] [else]
 ms-ticks ur-seed !

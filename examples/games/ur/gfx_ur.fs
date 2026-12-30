@@ -23,28 +23,46 @@
 \   1 to 4  the level    h  show or hide the lights
 \   r  the rules (r, space, esc or a click closes them)      esc  quit
 \ The keys of the panel can be clicked too (no keyboard on a phone).
-\ The drawings of the squares are ours, not those of an ancient board.
+\   b  another board     p  the board upright or flat
+\ The drawings (ur_art.fs) are redrawn after the board of the British Museum.
 
 include ur.fs
 include ur_play.fs
+include ur_art.fs
 gfx
 
-340 constant w   200 constant h
-32 constant sq-size
-8 constant board-x   48 constant board-y
-272 constant panel-x
-8 constant dice-x    150 constant dice-y
+[defined] ur-tall? [if] ur-tall? to tall [then]   \ ur.html: upright on a phone
+
+48 constant sq-size
+\ flat: the dice over the board (black) or under it (white), the panel at the right;
+\ upright: the dice left or right of the board, the panel under it
+: board-x ( -- x )   tall if 58 else 12 then ;
+: board-y ( -- y )   tall if 42 else 100 then ;
+: scr-w ( -- n )   tall if 260 else 510 then ;
+: scr-h ( -- n )   tall if 508 else 304 then ;
+414 constant panel-x       \ flat
+: panel-y ( -- y )   tall if 442 else 96 then ;    \ the first key line of the panel
+16 constant panel-step
+88 constant panel-col      \ upright: the key lines in three columns
+44 constant dice-step
+0 value die-owner          \ whose place die-place gives
+: die-place ( i -- x y )
+   tall if
+      die-owner 0> if 232 else 28 then
+      swap dice-step * board-y 126 + +
+   else
+      dice-step * 34 +
+      die-owner 0> if 282 else 74 then
+   then ;
 600 constant pause-ms      \ between two steps of the computer
 
-$2a1f18 constant bg-col      $7a5230 constant wood-col    $5a3a20 constant edge-col
-$e0c890 constant cell-col    $d4b878 constant cell2-col   $2c4a8c constant lapis-col
-$a83c28 constant red-col     $f4efe0 constant white-col   $181410 constant black-col
-$ffffff constant txt-col     $f0d870 constant head-col    $a89c88 constant dim-col
-$40d060 constant lit-col     $ff6040 constant warn-col
+$4c3a2c constant bg-col    $ffffff constant txt-col   $f0d870 constant head-col
+$c8bca8 constant dim-col   $30d860 constant lit-col   $ff6040 constant warn-col
+$ff8020 constant last-col
 
 -1 value dirty
 -1 value hints
-0 value showing        \ the rules are on the screen
+0 value showing        \ 1 the presentation on the screen, 2 the rules
 0 value due            \ when the next auto step, 0 when none is waiting
 
 ( ---- Text: a font of 3x5 pixels, the capitals, digits and a few signs ---- )
@@ -61,165 +79,183 @@ create font35 0 , 9346 , 0 , 0 , 0 , 0 , 0 , 0 , 5265 , 17556 , 0 , 0 ,
 : glyph-at {: bits x y :}
    5 0 do 3 0 do
      bits 14 j 3 * - i - rshift 1 and if
-       x i tscale * +  y j tscale * +  tscale tscale box
+       x i tscale * +  2*  y j tscale * +  2*  tscale 2*  tscale 2*  box
      then
    loop loop ;
 : say ( a n x y -- )   to ty to tx
    0 ?do dup i + c@ glyph tx ty glyph-at  tscale 4 * +to tx loop drop ;
 
-( ---- Where things are ---- )
-: cell-x ( col -- x )   sq-size * board-x + ;
-: cell-y ( row -- y )   sq-size * board-y + ;
+( ---- The drawings of ur_art.fs: convex polygons filled line by line ---- )
+0 value poly   0 value poly-n
+0 value x-min  0 value x-max
+: poly-x ( i -- x )   2* cells poly + @ ;
+: poly-y ( i -- y )   2* 1+ cells poly + @ ;
+: edge-at {: i j y | x0 y0 x1 y1 x :}   \ widens x-min x-max where the edge crosses y
+   i poly-x to x0  i poly-y to y0  j poly-x to x1  j poly-y to y1
+   y y0 y1 min <  y y0 y1 max >  or  y0 y1 =  or if exit then
+   y y0 -  x1 x0 -  y1 y0 -  */  x0 + to x
+   x x-min min to x-min   x x-max max to x-max ;
+: fill-poly {: a n rgb | top bottom y x0 x1 :}
+   a to poly  n to poly-n  rgb color
+   0 poly-y to top  top to bottom
+   n 0 ?do  i poly-y top min to top   i poly-y bottom max to bottom  loop
+   top 8 + 16 / to y
+   begin y 16 * 8 + bottom <= while
+     1000000 to x-min  -1000000 to x-max
+     n 0 ?do  i  i 1+ n mod  y 16 * 8 +  edge-at  loop
+     x-min 8 + 16 / to x0   x-max 8 + 16 / to x1
+     x1 x0 > if x0 y x1 x0 - hline then
+     y 1+ to y
+   repeat ;
+' fill-poly is art-poly
+[defined] ur-poly [if]   \ ur.html: the canvas fills them, much faster
+   :noname ( a n rgb -- )   color ur-poly ; is art-poly
+[then]
+: fill-circle {: x y r rgb :}
+   rgb color  x 16 /  y 16 /  r 8 + 16 / 1 max  disc ;
+' fill-circle is art-circle
+
+( ---- The board ---- )
+: cell-centre ( col row -- x y )
+   screen-cell  sq-size * board-y + 24 +  swap sq-size * board-x + 24 +  swap ;
 : on-board? ( col row -- f )   1 = if drop -1 exit then  dup 4 < swap 5 > or ;
-
-( ---- The squares ---- )
-: dot ( x y -- )   2 disc ;
-: rosette {: x y :}   \ eight petals around a heart
-   lapis-col color   x y 9 - 3 disc  x y 9 + 3 disc  x 9 - y 3 disc  x 9 + y 3 disc
-   red-col color   x 6 - y 6 - 3 disc  x 6 + y 6 - 3 disc  x 6 - y 6 + 3 disc  x 6 + y 6 + 3 disc
-   lapis-col color  x y 6 disc   white-col color  x y 3 disc ;
-: eyes {: x y :}
-   lapis-col color
-   x 7 - y 7 - 4 circle  x 7 + y 7 - 4 circle  x 7 - y 7 + 4 circle  x 7 + y 7 + 4 circle
-   red-col color  x 7 - y 7 - dot  x 7 + y 7 - dot  x 7 - y 7 + dot  x 7 + y 7 + dot
-   x y dot ;
-: dots5 {: x y :}
-   red-col color  x y 4 disc
-   lapis-col color  x 8 - y 8 - dot  x 8 + y 8 - dot  x 8 - y 8 + dot  x 8 + y 8 + dot
-   x y 11 circle ;
-: stripes {: x y :}
-   lapis-col color   5 0 do  x 10 -  y 10 - i 5 * +  21 2 box  loop
-   red-col color  x y 4 disc ;
-: rosette-at? {: col row :}   ( col row -- f )
-   row 1 = if col 3 = else col 0=  col 6 = or then ;
-: draw-square {: col row | x y :}
-   col cell-x to x   row cell-y to y
-   edge-col color  x y sq-size sq-size box
-   col row + 1 and if cell2-col else cell-col then color
-   x 1+ y 1+ sq-size 2 - sq-size 2 - box
-   x sq-size 2/ + to x   y sq-size 2/ + to y
-   col row rosette-at? if x y rosette exit then
-   col row 2* + 3 mod case
-     0 of x y eyes endof
-     1 of x y dots5 endof
-     drop x y stripes 0
-   endcase ;
-
-( ---- The pieces: white with five black dots, black with five white dots ---- )
-: piece {: x y p | main mark :}
-   p 0> if white-col to main black-col to mark else black-col to main white-col to mark then
-   mark color  x y 11 disc   main color  x y 10 disc
-   mark color  x y dot  x 5 - y dot  x 5 + y dot  x y 5 - dot  x y 5 + dot ;
-: pile {: x y p n :}   \ n pieces waiting or out, small, and their number
-   n 0 ?do
-      p 0> if black-col else white-col then color  x 9 - i 3 * +  y 9 +  5 disc
-      p 0> if white-col else black-col then color  x 9 - i 3 * +  y 9 +  4 disc
-   loop
-   txt-col color  2 to tscale
-   n [char] 0 + pad c!  pad 1  x 3 - y 6 - say ;
-: cell-centre ( col row -- x y )   cell-y sq-size 2/ +  swap cell-x sq-size 2/ +  swap ;
-: draw-boxes {: p | row x y :}   \ the start and out boxes of side p
-   p own-row to row
-   start-col cell-x to x   row cell-y to y
-   dim-col color  1 to tscale  s" IN" x 12 + y 3 + say  s" OUT" x sq-size + 10 + y 3 + say
-   start-col row cell-centre p p 0 at@ pile
-   out-col row cell-centre p p 15 at@ pile ;
+: art-here ( x y -- )   2* swap 2* swap  sq-size 2* art-at ;   \ x y in points
+: at-cell ( col row -- )   cell-centre art-here ;
+: draw-square ( col row -- )   2dup at-cell art-square ;
+: draw-box {: p col n a u label pile | x y :}   \ label, pile: down from the middle
+   col p own-row at-cell  p n pile art-pile
+   col p own-row cell-centre to y to x
+   dim-col color  tall if 1 else 2 then to tscale
+   a u  x  u tscale * 2* -  y label +  say ;
+: draw-boxes {: p :}   \ the start and out boxes of side p, clear of the frame
+   tall if
+      p start-col p 0 at@ s" IN" -16 -5 draw-box
+      p out-col p 15 at@ s" OUT" 11 -17 draw-box
+   else
+      p start-col p 0 at@ s" IN"  p 0< if -37 -14 else 27 -12 then draw-box
+      p out-col p 15 at@ s" OUT"  p 0< if -37 -14 else 27 -12 then draw-box
+   then ;
 : draw-pieces ( p -- )
    {: p :}
    15 1 do
-      p i at@ if p i place-col p i place-row cell-centre p piece then
+      p i at@ if p i place-col p i place-row at-cell p art-piece then
    loop ;
 
 ( ---- The lights ---- )
-: corners {: x y :}   \ a frame of the square around x y, two pixels thick
-   x 15 - y 15 - 30 2 box   x 15 - y 13 + 30 2 box
-   x 15 - y 15 - 2 30 box   x 13 + y 15 - 2 30 box ;
 : draw-light {: col row :}   ( col row -- )
    hints if
       col row target case
-        1 of lit-col color  col row cell-centre corners endof
-        2 of lit-col color  col row cell-centre 4 disc endof
+        1 of col row at-cell lit-col art-corners endof
+        2 of col row at-cell lit-col art-spot endof
       endcase
    then ;
 : draw-lights ( -- )   3 0 do 8 0 do i j draw-light loop loop ;
 : draw-last ( -- )   \ where the last piece came
    last-to 0< last-to 15 = or if exit then
-   warn-col color
-   last-side last-to place-col  last-side last-to place-row  cell-centre
-   swap 12 + swap 12 - 4 4 box ;
+   last-side last-to place-col  last-side last-to place-row  at-cell
+   last-col art-mark ;
 
 : .side ( p x y -- )
    rot 0> if s" WHITE" else s" BLACK" then  2swap say ;
 
-( ---- The dice: four tetrahedra, a marked corner up counts one ---- )
-: triangle {: x y :}   \ its tip at x y, 17 rows
-   17 0 do  x i 2/ 1+ -  y i +  i 2/ 1+ 2* 1+  hline  loop ;
-: draw-die {: i | x :}
-   dice-x i 26 * + 12 + to x
-   lapis-col color  x dice-y triangle
-   dice-mask i rshift 1 and if white-col color  x dice-y 4 + 3 disc then ;
+( ---- The dice ---- )
 create num 4 allot
-: draw-dice ( -- )
-   4 0 do i draw-die loop
-   2 to tscale  head-col color
-   die 0< dice-mask 0= and if
-      need-roll? computer-turn? 0= and if s" CLICK TO ROLL" dice-x 112 + dice-y 4 + say then
-   else
-      dice-mask mask>die [char] 0 + num c!
-      num 1 dice-x 112 + dice-y 4 + say
-      1 to tscale  dim-col color
-      dice-side dice-x dice-y 24 + .side  s" ROLLED" dice-x 24 + dice-y 24 + say
+: draw-die {: i :}
+   i die-place art-here
+   dice-mask i rshift 1 and  i art-die ;
+: beside-dice ( -- x y )   \ after the last die, or under it
+   3 die-place  tall if 24 + else swap 30 + swap 12 - then ;
+: draw-value {: | x y :}
+   beside-dice to y to x
+   dice-mask mask>die [char] 0 + num c!
+   3 to tscale  head-col color  num 1  x tall if 5 - then  y say
+   tall 0= if
+      die-owner 0< if y 8 - to y then   \ clear of "IN"
+      2 to tscale  dim-col color
+      dice-owner x 18 + y .side  s" ROLLED" x 18 + y 14 + say
    then ;
+: ask? ( -- f )   need-roll?  computer-turn? 0=  and ;
+: draw-ask {: | x y :}   \ ROLL: at the empty place when the dice are across
+   side to die-owner
+   tall if 0 die-place drop 16 - to x  board-y 187 + to y
+   else 34 to x  die-owner 0> if 278 else 70 then to y then
+   2 to tscale  head-col color  s" ROLL" x y say ;
+: draw-mine {: | x y :}   \ ROLL beside the dice already there
+   beside-dice to y to x
+   2 to tscale  head-col color
+   s" ROLL"  x tall if 16 - y else y 8 + then  say ;
+: draw-dice
+   dice-owner to die-owner
+   4 0 do i draw-die loop
+   ask? dice-owner side = and if draw-mine exit then
+   dice-side if draw-value then
+   ask? if draw-ask then ;
+: on-dice-of? {: x y p | hit :}   ( x y p -- f )
+   p to die-owner  0 to hit
+   4 0 do
+     i die-place y - abs 24 <=  swap x - abs 22 <= and if -1 to hit then
+   loop
+   hit ;
+: on-dice? ( x y -- f )   \ the dice shown, or the place of the side to play
+   2dup dice-owner on-dice-of? if 2drop -1 exit then  side on-dice-of? ;
 
 ( ---- The words around ---- )
 : draw-status ( -- )
    2 to tscale
    outcome if
-      head-col color  outcome 1 = if 1 else -1 then 8 8 .side  s" WINS!" 56 8 say exit
+      head-col color  outcome 1 = if 1 else -1 then 8 6 .side  s" WINS!" 56 6 say exit
    then
-   head-col color  side 8 8 .side
-   computer-turn? if s" THINKS" 56 8 say exit then
-   die 0< if s" TO ROLL" 56 8 say
-   else stuck? if warn-col color s" CANNOT MOVE" 56 8 say else s" TO MOVE" 56 8 say then then ;
+   head-col color  side 8 6 .side
+   stuck? if   \ why the turn is lost: it stays until a click
+      warn-col color  s" CANNOT MOVE" 56 6 say
+      die [char] 0 + num c!
+      s" ROLLED" 8 20 say  num 1 64 20 say  s" - CLICK" 80 20 say  exit
+   then
+   computer-turn? if s" THINKS" 56 6 say exit then
+   die 0< if s" TO ROLL" 56 6 say
+   else s" TO MOVE" 56 6 say then ;
 : draw-lost ( -- )
    last-lost 0= if exit then
-   1 to tscale  warn-col color
-   last-lost 8 30 .side  s" LOST THE TURN" 32 30 say ;
-create lvl-text 2 allot
+   2 to tscale
+   warn-col color
+   last-lost 8 20 .side  s" LOST THE TURN" 56 20 say ;
+create level-text 8 allot
+: level-line ( -- a n )
+   s" LEVEL " level-text swap move  level [char] 0 + level-text 6 + c!  level-text 7 ;
+0 value key#
+: key-line ( a n -- )   \ the next line of the panel
+   tall if key# 3 mod panel-col * 4 +  key# 3 / panel-step * panel-y +
+   else panel-x  key# panel-step * panel-y + then
+   say  key# 1+ to key# ;
 : draw-panel ( -- )
-   2 to tscale  head-col color  s" UR" panel-x 8 say
-   1 to tscale  txt-col color
-   computer if s" YOU:" panel-x 30 say  computer negate panel-x 38 .side
-   else s" TWO" panel-x 30 say  s" PLAYERS" panel-x 38 say then
-   s" LEVEL" panel-x 52 say   level [char] 0 + lvl-text c!  lvl-text 1 panel-x 24 + 52 say
-   dim-col color
-   s" SPACE ROLL" panel-x 72 say   s" N NEW" panel-x 82 say   s" U UNDO" panel-x 92 say
-   s" F SIDES" panel-x 102 say  s" T TWO" panel-x 112 say  s" 1-4 LEVEL" panel-x 122 say
-   s" H LIGHTS" panel-x 132 say  s" R RULES" panel-x 142 say  s" ESC QUIT" panel-x 152 say ;
+   2 to tscale
+   tall 0= if
+      head-col color  s" UR" panel-x 40 say
+      txt-col color
+      computer if s" YOU:" panel-x 56 say  computer negate panel-x 68 .side
+      else s" TWO" panel-x 56 say  s" PLAYERS" panel-x 68 say then
+      level-line panel-x 82 say
+   then
+   dim-col color  0 to key#
+   s" SPACE ROLL" key-line   s" N NEW" key-line   s" U UNDO" key-line
+   s" F SIDES" key-line  s" T TWO" key-line  s" 1-4 LEVEL" key-line
+   s" H LIGHTS" key-line  s" R RULES" key-line  s" B BOARD" key-line
+   s" P TURN" key-line  s" ESC QUIT" key-line
+   tall if txt-col color level-line key-line then ;
 
-: rl ( a n y -- )   8 swap say ;
+:noname ( a n x y rgb -- )   color  2 to tscale  say ; is art-text
+: footer ( a n -- )   dim-col color  2 to tscale  8 scr-h 14 -  say ;
 : draw-rules ( -- )
-   bg-col color cls  1 to tscale  head-col color s" THE ROYAL GAME OF UR (RULES OF I. FINKEL)" 8 rl
-   txt-col color
-   s" EACH SIDE HAS 7 PIECES AND A PATH OF 14 SQUARES:" 22 rl
-   s" 4 IN ITS OWN ROW, THE 8 OF THE MIDDLE ROW, THEN" 30 rl
-   s" THE 2 LAST SQUARES OF ITS OWN ROW." 38 rl
-   s" FOUR DICE GIVE 0 TO 4. MOVE ONE PIECE THAT FAR:" 52 rl
-   s" A NEW ONE FROM THE START, OR ONE ON THE BOARD." 60 rl
-   s" NEVER ONTO YOUR OWN PIECE. YOU MUST MOVE IF YOU CAN." 68 rl
-   s" LAND ON THE OTHER SIDE IN THE MIDDLE ROW AND" 82 rl
-   s" IT GOES BACK TO THE START." 90 rl
-   s" ROSETTES: ROLL AGAIN. A PIECE ON THE MIDDLE" 104 rl
-   s" ROSETTE CANNOT BE TAKEN." 112 rl
-   s" LEAVE THE BOARD WITH THE EXACT ROLL." 126 rl
-   s" THE FIRST TO BRING ITS 7 PIECES OUT WINS." 134 rl
-   dim-col color  s" R  BACK TO THE GAME" 154 rl
+   bg-col color cls
+   showing 1 = if
+      scr-w txt-col 2 intro-page  s" CLICK FOR THE RULES" footer
+   else
+      scr-w  scr-h 14 -  txt-col 2 rules-page  s" FINKEL RULES - CLICK TO PLAY" footer
+   then
    flip ;
 
 : draw-board ( -- )
-   edge-col color  board-x 3 - board-y 3 - 4 sq-size * 6 + 3 sq-size * 6 + box
-   board-x 6 cell-x board-x - + 3 - board-y 3 - 2 sq-size * 6 + 3 sq-size * 6 + box
-   board-x 3 - 1 cell-y 3 - 8 sq-size * 6 + sq-size 6 + box
+   board-x 2*  board-y 2*  sq-size 2*  art-frame
    3 0 do 8 0 do i j on-board? if i j draw-square then loop loop ;
 : draw-all ( -- )
    0 to dirty
@@ -252,13 +288,21 @@ create lvl-text 2 allot
 create was 256 allot   was 256 erase
 : just ( k -- f )   \ pressed now, not at the last look
    dup pressed? swap 255 and was + 2dup c@ 0= and >r c! r> ;
-: human-roll ( -- )   computer-turn? 0= if roll-it then ;
-: show-rules ( -- )   -1 to showing -1 to dirty ;
+: human-roll ( -- )
+   stuck? if pass-turn exit then
+   computer-turn? 0= if roll-it then ;
+: show-rules ( -- )   1 to showing -1 to dirty ;
+: next-page ( -- )   showing 1 = if 2 else 0 then to showing  -1 to dirty ;
 : flip-hints ( -- )   hints 0= to hints -1 to dirty ;
 : next-level ( -- )   level 4 mod 1+ to level -1 to dirty ;
-: panel-click {: y :}   \ the words of the panel: the level, then a line every ten pixels
-   y 70 < if y 48 < 0= if next-level then exit then
-   y 70 - 10 / case
+: open-board ( -- )
+   1 to zoom  scr-w 2*  scr-h 2*  screen  s" Royal Game of Ur" title  -1 to dirty ;
+: released ( -- )   \ a screen opened anew never sees the release
+   begin events  LEFT-BUTTON pressed?  [char] p pressed? or while 10 delay repeat ;
+: turn-board ( -- )   released  tall 0= to tall  open-board ;
+: other-board ( -- )   next-style  -1 to dirty ;
+: panel-key ( k -- )   \ the key line k of the panel
+   case
      0 of human-roll endof
      1 of restart endof
      2 of take-back endof
@@ -267,27 +311,43 @@ create was 256 allot   was 256 erase
      5 of next-level endof
      6 of flip-hints endof
      7 of show-rules endof
+     8 of other-board endof
+     9 of turn-board endof
+     11 of next-level endof   \ upright only: the level itself
    endcase ;
-: click-at {: x y | col row :}
-   x panel-x < 0= if y panel-click exit then
-   x board-x < if exit then
-   x board-x - sq-size /  to col   y board-y - sq-size /  to row
-   y board-y < 0=  row 3 < and  col 8 < and if col row click-cell exit then
-   y dice-y 6 - >  x 270 < and if human-roll then ;
+: panel-click {: x y | row :}
+   y panel-y 4 - < if
+      tall 0= y 76 >= and if next-level then exit
+   then
+   y panel-y 4 - - panel-step / to row
+   tall if x panel-col / 2 min  row 3 * +
+   else row dup 11 = if drop 10 then then
+   panel-key ;
+: click-at {: x y | sx sy col row :}
+   x y on-dice? if human-roll exit then
+   tall if y panel-y 4 - >= else x panel-x 4 - >= then
+   if x y panel-click exit then
+   stuck? if pass-turn exit then   \ a click anywhere else
+   x board-x < y board-y < or if exit then
+   x board-x - sq-size /  to sx   y board-y - sq-size /  to sy
+   sx sy screen-cell to row to col
+   col 8 <  row 3 < and  if col row click-cell then ;
 : handle-keys ( -- )
    showing if
       [char] r just  32 just or  LEFT-BUTTON just or
-      if 0 to showing -1 to dirty then exit
+      if next-page then exit
    then
    [char] r just if show-rules then
    [char] h just if flip-hints then
+   [char] b just if other-board then
+   [char] p just if turn-board then
    [char] n just if restart then
    [char] u just if take-back then
    [char] f just if change-sides then
    [char] t just if two-players then
    5 1 do [char] 0 i + just if i to level -1 to dirty then loop
    32 just if human-roll then
-   LEFT-BUTTON just if mouse-x mouse-y click-at then ;
+   LEFT-BUTTON just if mouse-x 2/ mouse-y 2/ click-at then ;
 : ur-tick ( -- )   \ the turns that need nobody, one step at a time
    auto? 0= showing or if 0 to due exit then
    due 0= if ms-ticks pause-ms + to due exit then
@@ -302,9 +362,7 @@ create was 256 allot   was 256 erase
 
 [defined] ur-no-run [if] [else]
 ms-ticks ur-seed !
-3 to zoom
-w h screen
-s" Royal Game of Ur" title
+open-board
 restart
 run
 script-bye
