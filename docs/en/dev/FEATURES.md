@@ -2744,7 +2744,9 @@ piece, so the ribbons cannot cross. The vertex shader does it all (the
 mesh is made once; the uniforms are the angle and the view). Keep `||`
 out of the shaders: a `|` ends an `r|` block. Page `gl_dirac.html`.
 Glass look (T, the button): no blending, grains fixed on the surfaces and
-the rest discarded, glowing edges, no light, as the other illusions.
+the rest discarded, glowing edges, no light, as the other illusions. Also
+in glass: a cavalier projection (45 degrees, half), and `gl_FragDepth` by
+kind (edge, halo, grain) so that no line is hidden by a nearer one.
 
 ## The carousel illusion (examples/graphics/spin_illusion/gl_carousel.fs) - 2026-12-16
 

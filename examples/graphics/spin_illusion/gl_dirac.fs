@@ -21,7 +21,8 @@
 \ Down: look from higher or lower. Mouse: drag to turn the view; the buttons
 \ at the top: - and + for the speed. T, or the button at the bottom right:
 \ glass, as the other illusions here (grains seen through, glowing edges, no
-\ light: nothing says what is in front) and back. R: the first view. Esc leaves.
+\ light, a cavalier projection, no line under another: nothing says what is in
+\ front, so which way does it turn?) and back. R: the first view. Esc leaves.
 \
 \ How: a point of a ribbon at the distance r from the middle is turned by the
 \ rotation q(s), s going from 0 at the cube to 1 at the fixed end:
@@ -80,13 +81,20 @@ void main() {
   }
   uv = vec2(u, w);
   which = k;
-  float cy = cos(state.y), sy = sin(state.y), cp = cos(state.z), sp = sin(state.z);
+  // glass: a cavalier projection, face on at the first view (a drag still turns)
+  bool flatly = state.w > 0.5;
+  float yaw = flatly ? state.y - 0.55 : state.y, pitch = flatly ? state.z - 0.45 : state.z;
+  float cy = cos(yaw), sy = sin(yaw), cp = cos(pitch), sp = sin(pitch);
   p = vec3(p.x * cy + p.z * sy, p.y, p.z * cy - p.x * sy);
   p = vec3(p.x, p.y * cp - p.z * sp, p.y * sp + p.z * cp);
   where = p;
   float free_h = size.y - size.z;
   float unit = min(size.x, free_h) / 4.5;            // pixels for one unit
   float wide = 1.0 - p.z * 0.09;                      // a little perspective
+  if (flatly) {                                        // none: depth slants, at 45, by half
+    wide = 1.0;
+    p.xy -= vec2(0.354, 0.354) * p.z;
+  }
   vec2 px = vec2(size.x * 0.5, size.z + free_h * 0.5) + vec2(p.x, -p.y) * unit / wide;
   gl_Position = vec4(px.x / size.x * 2.0 - 1.0, 1.0 - px.y / size.y * 2.0, -p.z * 0.2, 1.0);
 }
@@ -103,14 +111,17 @@ float hash(vec2 p) {
   h = ((h >> ((h >> 28u) + 4u)) ^ h) * 277803737u;
   return float((h >> 22u) ^ h) / 4294967296.0;
 }
-// grains fixed on the surface, the rest left open; the edges glow
+// grains fixed on the surface, the rest left open; the edges glow. The depth
+// is by kind, not by place: a line is never under another, nor under grains,
+// so nothing says what is in front.
 void glass() {
   float rim = which < 6 ? (1.0 - abs(uv.y)) / fwidth(uv.y)
                         : min((1.0 - abs(uv.y)) / fwidth(uv.y),
                               (1.0 - abs(uv.x * 2.0 - 1.0)) / (2.0 * fwidth(uv.x)));
   if (which < 6 && uv.x > 0.975) rim = 0.0;
-  if (rim < 1.3) { color = vec4(1.00, 0.86, 1.00, 1.0); return; }
-  if (rim < 2.6) { color = vec4(0.55, 0.30, 0.62, 1.0); return; }
+  if (rim < 1.3) { color = vec4(1.00, 0.86, 1.00, 1.0); gl_FragDepth = 0.1; return; }
+  if (rim < 2.6) { color = vec4(0.55, 0.30, 0.62, 1.0); gl_FragDepth = 0.2; return; }
+  gl_FragDepth = 0.5;
   vec2 cell = floor(uv * (which < 6 ? vec2(80.0, 7.0) : vec2(34.0, 17.0)));
   if (hash(cell) > 0.34) discard;
   float k = hash(cell + 137.0);
@@ -121,6 +132,7 @@ const vec3 paints[6] = vec3[6](vec3(0.72, 0.16, 0.17), vec3(0.45, 0.18, 0.68),
                                vec3(0.92, 0.79, 0.55), vec3(0.24, 0.62, 0.36));
 void main() {
   if (state.w > 0.5) { glass(); return; }
+  gl_FragDepth = gl_FragCoord.z;
   vec3 n = normalize(cross(dFdx(where), dFdy(where)));
   if (n.z < 0.0) n = -n;
   float light = 0.72 + 0.28 * max(dot(n, normalize(vec3(-0.3, 0.6, 0.75))), 0.0);
