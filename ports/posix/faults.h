@@ -16,7 +16,9 @@
 
 #include <setjmp.h>
 #include <signal.h>
-#include <ucontext.h>
+#ifdef __linux__   // the registers of a fault: Linux only (macOS refuses it, Haiku has none)
+# include <ucontext.h>
+#endif
 
 #ifndef FAULT_THREAD
 # define FAULT_THREAD __thread
@@ -106,6 +108,7 @@ static int guard_of(const void *a) {   // the stack whose guard page holds a, or
   return -1;
 }
 
+__attribute__((unused))   // without FAULT_REGS, on x86
 static void note_place(cell_t code, cell_t *ip, cell_t *rp) {   // ip 0: not known
   cell_t *base = g_sys->throw_handler ? *g_sys->throw_handler : 0;
   cell_t n = 0;

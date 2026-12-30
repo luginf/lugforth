@@ -16,7 +16,7 @@
 \ Letters of 3 x 5 squares drawn with box, so that a gfx program shows
 \ text without gfx-font (which the web page and some boots do not have).
 \   x y s" Hello" 2 tiny-type   ( squares of 2 pixels, in the current color )
-\ Capitals, digits, space and - + ( ) , . / : x; small letters are drawn
+\ Capitals, digits, space and - + ( ) , . / : % x; small letters are drawn
 \ as capitals, any other character as a space.
 
 defer tiny-box ( x y w h -- )   ' box is tiny-box   \ OpenGL may draw them otherwise
@@ -39,7 +39,8 @@ tiny: 4 #.##.####..#..#   tiny: 5 ####..###..####   tiny: 6 ####..####.####
 tiny: 7 ###..#..#..#..#   tiny: 8 ####.#####.####   tiny: 9 ####.####..####
 tiny: - ......###......   tiny: + ....#.###.#....   tiny: ( ..#.#..#..#...#
 tiny: ) #...#..#..#.#..   tiny: , ..........#.#..   tiny: . .............#.
-tiny: / ..#..#.#.#..#..   tiny: : ....#.....#....   tiny: x ......#.#.#.#.#
+tiny: / ..#..#.#.#..#..   tiny: % #.#..#.#.#..#.#
+tiny: : ....#.....#....   tiny: x ......#.#.#.#.#
 : tiny-glyph ( c -- bits )
   dup [char] x <>  over [char] a [char] z 1+ within and if bl - then   ( a small letter as a capital, but x )
   32 - dup 0 96 within if cells tiny-glyphs + @ else drop 0 then ;

@@ -65,6 +65,7 @@ WEB_ITEMS = [
   Copy('$dst/web/cloth.fs', '$src/examples/graphics/cloth.fs'),
   Copy('$dst/web/cloth_controls.fs', '$src/examples/graphics/cloth_controls.fs'),
   Copy('$dst/web/tiny_font.fs', '$src/examples/graphics/tiny_font.fs'),
+  Copy('$dst/web/small_font.fs', '$src/examples/graphics/small_font.fs'),
   Copy('$dst/web/gfx_raycaster.html', '$src/ports/web/gfx_raycaster.html'),
   Copy('$dst/web/gfx_raycaster.fs', '$src/examples/games/gfx_raycaster.fs'),
   Copy('$dst/web/gfx_roguelike.html', '$src/ports/web/gfx_roguelike.html'),

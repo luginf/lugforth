@@ -75,6 +75,8 @@ the window version on a phone, with the panel under the game (in the Android
 app, no panel: the level is in the menu Game).
 
 In 3D (`gl_ur.fs`; on the web `gl_ur.html`), a drag or the arrows turn
-the board and `v` comes back to the first view; click anywhere (or space) to
-roll, then click a piece or a square. The keys are those of the SDL2 game, without the
-rules and `p`.
+the board; click anywhere (or space) to roll, then click a piece or a
+square. One button, Options, does the
+rest (rules, new, undo, players, sides, level, board, mirror, lights,
+view, waiting pieces small or piled), so that a phone or a
+tablet needs no keyboard; the keys of the SDL2 game work too, but `p`.

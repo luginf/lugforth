@@ -119,7 +119,7 @@ create w-levels 4 cells allot
    then ;
 : draw-die {: i :}
    i dice-owner die-place cell-w art-at
-   dice-mask i rshift 1 and  i art-die ;
+   hints to die-dot  dice-mask i rshift 1 and  i art-die ;
 : draw-ask {: | x y :}   \ empty dice at your place when the dice are across
    need-roll? computer-turn? 0= and  dice-owner side <> and 0= if exit then
    4 0 do

@@ -66,7 +66,7 @@ $ff8020 constant last-col
 0 value due            \ when the next auto step, 0 when none is waiting
 
 ( ---- Text: a font of 3x5 pixels, the capitals, digits and a few signs ---- )
-create font35 0 , 9346 , 0 , 0 , 0 , 0 , 0 , 0 , 5265 , 17556 , 0 , 0 ,
+create font35 0 , 9346 , 0 , 0 , 0 , 21157 , 0 , 0 , 5265 , 17556 , 0 , 0 ,
   20 , 448 , 2 , 4772 , 31599 , 11415 , 29671 , 29391 , 23497 , 31183 ,
   31215 , 29266 , 31727 , 31695 , 1040 , 0 , 0 , 0 , 0 , 29378 , 0 , 31725 ,
   27566 , 31015 , 27502 , 31143 , 31140 , 31087 , 23533 , 29847 , 4719 ,
@@ -162,7 +162,7 @@ create font35 0 , 9346 , 0 , 0 , 0 , 0 , 0 , 0 , 5265 , 17556 , 0 , 0 ,
 create num 4 allot
 : draw-die {: i :}
    i die-place art-here
-   dice-mask i rshift 1 and  i art-die ;
+   hints to die-dot  dice-mask i rshift 1 and  i art-die ;
 : beside-dice ( -- x y )   \ after the last die, or under it
    3 die-place  tall if 24 + else swap 30 + swap 12 - then ;
 : draw-value {: | x y :}
