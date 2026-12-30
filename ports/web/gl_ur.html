@@ -28,7 +28,7 @@ limitations under the License.
   ninja web && cd out/web && python3 -m http.server
 -->
 <style>
-  body { background: #2a1f16; color: #fff; font-family: sans-serif; }
+  body { background: #2a1f16; color: #fff; font-family: sans-serif; margin: 0; }
   #again { position: fixed; inset: 0; display: none; align-items: center;
            justify-content: center; flex-direction: column; gap: 1em;
            z-index: 200000; background: #2a1f16; color: #fff; }
@@ -49,6 +49,28 @@ limitations under the License.
       if (was && !open) { document.getElementById('again').style.display = 'flex'; }
       was = open;
     }, 300);
+  })();
+</script>
+<script>
+  // The canvas fills the window, with one drawing pixel for each screen pixel
+  // (up to 1600): the game keeps the shape of its picture inside (ur3-fitting)
+  // and reads gl-size at each frame.
+  (function() {
+    function fit() {
+      var S = window.lugforth && window.lugforth.sdl;
+      if (!S || !S.open || !S.canvas) { return; }
+      var dpr = window.devicePixelRatio || 1;
+      var cw = Math.max(240, window.innerWidth), ch = Math.max(240, window.innerHeight);
+      var k = Math.min(dpr, 1600 / Math.max(cw, ch));
+      var w = Math.floor(cw * k), h = Math.floor(ch * k);
+      if (S.canvas.width !== w || S.canvas.height !== h) {
+        S.canvas.width = w; S.canvas.height = h;
+        S.w = w; S.h = h; S.zoom = 1 / k;
+        S.layout();
+      }
+    }
+    setInterval(fit, 200);
+    window.addEventListener('resize', fit);
   })();
 </script>
 <script>window.lugNoKeyboard = true;   // this page has its own buttons: no built-in keyboard on a phone</script>

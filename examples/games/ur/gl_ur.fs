@@ -720,6 +720,9 @@ create ur3-was 256 allot   ur3-was 256 erase
    dup pressed? swap 255 and ur3-was + 2dup c@ 0= and >r c! r> ;
 0 value ur3-held   0 value ur3-dragged
 0 value ur3-press-x  0 value ur3-press-y  0 value ur3-last-x  0 value ur3-last-y
+: ur3-turning ( F: -- k )   \ radians for a pixel dragged: by the picture's size
+   ur3-fitting  gl-size drop {: pw :}
+   7.2e  pw s>f ur3-sx sf@ f*  f/ ;
 : ur3-mouse
    LEFT-BUTTON pressed? if
       ur3-held 0= if
@@ -728,8 +731,8 @@ create ur3-was 256 allot   ur3-was 256 erase
       then
       mouse-x ur3-press-x - abs mouse-y ur3-press-y - abs + 14 > if -1 to ur3-dragged then
       ur3-dragged ur3-showing 0= and if
-         mouse-x ur3-last-x - s>f 0.01e f* ur3-yaw sf@ f+ ur3-yaw sf!
-         mouse-y ur3-last-y - s>f 0.01e f* ur3-pitch sf@ f+ 1.5e fmin 0.3e fmax ur3-pitch sf!
+         mouse-x ur3-last-x - s>f ur3-turning f* ur3-yaw sf@ f+ ur3-yaw sf!
+         mouse-y ur3-last-y - s>f ur3-turning f* ur3-pitch sf@ f+ 1.5e fmin 0.3e fmax ur3-pitch sf!
          -1 to ur3-dirty-text
       then
       mouse-x to ur3-last-x  mouse-y to ur3-last-y
