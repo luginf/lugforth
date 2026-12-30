@@ -596,6 +596,32 @@ square over a sample from the toggle times instead of stepping every 16
 clocks (correlation 0.90 to 0.995 with the Forth one on random scripts,
 the difference is in the samples where an edge falls).
 
+### Pico: USB MIDI in (ports/pico/midi.h)
+
+The Pico is a USB MIDI **device** of the computer it is plugged into, on
+the same cable as the console (a composite CDC + MIDI device, plus the
+reset interface of picotool). `ports/pico/usb_descriptors.c` is the
+descriptor file of `pico_stdio_usb` with the MIDI interface added; the
+build sets `PICO_STDIO_USB_USE_DEFAULT_DESCRIPTORS=0` and
+`CFG_TUD_MIDI=1`, and does not link `tinyusb_device` (that would turn off
+the console's own `tusb_init` and background task).
+
+`tud_midi_rx_cb` (run inside `tud_task`, in the background) puts the
+channel messages in a ring; the Forth never calls TinyUSB itself. After
+`pico-ym`: `midi-read ( -- status d1 d2 -1 | 0 )` and `ym-midi`, which
+plays the notes on the six channels (a free one, else the oldest is
+taken over) until a key is typed; note on and off, velocity 0, CC 120
+and 123; channel 10 is ignored, the velocity too (no volume per note).
+The patch must be loaded in the six channels first:
+`examples/music/ym2612/ym_midi_pico.fs` does all of it. On Linux:
+`aconnect -l`, then `aplaymidi -p <port> file.mid` or
+`aconnect <keyboard> <port>`.
+
+`sh tools/ym_pico_test.sh` also checks these words in `out/pico-sim`
+(`midi_feed` stands for the computer). Built for the Pico and the Pico 2,
+**not tried on a board**. A Pico as USB **host** (a keyboard plugged into
+it) is not done.
+
 ### Pico: files in the flash (ports/pico/flashfs.h)
 
 The file words of the Pico build (`REQUIRED_FILES_SUPPORT` in

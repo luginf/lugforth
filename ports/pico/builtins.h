@@ -42,6 +42,7 @@
   OPTIONAL_PWM_SUPPORT \
   MIXER_SUPPORT \
   YM_SUPPORT \
+  MIDI_SUPPORT \
   OPTIONAL_ADC_SUPPORT \
   CALLING_OPCODE_LIST \
   FLOATING_POINT_LIST
@@ -70,6 +71,7 @@
 #include "ports/pico/flashfs.h"
 #include "ports/pico/mixer.h"
 #include "ports/pico/ym.h"
+#include "ports/pico/midi.h"
 
 #define REQUIRED_FILES_SUPPORT \
   X("R/O", R_O, PUSH 0) \
@@ -185,8 +187,19 @@
    YV(pico, mix_stop, mix_stop()) \
    MIXER_SIM_SUPPORT
 
+// USB MIDI in (ports/pico/midi.h), in the vocabulary pico; midi-read of ports/pico/ym.fs is made from it.
+#ifdef LUGFORTH_SIM
+# define MIDI_SIM_SUPPORT \
+   YV(pico, midi_feed, midi_feed(n2, n1, n0); DROPn(3))
+#else
+# define MIDI_SIM_SUPPORT
+#endif
 // The YM2612 and the SN76489 (ports/pico/ym.h), in the vocabulary pico; the words ym! ym-patch... of ports/pico/ym.fs
 // are made from them. In the simulator ym_start, ym_stop and ym_load do nothing: ym_render makes the samples.
+#define MIDI_SUPPORT \
+   YV(pico, midi_packet_read, PUSH midi_read()) \
+   MIDI_SIM_SUPPORT
+
 #define YM_SUPPORT \
    YV(pico, ym_init, ym_hw_init((uint32_t) n2, (uint32_t) n1, (uint32_t) n0); DROPn(3)) \
    YV(pico, ym_reg, ym_hw_reg(n0, n1, n2); DROPn(3)) \

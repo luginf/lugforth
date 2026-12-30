@@ -32,6 +32,10 @@
 \   ym-reset   ( clock ) psg-reset   the chips at rest
 \   ( addr n ) ym-render     n frames, left then right, 16 bits little endian, at the rate of the chip
 \                            (53267 a second, or the rate of ym-start)
+\
+\ USB MIDI (the Pico is a MIDI device of the computer it is plugged into):
+\   midi-read ( -- status d1 d2 -1 | 0 )   the next channel message
+\   ym-midi                                plays the notes on the six channels until a key is typed
 \ After 0 ym-hz ! ym-reset the samples are the very ones of ym2612.fs (tested against it).
 
 variable ym-loaded
@@ -62,6 +66,33 @@ create ym-pins   -1 , -1 ,
 : ym-off ( ch -- )   ym_off ;
 : psg-write ( byte -- )   ym_psg ;
 : ym-render ( addr n -- )   ym_render ;
+\ USB MIDI: the computer sends the notes, six voices play them (load a patch in the six channels first)
+: midi-read ( -- status d1 d2 -1 | 0 )
+   midi_packet_read dup 0= if exit then
+   dup 255 and  over 8 rshift 255 and  rot 16 rshift 255 and  -1 ;
+create ym-voice  0 , 0 , 0 , 0 , 0 , 0 ,   \ the note + 1 a channel plays, 0 when free
+create ym-stamp  0 , 0 , 0 , 0 , 0 , 0 ,   \ when it last changed
+variable ym-count
+: ym-touch ( ch -- )   1 ym-count +!  ym-count @ swap cells ym-stamp + ! ;
+: ym-rank ( ch -- n )   dup cells ym-voice + @ 0<> 1073741824 and  swap cells ym-stamp + @ + ;
+: ym-pick ( -- ch )   0  6 1 do  i ym-rank over ym-rank < if drop i then  loop ;   \ free the longest, else the oldest
+: ym-release ( note -- )
+   6 0 do  dup 1+ i cells ym-voice + @ = if  i ym-off  0 i cells ym-voice + !  i ym-touch  then  loop drop ;
+: ym-press ( note -- )
+   dup ym-release  ym-pick  dup ym-off  2dup swap ym-note!  dup ym-on  dup ym-touch
+   swap 1+ swap cells ym-voice + ! ;
+: ym-all-off ( -- )   6 0 do  i ym-off  0 i cells ym-voice + !  loop ;
+: ym-midi-event ( status d1 d2 -- )   \ note on and off, all notes off; channel 10 (drums) is ignored
+   rot  dup 15 and 9 = if drop 2drop exit then  240 and
+   dup 144 = if  drop ?dup if drop ym-press else ym-release then  exit then
+   dup 128 = if  drop drop ym-release  exit then
+   176 = if  drop dup 120 = swap 123 = or if ym-all-off then  exit then
+   2drop ;
+: ym-midi ( -- )   \ plays what comes by USB until a key is typed
+   begin key? while key drop repeat   \ the LF after the CR of the line typed
+   begin midi-read while 2drop drop repeat
+   begin  midi-read if ym-midi-event then  key? until
+   key drop  ym-all-off ;
 previous
 ~ evaluate
   current ! ;

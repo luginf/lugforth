@@ -53,6 +53,14 @@ file). Nothing was compared with a real chip or with a reference emulator: it is
 claimed to be bit for bit. The LFO follows the documented depths (vibrato 0 to 80 cents, tremolo 0 to
 11.8 dB) and not the table of the chip; the SSG-EG is the least certain part.
 
+### USB MIDI
+
+Plugged into a computer, the Pico is also a MIDI device: paste
+`ym_midi_pico.fs` in its console, then send it notes (`aconnect -l`,
+`aplaymidi -p <port> file.mid`, or `aconnect <keyboard> <port>`). Six
+voices, one patch, no velocity; a key in the console stops. Not tried on
+a board yet (details in `docs/en/dev/PORTS.md`).
+
 ## Words
 
 ```forth

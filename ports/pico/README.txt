@@ -119,6 +119,14 @@ Conditions, to know before using it:
     file, LUGFORTH_PICO_FLASH=name keeps it between runs). On a board: not
     tried yet.
 
+USB MIDI (the Pico plugged into a computer is also a MIDI device):
+  pico-ym  18 19 24000 ym-start, load a patch in the six channels, then
+  ym-midi plays the notes the computer sends, until a key is typed.
+  midi-read ( -- status d1 d2 -1 | 0 ) gives the messages one by one.
+  A ready example: examples/music/ym2612/ym_midi_pico.fs, to paste in the
+  console. Linux: aconnect -l, then aplaymidi -p <port> file.mid.
+  Not tried on a board yet.
+
 Pico 2 (RP2350):
   The same Lugforth, built for the board pico2 (out/pico2, ninja pico; the
   pico-sdk 2.x). The dictionary has 400 KB instead of 180 KB (520 KB of RAM).

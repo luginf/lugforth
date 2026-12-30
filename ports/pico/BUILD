@@ -23,6 +23,10 @@ if not PICO_ICE_ENABLED:
 
 PICO_FILES = []
 PICO_ZIP_FILES = []
+# the C of the port: without them here a change would not rebuild the uf2
+PICO_SOURCES = ['$src/ports/pico/' + f for f in (
+    'CMakeLists.txt', 'main.c', 'builtins.h', 'flashfs.h', 'midi.h', 'mixer.h',
+    'usb_descriptors.c', 'ym.h', 'ym2612_emu.h', 'sn76489_emu.h')]
 
 # Main files.
 PICO_ZIP_FILES += [
@@ -40,7 +44,8 @@ PICO_ZIP_FILES += [
 Command(' '.join(['$dst/pico/lugforth_pico.uf2',
                   '$dst/pico/lugforth_pico.err']),
         ' '.join(['$dst/pico/build.ninja',
-                  '$dst/gen/pico_boot.h']),
+                  '$dst/gen/pico_boot.h'] +
+                 PICO_SOURCES),
         'ninja -C $dst/pico lugforth_pico >$dst/pico/lugforth_pico.err 2>&1')
 Command(' '.join(['$dst/pico/build.ninja',
                   '$dst/pico/cmake.err']),
@@ -69,7 +74,8 @@ PICO2_ZIP_FILES = [
 Command(' '.join(['$dst/pico2/lugforth_pico.uf2',
                   '$dst/pico2/lugforth_pico.err']),
         ' '.join(['$dst/pico2/build.ninja',
-                  '$dst/gen/pico_boot.h']),
+                  '$dst/gen/pico_boot.h'] +
+                 PICO_SOURCES),
         'ninja -C $dst/pico2 lugforth_pico >$dst/pico2/lugforth_pico.err 2>&1')
 Command(' '.join(['$dst/pico2/build.ninja',
                   '$dst/pico2/cmake.err']),

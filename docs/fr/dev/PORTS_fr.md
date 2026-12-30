@@ -648,6 +648,33 @@ instants de bascule au lieu d'avancer toutes les 16 horloges (corrélation
 de 0,90 à 0,995 avec le Forth sur des scripts aléatoires, la différence
 est dans les échantillons où tombe un front).
 
+### Pico : MIDI USB en entrée (ports/pico/midi.h)
+
+Le Pico est un **périphérique** MIDI USB de l'ordinateur sur lequel il
+est branché, sur le même câble que la console (périphérique composite
+CDC + MIDI, plus l'interface de redémarrage de picotool).
+`ports/pico/usb_descriptors.c` est le fichier de descripteurs de
+`pico_stdio_usb` avec l'interface MIDI en plus ; la compilation définit
+`PICO_STDIO_USB_USE_DEFAULT_DESCRIPTORS=0` et `CFG_TUD_MIDI=1`, et ne
+lie pas `tinyusb_device` (cela couperait le `tusb_init` et la tâche de
+fond de la console).
+
+`tud_midi_rx_cb` (appelé par `tud_task`, en tâche de fond) range les
+messages de canal dans un anneau ; le Forth n'appelle jamais TinyUSB
+lui-même. Après `pico-ym` : `midi-read ( -- status d1 d2 -1 | 0 )` et
+`ym-midi`, qui joue les notes sur les six canaux (un canal libre, sinon
+le plus ancien est repris) jusqu'à ce qu'on tape une touche ; note on et
+off, vélocité 0, CC 120 et 123 ; le canal 10 est ignoré, la vélocité
+aussi (pas de volume par note). Il faut d'abord charger le patch dans les
+six canaux : `examples/music/ym2612/ym_midi_pico.fs` fait tout. Sous
+Linux : `aconnect -l`, puis `aplaymidi -p <port> fichier.mid` ou
+`aconnect <clavier> <port>`.
+
+`sh tools/ym_pico_test.sh` vérifie aussi ces mots dans `out/pico-sim`
+(`midi_feed` tient lieu d'ordinateur). Construit pour le Pico et le
+Pico 2, **pas essayé sur une carte**. Le Pico en **hôte** USB (un clavier
+branché dessus) n'est pas fait.
+
 ### Pico : fichiers dans la flash (ports/pico/flashfs.h)
 
 Les mots de fichiers de la version Pico (`REQUIRED_FILES_SUPPORT` dans

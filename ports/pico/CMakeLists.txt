@@ -29,7 +29,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/../pico-ice/pico_sdk_import.cmake)
 project(lugforth_pico C CXX ASM)
 pico_sdk_init()
 
-add_executable(${CMAKE_PROJECT_NAME} main.c)
+add_executable(${CMAKE_PROJECT_NAME} main.c usb_descriptors.c)
 target_link_libraries(${CMAKE_PROJECT_NAME}
     pico_stdlib
     pico_stdio_usb
@@ -49,3 +49,12 @@ pico_add_extra_outputs(${CMAKE_PROJECT_NAME})
 # The console is the USB CDC serial port provided by the pico-sdk.
 pico_enable_stdio_usb(${CMAKE_PROJECT_NAME} 1)
 pico_enable_stdio_uart(${CMAKE_PROJECT_NAME} 0)
+# The same USB cable is a MIDI device too: our descriptors (usb_descriptors.c) in place of those of
+# pico_stdio_usb, which keeps the console. Not tinyusb_device in the libraries above: it would turn
+# the console's own tusb_init and background task off.
+target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
+    PICO_STDIO_USB_USE_DEFAULT_DESCRIPTORS=0
+    CFG_TUD_MIDI=1
+    CFG_TUD_MIDI_RX_BUFSIZE=64
+    CFG_TUD_MIDI_TX_BUFSIZE=64
+)
