@@ -42,9 +42,9 @@ s" ur_play.fs" ' load-standard catch
 
 : put ( count p n -- )   slot ! ;
 : empty ( side -- )   clear-board  to side ;   \ no piece at all
-: total ( p -- n )   0  16 0 do over i at@ + loop  nip ;
+: total ( p -- n )   0  out-place 1+ 0 do over i at@ + loop  nip ;
 : snapshot ( -- n )   \ the whole state in one number
-   side 7 * die +   32 0 do 31 *  places i cells + @ + loop ;
+   side 7 * die +   64 0 do 31 *  places i cells + @ + loop ;
 
 ( ---- The start ---- )
 new-game
@@ -107,7 +107,11 @@ tally-dice
 0 value bad
 : nth-move {: k | n from :}   ( k -- from ) \ the k-th place that may move, -1 when none
    -1 to from  0 to n
-   15 0 do i can? if n k = if i to from then n 1+ to n then loop  from ;
+   out-place 0 do i can? if n k = if i to from then n 1+ to n then loop  from ;
+: both-on-one? ( -- f )   \ never a square with both sides
+   0  out-place 1 do
+      1 i at@ if i meet dup 0< 0= if -1 swap at@ 0<> or else drop then then
+   loop ;
 : fuzz {: | before n :}
    50 0 do
       new-game  i 977 * 1+ ur-seed !   0 to n
@@ -115,7 +119,8 @@ tally-dice
          roll-dice  snapshot to before
          moves-left if ur-bit ur-bit 2* + ur-bit 4 * + moves-left mod nth-move else -1 then
          dup make-move unmake-move  snapshot before <> if bad 1+ to bad then
-         make-move   1 total 7 <>  -1 total 7 <>  or if bad 1+ to bad then
+         make-move   1 total pieces# <>  -1 total pieces# <>  or if bad 1+ to bad then
+         both-on-one? if bad 1+ to bad then
          n 1+ to n
       repeat
       outcome 0= if bad 1+ to bad then
@@ -133,16 +138,82 @@ fuzz   bad 0 t=
 1 self-play -1 t=   2 self-play -1 t=
 3 to level
 
+( ---- Masters and Blitz ---- )
+\ the two sides meet on the same square, under their own numbers
+: meets-back {: | ok :}   \ the cell of (p, n) is the cell of (-p, meet n)
+   -1 to ok
+   out-place 1 do
+      i shared? if
+         i place-col  i meet place-col <> if 0 to ok then
+         1 i place-row  -1 i meet place-row <> if 0 to ok then
+      then
+   loop ok ;
+include ur_art.fs
+masters-rules rules!
+pieces# 7 t=   out-place 17 t=   dice# 3 t=   1 total 7 t=
+meets-back -1 t=
+12 meet 16 t=  16 meet 12 t=  13 meet 15 t=  14 meet 14 t=  4 meet -1 t=
+4 rosette? -1 t=  8 rosette? -1 t=  12 rosette? -1 t=  16 rosette? -1 t=  14 rosette? 0 t=
+12 place-col 6 t=   1 12 place-row 0 t=   -1 12 place-row 2 t=
+1 empty  6 1 0 put  1 1 12 put  1 -1 15 put  6 -1 0 put  1 set-die
+12 can? -1 t=   12 move-kind 2 t=   \ 13 is the square of the other side's 15
+1 empty  6 1 0 put  1 1 11 put  1 -1 16 put  6 -1 0 put  1 set-die
+11 move-kind 2 t=   11 make-move   -1 16 at@ 0 t=   -1 0 at@ 7 t=
+unmake-move   -1 16 at@ 1 t=   1 11 at@ 1 t=
+1 empty  6 1 0 put  1 1 14 put  1 -1 13 put  6 -1 0 put  1 set-die
+14 move-kind 2 t=   \ 15 is the square of the other side's 13
+1 empty  6 1 0 put  1 1 7 put  1 -1 8 put  6 -1 0 put  1 set-die
+7 move-kind 2 t=   \ no rosette is safe
+7 make-move   side 1 t=   -1 8 at@ 0 t=   \ a rosette: again
+1 empty  6 1 0 put  1 1 6 put  1 -1 7 put  6 -1 0 put  1 set-die
+6 make-move   side -1 t=   \ a capture alone gives no other roll
+4 set-die   dice-mask 0 t=   die 4 t=
+: tally3 {: | zero one four :}
+   800 0 do
+      new-game  i 1+ ur-seed !  roll-dice
+      die 0= if zero 1+ to zero then
+      die 1 = if one 1+ to one then
+      die 4 = if four 1+ to four then
+   loop
+   zero 0 t=   one 250 350 within -1 t=   four 60 140 within -1 t= ;
+tally3
+fuzz   bad 0 t=
+
+blitz-rules rules!
+pieces# 5 t=   out-place 17 t=   dice# 4 t=   -1 total 5 t=   meets-back -1 t=
+1 empty  4 1 0 put  1 1 6 put  1 -1 7 put  4 -1 0 put  1 set-die
+6 make-move   side 1 t=   \ a capture: again
+fuzz   bad 0 t=
+1 to level   1 self-play -1 t=
+masters-rules rules!   2 to level   2 self-play -1 t=
+3 to level   finkel-rules rules!
+pieces# 7 t=   out-place 15 t=
+
 ( ---- The mouse game ---- )
 0 value heard
 : heard! ( n -- )   to heard ;
 : no-change ( -- ) ;
 ' heard! is moved   ' no-change is changed
+masters-rules rules!
+\ the mouse on the long path: white on 11, 15, 16, black on the square of 12
+: put-three   1 empty  4 1 0 put  1 1 11 put  1 1 15 put  1 1 16 put
+   6 -1 0 put  1 -1 16 put  1 set-die ;
+put-three   0 to computer
+: on {: n :}   ( n -- col row )   n place-col  1 n place-row ;
+11 can? -1 t=   15 can? 0 t=   16 can? -1 t=   11 move-kind 2 t=   16 move-kind 4 t=
+choosing? -1 t=   11 on target 1 t=   12 on target 2 t=   16 on target 1 t=   out-place on target 2 t=
+15 on target 0 t=
+11 on move-rank  12 on move-rank t=   16 on move-rank  out-place on move-rank t=
+11 on move-rank  16 on move-rank <> -1 t=
+12 on click-cell   1 12 at@ 1 t=   -1 16 at@ 0 t=
+put-three   out-place on click-cell   1 out-place at@ 1 t=   1 16 at@ 0 t=
+finkel-rules rules!
 \ the cells: every place of the path has one, back and forth
 : cells-back {: p | n :}   ( p -- f )
    -1
-   16 0 do p i place-col p i place-row cell-place i <> if drop 0 then loop ;
+   out-place 1+ 0 do p i place-col p i place-row cell-place i <> if drop 0 then loop ;
 1 cells-back -1 t=   -1 cells-back -1 t=
+masters-rules rules!  1 cells-back -1 t=   -1 cells-back -1 t=  finkel-rules rules!
 4 place-col 0 t=   5 place-col 0 t=   12 place-col 7 t=   13 place-col 7 t=   14 place-col 6 t=
 
 \ several moves: one colour each, the same for the piece and its square, out too
@@ -153,7 +224,6 @@ new-game  1 2 seat  1 14 seat  1 set-die   \ three moves: in, 2 to 3, 14 out
 6 2 move-rank 2 t=   5 2 move-rank 2 t=
 5 2 target 2 t=
 \ the board on the screen: flat, upright (white at the left), mirrored
-include ur_art.fs
 : screen-back ( -- f )   -1  3 0 do 8 0 do
    i j screen-cell cell-at  j <> swap i <> or if drop 0 then loop loop ;
 : turned {: t m :}   t to tall  m to mirrored ;

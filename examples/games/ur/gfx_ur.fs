@@ -130,14 +130,14 @@ create font35 0 , 9346 , 0 , 0 , 0 , 21157 , 0 , 0 , 5265 , 17556 , 0 , 0 ,
 : draw-boxes {: p :}   \ the start and out boxes of side p, clear of the frame
    tall if
       p start-col p 0 at@ s" IN" -16 -5 draw-box
-      p out-col p 15 at@ s" OUT" 11 -17 draw-box
+      p out-col p out-place at@ s" OUT" 11 -17 draw-box
    else
       p start-col p 0 at@ s" IN"  p on-top? if -37 -14 else 27 -12 then draw-box
-      p out-col p 15 at@ s" OUT"  p on-top? if -37 -14 else 27 -12 then draw-box
+      p out-col p out-place at@ s" OUT"  p on-top? if -37 -14 else 27 -12 then draw-box
    then ;
 : draw-pieces ( p -- )
    {: p :}
-   15 1 do
+   out-place 1 do
       p i at@ if p i place-col p i place-row at-cell p art-piece then
    loop ;
 
@@ -151,7 +151,7 @@ create font35 0 , 9346 , 0 , 0 , 0 , 21157 , 0 , 0 , 5265 , 17556 , 0 , 0 ,
    then ;
 : draw-lights ( -- )   3 0 do 8 0 do i j draw-light loop loop ;
 : draw-last ( -- )   \ where the last piece came
-   last-to 0< last-to 15 = or if exit then
+   last-to 0< last-to out-place = or if exit then
    last-side last-to place-col  last-side last-to place-row  at-cell
    last-col art-mark ;
 
@@ -164,7 +164,7 @@ create num 4 allot
    i die-place art-here
    hints to die-dot  dice-mask i rshift 1 and  i art-die ;
 : beside-dice ( -- x y )   \ after the last die, or under it
-   3 die-place  tall if 24 + else swap 30 + swap 12 - then ;
+   dice# 1- die-place  tall if 24 + else swap 30 + swap 12 - then ;
 : draw-value {: | x y :}
    beside-dice to y to x
    dice-mask mask>die [char] 0 + num c!
@@ -186,13 +186,13 @@ create num 4 allot
    s" ROLL"  x tall if 16 - y else y 8 + then  say ;
 : draw-dice
    dice-owner to die-owner
-   4 0 do i draw-die loop
+   dice# 0 do i draw-die loop
    ask? dice-owner side = and if draw-mine exit then
    dice-side if draw-value then
    ask? if draw-ask then ;
 : on-dice-of? {: x y p | hit :}   ( x y p -- f )
    p to die-owner  0 to hit
-   4 0 do
+   dice# 0 do
      i die-place y - abs 24 <=  swap x - abs 22 <= and if -1 to hit then
    loop
    hit ;
@@ -222,6 +222,9 @@ create num 4 allot
 create level-text 8 allot
 : level-line ( -- a n )
    s" LEVEL " level-text swap move  level [char] 0 + level-text 6 + c!  level-text 7 ;
+create game-text 16 chars allot
+: game-line ( -- a n )
+   s" G " game-text swap move  rules-name >r game-text 2 + r@ move  game-text r> 2 + ;
 0 value key#
 : key-line ( a n -- )   \ the next line of the panel
    tall if key# 3 mod panel-col * 4 +  key# 3 / panel-step * panel-y +
@@ -240,7 +243,7 @@ create level-text 8 allot
    s" SPACE ROLL" key-line   s" N NEW" key-line   s" U UNDO" key-line
    s" F SIDES" key-line  s" T TWO" key-line  s" 1-4 LEVEL" key-line
    s" H LIGHTS" key-line  s" R RULES" key-line  s" B BOARD" key-line
-   s" P TURN" key-line  s" M MIRROR" key-line  s" ESC QUIT" key-line
+   s" P TURN" key-line  s" M MIRROR" key-line  game-line key-line  s" ESC QUIT" key-line
    tall if txt-col color level-line key-line then ;
 
 :noname ( a n x y rgb -- )   color  2 to tscale  say ; is art-text
@@ -250,7 +253,7 @@ create level-text 8 allot
    showing 1 = if
       scr-w txt-col 2 intro-page  s" CLICK FOR THE RULES" footer
    else
-      scr-w  scr-h 14 -  txt-col 2 rules-page  s" FINKEL RULES - CLICK TO PLAY" footer
+      scr-w  scr-h 14 -  txt-col 2 rules-page  rules-footer$ footer
    then
    flip ;
 
@@ -315,7 +318,8 @@ create was 256 allot   was 256 erase
      8 of other-board endof
      9 of turn-board endof
      10 of mirror-board endof
-     12 of next-level endof   \ upright only: the level itself
+     11 of next-rules endof
+     13 of next-level endof   \ upright only: the level itself
    endcase ;
 : panel-click {: x y | row :}
    y panel-y 4 - < if
@@ -342,6 +346,7 @@ create was 256 allot   was 256 erase
    [char] r just if show-rules then
    [char] h just if flip-hints then
    [char] b just if other-board then
+   [char] g just if next-rules then
    [char] p just if turn-board then
    [char] m just if mirror-board then
    [char] n just if restart then
@@ -356,11 +361,13 @@ create was 256 allot   was 256 erase
    due 0= if ms-ticks pause-ms + to due exit then
    ms-ticks due < if exit then
    0 to due  auto-step ;
+0 value drawn-at
 : ur-frame ( -- )
    events
    key-esc pressed? if showing if 0 to showing -1 to dirty 300 delay else quit! then then
    handle-keys  ur-tick
-   dirty if draw-all else 20 delay then ;
+   dirty  ms-ticks drawn-at - 1000 >=  or   \ each second too: a window resized
+   if draw-all  ms-ticks to drawn-at else 20 delay then ;
 : run ( -- )   begin ur-frame quit? until close-screen ;
 
 [defined] ur-no-run [if] [else]

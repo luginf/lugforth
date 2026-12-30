@@ -20,12 +20,14 @@
 \ squares.
 \   lugforth examples/games/ur/gl_ur.fs
 \ Space (or a click anywhere) rolls; then click a lit piece, or the square
-\ with a dot of the same colour. Drag to turn the board. The button
-\ OPTIONS does all the rest, so that a phone or a tablet needs no keyboard.
+\ with a dot of the same colour. Drag to turn the board. The menu
+\ button (three bars) does all the rest, so that a phone or a tablet
+\ needs no keyboard.
 \   n  a new game        u  take back your choice     f  change sides
 \   t  two players, or against the computer again     1 to 4  the level
 \   h  the lights        b  another board             m  mirrored
-\   o  the options     i  pieces small or piled     r  the rules (r, space or a click turns the page, esc closes them)
+\   o  the options     i  pieces small or piled     r  the rules
+\   g  the rules of play: Finkel, Masters, Blitz (a new game) (r, space or a click turns the page, esc closes them)
 \   arrows  turn         v  the first view            esc  quit
 \ Every word of this file starts with ur3-, so that none hides a word of the
 \ files it includes.
@@ -305,19 +307,19 @@ fvariable ur3-small   1e ur3-small sf!
    loop
    1e ur3-small sf! ;
 : ur3-men {: p :}
-   15 1 do
+   out-place 1 do
       p i at@ if
          p i place-col p i place-row ur3-place ur3-oz sf! ur3-ox sf!
          ur3-ox sf@  ur3-top  ur3-oz sf@  p ur3-man
       then
    loop
-   p  p 0 at@  start-col ur3-pile   p  p 15 at@  out-col ur3-pile ;
+   p  p 0 at@  start-col ur3-pile   p  p out-place at@  out-col ur3-pile ;
 : ur3-taken? ( col row -- f )   \ a piece stands there
    {: col row | n :}
    1 col row cell-place to n
-   n 0> n 15 < and if 1 n at@ if -1 exit then then
+   n 0> n out-place < and if 1 n at@ if -1 exit then then
    -1 col row cell-place to n
-   n 0> n 15 < and if -1 n at@ if -1 exit then then
+   n 0> n out-place < and if -1 n at@ if -1 exit then then
    0 ;
 : ur3-light {: col row | k c :}
    col row target to k
@@ -329,7 +331,7 @@ fvariable ur3-small   1e ur3-small sf!
    k 1 = if c art-corners else 0 0 22 line-col dsc  0 0 18 c dsc then ;
 : ur3-lights   3 0 do 8 0 do i j ur3-light loop loop ;
 : ur3-last
-   last-to 0< last-to 15 = or if exit then
+   last-to 0< last-to out-place = or if exit then
    last-side last-to place-col  last-side last-to place-row  ur3-at
    ur3-top 0.024e f+ ur3-layer sf!  $ff8020 art-mark ;
 
@@ -370,13 +372,29 @@ fvariable ur3-share   fvariable ur3-puff
    4 0 ur3-p@  4 1 ur3-p@  4 2 ur3-p@  3 ur3-p!
    4 0 do i ur3-swell loop
    0 1 3 ur3-face  1 2 3 ur3-face  2 0 3 ur3-face ;
+\ A light line along the edges of the three faces seen: a dark die seen from
+\ some angles would else be a flat patch.
+: ur3-lerp {: i j c :}   ( i j c -- F: r ) \ ur3-share of the way from point i to j
+   j c ur3-p@  i c ur3-p@ f-  ur3-share sf@ f*  i c ur3-p@ f+ ;
+: ur3-rim {: a b c :}   \ along the edge a b of the face a b c
+   a 0 ur3-die-point  b 1 ur3-die-point  c 2 ur3-die-point
+   1 2 0 ur3-lerp  1 2 1 ur3-lerp  1 2 2 ur3-lerp  3 ur3-p!
+   0 2 0 ur3-lerp  0 2 1 ur3-lerp  0 2 2 ur3-lerp  4 ur3-p!
+   0 ur3-swell  1 ur3-swell  3 ur3-swell  4 ur3-swell
+   0 1 3 ur3-face  0 3 4 ur3-face ;
+: ur3-face-rims {: a b c :}   a b c ur3-rim  b c a ur3-rim  c a b ur3-rim ;
+: ur3-rims ( -- )
+   0.022e ur3-share sf!  1.003e ur3-puff sf!
+   0 2 3 ur3-face-rims  2 1 3 ur3-face-rims  1 0 3 ur3-face-rims ;
 : ur3-die {: d p ghost up | a b :}
    d p ur3-die-place ur3-dcz sf! ur3-dcx sf!
    ur3-cell 0.36e f* ur3-dr sf!
    4 0 do i i ur3-die-point loop
    ghost if $8a8a92 else $34343e then to ur3-tint
    ur3-tetra
+   ghost if $a2a2aa else $60606e then to ur3-tint  ur3-rims
    ghost if exit then
+   4 0 do i i ur3-die-point loop   \ the rims used the points
    d 3 mod to a
    up if 3 to b else a 1+ 3 mod to b  a 2 + 3 mod to a then
    $e4e4ea to ur3-tint  0.36e ur3-share sf!  1.004e ur3-puff sf!
@@ -386,13 +404,11 @@ fvariable ur3-share   fvariable ur3-puff
       3 ur3-tip
    then ;
 : ur3-ask? ( -- f )   need-roll? computer-turn? 0= and ;
-: ur3-dice
-   4 0 do
+: ur3-dice   \ empty before the first roll, and then only for a human
+   dice-side 0=  computer-turn? and if exit then
+   dice# 0 do
       i dice-owner  dice-side 0=  dice-mask i rshift 1 and  ur3-die
-   loop
-   ur3-ask? dice-owner side <> and if
-      4 0 do i side -1 0 ur3-die loop
-   then ;
+   loop ;
 : ur3-things-mesh ( -- )
    1 ur3-men  -1 ur3-men  ur3-last  ur3-lights  ur3-dice ;
 
@@ -423,9 +439,23 @@ void main() {
    fsincos a m-identity
    fdup a 5 m!  a 10 m!  fdup a 6 m!  fnegate a 9 m! ;
 4.3e fconstant ur3-eye
-: ur3-cameras ( -- )
+\ The window may have any shape: the picture keeps its own (720 by 540), as
+\ large as it goes, or the letters would be squeezed. ur3-fit scales the clip
+\ space; ur3-screen works before it, in the points of the picture.
+matrix ur3-fit   matrix ur3-shown
+fvariable ur3-sx   fvariable ur3-sy   \ the share of the window the picture takes
+: ur3-fitting ( -- )
    gl-size {: pw ph :}
-   projection pw ph m-perspective
+   1e ur3-sx sf!  1e ur3-sy sf!
+   pw ur3-win-h * ph ur3-win-w * > if
+      ph ur3-win-w * s>f pw ur3-win-h * s>f f/ ur3-sx sf!
+   else
+      pw ur3-win-h * s>f ph ur3-win-w * s>f f/ ur3-sy sf!
+   then
+   ur3-fit m-identity  ur3-sx sf@ ur3-fit 0 m!  ur3-sy sf@ ur3-fit 5 m! ;
+: ur3-cameras ( -- )
+   ur3-fitting
+   projection ur3-win-w ur3-win-h m-perspective
    ur3-yaw sf@ model ur3-turn-y
    ur3-pitch sf@ view-turn ur3-turn-x
    view-move m-identity  ur3-eye fnegate view-move 14 m!
@@ -498,8 +528,9 @@ create ur3-card-n ur3-cards-max cells allot
 ur3-win-w ur3-across / constant ur3-bw
 44 constant ur3-bh
 ur3-bh 4 + constant ur3-step-y
-ur3-win-h ur3-bh - 4 - constant ur3-by       \ the one button, at the bottom right
-ur3-win-w ur3-bw - constant ur3-bx
+56 constant ur3-mb                           \ the side of the menu button
+ur3-win-h ur3-mb - 4 - constant ur3-by       \ the one button, at the bottom right
+ur3-win-w ur3-mb - 4 - constant ur3-bx
 ur3-by ur3-down ur3-step-y * - constant ur3-oy
 0 value ur3-options
 : ur3-yes$ ( f -- a n )   if s" ON" else s" OFF" then ;
@@ -518,14 +549,17 @@ create ur3-line 32 allot   0 value ur3-line#
      7 of s" MIRROR " mirrored ur3-yes$ ur3-with endof
      8 of s" LIGHTS " ur3-hints-off 0= ur3-yes$ ur3-with endof
      9 of s" FIRST VIEW" endof
-     ur3-stacked if s" PIECES PILED" else s" PIECES SMALL" then rot
+     10 of ur3-stacked if s" PIECES PILED" else s" PIECES SMALL" then endof
+     rules-name s"  RULES" ur3-with rot
    endcase ;
 : ur3-button {: x y w a n :}
    $4a3a2c to ur3-tint  x 3 + y w 6 - ur3-bh ur3-text-box
    $f4f1de to ur3-tint  x w n 2 small-width - 2/ +  y 15 +  a n ur3-say 2drop ;
-11 constant ur3-choices
+12 constant ur3-choices
 : ur3-legend   2 to ur3-size
-   ur3-bx ur3-by ur3-bw  ur3-options if s" CLOSE" else s" OPTIONS" then ur3-button
+   $4a3a2c to ur3-tint  ur3-bx ur3-by ur3-mb ur3-mb ur3-text-box
+   $f4f1de to ur3-tint
+   3 0 do  ur3-bx 12 +  ur3-by 15 + i 11 * +  ur3-mb 24 -  4  ur3-text-box  loop
    ur3-options if
       ur3-choices 0 do
          i ur3-across mod ur3-bw *  i ur3-across / ur3-step-y * ur3-oy +  ur3-bw
@@ -569,7 +603,7 @@ create ur3-fan 16 cells allot
    ur3-win-w 2/  ur3-showing 1 = if
       $f4f1de 2 intro-page  s" CLICK FOR THE RULES"
    else
-      ur3-win-h 2/ $f4f1de 2 rules-page  s" FINKEL RULES - CLICK TO PLAY"
+      ur3-win-h 2/ $f4f1de 2 rules-page  rules-footer$
    then
    8  ur3-win-h 2/ 12 -  $8890b0 ur3-page-text ;
 : ur3-page-build   \ the drawings, then the letters over them
@@ -592,10 +626,12 @@ create ur3-night 4 sfloats allot
    old if old gl-delete-buffer then
    ur3-pen ur3-mesh - to n  ur3-mesh n gl-buffer  n corner-size / ;
 matrix ur3-flat
+: ur3-flat-matrices   \ for what is laid on the picture itself
+   ur3-flat m-identity  u-mvp ur3-fit gl-matrix  u-model ur3-flat gl-matrix ;
 : ur3-draw-page
    ur3-night gl-clear  scene-use
    ur3-dirty-page if ur3-page-build 0 to ur3-dirty-page then
-   ur3-flat m-identity  u-mvp ur3-flat gl-matrix  u-model ur3-flat gl-matrix
+   ur3-fitting  ur3-flat-matrices
    ur3-cards 0 ?do
       i cells ur3-card-buf + @  i cells ur3-card-n + @  corners-of
    loop ;
@@ -614,9 +650,10 @@ matrix ur3-flat
       ur3-begin ur3-text-mesh ur3-text-buf ur3-card to ur3-text-n to ur3-text-buf
       0 to ur3-dirty-text
    then
+   ur3-fit mvp ur3-shown m*  u-mvp ur3-shown gl-matrix
    ur3-board-buf ur3-board-n corners-of
    ur3-things-buf ur3-things-n corners-of
-   ur3-flat m-identity  u-mvp ur3-flat gl-matrix  u-model ur3-flat gl-matrix
+   ur3-flat-matrices
    ur3-text-buf ur3-text-n corners-of ;
 
 ( ---- The game ---- )
@@ -644,9 +681,10 @@ matrix ur3-flat
      8 of ur3-hints-off 0= to ur3-hints-off ur3-changed endof
      9 of ur3-shut ur3-first-view endof
      10 of ur3-stacked 0= to ur3-stacked ur3-changed endof
+     11 of next-rules endof
    endcase ;
 : ur3-menu? {: mx my | k :} ( mx my -- f )   \ the click was for the menu
-   mx ur3-bx >= my ur3-by >= and if ur3-toggle -1 exit then
+   mx ur3-bx 4 - >= my ur3-by 4 - >= and if ur3-toggle -1 exit then
    ur3-options 0= if 0 exit then
    my ur3-oy >= my ur3-by < and if
       my ur3-oy - ur3-step-y / ur3-across *
@@ -657,11 +695,13 @@ matrix ur3-flat
 : ur3-near? {: mx my x y :}   x mx - abs 30 <=  y my - abs 30 <= and ;
 : ur3-click {: wx wy | best bd x y d col row mx my :}   \ in the pixels of the window
    ur3-showing if ur3-next-page exit then
-   gl-size {: pw ph :}   \ the window may have been resized
-   wx ur3-win-w pw */ to mx   wy ur3-win-h ph */ to my
+   gl-size {: pw ph :}   \ the window may have been resized: see ur3-fitting
+   ur3-fitting
+   wx 2* pw - s>f pw s>f f/ ur3-sx sf@ f/ 1e f+ 2e f/ ur3-win-w s>f f* f>s to mx
+   wy 2* ph - s>f ph s>f f/ ur3-sy sf@ f/ 1e f+ 2e f/ ur3-win-h s>f f* f>s to my
    mx my ur3-menu? if exit then
    ur3-ask? if ur3-roll exit then   \ a roll to make: a click anywhere
-   4 0 do
+   dice# 0 do
       mx my i dice-owner ur3-screen-die ur3-near?
       mx my i side ur3-screen-die ur3-near? or if ur3-roll unloop exit then
    loop
@@ -705,6 +745,7 @@ create ur3-was 256 allot   ur3-was 256 erase
    then
    [char] r ur3-just if 1 ur3-rules exit then
    [char] o ur3-just if ur3-toggle then
+   [char] g ur3-just if next-rules then
    [char] i ur3-just if ur3-stacked 0= to ur3-stacked ur3-changed then
    32 ur3-just if ur3-roll then
    [char] n ur3-just if restart then

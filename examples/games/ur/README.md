@@ -23,23 +23,40 @@ lugforth examples/games/ur/ur_tests.fs  # the tests, PASS at the end
 
 ## Rules
 
-The game is lost in part: these are the reconstruction of Irving Finkel
-(British Museum), as it is played today. Other reconstructions exist
-(another path, more dice throws); they are not done here. Background:
+The game is lost in part, so there are several reconstructions. Three are
+here, on the board of 20 squares; `g` changes them (in the window, menu
+Game, Rule set; in 3D, the menu button), and a new game starts. Finkel
+is the one at first. Background:
 [Wikipedia](https://en.wikipedia.org/wiki/Royal_Game_of_Ur).
 
-- Each side has 7 pieces and a path of 14 squares: 4 in its own row, the
-  8 of the middle row (shared), then the 2 last squares of its own row.
-- Four tetrahedral dice, two corners of each marked: the roll is the
-  number of marked corners up, 0 to 4 (1, 4, 6, 4, 1 chances in 16).
+|                 | Finkel | Masters | Blitz |
+|---|---|---|---|
+| pieces a side   | 7 | 7 | 5 |
+| dice            | 4 | 3, a 0 counts 4 | 4 |
+| path (squares)  | 14 | 16 | 16 |
+| safe rosette    | the middle one | none | none |
+| rolls again     | rosette | rosette | rosette, capture |
+
+- Finkel (Irving Finkel, British Museum): 4 squares in your row, the 8 of
+  the middle row (shared), then 2 of your row. Rosettes at 4, 8 and 14.
+- Masters (proposed by James Masters) and Blitz share a longer path: 4 in
+  your row, 7 of the middle row, then the 2 last squares of the **other**
+  side's row, back to the last of the middle, and 2 in your row. The two
+  sides so meet on 12 squares. Rosettes at 4, 8, 12 and 16.
+- Tetrahedral dice, two corners of each marked: the roll is the number of
+  marked corners up. Four dice: 0 to 4 (6.25%, 25%, 37.5%, 25%, 6.25%).
+  Three dice: 1 or 2 (37.5% each), 3 or 4 (12.5% each).
 - One roll moves one piece: a new one in, or one on the board. Never onto
   a piece of your own. You must move when you can; a roll of 0, or no
   possible move, loses the turn.
-- Landing on the other side in the middle row sends its piece back.
-- The rosettes are the squares 4, 8 and 14 of each path: landing there,
-  roll again. A piece on the middle rosette (8) cannot be taken.
-- A piece leaves the board with the exact roll. The first side with its 7
-  pieces out wins.
+- Landing on a piece of the other side sends it back.
+- A piece leaves the board with the exact roll. The first side with all
+  its pieces out wins.
+
+Masters and Blitz as given by [royalur.net](https://royalur.net/rules) and
+[RoyalUr-Java](https://github.com/RoyalUr/RoyalUr-Java) (the rules only,
+no code taken). Not done: Aseb (another board), the tournament rules
+(stacked pieces, backward moves) and the other paths proposed.
 
 ## Playing
 
@@ -52,9 +69,10 @@ the lines of the SDL2 panel do what they say (but Esc). On the web:
 `ur.html` (SDL2) and `terminal.html?run=ui_ur.fs`. The dice stand by the side that threw them: under the board for white,
 over it for black (right and left when the board is upright). They stay
 there, with their value, until the other side rolls: click them, or your
-side of the board (marked ROLL; in the window, four empty dice). When no piece can move, yours or the computer's, the dice stay on the
+side of the board (marked ROLL in the SDL2 game; the window has its
+Roll button). When no piece can move, yours or the computer's, the dice stay on the
 screen with their roll until you click (or space): then the turn is lost.
-`r` shows a presentation of the game, then the
+`g` changes the rules (see above). `r` shows a presentation of the game, then the
 rules with the two paths drawn (in the window, in the fonts of the system).
 `u` takes back your last choice; the dice then give the same
 rolls again, so it is not a way to try another one.
@@ -76,7 +94,7 @@ app, no panel: the level is in the menu Game).
 
 In 3D (`gl_ur.fs`; on the web `gl_ur.html`), a drag or the arrows turn
 the board; click anywhere (or space) to roll, then click a piece or a
-square. One button, Options, does the
+square. One button, three bars (the menu), does the
 rest (rules, new, undo, players, sides, level, board, mirror, lights,
-view, waiting pieces small or piled), so that a phone or a
+view, waiting pieces small or piled, rules of play), so that a phone or a
 tablet needs no keyboard; the keys of the SDL2 game work too, but `p`.

@@ -313,6 +313,7 @@ defer art-text ( a n x y rgb -- )
 12 value art-lh            \ and from a line to the next
 1 value rules-k     0 value rules-w     0 value text-ink
 0 value line-y      0 value page-c      0 value page-x
+24 value mini-top           \ the y of the plain board
 : k* ( n -- px )   rules-k * ;
 : pixels ( -- )   0 0 48 art-at ;                  \ one unit is one pixel
 : icon-at ( x y size -- )   >r k* swap k* swap r> k* art-at ;
@@ -328,27 +329,30 @@ defer art-text ( a n x y rgb -- )
      a n x line-y text-ink art-text   line-y art-lh + to line-y
      n 1+ u min  dup a + to a  u swap - to u
    repeat ;
-: dash {: x0 y0 x1 y1 w rgb | n i0 i1 dx dy :}   \ a dashed level or upright line
-   x1 x0 - abs y1 y0 - abs max  10 k* /  1 max to n
-   n 0 ?do
-      x1 x0 - i n */ x0 + to i0   y1 y0 - i n */ y0 + to i1
-      x1 x0 - i 10 * 6 + n 10 * */ x0 + to dx   y1 y0 - i 10 * 6 + n 10 * */ y0 + to dy
-      y0 y1 = if i0 i1 w 2/ -  dx i0 -  w  rgb rct
-      else i0 w 2/ -  i1  w  dy i1 -  rgb rct then
-   loop ;
 : mini-x ( col -- px )   page-c * page-x + page-c 2/ + k* ;
-: mini-y ( row -- px )   page-c * 24 + page-c 2/ + k* ;
-: path {: own mid w rgb :}   \ own, mid: the rows, in pixels
-   4 mini-x own  0 mini-x own  w rgb dash
-   0 mini-x own  0 mini-x mid  w rgb dash
-   0 mini-x mid  7 mini-x mid  w rgb dash
-   7 mini-x mid  7 mini-x own  w rgb dash
-   7 mini-x own  5 mini-x own  w rgb dash ;
+: mini-y ( row -- px )   page-c * mini-top + page-c 2/ + k* ;
+: way-x {: p n | c x :}   ( p n -- x ) \ and apart where the long ways cross
+   n place-col to c   c mini-x to x
+   long-path? c 5 > and  n out-place < and if p page-c 8 / * k* x + to x then
+   x ;
+: way-y {: p n | r y :}   ( p n -- y ) \ the two ways side by side where rows are shared
+   p n place-row to r   r mini-y to y
+   r p own-row <> if p page-c 6 / * k* y + to y then
+   y ;
+: leg {: x0 y0 x1 y1 w rgb :}   \ level or upright, its corners filled
+   x0 x1 min w 2/ -   y0 y1 min w 2/ -
+   x1 x0 - abs w +    y1 y0 - abs w +   rgb rct ;
+: way {: p w rgb | x0 y0 x1 y1 :}   \ from the start box to the out box
+   out-place 0 do
+      p i way-x to x0   p i way-y to y0   p i 1+ way-x to x1   p i 1+ way-y to y1
+      x0 x1 = y0 y1 = or if x0 y0 x1 y1 w rgb leg
+      else x0 y0 x0 y1 w rgb leg   x0 y1 x1 y1 w rgb leg then   \ a corner
+   loop ;
 : way-end {: own r rgb | x :}   \ a dot where it starts, a head where it ends
    4 mini-x own r 2* rgb dsc
    5 mini-x to x
    x r 2* - own pt  x own r - pt  x own r + pt  rgb ink ;
-: way-ends {: own rgb :}   own 7 k* $101010 way-end   own 4 k* rgb way-end ;
+: way-ends {: own rgb :}   own 4 k* rgb way-end ;
 : mini-board {: | style :}   \ the plain board, so that the ways are seen
    board-style to style  2 to board-style
    3 0 do 8 0 do
@@ -358,47 +362,71 @@ defer art-text ( a n x y rgb -- )
    loop loop
    style to board-style
    pixels
-   2 mini-y  1 mini-y page-c 6 / k* +   {: own mid :}
-   own mid 7 k* $101010 path   own mid 3 k* $ffffff path
-   own $ffffff way-ends
-   0 mini-y  1 mini-y page-c 6 / k* -  to mid  to own
-   own mid 3 k* $e02818 path   own $e02818 way-ends ;
+   1 2 k* $1450d0 way   2 mini-y $1450d0 way-ends
+   -1 2 k* $e02818 way   0 mini-y $e02818 way-ends ;
 : diagram {: width size scale :}   \ the board and the two ways, squares of size points
-   scale to rules-k  width to rules-w  size to page-c
+   scale to rules-k  width to rules-w  size to page-c  24 to mini-top
    rules-w page-c 8 * - 2/ to page-x
    mini-board ;
-: ghost-die   \ an empty die: where the dice will come
-   0 -23 pt  22 15 pt  -22 15 pt  $707078 ink
-   0 -16 pt  16 11 pt  -16 11 pt  $b8b8be ink ;
 : item-text ( a n -- )   \ beside its drawing, 32 points at least to the next
    line-y >r  44 para  line-y 4 + r> 28 + max to line-y ;
 : item-mid ( -- x y )   24 line-y 10 + ;
 : tile {: | style :}   \ a plain square under a piece, seen on any ground
    board-style to style  1 to board-style
    item-mid 28 icon-at  1 0 art-square   style to board-style ;
+: rules-footer$ ( -- a n )
+   rules# masters-rules = if s" MASTERS RULES - CLICK TO PLAY" exit then
+   rules# blitz-rules = if s" BLITZ RULES - CLICK TO PLAY"
+   else s" FINKEL RULES - CLICK TO PLAY" then ;
+: rules-title {: y | a n :}   \ which rules, centred
+   rules-footer$ drop to a   rules-name nip 6 + to n   \ "... RULES"
+   a n  rules-w art-cw n * - 2/  y  $f0d870 art-text ;
+: path-text$ ( -- a n )
+   long-path? if s" THE PATH: 4 OF YOUR ROW, 7 OF THE MIDDLE, 2 OF THE OTHER ROW, 1 MIDDLE, 2 OF YOURS, OUT."
+   else s" THE PATH: 4 SQUARES OF YOUR ROW, 8 OF THE MIDDLE, 2 OF YOURS, OUT." then ;
+: roll-text$ ( -- a n )
+   dice# 3 = if s" ROLL 3 DICE: COUNT THE TOP MARKS, NONE COUNTS 4. MOVE ONE PIECE."
+   else s" ROLL: COUNT THE TOP MARKS, 0 TO 4. MOVE ONE PIECE, NOT ONTO YOURS." then ;
+: chances   \ of 16 throws 1 4 6 4 1; of 8 with three dice 3 3 1 1
+   dice# 3 = if
+      s" 1: 37.5%  2: 37.5%" 44 para   s" 3: 12.5%  4: 12.5%" 44 para
+   else
+      s" 0: 6.25%  1: 25%  2: 37.5%" 44 para   s" 3: 25%  4: 6.25%" 44 para
+   then ;
+: capture-text$ ( -- a n )
+   rules# blitz-rules = if s" LAND ON AN ENEMY: IT GOES BACK TO THE START, AND YOU ROLL AGAIN." exit then
+   long-path? if s" LAND ON AN ENEMY: IT GOES BACK TO THE START."
+   else s" LAND ON AN ENEMY IN THE MIDDLE: IT GOES BACK TO THE START." then ;
+: rosette-text$ ( -- a n )
+   long-path? if s" ROSETTE: ROLL AGAIN. NO ROSETTE IS SAFE."
+   else s" ROSETTE: ROLL AGAIN. ON THE MIDDLE ONE, A PIECE IS SAFE." then ;
+: wins-text$ ( -- a n )
+   pieces# 5 = if s" 5 PIECES OUT WINS, BY EXACT ROLLS. NO MOVE: TURN LOST."
+   else s" 7 PIECES OUT WINS, BY EXACT ROLLS. NO MOVE: TURN LOST." then ;
 : rules-page {: width height ink scale :}
    scale to rules-k  ink to text-ink  width to rules-w
-   rules-w 16 - 8 /  height 220 - 3 /  min  32 min  14 max to page-c
+   34 to mini-top
+   rules-w 16 - 8 /  height 230 - 3 /  min  32 min  14 max to page-c
    rules-w page-c 8 * - 2/ to page-x
    s" THE ROYAL GAME OF UR"  rules-w art-cw 20 * - 2/ 6  text-ink art-text
+   18 rules-title
    mini-board
-   s" IN" 4 mini-x rules-k / 8 -  3 page-c * 27 +  text-ink art-text
-   s" OUT" 5 mini-x rules-k / 8 -  3 page-c * 27 +  text-ink art-text
-   3 page-c * 40 + to line-y
-   s" THE PATH: 4 SQUARES OF YOUR ROW, 8 OF THE MIDDLE, 2 OF YOURS, OUT." 8 para
+   s" IN" 4 mini-x rules-k / 8 -  3 page-c * 37 +  text-ink art-text
+   s" OUT" 5 mini-x rules-k / 8 -  3 page-c * 37 +  text-ink art-text
+   3 page-c * 50 + to line-y
+   path-text$ 8 para
    line-y 4 + to line-y
    0 to die-dot   item-mid 30 icon-at  -1 0 art-die   \ no light on the drawing
-   s" ROLL: COUNT THE TOP MARKS, 0 TO 4. MOVE ONE PIECE, NOT ONTO YOURS." item-text
-   line-y 2 - to line-y       \ the chances: of 16 throws, 1 4 6 4 1
-   s" 0: 6.25%   1: 25%   2: 37.5%" 44 para
-   s" 3: 25%   4: 6.25%" 44 para
+   roll-text$ item-text
+   line-y 2 - to line-y
+   chances
    line-y 2 + to line-y
    tile  -1 art-piece
-   s" LAND ON AN ENEMY IN THE MIDDLE: IT GOES BACK TO THE START." item-text
+   capture-text$ item-text
    item-mid 22 icon-at  rosette
-   s" ROSETTE: ROLL AGAIN. ON THE MIDDLE ONE, A PIECE IS SAFE." item-text
+   rosette-text$ item-text
    tile  1 art-piece
-   s" 7 PIECES OUT WINS, BY EXACT ROLLS. NO MOVE: TURN LOST." item-text ;
+   wins-text$ item-text ;
 : intro-page {: width ink scale :}   \ before the rules: what the game is (SDL)
    scale to rules-k  ink to text-ink  width to rules-w
    s" THE ROYAL GAME OF UR"  rules-w art-cw 20 * - 2/ 6  text-ink art-text
@@ -407,6 +435,7 @@ defer art-text ( a n x y rgb -- )
    84 to line-y
    s" THIS BOARD, SOME 4500 YEARS OLD, WAS FOUND AT UR, IN IRAQ, BY LEONARD WOOLLEY IN THE 1920S. IT IS KEPT AT THE BRITISH MUSEUM." 8 para
    line-y 10 + to line-y
-   s" IT IS ONE OF THE OLDEST BOARD GAMES KNOWN: A RACE OF 7 PIECES A SIDE, WHERE THE DICE GIVE THE LUCK AND YOUR CHOICES THE REST." 8 para
+   s" IT IS ONE OF THE OLDEST BOARD GAMES KNOWN: A RACE OF TWO SIDES, WHERE THE DICE GIVE THE LUCK AND YOUR CHOICES THE REST." 8 para
    line-y 10 + to line-y
-   s" ITS RULES WERE LOST. IRVING FINKEL, OF THE MUSEUM, REBUILT THEM WITH A BABYLONIAN CLAY TABLET, 2000 YEARS YOUNGER THAN THE BOARD." 8 para ;
+   s" ITS RULES WERE LOST. IRVING FINKEL, OF THE MUSEUM, REBUILT THEM WITH A BABYLONIAN CLAY TABLET, 2000 YEARS YOUNGER THAN THE BOARD." 8 para
+   line-y 16 + rules-title ;

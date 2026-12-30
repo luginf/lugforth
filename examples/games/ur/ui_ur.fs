@@ -68,6 +68,7 @@ $f08020 constant last-col
 0 value w-spin     0 value w-hints  0 value w-moves
 0 value w-tall     0 value w-mirror
 create w-levels 4 cells allot
+create w-sets 3 cells allot
 
 ( ---- The board on the canvas, the dice under it or beside it ---- )
 : fill-ink ( a n rgb -- )   ui-ink ui-polygon ;
@@ -89,9 +90,9 @@ create w-levels 4 cells allot
 : at-cell ( col row -- )   cell-centre cell-w art-at ;
 : draw-boxes {: p :}   \ the pieces waiting and out, on the bare canvas
    start-col p own-row at-cell  p p 0 at@ -10 art-pile
-   out-col p own-row at-cell  p p 15 at@ -10 art-pile ;
+   out-col p own-row at-cell  p p out-place at@ -10 art-pile ;
 : draw-pieces {: p :}
-   15 1 do
+   out-place 1 do
       p i at@ if p i place-col  p i place-row at-cell  p art-piece then
    loop ;
 
@@ -105,7 +106,7 @@ create w-levels 4 cells allot
    hints 0= if exit then
    3 0 do 8 0 do i j draw-light loop loop ;
 : draw-last
-   last-to 0< last-to 15 = or if exit then
+   last-to 0< last-to out-place = or if exit then
    last-side last-to place-col  last-side last-to place-row  at-cell
    last-col art-mark ;
 : ch-mid ( -- y )   board-y cell-w 4 * + ;       \ the middle of an upright board
@@ -120,15 +121,10 @@ create w-levels 4 cells allot
 : draw-die {: i :}
    i dice-owner die-place cell-w art-at
    hints to die-dot  dice-mask i rshift 1 and  i art-die ;
-: draw-ask {: | x y :}   \ empty dice at your place when the dice are across
-   need-roll? computer-turn? 0= and  dice-owner side <> and 0= if exit then
-   4 0 do
-      i side die-place to y to x   x y cell-w art-at  ghost-die
-   loop ;
-: draw-dice   4 0 do i draw-die loop  draw-ask ;
+: draw-dice   dice# 0 do i draw-die loop ;
 : on-dice? {: x y | hit :}   ( x y -- f )
    0 to hit
-   4 0 do
+   dice# 0 do
      i dice-owner die-place y - abs cell-w 2/ <=  swap x - abs cell-w 2/ <= and if -1 to hit then
      i side die-place y - abs cell-w 2/ <=  swap x - abs cell-w 2/ <= and if -1 to hit then
    loop
@@ -166,6 +162,7 @@ create text 96 allot   0 value text#
    text0
    computer if s" You play " text+ computer negate side+ else s" Two players" text+ then
    s" , level " text+ level text-n
+   s" , " text+ rules-name text+ s"  rules" text+
    die 0< dice-side 0<> and if
      s" . " text+ dice-side side+ s"  rolled " text+ dice-mask mask>die text-n then ;
 40 constant rows           \ the last turns in the table
@@ -194,6 +191,7 @@ create text 96 allot   0 value text#
    computer 0= if -1 w-opt-2 ui-value! then
    level w-spin ui-value!   hints 0<> w-hints ui-value!
    4 0 do level i 1+ =  w-levels i cells + @  ui-value! loop
+   rule-sets 0 do rules# i =  w-sets i cells + @  ui-value! loop
    0 to syncing ;
 : refresh ( -- )
    draw-all  status-line w-status show  info-line w-info show  turns-table  ticks ;
@@ -233,6 +231,11 @@ defer next-step
 : level-2!   2 level! ;
 : level-3!   3 level! ;
 : level-4!   4 level! ;
+: set! ( k -- )   \ other rules: a new game
+   dup rules# = syncing or if drop refresh else play-rules then ;
+: finkel!    finkel-rules set! ;
+: masters!   masters-rules set! ;
+: blitz!     blitz-rules set! ;
 : hints-changed   syncing if exit then   w-hints ui-value@ 0<> to hints  refresh ;
 : opt-on? ( w -- f )   syncing if drop 0 exit then  ui-value@ 0<> ;
 : opt-white   w-opt-w opt-on? if computer -1 <> if 1 play-as then then ;
@@ -251,21 +254,44 @@ defer next-step
 : rules-window
    s" Ur: how to play" ui-window
      336 128 ['] no-mouse ui-canvas   ['] draw-diagram ui-onresize
+     rules# masters-rules = if s" Masters rules" else
+       rules# blitz-rules = if s" Blitz rules" else s" Finkel rules" then
+     then title-line
      s" The way of a piece" title-line
-     s" 4 squares of your row, the 8 of the middle," ui-label
-     s" then 2 of your row. White below, black (red)" ui-label
-     s" above." ui-label
+     long-path? if
+        s" 4 squares of your row, 7 of the middle, 2 of the" ui-label
+        s" other row, 1 of the middle, 2 of yours. White (blue)" ui-label
+        s" and black (red) cross twice." ui-label
+     else
+        s" 4 squares of your row, the 8 of the middle," ui-label
+        s" then 2 of your row. White (blue) below, black" ui-label
+        s" (red) above." ui-label
+     then
      s" 1. Roll" title-line
-     s" Count the marked tips on top: 0 to 4. Move one" ui-label
-     s" piece that far, never onto one of your own." ui-label
+     dice# 3 = if
+        s" Three dice: count the marked tips on top, none" ui-label
+        s" counts 4. 1 or 2: 37.5% each, 3 or 4: 12.5%." ui-label
+        s" Move one piece, never onto one of your own." ui-label
+     else
+        s" Count the marked tips on top: 0 to 4. Move one" ui-label
+        s" piece that far, never onto one of your own." ui-label
+        s" 0, 4: 6.25%.  1, 3: 25%.  2: 37.5%." ui-label
+     then
      s" 2. Capture" title-line
-     s" Land on an enemy in the middle row: it goes" ui-label
-     s" back to the start." ui-label
+     long-path? if
+        s" Land on an enemy: it goes back to the start." ui-label
+        rules# blitz-rules = if s" Then roll again." ui-label then
+     else
+        s" Land on an enemy in the middle row: it goes" ui-label
+        s" back to the start." ui-label
+     then
      s" 3. Rosettes" title-line
-     s" Roll again. On the middle one, a piece is safe." ui-label
+     long-path? if s" Roll again. No rosette is safe." ui-label
+     else s" Roll again. On the middle one, a piece is safe." ui-label then
      s" 4. The way out" title-line
      s" A piece leaves with the exact roll. The first" ui-label
-     s" with its 7 pieces out wins. No move possible:" ui-label
+     pieces# 5 = if s" with its 5 pieces out wins. No move possible:" ui-label
+     else s" with its 7 pieces out wins. No move possible:" ui-label then
      s" the turn is lost." ui-label
      s" Play" ['] ui-quit ui-button
    draw-diagram
@@ -279,12 +305,14 @@ defer next-step
      s" Museum." ui-label
      s" A race" title-line
      s" It is one of the oldest board games known. Each" ui-label
-     s" side brings 7 pieces along the board: the dice" ui-label
+     s" side brings its pieces along the board: the dice" ui-label
      s" give the luck, your choices the rest." ui-label
      s" Lost rules, found again" title-line
      s" Irving Finkel, of the Museum, rebuilt them with" ui-label
      s" a Babylonian clay tablet, 2000 years younger" ui-label
-     s" than the board. Those are the ones played here." ui-label
+     s" than the board. Masters and Blitz: in the menu" ui-label
+     s" Game, Rule set." ui-label
+     text0 s" Played now: " text+ rules-name text+ s"  rules." text+  text text#  ui-label
      s" How to play" ['] to-rules ui-button
    ui-run ;
 : on-key
@@ -296,6 +324,7 @@ defer next-step
      [char] t of two! endof
      [char] h of hints! endof
      [char] b of other-board endof
+     [char] g of next-rules endof
      [char] p of turn-board endof
      [char] m of flip-mirror endof
      [char] r of details endof
@@ -307,6 +336,7 @@ r| KEYS
   f change sides  t two players
   h the lights    1 to 4 level
   b other board   p upright or flat
+  g rules of play (Finkel, Masters, Blitz)
   m mirrored
   r the rules| ui-message ;
 : website   s" https://luginf.github.io/lugforth/" ui-browse ;
@@ -360,6 +390,11 @@ r| KEYS
      s" Undo" ['] undo! ui-item
      s" Change sides" ['] sides! ui-item
      s" Two players" ['] two! ui-item
+     s" Rule set" ui-menu[
+       s" Finkel" ['] finkel! ui-check-item  w-sets !
+       s" Masters" ['] masters! ui-check-item  w-sets cell+ !
+       s" Blitz" ['] blitz! ui-check-item  w-sets 2 cells + !
+     ]ui-menu
      s" Level" ui-menu[
        s" 1 (quick)" ['] level-1! ui-check-item  w-levels !
        s" 2" ['] level-2! ui-check-item  w-levels cell+ !

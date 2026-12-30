@@ -40,21 +40,31 @@ defer changed ( -- )
 4 constant start-col
 5 constant out-col
 : own-row ( p -- row )   0< if 0 else 2 then ;
+\ The path: the 4 squares of its own row, then the middle one; the long path of
+\ Masters and Blitz goes through the other side's two squares before the last.
 : place-col {: n :}   ( n -- col )
    n 0= if start-col exit then
-   n 15 = if out-col exit then
+   n out-place = if out-col exit then
    n 5 < if 4 n - exit then
+   long-path? if
+      n 12 < if n 5 - exit then
+      n 14 < if n 6 - exit then
+      n 14 = if 7 exit then
+      22 n - exit
+   then
    n 13 < if n 5 - exit then
    20 n - ;
 : place-row {: p n :}   ( p n -- row )
-   n shared? if 1 else p own-row then ;
+   n 5 < n out-place = or if p own-row exit then
+   long-path? if
+      n 12 < n 14 = or if 1 exit then
+      n 14 < if p negate own-row else p own-row then exit
+   then
+   n 13 < if 1 else p own-row then ;
 : cell-place {: p col row :}   ( p col row -- n ) \ -1: not a place of side p
-   row 1 = if col 5 + exit then
-   row p own-row <> if -1 exit then
-   col 4 < if 4 col - exit then
-   col start-col = if 0 exit then
-   col out-col = if 15 exit then
-   20 col - ;
+   out-place 1+ 0 do
+      i place-col col = p i place-row row = and if i unloop exit then
+   loop -1 ;
 
 : over-game? ( -- f )   outcome 0<> ;
 : computer-turn? ( -- f )   side computer =  over-game? 0=  and ;
@@ -88,7 +98,7 @@ defer changed ( -- )
    choosing? 0= if 0 exit then
    side col row cell-place to n
    n 0< if 0 exit then
-   n 15 < if n can? if 1 exit then then
+   n out-place < if n can? if 1 exit then then
    n die < if 0 exit then
    n die - can? if 2 else 0 then ;
 : move-rank {: col row | n from r :}   ( col row -- i )   \ for a lit cell
@@ -116,6 +126,11 @@ defer changed ( -- )
    while repeat
    forget-last  show-dice  changed ;
 : restart ( -- )   new-game  forget-last  0 to dice-side  changed ;
+: play-rules ( k -- )   rules!  restart ;
+: next-rules ( -- )   rules# 1+ rule-sets mod play-rules ;
+: rules-name ( -- a n )
+   rules# masters-rules = if s" MASTERS" exit then
+   rules# blitz-rules = if s" BLITZ" else s" FINKEL" then ;
 : play-as ( color -- )   negate to computer  restart ;
 : change-sides ( -- )   computer if computer else side negate then play-as ;
 : two-players ( -- )   \ or against the computer again, which takes the other side

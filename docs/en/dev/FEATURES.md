@@ -1465,6 +1465,11 @@ the `ui` words (`ui_ur.fs`). Rules and layout: its `README.md`.
 - Not done: no other rule set (Masters, Bell); not tried on a phone (nor
   the reopening of the SDL2 screen by `p` on Android).
 
+- Three rule sets since 2026.12.30.6: `finkel-rules` (at first),
+  `masters-rules`, `blitz-rules` (`rules!`; `play-rules` from a front
+  end). On the long path the two sides have different numbers on the same
+  square: `meet` gives the other one's.
+
 ## Mortelle (examples/games/mortelle) - done 2026-12-27
 
 A strategy game found as "abandonware of 1958" on the AlephNet Archive
