@@ -97,6 +97,8 @@ Haiku.
   tableau des coups
 * [Jeu royal d'Ur](demo/terminal.html?run=ui_ur.fs), avec un tableau des
   tours
+* [Le jeu royal d'Ur en 3D](demo/gl_ur.html) (WebGL 2) : glisser tourne
+  le plateau
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), le jeu de Steve
   Gardner : chaque pas laisse un vide derrière lui (règles CC BY-NC 4.0)
 * [QARANTA en 3D](demo/gl_qaranta.html) : le même jeu sur un plateau de

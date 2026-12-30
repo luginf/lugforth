@@ -7,6 +7,7 @@ Forth 2012 standard only.
 ```sh
 lugforth examples/games/ur/gfx_ur.fs    # SDL2, with sounds
 lugforth examples/games/ur/ui_ur.fs     # a native window (make -C ports/iup first)
+lugforth examples/games/ur/gl_ur.fs     # in 3D (SDL2 and OpenGL ES 3.0)
 lugforth examples/games/ur/ur_tests.fs  # the tests, PASS at the end
 ```
 
@@ -17,6 +18,7 @@ lugforth examples/games/ur/ur_tests.fs  # the tests, PASS at the end
 | `ur_art.fs` | the drawings: boards, pieces, dice |
 | `gfx_ur.fs` | the SDL2 front end |
 | `ui_ur.fs` | the native window |
+| `gl_ur.fs` | the 3D board, with the drawings of `ur_art.fs` on the squares |
 | `ur_tests.fs` | tests of the engine and of the mouse game |
 
 ## Rules
@@ -71,3 +73,8 @@ closes it (the other games with a panel do the same). On the web,
 `ur.html` starts upright when the screen is taller than wide, and so does
 the window version on a phone, with the panel under the game (in the Android
 app, no panel: the level is in the menu Game).
+
+In 3D (`gl_ur.fs`; on the web `gl_ur.html`), a drag or the arrows turn
+the board and `v` comes back to the first view; click anywhere (or space) to
+roll, then click a piece or a square. The keys are those of the SDL2 game, without the
+rules and `p`.

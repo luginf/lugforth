@@ -91,6 +91,8 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
   table of the moves
 * [Royal Game of Ur](demo/terminal.html?run=ui_ur.fs), with a table of
   the turns
+* [Royal Game of Ur in 3D](demo/gl_ur.html) (WebGL 2): a drag turns the
+  board
 * [QARANTA](demo/terminal.html?run=ui_qaranta.fs), the game of Steve
   Gardner: every step leaves a void behind (rules CC BY-NC 4.0)
 * [QARANTA in 3D](demo/gl_qaranta.html): the same game on a board of
