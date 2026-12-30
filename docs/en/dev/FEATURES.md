@@ -2999,7 +2999,7 @@ is inside it. `open-dir` on `name.lug` or `name.lug/folder` lists the
 entries one level down, with `.` and `..`.
 
 `cd name.lug` enters the container: `cd`, `pwd` and `mkdir`
-(`common/vfs_dirs.fs`, POSIX only) keep a current folder of their own (`vfs-cwd`), and
+(`common/vfs_dirs.fs`) keep a current folder of their own (`vfs-cwd`), and
 every file word makes a relative path whole with it before use, so
 `ls`, `include x.fs`, `ed lib/x.fs` and `create-file` work from there;
 `cd ..` at the root of the container goes back out to the folder that
@@ -3010,13 +3010,18 @@ container like a folder (`le-virtual`) and ends a `.lug` name with `/`,
 also after `cd`. Not done: `rmdir` in a container (delete the `dir/`
 entry with `delete-file`).
 
-Windows (2026.12.30.15, tried under wine with the MinGW binary only, not
-with MSVC nor on a real Windows): files are read and written, `include`,
-`lugforth x.lug\sub\prog.fs` and `lugforth Z:\...\x.lug\prog.fs` work,
-`\` is turned into `/` for the zip (`vfs-backslash`). Not there: folders
-(`open-dir`, `ls`, `dir`, `cd`, `pwd`, `mkdir` do not see a container),
-because `vfs_dirs.fs` needs calls Windows does not give yet. Test:
-`ports/windows/lug_test.fs` (in `ninja windows-mingw`).
+Windows (tried under wine with the MinGW binary only, not with MSVC nor
+on a real Windows): files are read and written (2026.12.30.15),
+`include`, `lugforth x.lug\sub\prog.fs` and
+`lugforth Z:\...\x.lug\prog.fs` work, `\` is turned into `/` for the
+zip (`vfs-backslash`). Folders too (2026.12.31.1): `open-dir`, `ls`,
+`dir`, `cd`, `pwd`, `mkdir` (new there), absolute paths with a drive.
+`vfs_dirs.fs` takes the system words from the vocabulary `posix`, or,
+without it, from what `windows_dirs.fs` makes before including it
+(`vfs-here`, `vfs-sys-chdir`, `vfs-sys-mkdir`, `vfs-pwd`...). A folder
+keeps its `/` in what `read-dir` gives (`vfs-dir-slash`), as for the
+folders of the disk. Test: `ports/windows/lug_test.fs` (in
+`ninja windows-mingw`).
 
 Test: `ports/posix/lug_tests.fs` (in `ninja posix`): a container made
 with the file words only, run by a copy of lugforth, entries written
@@ -3656,7 +3661,7 @@ library needed to show it) of the programs of `examples/catalogue.txt`.
 Each one runs in a lugforth of its own (`system`, the running binary),
 because many end with `bye` and their names would collide.
 `tools/make_examples_lug.sh` (sh: it needs `zip`) makes
-`out/lugforth-examples.lug` from the tracked files of `examples/`, with
+`out/lugforth.lug` from the tracked files of `examples/`, with
 `main.fs` at its root, and fails when the catalogue names a missing file.
 `LUGFORTH_LAUNCHER_LIST=1` prints the command of each entry instead of
 the menu (lines end in CR LF): that list was used to run every entry from
@@ -3690,14 +3695,22 @@ old `graphics` words) show only a white square under Xvfb;
 `heart_game.fs` works on a real screen (the maintainer), the four others
 are listed on that ground. The Varvara boot ROM shows a black window
 under Xvfb, so the launcher starts it with `breakout.rom` and `xo5.rom`.
-Not tried: macOS, Haiku, Termux, sound. Windows: the menu does not work
-(see `IDEAS.md`), but a program starts from the `.lug` itself. Under
-wine: a lesson, `gfx_snake`, chess and Halebarde run that way, as does
-`--gui` with a `.lug`; the SDL2 DLLs are beside `lugforth.exe` and the
-current folder is the one that holds `lib/` (from another folder, `sdl2`
-stops with "exception 3", as before this change); the roguelike stops at
-`gfx-image NOT FOUND`. The terminal games and the `ui` programs were not
-tried from the `.lug`.
+Not tried: macOS, Haiku, Termux, sound. Windows (2026.12.31.1): the
+menu works, `ports/windows/windows_launch.fs` giving `system` (msvcrt,
+so `cmd.exe`), `lib-env`, `lib-exe-dir` and `lib-self`; `main.fs` then
+quotes with `"`, adds the pair of quotes `cmd /c` takes away, and writes
+the paths of a `-e` with `r|`, with no quote inside. Under wine: a lesson, `gfx_snake`, chess and Halebarde run that way, as does
+`--gui` with a `.lug`; the SDL2 DLLs and
+`lib/` are beside `lugforth.exe` (`lib/` is found from any current
+folder). Every
+entry of the catalogue was then started from the `.lug`, 9 seconds each
+(start only: not played, not looked at, no sound): 109 of 117 start (a
+pass made just before `lib/` was looked for beside the binary). The 8
+others fail the same once unzipped: the roguelike (`gfx-image`), the
+TIC-80 demo (`mset`), the random tunes (error in `tune-load`), the piano
+roll and the FM keyboard (their Linux libraries), and `filer.fs`,
+`desktop.fs`, `ui_filer.fs` (calls of the C library in `filer_ops.fs`).
+The `ui` programs need the `liblugiup.dll` of the same sources.
 
 In the SDL console (2026.12.30.14): the entry "Lugforth in its own
 window" (kind `gui`) opens `lugforth --gui`. `lugforth --gui x.lug` runs
@@ -3710,4 +3723,19 @@ while a program runs. Tried under Xvfb without a window manager (focus had
 to be given back by hand after a child window closed).
 
 The release workflow (job `release`) makes
-`lugforth-VERSION-examples.lug` with that script and attaches it.
+`lugforth.lug` with that script and attaches it (2026.12.31.1; before
+that name, `lugforth-VERSION-examples.lug`).
+
+### A container with the binary's name (2026.12.31.1)
+
+`ports/posix/autoboot.fs` (`own-lug-check`, first thing of `autoexec`, on
+the three POSIX boots that have `lib-exe-dir` and on Windows): when
+`NAME.lug` is beside the binary `NAME` (`NAME.exe`), it is inserted in
+`argv` as the first argument (the second after `--gui`), so that programs
+find their arguments where they are with `lugforth NAME.lug`. Not when
+the argument is `-e` or contains `NAME.lug` (a program starting itself
+again with a path inside the container, as the launcher does), nor, for
+the name `lugforth`, when there is any argument. `--no-lug` is taken out
+of `argv` and loads nothing: the launcher's "Lugforth in its own window"
+passes it. Tests: `ports/posix/lug_tests.fs`; Windows tried by hand under
+wine.

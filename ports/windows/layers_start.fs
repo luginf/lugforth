@@ -21,7 +21,7 @@ internals definitions also internals   \ twice: a layer name takes the top of th
 lugforth definitions
 layer{
   in-mode csbi input-key? inrn inrec default-key? win-path dir-pattern find-next
-  lazy-run lazy-buf lib-run lib-include lib-included lib-place
+  lazy-run lazy-buf lib-run lib-include lib-included lib-place lib-abs lib-join
 }layer
 shell definitions
 layer{

@@ -16,6 +16,7 @@ needs windows_dirs.fs
 needs ../../common/lug.fs   \ name.lug read and written as a folder (common/vfs.fs)
 needs ../../common/lineedit.fs
 needs ../posix/eval_copy.fs
+needs windows_launch.fs
 needs windows_sdl2.fs
 needs ../posix/ui.fs
 needs windows_term.fs

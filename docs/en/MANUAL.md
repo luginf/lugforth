@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.30.15
+Lugforth v2026.12.31.1
 =:;============>>
 type 'info' for help
  ok
@@ -635,29 +635,46 @@ and written with `open-file`, `read-line`, `write-file`, `delete-file`,
 `rename-file` (also to or from the disk) and the folders with
 `open-dir`. Details and limits: `docs/en/dev/FEATURES.md`.
 
+### A program under its own name
+
+To give a program away, rename the binary after its container: `mygame`
+(`mygame.exe`) beside `mygame.lug` runs that container's `main.fs` when it
+starts, as `lugforth mygame.lug` would, and the arguments of the command
+follow. `mygame --no-lug` or `mygame -e ...` gives the plain Forth. The
+binary still named `lugforth` does this only with no argument (or
+`--gui`), so `lugforth prog.fs` runs `prog.fs` as always. The `.lug` is
+looked for beside the binary, never in the current folder. Not handled: a
+symbolic link to the binary (Linux sees the file it points to) and the
+AppImage. Libraries the program loads (`lib-needs`) need `lugforth-full`
+renamed, or `lib/` beside the binary.
+
 ### All the examples in one file
 
-`lugforth-VERSION-examples.lug`, attached to each release, is such a
-container: the examples of Lugforth with a launcher. Download it and run
+`lugforth.lug`, attached to each release, is such a container: the
+examples of Lugforth with a launcher. Put it beside the `lugforth` of the
+release and start `lugforth` with no argument, or run
 
 ```
-lugforth lugforth-VERSION-examples.lug
+lugforth lugforth.lug
 ```
 
-`lugforth --gui` in front of the file name runs the same menu in the SDL
-console.
+`lugforth --gui` (or `lugforth --gui lugforth.lug`) runs the same menu in
+the SDL console. With the file beside it, `lugforth --no-lug` gives the
+prompt back.
 
 A menu in the terminal lists the programs by kind: games (terminal, SDL2
 window, native window, 3D), graphics, music, stories, tools and the
 lessons. A number starts one, `bye` or Esc comes back to the menu, `q`
 leaves. From the source tree the same menu is `lugforth
 examples/main.fs`, and `sh tools/make_examples_lug.sh` makes the file in
-`out/`. It is made for Linux. macOS and Haiku read `.lug` files too but
-the menu is not tried there. Under Windows the menu does not work yet,
-but programs can be started one by one from the file, with `/` or `\`:
-`lugforth lugforth-examples.lug\lessons\01_hello.fs`. Start it from the
-folder of the release, where `lib/` is; those that load pictures (the
-roguelike) do not work there yet.
+`out/`. It is made for Linux. Under Windows it was tried under wine
+only, with the `-mingw` zip of the release (not the other one): run
+`lugforth` beside `lugforth.lug`, with the `lib/` of the release beside
+`lugforth.exe`. Eight programs do not start there: the roguelike, the
+TIC-80 demo, the random tunes, the piano roll, the FM keyboard, the two
+file managers and the desktop. One program alone starts with `/` or `\`:
+`lugforth lugforth.lug\lessons\01_hello.fs`. macOS and Haiku
+read `.lug` files too but the menu is not tried there.
 
 What a program needs is what it needs anywhere. With the `lugforth`
 binary alone, the lessons, the console games and the plain SDL2 games
@@ -4803,6 +4820,21 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `opcode-of` | `( xt -- xt' \| 0 )` | The builtin of C whose code field a word of the dictionary has, made by opcode-as as DO from (DO), or by create as BEGIN from NOP: 0 if none. | P |
 | `opcode-source` |  |  | P |
 | `open-blocks` | `( a n -- )` | Open a file as the block file | P |
+| `own-arg-insert` |  |  | P |
+| `own-arg-remove` |  |  | P |
+| `own-arg?` | `( i a n -- f )` |  | P |
+| `own-at` | `( -- i )` |  | P |
+| `own-base` | `( -- a n )` |  | P |
+| `own-dir#` |  |  | P |
+| `own-exe` | `( a n -- a n2 )` | without its .exe | P |
+| `own-load?` | `( i -- f )` | the container goes in at the argument i | P |
+| `own-lower` | `( c -- c )` |  | P |
+| `own-lug` |  |  | P |
+| `own-lug#` |  |  | P |
+| `own-lug-check` | `( -- )` |  | P |
+| `own-path!` | `( -- f )` | own-lug gets the folder and the name of the binary, with .lug | P |
+| `own-plain?` | `( -- f )` |  | P |
+| `own-same?` |  |  | P |
 | `pa` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `park-code` | `( -- a )` |  | P |
 | `park-forth` | `( -- a )` |  | P |
@@ -4938,7 +4970,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `value-bind` | `( xt-val xt )` |  | P |
 | `vfs-abs` | `( a n -- a2 n2 )` |  | P |
 | `vfs-abs-cwd` | `( a n -- a2 n2 )` | a relative path while the current folder is in a container: made whole | P |
-| `vfs-backslash` |  |  | P |
+| `vfs-absolute?` | `( a n -- f )` |  | P |
+| `vfs-backslash` |  | separates too, and C: begins an absolute path ) | P |
 | `vfs-bb` |  |  | P |
 | `vfs-blk` |  |  | P |
 | `vfs-bs-a` |  |  | P |
@@ -4963,8 +4996,10 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-cwd#` |  |  | P |
 | `vfs-del` |  |  | P |
 | `vfs-delete-file` | `( a n -- ior )` |  | P |
+| `vfs-dir-slash` |  |  | P |
 | `vfs-dir?` | `( dh -- f )` |  | P |
 | `vfs-dirs` |  | folders: open-dir on name.lug or name.lug/folder lists the entries one level down (and . and ..) cells of a folder handle: 0 next, 1 the names (one per line), 2 their size, 3 the place of the next one, 4 the last one was a folder | P |
+| `vfs-drive?` | `( a n -- f )` | C: alone, on Windows | P |
 | `vfs-en` | `( r -- a )` |  | P |
 | `vfs-f` |  |  | P |
 | `vfs-file-position` | `( fh -- ud ior )` |  | P |
@@ -5005,7 +5040,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-out` |  |  | P |
 | `vfs-out#` |  |  | P |
 | `vfs-path?` | `( a n -- f )` |  | P |
-| `vfs-pop` | `( -- )` | the last component of vfs-out goes, with its slash | P |
+| `vfs-pop` | `( -- )` | the last component of vfs-out goes, with its slash; a drive stays | P |
 | `vfs-pos` | `( r -- a )` |  | P |
 | `vfs-push` | `( a n -- )` | a component, after a slash, at the end of vfs-out | P |
 | `vfs-put` |  |  | P |

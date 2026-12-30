@@ -1352,6 +1352,21 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `opcode-of` | `( xt -- xt' \| 0 )` | The builtin of C whose code field a word of the dictionary has, made by opcode-as as DO from (DO), or by create as BEGIN from NOP: 0 if none. | P |
 | `opcode-source` |  |  | P |
 | `open-blocks` | `( a n -- )` | Open a file as the block file | P |
+| `own-arg-insert` |  |  | P |
+| `own-arg-remove` |  |  | P |
+| `own-arg?` | `( i a n -- f )` |  | P |
+| `own-at` | `( -- i )` |  | P |
+| `own-base` | `( -- a n )` |  | P |
+| `own-dir#` |  |  | P |
+| `own-exe` | `( a n -- a n2 )` | without its .exe | P |
+| `own-load?` | `( i -- f )` | the container goes in at the argument i | P |
+| `own-lower` | `( c -- c )` |  | P |
+| `own-lug` |  |  | P |
+| `own-lug#` |  |  | P |
+| `own-lug-check` | `( -- )` |  | P |
+| `own-path!` | `( -- f )` | own-lug gets the folder and the name of the binary, with .lug | P |
+| `own-plain?` | `( -- f )` |  | P |
+| `own-same?` |  |  | P |
 | `pa` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `park-code` | `( -- a )` |  | P |
 | `park-forth` | `( -- a )` |  | P |
@@ -1487,7 +1502,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `value-bind` | `( xt-val xt )` |  | P |
 | `vfs-abs` | `( a n -- a2 n2 )` |  | P |
 | `vfs-abs-cwd` | `( a n -- a2 n2 )` | a relative path while the current folder is in a container: made whole | P |
-| `vfs-backslash` |  |  | P |
+| `vfs-absolute?` | `( a n -- f )` |  | P |
+| `vfs-backslash` |  | separates too, and C: begins an absolute path ) | P |
 | `vfs-bb` |  |  | P |
 | `vfs-blk` |  |  | P |
 | `vfs-bs-a` |  |  | P |
@@ -1512,8 +1528,10 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-cwd#` |  |  | P |
 | `vfs-del` |  |  | P |
 | `vfs-delete-file` | `( a n -- ior )` |  | P |
+| `vfs-dir-slash` |  |  | P |
 | `vfs-dir?` | `( dh -- f )` |  | P |
 | `vfs-dirs` |  | folders: open-dir on name.lug or name.lug/folder lists the entries one level down (and . and ..) cells of a folder handle: 0 next, 1 the names (one per line), 2 their size, 3 the place of the next one, 4 the last one was a folder | P |
+| `vfs-drive?` | `( a n -- f )` | C: alone, on Windows | P |
 | `vfs-en` | `( r -- a )` |  | P |
 | `vfs-f` |  |  | P |
 | `vfs-file-position` | `( fh -- ud ior )` |  | P |
@@ -1554,7 +1572,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-out` |  |  | P |
 | `vfs-out#` |  |  | P |
 | `vfs-path?` | `( a n -- f )` |  | P |
-| `vfs-pop` | `( -- )` | the last component of vfs-out goes, with its slash | P |
+| `vfs-pop` | `( -- )` | the last component of vfs-out goes, with its slash; a drive stays | P |
 | `vfs-pos` | `( r -- a )` |  | P |
 | `vfs-push` | `( a n -- )` | a component, after a slash, at the end of vfs-out | P |
 | `vfs-put` |  |  | P |

@@ -1,11 +1,11 @@
 #!/bin/sh
-# Makes out/lugforth-examples.lug (or $1): the examples and the launcher
+# Makes out/lugforth.lug (or $1): the examples and the launcher
 # (examples/main.fs) in one project container, a zip. Only the files git knows
 # go in (no generated sound, picture or binary), plus the licence and NOTICE.
-#   sh tools/make_examples_lug.sh && out/posix/lugforth out/lugforth-examples.lug
+#   sh tools/make_examples_lug.sh && out/posix/lugforth out/lugforth.lug
 set -e
 cd "$(dirname "$0")/.."
-out=${1:-out/lugforth-examples.lug}
+out=${1:-out/lugforth.lug}
 case $out in /*) ;; *) out=$PWD/$out ;; esac
 mkdir -p "$(dirname "$out")"
 tmp=$(mktemp -d)

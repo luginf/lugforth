@@ -38,7 +38,8 @@ defer vfs-list ( c cn d dn -- a n f )  ( the names in the folder d of the contai
 ' vfs-no-get is vfs-get   ' vfs-no-put is vfs-put   ' vfs-no-del is vfs-del
 
 
-0 value vfs-backslash
+0 value vfs-backslash   ( Windows: \ separates too, and C: begins an absolute path )
+0 value vfs-dir-slash   ( read-dir gives a folder as name/: Windows and the boards )
 : vfs-sep? ( c -- f )   dup [char] / = swap 92 = vfs-backslash and or ;
 : vfs-split ( a n -- c cn e en true | false )   ( the container and the entry of a path, as name.lug/entry )
    0 { a n k }
@@ -146,21 +147,26 @@ variable vfs-i   2variable vfs-src
 : vfs-push ( a n -- )   ( a component, after a slash, at the end of vfs-out )
    [char] / vfs-out vfs-out# @ + c!  1 vfs-out# +!
    dup >r  vfs-out vfs-out# @ + swap cmove  r> vfs-out# +! ;
-: vfs-pop ( -- )   ( the last component of vfs-out goes, with its slash )
+: vfs-drive? ( a n -- f )   ( C: alone, on Windows )
+   vfs-backslash 0= if 2drop 0 exit then  2 <> if drop 0 exit then  1+ c@ [char] : = ;
+: vfs-pop ( -- )   ( the last component of vfs-out goes, with its slash; a drive stays )
+   vfs-out vfs-out# @ vfs-drive? if exit then
    begin vfs-out# @ 0> if -1 vfs-out# +! vfs-out vfs-out# @ + c@ [char] / = else -1 then until ;
-: vfs-comp-end ( -- j )   vfs-i @ begin dup vfs-src 2@ nip < if vfs-src 2@ drop over + c@ [char] / <> else 0 then while 1+ repeat ;
+: vfs-comp-end ( -- j )   vfs-i @ begin dup vfs-src 2@ nip < if vfs-src 2@ drop over + c@ vfs-sep? 0= else 0 then while 1+ repeat ;
 : vfs-component ( a n -- )
    2dup s" ." compare 0= if 2drop exit then
    2dup s" .." compare 0= if 2drop vfs-pop exit then
+   vfs-out# @ 0= if 2dup vfs-drive? if vfs-out swap cmove  2 vfs-out# ! exit then then
    vfs-push ;
 : vfs-normalize ( a n -- a2 n2 )   ( an absolute path without . .. and doubled slashes, in vfs-out )
    vfs-src 2!  0 vfs-i !  0 vfs-out# !
    begin vfs-i @ vfs-src 2@ nip < while
-      vfs-src 2@ drop vfs-i @ + c@ [char] / = if 1 vfs-i +! else
+      vfs-src 2@ drop vfs-i @ + c@ vfs-sep? if 1 vfs-i +! else
          vfs-comp-end  vfs-src 2@ drop vfs-i @ +  over vfs-i @ -  vfs-component  vfs-i !
       then
    repeat
    vfs-out# @ 0= if [char] / vfs-out c! 1 vfs-out# ! then
+   vfs-out vfs-out# @ vfs-drive? if [char] / vfs-out 2 + c!  3 vfs-out# ! then
    vfs-out vfs-out# @ ;
 : vfs-keep ( a n -- a2 n2 )   ( a copy that two calls in a row do not overwrite )
    vfs-flip @ 0= dup vfs-flip !  if vfs-tmp-a else vfs-tmp-b then swap 2dup 2>r cmove 2r> ;
@@ -169,9 +175,13 @@ variable vfs-i   2variable vfs-src
    [char] / vfs-j vfs-jn @ + c!  1 vfs-jn +!
    dup >r  vfs-j vfs-jn @ + swap cmove  r> vfs-jn +!
    vfs-j vfs-jn @ vfs-normalize vfs-keep ;
+: vfs-absolute? ( a n -- f )
+   dup 0= if 2drop 0 exit then
+   over c@ vfs-sep? if 2drop -1 exit then
+   vfs-backslash 0= if 2drop 0 exit then  1 > if 1+ c@ [char] : = else drop 0 then ;
 : vfs-abs-cwd ( a n -- a2 n2 )   ( a relative path while the current folder is in a container: made whole )
    vfs-cwd# @ 0= if exit then
-   dup 0= if exit then  over c@ [char] / = if exit then
+   dup 0= if exit then  2dup vfs-absolute? if exit then
    vfs-cwd vfs-cwd# @ vfs-join ;
 create vfs-bs-a 4200 allot   create vfs-bs-b 4200 allot   variable vfs-bs-flip   ( two: rename-file has two paths )
 : vfs-has\ ( a n -- f )   begin dup while over c@ 92 = if 2drop -1 exit then 1- swap 1+ swap repeat nip ;

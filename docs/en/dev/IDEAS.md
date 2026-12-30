@@ -806,26 +806,15 @@ Rust kernels. To give doubles to another 64-bit port, define
 `strtod`. With 32-bit cells a literal would take two cells (`DOFLIT`,
 `see`, `afliteral`): not written.
 
-## The launcher and the pictures of `.lug` under Windows (2026-12-30)
+## `.lug` under Windows: what is left (2026-12-30)
 
-Reading and writing `.lug` files works since 2026.12.30.15 (FEATURES,
-"Project containers"), tried under wine with the MinGW binary only. The
-MSVC binary prints nothing under wine even for a plain `.fs`, so nothing
-is known about it, and a real Windows is still needed.
+Reading, writing, folders and the launcher of the examples work since
+2026.12.31.1 (FEATURES, "Project containers"), tried under wine with the
+MinGW binary only. The MSVC binary prints nothing under wine even for a
+plain `.fs`, so nothing is known about it, and a real Windows is still
+needed.
 
-Left:
-
-1. **Folders**: `common/vfs_dirs.fs` (`open-dir`, `read-dir`, `cd`,
-   `pwd`, `mkdir` in a container) is POSIX only. Windows needs it after
-   the `open-dir` of `windows_dirs.fs` and before its `ls`, with
-   equivalents of `getcwd`, `chdir`, `mkdir` and `readdir`, the
-   trailing `/` kept on folder names as its `read-dir` does, and drive
-   letters in `vfs-normalize` and `vfs-cd`.
-2. **The launcher** (`examples/main.fs`, stops at `lib-exe-dir`). It
-   needs `system` (`CreateProcessA` of kernel32, or `system` of msvcrt),
-   the path of the running binary (`GetModuleFileNameA`), an environment
-   variable, and quoting with `"` for `cmd.exe` instead of `'`.
-3. **Pictures**: Windows names `SDL2_image.dll` but loads no
-   `sdl2_image.fs` and the release does not ship the DLL: add both for
-   `load-image` (the roguelike). `try-image` then reads inside a `.lug`
-   as on POSIX.
+Left, **pictures**: Windows names `SDL2_image.dll` but loads no
+`sdl2_image.fs` and the release does not ship the DLL: add both for
+`load-image` (the roguelike). `try-image` then reads inside a `.lug` as
+on POSIX.

@@ -12,7 +12,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.30.15
+Lugforth v2026.12.31.1
 =:;============>>
 type 'info' for help
  ok
@@ -571,30 +571,47 @@ fichiers se lisent et s'écrivent avec `open-file`, `read-line`,
 disque) et les dossiers avec `open-dir`. Détails et limites :
 `docs/fr/dev/FEATURES_fr.md`.
 
+### Un programme sous son propre nom
+
+Pour distribuer un programme, renommez le binaire comme son conteneur :
+`mon_jeu` (`mon_jeu.exe`) à côté de `mon_jeu.lug` lance au démarrage le
+`main.fs` de ce conteneur, comme le ferait `lugforth mon_jeu.lug`, et les
+arguments de la commande suivent. `mon_jeu --no-lug` ou `mon_jeu -e ...`
+redonne le Forth seul. Le binaire encore nommé `lugforth` ne le fait que
+sans argument (ou avec `--gui`) : `lugforth prog.fs` lance toujours
+`prog.fs`. Le `.lug` est cherché à côté du binaire, jamais dans le dossier
+courant. Non gérés : un lien symbolique vers le binaire (Linux voit le
+fichier qu'il désigne) et l'AppImage. Les bibliothèques que charge le
+programme (`lib-needs`) demandent `lugforth-full` renommé, ou `lib/` à
+côté du binaire.
+
 ### Tous les exemples en un fichier
 
-`lugforth-VERSION-examples.lug`, joint à chaque release, est un tel
-conteneur : les exemples de Lugforth avec un lanceur. Téléchargez-le et
-lancez
+`lugforth.lug`, joint à chaque release, est un tel conteneur : les
+exemples de Lugforth avec un lanceur. Posez-le à côté du `lugforth` de la
+version et lancez `lugforth` sans argument, ou bien
 
 ```
-lugforth lugforth-VERSION-examples.lug
+lugforth lugforth.lug
 ```
 
-Avec `lugforth --gui` devant le nom du fichier, le même menu s'ouvre dans
-la console SDL.
+`lugforth --gui` (ou `lugforth --gui lugforth.lug`) ouvre le même menu
+dans la console SDL. Quand le fichier est à côté, `lugforth --no-lug`
+redonne l'invite.
 
 Un menu dans le terminal range les programmes par genre : jeux (terminal,
 fenêtre SDL2, fenêtre native, 3D), graphisme, musique, histoires, outils
 et les leçons. Un nombre en démarre un, `bye` ou Échap revient au menu,
 `q` quitte. Depuis les sources, le même menu est `lugforth
 examples/main.fs`, et `sh tools/make_examples_lug.sh` fabrique le fichier
-dans `out/`. Il est fait pour Linux. macOS et Haiku lisent aussi les
-`.lug`, mais le menu n'y est pas essayé. Sous Windows le menu ne marche
-pas encore, mais les programmes se lancent un par un depuis le fichier,
-avec `/` ou `\` : `lugforth lugforth-examples.lug\lessons\01_hello.fs`.
-Lancez-le depuis le dossier de la version, là où est `lib/` ; ceux qui
-chargent des images (le roguelike) n'y marchent pas encore.
+dans `out/`. Il est fait pour Linux. Sous Windows il n'a été essayé
+qu'avec wine, avec le zip `-mingw` de la version (pas l'autre) : lancez
+`lugforth` à côté de `lugforth.lug`, avec le `lib/` de la version à côté de
+`lugforth.exe`. Huit programmes n'y démarrent pas : le roguelike, la
+démo TIC-80, les airs aléatoires, le piano roll, le clavier FM, les deux
+gestionnaires de fichiers et le bureau. Un programme seul se lance avec
+`/` ou `\` : `lugforth lugforth.lug\lessons\01_hello.fs`. macOS
+et Haiku lisent aussi les `.lug`, mais le menu n'y est pas essayé.
 
 Un programme demande ce qu'il demande ailleurs. Avec le seul binaire
 `lugforth`, les leçons, les jeux en console et les jeux SDL2 simples

@@ -42,7 +42,9 @@ z" msvcrt.dll" dll msvcrt
 : dlsym ( h z -- a ) GetProcAddress ;
 : isatty ( n -- f ) drop 0 ;
 0 constant stdin
-: readdir ( dh -- ent|0 ) find-next ;
+also internals   \ a folder of a .lug has no entry of the system, as on posix (common/vfs_dirs.fs)
+: readdir ( dh -- ent|0 ) dup vfs-dir? if drop 0 else find-next then ;
+previous
 : .d_name ( ent -- z ) 44 + ;
 : .d_type ( ent -- n ) @ $10 and if 4 else 8 then ;
 : closedir ( dh -- ior ) close-dir ;
@@ -57,7 +59,13 @@ previous forth definitions
 : lib-place ( -- )
    s" only forth definitions [defined] apps [if] also apps definitions previous [then]" evaluate ;
 also internals
-: lib-included ( a n -- )   \ lib/ is found from the current folder, not from the file that asks
+create lib-abs 1100 allot
+: lib-join { a n d m -- a2 n2 }   \ the file a n in the folder d m when it is there, else a n as given
+   m 0= m n + 1090 > or if a n exit then
+   d lib-abs m cmove  a lib-abs m + n cmove
+   lib-abs m n + r/o open-file if drop a n exit then  close-file drop  lib-abs m n + ;
+: lib-included ( a n -- )   \ lib/ is beside lugforth.exe, else in the current folder; not found from the file that asks
+   lib-exe-dir lib-join
    lib-place  sourcefilename >r >r  0 0 sourcefilename!
    ['] required catch  r> r> sourcefilename!  throw ;
 previous

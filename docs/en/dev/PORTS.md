@@ -933,6 +933,8 @@ folders). On Windows `ports/windows/windows_sdl2.fs` makes a small
 `SDL2.dll`...) and `sdl2` / `sdl2-ttf` include `lib/sdl2.fs`,
 `lib/sdl2_ttf.fs` (copies of the posix files, put in the zip by the
 `windows` job: the sources are too big for the MSVC string of the boot).
+That `lib/` is looked for beside `lugforth.exe`, then in the current
+folder (2026.12.31.1; the current folder only before).
 That job downloads the official SDL2 and SDL2_ttf DLLs and runs
 `ports/windows/sdl2_test.fs` (dummy drivers). Tested: Windows (window,
 pixel, TTF) and macOS (`sdl2_tests.fs`, 38) in CI on 2026-10-23, version

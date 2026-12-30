@@ -55,7 +55,7 @@ Details of each are in the [manual](docs/en/MANUAL.md).
 * [docs/en/MANUAL.md](docs/en/MANUAL.md): a tutorial in the spirit of Starting Forth, then usage, editors, examples, ports, building
 * [docs/en/12_WORDS.md](docs/en/12_WORDS.md): reference of the words
 * [docs/en/dev/](docs/en/dev/README.md): notes for developers (architecture, features, ports, pitfalls, ideas)
-* all the examples in one file, with a menu: `lugforth lugforth-VERSION-examples.lug` (attached to each release)
+* all the examples in one file, with a menu: `lugforth.lug`, attached to each release, put beside `lugforth` (or `lugforth lugforth.lug`)
 * [examples/README.md](examples/README.md), [ports/rpi/README.md](ports/rpi/README.md),
   [ports/efi/README.md](ports/efi/README.md), [ports/dos/README.md](ports/dos/README.md)
 

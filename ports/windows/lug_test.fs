@@ -47,6 +47,34 @@ lt-note file-status nip 0<> s" the old name is gone" lt-say
 lt-moved delete-file 0= s" delete-file" lt-say
 s" out/windows-mingw/lug-test.lug/nope.fs" file-status nip 0<> s" a missing entry" lt-say
 
+\ folders: open-dir, ls, cd, pwd, mkdir
+create lt-names 600 allot   variable lt-names#
+: lt-list ( a n -- ior )   \ the names of the folder, each followed by a space, in lt-names
+   0 lt-names# !  open-dir ?dup if nip exit then
+   begin dup read-dir dup while
+      lt-names lt-names# @ + swap dup >r cmove  r> lt-names# +!  32 lt-names lt-names# @ + c!  1 lt-names# +!
+   repeat 2drop close-dir ;
+: lt-in? ( a n -- f )   lt-names lt-names# @ 2swap search nip nip ;
+lt-c lt-list 0=  s" lib.fs " lt-in? and  s" sub/ " lt-in? and  s" y.fs" lt-in? 0= and
+s" the root of the container: files, and folders with their /" lt-say
+s" out\windows-mingw\lug-test.lug\sub" lt-list 0=  s" x.fs " lt-in? and  s" y.fs " lt-in? and  s" a folder of the container, with \" lt-say
+s" out/windows-mingw/lug-test.lug/nope" lt-list 0<> s" a folder that is not there" lt-say
+s" out" lt-list 0=  s" windows-mingw/ " lt-in? and s" a folder of the disk is listed as before" lt-say
+create lt-home 1024 allot   variable lt-home#
+vfs-here dup lt-home# !  lt-home swap cmove
+s" out\windows-mingw\lug-test.lug\sub" vfs-cd
+s" x.fs" file-status nip 0= s" cd into the container: a relative name" lt-say
+s" .." vfs-cd  s" lib.fs" file-status nip 0= s" cd .. inside" lt-say
+s" newdir" vfs-mkdir  s" ." lt-list 0=  s" newdir/ " lt-in? and s" mkdir inside, ls of ." lt-say
+s" .." vfs-cd  s" mingw_test.fs" file-status nip 0<> vfs-cwd# @ 0= and  s" main.o" file-status nip 0= and
+s" cd .. out of the container, back on the disk" lt-say
+lt-home lt-home# @ vfs-sys-chdir
+lt-home lt-home# @ vfs-cd  s" BUILD" file-status nip 0= s" cd to an absolute path with a drive" lt-say
+s" out/windows-mingw/lug-test.lug" vfs-cd  lt-home lt-home# @ vfs-cd
+vfs-cwd# @ 0= s" BUILD" file-status nip 0= and s" an absolute path leaves the container" lt-say
+s" out/windows-mingw/lug-test.lug" vfs-here vfs-join vfs-cd  s" lib.fs" file-status nip 0= s" cd to a container by an absolute path" lt-say
+s" .." vfs-cd
+
 lt-c delete-file drop
 lt-fail @ [IF] 1 terminate [THEN]
 bye

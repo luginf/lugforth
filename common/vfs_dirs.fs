@@ -14,11 +14,14 @@
 \ limitations under the License.
 
 ( Project containers as folders: the folders, open-dir, read-dir, cd, pwd, mkdir. After vfs.fs,
-  where the system has open-dir and the calls of the vocabulary posix; before filetools.fs, whose
-  ls then sees the containers. )
+  where the system has open-dir, and before the words that list folders, so that they see the
+  containers. The words of the system are taken here from the vocabulary posix; without it they are
+  to be made before this file: vfs-open-dir vfs-read-dir vfs-close-dir vfs-here vfs-sys-chdir
+  vfs-sys-mkdir vfs-pwd, as ports/windows/windows_dirs.fs does. )
 
 internals definitions
 
+DEFINED? posix [IF]
 : vfs-open-dir ( a n -- dh ior )   open-dir ;
 : vfs-read-dir ( dh -- a n )   read-dir ;
 : vfs-close-dir ( dh -- ior )   close-dir ;
@@ -33,6 +36,7 @@ also posix
 : vfs-sys-mkdir ( a n -- )   s>z 0777 mkdir throw ;
 previous
 : vfs-pwd ( -- )   pwd ;
+[THEN]
 
 \ folders: open-dir on name.lug or name.lug/folder lists the entries one level down (and . and ..)
 \ cells of a folder handle: 0 next, 1 the names (one per line), 2 their size, 3 the place of the next one, 4 the last one was a folder
@@ -49,7 +53,7 @@ previous
    r cell+ @ r 3 cells + @ +  dup 0 begin 2dup + c@ 10 <> while 1+ repeat nip
    dup 1+ r 3 cells + +!
    2dup + 1- c@ [char] / = dup r 4 cells + !   ( a folder is listed as name/ inside: the slash goes, the flag stays )
-   if 1- then ;
+   if vfs-dir-slash 0= if 1- then then ;
 : vfs-last-dir? ( dh -- f )   ( the last name read-dir gave is a folder )
    dup vfs-dir? if 4 cells + @ else drop 0 then ;
 : vfs-unlink-dir { r -- }
@@ -64,16 +68,18 @@ forth definitions internals
    >r drop  2dup vfs-lug? if 0 0 vfs-opendir r> drop exit then  2drop 0 r> ;
 : read-dir ( dh -- a n )   dup vfs-dir? if vfs-readdir-virtual else vfs-read-dir then ;
 : close-dir ( dh -- ior )   dup vfs-dir? if vfs-closedir-virtual 0 else vfs-close-dir then ;
+DEFINED? posix [IF]
 also posix definitions
 : readdir ( dh -- ent )   dup vfs-dir? if drop 0 else vfs-readdir then ;
 : closedir ( dh -- n )   dup vfs-dir? if vfs-closedir-virtual 0 else vfs-closedir then ;
 previous forth definitions internals
+[THEN]
 
 internals definitions
 : vfs-in? ( a n -- f )   2dup vfs-lug? if 2drop -1 exit then vfs-path? ;
 : vfs-cd ( a n -- )
    2dup 2>r
-   over c@ [char] / = if vfs-normalize vfs-keep
+   2dup vfs-absolute? if vfs-normalize vfs-keep
    else vfs-cwd# @ if vfs-cwd vfs-cwd# @ else vfs-here then vfs-join then
    2dup vfs-in? if
       2dup open-dir if drop -37 throw then close-dir drop

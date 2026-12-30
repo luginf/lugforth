@@ -21,6 +21,7 @@ z" FindNextFileA" 2 Kernel32 FindNextFileA
 z" FindClose" 1 Kernel32 FindClose
 z" SetCurrentDirectoryA" 1 Kernel32 SetCurrentDirectoryA
 z" GetCurrentDirectoryA" 2 Kernel32 GetCurrentDirectoryA
+z" CreateDirectoryA" 2 Kernel32 CreateDirectoryA
 forth definitions also windows
 
 ( A handle is 16 bytes then the WIN32_FIND_DATA: the find handle, a flag for the entry read by )
@@ -44,12 +45,26 @@ forth definitions also windows
    find-next ?dup 0= if 0 0 exit then
    dup 44 + z>s rot @ $10 and if 2dup + 47 swap c! 2dup + 1+ 0 swap c! 1+ then ;
 : close-dir ( dh -- ior ) dup @ FindClose drop free drop 0 ;
+
+( The folders of a .lug container too: common/vfs_dirs.fs takes these words of the system )
+also internals definitions
+: vfs-open-dir ( a n -- dh ior )   open-dir ;
+: vfs-read-dir ( dh -- a n )   read-dir ;
+: vfs-close-dir ( dh -- ior )   close-dir ;
+: vfs-here ( -- a n )   4000 vfs-bb GetCurrentDirectoryA drop vfs-bb z>s ;
+: vfs-sys-chdir ( a n -- )   s>z win-path SetCurrentDirectoryA $ffffffff and 0= throw ;
+: vfs-sys-mkdir ( a n -- )   s>z win-path 0 CreateDirectoryA $ffffffff and 0= throw ;
+: vfs-pwd ( -- )   vfs-here type cr ;
+-1 to vfs-dir-slash
+previous forth definitions also windows
+
+needs ../../common/vfs_dirs.fs
+
+also windows
 : ls ( "path" -- )
    bl parse dup 0= if 2drop s" ." then
    open-dir throw >r
    begin r@ read-dir dup while type cr repeat 2drop
    r> close-dir drop ;
 : dir ( "path" -- ) ls ;
-: cd ( "path" -- ) bl parse s>z win-path SetCurrentDirectoryA $ffffffff and 0= throw ;
-: pwd ( -- ) 1024 here GetCurrentDirectoryA here swap type cr ;
 previous

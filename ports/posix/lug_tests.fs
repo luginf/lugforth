@@ -120,6 +120,30 @@ create lt-raw 20000 allot
 lt-locals 4 = s" every entry is in the file once (4 files: lib.fs, main.fs, sub/x.fs, sub/y.fs, no dead space)" lt-say
 tmp" rm -f /tmp/lugforth-lug-test.disk" lt+ lt-run
 tmp" unzip -tq /tmp/lugforth-lug-test.lug > /tmp/lugforth-lug-test.chk 2>&1; grep -q 'No errors' /tmp/lugforth-lug-test.chk || echo FAIL unzip finds errors" lt+ lt-run
+\ a binary with its container: mon_jeu beside mon_jeu.lug runs it (ports/posix/autoboot.fs)
+: lt-sh ( a n -- )   lt+ lt-run ;
+tmp" rm -rf /tmp/lugforth-own-test; mkdir -p /tmp/lugforth-own-test/away" lt-sh
+s" cp " lt+  0 argv lt+  tmp"  /tmp/lugforth-own-test/mygame" lt+ lt-run
+s" cp " lt+  0 argv lt+  tmp"  /tmp/lugforth-own-test/lugforth" lt+ lt-run
+s" .( game) argc . 1 argv 10 - + 10 type space argc 2 > [IF] 2 argv type [THEN] cr bye" s" main.fs" tmp" /tmp/lugforth-own-test/mygame.lug" lug-put
+s" .( own) cr bye" s" main.fs" tmp" /tmp/lugforth-own-test/lugforth.lug" lug-put
+: lt-file { fh }   fh write-file throw  fh close-file throw ;
+s" .( other) cr bye" tmp" /tmp/lugforth-own-test/away/p.fs" w/o create-file throw lt-file
+: lt-own ( line ln key kn what wn -- )   \ what the command line, run in the folder away, prints
+   2>r 2>r
+   tmp" cd /tmp/lugforth-own-test/away && { " lt+ lt+
+   tmp"  ; } </dev/null >../out 2>&1" lt-sh
+   tmp" /tmp/lugforth-own-test/out" r/o open-file throw >r
+   here 4000 r@ read-file throw  r> close-file throw  here swap
+   2r> lt-has?  2r> lt-say ;
+s" ../mygame" s" game2 mygame.lug" s" a renamed binary runs the container of its name" lt-own
+s" ../mygame abc" s" game3 mygame.lug abc" s" its arguments follow the container" lt-own
+s" PATH=..:$PATH mygame" s" game2 mygame.lug" s" also when found by PATH" lt-own
+s" ../mygame --no-lug p.fs" s" other" s" --no-lug: a plain lugforth" lt-own
+s" ../mygame -e '.( said) cr bye'" s" said" s" -e: a plain lugforth" lt-own
+s" ../lugforth" s" own" s" lugforth alone runs lugforth.lug beside it" lt-own
+s" ../lugforth p.fs" s" other" s" lugforth with a file runs the file" lt-own
+tmp" rm -rf /tmp/lugforth-own-test" lt-sh
 lt-fail @ 0= [IF] .( lug_tests: all ok) cr [THEN]
 tmp" rm -f /tmp/lugforth-lug-test.lug /tmp/lugforth-lug-test.out /tmp/lugforth-lug-test.chk" lt+ lt-run
 bye

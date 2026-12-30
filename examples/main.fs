@@ -16,9 +16,9 @@
 \ limitations under the License.
 
 \ The launcher of the examples: a menu in the terminal of the programs named in
-\ catalogue.txt, each started in a lugforth of its own (Linux; macOS untried).
+\ catalogue.txt, each started in a lugforth of its own (Linux and Windows; macOS untried).
 \   lugforth examples/main.fs          from the source tree
-\   lugforth lugforth-examples.lug     the bundle (tools/make_examples_lug.sh)
+\   lugforth lugforth.lug              the bundle (tools/make_examples_lug.sh), or lugforth alone beside it
 \ With LUGFORTH_LAUNCHER_LIST set, prints the command of each program and leaves.
 
 banner-off
@@ -68,18 +68,23 @@ create name-buf 1100 allot   variable name-len
    r> close-file throw ;
 
 \ ---- the command: 'lugforth' 'file', or -e words for a program with start words
+[defined] vfs-backslash [if] vfs-backslash [else] 0 [then] constant on-windows
 create cmd 4096 allot   variable cmd#
 : cmd+ ( a n -- )   4000 cmd# @ - min 0 max  dup >r cmd cmd# @ + swap cmove r> cmd# +! ;
 : cmdc ( c -- )   cmd cmd# @ + c!  1 cmd# +! ;
-: quoted ( a n -- )   \ the text inside '...' for the shell
+: quoted ( a n -- )   \ the text inside '...' for the shell, "..." for cmd.exe
+   on-windows if cmd+ exit then
    over + swap ?do i c@ dup 39 = if drop s" '\''" cmd+ else cmdc then loop ;
-: q ( -- )   39 cmdc ;
+: q ( -- )   on-windows if 34 else 39 then cmdc ;
 : lugforth$ ( -- a n )   lib-exe-dir 2drop  lib-self 2@ ;
 : file$ ( i -- )   here$ quoted  1 field@ quoted ;
-: -e ( -- )   s"  -e '" cmd+ ;
+: -e ( -- )   s"  -e " cmd+ q ;
 : includes ( i -- )   \ -e 's" file" included' for each file of the path field
    1 field@ begin dup while
-      bl cut  -e s\" s\" " cmd+  here$ quoted quoted  s\" \" included'" cmd+
+      bl cut  -e
+      on-windows if s" r| " cmd+ else s\" s\" " cmd+ then
+      here$ quoted quoted
+      on-windows if s" | included" cmd+ else s\" \" included" cmd+ then  q
    repeat 2drop ;
 : plain? ( i -- f )   \ one file and no start word: lugforth 'file' ['argument']
    dup 3 field@ nip if drop 0 exit then
@@ -92,16 +97,18 @@ create cmd 4096 allot   variable cmd#
 : possible? ( i -- f )   \ --gui takes one file, no start word and no argument
    dup windowed? 0= if drop -1 exit then
    dup plain? swap 4 field@ nip 0= and ;
+: command-end ( -- a n )   on-windows if q then  cmd cmd# @ ;
 : command ( i -- a n )
-   0 cmd# !   q lugforth$ quoted q
-   dup gui? if drop s"  --gui" cmd+  cmd cmd# @ exit then
+   0 cmd# !   on-windows if q then   \ cmd /c takes away the first and the last quote of the line
+   q lugforth$ quoted q
+   dup gui? if drop s"  --gui" cmd+  [defined] own-lug-check [if] s"  --no-lug" cmd+ [then]  command-end exit then
    dup windowed? if s"  --gui" cmd+ then
    dup plain? if
       s"  " cmd+ q dup file$ q
       dup 4 field@ nip if s"  " cmd+ q here$ quoted dup 4 field@ quoted q then drop
    else
       dup includes  -e 3 field@ quoted s"  bye" cmd+ q
-   then  cmd cmd# @ ;
+   then  command-end ;
 
 : list-commands ( -- )
    #entries @ 0 ?do  i 0 field@ type ." |" i 1 field@ type ." |" i command type cr  loop ;
