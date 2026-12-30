@@ -3682,9 +3682,18 @@ old `graphics` words) show only a white square under Xvfb;
 `heart_game.fs` works on a real screen (the maintainer), the four others
 are listed on that ground. The Varvara boot ROM shows a black window
 under Xvfb, so the launcher starts it with `breakout.rom` and `xo5.rom`.
-Not tried: macOS, Haiku, Termux, sound. Windows: does not work,
-`common/vfs.fs` is in the two POSIX boots only (under wine, release
-v2026.12.30.7: the MinGW binary says "exception 3" for `x.lug/main.fs`,
-the MSVC one prints nothing).
+Not tried: macOS, Haiku, Termux, sound. Windows: does not work (see the
+study in `IDEAS.md`).
+
+In the SDL console (2026.12.30.14): the entry "Lugforth in its own
+window" (kind `gui`) opens `lugforth --gui`. `lugforth --gui x.lug` runs
+its `main.fs` (it used to read the zip as source, and left two numbers on
+the stack after any load error). The menu itself works in that window;
+there, a terminal program opens in a console window of its own, except
+those with start words or an argument, which `--gui` cannot take: the
+menu says to start them from a terminal. The menu's window does not answer
+while a program runs. Tried under Xvfb without a window manager (focus had
+to be given back by hand after a child window closed).
+
 The release workflow (job `release`) makes
 `lugforth-VERSION-examples.lug` with that script and attaches it.

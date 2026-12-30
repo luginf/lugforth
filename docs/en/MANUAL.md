@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.30.13
+Lugforth v2026.12.30.14
 =:;============>>
 type 'info' for help
  ok
@@ -643,6 +643,9 @@ container: the examples of Lugforth with a launcher. Download it and run
 ```
 lugforth lugforth-VERSION-examples.lug
 ```
+
+`lugforth --gui` in front of the file name runs the same menu in the SDL
+console.
 
 A menu in the terminal lists the programs by kind: games (terminal, SDL2
 window, native window, 3D), graphics, music, stories, tools and the

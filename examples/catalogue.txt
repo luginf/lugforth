@@ -1,7 +1,8 @@
 # The programs of examples/ that main.fs (the launcher) lists, one per line:
 #   kind|path|title|start
 # kind|path|title|start|file
-# kind: term (terminal), gfx (SDL2 window), gl (OpenGL), ui (native window).
+# kind: term (terminal), gfx (SDL2 window), gl (OpenGL), ui (native window),
+#       gui (lugforth --gui, no file).
 # path: the file to load (several, with a space between, are loaded in order).
 # start: Forth words run after it, when loading it does not start it.
 # file: given to the program as its argument (only without start words).
@@ -101,6 +102,7 @@ ui|music/ym2612/ui_glitch.fs|Glitch drone
 term|music/ym2149/ym2149_wav.fs|YM2149 demo, writes a WAV file here
 term|music/ym2612/ym2612_wav.fs|YM2612 demo, writes a WAV file here
 [Tools]
+gui||Lugforth in its own window (SDL console)
 gfx|utils/desktop.fs|Desktop
 gfx|utils/filer.fs|File manager
 gfx|utils/rpn/gfx_rpn.fs|RPN calculator

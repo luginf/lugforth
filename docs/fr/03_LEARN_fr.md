@@ -12,7 +12,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.30.13
+Lugforth v2026.12.30.14
 =:;============>>
 type 'info' for help
  ok
@@ -580,6 +580,9 @@ lancez
 ```
 lugforth lugforth-VERSION-examples.lug
 ```
+
+Avec `lugforth --gui` devant le nom du fichier, le même menu s'ouvre dans
+la console SDL.
 
 Un menu dans le terminal range les programmes par genre : jeux (terminal,
 fenêtre SDL2, fenêtre native, 3D), graphisme, musique, histoires, outils

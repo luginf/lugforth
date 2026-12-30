@@ -3,7 +3,8 @@
 ## The launcher
 
 `lugforth examples/main.fs` lists the programs in a menu in the terminal and starts each one in a lugforth of its own
-(Linux; macOS not tried; `bye` or Esc comes back to the menu). The list is `catalogue.txt`, one line per program
+(Linux; macOS not tried; `bye` or Esc comes back to the menu). `lugforth --gui` in front runs the menu in the SDL console, and the menu has an entry that opens that console.
+The list is `catalogue.txt`, one line per program
 (`kind|path|title|start words`): a new program goes there. `sh tools/make_examples_lug.sh` packs the examples and the
 launcher into one file, `out/lugforth-examples.lug`, run with `lugforth lugforth-examples.lug`. It holds only the files git
 knows, so without the soundfont (the music then uses the plain synthesizer). Each program still needs its library (SDL2,

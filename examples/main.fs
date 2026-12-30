@@ -84,8 +84,18 @@ create cmd 4096 allot   variable cmd#
 : plain? ( i -- f )   \ one file and no start word: lugforth 'file' ['argument']
    dup 3 field@ nip if drop 0 exit then
    1 field@ bl cut 2drop nip 0= ;
+: gui? ( i -- f )   0 field@ s" gui" compare 0= ;
+: in-window? ( -- f )   \ the menu itself runs in the SDL console (lugforth --gui)
+   argc 1 > if 1 argv s" --gui" compare 0= else 0 then ;
+: windowed? ( i -- f )   \ a terminal program to open in a console window of its own
+   in-window? 0= if drop 0 exit then  0 field@ s" term" compare 0= ;
+: possible? ( i -- f )   \ --gui takes one file, no start word and no argument
+   dup windowed? 0= if drop -1 exit then
+   dup plain? swap 4 field@ nip 0= and ;
 : command ( i -- a n )
    0 cmd# !   q lugforth$ quoted q
+   dup gui? if drop s"  --gui" cmd+  cmd cmd# @ exit then
+   dup windowed? if s"  --gui" cmd+ then
    dup plain? if
       s"  " cmd+ q dup file$ q
       dup 4 field@ nip if s"  " cmd+ q here$ quoted dup 4 field@ quoted q then drop
@@ -106,9 +116,13 @@ create answer 80 allot
 : .num ( n -- )   dup 10 < if space then . ;
 : group-end ( g -- n )   dup 1+ #groups @ < if 1+ group 2 cells + @ else drop #entries @ then ;
 : run-entry ( i -- )
-   page dup 2 field@ type ."  (" dup 1 field@ type ." )" cr
-   dup 3 field@ nip 0= if ." In the terminal, bye comes back to the menu." cr then
-   command system
+   page dup 2 field@ type  dup 1 field@ dup if ."  (" type ." )" else 2drop then  cr
+   dup possible? 0= if
+      drop ." Start this one from a menu in a terminal: not from lugforth --gui." cr
+   else
+      dup 3 field@ nip 0= if ." bye comes back to the menu." cr then
+      command system
+   then
    cr ." Enter for the menu " answer 79 accept drop ;
 : group-menu ( g -- )
    begin
