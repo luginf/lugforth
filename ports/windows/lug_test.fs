@@ -75,6 +75,13 @@ vfs-cwd# @ 0= s" BUILD" file-status nip 0= and s" an absolute path leaves the co
 s" out/windows-mingw/lug-test.lug" vfs-here vfs-join vfs-cd  s" lib.fs" file-status nip 0= s" cd to a container by an absolute path" lt-say
 s" .." vfs-cd
 
+\ a library that only the program's container has
+lt-home lt-home# @ vfs-sys-chdir
+s" 55 constant lt-own-lib" s" lib/zz_own.fs" lt-put
+s" out/windows-mingw/lug-test.lug" prog-lug!
+s" lib/zz_own.fs" lib-include
+lt-own-lib 55 = s" lib/ inside the program's .lug" lt-say
+
 lt-c delete-file drop
 lt-fail @ [IF] 1 terminate [THEN]
 bye

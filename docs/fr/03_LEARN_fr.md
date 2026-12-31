@@ -12,7 +12,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.31.1
+Lugforth v2026.12.31.2
 =:;============>>
 type 'info' for help
  ok
@@ -573,6 +573,14 @@ disque) et les dossiers avec `open-dir`. Détails et limites :
 
 ### Un programme sous son propre nom
 
+Un `.lug` se fabrique aussi à partir d'un dossier avec `zip`. Zippez le
+contenu du dossier, pas le dossier lui-même, pour que `main.fs` soit à la
+racine :
+
+```
+cd mon_dossier && zip -r ../mon_jeu.lug .
+```
+
 Pour distribuer un programme, renommez le binaire comme son conteneur :
 `mon_jeu` (`mon_jeu.exe`) à côté de `mon_jeu.lug` lance au démarrage le
 `main.fs` de ce conteneur, comme le ferait `lugforth mon_jeu.lug`, et les
@@ -581,9 +589,19 @@ redonne le Forth seul. Le binaire encore nommé `lugforth` ne le fait que
 sans argument (ou avec `--gui`) : `lugforth prog.fs` lance toujours
 `prog.fs`. Le `.lug` est cherché à côté du binaire, jamais dans le dossier
 courant. Non gérés : un lien symbolique vers le binaire (Linux voit le
-fichier qu'il désigne) et l'AppImage. Les bibliothèques que charge le
-programme (`lib-needs`) demandent `lugforth-full` renommé, ou `lib/` à
-côté du binaire.
+fichier qu'il désigne) et l'AppImage.
+
+Les bibliothèques que charge le programme (`lib-needs`, et `sdl2` sous
+Windows) peuvent aller dans le `.lug`, dans un dossier `lib/` : elles
+sont cherchées d'abord à côté du binaire, puis là. Pour un programme
+Windows prenez le `lib/` du zip Windows, qui a `sdl2.fs` (le `lib/` des
+sources ne l'a pas). Sous Windows les DLL
+de SDL2 ne peuvent pas aller dans le `.lug` : posez `SDL2.dll` (et
+`SDL2_ttf.dll`, `SDL2_mixer.dll` si le programme écrit du texte ou joue
+du son) à côté de `mon_jeu.exe`. Elles sont dans les zips Windows des
+versions ; `SDL2_image.dll` n'est pas distribuée. Un programme Windows,
+c'est donc `mon_jeu.exe`, `mon_jeu.lug` avec `lib/` dedans, et
+`SDL2.dll`.
 
 ### Tous les exemples en un fichier
 

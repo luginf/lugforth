@@ -100,7 +100,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.31.1
+Lugforth v2026.12.31.2
 =:;============>>
 type 'info' for help
  ok
@@ -637,6 +637,13 @@ and written with `open-file`, `read-line`, `write-file`, `delete-file`,
 
 ### A program under its own name
 
+A `.lug` can also be made from a folder with `zip`. Zip what is in the
+folder, not the folder itself, so that `main.fs` is at the root:
+
+```
+cd myfolder && zip -r ../mygame.lug .
+```
+
 To give a program away, rename the binary after its container: `mygame`
 (`mygame.exe`) beside `mygame.lug` runs that container's `main.fs` when it
 starts, as `lugforth mygame.lug` would, and the arguments of the command
@@ -645,8 +652,17 @@ binary still named `lugforth` does this only with no argument (or
 `--gui`), so `lugforth prog.fs` runs `prog.fs` as always. The `.lug` is
 looked for beside the binary, never in the current folder. Not handled: a
 symbolic link to the binary (Linux sees the file it points to) and the
-AppImage. Libraries the program loads (`lib-needs`) need `lugforth-full`
-renamed, or `lib/` beside the binary.
+AppImage.
+
+The libraries the program loads (`lib-needs`, and `sdl2` under Windows)
+can go inside the `.lug`, in a folder `lib/`: they are looked for beside
+the binary first, then there. For a Windows program take the `lib/` of the
+Windows zip, which has `sdl2.fs` (the `lib/` of the sources does not).
+Under Windows the SDL2 DLLs cannot go in
+the `.lug`: put `SDL2.dll` (and `SDL2_ttf.dll`, `SDL2_mixer.dll` if the
+program uses text or sound) beside `mygame.exe`. They are in the Windows
+zips of the releases; `SDL2_image.dll` is not distributed. So a Windows
+program is `mygame.exe`, `mygame.lug` with `lib/` inside, and `SDL2.dll`.
 
 ### All the examples in one file
 
@@ -4875,6 +4891,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `pool-used` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
 | `pool@` | `( p -- a n )` | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
 | `postponed?` | `( a -- f )` | What postpone compiles for a word that is not immediate: the xt as a literal, then , | P |
+| `prog-lug!` | `( a n -- )` | the container the program comes from, x.lug or x.lug/prog.fs, kept as a whole path: the libraries are looked for in its lib/ too (ports/posix/lib_path.fs, ports/windows/windows_sdl2.fs) | P |
 | `r-copy` | `( -- a )` | Variable: set at the end of the boot, from then `r"`, `r\|` and `r~` copy their text as `s"` does. | P |
 | `r-lit` | `( a n -- a n \| )` |  | P |
 | `raw-included` | `( a n -- )` |  | P |
@@ -5042,6 +5059,9 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-path?` | `( a n -- f )` |  | P |
 | `vfs-pop` | `( -- )` | the last component of vfs-out goes, with its slash; a drive stays | P |
 | `vfs-pos` | `( r -- a )` |  | P |
+| `vfs-prog` |  |  | P |
+| `vfs-prog#` |  |  | P |
+| `vfs-prog$` | `( -- a n )` |  | P |
 | `vfs-push` | `( a n -- )` | a component, after a slash, at the end of vfs-out | P |
 | `vfs-put` |  |  | P |
 | `vfs-put-rec` | `( r -- )` |  | P |

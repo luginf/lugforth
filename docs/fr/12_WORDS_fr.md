@@ -1377,6 +1377,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `pool-used` |  | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
 | `pool@` | `( p -- a n )` | Internal state or helper of the list of candidate words kept by the Tab completion (common/lineedit.fs). | P |
 | `postponed?` | `( a -- f )` | What postpone compiles for a word that is not immediate: the xt as a literal, then , | P |
+| `prog-lug!` | `( a n -- )` | the container the program comes from, x.lug or x.lug/prog.fs, kept as a whole path: the libraries are looked for in its lib/ too (ports/posix/lib_path.fs, ports/windows/windows_sdl2.fs) | P |
 | `r-copy` | `( -- a )` | Variable: set at the end of the boot, from then `r"`, `r\|` and `r~` copy their text as `s"` does. | P |
 | `r-lit` | `( a n -- a n \| )` |  | P |
 | `raw-included` | `( a n -- )` |  | P |
@@ -1544,6 +1545,9 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-path?` | `( a n -- f )` |  | P |
 | `vfs-pop` | `( -- )` | the last component of vfs-out goes, with its slash; a drive stays | P |
 | `vfs-pos` | `( r -- a )` |  | P |
+| `vfs-prog` |  |  | P |
+| `vfs-prog#` |  |  | P |
+| `vfs-prog$` | `( -- a n )` |  | P |
 | `vfs-push` | `( a n -- )` | a component, after a slash, at the end of vfs-out | P |
 | `vfs-put` |  |  | P |
 | `vfs-put-rec` | `( r -- )` |  | P |

@@ -63,6 +63,13 @@ create own-lug 4200 allot   variable own-lug#   variable own-dir#
 [ELSE]
 : own-lug-check ( -- ) ;
 [THEN]
+\ the container the program comes from, x.lug or x.lug/prog.fs, kept as a whole path: the
+\ libraries are looked for in its lib/ too (ports/posix/lib_path.fs, ports/windows/windows_sdl2.fs)
+: prog-lug! ( a n -- )
+   2dup lug? 0= if vfs-split 0= if exit then 2drop then
+   2dup vfs-absolute? 0= if vfs-here vfs-join then
+   dup 4190 > if 2drop exit then
+   dup >r vfs-prog swap cmove  [char] / vfs-prog r@ + c!  r> 1+ vfs-prog# ! ;
 DEFINED? gui-load [IF]
 \ SDL on Haiku moves to the folder of lugforth when it opens: come back, or the relative
 \ names of the user (lugforth --gui prog.fs, include, cat...) are not found
@@ -84,6 +91,7 @@ previous
    \ words of sdl2.fs and of the console that it reuses by name (px, cols, margin, grid...)
    s" also sdl2 definitions" evaluate ;
 : gui-start ( -- )
+   argc 3 >= if 2 argv prog-lug! then   \ before the console: its files of lib/ may be there
    ['] gui-open catch if
       only forth definitions
       s" --gui: cannot open a window (SDL2 or a display is missing)" type cr
@@ -117,6 +125,7 @@ DEFINED? lay-bare [IF]
 [THEN]
 DEFINED? tic80-loader [IF] also tic80-loader [ELSE] also forth [THEN]
 : script-included ( a n -- )   ( the file given to lugforth; a TIC-80 cart runs as one, common/tic80.fs )
+2dup prog-lug!
 2dup lug? if lug-included exit then
 [ DEFINED? tic80-cart? ] [IF] 2dup tic80-cart? if tic80-included exit then [THEN]
    included ;

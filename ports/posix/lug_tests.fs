@@ -143,6 +143,10 @@ s" ../mygame --no-lug p.fs" s" other" s" --no-lug: a plain lugforth" lt-own
 s" ../mygame -e '.( said) cr bye'" s" said" s" -e: a plain lugforth" lt-own
 s" ../lugforth" s" own" s" lugforth alone runs lugforth.lug beside it" lt-own
 s" ../lugforth p.fs" s" other" s" lugforth with a file runs the file" lt-own
+s" 55 constant lt-own-lib" s" lib/zz_own.fs" tmp" /tmp/lugforth-own-test/mygame.lug" lug-put
+s" lib-needs zz_own .( lib) lt-own-lib . cr bye" s" main.fs" tmp" /tmp/lugforth-own-test/mygame.lug" lug-put
+s" ../mygame" s" lib55" s" lib/ inside the container of the program" lt-own
+s" cd .. && ./lugforth mygame.lug" s" lib55" s" also with the container given by a relative name" lt-own
 tmp" rm -rf /tmp/lugforth-own-test" lt-sh
 lt-fail @ 0= [IF] .( lug_tests: all ok) cr [THEN]
 tmp" rm -f /tmp/lugforth-lug-test.lug /tmp/lugforth-lug-test.out /tmp/lugforth-lug-test.chk" lt+ lt-run

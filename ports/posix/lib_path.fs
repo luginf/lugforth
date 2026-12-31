@@ -20,7 +20,8 @@
 \ The folder lib/ is looked for, in this order: $LUGFORTH_LIB; beside lugforth (a
 \ release); ../../lib from it (the source tree: out/posix/lugforth); ../share/lugforth/lib
 \ (the AppImage, an install in /usr/local); ../data/lugforth/lib (Haiku); then
-\ $LUGFORTH_EXAMPLES/../lib and the data folders of Haiku. The folder of lugforth comes
+\ $LUGFORTH_EXAMPLES/../lib, the lib/ inside the .lug of the program started, and the data
+\ folders of Haiku. The folder of lugforth comes
 \ from /proc/self/exe, else from the command, else from PATH for a bare name (Haiku and
 \ macOS have no /proc).
 \ When no folder holds the file, a zip is read (flat names, entries stored, not deflated) and
@@ -76,6 +77,7 @@ z" system" 1 sysfunc lib-system
    then 2drop
    z" LUGFORTH_EXAMPLES" lib-env dup if s" /../lib/" lib-at? if -1 exit then else 2drop then
    z" HOME" lib-env dup if s" /config/data/lugforth/lib/" lib-at? if -1 exit then else 2drop then
+   vfs-prog$ dup if s" lib/" lib-at? if -1 exit then else 2drop then   \ in the program's .lug
    s" /boot/system/data/lugforth/lib/" s" " lib-at? ;
 
 z" realpath" 2 sysfunc lib-realpath

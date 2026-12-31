@@ -3739,3 +3739,9 @@ the name `lugforth`, when there is any argument. `--no-lug` is taken out
 of `argv` and loads nothing: the launcher's "Lugforth in its own window"
 passes it. Tests: `ports/posix/lug_tests.fs`; Windows tried by hand under
 wine.
+
+Since 2026.12.31.2 `lib-needs` (and the loaders of Windows) also look in
+`lib/` inside the container of the program started (`vfs-prog$`, set by
+`prog-lug!` in `autoboot.fs` from `x.lug` or `x.lug/prog.fs`, made a
+whole path), after the folders of the system. Not for a program started
+with `-e`. The DLLs stay outside: Windows loads them from real files.

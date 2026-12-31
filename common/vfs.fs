@@ -26,6 +26,9 @@
 
 internals definitions
 
+create vfs-prog 4200 allot   variable vfs-prog#   ( the container of the program started, with a / )
+: vfs-prog$ ( -- a n )   vfs-prog vfs-prog# @ ;   ( empty without one: lib/ is looked for there too )
+
 defer vfs-get ( c cn e en -- a n f )   ( the bytes of an entry, in a buffer made by allocate, one more byte than a n: true when it is there )
 defer vfs-put ( d dn e en c cn -- )    ( makes the text d dn the entry e en of the container c cn )
 defer vfs-del ( e en c cn -- f )       ( takes an entry out of the container: true when it was there )

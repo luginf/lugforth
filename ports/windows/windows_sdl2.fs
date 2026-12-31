@@ -64,8 +64,9 @@ create lib-abs 1100 allot
    m 0= m n + 1090 > or if a n exit then
    d lib-abs m cmove  a lib-abs m + n cmove
    lib-abs m n + r/o open-file if drop a n exit then  close-file drop  lib-abs m n + ;
-: lib-included ( a n -- )   \ lib/ is beside lugforth.exe, else in the current folder; not found from the file that asks
+: lib-included ( a n -- )   \ lib/ is beside lugforth.exe, in the current folder or in the program's .lug
    lib-exe-dir lib-join
+   2dup r/o open-file if drop vfs-prog$ lib-join else close-file drop then
    lib-place  sourcefilename >r >r  0 0 sourcefilename!
    ['] required catch  r> r> sourcefilename!  throw ;
 previous
