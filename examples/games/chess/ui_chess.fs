@@ -125,12 +125,18 @@ create turned-row 12 allot
    x  y sq-size + t -  sq-size t check-red board-rect
    x y t sq-size check-red board-rect
    x sq-size + t -  y t sq-size check-red board-rect ;
+: draw-cursor ( -- )   \ a gold frame round the square of the keyboard
+   cursor? 0= if exit then
+   kbd-x sq-size * board-x +  kbd-y sq-size * board-y +  sq-size 14 / 2 max {: x y t :}
+   x y sq-size t $ffc818 board-rect   x  y sq-size + t -  sq-size t $ffc818 board-rect
+   x y t sq-size $ffc818 board-rect   x sq-size + t -  y  t sq-size $ffc818 board-rect ;
 : draw-board ( -- )
    board-x board-y sq-size 8 flipped -1 board-frame
    99 21 do i sq@ off-board <> if i draw-empty then loop
    board-theme wobbly-board = if board-x board-y sq-size 8 board-wobble then
    99 21 do i sq@ off-board <> if i draw-square then loop
-   in-check? if side king-sq draw-check then ;
+   in-check? if side king-sq draw-check then
+   draw-cursor ;
 
 ( ---- What the labels say ---- )
 create text 80 allot   0 value text#
@@ -191,6 +197,7 @@ defer next-think
 : on-mouse ( -- )
    ui-mouse-kind ui-down = if
      thinking if exit then
+     kbd-off
      ui-mouse board-y - swap board-x - swap  sq-size screen> if click then
    then ;
 : keep ( n a n -- )   pref! ;
@@ -218,6 +225,11 @@ defer next-think
 : two! busy? 0= if two-players then status ;
 : on-key ( -- )
    ui-key case
+     32 of thinking 0= if kbd-play then endof
+     ui-k-left of -1 0 cursor-move endof
+     ui-k-right of 1 0 cursor-move endof
+     ui-k-up of 0 -1 cursor-move endof
+     ui-k-down of 0 1 cursor-move endof
      [char] n of new-game! endof
      [char] u of undo! endof
      [char] f of sides! endof
@@ -262,6 +274,8 @@ THE COMPUTER
   it looks ahead (captures further).
 
 KEYS
+  arrows          a cursor on the board
+  space           click its square
   n new game      u undo
   f change sides  t two players
   1-6 level       c next board

@@ -92,3 +92,9 @@ cross, dark or white, on each corner: every line is straight, yet the
 board seems to ripple. The
 menus tick what is chosen; Help has the rules in detail and a link to
 the website.
+
+Without a mouse (`gfx_draughts.fs` and `ui_draughts.fs`): the first arrow shows a gold cursor, the next
+ones move it, and space clicks its square: a piece, then the square where
+it goes. A click of the mouse puts the cursor away.
+The cursor keeps to the dark squares: left and right go to the next one
+of the row, up and down to the neighbour in the next row.

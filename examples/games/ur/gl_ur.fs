@@ -28,7 +28,8 @@
 \   h  the lights        b  another board             m  mirrored
 \   o  the options     i  pieces small or piled     r  the rules
 \   g  the rules of play: Finkel, Masters, Blitz (a new game) (r, space or a click turns the page, esc closes them)
-\   arrows  turn         v  the first view            esc  quit
+\   arrows  a cursor on the board, space clicks its cell
+\   a d w s (q z)  turn  v  the first view            esc  quit
 \ Every word of this file starts with ur3-, so that none hides a word of the
 \ files it includes.
 
@@ -123,7 +124,7 @@ fvariable ur3-ox   fvariable ur3-oz   fvariable ur3-layer
 : ur3-art-xz ( x y -- F: x z )
    s>f ur3-cell f* 768e f/ ur3-oz sf@ f+  s>f ur3-cell f* 768e f/ ur3-ox sf@ f+
    fswap ;
-: ur3-lift ( -- )   ur3-layer sf@ 0.0002e f+ ur3-layer sf! ;
+: ur3-lift ( -- )   ur3-layer sf@ 0.00002e f+ ur3-layer sf! ;   \ flat to the eye, above to the depth test
 : ur3-poly-point {: a i :}
    a i 2* cells + @  a i 2* 1+ cells + @  ur3-art-xz  ( F: x z )
    ur3-layer sf@ fswap  i ur3-p! ;
@@ -204,7 +205,7 @@ fvariable ur3-wox  fvariable ur3-woz  fvariable ur3-out-by
    loop
    ur3-full? if exit then
    11 1 do  0 ur3-out i ur3-out i 1+ ur3-out  loop ;
-: ur3-out! ( i -- )   s>f 0.0008e f* ur3-out-by sf! ;   \ the layer of a shape
+: ur3-out! ( i -- )   s>f 0.0001e f* ur3-out-by sf! ;   \ the layer of a shape
 : ur3-ivory ( -- rgb )   bw? if $ffffff else $e8d6b0 then ;
 : ur3-bone ( -- rgb )   bw? if $e4e4e4 else $d8c49c then ;
 : ur3-red ( -- rgb )   bw? if $707070 else $8a3a28 then ;
@@ -229,6 +230,15 @@ fvariable ur3-wox  fvariable ur3-woz  fvariable ur3-out-by
       a 19 + t per + 1- 16 96 ur3-bone ur3-panel
    loop
    1 ur3-out!  len 9 - len 16 96 ur3-red ur3-panel ;
+: ur3-middle {: len | a :}   \ the short sides between the blocks: brown around the eye, as on the board
+   1 ur3-out!  0 len 2 12 ur3-gold ur3-panel
+   len 2/ to a
+   0 a 27 - 16 96 ur3-red ur3-panel
+   a 26 - a 19 - 16 96 ur3-bone ur3-panel
+   a ur3-eye-panel
+   1 ur3-out!
+   a 19 + a 26 + 16 96 ur3-bone ur3-panel
+   a 27 + len 16 96 ur3-red ur3-panel ;
 : ur3-u ( u -- F: x )   s>f 48e f/ 4e f- ur3-cell f* ;
 : ur3-v ( v -- F: z )   s>f 48e f/ 1.5e f- ur3-cell f* ;
 : ur3-wall {: u0 v0 u1 v1 ox oz | len :}   \ from one corner to the other, facing ox oz
@@ -238,14 +248,14 @@ fvariable ur3-wox  fvariable ur3-woz  fvariable ur3-out-by
    v1 v0 - s>f len s>f f/ ur3-cell f* 48e f/ ur3-wdz sf!
    ox s>f ur3-wox sf!  oz s>f ur3-woz sf!
    ox s>f ur3-nx sf!  0.2e ur3-ny sf!  oz s>f ur3-nz sf!
-   len ur3-strips ;
+   len 100 < if len ur3-middle else len ur3-strips then ;
 : ur3-walls {: u0 v0 u1 v1 :}   \ the four sides of a block
    u0 v1 u1 v1 0 1 ur3-wall   u0 v0 u1 v0 0 -1 ur3-wall
    u0 v0 u0 v1 -1 0 ur3-wall  u1 v0 u1 v1 1 0 ur3-wall ;
 : ur3-sides ( -- )
    board-style 1 = board-style 2 = or if exit then   \ plain boards, plain sides
    -7 -7 199 151 ur3-walls  281 -7 391 151 ur3-walls   \ on the faces of the blocks
-   185 103 295 103 0 1 ur3-wall  185 41 295 41 0 -1 ur3-wall ;
+   199 103 281 103 0 1 ur3-wall  199 41 281 41 0 -1 ur3-wall ;   \ between the faces of the blocks
 
 : ur3-draw-square ( col row -- )
    2dup ur3-on-board? 0= if 2drop exit then
@@ -330,6 +340,9 @@ fvariable ur3-small   1e ur3-small sf!
    ur3-layer sf!
    k 1 = if c art-corners else 0 0 22 line-col dsc  0 0 18 c dsc then ;
 : ur3-lights   3 0 do 8 0 do i j ur3-light loop loop ;
+: ur3-cursor
+   cursor? 0= if exit then
+   kbd-col kbd-row 2dup ur3-at  ur3-ground 0.03e f+ ur3-layer sf!  art-cursor ;
 : ur3-last
    last-to 0< last-to out-place = or if exit then
    last-side last-to place-col  last-side last-to place-row  ur3-at
@@ -410,7 +423,7 @@ fvariable ur3-share   fvariable ur3-puff
       i dice-owner  dice-side 0=  dice-mask i rshift 1 and  ur3-die
    loop ;
 : ur3-things-mesh ( -- )
-   1 ur3-men  -1 ur3-men  ur3-last  ur3-lights  ur3-dice ;
+   1 ur3-men  -1 ur3-men  ur3-last  ur3-lights  ur3-cursor  ur3-dice ;
 
 : ur3-vertex r|
 layout(location = 0) in vec3 place;
@@ -572,6 +585,9 @@ create ur3-line 32 allot   0 value ur3-line#
    $f0e070 to ur3-tint  136 186 448 168 ur3-text-box
    $2a1c12 to ur3-tint  140 190 440 160 ur3-text-box
    $f0e070 to ur3-tint  3 to ur3-size  question 360 214 ur3-centred
+   ask-pick if
+      $ffc818 to ur3-tint  ask-pick 1 = if 194 else 384 then 264 142 68 ur3-text-box
+   then
    $c8bca8 to ur3-tint  200 270 130 56 ur3-text-box  390 270 130 56 ur3-text-box
    $2a1c12 to ur3-tint  s" YES" 265 287 ur3-centred  s" NO" 455 287 ur3-centred ;
 : ur3-question-click {: x y :}   ( x y -- )   \ elsewhere: the question stays
@@ -759,7 +775,10 @@ create ur3-was 256 allot   ur3-was 256 erase
 : ur3-keys
    asking if   \ only the answer is heard
       [char] y ur3-just if -1 answer exit then
-      [char] n ur3-just key-esc ur3-just or if 0 answer then exit
+      [char] n ur3-just key-esc ur3-just or if 0 answer exit then
+      key-left ur3-just if -1 ask-arrow then
+      key-right ur3-just if 0 ask-arrow then
+      32 ur3-just if ask-space then exit
    then
    key-esc ur3-just if ur3-showing if 0 ur3-rules else -1 to ur3-done then then
    ur3-showing if
@@ -769,7 +788,11 @@ create ur3-was 256 allot   ur3-was 256 erase
    [char] o ur3-just if ur3-toggle then
    [char] g ur3-just if ask-next-rules then
    [char] i ur3-just if ur3-stacked 0= to ur3-stacked ur3-changed then
-   32 ur3-just if ur3-roll then
+   key-left ur3-just if -1 0 cursor-move then
+   key-right ur3-just if 1 0 cursor-move then
+   key-up ur3-just if 0 -1 cursor-move then
+   key-down ur3-just if 0 1 cursor-move then
+   32 ur3-just if kbd-play 0= if ur3-roll then then
    [char] n ur3-just if ask-new then
    [char] u ur3-just if take-back then
    [char] f ur3-just if ask-sides then
@@ -779,10 +802,10 @@ create ur3-was 256 allot   ur3-was 256 erase
    [char] b ur3-just if next-style -1 to ur3-dirty-board ur3-changed then
    [char] m ur3-just if mirrored 0= to mirrored -1 to ur3-dirty-board ur3-changed then
    [char] v ur3-just if ur3-first-view then
-   key-left pressed? if ur3-yaw sf@ 0.03e f- ur3-yaw sf!  -1 to ur3-dirty-text then
-   key-right pressed? if ur3-yaw sf@ 0.03e f+ ur3-yaw sf!  -1 to ur3-dirty-text then
-   key-up pressed? if ur3-pitch sf@ 0.02e f- 0.3e fmax ur3-pitch sf!  -1 to ur3-dirty-text then
-   key-down pressed? if ur3-pitch sf@ 0.02e f+ 1.5e fmin ur3-pitch sf!  -1 to ur3-dirty-text then ;
+   [char] a pressed? [char] q pressed? or if ur3-yaw sf@ 0.03e f- ur3-yaw sf!  -1 to ur3-dirty-text then
+   [char] d pressed? if ur3-yaw sf@ 0.03e f+ ur3-yaw sf!  -1 to ur3-dirty-text then
+   [char] w pressed? [char] z pressed? or if ur3-pitch sf@ 0.02e f- 0.3e fmax ur3-pitch sf!  -1 to ur3-dirty-text then
+   [char] s pressed? if ur3-pitch sf@ 0.02e f+ 1.5e fmin ur3-pitch sf!  -1 to ur3-dirty-text then ;
 : ur3-tick ( -- )   \ the turns that need nobody, one step at a time
    auto? 0= ur3-showing or if 0 to ur3-due exit then
    ur3-due 0= if ms-ticks 700 + to ur3-due exit then

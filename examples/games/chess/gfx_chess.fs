@@ -133,12 +133,20 @@ create level-text 8 allot
    s" N NEW  U UNDO" panel-x 176 say  s" F SIDES  T TWO" panel-x 184 say
    s" 1-6 LEVEL  W WOBBLY" panel-x 192 say  s" Q R B K PROMOTE" panel-x 200 say
    2 to tscale ;
+: frame {: x y s t :}   ( x y size thickness -- )
+   x y s t box   x  y s + t -  s t box   x y t s box   x s + t -  y  t s box ;
+: draw-cursor ( -- )   \ a gold frame round the square of the keyboard
+   cursor? 0= if exit then
+   kbd-x sq-size * board-x +  kbd-y sq-size * board-y +  {: x y :}
+   $181008 color  x y sq-size 4 frame
+   $ffc818 color  x 1+ y 1+ sq-size 2 - 2 frame ;
 : draw-all ( -- )
    $202028 color cls
    99 21 do i sq@ off-board <> if i draw-empty then loop
    wobbly if draw-crosses then
    99 21 do i sq@ off-board <> if i draw-square then loop
    in-check? if side king-sq draw-check then
+   draw-cursor
    draw-labels draw-panel flip  0 to dirty ;
 
 ( ---- Sounds ---- )
@@ -172,7 +180,13 @@ create was 256 allot   was 256 erase
    7 1 do [char] 0 i + just if i to level -1 to dirty then loop
    [char] q just if queen to promote-to then  [char] r just if rook to promote-to then
    [char] b just if bishop to promote-to then [char] k just if knight to promote-to then
+   key-left just if -1 0 cursor-move then
+   key-right just if 1 0 cursor-move then
+   key-up just if 0 -1 cursor-move then
+   key-down just if 0 1 cursor-move then
+   32 just if kbd-play then
    LEFT-BUTTON just if
+     kbd-off
      mouse-x board-x - mouse-y board-y - sq-size screen> if click then
    then ;
 

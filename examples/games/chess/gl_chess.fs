@@ -25,7 +25,8 @@
 \ with q r b k (k for a knight). Drag to turn the board.
 \   n  a new game        u  take back your move     f  change sides
 \   1 to 6  the level    t  two players, or against the computer again
-\   arrows  turn the board        v  the first view        esc  quit
+\   arrows  a cursor on the board, space clicks its square
+\   a d w s (z)  turn the board   v  the first view        esc  quit
 \ The mesh is made again at each frame, as gl_qaranta.fs does: the squares, the
 \ pieces and the rings go to one buffer of corners (place, normal, color) that
 \ gl_scene.fs draws. A click is found by projecting the centre of each square.
@@ -230,6 +231,17 @@ fvariable ch3-fx   fvariable ch3-fz
    dup target? if ch3-sq-xz ch3-fz sf! ch3-fx sf!  ch3-fx sf@ 0e ch3-fz sf@ 0.13e 0.105e 0.012e ch3-annulus
    else drop then ;
 : ch3-draw-sq-piece ( sq -- )   dup sq@ dup 0= over off-board = or if 2drop else swap ch3-draw-piece then ;
+fvariable ch3-kx   fvariable ch3-kz   \ the square of the keyboard cursor
+: ch3-bar ( F: dx dz hx hz -- )   \ a flat bar just over the squares, dx dz from its centre
+   ch3-fz sf!  ch3-fx sf!   ch3-kz sf@ f+  fswap ch3-kx sf@ f+   ( F: z x )
+   0.006e  frot   ( F: x y z )
+   ch3-fx sf@ 0.006e ch3-fz sf@ ch3-cuboid ;
+: ch3-draw-cursor ( -- )   \ a gold frame round it
+   cursor? 0= if exit then
+   0e 0e 0e 0e ch3-frame!   $ffc818 to ch3-tint
+   kbd-sq ch3-sq-xz ch3-kz sf! ch3-kx sf!
+   0e -0.135e 0.148e 0.018e ch3-bar   0e 0.135e 0.148e 0.018e ch3-bar
+   -0.135e 0e 0.018e 0.148e ch3-bar   0.135e 0e 0.018e 0.148e ch3-bar ;
 : ch3-board-mesh ( -- bytes )
    ch3-mesh-corners to ch3-pen
    0e 0e 0e 0e ch3-frame!   ch3-wood to ch3-tint
@@ -238,6 +250,7 @@ fvariable ch3-fx   fvariable ch3-fz
    0e 0e 0e 0e ch3-frame!   ch3-target-color to ch3-tint
    ['] ch3-draw-target ch3-each-square
    ['] ch3-draw-sq-piece ch3-each-square
+   ch3-draw-cursor
    ch3-pen ch3-mesh-corners - ;
 
 ( ---- Text over the board: the squares of tiny_font.fs, straight on the screen ---- )
@@ -360,7 +373,7 @@ create ch3-was 256 allot   ch3-was 256 erase
       mouse-x to ch3-last-x  mouse-y to ch3-last-y
    else
       ch3-held ch3-dragged 0= and if
-         ch3-press-x ch3-press-y ch3-pick-square dup 0< if drop else click then
+         kbd-off  ch3-press-x ch3-press-y ch3-pick-square dup 0< if drop else click then
       then
       0 to ch3-held
    then ;
@@ -374,10 +387,16 @@ create ch3-was 256 allot   ch3-was 256 erase
    7 1 do [char] 0 i + ch3-just if i to level then loop
    [char] q ch3-just if queen to promote-to then   [char] r ch3-just if rook to promote-to then
    [char] b ch3-just if bishop to promote-to then  [char] k ch3-just if knight to promote-to then
-   key-left pressed? if ch3-yaw sf@ 0.03e f- ch3-yaw sf! then
-   key-right pressed? if ch3-yaw sf@ 0.03e f+ ch3-yaw sf! then
-   key-up pressed? if ch3-pitch sf@ 0.02e f- 0.2e fmax ch3-pitch sf! then
-   key-down pressed? if ch3-pitch sf@ 0.02e f+ 1.5e fmin ch3-pitch sf! then ;
+   key-left ch3-just if -1 0 cursor-move then
+   key-right ch3-just if 1 0 cursor-move then
+   key-up ch3-just if 0 -1 cursor-move then
+   key-down ch3-just if 0 1 cursor-move then
+   32 ch3-just if kbd-play then
+   \ a d w s turn the board while held (z for w on a French keyboard)
+   [char] a pressed? if ch3-yaw sf@ 0.03e f- ch3-yaw sf! then
+   [char] d pressed? if ch3-yaw sf@ 0.03e f+ ch3-yaw sf! then
+   [char] w pressed? [char] z pressed? or if ch3-pitch sf@ 0.02e f- 0.2e fmax ch3-pitch sf! then
+   [char] s pressed? if ch3-pitch sf@ 0.02e f+ 1.5e fmin ch3-pitch sf! then ;
 
 : ch3-ignore ( capture? -- ) drop ;
 : ch3-changed ( -- )   -1 to ch3-dirty ;

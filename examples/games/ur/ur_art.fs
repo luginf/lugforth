@@ -58,11 +58,13 @@ create art-points 32 cells allot      \ 16 points
 : xy-pt ( x y -- )   \ a point already in sixteenths of a pixel
    art-count 2* cells art-points + >r  r@ cell+ !  r> !
    art-count 1+ to art-count ;
+0 value fine      \ lines of three quarters of their width: the thin points of a zigzag
 : seg {: u v x y w rgb | x0 y0 x1 y1 dx dy len :}   \ a line w units thick
    u v art-map to y0 to x0   x y art-map to y1 to x1
    x1 x0 - to dx   y1 y0 - to dy
    dx abs dy abs max 61 *  dx abs dy abs min 25 * +  64 /  1 max to len
    w art-size * 6 /  ( half the width )  dup dx swap len */ to dx  dy swap len */ to dy
+   fine if  dx 3 4 */ to dx  dy 3 4 */ to dy  then
    x0 dx - dy +  y0 dy - dx -  xy-pt   x1 dx + dy +  y1 dy + dx -  xy-pt
    x1 dx + dy -  y1 dy + dx +  xy-pt   x0 dx - dy -  y0 dy - dx +  xy-pt
    rgb ink ;
@@ -84,32 +86,42 @@ $a8321e constant red-col
 : ringed {: u v :}   u v 13 line-col dsc  u v 10 ivory-col dsc  u v 6 blue-col dsc ;
 : motif-dots5   -11 -11 ringed  11 -11 ringed  0 0 ringed  -11 11 ringed  11 11 ringed ;
 
-: almond {: u v w h rgb | a b c d :}   \ an eye standing up, pointed top and bottom
-   w 6 10 */ to a   h 6 10 */ to b   w 9 10 */ to c   h 3 10 */ to d
-   u v h - pt  u a + v b - pt  u c + v d - pt  u w + v pt  u c + v d + pt  u a + v b + pt
-   u v h + pt  u a - v b + pt  u c - v d + pt  u w - v pt  u c - v d - pt  u a - v b - pt
-   rgb ink ;
-: oval {: u v w h rgb :}
-   u v h - pt   u w 5 10 */ + v h 87 100 */ - pt   u w 87 100 */ + v h 5 10 */ - pt
-   u w + v pt   u w 87 100 */ + v h 5 10 */ + pt   u w 5 10 */ + v h 87 100 */ + pt
-   u v h + pt   u w 5 10 */ - v h 87 100 */ + pt   u w 87 100 */ - v h 5 10 */ + pt
-   u w - v pt   u w 87 100 */ - v h 5 10 */ - pt   u w 5 10 */ - v h 87 100 */ - pt
-   rgb ink ;
-: eye {: u v :}   \ a round, a pointed lens inside, a blue dot
-   u v 8 10 line-col oval     u v 7 9 ivory-col oval
-   u v 5 10 line-col almond   u v 4 9 ivory-col almond
+: stroke {: x1 y1 x2 y2 :}   -1 to fine  x1 y1 x2 y2 1 line-col seg  0 to fine ;
+: arc {: u v k :}   \ the curve beside an eye, open at both ends; k: -1 left, 1 right
+   u k 4 * + v 8 -  u k 6 * + v 4 -  stroke   u k 6 * + v 4 -  u k 7 * + v  stroke
+   u k 7 * + v  u k 6 * + v 4 +  stroke   u k 6 * + v 4 +  u k 4 * + v 8 +  stroke ;
+: lens {: u v k :}   \ one side of the eye, pointed top and bottom; k: -1 left, 1 right
+   u  v 8 -  u k 2 * +  v 5 -  stroke   u k 2 * +  v 5 -  u k 4 * +  v 2 -  stroke
+   u k 4 * +  v 2 -  u k 4 * +  v 2 +  stroke
+   u k 4 * +  v 2 +  u k 2 * +  v 5 +  stroke   u k 2 * +  v 5 +  u  v 8 +  stroke ;
+: eye-ground {: u v :}   \ ivory inside the two curves: nothing drawn before shows there
+   u 4 - v 8 - pt  u 4 + v 8 - pt  u 6 + v 4 - pt  u 7 + v pt  u 6 + v 4 + pt
+   u 4 + v 8 + pt  u 4 - v 8 + pt  u 6 - v 4 + pt  u 7 - v pt  u 6 - v 4 - pt
+   ivory-col ink ;
+: eye {: u v :}   \ a lens from band to band, a curve on each side, a blue dot
+   u v eye-ground
+   u v -1 arc   u v 1 arc
+   u v -1 lens   u v 1 lens
    u v 4 blue-col dsc ;
-: cross-bars {: v a w h rgb :}   \ an upright and two arms, a half of the middle column
-   a negate v a 2* h rgb rct
-   w negate v 4 + w 2* a 2* rgb rct   w negate v 11 + w 2* a 2* rgb rct ;
-: tall-cross {: v :}
-   v 2 4 18 line-col cross-bars
-   -1 v 1+ 2 16 ivory-col rct   -3 v 5 + 6 2 ivory-col rct   -3 v 12 + 6 2 ivory-col rct ;
-: motif-eyes   \ four eyes, a column of crosses between them
-   -13 -11 eye  13 -11 eye  -13 11 eye  13 11 eye
-   -22 -1 44 1 line-col rct   -22 1 44 1 line-col rct
-   -6 -22 1 44 line-col rct    5 -22 1 44 line-col rct
-   -21 tall-cross  3 tall-cross ;
+: stem {: c v :}   \ the outline of the upright of a half, from v down
+   c 2 - v 4 16 line-col rct ;
+: stem-fill {: c v :}   c 1- v 2 16 ivory-col rct ;
+: arm {: right v :}   \ the outline of a crossbar: from the upright line into the eye's curve
+   right if -8 else -5 then  v 2 -  13 4 line-col rct ;
+: arm-fill {: right v :}   \ its ivory, out to the open side
+   right if -8 else -4 then  v 1-  12 2 ivory-col rct ;
+: band ( v -- )   \ a ribbon across the square: two lines
+   dup -22 swap 44 1 line-col rct  -22 swap 3 + 44 1 line-col rct ;
+: motif-eyes {: right | c :}   \ four eyes; between them a stem with two crossbars in each half
+   right if -2 else 2 then to c
+   c -18 stem  c 2 stem
+   right -14 arm  right -6 arm  right 6 arm  right 14 arm
+   c -18 stem-fill  c 2 stem-fill     \ all the ivory after all the outlines: crosses, not boxes
+   right -14 arm-fill  right -6 arm-fill  right 6 arm-fill  right 14 arm-fill
+   -13 -10 eye  13 -10 eye  -13 10 eye  13 10 eye   \ after the crosses: their curves stay whole
+   right if -6 else -5 then  dup -10 11 1 line-col rct  10 11 1 line-col rct   \ between two crosses, to the eye
+   -22 band  -2 band  18 band
+   right if 4 else -5 then  -22 1 44 line-col rct ;   \ one upright line, near the middle
 
 : zz-turn {: x y k :}   ( x y k -- x' y' ) \ k quarter turns about 0 0
    k case 0 of x y endof 1 of y negate x endof 2 of x negate y negate endof y x negate rot endcase ;
@@ -117,44 +129,46 @@ $a8321e constant red-col
 : zz-at ( x y -- )   zz-k zz-turn  zz-v + swap zz-u + swap ;
 : zz-from ( x y -- )   zz-at to zz-y to zz-x ;
 : zz-to ( x y -- )   \ a line from the last point, as part of the side zz-k
-   zz-at  2dup zz-x zz-y 2swap 1 line-col seg  to zz-y to zz-x ;
+   zz-at  2dup zz-x zz-y 2swap  -1 to fine  1 line-col seg  0 to fine  to zz-y to zz-x ;
 : five-small {: u v :}
    u v 4 blue-col dsc  u 4 - v 4 - 4 blue-col dsc  u 4 + v 4 - 4 blue-col dsc
    u 4 - v 4 + 4 blue-col dsc  u 4 + v 4 + 4 blue-col dsc ;
-: small-teeth   \ one side of a small square, the next one turns a blunt corner
-   -9 -9 zz-from  -7 -10 zz-to  -5 -8 zz-to  -2 -10 zz-to  0 -8 zz-to
-   2 -10 zz-to  5 -8 zz-to  7 -10 zz-to  9 -9 zz-to ;
+: small-teeth   \ one side and its corner: all at 45 degrees, so that the teeth of the sides line up
+   -6 -10 zz-from  -3 -7 zz-to  0 -10 zz-to  3 -7 zz-to  6 -10 zz-to  10 -6 zz-to ;
 : quarter {: u v :}
    u v five-small  u to zz-u  v to zz-v   4 0 do i to zz-k small-teeth loop ;
 : motif-quads   \ four small squares, five dots in a zigzag frame each
    -11 -11 quarter  11 -11 quarter  -11 11 quarter  11 11 quarter
    -22 0 44 1 line-col rct   0 -22 1 44 line-col rct ;
 : big-five {: u v :}   u v 5 line-col dsc  u v 4 blue-col dsc ;
-: outer-stairs   \ a side of the corner squares: a deep tooth, a shallow one, a deep one
-   -17 -20 zz-from  -11 -14 zz-to  -6 -20 zz-to  0 -16 zz-to
-   6 -20 zz-to  11 -14 zz-to  17 -20 zz-to ;
-: inner-stairs   \ three teeth a side around the five dots
-   -9 -9 zz-from  -6 -11 zz-to  -3 -8 zz-to  0 -11 zz-to
-   3 -8 zz-to  6 -11 zz-to  9 -9 zz-to ;
+: outer-stairs   \ three long teeth along a side, out to the corners: a thin ribbon stays between two sides
+   -16 -20 zz-from  -11 -15 zz-to  -6 -20 zz-to  0 -14 zz-to  6 -20 zz-to  11 -15 zz-to  16 -20 zz-to
+   20 -16 zz-to ;   \ the ribbon closed across the corner
+: inner-stairs   \ a side around the five dots, and its narrow corner
+   -10 -12 zz-from  -7 -9 zz-to  -4 -12 zz-to  0 -8 zz-to  4 -12 zz-to  7 -9 zz-to
+   10 -12 zz-to  12 -10 zz-to ;
 : motif-zigzag   \ two toothed squares, one in the other, five dots
    -21 -21 42 1 line-col rct   -21 20 42 1 line-col rct
    -21 -21 1 42 line-col rct   20 -21 1 42 line-col rct
    0 to zz-u  0 to zz-v
    4 0 do i to zz-k outer-stairs inner-stairs loop
    0 0 big-five  -5 -5 big-five  5 -5 big-five  -5 5 big-five  5 5 big-five ;
+: grid-at ( i -- u )   \ two pairs of squares, a wider channel between them
+   dup 11 * 22 -  swap 1 > if 2 + then ;
 : little-square {: i j | u v :}
-   i 11 * 21 - to u   j 11 * 21 - to v
+   i grid-at to u   j grid-at to v
    u v 9 9 line-col rct   u 1+ v 1+ 7 7 ivory-col rct
    j 0= j 3 = or  i 1 = i 2 = or  and 0= if u 4 + v 4 + 5 blue-col dsc then ;
 : motif-grid   \ 4 by 4 little squares, 12 of them with a dot
    4 0 do 4 0 do i j little-square loop loop ;
 
-: petal {: w tip rgb :}   \ pointed at both ends, w half its width
-   0 -2 pt  w 3 4 */ -7 pt  w tip 6 10 */ negate pt  w 3 4 */ tip 8 10 */ negate pt
-   0 tip negate pt  w -3 4 */ tip 8 10 */ negate pt  w negate tip 6 10 */ negate pt
-   w -3 4 */ -7 pt  rgb ink ;
-: petals {: w tip rgb :}   \ the eight of them, between the axes and the diagonals
-   -1 to slant   8 0 do  i to turns  w tip rgb petal  loop
+: petal {: root w tip rgb | a b :}   \ pointed at both ends, w half its width
+   tip root - 4 / to a   root tip + 2/ to b
+   0 root negate pt   w 3 4 */ root a + negate pt   w b negate pt   w 3 4 */ tip a - negate pt
+   0 tip negate pt   w -3 4 */ tip a - negate pt   w negate b negate pt   w -3 4 */ root a + negate pt
+   rgb ink ;
+: petals {: root w tip rgb :}   \ the eight of them, between the axes and the diagonals
+   -1 to slant   8 0 do  i to turns  root w tip rgb petal  loop
    0 to turns  0 to slant ;
 : star {: o in rgb | a b :}   \ eight points: o out to a point, in to a hollow
    in 98 256 */ to a   in 237 256 */ negate to b
@@ -162,27 +176,21 @@ $a8321e constant red-col
      i to turns   0 0 pt  a negate b pt  0 o negate pt  a b pt  rgb ink
    loop
    0 to turns  0 to slant ;
-: spokes {: in | a b :}   \ a thin line to each hollow
-   in 98 256 */ to a   in 237 256 */ negate to b
-   -1 to slant   8 0 do  i to turns  0 0 a b 1 line-col seg  loop
-   0 to turns  0 to slant ;
-: petal-edge {: w tip | x y :}   \ the ink around a petal
-   w 3 4 */ to x   tip 8 10 */ negate to y
-   0 -2  x -7  1 line-col seg             x -7  w tip 6 10 */ negate  1 line-col seg
-   w tip 6 10 */ negate  x y  1 line-col seg   x y  0 tip negate  1 line-col seg
-   0 tip negate  x negate y  1 line-col seg    x negate y  w negate tip 6 10 */ negate  1 line-col seg
-   w negate tip 6 10 */ negate  x negate -7  1 line-col seg   x negate -7  0 -2  1 line-col seg ;
-: rosette-petals   \ red and blue in turn, the ink over them; outlines in black and white
-   bw? if 4 17 line-col petals  3 15 ivory-col petals exit then
+: spokes   \ a thin line to each hollow, between two petals
+   8 0 do  i to turns  0 0 0 -13 1 line-col seg  loop  0 to turns ;
+: rosette-petals   \ red and blue in turn, each in a thin line; white between them
+   4 3 18 line-col petals
+   bw? if 6 1 16 ivory-col petals exit then
    -1 to slant
-   8 0 do  i to turns  4 17  i 1 and if blue-col else red-col then petal  loop
-   8 0 do  i to turns  4 17 petal-edge  loop
+   8 0 do  i to turns  5 2 17  i 1 and if blue-col else red-col then petal  loop
    0 to turns  0 to slant ;
 : rosette   \ a star drawn twice, eight petals, a round heart
    24 19 line-col star   22 17 ivory-col star
    20 14 line-col star   19 13 ivory-col star
-   14 spokes   rosette-petals
-   bw? if  0 0 8 line-col dsc  else  0 0 10 line-col dsc  0 0 8 red-col dsc  then ;
+   0 0 24 ivory-col dsc   \ over the seams of the star's triangles
+   spokes
+   rosette-petals
+   bw? if  0 0 9 line-col dsc  else  0 0 9 line-col dsc  0 0 6 red-col dsc  then ;
 : rosette-at? {: col row :}   ( col row -- f )
    row 1 = if col 3 = else col 0=  col 6 = or then ;
 
@@ -192,14 +200,16 @@ create motifs
 4 c, 1 c, 2 c, 0 c, 1 c, 2 c, 0 c, 1 c,     \ the middle row
 0 c, 0 c, 1 c, 0 c, 0 c, 0 c, 0 c, 3 c,     \ the other two
 : motif {: col row :}
+   tall if 2 to turns then   \ upright, the drawings turn with the board
    col  row 1 = if 0 else 8 then +  motifs + c@
    case
-     0 of motif-eyes endof
+     0 of col 3 = motif-eyes endof
      1 of motif-dots5 endof
      2 of motif-quads endof
      3 of motif-zigzag endof
      motif-grid
-   endcase ;
+   endcase
+   0 to turns ;
 : art-square {: col row :}   \ the square col row, centred at art-at
    -24 -24 48 48 2 style@ rct
    -22 -22 44 44  col row + 1 and if 1 else 0 then style@ rct
@@ -299,6 +309,18 @@ create die-v -20 , 13 , 13 , 2 ,
    mirrored if 2 swap - then  tall if 2 swap - swap then ;
 : cell-at ( sx sy -- col row )   \ the other way
    tall if swap 2 swap - then  mirrored if 2 swap - then ;
+: cursor? ( -- f )   kbd  over-game? 0=  and  computer-turn? 0=  and  asking 0=  and ;
+: cursor-move {: dx dy | sx sy :}   ( dx dy -- )   \ an arrow, as the board is seen
+   kbd 0= if -1 to kbd  kbd-home  changed exit then
+   kbd-col kbd-row screen-cell to sy to sx
+   sx dx + 0 max  tall if 2 else 7 then min   sy dy + 0 max  tall if 7 else 2 then min
+   cell-at to kbd-row to kbd-col  changed ;
+$ffc818 constant gold-col
+: art-cursor ( -- )   \ a gold frame round a cell, dark outside and in
+   -25 -25 50 9 line-col rct  -25 16 50 9 line-col rct
+   -25 -25 9 50 line-col rct  16 -25 9 50 line-col rct
+   -23 -23 46 5 gold-col rct  -23 18 46 5 gold-col rct
+   -23 -23 5 46 gold-col rct  18 -23 5 46 gold-col rct ;
 : on-top? ( p -- f )   0< mirrored 0<> xor ;     \ flat: the side is above
 : on-left? ( p -- f )   0> mirrored 0<> xor ;    \ upright: the side is at the left
 

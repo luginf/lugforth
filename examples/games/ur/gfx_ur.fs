@@ -18,6 +18,7 @@
 \ Space (or a click on the dice) rolls; then click a lit piece, or the square
 \ with a dot where it goes (one colour for each move). A new piece enters from the start box (left of the
 \ pair of boxes of your row), a piece leaves by the out box (right of it).
+\   arrows a cursor on the board, the space bar clicks its cell
 \   space  roll          n  a new game        u  take back your choice
 \   f  change sides      t  two players, or against the computer again
 \   1 to 4  the level    h  show or hide the lights
@@ -150,6 +151,7 @@ create font35 0 , 9346 , 0 , 0 , 0 , 21157 , 0 , 0 , 5265 , 17556 , 0 , 0 ,
       endcase
    then ;
 : draw-lights ( -- )   3 0 do 8 0 do i j draw-light loop loop ;
+: draw-cursor ( -- )   cursor? if kbd-col kbd-row at-cell art-cursor then ;
 : draw-last ( -- )   \ where the last piece came
    last-to 0< last-to out-place = or if exit then
    last-side last-to place-col  last-side last-to place-row  at-cell
@@ -269,6 +271,9 @@ create game-text 16 chars allot
    head-col color  ask-x 114 -  ask-y 42 -  228 84 pbox
    bg-col color    ask-x 112 -  ask-y 40 -  224 80 pbox
    head-col color  2 to tscale  question ask-x ask-y 28 - centred
+   ask-pick if
+      gold-col color  ask-pick 1 = if ask-x 96 - else ask-x 12 + then  ask-y 4 -  84 36 pbox
+   then
    dim-col color   ask-x 92 -  ask-y 76 28 pbox   ask-x 16 +  ask-y 76 28 pbox
    bg-col color    s" YES" ask-x 54 -  ask-y 9 +  centred   s" NO" ask-x 54 +  ask-y 9 +  centred ;
 : question-click {: x y :}   ( x y -- )   \ elsewhere: the question stays
@@ -280,7 +285,7 @@ create game-text 16 chars allot
    showing if draw-rules exit then
    bg-col color cls
    draw-board  1 draw-boxes  -1 draw-boxes
-   1 draw-pieces  -1 draw-pieces  draw-last  draw-lights
+   1 draw-pieces  -1 draw-pieces  draw-last  draw-lights  draw-cursor
    draw-dice  draw-status  draw-lost  draw-panel  draw-question  flip ;
 
 ( ---- Sounds ---- )
@@ -345,6 +350,7 @@ create was 256 allot   was 256 erase
    else row then
    panel-key ;
 : click-at {: x y | sx sy col row :}
+   kbd-off
    x y on-dice? if human-roll exit then
    tall if y panel-y 4 - >= else x panel-x 4 - >= then
    if x y panel-click exit then
@@ -353,10 +359,19 @@ create was 256 allot   was 256 erase
    x board-x - sq-size /  to sx   y board-y - sq-size /  to sy
    sx sy cell-at to row to col
    col 8 <  row 3 < and  if col row click-cell then ;
+: space-play ( -- )   kbd-play 0= if human-roll then ;
+: arrow-keys ( -- )
+   key-left just if -1 0 cursor-move then
+   key-right just if 1 0 cursor-move then
+   key-up just if 0 -1 cursor-move then
+   key-down just if 0 1 cursor-move then ;
 : handle-keys ( -- )
    asking if   \ only the answer is heard
       [char] y just if -1 answer exit then
       [char] n just if 0 answer exit then
+      key-left just if -1 ask-arrow then
+      key-right just if 0 ask-arrow then
+      32 just if ask-space exit then
       LEFT-BUTTON just if mouse-x 2/ mouse-y 2/ question-click then
       exit
    then
@@ -375,7 +390,8 @@ create was 256 allot   was 256 erase
    [char] f just if ask-sides then
    [char] t just if ask-two then
    5 1 do [char] 0 i + just if i to level -1 to dirty then loop
-   32 just if human-roll then
+   arrow-keys
+   32 just if space-play then
    LEFT-BUTTON just if mouse-x 2/ mouse-y 2/ click-at then ;
 : ur-tick ( -- )   \ the turns that need nobody, one step at a time
    auto? 0= showing or if 0 to due exit then

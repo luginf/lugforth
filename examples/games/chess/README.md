@@ -101,3 +101,9 @@ inside, then the lines of the details. Every shape becomes a polygon,
 so the front end only gives two words: fill a polygon (`vpolygon`, in
 sixteenths of a pixel) and set the ink (`vink`). In `ui_chess.fs` the
 polygon is `ui-polygon`, which smooths the edges.
+
+Without a mouse (`gfx_chess.fs`, `ui_chess.fs` and `gl_chess.fs`): the first arrow shows a gold cursor, the next
+ones move it, and space clicks its square: a piece, then the square where
+it goes. A click of the mouse puts the cursor away.
+In 3D the board is turned by a drag, or by `a` `d` `w` `s` (`z` for `w`
+on a French keyboard): the arrows are the cursor's.

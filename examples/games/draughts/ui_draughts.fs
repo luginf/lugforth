@@ -79,6 +79,11 @@ create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
    n target? if
      x 16 * 36 part +  y 16 * 36 part +  8 part  dot-color theme-color board-disc
    then ;
+: draw-cursor ( -- )   \ a gold frame round the square of the keyboard
+   cursor? 0= if exit then
+   kbd-x sq-size * board-x +  kbd-y sq-size * board-y +  sq-size 14 / 2 max {: x y t :}
+   x y sq-size t $ffc818 board-rect   x  y sq-size + t -  sq-size t $ffc818 board-rect
+   x y t sq-size $ffc818 board-rect   x sq-size + t -  y  t sq-size $ffc818 board-rect ;
 : draw-board ( -- )
    board-x board-y sq-size 10 flipped 0 board-frame   \ no letters: squares have numbers
    10 0 do 10 0 do
@@ -88,7 +93,8 @@ create w-ticks #ticks cells allot   w-ticks #ticks cells 0 fill
    loop loop
    51 1 do i draw-empty loop
    board-theme wobbly-board = if board-x board-y sq-size 10 board-wobble then
-   51 1 do i draw-square loop ;
+   51 1 do i draw-square loop
+   draw-cursor ;
 
 ( ---- What the labels say ---- )
 create text 80 allot   0 value text#
@@ -144,6 +150,7 @@ defer next-think
 : on-mouse ( -- )
    ui-mouse-kind ui-down = if
      thinking if exit then
+     kbd-off
      ui-mouse board-y - swap board-x - swap  sq-size screen> click
    then ;
 : keep ( n a n -- )   pref! ;
@@ -164,6 +171,11 @@ defer next-think
 : two! thinking 0= if two-players then status ;
 : on-key ( -- )
    ui-key case
+     32 of thinking 0= if kbd-play then endof
+     ui-k-left of -1 0 cursor-move endof
+     ui-k-right of 1 0 cursor-move endof
+     ui-k-up of 0 -1 cursor-move endof
+     ui-k-down of 0 1 cursor-move endof
      [char] n of new-game! endof
      [char] u of undo! endof
      [char] f of sides! endof
@@ -215,6 +227,8 @@ NOT DONE
   the endings of 16 and 5 moves, clock.
 
 KEYS
+  arrows          a cursor on the board
+  space           click its square
   n new game      u undo
   f change sides  t two players
   1-8 level       c next board| ui-message ;

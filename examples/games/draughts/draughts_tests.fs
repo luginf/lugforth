@@ -119,6 +119,13 @@ two-players computer 0 t=
 -1 to flipped   1 20 num>screen 180 t= 160 t=   175 195 20 screen> 1 t=   0 to flipped
 s" W:W28:B23,1" setup  0 to last?  28 click 19 click  taken-heard @ 1 t=  23 last-square? -1 t=
 
+\ the keyboard cursor: dark squares only
+0 to computer  0 to flipped  restart  0 to kbd
+1 0 cursor-move  kbd -1 t=  kbd-num movable? -1 t=
+kbd-y  kbd-x 0 -1 cursor-move  kbd-x 1 xor t=  1- kbd-y t=   kbd-num 0= 0 t=
+-1 0 cursor-move  -9 0 cursor-move  kbd-num 0= 0 t=
+kbd-off  kbd 0 t=
+
 depth 0 t=
 : report ( -- )   tfail @ 0= if ." PASS " tn @ . cr else ." FAILED " tfail @ . cr then ;
 report

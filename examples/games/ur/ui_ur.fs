@@ -109,6 +109,7 @@ create w-sets 3 cells allot
    last-to 0< last-to out-place = or if exit then
    last-side last-to place-col  last-side last-to place-row  at-cell
    last-col art-mark ;
+: draw-cursor ( -- )   cursor? if kbd-col kbd-row at-cell art-cursor then ;
 : ch-mid ( -- y )   board-y cell-w 4 * + ;       \ the middle of an upright board
 : die-place {: i p :}   ( i p -- x y )   \ by the side p
    tall if
@@ -138,7 +139,7 @@ create w-sets 3 cells allot
       8 0 do  j 1 =  i 4 < or  i 5 > or  if i j at-cell i j art-square then  loop
    loop
    1 draw-boxes  -1 draw-boxes
-   1 draw-pieces  -1 draw-pieces  draw-last  draw-lights  draw-dice ;
+   1 draw-pieces  -1 draw-pieces  draw-last  draw-lights  draw-cursor  draw-dice ;
 : draw-all   draw-board ;
 
 ( ---- What the labels say ---- )
@@ -212,6 +213,7 @@ defer next-step
    stuck? if pass-turn exit then
    computer-turn? 0= if roll-it then ;
 : click-at {: x y | sx sy col row :}
+   kbd-off
    stuck? if pass-turn exit then
    x y on-dice? if human-roll exit then
    y board-y < x board-x < or if exit then
@@ -325,7 +327,11 @@ defer next-step
    ui-run ;
 : on-key
    ui-key case
-     32 of human-roll endof
+     32 of kbd-play 0= if human-roll then endof
+     ui-k-left of -1 0 cursor-move endof
+     ui-k-right of 1 0 cursor-move endof
+     ui-k-up of 0 -1 cursor-move endof
+     ui-k-down of 0 1 cursor-move endof
      [char] n of new-game! endof
      [char] u of undo! endof
      [char] f of sides! endof
@@ -340,7 +346,9 @@ defer next-step
    endcase ;
 : keys-help
 r| KEYS
-  space roll      n new game    u undo
+  arrows          a cursor on the board
+  space           roll, or play the cursor's cell
+  n new game      u undo
   f change sides  t two players
   h the lights    1 to 4 level
   b other board   p upright or flat

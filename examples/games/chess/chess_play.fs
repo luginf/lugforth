@@ -67,3 +67,17 @@ defer changed ( -- )
    x 0< y 0< or if false exit then
    x size / y size /  2dup 8 < swap 8 < and 0= if 2drop false exit then
    flipped if swap 7 swap - swap else 7 swap - then >sq true ;
+
+( ---- Without a mouse: the arrows move a cursor, the space bar clicks ---- )
+0 value kbd            \ -1 while the cursor is used; a click of the mouse puts it away
+0 value kbd-x   0 value kbd-y   \ its square, as the board is seen
+: kbd-sq ( -- sq )   kbd-x kbd-y 1 screen> drop ;
+: cursor? ( -- f )   kbd  outcome 0= and  computer-turn? 0= and ;
+: kbd-off ( -- )   kbd if 0 to kbd changed then ;
+: cursor-move {: dx dy :}   ( dx dy -- )   \ an arrow; the first one only shows the cursor
+   kbd if
+      kbd-x dx + 0 max 7 min to kbd-x   kbd-y dy + 0 max 7 min to kbd-y
+   else   \ on the king's pawn of the side to play
+      -1 to kbd  4 to kbd-x  side 0> flipped 0= = if 6 else 1 then to kbd-y
+   then changed ;
+: kbd-play ( -- )   cursor? if kbd-sq click then ;

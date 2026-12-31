@@ -269,6 +269,13 @@ restart  underway? 0 t=  ask-two asking 0 t= computer 0 t=  ask-two computer -1 
 ask-new asking 1 t=  0 answer asking 0 t=  underway? -1 t=
 ask-sides computer 0 t=  -1 answer  underway? 0 t=
 0 to computer  restart  roll-it  ask-new -1 answer underway? 0 t=
+\ the keyboard cursor: the first arrow shows it, the next ones move it
+0 to computer  restart  0 to kbd  1 0 cursor-move  kbd -1 t=  kbd-col start-col t=  kbd-row 2 t=
+1 0 cursor-move kbd-col 5 t=  0 -1 cursor-move kbd-row 1 t=  0 -9 cursor-move kbd-row 0 t=
+9 0 cursor-move kbd-col 7 t=
+kbd-play 0 t=   \ nothing rolled: the space bar rolls
+restart  1 set-die  kbd-home  kbd-play -1 t=  moves# 1 t=
+kbd-off  kbd 0 t=
 0 to computer  restart  roll-it  ask-next-rules  rules# 0 t=  -1 answer rules# 1 t=  0 play-rules
 
 depth 0 t=

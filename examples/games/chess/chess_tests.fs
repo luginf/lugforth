@@ -113,6 +113,12 @@ variable moves-heard   variable redraws
 4 3 >sq click   4 3 piece@ pawn t=   moves-heard @ 1 t=   selected 0 t=   last-move m-to 4 3 >sq t=
 computer-turn? -1 t=   computer-plays   side 1 t=   moves-heard @ 2 t=
 take-back   moves# 0 t=   side 1 t=
+\ the keyboard cursor
+0 to computer  0 to flipped  restart  0 to kbd
+1 0 cursor-move  kbd -1 t=  kbd-x 4 t=  kbd-y 6 t=
+kbd-play selected kbd-sq t=  0 -1 cursor-move  0 -1 cursor-move  kbd-play  moves# 1 t=
+-9 -9 cursor-move  kbd-x 0 t=  kbd-y 0 t=   kbd-off  kbd 0 t=
+-1 to computer  restart
 -1 play-as   computer 1 t=   flipped -1 t=   change-sides   computer -1 t=   flipped 0 t=
 two-players computer 0 t=   two-players computer side negate t=
 \ the squares on the screen, seen from white then from black

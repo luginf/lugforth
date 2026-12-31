@@ -796,6 +796,55 @@ one. Up to 32 levels (`de-cap`); the file's `dg-cap` becomes
   save to a temporary file). Looked at under Xvfb (click, keys,
   check, save, test and back); not tried with a touch screen.
 
+## Ur from the keyboard (2026.12.31.11)
+
+`kbd`, `kbd-col`, `kbd-row` (`ur_play.fs`), `cursor-move` and
+`art-cursor` (`ur_art.fs`) serve the three front ends. In 3D the arrows
+turned the board: it is `a` `d` `w` `s` (`q` `z`) now. The question
+before a new game takes left, right and space.
+
+The same for chess and draughts (2026.12.31.12): `kbd`, `kbd-x`, `kbd-y`
+(screen squares), `cursor-move`, `kbd-play` in `chess_play.fs` and
+`draughts_play.fs`; chess in 3D turns with `a` `d` `w` `s` (`z`).
+
+Ur's drawings (2026.12.31.13) turn with the board when it is upright; the
+eyes, the column between them and the grid follow the museum photo more
+closely. Then (2026.12.31.14): each eye is an oval in an oval, two crosses
+side by side with a line between them, and smaller petals round a small
+heart in the rosettes.
+(2026.12.31.15): white between the petals; a column of four crosses
+between the eyes, two in each half; the zigzags of the four small squares
+are all at 45 degrees, so that the sides' teeth lie on the same lines.
+(2026.12.31.16): petals nearer the heart, a thin line to it between two
+petals; eyes narrower, a line between the two crosses of a half, and one
+upright line only: on the left of the column, on the right for column 3.
+(2026.12.31.17): the two toothed squares of the end squares are all at 45
+degrees too: the lines run straight across the corners.
+(2026.12.31.18): the eyes keep clear of the middle band; the crosses end
+on the upright line and are open on the other side, where the line between
+two crosses stops short of the eye.
+(2026.12.31.19): each eye is a lens from line to line with an open curve on
+each side; lines along the top and bottom; thinner crosses. The end squares
+have three small teeth a side near the edge and a wider inner square.
+(2026.12.31.20): the upright line of the eyes' squares is near the middle,
+the eyes are wider and reach the edges, three ribbons run across (top,
+middle, bottom).
+(2026.12.31.21): a little white at the outer side of the eyes, their
+curves drawn after the crosses so that they stay whole; thinner zigzags
+on the end squares.
+(2026.12.31.22): end squares redrawn after the photo: long teeth out to the
+corners, no line across a corner; narrower eyes with thinner lines, ivory
+under them so that nothing of the crosses shows inside.
+(2026.12.31.23): the upright line of the eye squares moved against the eye
+curve, the crosses lengthened to stay on it; a wider ribbon at the corners
+of the end squares.
+(2026.12.31.24), 3D: each shape of a drawing is lifted by 0.00002 instead
+of 0.0002 (with many shapes the last ones floated and slid when the board
+turned), the same for the eyes of the sides; the short sides between the
+blocks were partly hidden inside them, so their brown bands did not show:
+they now run from face to face. The line between two crosses reaches the eye.
+(2026.12.31.25): the corner ribbons of the end squares are closed.
+
 ## Forth is Fun (turtle)
 
 Forth is Fun (https://gitlab.com/garvalf/forth-is-fun, Eric Forgeot,

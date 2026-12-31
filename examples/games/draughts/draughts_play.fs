@@ -77,3 +77,18 @@ defer changed ( -- )
    flipped if 9 swap - swap 9 swap - swap then   ( col row )
    2dup + 1 and 0= if 2drop 0 exit then
    swap rc>sq sq>num ;
+
+( ---- Without a mouse: the arrows move a cursor, the space bar clicks ---- )
+0 value kbd            \ -1 while the cursor is used; a click of the mouse puts it away
+1 value kbd-x   0 value kbd-y   \ its square, as the board is seen: always a dark one
+: kbd-num ( -- n )   kbd-x kbd-y 1 screen> ;
+: cursor? ( -- f )   kbd  outcome 0= and  computer-turn? 0= and ;
+: kbd-off ( -- )   kbd if 0 to kbd changed then ;
+: kbd-home ( -- )   \ on a piece that may move
+   51 1 do i movable? if i 1 num>screen to kbd-y to kbd-x leave then loop ;
+: cursor-move {: dx dy :}   ( dx dy -- )   \ left and right: the next dark square of the row
+   kbd if
+      kbd-x dx 2* + dup 0 10 within if to kbd-x else drop then
+      kbd-y dy + dup 0 10 within dy 0<> and if to kbd-y  kbd-x 1 xor to kbd-x else drop then
+   else -1 to kbd  kbd-home then changed ;
+: kbd-play ( -- )   cursor? if kbd-num click then ;

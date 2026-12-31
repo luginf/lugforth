@@ -112,6 +112,19 @@ defer changed ( -- )
    side col row cell-place to n
    col row target 1 = if n ur-move else n die - ur-move then ;
 
+\ Without a mouse: the arrows show a cursor on a cell, the space bar clicks it.
+0 value kbd            \ -1 while the cursor is used; a click of the mouse puts it away
+4 value kbd-col   2 value kbd-row
+: kbd-off ( -- )   kbd if 0 to kbd changed then ;
+: kbd-home ( -- )   \ a piece that may move, else the start box of the side to play
+   start-col to kbd-col  side own-row to kbd-row
+   3 0 do 8 0 do
+      i j target 1 = if i to kbd-col  j to kbd-row  unloop unloop exit then
+   loop loop ;
+: kbd-play ( -- f )   \ the space bar on the cursor; false: it still rolls or passes
+   kbd  choosing? and  stuck? 0=  and  0= if 0 exit then
+   kbd-col kbd-row click-cell  -1 ;
+
 : forget-last ( -- )   -1 to last-from  -1 to last-to  0 to last-lost ;
 : show-dice ( -- )   \ the dice of the turn to play again, after taking back
    die 0< if 0 to dice-mask  0 to dice-side exit then
@@ -146,7 +159,9 @@ defer changed ( -- )
    k 2 = if change-sides then
    k 3 = if two-players then
    k 10 < 0= if k 10 - play-rules then ;
-: ask-change ( k -- )   underway? if to asking changed else do-change then ;
+0 value ask-pick       \ the answer under the keyboard: 1 yes, 2 no, 0 none yet
+: ask-change ( k -- )
+   underway? if to asking  kbd if 2 else 0 then to ask-pick  changed else do-change then ;
 : ask-new ( -- )   1 ask-change ;
 : ask-sides ( -- )   2 ask-change ;
 : ask-two ( -- )   3 ask-change ;
@@ -157,3 +172,5 @@ defer changed ( -- )
    asking 3 = if computer if s" TWO PLAYERS?" else s" AGAINST THE COMPUTER?" then exit then
    s" NEW RULES: NEW GAME?" ;
 : answer ( f -- )   asking 0 to asking  swap if do-change else drop then  changed ;
+: ask-arrow ( f -- )   if 1 else 2 then to ask-pick  changed ;   \ -1 the left one, yes
+: ask-space ( -- )   ask-pick if ask-pick 1 = answer then ;

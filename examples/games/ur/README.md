@@ -92,8 +92,13 @@ closes it (the other games with a panel do the same). On the web,
 the window version on a phone, with the panel under the game (in the Android
 app, no panel: the level is in the menu Game).
 
-In 3D (`gl_ur.fs`; on the web `gl_ur.html`), a drag or the arrows turn
-the board; click anywhere (or space) to roll, then click a piece or a
+Without a mouse, in the three versions: the first arrow shows a gold
+cursor on the board, the next ones move it, and space clicks its cell (a
+piece, the start box, a square, the out box). Before the dice are rolled,
+space rolls them. A click of the mouse puts the cursor away.
+
+In 3D (`gl_ur.fs`; on the web `gl_ur.html`), a drag or `a` `d` `w` `s`
+(`q` `z` on a French keyboard) turn the board; click anywhere (or space) to roll, then click a piece or a
 square. One button, three bars (the menu), does the
 rest (rules, new, undo, players, sides, level, board, mirror, lights,
 view, waiting pieces small or piled, rules of play), so that a phone or a
@@ -101,5 +106,5 @@ tablet needs no keyboard; the keys of the SDL2 game work too, but `p`.
 
 While a game is being played, what would end or change it (new game,
 change of sides, two players, other rules) is asked first: answer with
-the mouse, or `y` and `n`.
+the mouse, with `y` and `n`, or with the arrows and space.
 
