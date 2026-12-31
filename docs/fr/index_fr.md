@@ -65,6 +65,9 @@ DOS, TIC-80. Voir les <a href="ports.html">portages</a>.</div>
   une fenêtre console (`lugforth --gui`).
 * **De nombreuses machines** : d'un PC ou d'un téléphone au matériel nu,
   à un microcontrôleur ou à une Game Boy Advance.
+* **Facile à distribuer** (Linux) : `lug-turnkey` réunit un programme
+  et les fichiers que ses sources nomment dans un seul fichier `.lug`,
+  avec une copie de lugforth renommée qui le lance.
 * **Exemples** : des jeux, des fils de fer 3D, un interpréteur de
   Z-machine pour la fiction interactive, un moteur d'inférence, des
   bancs d'essai.

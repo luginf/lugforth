@@ -64,6 +64,9 @@ href="ports.html">ports</a>.</div>
   (<code>lugforth --gui</code>).
 * **Many machines**: from a PC or a phone to bare metal, a
   microcontroller or a Game Boy Advance.
+* **Easy to give away** (Linux): `lug-turnkey` packs a program and the
+  files its sources name into one `.lug` file, with a renamed copy of
+  lugforth that runs it.
 * **Examples**: games, 3D wireframes, a Z-machine interpreter for
   interactive fiction, an inference engine, benchmarks.
 

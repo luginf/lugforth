@@ -56,6 +56,8 @@ Details of each are in the [manual](docs/en/MANUAL.md).
 * [docs/en/12_WORDS.md](docs/en/12_WORDS.md): reference of the words
 * [docs/en/dev/](docs/en/dev/README.md): notes for developers (architecture, features, ports, pitfalls, ideas)
 * all the examples in one file, with a menu: `lugforth.lug`, attached to each release, put beside `lugforth` (or `lugforth lugforth.lug`)
+* giving a program away (Linux): `lugforth -e lug-turnkey game.fs mygame --bin -e bye` packs it with the files its
+  sources name into `mygame.lug`, with a `mygame` binary that runs it (see the manual, "Project containers")
 * [examples/README.md](examples/README.md), [ports/rpi/README.md](ports/rpi/README.md),
   [ports/efi/README.md](ports/efi/README.md), [ports/dos/README.md](ports/dos/README.md)
 
