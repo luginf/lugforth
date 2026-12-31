@@ -252,6 +252,7 @@ def main():
                  'hexxataxx.html', 'gfx_hexxataxx.fs', 'hexxataxx.fs', 'hexxataxx_play.fs', 'ui_hexxataxx.fs',
                  'mortelle.html', 'gfx_mortelle.fs', 'mortelle.fs', 'mortelle_play.fs', 'ui_mortelle.fs',
                  'ur.html', 'gfx_ur.fs', 'ur.fs', 'ur_play.fs', 'ur_art.fs', 'ui_ur.fs', 'gl_ur.html', 'gl_ur.fs',
+                 'hnefatafl.html', 'gfx_hnefatafl.fs', 'hnefatafl.fs', 'hnefatafl_play.fs', 'hnefatafl_rules.fs', 'hnefatafl_console.fs', 'ui_hnefatafl.fs', 'gl_hnefatafl.html', 'gl_hnefatafl.fs',
                  'qaranta.fs', 'qaranta_play.fs', 'ui_qaranta.fs', 'gl_qaranta.html', 'gl_qaranta.fs',
                  'halebarde.fs', 'halebarde_play.fs', 'ui_halebarde.fs',
                  'rpn.fs', 'rpn_font.fs', 'rpn_pad.fs', 'rpn_console.fs', 'ui_rpn.fs'):

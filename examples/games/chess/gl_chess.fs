@@ -61,7 +61,8 @@ fvariable ch3-cx   fvariable ch3-cy   fvariable ch3-cz   fvariable ch3-cnx   fva
 : ch3-corner! ( -- )   ( the corner held in cx cy cz cnx cny cnz )
    ch3-cx sf@ ch3-f>pen ch3-cy sf@ ch3-f>pen ch3-cz sf@ ch3-f>pen  ch3-cnx sf@ ch3-f>pen ch3-cny sf@ ch3-f>pen ch3-cnz sf@ ch3-f>pen  ch3-tint>pen ;
 
-60000 corner-size * constant ch3-mesh-bytes
+\ (a browser gives Forth 4 MB in all: these buffers are no larger than needed)
+44000 corner-size * constant ch3-mesh-bytes
 create ch3-mesh-corners ch3-mesh-bytes allot
 
 ( ---- A local frame: a turn about the vertical, then a move ---- )
@@ -254,7 +255,7 @@ fvariable ch3-kx   fvariable ch3-kz   \ the square of the keyboard cursor
    ch3-pen ch3-mesh-corners - ;
 
 ( ---- Text over the board: the 5x7 letters of small_font.fs, straight on the screen ---- )
-40000 corner-size * constant ch3-text-bytes
+8000 corner-size * constant ch3-text-bytes
 create ch3-text-corners ch3-text-bytes allot
 fvariable ch3-layer
 : ch3-screen-corner ( x y -- )

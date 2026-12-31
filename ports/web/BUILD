@@ -130,6 +130,13 @@ for _name in ['gfx_ur', 'ur', 'ur_play', 'ur_art', 'ui_ur', 'gl_ur']:
 # the 3D one, gl_ur.html (gl_scene.fs and tiny_font.fs are copied for gl_cloth).
 WEB_ITEMS += [Copy('$dst/web/gl_ur.html', '$src/ports/web/gl_ur.html')]
 
+# Hnefatafl: hnefatafl.html plays gfx_hnefatafl.fs, gl_hnefatafl.html the 3D
+# one, and terminal.html?run=hnefatafl_console.fs or ?run=ui_hnefatafl.fs.
+for _name in ['hnefatafl.html', 'gl_hnefatafl.html']:
+  WEB_ITEMS += [Copy('$dst/web/%s' % _name, '$src/ports/web/%s' % _name)]
+for _name in ['gfx_hnefatafl', 'hnefatafl', 'hnefatafl_play', 'hnefatafl_rules', 'hnefatafl_console', 'ui_hnefatafl', 'gl_hnefatafl']:
+  WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/hnefatafl/%s.fs' % _name)]
+
 # QARANTA (rules by Steve Gardner, CC BY-NC 4.0): terminal.html?run=ui_qaranta.fs.
 for _name in ['qaranta', 'qaranta_play', 'ui_qaranta', 'gl_qaranta']:
   WEB_ITEMS += [Copy('$dst/web/%s.fs' % _name, '$src/examples/games/qaranta/%s.fs' % _name)]

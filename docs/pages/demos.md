@@ -32,6 +32,8 @@ takes a few seconds).
 * [Draughts](demo/draughts.html) on 10x10, French rules, also
   [in the terminal](demo/terminal.html?run=draughts_console.fs) (moves
   typed as 32-28)
+* [Hnefatafl](demo/hnefatafl.html), the Norse board game, on 11x11, also
+  [in the terminal](demo/terminal.html?run=hnefatafl_console.fs)
 * [Reversi](demo/reversi.html) (Othello) on 8x8, also
   [in the terminal](demo/terminal.html?run=reversi_console.fs) (moves
   typed as d3)
@@ -86,6 +88,10 @@ The `ui` words (buttons, menus, a canvas), the same as on Linux and Haiku.
 * [Chess](demo/terminal.html?run=ui_chess.fs), with menus and buttons
 * [Chess in 3D](demo/gl_chess.html) (WebGL 2): a drag turns the board
 * [Draughts](demo/terminal.html?run=ui_draughts.fs), with menus and buttons
+* [Hnefatafl](demo/terminal.html?run=ui_hnefatafl.fs), with menus and
+  buttons
+* [Hnefatafl in 3D](demo/gl_hnefatafl.html) (WebGL 2): a drag turns the
+  board
 * [Reversi](demo/terminal.html?run=ui_reversi.fs), with a score, a table of
   the moves and flipping discs
 * [Hexxataxx](demo/terminal.html?run=ui_hexxataxx.fs), Ataxx and Hexxagon,

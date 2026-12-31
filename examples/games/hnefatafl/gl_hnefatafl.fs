@@ -57,7 +57,9 @@ fvariable tf3-cx   fvariable tf3-cy   fvariable tf3-cz   fvariable tf3-cnx   fva
 : tf3-corner! ( -- )   ( the corner held in cx cy cz cnx cny cnz )
    tf3-cx sf@ tf3-f>pen tf3-cy sf@ tf3-f>pen tf3-cz sf@ tf3-f>pen  tf3-cnx sf@ tf3-f>pen tf3-cny sf@ tf3-f>pen tf3-cnz sf@ tf3-f>pen  tf3-tint>pen ;
 
-120000 corner-size * constant tf3-mesh-bytes
+\ One buffer to write corners in, each mesh sent to the card before the next
+\ is written: a browser gives Forth 4 MB in all
+44000 corner-size * constant tf3-mesh-bytes
 create tf3-mesh-corners tf3-mesh-bytes allot
 
 ( ---- A local frame: a turn about the vertical, then a move ---- )
@@ -333,7 +335,7 @@ fvariable tf3-at   fvariable tf3-ad   fvariable tf3-ah   fvariable tf3-ot   fvar
    0 425 1244 1500 -140 tf3-ring   4 425 1244 1500 17 tf3-ring
    8 393 1276 1468 49 tf3-ring
    0 tf3-band4   4 tf3-band4   8 11 10 9 tf3-quad4 ;
-: tf3-ornaments ( -- )
+: tf3-make-frame ( -- )
    4 0 do
       0e 0e 0e  i s>f 1.5707963e f*  tf3-frame!
       4 0 do i tf3-ribbon loop
@@ -345,7 +347,6 @@ fvariable tf3-at   fvariable tf3-ad   fvariable tf3-ah   fvariable tf3-ot   fvar
    0e 0e 0e 0e tf3-frame!   tf3-wood to tf3-tint
    0e -0.12e 0e  1.5e 0.02e 1.5e tf3-cuboid
    tf3-frame-color to tf3-tint   0e -0.06e 0e  1.5e 0.055e 1.5e tf3-cuboid
-   tf3-ornaments
    121 0 do i tf3-draw-square loop
    0e 0e 0e 0e tf3-frame!
    121 0 do i tf3-draw-target loop
@@ -354,8 +355,8 @@ fvariable tf3-at   fvariable tf3-ad   fvariable tf3-ah   fvariable tf3-ot   fvar
    tf3-pen tf3-mesh-corners - ;
 
 ( ---- Text over the board: the 5x7 letters of small_font.fs, straight on the screen ---- )
-100000 corner-size * constant tf3-text-bytes
-create tf3-text-corners tf3-text-bytes allot
+tf3-mesh-bytes constant tf3-text-bytes
+tf3-mesh-corners constant tf3-text-corners
 fvariable tf3-layer
 : tf3-screen-corner ( x y -- )
    s>f tf3-win-h s>f f/ 2e f* 1e f- fnegate tf3-cy sf!   s>f tf3-win-w s>f f/ 2e f* 1e f- tf3-cx sf!
@@ -473,7 +474,14 @@ matrix tf3-flat
 \ board is only the matrices): they are made again when tf3-dirty is set.
 0 value tf3-board-buf   0 value tf3-board-n   0 value tf3-text-buf   0 value tf3-text-n
 -1 value tf3-dirty
+\ the frame never changes and is long to reckon: made and sent once
+0 value tf3-frame-buf   0 value tf3-frame-n
+: tf3-frame-mesh ( -- bytes )
+   tf3-mesh-corners to tf3-pen  tf3-make-frame  tf3-pen tf3-mesh-corners - ;
 : tf3-rebuild ( -- )
+   tf3-frame-buf 0= if
+      tf3-mesh-corners tf3-frame-mesh tf3-card to tf3-frame-n to tf3-frame-buf
+   then
    tf3-board-buf tf3-free   tf3-text-buf tf3-free
    tf3-mesh-corners tf3-board-mesh tf3-card to tf3-board-n to tf3-board-buf
    tf3-text-corners tf3-text-mesh tf3-card to tf3-text-n to tf3-text-buf
@@ -482,7 +490,9 @@ matrix tf3-flat
    tf3-cameras  tf3-night gl-clear
    scene-use
    tf3-dirty if tf3-rebuild then
-   tf3-showing 0= if tf3-board-buf tf3-board-n corners-of then
+   tf3-showing 0= if
+      tf3-frame-buf tf3-frame-n corners-of  tf3-board-buf tf3-board-n corners-of
+   then
    tf3-flat m-identity  u-mvp tf3-fit gl-matrix  u-model tf3-flat gl-matrix
    tf3-text-buf tf3-text-n corners-of ;
 
@@ -560,7 +570,7 @@ variable tf3-quit
    tf3-draw gl-flip ;
 : hnefatafl-3d ( -- )
    tf3-win-w tf3-win-h gl-screen  s" Hnefatafl in 3D" title
-   tf3-program
+   tf3-program  0 to tf3-frame-buf  -1 to tf3-dirty
    tf3-first-view  restart  0 tf3-quit !
    begin tf3-step tf3-quit @ quit? or until
    gl-close ;

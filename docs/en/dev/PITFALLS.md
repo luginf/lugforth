@@ -693,3 +693,9 @@ X session stops answering the mouse.
 
 A C call bound with `sysfunc` or `sdl` always leaves a value, even a
 `void` one: `SDL_PumpEvents drop`.
+
+- A web page has 4 MB of memory in all (`HEAP_SIZE`, ports/web/web.template.js)
+  and no `allocate`. A large `create ... allot` fills it, and the page then
+  stops on "NOT FOUND!" for a word that is there. Size the buffers of a
+  program to what it writes, share one if each is sent away at once (as
+  `gl-buffer` does), and open every page that loads a file you changed.

@@ -3867,7 +3867,10 @@ is in the letters of `small_font.fs` too.
 round each corner a plait of four black edged ribbons with closed ends,
 mitred at the corner (a billiard path, `tf3-ribbon-at`); in the middle of
 each side a plate of wood, straight in plan, its top edges bevelled.
-The black pieces shine (a glint and a pale edge, the shader
+On the web (.37): `hnefatafl.html`, `gl_hnefatafl.html` and `terminal.html`
+with `?run=` for the console and the `ui` window; the frame of the 3D board
+is its own buffer on the card (`tf3-frame-mesh`), and one buffer of corners
+serves every mesh: a browser gives Forth 4 MB in all. The black pieces shine (a glint and a pale edge, the shader
 `tf3-program` of the game; a normal twice as long marks a polished corner)
 (.35).
 Not done: web pages, the exit forts of Copenhagen. Tried under Xvfb only.

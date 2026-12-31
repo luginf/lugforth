@@ -34,6 +34,8 @@ prend quelques secondes).
 * [Dames](demo/draughts.html) sur 10x10, règles françaises, aussi
   [dans le terminal](demo/terminal.html?run=draughts_console.fs) (coups
   tapés comme 32-28)
+* [Hnefatafl](demo/hnefatafl.html), le jeu de plateau nordique, sur
+  11x11, aussi [dans le terminal](demo/terminal.html?run=hnefatafl_console.fs)
 * [Reversi](demo/reversi.html) (Othello) sur 8x8, aussi
   [dans le terminal](demo/terminal.html?run=reversi_console.fs) (coups
   tapés comme d3)
@@ -93,6 +95,10 @@ Haiku.
 * [Les échecs](demo/terminal.html?run=ui_chess.fs), avec menus et boutons
 * [Les échecs en 3D](demo/gl_chess.html) (WebGL 2) : glisser tourne le plateau
 * [Les dames](demo/terminal.html?run=ui_draughts.fs), avec menus et boutons
+* [Hnefatafl](demo/terminal.html?run=ui_hnefatafl.fs), avec menus et
+  boutons
+* [Hnefatafl en 3D](demo/gl_hnefatafl.html) (WebGL 2) : glisser tourne le
+  plateau
 * [Reversi](demo/terminal.html?run=ui_reversi.fs), avec un score, un tableau
   des coups et des pions qui se retournent
 * [Hexxataxx](demo/terminal.html?run=ui_hexxataxx.fs), Ataxx et Hexxagon,
