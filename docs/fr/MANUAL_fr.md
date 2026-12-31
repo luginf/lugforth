@@ -111,7 +111,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite :
 
 ```
-Lugforth v2026.12.31.40
+Lugforth v2026.12.31.41
 =:;============>>
 type 'info' for help
  ok
@@ -1024,9 +1024,24 @@ fichiers.
 La plus ancienne façon de garder du source Forth est le **bloc** : 1024
 caractères dans un emplacement numéroté d'un fichier. `use carres.fb`
 choisit le fichier, `1 list` montre le bloc 1, `1 load` l'exécute, et
-`blocks-editor` le modifie avec un éditeur plein écran. Les fichiers
+`blocks-editor` le modifie avec un éditeur plein écran (voir ci-dessous). Les fichiers
 sont plus simples, mais les blocs marchent sur toutes les cartes et
 c'est ce qu'utilisaient les premiers Forth.
+
+L'éditeur prend le numéro du bloc comme `list` et `load` :
+
+```
+use squares.fb
+1 blocks-editor         \ modifie le bloc 1
+blocks-editor           \ le dernier bloc affiché (pile vide)
+```
+
+Un bloc fait 16 lignes de 63 caractères. `^S` enregistre, `^Q` quitte,
+`PgUp` et `PgDn` changent de bloc, `^G` va à un bloc par son numéro, `^L`
+enregistre et charge le bloc, `^X` coupe une ligne, `^C` la copie, `^V` la
+colle, `^N` ouvre une ligne vide, `^T` active ou coupe l'insertion et `^U`
+rétablit le bloc tel qu'il a été enregistré. `blocks-editor 1` marche
+aussi.
 
 ## 13. Dessin, son et jeux
 
@@ -3824,7 +3839,7 @@ comme les primitives, avec leur code en C et en Forth.
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
 | `BIN` | `( fh -- fh )` | ANS. | P - | forth |
-| `blocks-editor` | `( "n" -- )` | Full screen editor of block n (or of the block last listed) of the file chosen with use; compiled on first use. | P - | apps |
+| `blocks-editor` | `( n -- )` | Full screen editor of block n of the file chosen with use, as in `1 blocks-editor`; with an empty stack, the block last listed. `blocks-editor 1` works too. Compiled on first use. | P - | apps |
 | `close-dir` | `( dh -- ior )` | Closes a directory opened with `open-dir`. | P - | lugforth |
 | `close-file` | `( fh -- ior )` | ANS. | P - | forth |
 | `create-file` | `( a n fam -- fh ior )` | ANS. | P - | forth |

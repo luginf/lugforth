@@ -113,7 +113,7 @@ comme les primitives, avec leur code en C et en Forth.
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
 | `BIN` | `( fh -- fh )` | ANS. | P - | forth |
-| `blocks-editor` | `( "n" -- )` | Full screen editor of block n (or of the block last listed) of the file chosen with use; compiled on first use. | P - | apps |
+| `blocks-editor` | `( n -- )` | Full screen editor of block n of the file chosen with use, as in `1 blocks-editor`; with an empty stack, the block last listed. `blocks-editor 1` works too. Compiled on first use. | P - | apps |
 | `close-dir` | `( dh -- ior )` | Closes a directory opened with `open-dir`. | P - | lugforth |
 | `close-file` | `( fh -- ior )` | ANS. | P - | forth |
 | `create-file` | `( a n fam -- fh ior )` | ANS. | P - | forth |

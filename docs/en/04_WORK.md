@@ -102,6 +102,20 @@ shows block 1, `1 load` runs it, and `blocks-editor` edits it with a
 screen editor. Files are simpler, but blocks work on every board and
 are what the first Forths used.
 
+The editor takes the block number as `list` and `load` do:
+
+```
+use squares.fb
+1 blocks-editor         \ edits block 1
+blocks-editor           \ the block last listed (with an empty stack)
+```
+
+A block is 16 lines of 63 characters. `^S` saves, `^Q` quits, `PgUp` and
+`PgDn` change block, `^G` goes to a block by its number, `^L` saves and
+loads the block, `^X` cuts a line, `^C` copies it, `^V` pastes it, `^N`
+opens a blank line, `^T` turns insertion on or off and `^U` brings back
+the block as it was last saved. `blocks-editor 1` works too.
+
 ## 13. Drawing, sound and games
 
 Three families of words, from the simplest to the richest: draw and play

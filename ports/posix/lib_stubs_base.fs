@@ -20,5 +20,5 @@
 
 : visual ( -- )   \ the visual editor: visual, then edit file
    s" visual.fs" lib-include  s" visual" lib-again ;
-: blocks-editor ( "n" -- )   \ full screen editor of block n, or of the block last listed
+: blocks-editor ( n -- )   \ full screen editor of block n, or of the block last listed
    s" blocks_editor.fs" lib-include  s" blocks-editor" lib-again ;

@@ -13,9 +13,10 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-\ Full screen editor of the blocks of blocks.fs: `blocks-editor` edits the
-\ block last listed, `blocks-editor 5` the block 5, of the file chosen with
-\ `use` (blocks.fb by default). 16 lines of 63 characters, the 64th of each
+\ Full screen editor of the blocks of blocks.fs: `5 blocks-editor` edits the
+\ block 5 (as 5 list, 5 load), `blocks-editor` with an empty stack the block
+\ last listed; `blocks-editor 5` also works. The blocks are those of the file
+\ chosen with `use` (blocks.fb by default). 16 lines of 63 characters, the 64th of each
 \ line being the newline that blocks.fs puts there. The code is a string
 \ compiled the first time, as visual's is: it must hold no vertical bar.
 \ It speaks ANSI only: terminal, lugforth --gui, telnet, the boards' console.
@@ -198,9 +199,13 @@ current !  previous previous previous previous previous
   dup allocate throw { a n b }
   a b n cmove  b n ['] evaluate ['] with-layers catch  b free drop  rethrow ;
 
+internals definitions
+: be-block ( n | "n" -- n )   \ the number after the word, else the one on the stack, else the block last listed
+  >in @ { was }  bl parse dup if s>number? if exit then else 2drop then
+  was >in !  depth 0= if scr @ then ;
 forth definitions internals
-: blocks-editor ( "n" -- )   \ full screen editor of block n, or of the block last listed
-  bl parse dup if s>number? 0= if scr @ then else 2drop scr @ then
+: blocks-editor ( n | "n" -- )   \ full screen editor of block n: 1 blocks-editor
+  be-block
   be-loaded 0= if  be-src be-eval  -1 to be-loaded  then
   be-go ;
 only forth definitions

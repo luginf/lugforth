@@ -175,7 +175,7 @@ NOTES = {
   'threads:mailbox-size': ('( -- n )', 'The messages a mailbox of a thread holds (64).'),
   'threads:thread-parts': ('( -- )', 'Vocabulary of the inside of `threads`.'),
   'visual': ('( -- )', 'Lazy loaded visual (full screen) editor.'),
-  'blocks-editor': ('( "n" -- )', 'Full screen editor of block n (or of the block last listed) of the file chosen with use; compiled on first use.'),
+  'blocks-editor': ('( n -- )', 'Full screen editor of block n of the file chosen with use, as in `1 blocks-editor`; with an empty stack, the block last listed. `blocks-editor 1` works too. Compiled on first use.'),
   'web-interface': ('( -- )', 'Lazy loaded web UI server.'),
   'x11': ('( -- )', 'Lazy loaded X11 bindings.'),
   'ui': ('( -- )', 'Lazy loaded words for windows (the web version; Linux and Haiku after `make -C ports/iup`); then the vocabulary they are in. See `docs/en/10_UI.md`.'),

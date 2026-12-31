@@ -104,9 +104,24 @@ fichiers.
 La plus ancienne façon de garder du source Forth est le **bloc** : 1024
 caractères dans un emplacement numéroté d'un fichier. `use carres.fb`
 choisit le fichier, `1 list` montre le bloc 1, `1 load` l'exécute, et
-`blocks-editor` le modifie avec un éditeur plein écran. Les fichiers
+`blocks-editor` le modifie avec un éditeur plein écran (voir ci-dessous). Les fichiers
 sont plus simples, mais les blocs marchent sur toutes les cartes et
 c'est ce qu'utilisaient les premiers Forth.
+
+L'éditeur prend le numéro du bloc comme `list` et `load` :
+
+```
+use squares.fb
+1 blocks-editor         \ modifie le bloc 1
+blocks-editor           \ le dernier bloc affiché (pile vide)
+```
+
+Un bloc fait 16 lignes de 63 caractères. `^S` enregistre, `^Q` quitte,
+`PgUp` et `PgDn` changent de bloc, `^G` va à un bloc par son numéro, `^L`
+enregistre et charge le bloc, `^X` coupe une ligne, `^C` la copie, `^V` la
+colle, `^N` ouvre une ligne vide, `^T` active ou coupe l'insertion et `^U`
+rétablit le bloc tel qu'il a été enregistré. `blocks-editor 1` marche
+aussi.
 
 ## 13. Dessin, son et jeux
 

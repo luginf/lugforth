@@ -107,7 +107,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.31.40
+Lugforth v2026.12.31.41
 =:;============>>
 type 'info' for help
  ok
@@ -980,6 +980,20 @@ in a numbered slot of a file. `use squares.fb` picks the file, `1 list`
 shows block 1, `1 load` runs it, and `blocks-editor` edits it with a
 screen editor. Files are simpler, but blocks work on every board and
 are what the first Forths used.
+
+The editor takes the block number as `list` and `load` do:
+
+```
+use squares.fb
+1 blocks-editor         \ edits block 1
+blocks-editor           \ the block last listed (with an empty stack)
+```
+
+A block is 16 lines of 63 characters. `^S` saves, `^Q` quits, `PgUp` and
+`PgDn` change block, `^G` goes to a block by its number, `^L` saves and
+loads the block, `^X` cuts a line, `^C` copies it, `^V` pastes it, `^N`
+opens a blank line, `^T` turns insertion on or off and `^U` brings back
+the block as it was last saved. `blocks-editor 1` works too.
 
 ## 13. Drawing, sound and games
 
@@ -3702,7 +3716,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
 | `BIN` | `( fh -- fh )` | ANS. | P - | forth |
-| `blocks-editor` | `( "n" -- )` | Full screen editor of block n (or of the block last listed) of the file chosen with use; compiled on first use. | P - | apps |
+| `blocks-editor` | `( n -- )` | Full screen editor of block n of the file chosen with use, as in `1 blocks-editor`; with an empty stack, the block last listed. `blocks-editor 1` works too. Compiled on first use. | P - | apps |
 | `close-dir` | `( dh -- ior )` | Closes a directory opened with `open-dir`. | P - | lugforth |
 | `close-file` | `( fh -- ior )` | ANS. | P - | forth |
 | `create-file` | `( a n fam -- fh ior )` | ANS. | P - | forth |

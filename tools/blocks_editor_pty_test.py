@@ -79,6 +79,13 @@ with tempfile.TemporaryDirectory() as home:
   t.send('blocks-editor 0\r', 0.8)
   check('opens from a bare prompt', t.wait_for('^Q quit') or t.wait_for('Block 0'))
   t.send('\x11')
+  t.send('1 blocks-editor\r', 0.8)
+  check('the number before the word', t.wait_for(' Block 1 of'))
+  t.send('\x11')
+  t.send('3 list\r')
+  t.send('blocks-editor\r', 0.8)
+  check('empty stack: the block last listed', t.wait_for(' Block 3 of'))
+  t.send('\x11')
   t.send('bye\r')
 
   fb = os.path.join(home, 't.fb')
