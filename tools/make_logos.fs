@@ -290,7 +290,10 @@ create mark1 64 allot   create mark2 64 allot
   a a2 a - bytes,  xt execute  a3 n3 bytes,
   a free throw
   outb out-n na nn dump-file  na nn wrote ;
+\ what the circle leaves in the corners of the crop is left out, as in logo_name.png
+: stray? ( x y -- f )   over 47 >= over 9 < and >r  2 < swap 5 < and  r> or ;
 : crop-black? ( x y -- f )   \ the logo of the site header: 56 by 40 from 22, 13
+  2dup stray? if 2drop 0 exit then
   13 + swap 22 + swap  over w < if black? else 2drop 0 then ;
 : crop-rows, ( -- )   \ one line a row: hex-row and the row in hex, 1 for black
   40 0 do

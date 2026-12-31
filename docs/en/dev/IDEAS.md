@@ -818,3 +818,20 @@ Left, **pictures**: Windows names `SDL2_image.dll` but loads no
 `sdl2_image.fs` and the release does not ship the DLL: add both for
 `load-image` (the roguelike). `try-image` then reads inside a `.lug` as
 on POSIX.
+
+## Shared files of examples/ to lib/ (noted 2026-12-31, for a later release)
+
+`examples/graphics/gl_scene.fs`, `small_font.fs` and `tiny_font.fs` are
+libraries, not examples: programs load them with paths such as
+`../../graphics/gl_scene.fs`, which breaks when a program is copied into
+its own `.lug`. Move them to `lib/` (`lib-needs gl_scene`).
+`ui_draw.fs` is a program and stays; `board_themes.fs`, `ui_panel.fs`
+and `ui_prefs.fs` are shared by the games only and stay in
+`examples/games/`.
+
+What the move also needs: `lib/MANIFEST`; `tools/make_examples_lug.sh`
+copies the three into `lib/` inside the `.lug` (else the SDL menu of the
+launcher falls back to the terminal with a bare binary); the two lists
+of `lib/` files of the Windows packages in `release.yml`; the copies of
+`ports/web/BUILD`, and check that `lib-needs` finds them on the web (not
+looked at); the docs.

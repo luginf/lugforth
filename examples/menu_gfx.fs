@@ -52,13 +52,13 @@ create note 80 allot   variable note-len
    0 ?do  dup i + 2 0 0 2swap >number 2drop drop c,  2 +loop drop  r> base ! ;
 create logo-bits
 ( logo: tools/make_logos.fs writes these rows from docs/images/lugforth_logo.png, 56 by 40 )
-hex-row E0000000000030
-hex-row 00000000012038
-hex-row 00F4BFFFFC901C
-hex-row 0000000000480E
-hex-row 00F4BFFFFC9007
-hex-row 00010000012003
-hex-row 00000000000001
+hex-row 00000000000000
+hex-row 00000000012000
+hex-row 00F4BFFFFC9000
+hex-row 00000000004800
+hex-row 00F4BFFFFC9000
+hex-row 00010000012000
+hex-row 00000000000000
 hex-row 00000000000000
 hex-row 00000000000000
 hex-row 00FE0000000000
