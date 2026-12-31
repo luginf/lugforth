@@ -37,7 +37,7 @@ opengl
 include chess.fs
 include chess_play.fs
 include ../../graphics/gl_scene.fs
-include ../../graphics/tiny_font.fs
+include ../../graphics/small_font.fs
 
 720 constant ch3-win-w   540 constant ch3-win-h
 0.3e fconstant ch3-sq-size                  \ the side of a square
@@ -253,8 +253,8 @@ fvariable ch3-kx   fvariable ch3-kz   \ the square of the keyboard cursor
    ch3-draw-cursor
    ch3-pen ch3-mesh-corners - ;
 
-( ---- Text over the board: the squares of tiny_font.fs, straight on the screen ---- )
-8000 corner-size * constant ch3-text-bytes
+( ---- Text over the board: the 5x7 letters of small_font.fs, straight on the screen ---- )
+40000 corner-size * constant ch3-text-bytes
 create ch3-text-corners ch3-text-bytes allot
 fvariable ch3-layer
 : ch3-screen-corner ( x y -- )
@@ -262,13 +262,12 @@ fvariable ch3-layer
    ch3-layer sf@ ch3-cz sf! ch3-corner! ;
 : ch3-text-box {: x y bw bh :}
    ch3-pen ch3-text-corners - ch3-text-bytes 6 corner-size * - > if exit then
-   ch3-layer sf@ 0.00002e f- ch3-layer sf!
    x y ch3-screen-corner  x y bh + ch3-screen-corner  x bw + y bh + ch3-screen-corner
    x y ch3-screen-corner  x bw + y bh + ch3-screen-corner  x bw + y ch3-screen-corner ;
-' ch3-text-box is tiny-box
+' ch3-text-box is small-box
 : ch3-paint ( $rrggbb -- ) to ch3-tint ;
 2 value ch3-tsz
-: ch3-say {: x y a n :}   x y a n ch3-tsz tiny-type   x n ch3-tsz tiny-width +  y ;
+: ch3-say {: x y a n :}   x y a n ch3-tsz small-type   x n ch3-tsz small-width +  y ;
 : ch3-.side ( s -- a n )   if s" BLACK" else s" WHITE" then ;
 : ch3-say# ( x y n -- x' y )   0 <# #s #> ch3-say ;
 
@@ -294,7 +293,8 @@ fvariable ch3-layer
    last-move if $a0c0ff ch3-paint 12 84 last-move move>s ch3-say 2drop then ;
 : ch3-legend ( -- )
    2 to ch3-tsz  $8890b0 ch3-paint
-   12 ch3-win-h 44 - s" DRAG TURNS  N NEW  U UNDO  F SIDES  T TWO  1-6 LEVEL  Q R B K PROMOTE  ESC" ch3-say 2drop ;
+   12 ch3-win-h 36 - s" DRAG TURNS  N NEW  U UNDO  F SIDES  T TWO" ch3-say 2drop
+   12 ch3-win-h 18 - s" 1-6 LEVEL  Q R B K PROMOTE  ESC QUIT" ch3-say 2drop ;
 : ch3-text-mesh ( -- bytes )
    ch3-text-corners to ch3-pen  -0.9e ch3-layer sf!
    0.4e ch3-cnx sf!  0.7e ch3-cny sf!  0.6e ch3-cnz sf!
@@ -309,15 +309,27 @@ fvariable ch3-layer
    fsincos a m-identity
    fdup a 5 m!  a 10 m!  fdup a 6 m!  fnegate a 9 m! ;
 4.3e fconstant ch3-eye
-: ch3-cameras ( -- )
+\ The window may have any shape: the picture keeps its own (720 by 540), as
+\ large as it goes, or the letters would be squeezed (as in gl_ur.fs).
+matrix ch3-fit   matrix ch3-shown
+: ch3-fitting ( -- )
    gl-size {: pw ph :}
-   projection pw ph m-perspective
+   ch3-fit m-identity
+   pw ch3-win-h * ph ch3-win-w * > if
+      ph ch3-win-w * s>f pw ch3-win-h * s>f f/ ch3-fit 0 m!
+   else
+      pw ch3-win-h * s>f ph ch3-win-w * s>f f/ ch3-fit 5 m!
+   then ;
+: ch3-cameras ( -- )
+   ch3-fitting
+   projection ch3-win-w ch3-win-h m-perspective
    ch3-yaw sf@ model ch3-turn-y
    ch3-pitch sf@ view-turn ch3-turn-x
    view-move m-identity  ch3-eye fnegate view-move 14 m!
    view-move view-turn view m*
    view model seen m*
-   projection seen mvp m* ;
+   projection seen ch3-shown m*
+   ch3-fit ch3-shown mvp m* ;
 
 create ch3-night 4 sfloats allot
 0.063e ch3-night sf!  0.094e ch3-night 4 + sf!  0.19e ch3-night 8 + sf!  1e ch3-night 12 + sf!
@@ -338,7 +350,7 @@ matrix ch3-flat
    scene-use
    ch3-dirty if ch3-rebuild then
    ch3-board-buf ch3-board-n corners-of
-   ch3-flat m-identity  u-mvp ch3-flat gl-matrix  u-model ch3-flat gl-matrix
+   ch3-flat m-identity  u-mvp ch3-fit gl-matrix  u-model ch3-flat gl-matrix
    ch3-text-buf ch3-text-n corners-of ;
 
 ( ---- Finding the square under the pointer ---- )

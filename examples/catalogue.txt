@@ -28,6 +28,7 @@ gfx|games/gfx_tetris.fs|Tetris
 gfx|games/heart_game.fs|Heart game
 gfx|games/pinball/pinball.fs|Pinball
 gfx|games/chess/gfx_chess.fs|Chess
+gfx|games/hnefatafl/gfx_hnefatafl.fs|Hnefatafl
 gfx|games/draughts/gfx_draughts.fs|Draughts
 gfx|games/halebarde/gfx_halebarde.fs|Halebarde et Gonfanon
 gfx|games/hexxataxx/gfx_hexxataxx.fs|Hexxataxx
@@ -40,6 +41,7 @@ ui|games/ui_games.fs|The list of the games
 ui|games/pig/ui_pig.fs|Pig (dice)
 ui|games/chess/ui_chess.fs|Chess
 ui|games/draughts/ui_draughts.fs|Draughts
+ui|games/hnefatafl/ui_hnefatafl.fs|Hnefatafl
 ui|games/halebarde/ui_halebarde.fs|Halebarde et Gonfanon
 ui|games/hexxataxx/ui_hexxataxx.fs|Hexxataxx
 ui|games/mortelle/ui_mortelle.fs|Mortelle
@@ -48,6 +50,7 @@ ui|games/reversi/ui_reversi.fs|Reversi
 ui|games/ur/ui_ur.fs|Royal Game of Ur
 [Games in 3D]
 gl|games/chess/gl_chess.fs|Chess
+gl|games/hnefatafl/gl_hnefatafl.fs|Hnefatafl
 gl|games/qaranta/gl_qaranta.fs|Qaranta
 gl|games/ur/gl_ur.fs|Royal Game of Ur
 [Games in the terminal]
@@ -56,6 +59,7 @@ term|games/chess/chess_console.fs|Chess
 term|games/chess/chess_cursor.fs|Chess with a cursor
 term|games/draughts/draughts_console.fs|Draughts
 term|games/draughts/draughts_cursor.fs|Draughts with a cursor
+term|games/hnefatafl/hnefatafl_console.fs|Hnefatafl
 term|games/reversi/reversi_console.fs|Reversi
 term|games/reversi/reversi_cursor.fs|Reversi with a cursor
 term|games/halebarde/halebarde_selfplay.fs|Halebarde plays itself

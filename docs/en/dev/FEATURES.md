@@ -3845,3 +3845,29 @@ Since 2026.12.31.2 `lib-needs` (and the loaders of Windows) also look in
 `prog-lug!` in `autoboot.fs` from `x.lug` or `x.lug/prog.fs`, made a
 whole path), after the folders of the system. Not for a program started
 with `-e`. The DLLs stay outside: Windows loads them from real files.
+
+## Hnefatafl (examples/games/hnefatafl) - 2026.12.31.26
+
+11x11, the rules of Fetlar, written from scratch: `hnefatafl.fs` (engine,
+standard Forth), `hnefatafl_play.fs`, `gfx_hnefatafl.fs`,
+`gl_hnefatafl.fs` (the solids of `gl_chess.fs`, copied under `tf3-`),
+`hnefatafl_tests.fs` (57, in `make -C examples test-ports`). In the
+launcher's catalogue. perft of the start: 116, then 6788. First move after
+20 half moves: 0.1 s at level 3, 1.7 s at level 4, 15 s at level 5.
+(2026.12.31.27): `hnefatafl_rules.fs` (the rules, one text for the four
+front ends, key `r`), `hnefatafl_console.fs`, `ui_hnefatafl.fs`; in 3D the
+men are blocks of wood with round corners and a domed top, the king a
+bigger one, with two bands of gold crossed over its dome like the top of a
+helmet (.28), and the 3D text is in the 5x7 letters of `small_font.fs`.
+71 tests. (.29): the king has a dark cross on the top of its dome only;
+`gl_chess.fs` and `gl_hnefatafl.fs` keep the shape of their picture in any
+window (`ch3-fitting`, `tf3-fitting`, as `ur3-fitting`); the chess text
+is in the letters of `small_font.fs` too.
+(.30 to .36): a wide frame on the 3D board of Hnefatafl (`tf3-ornaments`):
+round each corner a plait of four black edged ribbons with closed ends,
+mitred at the corner (a billiard path, `tf3-ribbon-at`); in the middle of
+each side a plate of wood, straight in plan, its top edges bevelled.
+The black pieces shine (a glint and a pale edge, the shader
+`tf3-program` of the game; a normal twice as long marks a polished corner)
+(.35).
+Not done: web pages, the exit forts of Copenhagen. Tried under Xvfb only.
