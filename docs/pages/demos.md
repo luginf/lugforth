@@ -5,6 +5,11 @@ Everything runs in your browser, no install. See also the
 [lugforth-tiny](demo/tiny.html), a Forth on 8 primitives (the start
 takes a few seconds).
 
+## Your own programs
+
+* [Run a program](demo/play.html): drop a `.fs` file or a `.lug`
+  container on the page, it runs in the browser (nothing is uploaded)
+
 ## Games and toys
 
 * [Breakout](demo/gfx_breakout.html)

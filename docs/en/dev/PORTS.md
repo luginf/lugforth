@@ -334,6 +334,15 @@ while others live, F5+ terminals.
 - Traps are in [PITFALLS.md](PITFALLS.md) (the stack pointer `sp`,
   `[defined]` in a definition, encoding, keypress).
 
+### play.html: drop a program on a page (.38)
+
+`play.html` reads the `.fs` or `.lug` (zip) dropped on it and lists what to
+run (`catalogue.txt`, else `main.fs`, else every `.fs`). `run.html`, a
+sandboxed frame, runs it: `include` reads from the dropped files
+(`window.lugHost`, `web-fetch-start` in ports/web/utils.fs), and asks
+`play.html` for what was not dropped (`gl_scene.fs`, `chess.fs`). Not
+there: `open-file`, the shell, pictures and fonts from the files.
+
 ## TIC-80 (ports/tic80) - started 2026-10-27
 
 A wasm32 module for the TIC-80 fantasy console. TIC-80 dropped its

@@ -32,6 +32,8 @@ WEB_ITEMS = [
       '$dst/gen/web_sys.js',
   ]),
   Copy('$dst/web/terminal.html', '$src/ports/web/terminal.html'),
+  Copy('$dst/web/play.html', '$src/ports/web/play.html'),
+  Copy('$dst/web/run.html', '$src/ports/web/run.html'),
   Copy('$dst/web/lazy_terminal.html', '$src/ports/web/lazy_terminal.html'),
   Copy('$dst/web/script_lite_test.html', '$src/ports/web/script_lite_test.html'),
   Copy('$dst/web/script_test.html', '$src/ports/web/script_test.html'),

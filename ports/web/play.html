@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!--
+Copyright 2026 Luginfo10
+https://luginf.github.io/lugforth/
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Run a Lugforth program</title>
+<!--
+  Drop a .fs file, or a .lug container (a zip of a program and its files),
+  and it runs in the browser. Nothing is sent anywhere: the files are read by
+  this page and given to run.html, in a sandboxed frame.
+  ninja web && cd out/web && python3 -m http.server
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #101830; color: #eee; font-family: sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { display: none; gap: 1em; align-items: center; padding: 0.3em 0.8em; background: #1c2744; }
+  header span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  button { font-size: 1em; padding: 0.3em 1em; cursor: pointer; }
+  main { flex: 1; overflow: auto; padding: 1em; max-width: 40em; margin: 0 auto; width: 100%; box-sizing: border-box; }
+  #drop { display: block; border: 3px dashed #6677aa; border-radius: 1em; padding: 3em 1em;
+          text-align: center; cursor: pointer; }
+  body.over #drop { border-color: #f0e070; background: #1c2744; }
+  #list button { display: block; width: 100%; text-align: left; margin: 0.2em 0; }
+  #error { color: #ff9080; }
+  iframe { flex: 1; border: 0; width: 100%; background: #fff; }
+</style>
+<header><span id="name"></span><button id="again">Restart</button><button id="back">Close</button></header>
+<main>
+  <h1>Run a Lugforth program</h1>
+  <label id="drop">Drop a <b>.fs</b> file or a <b>.lug</b> container here<br>(or click to choose)
+    <input id="pick" type="file" multiple hidden accept=".fs,.lug,.zip,.txt"></label>
+  <p>The files stay in your browser. A program runs in a sandboxed frame, with 4 MB of memory;
+     it can include the files dropped with it, but cannot open files, run shell commands
+     or load pictures and fonts from them.</p>
+  <p id="error"></p>
+  <div id="list"></div>
+</main>
+<script>
+(function() {
+  function el(id) { return document.getElementById(id); }
+  var files = new Map(), frame = null, current = null;
+  var KINDS = {gfx: 'window', gl: '3D', ui: 'widgets', term: 'terminal'};
+
+  function text(bytes) { return new TextDecoder().decode(bytes); }
+
+  // ---- a zip: the central directory, stored or deflated entries ----
+  async function unzip(bytes) {
+    var v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var end = bytes.length - 22;
+    while (end >= 0 && v.getUint32(end, true) !== 0x06054b50) { end--; }
+    if (end < 0) { throw new Error('not a .lug: no zip directory'); }
+    var count = v.getUint16(end + 10, true), at = v.getUint32(end + 16, true);
+    var out = new Map();
+    for (var i = 0; i < count; i++) {
+      var method = v.getUint16(at + 10, true), size = v.getUint32(at + 20, true);
+      var n = v.getUint16(at + 28, true), extra = v.getUint16(at + 30, true);
+      var comment = v.getUint16(at + 32, true), local = v.getUint32(at + 42, true);
+      var name = text(bytes.subarray(at + 46, at + 46 + n));
+      at += 46 + n + extra + comment;
+      if (name.slice(-1) === '/') { continue; }
+      var start = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+      var data = bytes.subarray(start, start + size);
+      if (method === 8) {
+        var plain = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        data = new Uint8Array(await new Response(plain).arrayBuffer());
+      } else if (method !== 0) {
+        throw new Error(name + ': this compression is not read here');
+      }
+      out.set(name, data.slice());
+    }
+    // a zip of a folder: what is in it is the root
+    var names = Array.from(out.keys());
+    if (names.length) {
+      var top = names[0].slice(0, names[0].indexOf('/') + 1);
+      if (top && names.every(function(x) { return x.startsWith(top); })) {
+        out = new Map(names.map(function(x) { return [x.slice(top.length), out.get(x)]; }));
+      }
+    }
+    return out;
+  }
+
+  // ---- what there is to run ----
+  function programs() {
+    var list = [];
+    if (files.has('catalogue.txt')) {
+      var group = '';
+      text(files.get('catalogue.txt')).split(/\r?\n/).forEach(function(line) {
+        if (line[0] === '[') { group = line.slice(1, line.indexOf(']')); return; }
+        var f = line.split('|');
+        if (line[0] === '#' || !KINDS[f[0]] || !f[1]) { return; }
+        list.push({group: group, title: f[2] + ' (' + KINDS[f[0]] + ')',
+                   load: f[1].trim().split(/ +/), start: f[3] || ''});
+      });
+    } else {
+      var all = Array.from(files.keys()).filter(function(n) { return /\.fs$/i.test(n); }).sort();
+      if (files.has('main.fs')) { all = ['main.fs']; }
+      list = all.map(function(n) { return {group: '', title: n, load: [n], start: ''}; });
+    }
+    return list;
+  }
+
+  function close() {
+    if (frame) { frame.remove(); frame = null; }
+    document.querySelector('header').style.display = 'none';
+    document.querySelector('main').style.display = '';
+  }
+
+  function run(program) {
+    close();
+    current = program;
+    frame = document.createElement('iframe');
+    frame.sandbox = 'allow-scripts allow-downloads allow-modals allow-pointer-lock';
+    frame.allow = 'autoplay; fullscreen; gamepad';
+    frame.src = 'run.html';
+    document.querySelector('header').style.display = 'flex';
+    document.querySelector('main').style.display = 'none';
+    el('name').textContent = program.title;
+    document.body.appendChild(frame);
+  }
+
+  window.addEventListener('message', function(e) {
+    if (!frame || e.source !== frame.contentWindow || !e.data) { return; }
+    var to = frame.contentWindow;
+    if (e.data.lug === 'ready') {
+      to.postMessage({lug: 'run', files: files, load: current.load, start: current.start}, '*');
+      frame.focus();
+    } else if (e.data.lug === 'need') {
+      // a file beside these pages (gl_scene.fs, chess.fs...): a plain name only
+      var id = e.data.id, name = String(e.data.name);
+      var got = /^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(name)
+        ? fetch(name).then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+        : Promise.resolve(null);
+      got.catch(function() { return null; }).then(function(b) {
+        to.postMessage({lug: 'have', id: id, data: b && new Uint8Array(b)}, '*');
+      });
+    }
+  });
+
+  function show() {
+    var list = programs(), box = el('list'), group = '';
+    box.textContent = '';
+    if (!list.length) { el('error').textContent = 'No .fs file in there.'; return; }
+    list.forEach(function(p) {
+      if (p.group !== group) {
+        group = p.group;
+        var h = document.createElement('h3'); h.textContent = group; box.appendChild(h);
+      }
+      var b = document.createElement('button');
+      b.textContent = p.title;
+      b.onclick = function() { run(p); };
+      box.appendChild(b);
+    });
+    if (list.length === 1) { run(list[0]); }
+  }
+
+  async function open(dropped) {
+    if (!dropped.length) { return; }
+    close();
+    el('error').textContent = '';
+    try {
+      var next = new Map();
+      for (var f of dropped) {
+        var bytes = new Uint8Array(await f.arrayBuffer());
+        if (/\.(lug|zip)$/i.test(f.name)) {
+          (await unzip(bytes)).forEach(function(d, n) { next.set(n, d); });
+        } else {
+          next.set(f.name, bytes);
+        }
+      }
+      files = next;
+      show();
+    } catch (err) {
+      el('error').textContent = err.message;
+    }
+  }
+
+  el('pick').onchange = function() { open(Array.from(this.files)); this.value = ''; };
+  el('back').onclick = close;
+  el('again').onclick = function() { run(current); };
+  ['dragenter', 'dragover'].forEach(function(n) {
+    document.addEventListener(n, function(e) { e.preventDefault(); document.body.classList.add('over'); });
+  });
+  document.addEventListener('dragleave', function(e) { if (!e.relatedTarget) { document.body.classList.remove('over'); } });
+  document.addEventListener('drop', function(e) {
+    e.preventDefault();
+    document.body.classList.remove('over');
+    open(Array.from(e.dataTransfer.files));
+  });
+})();
+</script>

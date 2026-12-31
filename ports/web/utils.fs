@@ -32,6 +32,11 @@ JSWORD: web-fetch-start { a n }
   var name = GetString(a, n);
   // the files beside the page are flat: a name that goes up a folder is looked for there
   if (name.indexOf('../') === 0) { name = name.slice(name.lastIndexOf('/') + 1); }
+  // run.html (play.html) serves the files dropped on it
+  if (window.lugHost) {
+    window.lugHost.fetch(GetString(a, n)).then(function(d) { f.data = d; f.done = true; });
+    return;
+  }
   fetch(name).then(function(r) {
     if (!r.ok) { throw new Error(r.status); }
     return r.arrayBuffer();
@@ -49,13 +54,17 @@ JSWORD: web-fetched-length { -- n }
 JSWORD: web-fetched-copy { a }
   u8.set(context.fetched.data, a);
 ~
+JSWORD: web-fetch-end { }
+  if (window.lugHost) { window.lugHost.end(); }
+~
 also forth definitions previous   ( include is a word of forth )
 : included { a n -- }
   a n web-fetch-start   begin yield web-fetched? until
   web-fetched-length { len }
   len 0< if ." include: no file " a n type cr -38 throw then
   here { buf } len allot   buf web-fetched-copy
-  buf len ['] evaluate with-layers ;   \ a file runs with every layer, as on posix
+  buf len ['] evaluate with-layers   \ a file runs with every layer, as on posix
+  web-fetch-end ;
 : include ( "name" -- )   bl parse included ;
 web definitions
 

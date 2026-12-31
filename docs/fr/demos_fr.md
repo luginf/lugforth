@@ -5,6 +5,12 @@ Tout tourne dans le navigateur, sans rien installer. Voir aussi la
 [lugforth-tiny](demo/tiny.html), un Forth sur 8 primitives (le départ
 prend quelques secondes).
 
+## Vos propres programmes
+
+* [Exécuter un programme](demo/play.html) : déposez un fichier `.fs` ou un
+  conteneur `.lug` sur la page, il s'exécute dans le navigateur (rien
+  n'est envoyé)
+
 ## Jeux et jouets
 
 * [Casse-briques](demo/gfx_breakout.html)
