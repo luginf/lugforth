@@ -3726,6 +3726,21 @@ The release workflow (job `release`) makes
 `lugforth.lug` with that script and attaches it (2026.12.31.1; before
 that name, `lugforth-VERSION-examples.lug`).
 
+### SDL menu and list editor (2026.12.31.3)
+
+`main.fs` tries `menu_gfx.fs` (under `catch`), then the terminal menu:
+no `DISPLAY`/`WAYLAND_DISPLAY` on Linux, no SDL2, or a driver that shows
+nothing (SDL takes `offscreen` when the X server does not answer, and
+the menu would wait unseen). It draws with `graphics/small_font.fs` (no
+SDL_ttf; capitals only) and closes its window while a program runs.
+`catalogue.fs` reads and rewrites `catalogue.txt` (a line off is
+`#kind|...`; the other bytes are kept); `catalogue_edit.fs` is the
+terminal front. Removing deletes, inside a `.lug` only, the files of the
+entry (fields 2 and 5) that no other entry and no non-comment line of
+another source names (`*_tests.fs` not counted); what they `include` is
+left. Tried by hand on Linux (Xvfb) and under wine. Not tried: macOS,
+Haiku, a real Windows, a tty.
+
 ### A container with the binary's name (2026.12.31.1)
 
 `ports/posix/autoboot.fs` (`own-lug-check`, first thing of `autoexec`, on

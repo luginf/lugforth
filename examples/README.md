@@ -2,10 +2,13 @@
 
 ## The launcher
 
-`lugforth examples/main.fs` lists the programs in a menu in the terminal and starts each one in a lugforth of its own
-(Linux; macOS not tried; `bye` or Esc comes back to the menu). `lugforth --gui` in front runs the menu in the SDL console, and the menu has an entry that opens that console.
+`lugforth examples/main.fs` lists the programs in a menu in an SDL2 window (in the terminal without SDL2 or a display,
+or with `--text`) and starts each one in a lugforth of its own (Linux and Windows; macOS not tried). `lugforth --gui` in
+front runs the terminal menu in the SDL console, and the menu has an entry that opens that console. E in the window, or
+`--edit` in a terminal, turns programs off and on and removes them (`catalogue_edit.fs`; removing from a `.lug` also takes
+out the files only that program uses).
 The list is `catalogue.txt`, one line per program
-(`kind|path|title|start words`): a new program goes there. `sh tools/make_examples_lug.sh` packs the examples and the
+(`kind|path|title|start words`, `#kind|...` for one turned off): a new program goes there. `sh tools/make_examples_lug.sh` packs the examples and the
 launcher into one file, `out/lugforth.lug`, run with `lugforth lugforth.lug`, or by `lugforth` alone when the file is beside it. It holds only the files git
 knows, so without the soundfont (the music then uses the plain synthesizer). Each program still needs its library (SDL2,
 OpenGL ES, `liblugiup.so` for the native windows). The 3D programs, the roguelike and the random tunes also need the

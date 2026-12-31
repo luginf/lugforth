@@ -11,7 +11,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.31.2
+Lugforth v2026.12.31.3
 =:;============>>
 type 'info' for help
  ok
@@ -585,14 +585,25 @@ release and start `lugforth` with no argument, or run
 lugforth lugforth.lug
 ```
 
-`lugforth --gui` (or `lugforth --gui lugforth.lug`) runs the same menu in
-the SDL console. With the file beside it, `lugforth --no-lug` gives the
+The menu opens in an SDL2 window: the kinds at the left, their programs
+at the right, with the mouse or the arrows, Enter to start, Esc to leave.
+Without SDL2 or a display it is drawn in the terminal; `--text` asks for
+that one:
+
+```
+lugforth lugforth.lug --text
+```
+
+`lugforth --gui` (or `lugforth --gui lugforth.lug`) runs the menu of the
+terminal in the SDL console. With the file beside it, `lugforth --no-lug` gives the
 prompt back.
 
-A menu in the terminal lists the programs by kind: games (terminal, SDL2
-window, native window, 3D), graphics, music, stories, tools and the
-lessons. A number starts one, `bye` or Esc comes back to the menu, `q`
-leaves. From the source tree the same menu is `lugforth
+The programs are listed by kind: games (terminal, SDL2 window, native
+window, 3D), graphics, music, stories, tools and the lessons. Closing a
+program comes back to the menu. A terminal program opens in a window of
+its own; those that take an argument or start words run in the terminal
+the menu was started from, and need one. In the terminal menu, a number
+starts a program and `q` leaves. From the source tree the same menu is `lugforth
 examples/main.fs`, and `sh tools/make_examples_lug.sh` makes the file in
 `out/`. It is made for Linux. Under Windows it was tried under wine
 only, with the `-mingw` zip of the release (not the other one): run
@@ -612,6 +623,21 @@ the `ui` words). The soundfont of the music examples is not in the file.
 
 The list is `catalogue.txt`, one line per program; its header says the
 fields. A program added to the examples takes a line there.
+
+To turn programs off and on, or take them out, press E in the window (or
+click Edit): a click or space switches a program, Del or "remove" takes
+it out after a question. In a terminal, `e` in the menu does the same, or
+
+```
+lugforth lugforth.lug --edit
+```
+
+A program turned off stays in the file and can be turned on again. A
+removed one loses its line and, in a `.lug`, the files that only it uses:
+a file that another entry or another source names is kept, and the
+terminal says which. This cannot be undone, so keep a copy of the
+`.lug`. The files a removed program loaded are not looked for. From the
+source tree only the line is removed.
 
 ## 9. When it goes wrong
 

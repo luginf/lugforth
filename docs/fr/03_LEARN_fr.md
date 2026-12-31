@@ -12,7 +12,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite:
 
 ```
-Lugforth v2026.12.31.2
+Lugforth v2026.12.31.3
 =:;============>>
 type 'info' for help
  ok
@@ -613,14 +613,26 @@ version et lancez `lugforth` sans argument, ou bien
 lugforth lugforth.lug
 ```
 
-`lugforth --gui` (ou `lugforth --gui lugforth.lug`) ouvre le même menu
-dans la console SDL. Quand le fichier est à côté, `lugforth --no-lug`
+Le menu s'ouvre dans une fenêtre SDL2 : les genres à gauche, leurs
+programmes à droite, à la souris ou aux flèches, Entrée pour lancer,
+Échap pour quitter. Sans SDL2 ni écran, il est affiché dans le terminal ;
+`--text` le demande :
+
+```
+lugforth lugforth.lug --text
+```
+
+`lugforth --gui` (ou `lugforth --gui lugforth.lug`) ouvre le menu du
+terminal dans la console SDL. Quand le fichier est à côté, `lugforth --no-lug`
 redonne l'invite.
 
-Un menu dans le terminal range les programmes par genre : jeux (terminal,
-fenêtre SDL2, fenêtre native, 3D), graphisme, musique, histoires, outils
-et les leçons. Un nombre en démarre un, `bye` ou Échap revient au menu,
-`q` quitte. Depuis les sources, le même menu est `lugforth
+Les programmes sont rangés par genre : jeux (terminal, fenêtre SDL2,
+fenêtre native, 3D), graphisme, musique, histoires, outils et les leçons.
+Fermer un programme revient au menu. Un programme de terminal s'ouvre
+dans sa propre fenêtre ; ceux qui prennent un argument ou des mots de
+démarrage tournent dans le terminal d'où le menu a été lancé, et il en
+faut un. Dans le menu du terminal, un nombre lance un programme et `q`
+quitte. Depuis les sources, le même menu est `lugforth
 examples/main.fs`, et `sh tools/make_examples_lug.sh` fabrique le fichier
 dans `out/`. Il est fait pour Linux. Sous Windows il n'a été essayé
 qu'avec wine, avec le zip `-mingw` de la version (pas l'autre) : lancez
@@ -641,6 +653,22 @@ sons des exemples de musique n'est pas dans le fichier.
 
 La liste est `catalogue.txt`, une ligne par programme ; son en-tête dit
 les champs. Un programme ajouté aux exemples y prend une ligne.
+
+Pour désactiver, réactiver ou retirer des programmes, tapez E dans la
+fenêtre (ou cliquez sur Edit) : un clic ou espace bascule un programme,
+Suppr ou « remove » le retire après une question. Dans un terminal, `e`
+dans le menu fait de même, ou bien
+
+```
+lugforth lugforth.lug --edit
+```
+
+Un programme désactivé reste dans le fichier et peut être réactivé. Un
+programme retiré perd sa ligne et, dans un `.lug`, les fichiers que lui
+seul utilise : un fichier qu'une autre entrée ou une autre source nomme
+est gardé, et le terminal dit lesquels. C'est sans retour : gardez une
+copie du `.lug`. Les fichiers que chargeait le programme retiré ne sont
+pas recherchés. Depuis les sources, seule la ligne est retirée.
 
 ## 9. Quand ça tourne mal
 

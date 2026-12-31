@@ -18,7 +18,7 @@ while IFS= read -r f; do
   cp "$f" "$d"
 done
 # the launcher and its list, committed or not
-cp examples/main.fs examples/catalogue.txt "$tmp"/
+cp examples/main.fs examples/catalogue*.fs examples/menu_gfx.fs examples/catalogue.txt "$tmp"/
 cp LICENSE NOTICE "$tmp"/
 # each file the catalogue names must be there (the paths of field 2, field 5)
 missing=$(grep -E '^[a-z]+\|' "$tmp"/catalogue.txt | awk -F'|' '{ print $2; print $5 }' |

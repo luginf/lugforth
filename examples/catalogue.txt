@@ -7,6 +7,8 @@
 # start: Forth words run after it, when loading it does not start it.
 # file: given to the program as its argument (only without start words).
 # A line in [brackets] starts a group. A new program: add its line here.
+# A line that starts with # stuck to its kind (#gfx|...) is turned off: not in the menu.
+# The launcher turns lines off and on and removes them (lugforth lugforth.lug --edit).
 [Games in a window]
 gfx|games/gfx_2048.fs|2048
 gfx|games/gfx_breakout.fs|Breakout
