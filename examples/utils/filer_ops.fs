@@ -25,6 +25,14 @@
 \                                   all it holds
 \   fo-mkdir ( a n -- f )           fo-inside? ( a n dir n -- f )  the path a n is dir or in it
 \ Folders go down 14 levels at most, paths up to 790 characters.
+\ A name.lug or name.zip is a folder too (common/vfs.fs): its files are read, written, copied and
+\ deleted like any other; the file itself is copied as a file, never unpacked. An encrypted
+\ or zip64 archive can be listed, not changed.
+\   fo-lug? ( a n -- f )         a real file that is a container
+\   fo-in-lug? ( a n -- f )      a path inside one (no other program can see it)
+\   fo-size ( a n -- u )         the bytes of a file
+\   fo-cd ( a n -- f )           the current folder, a container too
+\   fo-here ( -- a n )           the current folder
 
 also posix
 z" mkdir" 2 sysfunc fo-sys-mkdir
@@ -40,6 +48,40 @@ create fo-tp 1000 allot   0 value fo-tp#
 create fo-nbuf 300 allot
 create fo-cbuf 32768 allot
 0 value fo-in   0 value fo-out   0 value fo-ok
+
+[defined] internals [if] also internals [then]
+[defined] vfs-abs 0= [if]   \ a lugforth older than the containers: folders only
+also posix z" chdir" 1 sysfunc vfs-sys-chdir1 previous
+: vfs-abs ( a n -- a n ) ;   : vfs-path? ( a n -- f ) 2drop 0 ;   : vfs-lug? ( a n -- f ) 2drop 0 ;
+: vfs-dir? ( dh -- f ) drop 0 ;   : vfs-last-dir? ( dh -- f ) drop 0 ;   : vfs-mkdir ( a n -- ) 2drop ;
+variable vfs-cwd#   create vfs-cwd 1 allot
+: vfs-cd ( a n -- )   s>z vfs-sys-chdir1 throw ;
+also posix z" getcwd" 2 sysfunc vfs-sys-getcwd previous
+create vfs-here-buf 1000 allot
+: vfs-here ( -- a n )   vfs-here-buf 990 vfs-sys-getcwd drop vfs-here-buf z>s ;
+[then]
+: fo-in-lug? ( a n -- f )   vfs-abs vfs-path? ;
+: fo-lug? ( a n -- f )
+   2dup vfs-lug? 0= if 2drop 0 exit then
+   2dup fo-in-lug? if 2drop 0 exit then
+   open-dir if drop 0 exit then
+   dup vfs-dir? swap close-dir drop ;
+: fo-virtual? ( dh -- f )   vfs-dir? ;   \ the handle of a folder inside an archive
+: fo-last-dir? ( dh -- f )   vfs-last-dir? ;
+: fo-cd ( a n -- f )   ['] vfs-cd catch if 2drop 0 else -1 then ;
+: fo-here ( -- a n )   vfs-cwd# @ if vfs-cwd vfs-cwd# @ else vfs-here then ;
+[defined] zp-exact [if]
+: fo-entry-size ( c cn e en -- u )   \ from the directory of the zip: nothing is inflated
+   2swap zp-open 0= if 2drop 0 exit then
+   lib-wanted 2!  -1 zp-exact !  zp-find 0 zp-exact !
+   if zp-ent @ 24 + zp-u32 else 0 then  zp-close ;
+[then]
+: fo-size ( a n -- u )
+[defined] fo-entry-size [if]
+   2dup vfs-abs vfs-split if fo-entry-size >r 2drop r> exit then
+[then]
+   r/o open-file if drop 0 exit then
+   dup file-size if 2drop 0 else drop then  swap close-file drop ;
 
 : fo-folder? ( a n -- f )   open-dir if drop 0 else close-dir drop -1 then ;
 : fo-exists? ( a n -- f )   2dup file-status nip 0= >r  fo-folder? r> or ;
@@ -81,10 +123,13 @@ create fo-cbuf 32768 allot
      if drop 0 to fo-ok 0
      else dup 0> if fo-cbuf swap fo-out write-file if 0 to fo-ok then fo-ok else drop 0 then then
    0= until
-   fo-in close-file drop  fo-out close-file drop  fo-ok ;
-: fo-mkdir-dp ( -- f )   fo-dp drop 493 fo-sys-mkdir 0=  fo-dp fo-folder? or ;
+   fo-in close-file drop  fo-out close-file if 0 to fo-ok then  fo-ok ;   \ a .lug is written there
+: fo-mkdir-dp ( -- f )
+   fo-dp fo-in-lug? if fo-dp ['] vfs-mkdir catch if 2drop then
+   else fo-dp drop 493 fo-sys-mkdir drop then
+   fo-dp fo-folder? ;
 : fo-copy-node ( -- f )
-   fo-sp fo-folder? 0= if fo-copy-file exit then
+   fo-sp fo-lug?  fo-sp fo-folder? 0= or if fo-copy-file exit then
    fo-mkdir-dp 0= if 0 exit then
    fo-sp open-dir if drop 0 exit then
    -1 swap                                     ( ok dh )
@@ -103,6 +148,9 @@ create fo-cbuf 32768 allot
        255 min >r fo-nbuf r@ cmove  close-dir drop  fo-nbuf r> exit
      then
    repeat 2drop close-dir drop 0 0 ;
+: fo-rmdir-sp ( -- f )   \ the emptied folder fo-sp; in a .lug it is an entry name/, when there is one
+   fo-sp fo-in-lug? 0= if fo-sp drop fo-sys-rmdir 0= exit then
+   fo-sp s" " fo-join delete-file drop  fo-sp fo-folder? 0= ;   \ dir n "" fo-join: dir/
 : fo-delete-node ( -- f )
    fo-sp delete-file 0= if -1 exit then          \ a file, or a link: never what it points to
    fo-sp fo-folder? 0= if 0 exit then
@@ -111,13 +159,15 @@ create fo-cbuf 32768 allot
      1 +to fo-d  recurse  -1 +to fo-d
      0= if 0 exit then
    repeat 2drop
-   fo-sp drop fo-sys-rmdir 0= ;
+   fo-rmdir-sp ;
 
 : fo-copy ( src n dst n -- f )   fo-start 0= if 0 exit then  fo-copy-node ;
 : fo-delete ( a n -- f )   2dup 2dup fo-start >r 2drop r> 0= if 0 exit then  fo-delete-node ;
 : fo-mkdir ( a n -- f )   2dup 2dup fo-start >r 2drop r> 0= if 0 exit then  fo-mkdir-dp ;
 : fo-move ( src n dst n -- f )
    2over 2over fo-start 0= if 2drop 2drop 0 exit then
-   rename-file 0= if -1 exit then
+   fo-sp fo-in-lug?  fo-dp fo-in-lug? or   \ in a .lug there is no rename: copy, then delete
+   if 2drop 2drop else rename-file 0= if -1 exit then then
    fo-copy-node 0= if 0 exit then
    fo-delete-node ;
+[defined] internals [if] previous [then]

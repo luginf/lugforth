@@ -260,13 +260,28 @@ create game-text 16 chars allot
 : draw-board ( -- )
    board-x 2*  board-y 2*  sq-size 2*  art-frame
    3 0 do 8 0 do i j on-board? if i j draw-square then loop loop ;
+: centred ( a n x y -- )   >r over 4 * - r> say ;
+: pbox ( x y w h -- )   2* >r 2* >r 2* swap 2* swap r> r> box ;
+: ask-x ( -- n )   scr-w 2/ ;
+: ask-y ( -- n )   scr-h 2/ ;
+: draw-question ( -- )   \ over the board: yes or no
+   asking 0= if exit then
+   head-col color  ask-x 114 -  ask-y 42 -  228 84 pbox
+   bg-col color    ask-x 112 -  ask-y 40 -  224 80 pbox
+   head-col color  2 to tscale  question ask-x ask-y 28 - centred
+   dim-col color   ask-x 92 -  ask-y 76 28 pbox   ask-x 16 +  ask-y 76 28 pbox
+   bg-col color    s" YES" ask-x 54 -  ask-y 9 +  centred   s" NO" ask-x 54 +  ask-y 9 +  centred ;
+: question-click {: x y :}   ( x y -- )   \ elsewhere: the question stays
+   y ask-y < y ask-y 28 + > or if exit then
+   x ask-x 92 - < 0=  x ask-x 16 - > 0=  and if -1 answer exit then
+   x ask-x 16 + < 0=  x ask-x 92 + > 0=  and if 0 answer then ;
 : draw-all ( -- )
    0 to dirty
    showing if draw-rules exit then
    bg-col color cls
    draw-board  1 draw-boxes  -1 draw-boxes
    1 draw-pieces  -1 draw-pieces  draw-last  draw-lights
-   draw-dice  draw-status  draw-lost  draw-panel  flip ;
+   draw-dice  draw-status  draw-lost  draw-panel  draw-question  flip ;
 
 ( ---- Sounds ---- )
 : end-sound ( -- )
@@ -284,7 +299,7 @@ create game-text 16 chars allot
    endcase
    outcome if end-sound then ;
 ' gfx-moved is moved
-: gfx-changed ( -- )   -1 to dirty  0 to due ;
+: gfx-changed ( -- )   asking if 0 to showing then  -1 to dirty  0 to due ;
 ' gfx-changed is changed
 
 ( ---- Keys and the mouse ---- )
@@ -308,17 +323,17 @@ create was 256 allot   was 256 erase
 : panel-key ( k -- )   \ the key line k of the panel
    case
      0 of human-roll endof
-     1 of restart endof
+     1 of ask-new endof
      2 of take-back endof
-     3 of change-sides endof
-     4 of two-players endof
+     3 of ask-sides endof
+     4 of ask-two endof
      5 of next-level endof
      6 of flip-hints endof
      7 of show-rules endof
      8 of other-board endof
      9 of turn-board endof
      10 of mirror-board endof
-     11 of next-rules endof
+     11 of ask-next-rules endof
      13 of next-level endof   \ upright only: the level itself
    endcase ;
 : panel-click {: x y | row :}
@@ -339,6 +354,12 @@ create was 256 allot   was 256 erase
    sx sy cell-at to row to col
    col 8 <  row 3 < and  if col row click-cell then ;
 : handle-keys ( -- )
+   asking if   \ only the answer is heard
+      [char] y just if -1 answer exit then
+      [char] n just if 0 answer exit then
+      LEFT-BUTTON just if mouse-x 2/ mouse-y 2/ question-click then
+      exit
+   then
    showing if
       [char] r just  32 just or  LEFT-BUTTON just or
       if next-page then exit
@@ -346,13 +367,13 @@ create was 256 allot   was 256 erase
    [char] r just if show-rules then
    [char] h just if flip-hints then
    [char] b just if other-board then
-   [char] g just if next-rules then
+   [char] g just if ask-next-rules then
    [char] p just if turn-board then
    [char] m just if mirror-board then
-   [char] n just if restart then
+   [char] n just if ask-new then
    [char] u just if take-back then
-   [char] f just if change-sides then
-   [char] t just if two-players then
+   [char] f just if ask-sides then
+   [char] t just if ask-two then
    5 1 do [char] 0 i + just if i to level -1 to dirty then loop
    32 just if human-roll then
    LEFT-BUTTON just if mouse-x 2/ mouse-y 2/ click-at then ;
@@ -364,7 +385,10 @@ create was 256 allot   was 256 erase
 0 value drawn-at
 : ur-frame ( -- )
    events
-   key-esc pressed? if showing if 0 to showing -1 to dirty 300 delay else quit! then then
+   key-esc pressed? if
+      asking if 0 answer 300 delay else
+      showing if 0 to showing -1 to dirty 300 delay else quit! then then
+   then
    handle-keys  ur-tick
    dirty  ms-ticks drawn-at - 1000 >=  or   \ each second too: a window resized
    if draw-all  ms-ticks to drawn-at else 20 delay then ;

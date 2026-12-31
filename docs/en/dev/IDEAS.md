@@ -835,3 +835,11 @@ launcher falls back to the terminal with a bare binary); the two lists
 of `lib/` files of the Windows packages in `release.yml`; the copies of
 `ports/web/BUILD`, and check that `lib-needs` finds them on the web (not
 looked at); the docs.
+
+## Writing a .lug or .zip through a temporary file (noted 2026-12-31)
+
+Not done: `common/lug.fs` rewrites the archive in place and keeps the old
+bytes in `name.saving` meanwhile (2026.12.31.10). A rename would need the
+permissions, the symbolic links and Windows looked after. Still open: no
+`fsync`, so a power cut may lose both; a folder deleted in an archive
+rewrites it once per file (slow on a large one).

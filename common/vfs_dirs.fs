@@ -42,7 +42,7 @@ previous
 \ cells of a folder handle: 0 next, 1 the names (one per line), 2 their size, 3 the place of the next one, 4 the last one was a folder
 0 value vfs-dirs
 : vfs-dir? ( dh -- f )   vfs-dirs if vfs-dirs begin 2dup <> over and while @ repeat nip 0<> else drop 0 then ;
-: vfs-lug? ( a n -- f )   dup 4 < if 2drop 0 exit then  + 4 - 4 s" .lug" compare 0= ;
+: vfs-lug? ( a n -- f )   dup 4 < if 2drop 0 exit then  + 4 - vfs-ext? ;   ( .lug or .zip )
 : vfs-newdir ( a n -- dh )   ( the names a n )
    5 cells allocate throw >r
    vfs-dirs r@ !  r@ to vfs-dirs   r@ 2 cells + !  r@ cell+ !  0 r@ 3 cells + !  0 r@ 4 cells + !  r> ;

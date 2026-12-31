@@ -13,8 +13,8 @@
 \ See the License for the specific language governing permissions and
 \ limitations under the License.
 
-( Project containers as folders: the files. A path with name.lug/ in it is a file inside the zip
-  name.lug: open-file, create-file, read-file, write-file, close-file, file-size, file-position,
+( Project containers as folders: the files. A path with name.lug/ or name.zip/ in it is a file
+  inside that zip: open-file, create-file, read-file, write-file, close-file, file-size, file-position,
   reposition-file, resize-file, flush-file, delete-file and rename-file take it like any other
   path, so include, needs, the editors and every program that works with files see the container
   as a folder. A file opened there is a buffer in memory: it goes back into the zip at close-file
@@ -32,6 +32,9 @@ create vfs-prog 4200 allot   variable vfs-prog#   ( the container of the program
 defer vfs-get ( c cn e en -- a n f )   ( the bytes of an entry, in a buffer made by allocate, one more byte than a n: true when it is there )
 defer vfs-put ( d dn e en c cn -- )    ( makes the text d dn the entry e en of the container c cn )
 defer vfs-del ( e en c cn -- f )       ( takes an entry out of the container: true when it was there )
+defer vfs-private ( a n -- )           ( the file a n is for its owner only, where the system can )
+: vfs-no-private ( a n -- )   2drop ;
+' vfs-no-private is vfs-private
 : vfs-no-get ( c cn e en -- a n f )   2drop 2drop 0 0 0 ;
 : vfs-no-put ( d dn e en c cn -- )   2drop 2drop 2drop ;
 : vfs-no-del ( e en c cn -- f )   2drop 2drop 0 ;
@@ -44,14 +47,16 @@ defer vfs-list ( c cn d dn -- a n f )  ( the names in the folder d of the contai
 0 value vfs-backslash   ( Windows: \ separates too, and C: begins an absolute path )
 0 value vfs-dir-slash   ( read-dir gives a folder as name/: Windows and the boards )
 : vfs-sep? ( c -- f )   dup [char] / = swap 92 = vfs-backslash and or ;
+: vfs-ext? ( a -- f )   \ the four characters at a are .lug or .zip, in any case
+   dup c@ [char] . <> if drop 0 exit then
+   dup 1+ c@ 32 or 16 lshift  over 2 + c@ 32 or 8 lshift or  swap 3 + c@ 32 or or
+   dup $6c7567 = swap $7a6970 = or ;
 : vfs-split ( a n -- c cn e en true | false )   ( the container and the entry of a path, as name.lug/entry )
    0 { a n k }
    begin k 5 + n <= while
-      a k + c@ [char] . = if
-         a k + 4 s" .lug" compare 0= a k 4 + + c@ vfs-sep? and if
-            a k 4 + a k 5 + + n k - 5 - -1 exit
-         then
-      then
+      a k + vfs-ext? if a k 4 + + c@ vfs-sep? if
+         a k 4 + a k 5 + + n k - 5 - -1 exit
+      then then
       1 +to k
    repeat 0 ;
 : vfs-path? ( a n -- f )   vfs-split if 2drop 2drop -1 else 0 then ;
@@ -228,7 +233,8 @@ create vfs-blk 4096 allot
    2>r 2dup vfs-old 2!  r/o open-file ?dup if nip 2r> 2drop exit then vfs-f !
    2r> w/o create-file ?dup if nip vfs-f @ close-file drop exit then vfs-t !
    vfs-f @ vfs-t @ vfs-copy-fids
-   vfs-f @ close-file drop  vfs-t @ close-file drop
+   vfs-f @ close-file drop  vfs-t @ close-file   ( ior-of-the-copy ior-of-the-close )
+   over if drop else nip then   \ an archive is written at the close: keep the old one if that fails
    ?dup if exit then  vfs-old 2@ delete-file ;
 
 forth definitions internals

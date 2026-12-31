@@ -91,7 +91,7 @@ app Termux:GUI (from the same shop as Termux). `install.sh` builds
 `liblugtermux.so` (`lugtermux.c`) into `$PREFIX/lib`, where `ui` finds
 it. The programs are those of the other systems, unchanged:
 
-    lugforth-games            # the list of the seven games in windows
+    lugforth-games            # the list of the nine games in windows
     cd examples/games/reversi && lugforth ui_reversi.fs
 
 `lugforth-games` is `examples/games/ui_games.fs`, which `install.sh`

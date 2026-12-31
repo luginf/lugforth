@@ -1,15 +1,15 @@
 # Les mots fondamentaux par l'exemple
 
 Le Forth s'apprend en essayant. Chaque exemple ci-dessous tient sur une
-ligne: tapez-la après l'invite `>` et Lugforth répond sur la ligne
+ligne : tapez-la après l'invite `>` et Lugforth répond sur la ligne
 suivante (les réponses montrées viennent d'une vraie exécution). Ce qui
 suit `\` n'est qu'un commentaire pour vous. Changez un nombre,
-échangez deux mots, cassez tout: la pile ne mord pas.
+échangez deux mots, cassez tout : la pile ne mord pas.
 
 ## La pile
 
 Chaque mot prend ses arguments sur la pile et y laisse ses résultats.
-`.s` montre toute la pile sans la modifier: le nombre entre `<>` est le
+`.s` montre toute la pile sans la modifier : le nombre entre `<>` est le
 nombre d'éléments, le sommet est à droite.
 
 ```
@@ -150,11 +150,11 @@ vrai et `0` pour faux, c'est pourquoi `if` et `and` s'en servent.
 FF
 ```
 
-## Mémoire: variables, constantes, tables
+## Mémoire (variables, constantes, tables)
 
-Une variable donne l'adresse d'une cellule; `@` la lit, `!` l'écrit. Une
-constante ou une valeur donne le nombre lui-même. `create` donne un nom
-à la mémoire libre suivante, et `,` y range un nombre.
+Une variable donne l'adresse d'une cellule ; `@` la lit, `!` l'écrit.
+Une constante ou une valeur donne le nombre lui-même. `create` donne un
+nom à la mémoire libre suivante, et `,` y range un nombre.
 
 ```
 > variable v  5 v !  v @ .                \ ! range, @ lit
@@ -189,8 +189,8 @@ constante ou une valeur donne le nombre lui-même. `create` donne un nom
 
 ## Décisions et boucles
 
-Ces mots s'emploient dans une définition. `if` consomme un indicateur;
-`do` prend la limite et le départ; `i` est le compteur de boucle.
+Ces mots s'emploient dans une définition. `if` consomme un indicateur ;
+`do` prend la limite et le départ ; `i` est le compteur de boucle.
 
 ```
 \ if ... else ... then, imbriqués
@@ -272,7 +272,7 @@ abc
 ## Nombres à virgule flottante
 
 Les nombres réels ont leur propre pile. Un nombre est réel s'il porte un
-`e`: `2e`, `1.5e`. `s>f` convertit un entier, `f>s` revient, et `f.`
+`e` : `2e`, `1.5e`. `s>f` convertit un entier, `f>s` revient, et `f.`
 affiche.
 
 ```
@@ -295,7 +295,7 @@ affiche.
 
 ## Fabriquer vos propres mots
 
-Une définition n'est qu'un début: le Forth permet de créer de nouvelles
+Une définition n'est qu'un début : le Forth permet de créer de nouvelles
 sortes de mots, de choisir un comportement plus tard, ou d'écrire des
 mots qui écrivent du code.
 
@@ -338,7 +338,7 @@ yes
 
 ## Regarder à l'intérieur
 
-Le Forth est ouvert: on peut demander comment un mot est fait et
+Le Forth est ouvert : on peut demander comment un mot est fait et
 regarder la mémoire.
 
 ```
@@ -358,5 +358,5 @@ regarder la mémoire.
 Chaque mot du système, avec son effet sur la pile, est dans le chapitre
 *Les mots de Lugforth*. `see nom` montre comment un mot est défini, et
 `words` liste les mots utilisables. D'autres exemples, dans le même
-esprit, se trouvent dans *Forth is Fun*:
+esprit, se trouvent dans *Forth is Fun* :
 <https://gitlab.com/garvalf/forth-is-fun/>.

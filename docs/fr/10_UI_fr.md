@@ -1,4 +1,4 @@
-# Fenêtres natives: les mots `ui`
+# Fenêtres natives, les mots `ui`
 
 *Traduction française de [docs/en/10_UI.md](../en/10_UI.md).*
 
@@ -8,30 +8,31 @@ sélecteur de fichier du système, pour de petits programmes. Linux
 navigateur"). Pas dans les binaires statiques (ils ne peuvent pas ouvrir
 de bibliothèque).
 
-Le travail est fait par une bibliothèque, ouverte quand on tape `ui`:
+Le travail est fait par une bibliothèque, ouverte quand on tape `ui` :
 rien de tout cela n'est dans `lugforth`. Il y en a deux, avec les mêmes
-mots:
+mots :
 
-* `out/iup/liblugiup.so`, Linux et Haiku (`liblugiup.dll` sous Windows):
-  [IUP](https://github.com/gen2brain/iup-go) (la bibliothèque C du
-  projet iup-go, licence MIT) et un petit relais, `ports/iup/lugiup.c`.
-* `out/haiku/liblughaiku.so`, Haiku seulement: écrite avec l'Interface
+* `out/iup/liblugiup.so`, Linux et Haiku (`liblugiup.dll` sous
+  Windows) : [IUP](https://github.com/gen2brain/iup-go) (la bibliothèque
+  C du projet iup-go, licence MIT) et un petit relais,
+  `ports/iup/lugiup.c`.
+* `out/haiku/liblughaiku.so`, Haiku seulement : écrite avec l'Interface
   Kit (`ports/haiku/lughaiku.cpp`), rien à télécharger.
 
 Sous Android, `ports/android/build_iup_apk.sh` construit un APK à part
 où lugforth, IUP avec son pilote Android et le relais forment une seule
-bibliothèque: les programmes `ui` tournent dans des widgets Android
+bibliothèque : les programmes `ui` tournent dans des widgets Android
 natifs, choisis dans une liste (voir ports/android/README.md).
 
 Dans Termux, sous Android aussi, la bibliothèque est `liblugtermux.so`
-(`ports/termux/lugtermux.c`), que `ports/termux/install.sh` compile; elle
+(`ports/termux/lugtermux.c`), que `ports/termux/install.sh` compile ; elle
 affiche avec l'app Termux:GUI. Ce qui change là est dans
-ports/termux/README.md: pas de `ui-area[` (pas de bureau), pas de
+ports/termux/README.md : pas de `ui-area[` (pas de bureau), pas de
 touches, pas de gras.
 
 ## Compiler la bibliothèque
 
-La version web n'en a pas besoin: ses mots sont dans `lugforth.js`.
+La version web n'en a pas besoin : ses mots sont dans `lugforth.js`.
 
 ```sh
 make -C ports/iup         # télécharge IUP à une version fixe, une fois, et compile
@@ -43,12 +44,12 @@ make -C ports/haiku package   # Haiku : un .hpkg avec lugforth dedans
 ```
 
 Linux demande `g++`, `git`, `pkg-config` et les en-têtes de GTK3 (Debian,
-Ubuntu: `libgtk-3-dev`). Haiku ne demande que son compilateur et `git`.
+Ubuntu : `libgtk-3-dev`). Haiku ne demande que son compilateur et `git`.
 macOS ne demande que le compilateur de Xcode (`xcode-select --install`)
-et `git`: les fenêtres sont celles de Cocoa, le pilote d'IUP qu'iup-go
-y compile (`ports/iup/Makefile`; écrit pour macOS, pas compilé ici).
+et `git` : les fenêtres sont celles de Cocoa, le pilote d'IUP qu'iup-go
+y compile (`ports/iup/Makefile` ; écrit pour macOS, pas compilé ici).
 `make -C ports/iup GTK=1` prend GTK3 à la place (MacPorts `gtk3` ou
-Homebrew `gtk+3`, avec `pkg-config`), qui y demande un serveur X:
+Homebrew `gtk+3`, avec `pkg-config`), qui y demande un serveur X :
 XQuartz et `DISPLAY`, sinon `ui` dit "no display".
 
 Sous Haiku, `ninja posix` construit lui-même la bibliothèque native, et
@@ -61,14 +62,14 @@ système, la bibliothèque native (Haiku, Termux) avant IUP à chaque
 fois.
 
 Une bibliothèque plus ancienne que `lugforth` (celle d'un paquet plus
-ancien, par exemple) se charge quand même: un mot dont elle n'a pas la
+ancien, par exemple) se charge quand même : un mot dont elle n'a pas la
 fonction le dit quand il s'exécute (`ui: the library has no
 lug_polygon...`), et `ui-code` devient un simple `ui-textarea`.
 Recompilez la bibliothèque pour les avoir.
 
 Sous Windows les versions publiées ont `liblugiup.dll` à côté de
 `lugforth.exe`, et il n'y a rien à compiler. `ui` prend `LUGFORTH_UI`,
-ou `liblugiup.dll` là où Windows cherche: le dossier de `lugforth.exe`
+ou `liblugiup.dll` là où Windows cherche : le dossier de `lugforth.exe`
 d'abord.
 
 Sous Linux l'archive publiée et l'AppImage (depuis 2026.12.18.11) ont
@@ -104,14 +105,15 @@ les mots donnés aux boutons, menus et autres événements, jusqu'à
 `ui-quit` ou la case de fermeture. Ces mots, les *actions*, ne prennent
 et ne laissent rien.
 
-Dans une définition on écrit `['] saluer`; `' saluer` sert à l'invite et
-au premier niveau d'un fichier.
+Dans une définition on écrit `['] saluer` ; `' saluer` sert à l'invite
+et au premier niveau d'un fichier.
 
 ## Éléments
 
 Une *poignée* `w` désigne un élément, pour le lire ou le changer ensuite.
-Les éléments s'empilent en colonne; `ui-row[` ... `]ui-row` les met côte à
-côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
+Les éléments s'empilent en colonne ; `ui-row[` ... `]ui-row` les met
+côte à côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une
+ligne.
 
 | mot | pile | quoi |
 |---|---|---|
@@ -144,26 +146,26 @@ disposition de la fenêtre "Sample" d'iup-go).
 | mot | pile | rôle |
 |---|---|---|
 | `ui-frame[` | `( a n -- )` | un cadre de ce titre autour de ce qui suit, jusqu'à `]ui-frame` |
-| `ui-split[` | `( -- )` | une barre à tirer entre les deux boîtes qui suivent (`ui-col[` ... `]ui-col`), jusqu'à `]ui-split`; `ui-last` est le séparateur, `ui-value@` et `ui-value!` donnent ou fixent la largeur de la première boîte en millièmes |
-| `ui-radio[` | `( -- )` | un groupe de boutons radio, jusqu'à `]ui-radio`: un seul de ses `ui-option` est allumé à la fois |
-| `ui-option` | `( a n -- w )` | un bouton radio du groupe; `ui-value@` est vrai pour celui qui est allumé |
-| `ui-tabs[` | `( -- )` | des onglets, jusqu'à `]ui-tabs`; chaque page est `ui-tab[` ... `]ui-tab` |
-| `ui-tab[` | `( a n -- )` | une page des onglets, avec ce titre; les éléments déclarés jusqu'à `]ui-tab` sont dessus |
-| `ui-spin` | `( -- w )` | une boîte avec un nombre entier et deux flèches; `ui-value@`, `ui-value!` |
+| `ui-split[` | `( -- )` | une barre à tirer entre les deux boîtes qui suivent (`ui-col[` ... `]ui-col`), jusqu'à `]ui-split` ; `ui-last` est le séparateur, `ui-value@` et `ui-value!` donnent ou fixent la largeur de la première boîte en millièmes |
+| `ui-radio[` | `( -- )` | un groupe de boutons radio, jusqu'à `]ui-radio` : un seul de ses `ui-option` est allumé à la fois |
+| `ui-option` | `( a n -- w )` | un bouton radio du groupe ; `ui-value@` est vrai pour celui qui est allumé |
+| `ui-tabs[` | `( -- )` | des onglets, jusqu'à `]ui-tabs` ; chaque page est `ui-tab[` ... `]ui-tab` |
+| `ui-tab[` | `( a n -- )` | une page des onglets, avec ce titre ; les éléments déclarés jusqu'à `]ui-tab` sont dessus |
+| `ui-spin` | `( -- w )` | une boîte avec un nombre entier et deux flèches ; `ui-value@`, `ui-value!` |
 | `ui-spin-range!` | `( lo hi w -- )` | le plus petit et le plus grand nombre d'un `ui-spin` (0 et 100 au départ) |
-| `ui-progress` | `( -- w )` | une barre de progression de 0 à 100; `ui-value!` la fait avancer |
-| `ui-switch` | `( -- w )` | un interrupteur, allumé ou éteint comme une case (dessiné ainsi sous Windows): `ui-value@`, `ui-value!` |
+| `ui-progress` | `( -- w )` | une barre de progression de 0 à 100 ; `ui-value!` la fait avancer |
+| `ui-switch` | `( -- w )` | un interrupteur, allumé ou éteint comme une case (dessiné ainsi sous Windows) : `ui-value@`, `ui-value!` |
 | `ui-tree` | `( -- w )` | un arbre |
-| `ui-tree-add` | `( a n depth folder w -- )` | une ligne de l'arbre, dans l'ordre où elles s'affichent: la profondeur 0 est le haut, folder vrai pour une ligne qui en contient d'autres |
+| `ui-tree-add` | `( a n depth folder w -- )` | une ligne de l'arbre, dans l'ordre où elles s'affichent : la profondeur 0 est le haut, folder vrai pour une ligne qui en contient d'autres |
 | `ui-table` | `( cols -- w )` | un tableau de cols colonnes, sans ligne encore |
 | `ui-table-add` | `( w -- )` | une ligne de plus à la fin |
-| `ui-table-cell!` | `( a n row col w -- )` | le texte d'une cellule; la ligne 0 est l'en-tête; lignes et colonnes se comptent depuis 1 |
+| `ui-table-cell!` | `( a n row col w -- )` | le texte d'une cellule ; la ligne 0 est l'en-tête ; lignes et colonnes se comptent depuis 1 |
 | `ui-label-colour!` | `( rgb w -- )` | la couleur du texte d'une étiquette, `$RRGGBB` |
 | `ui-bold!` | `( w -- )` | le texte d'une étiquette ou d'un bouton en gras |
 
 Pour les onglets, l'arbre et le tableau, `ui-value@` est la page, la
 ligne ou la rangée choisie, à partir de 1 (0 pour aucune) et `ui-value!`
-en choisit une; `ui-onchange` s'exécute quand l'utilisateur en choisit
+en choisit une ; `ui-onchange` s'exécute quand l'utilisateur en choisit
 une autre. Dans un arbre, les lignes sont numérotées dans l'ordre où
 elles s'affichent, un dossier avant ce qu'il contient.
 
@@ -181,9 +183,9 @@ s" Figures" 0 -1 arbre ui-tree-add   s" triangle" 1 0 arbre ui-tree-add
 
 | mot | pile | quoi |
 |---|---|---|
-| `ui-text@` | `( w -- a n )` | le texte: le copier pour le garder |
+| `ui-text@` | `( w -- a n )` | le texte : le copier pour le garder |
 | `ui-text!` | `( a n w -- )` | le change |
-| `ui-value@` | `( w -- n )` | case: vrai ou faux; liste et choix: la ligne à partir de 1, 0 pour aucune; curseur |
+| `ui-value@` | `( w -- n )` | case : vrai ou faux ; liste et choix : la ligne à partir de 1, 0 pour aucune ; curseur |
 | `ui-value!` | `( n w -- )` | la change |
 | `ui-add` | `( a n w -- )` | une ligne de plus dans une liste ou un choix |
 | `ui-clear` | `( w -- )` | la vide |
@@ -195,17 +197,17 @@ s" Figures" 0 -1 arbre ui-tree-add   s" triangle" 1 0 arbre ui-tree-add
 |---|---|---|
 | `ui-message` | `( a n -- )` | montre un message |
 | `ui-ask` | `( a n -- f )` | une question, vrai pour Yes |
-| `ui-file-open` | `( -- a n )` | le sélecteur de fichier; n vaut 0 si annulé |
+| `ui-file-open` | `( -- a n )` | le sélecteur de fichier ; n vaut 0 si annulé |
 | `ui-file-save` | `( -- a n )` | le même, pour enregistrer |
-| `ui-text-open` | `( -- a n )` | le texte d'un fichier choisi par l'utilisateur; n vaut 0 si annulé |
-| `ui-text-save` | `( a n -- f )` | demande un nom et y écrit le texte; faux si annulé |
+| `ui-text-open` | `( -- a n )` | le texte d'un fichier choisi par l'utilisateur ; n vaut 0 si annulé |
+| `ui-text-save` | `( a n -- f )` | demande un nom et y écrit le texte ; faux si annulé |
 | `ui-screen-window` | `( f -- )` | dans le navigateur, `screen` s'ouvre dans une fenêtre de la page (voir plus bas) |
 | `ui-screen-fullscreen` | `( f -- )` | dans le navigateur, `screen` prend toute la page, et tout l'écran si le navigateur le permet |
 | `ui-screen-stop` | `( -- )` | dans le navigateur, un clic sur le dernier bouton arrête aussi l'écran qui tourne |
 | `ui-colour-ask` | `( rgb -- rgb' )` | un choix de couleur, partant de rgb ; -1 si annulé |
 
 `ui-message`, `ui-ask`, `ui-file-open`, `ui-file-save` et
-`ui-colour-ask` sont différés: un bureau les montre dans des fenêtres à
+`ui-colour-ask` sont différés : un bureau les montre dans des fenêtres à
 lui (`ui_desktop.fs` le fait, pour ses programmes aussi).
 `ui-native-message` et les autres mots `ui-native-...` restent ceux du
 système ou du navigateur.
@@ -237,14 +239,14 @@ Redemander `ui-after` pour le même mot avant son exécution la repousse. Un
 mot qui se redemande lui-même a besoin d'un `defer`.
 
 `ui-step` sert à une boucle à soi dans une action, un terminal qui
-attend une touche par exemple: les autres fenêtres restent vivantes
+attend une touche par exemple : les autres fenêtres restent vivantes
 pendant ce temps. `ui-poll` sert à une boucle qui dessine sans attendre
-(un jeu): il exécute ce qui attend et rend la main aussitôt.
+(un jeu) : il exécute ce qui attend et rend la main aussitôt.
 
 À côté des caractères, `ui-key` donne les mêmes codes sur tous les
-systèmes (ceux d'IUP): `ui-k-left`, `ui-k-right`, `ui-k-up`,
+systèmes (ceux d'IUP) : `ui-k-left`, `ui-k-right`, `ui-k-up`,
 `ui-k-down`, `ui-k-home`, `ui-k-end`, `ui-k-pgup`, `ui-k-pgdn`,
-`ui-k-del`; Ctrl avec une lettre vaut `ui-k-ctrl` combiné (`or`) avec
+`ui-k-del` ; Ctrl avec une lettre vaut `ui-k-ctrl` combiné (`or`) avec
 la lettre en capitale (`ui-k-ctrl [char] Q or`), Maj avec l'une de ces
 touches ajoute `ui-k-shift`. Entrée vaut 13, Échap 27 (IUP donne
 `K_ESC`, changé en 27 par `lugiup.c`), Tab 9, retour arrière 8.
@@ -252,9 +254,9 @@ touches ajoute `ui-k-shift`. Entrée vaut 13, Échap 27 (IUP donne
 ## Plusieurs fenêtres
 
 `ui-window` appelé pendant que `ui-run` tourne (dans une action) crée
-une autre fenêtre; `ui-run` l'affiche alors et rend la main aussitôt,
+une autre fenêtre ; `ui-run` l'affiche alors et rend la main aussitôt,
 et le premier `ui-run` obéit aux deux. Chaque fenêtre a ses éléments,
-sa toile, ses touches et sa case de fermeture; une action s'exécute
+sa toile, ses touches et sa case de fermeture ; une action s'exécute
 avec sa fenêtre courante, donc les mots de dessin et `ui-quit` vont à
 elle.
 
@@ -266,18 +268,18 @@ elle.
 | `ui-front` | `( win -- )` | au-dessus des autres, plus réduite |
 | `ui-use` | `( win -- )` | le dessin va à cette fenêtre, jusqu'au prochain événement |
 | `ui-maximize` | `( -- )` | la fenêtre en construction prend tout l'écran |
-| `ui-visible!` | `( f w -- )` | montre ou cache un élément; caché, il ne prend pas de place, et la fenêtre s'agrandit ou se réduit avec ce qu'elle montre ; sur la poignée de `ui-code`, montre ou cache la liste des mots (la zone reste) |
+| `ui-visible!` | `( f w -- )` | montre ou cache un élément ; caché, il ne prend pas de place, et la fenêtre s'agrandit ou se réduit avec ce qu'elle montre ; sur la poignée de `ui-code`, montre ou cache la liste des mots (la zone reste) |
 
 `ui-quit` dans une seconde fenêtre ne ferme qu'elle. Jusqu'à 16
 fenêtres.
 
-## Un bureau: des fenêtres dans une fenêtre
+## Un bureau, des fenêtres dans une fenêtre
 
 `ui-area[` ... `]ui-area` place une zone dans la fenêtre en
 construction. Les éléments déclarés entre les deux y vont, à l'endroit
 que leur donne `ui-move` (les icônes d'un bureau), et chaque fenêtre
 créée après est une fenêtre dans cette zone, encadrée par les éléments
-de la boîte à outils: une barre de titre qui la déplace (un double clic
+de la boîte à outils : une barre de titre qui la déplace (un double clic
 remplit la zone), des boutons qui la cachent (`ui-front` la ramène), lui
 font remplir la zone ou la ferment, un coin qui la redimensionne. Elle
 reste sur la zone, se ferme avec la fenêtre de la zone, et ses touches
@@ -285,32 +287,32 @@ et ses actions sont les siennes, comme pour les autres fenêtres.
 
 | mot | pile | quoi |
 |---|---|---|
-| `ui-area[` | `( -- )` | une zone: les fenêtres créées après sont dedans |
+| `ui-area[` | `( -- )` | une zone : les fenêtres créées après sont dedans |
 | `]ui-area` | `( -- )` | la fin de ce qui y va |
 | `ui-move` | `( x y w -- )` | un élément de la zone en x, y |
-| `ui-icon` | `( a w h ta tn xt -- )` | un bouton plat, l'image au-dessus du texte ta tn, qui exécute xt; glissé, il se déplace et xt s'exécute avec `ui-mouse-kind` = `ui-icon-moved`, `ui-mouse` sa nouvelle place |
+| `ui-icon` | `( a w h ta tn xt -- )` | un bouton plat, l'image au-dessus du texte ta tn, qui exécute xt ; glissé, il se déplace et xt s'exécute avec `ui-mouse-kind` = `ui-icon-moved`, `ui-mouse` sa nouvelle place |
 | `ui-area-colour!` | `( rgb -- )` | la couleur de la zone |
-| `ui-area-size!` | `( w h -- )` | une taille fixe de la zone, en pixels; `0 0`: elle remplit sa fenêtre (au départ) |
-| `ui-title-colour!` | `( rgb -- )` | la couleur des barres de titre des fenêtres intérieures; -1: l'habituelle |
-| `ui-picture-menu[` | `( a w h -- )` | un bouton avec une image qui ouvre un menu: ses `ui-item` suivent |
+| `ui-area-size!` | `( w h -- )` | une taille fixe de la zone, en pixels ; `0 0` : elle remplit sa fenêtre (au départ) |
+| `ui-title-colour!` | `( rgb -- )` | la couleur des barres de titre des fenêtres intérieures ; -1 : l'habituelle |
+| `ui-picture-menu[` | `( a w h -- )` | un bouton avec une image qui ouvre un menu : ses `ui-item` suivent |
 | `]ui-picture-menu` | `( -- )` | sa fin |
 
 Avec IUP les fenêtres intérieures sont faites d'éléments IUP dans la
-zone (Linux; Windows pas essayé); dans le navigateur ce sont des boîtes
-de la page à l'intérieur; sous Haiku ce sont des fenêtres sans la
-bordure du système, flottant au-dessus de la seule fenêtre de la zone,
-gardées sur sa zone et déplacées avec elle.
+zone (Linux ; Windows pas essayé) ; dans le navigateur ce sont des
+boîtes de la page à l'intérieur ; sous Haiku ce sont des fenêtres sans
+la bordure du système, flottant au-dessus de la seule fenêtre de la
+zone, gardées sur sa zone et déplacées avec elle.
 
 ## La toile
 
-Une par fenêtre. Elle commence blanche; les couleurs sont en `$RRGGBB`;
-l'origine est en haut à gauche.
+Une par fenêtre. Elle commence blanche ; les couleurs sont en
+`$RRGGBB` ; l'origine est en haut à gauche.
 
 | mot | pile | quoi |
 |---|---|---|
-| `ui-canvas` | `( w h xt -- )` | une toile de cette taille; xt s'exécute sur la souris |
+| `ui-canvas` | `( w h xt -- )` | une toile de cette taille ; xt s'exécute sur la souris |
 | `ui-mouse` | `( -- x y )` | où est la souris, dans xt |
-| `ui-mouse-kind` | `( -- n )` | `ui-down`, `ui-drag` ou `ui-up` (bouton gauche); `ui-hover` dans l'action de `ui-onhover` |
+| `ui-mouse-kind` | `( -- n )` | `ui-down`, `ui-drag` ou `ui-up` (bouton gauche) ; `ui-hover` dans l'action de `ui-onhover` |
 | `ui-onhover` | `( xt -- )` | xt s'exécute quand la souris bouge sur la toile sans bouton enfoncé : voir `ui-mouse` |
 | `ui-browse` | `( a n -- )` | ouvre une adresse web (`http`, `https`) dans le navigateur ; sur le web, et quand c'est impossible, l'affiche dans un message |
 | `ui-hand` | `( f -- )` | vrai : le pointeur sur la toile est une main, comme sur un lien ; faux : celui d'habitude |
@@ -340,7 +342,7 @@ l'origine est en haut à gauche.
 | `ui-print-scale` | `( n -- )` | la taille de `ui-print`, 1 à 8 fois |
 | `ui-erase` | `( -- )` | tout en blanc |
 | `ui-keep` | `( -- )` | garde l'image, |
-| `ui-restore` | `( -- )` | et la ramène: pour une forme en cours de tracé |
+| `ui-restore` | `( -- )` | et la ramène : pour une forme en cours de tracé |
 | `ui-pixel@` | `( x y -- rgb )` | un pixel, -1 en dehors |
 | `ui-picture-save` | `( a n -- f )` | écrit un fichier PNG |
 | `ui-picture-load` | `( a n -- f )` | lit une image en haut à gauche |
@@ -353,10 +355,10 @@ entiers), 256 au plus. La forme est remplie avec la couleur, selon la
 règle pair-impair.
 
 `ui-pixels` donne les pixels de la toile, 4 octets chacun (rouge, vert,
-bleu, opacité) depuis le haut à gauche, ligne après ligne: un programme
+bleu, opacité) depuis le haut à gauche, ligne après ligne : un programme
 qui les écrit lui-même les voit à la prochaine attente (`ui-step`,
 `ui-poll`). `ui-pixels-from` prend des pixels de la même sorte, de
-n'importe quelle taille: le bureau montre ainsi les images de `gfx`,
+n'importe quelle taille : le bureau montre ainsi les images de `gfx`,
 pour qu'on puisse agrandir ou réduire leur fenêtre.
 
 ## Une toile qui suit la fenêtre
@@ -373,46 +375,46 @@ redessine en général le tout.
 
 ## Programmes
 
-* `examples/utils/ui_convert.fs`: températures, longueurs et poids,
+* `examples/utils/ui_convert.fs` : températures, longueurs et poids,
   choisis par un menu.
-* `examples/utils/ui_widgets.fs`: un de chaque élément dans une fenêtre
+* `examples/utils/ui_widgets.fs` : un de chaque élément dans une fenêtre
   (boutons, étiquettes, cases, un interrupteur, des boutons radio, des
   boîtes de texte, une boîte de nombre, des listes, un tableau, des
   onglets, un curseur, une barre de progression, une toile, un arbre).
-* `examples/graphics/ui_draw.fs`: dessin libre, lignes, rectangles,
-  cercles; fichiers PNG ouverts et enregistrés.
-* `examples/games/pig/ui_pig.fs`: le jeu de dés du cochon.
-* `examples/games/chess/ui_chess.fs`: les échecs contre l'ordinateur,
+* `examples/graphics/ui_draw.fs` : dessin libre, lignes, rectangles,
+  cercles ; fichiers PNG ouverts et enregistrés.
+* `examples/games/pig/ui_pig.fs` : le jeu de dés du cochon.
+* `examples/games/chess/ui_chess.fs` : les échecs contre l'ordinateur,
   avec le moteur de `chess.fs` (voir `examples/games/chess/README.md`).
-* `examples/games/draughts/ui_draughts.fs`: les dames sur 10x10, règles
+* `examples/games/draughts/ui_draughts.fs` : les dames sur 10x10, règles
   françaises, contre l'ordinateur (voir son README).
-* `examples/games/qaranta/ui_qaranta.fs`: QARANTA, le jeu de Steve
+* `examples/games/qaranta/ui_qaranta.fs` : QARANTA, le jeu de Steve
   Gardner, contre l'ordinateur (voir son README).
-* `examples/utils/ui_live.fs`: Forth en direct: coller du code, "Run"
+* `examples/utils/ui_live.fs` : Forth en direct : coller du code, "Run"
   montre ce qu'il a affiché et laissé sur la pile, Load et Save un
-  fichier texte; une cartouche TIC-80 tourne comme telle. Le code est
+  fichier texte ; une cartouche TIC-80 tourne comme telle. Le code est
   en couleurs, avec à côté la liste des mots qu'il définit (`: nom`),
-  un clic y mène; "Clear window" vide le code et la sortie après une
+  un clic y mène ; "Clear window" vide le code et la sortie après une
   question. Dans le navigateur, la case "Run windowed" (cochée au
-  départ) ouvre l'écran dans une fenêtre à côté de l'éditeur;
+  départ) ouvre l'écran dans une fenêtre à côté de l'éditeur ;
   décochée, l'écran prend toute la page.
-* `examples/utils/ui_desktop.fs`: un bureau fait de ces fenêtres, à
+* `examples/utils/ui_desktop.fs` : un bureau fait de ces fenêtres, à
   l'aspect de la boîte à outils. Le logo en haut à gauche est un bouton
   avec son menu (les programmes des icônes, Lugforth live, un terminal
-  Forth, les fichiers, les réglages, Quit); la barre à côté a un bouton
+  Forth, les fichiers, les réglages, Quit) ; la barre à côté a un bouton
   par fenêtre qu'il a ouverte, un clic remet cette fenêtre au-dessus des
   autres. Ses icônes sont celles du bureau SDL (lignes `desk` de
   `lugforth.ini`), des boutons plats avec un emoji devant leur nom
-  (gardé sans lui dans l'ini, que lit aussi le bureau SDL): un clic (ou
+  (gardé sans lui dans l'ini, que lit aussi le bureau SDL) : un clic (ou
   un double clic, au choix dans les réglages) en lance une, un glisser
   la déplace (sa place est gardée). Ce qu'elles lancent s'ouvre dans une
-  fenêtre à l'intérieur du bureau: Lugforth live et les autres
+  fenêtre à l'intérieur du bureau : Lugforth live et les autres
   programmes des mots `ui`, les fichiers, les réglages, writhdeck dans
   une fenêtre de terminal (ed se tape dans la Console, il n'a pas
   d'icône ici, pas plus que le terminal Forth du bureau SDL : Console
   est la même invite), et l'écran d'un programme `gfx` (SDL dessine dans
   une fenêtre cachée, chaque `flip` copie l'image, les touches et la
-  souris de cette fenêtre vont à `gfx`; un à la fois), mis à l'échelle
+  souris de cette fenêtre vont à `gfx` ; un à la fois), mis à l'échelle
   en gardant ses proportions, pour qu'on puisse réduire ou agrandir sa
   fenêtre, et plus petit qu'un bureau de taille fixe. Console ouvre la
   console SDL (celle de `lugforth --gui`) dans une telle fenêtre aussi,
@@ -425,12 +427,12 @@ redessine en général le tout.
   icône cachée reste dans le menu du logo), gardés dans `lugforth.ini`
   avec la taille de la dernière fenêtre de terminal (`desk-bg`,
   `desk-title`, `desk-area`, `desk-term`, `desk-term-font`,
-  `desk-click`, `desk-hide`; pas gardées dans le navigateur). Messages,
+  `desk-click`, `desk-hide` ; pas gardées dans le navigateur). Messages,
   questions, le choix d'une couleur et, hors du navigateur, le choix
   d'un fichier s'ouvrent aussi dans des fenêtres du bureau, ceux de ses
-  programmes aussi. Dans le navigateur il n'y a ni fichiers ni éditeurs:
-  leurs icônes sont écartées, et l'écran de `gfx` s'ouvre dans une
-  fenêtre de la page à l'intérieur du bureau.
+  programmes aussi. Dans le navigateur il n'y a ni fichiers ni
+  éditeurs : leurs icônes sont écartées, et l'écran de `gfx` s'ouvre
+  dans une fenêtre de la page à l'intérieur du bureau.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
@@ -442,9 +444,9 @@ Sur le web ce sont `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
 
 ## Dans le navigateur
 
-`terminal.html?run=ui_draw.fs` lance un programme: la fenêtre est
+`terminal.html?run=ui_draw.fs` lance un programme : la fenêtre est
 dessinée dans la page, par-dessus le terminal, avec les éléments du
-navigateur. Les mêmes mots, avec ces différences:
+navigateur. Les mêmes mots, avec ces différences :
 
 * La fenêtre se déplace par sa barre de titre, au-delà des bords de
   la page aussi (le point saisi reste dans la page, pour qu'on puisse
@@ -480,31 +482,33 @@ navigateur. Les mêmes mots, avec ces différences:
   programme avec le code tel qu'il est, au même endroit.
 * Les boîtes de dialogue sont des boîtes de la page, avec les mêmes
   boutons.
-* `bye` après `ui` ne fait rien: les programmes finissent par
+* `bye` après `ui` ne fait rien : les programmes finissent par
   `ui-run bye`, et l'invite est là une fois la fenêtre fermée.
-* Les cellules ont 32 bits: un programme qui a besoin de grands nombres
+* Les cellules ont 32 bits : un programme qui a besoin de grands nombres
   utilise des doubles cellules, comme le convertisseur.
 * `include nom` lit un fichier servi à côté de la page
-  (`include media/dice.f`); les autres systèmes l'ont déjà.
+  (`include media/dice.f`) ; les autres systèmes l'ont déjà.
 
 ## Sous gforth
 
 Les mêmes mots tournent sous gforth 1.0 ou plus, sur la même
-bibliothèque `liblugiup.so` : `gforth ports/gforth/ui.fs votre_programme.fs`
-(ou `require` depuis le programme). La bibliothèque n'appelle jamais
-Forth, donc gforth n'a qu'à appeler ses fonctions, ce que fait son
-interface C (gcc est nécessaire au premier chargement). La bibliothèque
-est cherchée dans `$LUGFORTH_UI`, sinon dans `out/iup`. Le fichier est
-une copie de `ports/posix/ui.fs` avec la liste des fonctions à la
-manière de gforth ; `make -C ports/gforth test` lance ses tests ; `gforth ports/gforth/lugforth.fs
-programme.fs` est la couche générale, qui le charge à `ui` (un
-écran ou `xvfb-run`). Le son et le minuteur de SDL2 n'y sont pas :
-`ports/gforth/audio_pipe.fs` donne `audio-queue` et les autres par un
-tube vers `aplay`, et `examples/music/sid/ui_sidplayer.fs` tourne
-dessus. La couche existe aussi en un seul fichier,
-`lugforth-gforth-VERSION.fs` parmi les fichiers d'une release (ou
-`make -C ports/gforth one`) : `gforth lugforth-gforth.fs programme.fs`,
-avec `liblugiup.so` à côté pour `ui`.
+bibliothèque `liblugiup.so` :
+`gforth ports/gforth/ui.fs votre_programme.fs` (ou `require` depuis le
+programme). La bibliothèque n'appelle jamais Forth, donc gforth n'a qu'à
+appeler ses fonctions, ce que fait son interface C (gcc est nécessaire
+au premier chargement). La bibliothèque est cherchée dans
+`$LUGFORTH_UI`, sinon dans `out/iup`. Le fichier est une copie de
+`ports/posix/ui.fs` avec la liste des fonctions à la manière de gforth ;
+`make -C ports/gforth test` lance ses tests ;
+`gforth ports/gforth/lugforth.fs programme.fs` est la couche générale,
+qui le charge à `ui` (un écran ou `xvfb-run`). Le son et le minuteur de
+SDL2 n'y sont pas : `ports/gforth/audio_pipe.fs` donne `audio-queue` et
+les autres par un tube vers `aplay`, et
+`examples/music/sid/ui_sidplayer.fs` tourne dessus. La couche existe
+aussi en un seul fichier, `lugforth-gforth-VERSION.fs` parmi les
+fichiers d'une release (ou `make -C ports/gforth one`) :
+`gforth lugforth-gforth.fs programme.fs`, avec `liblugiup.so` à côté
+pour `ui`.
 
 ## Limites
 
@@ -512,13 +516,13 @@ avec `liblugiup.so` à côté pour `ui`.
   avant son `ui-run`.
 * Pendant qu'un programme `gfx` lancé du bureau tourne, les autres
   fenêtres ne répondent que quand il appelle `flip` ou `events`.
-* Pendant qu'une action s'exécute, la fenêtre attend: un long calcul la
+* Pendant qu'une action s'exécute, la fenêtre attend : un long calcul la
   fige.
 * Avec la fenêtre console (`--gui`), la console n'est pas redessinée
   pendant `ui-run`.
-* Avec `--gui`, taper `ui` avant de définir ses propres mots: il change
+* Avec `--gui`, taper `ui` avant de définir ses propres mots : il change
   l'ordre de recherche, et ce qui était défini avant n'est plus trouvé.
-* Haiku avec IUP: l'application ne répond pas à `hey`, et sans doute ni
+* Haiku avec IUP : l'application ne répond pas à `hey`, et sans doute ni
   au "Quitter" de la Deskbar ni à l'arrêt du système, pendant `ui-run`.
   La case de fermeture de la fenêtre marche. La bibliothèque native
   répond, et une demande de fermeture fait comme la case (essayé depuis

@@ -210,7 +210,8 @@ read. Run one with `lugforth examples/games/gfx_breakout.fs`.
 | `gfx_breakout.fs`, `gfx_tetris.fs`, `gfx_2048.fs` | the classics |
 | `gfx_pacman.fs`, `gfx_digger.fs`, `gfx_loderunner.fs` | arcade games with sprites |
 | `gfx_corridor.fs`, `gfx_dungeon.fs`, `gfx_raycaster.fs` | 3D views drawn by the program itself |
-| `chess/`, `draughts/`, `qaranta/` | board games against the computer |
+| `chess/`, `draughts/`, `reversi/`, `qaranta/`, `hexxataxx/` | board games against the computer |
+| `halebarde/`, `mortelle/`, `ur/` | Halebarde et Gonfanon, Mortelle, the Royal Game of Ur (also in 3D, `ur/gl_ur.fs`) |
 | `zmachine.fs` | plays text adventures (Infocom, Inform) |
 | `fm/gfx_fm.fs` | a synthesizer you play with a MIDI keyboard |
 
@@ -301,8 +302,12 @@ expect.
 
 **Android.** The APK has a start screen with three versions: the
 terminal (the web version), the SDL2 games, and the native `ui`
-windows. The examples are copied to a folder you can edit. A phone
-keyboard bar gives Tab, the arrows and Ctrl.
+windows. The examples are copied to a folder you can edit. A phone keyboard bar gives Tab, the arrows and Ctrl.
+
+**Termux (Android).** `sh ports/termux/install.sh`, in a clone of the
+sources, builds Lugforth on the phone. With the app Termux:GUI the `ui`
+words work, and `lugforth-games` lists the games in windows, the Royal
+Game of Ur and Mortelle included.
 
 **In a web page.** The whole system, prompt included, runs in the
 browser, and so do the games, with touch controls on a phone. Cells are

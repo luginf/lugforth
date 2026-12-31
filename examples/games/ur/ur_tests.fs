@@ -263,6 +263,13 @@ pass-turn   moves# 1 t=   \ nothing to pass before a roll
 0 to computer  take-test
 1 play-as   computer -1 t=   change-sides   computer 1 t=   change-sides   computer -1 t=
 two-players computer 0 t=   two-players computer -1 t=
+\ a change during a game is asked first
+restart  underway? 0 t=  ask-two asking 0 t= computer 0 t=  ask-two computer -1 t=
+0 to computer  restart  roll-it  underway? -1 t=
+ask-new asking 1 t=  0 answer asking 0 t=  underway? -1 t=
+ask-sides computer 0 t=  -1 answer  underway? 0 t=
+0 to computer  restart  roll-it  ask-new -1 answer underway? 0 t=
+0 to computer  restart  roll-it  ask-next-rules  rules# 0 t=  -1 answer rules# 1 t=  0 play-rules
 
 depth 0 t=
 : report ( -- )   tfail @ 0= if ." PASS " tn @ . cr else ." FAILED " tfail @ . cr then ;

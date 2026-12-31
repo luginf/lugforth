@@ -46,8 +46,9 @@ href="ports.html">ports</a>.</div>
 
 ## Strong points
 
-* **Standard**: passes the 12 word sets of the Forth 2012 test suite
-  run on it (floating point is not run).
+* **Standard**: passes the 12 word sets of the Forth 2012 test suite,
+  and its floating-point tests (with single floats, on some systems,
+  three cases that need doubles fail).
 * **Small**: one program of about 400 KB on Linux, about 180 KB for the
   mini version.
 * **Graphics and sound**: windows, drawing, images, text, sound and ABC

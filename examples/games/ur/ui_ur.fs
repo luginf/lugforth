@@ -220,9 +220,13 @@ defer next-step
    col 8 <  row 3 < and  if col row click-cell then ;
 : on-mouse   ui-mouse-kind ui-down = if ui-mouse click-at then ;
 : undo!   take-back ;
-: new-game!   restart ;
-: sides!   change-sides ;
-: two!   two-players ;
+: sure? ( a n -- f )   \ true when no game is being played
+   underway? if ui-ask else 2drop -1 then ;
+: new-game!   s" Start a new game? This one is lost." sure? if restart then ;
+: sides!   s" Change sides? This starts a new game." sure? if change-sides else refresh then ;
+: two!
+   computer if s" Go on with two players?" else s" Let the computer take a side?" then
+   sure? if two-players else refresh then ;
 : level! ( n -- )   to level  refresh ;
 : hints!   hints 0= to hints  refresh ;
 : spin-changed   syncing if exit then
@@ -232,15 +236,19 @@ defer next-step
 : level-3!   3 level! ;
 : level-4!   4 level! ;
 : set! ( k -- )   \ other rules: a new game
-   dup rules# = syncing or if drop refresh else play-rules then ;
+   dup rules# = syncing or if drop refresh exit then
+   s" Other rules start a new game. Go on?" sure? if play-rules else drop refresh then ;
+: next-set!   rules# 1+ rule-sets mod set! ;
+: side! ( color -- )
+   s" Change sides? This starts a new game." sure? if play-as else drop refresh then ;
 : finkel!    finkel-rules set! ;
 : masters!   masters-rules set! ;
 : blitz!     blitz-rules set! ;
 : hints-changed   syncing if exit then   w-hints ui-value@ 0<> to hints  refresh ;
 : opt-on? ( w -- f )   syncing if drop 0 exit then  ui-value@ 0<> ;
-: opt-white   w-opt-w opt-on? if computer -1 <> if 1 play-as then then ;
-: opt-black   w-opt-b opt-on? if computer 1 <> if -1 play-as then then ;
-: opt-two   w-opt-2 opt-on? if computer if two-players then then ;
+: opt-white   w-opt-w opt-on? if computer -1 <> if 1 side! then then ;
+: opt-black   w-opt-b opt-on? if computer 1 <> if -1 side! then then ;
+: opt-two   w-opt-2 opt-on? if computer if two! then then ;
 : other-board   next-style refresh ;
 : turn-board   tall 0= to tall  syncing 0= if tall w-tall ui-value! then  refresh ;
 : mirror-changed   syncing if exit then  w-mirror ui-value@ 0<> to mirrored  refresh ;
@@ -324,7 +332,7 @@ defer next-step
      [char] t of two! endof
      [char] h of hints! endof
      [char] b of other-board endof
-     [char] g of next-rules endof
+     [char] g of next-set! endof
      [char] p of turn-board endof
      [char] m of flip-mirror endof
      [char] r of details endof

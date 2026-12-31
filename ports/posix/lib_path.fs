@@ -80,6 +80,8 @@ z" system" 1 sysfunc lib-system
    vfs-prog$ dup if s" lib/" lib-at? if -1 exit then else 2drop then   \ in the program's .lug
    s" /boot/system/data/lugforth/lib/" s" " lib-at? ;
 
+z" chmod" 2 sysfunc lib-chmod
+:noname ( a n -- ) s>zt 384 lib-chmod drop ; is vfs-private   \ 0600: the copy lug.fs keeps while it writes
 z" realpath" 2 sysfunc lib-realpath
 create lib-abs 4200 allot
 : lib-found ( -- a n )   \ the file lib-find opened, as an absolute path: a relative one would be read from the folder of the including file

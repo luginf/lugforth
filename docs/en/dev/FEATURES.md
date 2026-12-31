@@ -1025,6 +1025,42 @@ desktop back). Tested under QEMU with the keyboard (2026-10-27); the
 mouse is the one of the sdl2 words (software arrow), never felt under
 OVMF.
 
+`.lug` containers in the file managers (2026.12.31.6): `filer` and
+`ui_filer.fs` show a `name.lug` as a folder and go into it; files are
+copied, moved, renamed and deleted in and out, "Open with" takes the
+`.lug` as a file; in `filer`, running it runs its `main.fs`
+(`ui_filer.fs` alone runs no Forth). The words are in
+`filer_ops.fs` (`fo-lug?`, `fo-in-lug?`, `fo-size`, `fo-cd`), tests in
+`filer_ops_tests.fs`. Traps: `open-dir` answers for a `.lug` file, so a
+copy unpacked it into a real folder; a container has no `rename-file`
+for folders (copy then delete); a folder made there is an entry `name/`;
+the write happens at `close-file`, whose ior has to count. Another
+program (xdg-open, a typed command) cannot see inside: a message says
+so. Also fixed: `filer` opened a file named `also` in writhdeck (the
+command line was in `pad`, which reading writhdeck overwrites), and "Run
+as Forth" looked for the file beside `filer.fs`; "a folder cannot go
+inside itself" was tested the wrong way round (a move of a `.lug` into
+itself would have lost it). Checked on Linux under
+Xvfb; not on Haiku.
+
+`.zip` as `.lug` (2026.12.31.8): `vfs-ext?` (common/vfs.fs) is the one
+test, any case. Before user archives were opened, `common/lug.fs` got:
+entries with a data descriptor (zips written as a stream) have their
+sizes put back in both headers when the file is written again; an
+encrypted entry is not read; a zip with an encrypted or zip64 entry is
+never written (`zw-writable?`). The archive is rewritten in place; since
+2026.12.31.10 its old bytes are kept in `name.saving` during the write
+(made as `name.saving~`, then renamed), and nothing is written while a
+`name.saving` is there. A folder of an archive is listed with a hash
+table (8000 entries: 11 s before, 11 ms now); the `ui` file manager shows
+sizes for its first 200 lines only. Still true: no `fsync`, an archive in
+a folder that cannot be written to cannot be changed, its comment is
+dropped, and a comment over about 570 bytes hides the end record, so the
+file shows as a plain file.
+A real folder named `x.zip` or `x.lug` is taken for a container: its
+files cannot be opened by that path. `filer_ops.fs` also loads on a
+lugforth without containers.
+
 ## Unicode in the console window (`lugforth --gui`)
 
 A grid cell holds a Unicode code point (4 bytes: `grid` has a stride of

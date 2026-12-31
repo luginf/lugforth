@@ -98,3 +98,8 @@ square. One button, three bars (the menu), does the
 rest (rules, new, undo, players, sides, level, board, mirror, lights,
 view, waiting pieces small or piled, rules of play), so that a phone or a
 tablet needs no keyboard; the keys of the SDL2 game work too, but `p`.
+
+While a game is being played, what would end or change it (new game,
+change of sides, two players, other rules) is asked first: answer with
+the mouse, or `y` and `n`.
+

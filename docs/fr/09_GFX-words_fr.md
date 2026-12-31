@@ -8,12 +8,12 @@ Chaque mot du vocabulaire `gfx`, pour la version POSIX
 (`out/posix/lugforth`). Pour une visite guidée avec des exemples, lisez
 d'abord [07_GFX.md](07_GFX_fr.md). Cette page est la liste complète. `gfx`
 s'appelait d'abord `sdl2`, et chaque chargeur a un ancien nom qui marche
-toujours (`sdl2`, `sdl2-image`, `sdl2-ttf`, `sdl2-mixer`, `sdl2-abc`;
-`sdl2 definitions` et `also sdl2` aussi): voir [Noms](07_GFX_fr.md#noms)
-pour ce que fait chacun sur chaque plateforme.
+toujours (`sdl2`, `sdl2-image`, `sdl2-ttf`, `sdl2-mixer`, `sdl2-abc` ;
+`sdl2 definitions` et `also sdl2` aussi) : voir
+[Noms](07_GFX_fr.md#noms) pour ce que fait chacun sur chaque plateforme.
 
 Les mots viennent de cinq chargeurs, chacun chargeant sa source la
-première fois qu'on le tape. Tous ajoutent au même vocabulaire `gfx`:
+première fois qu'on le tape. Tous ajoutent au même vocabulaire `gfx` :
 
 | Chargeur | Bibliothèque | Section |
 |--------|---------|---------|
@@ -23,20 +23,20 @@ première fois qu'on le tape. Tous ajoutent au même vocabulaire `gfx`:
 | `gfx-sound` | `libSDL2_mixer-2.0.so.0` | [Son](#son-gfx-sound) |
 | `gfx-abc` | (charge `gfx-sound`) | [Airs](#airs-gfx-abc) |
 
-Notation de pile: `x y` sont des coordonnées en pixels, `w h` des
+Notation de pile : `x y` sont des coordonnées en pixels, `w h` des
 tailles, `a n` une chaîne Forth (adresse, longueur), `z` une chaîne C
 terminée par zéro, `f` un indicateur, `$rrggbb` une couleur.
 `img snd mus font` sont des poignées renvoyées par les mots `load-`. Les
-valeurs se lisent par leur nom et se changent avec `to`: `3 to zoom`.
+valeurs se lisent par leur nom et se changent avec `to` : `3 to zoom`.
 
 Les liaisons C brutes gardent le nom et l'ordre des arguments du C.
 Chacune empile exactement un résultat. Quand le tableau dit `void`, la
-fonction C ne renvoie rien mais une valeur est quand même empilée:
+fonction C ne renvoie rien mais une valeur est quand même empilée :
 faites-lui `drop`. Les résultats entiers qui peuvent être négatifs (`-1`
 pour une erreur) doivent passer par `sign-extend` du vocabulaire
 `posix`.
 
-Listes de mots: [index alphabétique](#index-alphabétique).
+Listes de mots : [index alphabétique](#index-alphabétique).
 
 ## Noyau (gfx)
 
@@ -48,7 +48,7 @@ Listes de mots: [index alphabétique](#index-alphabétique).
 | `screen` | `( w h -- )` | Ouvre une fenêtre de w*`zoom` par h*`zoom` pixels dont la zone de dessin fait w par h pixels logiques (mise à l'échelle, rapport conservé). Ferme d'abord l'écran précédent. Utilise un moteur de rendu accéléré avec synchro verticale, ou le logiciel si cela échoue. Lève une exception avec le message de SDL en cas d'échec. |
 | `close-screen` | `( -- )` | Détruit le moteur de rendu et la fenêtre, exécute `close-hook`, ferme le périphérique audio et appelle `sdl-shutdown` (la fonction C `SDL_Quit`). |
 | `screen-open?` | `( -- f )` | Vrai tant qu'un écran est ouvert. |
-| `zoom` | `( -- n )` | Valeur, 1 par défaut. Facteur d'échelle de la fenêtre utilisé par le prochain `screen`: `3 to zoom`. |
+| `zoom` | `( -- n )` | Valeur, 1 par défaut. Facteur d'échelle de la fenêtre utilisé par le prochain `screen` : `3 to zoom`. |
 | `width` | `( -- n )` | Valeur. Largeur logique donnée au dernier `screen`. |
 | `height` | `( -- n )` | Valeur. Hauteur logique donnée au dernier `screen`. |
 | `title` | `( a n -- )` | Fixe le titre de la fenêtre. |
@@ -66,9 +66,9 @@ Listes de mots: [index alphabétique](#index-alphabétique).
 | `rgb` | `( r g b -- )` | Fixe la couleur de dessin à partir de composantes de 0 à 255, opaque. |
 | `rgba` | `( r g b a -- )` | Fixe la couleur de dessin et l'alpha. Un alpha inférieur à 255 se mélange à ce qui est déjà dessiné. |
 | `alpha` | `( a -- )` | Change seulement l'alpha de la couleur courante. |
-| `black` `white` `red` `green` `blue` `yellow` `cyan` `magenta` `orange` `purple` `pink` `brown` `gray` | `( -- $rrggbb )` | Couleurs nommées, constantes: `$000000 $ffffff $ff0000 $00c000 $0000ff $ffff00 $00ffff $ff00ff $ff8000 $800080 $ff80c0 $804000 $808080`. À utiliser ainsi: `red color`. |
+| `black` `white` `red` `green` `blue` `yellow` `cyan` `magenta` `orange` `purple` `pink` `brown` `gray` | `( -- $rrggbb )` | Couleurs nommées, constantes : `$000000 $ffffff $ff0000 $00c000 $0000ff $ffff00 $00ffff $ff00ff $ff8000 $800080 $ff80c0 $804000 $808080`. À utiliser ainsi : `red color`. |
 | `pen-r` `pen-g` `pen-b` `pen-a` | `( -- n )` | Valeurs. Composantes de la couleur courante. Lisez-les, fixez la couleur avec `rgba`. |
-| `ink` | `( n -- )` | Fixe la couleur de dessin par son numéro, comme sur un micro 8 bits: 0 noir, 1 rouge, 2 vert, 3 jaune, 4 bleu, 5 magenta, 6 cyan, 7 blanc, 8 à 15 gris, orange, rose, marron, violet, vert clair, bleu clair, gris clair. `1 ink` est `red color`. Opaque. |
+| `ink` | `( n -- )` | Fixe la couleur de dessin par son numéro, comme sur un micro 8 bits : 0 noir, 1 rouge, 2 vert, 3 jaune, 4 bleu, 5 magenta, 6 cyan, 7 blanc, 8 à 15 gris, orange, rose, marron, violet, vert clair, bleu clair, gris clair. `1 ink` est `red color`. Opaque. |
 | `pen` | `( -- n )` | Valeur. Couleur courante empaquetée en `r + g<<8 + b<<16 + a<<24`, la disposition d'un `SDL_Color` passé par valeur (utilisé par `text`). |
 
 ### Dessin
@@ -100,15 +100,15 @@ Listes de mots: [index alphabétique](#index-alphabétique).
 
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
-| `events` | `( -- )` | Traite tous les événements en attente: touches, souris, fermeture de la fenêtre. À appeler une fois par image, avant de lire les entrées. |
+| `events` | `( -- )` | Traite tous les événements en attente : touches, souris, fermeture de la fenêtre. À appeler une fois par image, avant de lire les entrées. |
 | `wait` | `( -- )` | Bloque jusqu'à l'arrivée d'un événement et le traite. |
 | `quit?` | `( -- f )` | Vrai une fois la fenêtre fermée ou `quit!` appelé. |
 | `quit!` | `( -- )` | Fixe l'indicateur de sortie, comme si la fenêtre était fermée. |
 | `pressed?` | `( key -- f )` | Vrai tant que la touche ou le bouton de souris est tenu, d'après le dernier `events`. La touche est un caractère (`[char] a`, casse ignorée), une constante `key-`, ou une constante `-BUTTON`. Un appui relâché dans la même image n'est pas vu. |
-| `scan?` | `( scancode -- f )` | Vrai tant que la touche à cette place du clavier est tenue (code de balayage SDL: 4 à 29 sont A à Z d'un QWERTY, 30 à 39 sont 1 à 9 et 0, 54 55 56 sont virgule, point, barre oblique), quelle que soit la disposition. |
+| `scan?` | `( scancode -- f )` | Vrai tant que la touche à cette place du clavier est tenue (code de balayage SDL : 4 à 29 sont A à Z d'un QWERTY, 30 à 39 sont 1 à 9 et 0, 54 55 56 sont virgule, point, barre oblique), quelle que soit la disposition. |
 | `last-key` | `( -- n )` | Valeur. Code de la dernière touche pressée. |
 | `typed` | `( -- c )` | Le prochain caractère tapé, ou 0 s'il n'y en a pas. Les caractères imprimables viennent des événements de saisie de texte (majuscules, accents et AltGr sont donc justes), plus 13 pour Entrée, 8 pour Retour arrière et 1 pour la flèche haut. À lire en boucle après `events` pour une invite dans la fenêtre (examples/graphics/gfx_turtle.fs). Les plus anciens sont perdus si le programme ne les lit pas. |
-| `unpress` | `( key -- )` | Oublie une touche enfoncée: `pressed?` dit non jusqu'à ce qu'elle soit pressée de nouveau (pour prendre un Échap une seule fois). |
+| `unpress` | `( key -- )` | Oublie une touche enfoncée : `pressed?` dit non jusqu'à ce qu'elle soit pressée de nouveau (pour prendre un Échap une seule fois). |
 | `mouse-x` `mouse-y` | `( -- n )` | Valeurs. Dernière position de la souris vue dans les événements, en pixels logiques (la taille de `screen`), quel que soit le `zoom`. |
 | `wheel` | `( -- n )` | Valeur. Mouvement de la molette traité par le dernier `events` (vers le haut est positif). |
 | `key-left` `key-right` `key-up` `key-down` | `( -- n )` | Constantes. Flèches, pour `pressed?`. |
@@ -120,20 +120,20 @@ Listes de mots: [index alphabétique](#index-alphabétique).
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
 | `beep` | `( freq ms -- )` | Met en file une tonalité de freq Hz durant ms millisecondes. Les tonalités jouent l'une après l'autre, donc une série de `beep` est une mélodie. Silencieux si aucun périphérique audio n'a pu être ouvert. |
-| `drum-hit` | `( freq ms -- )` | Joue un son percussif tout de suite, par-dessus ce qui joue déjà: il s'éteint linéairement et sa hauteur peut tomber (`pitch-drop`). Jusqu'à 8 à la fois, un neuvième coupe le plus ancien. Utilise `wave` et `beep-volume`. Le mélange est mis en file environ 50 ms à l'avance par `drum-hit`, `flip` et `delay`, donc appelez régulièrement `flip` ou `delay`. Un `beep` attend la file alors qu'un coup non, ne comptez donc pas sur leur alignement. |
+| `drum-hit` | `( freq ms -- )` | Joue un son percussif tout de suite, par-dessus ce qui joue déjà : il s'éteint linéairement et sa hauteur peut tomber (`pitch-drop`). Jusqu'à 8 à la fois, un neuvième coupe le plus ancien. Utilise `wave` et `beep-volume`. Le mélange est mis en file environ 50 ms à l'avance par `drum-hit`, `flip` et `delay`, donc appelez régulièrement `flip` ou `delay`. Un `beep` attend la file alors qu'un coup non, ne comptez donc pas sur leur alignement. |
 | `pitch-drop` | `( n -- )` | Réglage (`pitch-drop@` le lit), 0 par défaut. Pourcentage dont la hauteur des prochains coups tombe pendant qu'ils jouent, de 0 à 100. Le bruit n'a pas de hauteur. |
 | `silence` | `( -- )` | Abandonne tous les bips en file et arrête tous les coups. |
-| `latency` | `( -- n )` | Valeur, 2205 par défaut. Échantillons gardés en file par `flip`, `delay` et `drum-hit` (50 ms); baissez-la pour un instrument plus réactif. |
-| `render-hook` `active-hook` | `( -- xt )` | Valeurs, 0 par défaut. Sources supplémentaires pour le mélange de `pump`: `render-hook` est exécuté comme `( n -- )` et ajoute n échantillons au tableau de cellules `mix`, `active-hook` comme `( -- f )` dit qu'il a du son à donner. `sdl2-fm` s'en sert. |
+| `latency` | `( -- n )` | Valeur, 2205 par défaut. Échantillons gardés en file par `flip`, `delay` et `drum-hit` (50 ms) ; baissez-la pour un instrument plus réactif. |
+| `render-hook` `active-hook` | `( -- xt )` | Valeurs, 0 par défaut. Sources supplémentaires pour le mélange de `pump` : `render-hook` est exécuté comme `( n -- )` et ajoute n échantillons au tableau de cellules `mix`, `active-hook` comme `( -- f )` dit qu'il a du son à donner. `sdl2-fm` s'en sert. |
 | `beeping?` | `( -- f )` | Vrai tant qu'il reste des bips ou des coups en file. |
-| `wave` | `( n -- )` | Réglage. Forme des prochains bips: 0 carré, 1 triangle, 2 dent de scie, 3 bruit, 4 sinus (`wave@` le lit; `to wave` marche aussi). |
+| `wave` | `( n -- )` | Réglage. Forme des prochains bips : 0 carré, 1 triangle, 2 dent de scie, 3 bruit, 4 sinus (`wave@` le lit ; `to wave` marche aussi). |
 | `beep-volume` | `( n -- )` | Réglage (`beep-volume@` le lit), 3000 par défaut. Amplitude des bips, 0 à 32767. |
-| `square` `triangle` `saw` `noise` `sine` | `( -- )` | Choisissent l'onde des prochains bips par leur nom: `0 wave`, `1 wave`, `2 wave`, `3 wave`, `4 wave`. |
-| `play` | `( a n -- )` | Joue une mélodie écrite en texte (MML, comme sur le MSX), mise en file comme `beep`: `s" t140 o4 l8 c d e c  e4 g4 r4 >c2" play`. Notes `c d e f g a b`, `#` ou `+` dièse, `-` bémol, puis une durée (4 noire, 8 croche, un point rallonge de moitié); `r` ou `p` un silence; `o4` octave, `<` une octave plus bas, `>` une plus haut; `l8` durée par défaut; `t120` tempo en noires par minute; `w1` l'onde; `v8` le volume 0 à 15; `n49` une note par son numéro (`n0` un silence, 49 est le do du milieu); `c4&c8` lie deux notes de même hauteur. Les espaces sont libres; les réglages restent d'un `play` au suivant. Une virgule commence une autre voix, jouée avec les autres (4 voix, 512 notes chacune, chacune commence avec l'octave, la durée, le tempo, l'onde et le volume avec lesquels le `play` a démarré). Seulement dans les mots courts (`gfx`), pas dans le mixer: avec `gfx-sound`, `play` est le mot qui joue un son. |
-| `adsr` | `( a d s r -- )` | Enveloppe des bips et de `play`: attaque et décroissance en ms, maintien en pourcentage du pic, relâchement en ms (la fin de la note, il ne s'y ajoute pas). Les coups et les airs ABC ne sont pas touchés. Désactivée par défaut. |
+| `square` `triangle` `saw` `noise` `sine` | `( -- )` | Choisissent l'onde des prochains bips par leur nom : `0 wave`, `1 wave`, `2 wave`, `3 wave`, `4 wave`. |
+| `play` | `( a n -- )` | Joue une mélodie écrite en texte (MML, comme sur le MSX), mise en file comme `beep` : `s" t140 o4 l8 c d e c  e4 g4 r4 >c2" play`. Notes `c d e f g a b`, `#` ou `+` dièse, `-` bémol, puis une durée (4 noire, 8 croche, un point rallonge de moitié) ; `r` ou `p` un silence ; `o4` octave, `<` une octave plus bas, `>` une plus haut ; `l8` durée par défaut ; `t120` tempo en noires par minute ; `w1` l'onde ; `v8` le volume 0 à 15 ; `n49` une note par son numéro (`n0` un silence, 49 est le do du milieu) ; `c4&c8` lie deux notes de même hauteur. Les espaces sont libres ; les réglages restent d'un `play` au suivant. Une virgule commence une autre voix, jouée avec les autres (4 voix, 512 notes chacune, chacune commence avec l'octave, la durée, le tempo, l'onde et le volume avec lesquels le `play` a démarré). Seulement dans les mots courts (`gfx`), pas dans le mixer : avec `gfx-sound`, `play` est le mot qui joue un son. |
+| `adsr` | `( a d s r -- )` | Enveloppe des bips et de `play` : attaque et décroissance en ms, maintien en pourcentage du pic, relâchement en ms (la fin de la note, il ne s'y ajoute pas). Les coups et les airs ABC ne sont pas touchés. Désactivée par défaut. |
 | `adsr@` | `( -- a d s r )` | Les quatre valeurs de `adsr`. |
 | `adsr-off` | `( -- )` | Retour à la note simple, sans enveloppe. |
-| `setting` | `( n "name" -- )` | Définit un réglage, comme le sont `wave`, `beep-volume` et `pitch-drop`: `3000 beep-volume` range, `to beep-volume` aussi, et `beep-volume@` lit. |
+| `setting` | `( n "name" -- )` | Définit un réglage, comme le sont `wave`, `beep-volume` et `pitch-drop` : `3000 beep-volume` range, `to beep-volume` aussi, et `beep-volume@` lit. |
 | `audio-open` | `( -- )` | Ouvre le périphérique audio des bips tout de suite au lieu du premier `beep`. |
 | `audio-open?` | `( -- f )` | Vrai quand le périphérique audio des bips est ouvert. |
 | `sample-rate` | `( -- n )` | Constante 44100. Fréquence d'échantillonnage des bips. |
@@ -169,7 +169,7 @@ Listes de mots: [index alphabétique](#index-alphabétique).
 
 ### Liaisons C brutes (noyau)
 
-`sdl-shutdown` est la fonction C `SDL_Quit`: lugforth ignore la casse,
+`sdl-shutdown` est la fonction C `SDL_Quit` : lugforth ignore la casse,
 elle ne pouvait donc pas partager son nom avec la constante d'événement
 `SDL_QUIT`.
 
@@ -233,21 +233,21 @@ vocabulaire et peuvent cacher vos propres noms ou être cachés par eux.
 | `?sdl` | `( n -- )` | Lève une exception avec le texte d'erreur de SDL quand un résultat entier est négatif. |
 | `ev` | `( -- a )` | Tampon contenant le `SDL_Event` courant, 64 octets. |
 | `ev-type` | `( -- n )` | Type de l'événement dans `ev`. |
-| `rect` | `( -- a )` | Tampon `SDL_Rect` partagé (quatre int32: x y w h). |
+| `rect` | `( -- a )` | Tampon `SDL_Rect` partagé (quatre int32 : x y w h). |
 | `rect-at!` | `( x y w h a -- )` | Remplit un `SDL_Rect` à l'adresse a. |
 | `rect!` | `( x y w h -- )` | Remplit `rect`. |
 | `px` | `( -- a )` | Tampon de 4 octets utilisé par `pixel@`. |
 | `span-x` | `( -- n )` | Valeur. Demi-largeur courante utilisée par `disc` et `circle`. |
 | `span-step` | `( i r -- )` | Réduit `span-x` jusqu'à ce qu'il tienne dans le cercle de rayon r à la rangée i. |
 | `dots4` | `( cx cy a b -- )` | Trace les quatre points symétriques cx+-a, cy+-b. |
-| `key-index` | `( sym scancode -- n )` | Transforme une touche SDL en code de 0 à 255 utilisé par `pressed?`: ASCII tel quel, touches spéciales en 128 plus le code de balayage. |
+| `key-index` | `( sym scancode -- n )` | Transforme une touche SDL en code de 0 à 255 utilisé par `pressed?` : ASCII tel quel, touches spéciales en 128 plus le code de balayage. |
 | `key-event` | `( f -- )` | Range un appui (1) ou un relâchement (0) de touche d'après `ev`. |
 | `button-event` | `( f -- )` | Range un appui ou un relâchement de bouton de souris d'après `ev`. |
 | `handle-event` | `( -- )` | Aiguille l'événement de `ev` selon son type. |
 | `keys` | `( -- a )` | Table de 256 octets des touches et boutons tenus. |
 | `fold-case` | `( k -- k )` | Met en minuscule le code d'une lettre majuscule. |
 | `quitting` | `( -- n )` | Valeur. Indicateur de sortie derrière `quit?`. |
-| `close-hook` | `( -- xt )` | Valeur. xt facultatif exécuté par `close-screen`; le mixer s'en sert. |
+| `close-hook` | `( -- xt )` | Valeur. xt facultatif exécuté par `close-screen` ; le mixer s'en sert. |
 | `last-flip` | `( -- ms )` | Valeur. Heure du dernier `flip`. |
 | `make-renderer` | `( -- a )` | Crée le moteur de rendu, accéléré avec synchro verticale, sinon logiciel. |
 | `audio-dev` | `( -- n )` | Valeur. Identifiant du périphérique audio des bips, 0 quand fermé. |
@@ -257,10 +257,10 @@ vocabulaire et peuvent cacher vos propres noms ou être cachés par eux.
 | `wave-sample` | `( phase -- n )` | Échantillon de la `wave` courante à la phase 0 à 65535. |
 | `fill-beep` | `( freq n buf -- )` | Écrit n échantillons d'une tonalité dans buf, avec un court fondu de sortie. |
 | `base-name` | `( a n -- a' n' )` | Un nom de fichier sans ses dossiers. |
-| `audio-hook` | `( -- xt )` | Valeur. xt facultatif exécuté par `flip` et `delay`; il est fixé à `pump`. |
+| `audio-hook` | `( -- xt )` | Valeur. xt facultatif exécuté par `flip` et `delay` ; il est fixé à `pump`. |
 | `run-audio-hook` | `( -- )` | Exécute `audio-hook` s'il est fixé. |
 | `#voices` | `( -- 8 )` | Constante. Nombre de coups pouvant jouer à la fois. |
-| `voice-size` | `( -- n )` | Constante. Octets d'une voix: 7 cellules (phase, fréquence, échantillons restants, échantillons au total, onde, chute de hauteur, volume). |
+| `voice-size` | `( -- n )` | Constante. Octets d'une voix : 7 cellules (phase, fréquence, échantillons restants, échantillons au total, onde, chute de hauteur, volume). |
 | `voices` | `( -- a )` | Table des voix. |
 | `voice` | `( i -- a )` | Adresse de la voix i. |
 | `clear-voices` | `( -- )` | Arrête tous les coups sans toucher à la file audio. |
@@ -316,7 +316,7 @@ courante.
 | `load-font` | `( a n pt -- font )` | Ouvre un fichier TrueType à pt points, en initialisant SDL_ttf la première fois. Lève une exception en cas d'échec. |
 | `font` | `( font -- )` | Choisit la police utilisée par `text` et `text-size`. |
 | `free-font` | `( font -- )` | Ferme la police. |
-| `text` | `( x y a n -- )` | Dessine la chaîne avec la police et la couleur courantes, coin supérieur gauche en x y. Construit une texture à chaque appel: bien pour les scores et les menus. |
+| `text` | `( x y a n -- )` | Dessine la chaîne avec la police et la couleur courantes, coin supérieur gauche en x y. Construit une texture à chaque appel : bien pour les scores et les menus. |
 | `text-size` | `( a n -- w h )` | Taille que prendrait la chaîne avec la police courante. |
 | `sdlttf` | `( z n "name" -- )` | Poignée de libSDL2_ttf faite par `shared-library`. |
 
@@ -349,7 +349,7 @@ dans le noyau.
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
 | `soundfont` | `( a n -- )` | Utilise un fichier soundfont (.sf2 ou .sf3) pour la musique MIDI. Le nom est essayé tel quel, puis sans ses dossiers dans le dossier courant, puis dans le dossier du script, donc une soundfont posée à côté du programme est trouvée de partout. Lève une exception si elle n'est pas trouvée. Sans elle FluidSynth utilise la soundfont du système. |
-| `soundfont?` | `( a n -- f )` | Pareil, mais renvoie un indicateur au lieu de lever une exception: vrai quand le fichier a été trouvé et fixé. |
+| `soundfont?` | `( a n -- f )` | Pareil, mais renvoie un indicateur au lieu de lever une exception : vrai quand le fichier a été trouvé et fixé. |
 | `load-sound` | `( a n -- snd )` | Charge un effet WAV, OGG, MP3 ou FLAC. Ouvre le mixer la première fois. Lève une exception en cas d'échec. |
 | `play` | `( snd -- )` | Joue le son sur un canal libre. Les sons se chevauchent et sont mélangés. |
 | `free-sound` | `( snd -- )` | Libère le son. |
@@ -397,7 +397,7 @@ dans le noyau.
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
 | `path-buf` | `( -- a )` | Tampon de 512 octets contenant le nom trouvé à côté du script. |
-| `beside-script` | `( a n -- a' n' f )` | Le nom de fichier dans le dossier du script en cours; f est vrai quand ce fichier existe. |
+| `beside-script` | `( a n -- a' n' f )` | Le nom de fichier dans le dossier du script en cours ; f est vrai quand ce fichier existe. |
 | `find-file` | `( a n -- a' n' f )` | Cherche un fichier tel que donné, puis par son seul nom dans le dossier courant, puis à côté du script. |
 | `mixer-init` | `( -- )` | Ouvre le mixer à 44100 Hz, 16 bits, stéréo, s'il n'est pas déjà ouvert. |
 | `mixer-open?` | `( -- f )` | Vrai quand le mixer est ouvert. |
@@ -415,7 +415,7 @@ web, où de simples oscillateurs jouent les notes.
 
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
-| `abc` | `( a n -- )` | Lit un air écrit en notation ABC (une chaîne, plusieurs lignes). Compris: les champs K: (tonalité et mode), L:, M:, Q:, la ligne `%%MIDI program n`; les notes `A`-`G` et `a`-`g` avec `^ _ =` et `, '`, des durées comme `2`, `/2`, `3/2`; les silences `z x`; les accords `[CEG]`; les liaisons `-`; le rythme brisé `> <`; les nolets `(3`; les barres de mesure. Paroles, décorations, appoggiatures, reprises, voix et autres champs sont ignorés: une voix, une ligne mélodique. Fixe `tune-bpm` et `tune-program` d'après l'air. Utilisez `r~ ... ~` pour une chaîne multiligne, car l'ABC emploie la barre verticale. |
+| `abc` | `( a n -- )` | Lit un air écrit en notation ABC (une chaîne, plusieurs lignes). Compris : les champs K : (tonalité et mode), L:, M:, Q:, la ligne `%%MIDI program n` ; les notes `A`-`G` et `a`-`g` avec `^ _ =` et `, '`, des durées comme `2`, `/2`, `3/2` ; les silences `z x` ; les accords `[CEG]` ; les liaisons `-` ; le rythme brisé `> <` ; les nolets `(3` ; les barres de mesure. Paroles, décorations, appoggiatures, reprises, voix et autres champs sont ignorés : une voix, une ligne mélodique. Fixe `tune-bpm` et `tune-program` d'après l'air. Utilisez `r~ ... ~` pour une chaîne multiligne, car l'ABC emploie la barre verticale. |
 | `tune-play` | `( -- )` | Joue une fois l'air lu par `abc`, en MIDI par la soundfont. |
 | `tune-loop` | `( -- )` | Le rejoue sans cesse jusqu'à `tune-stop`. |
 | `tune-stop` | `( -- )` | Arrête l'air. |
@@ -436,7 +436,7 @@ cherché par défaut.
 
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
-| `abc-int` | `( -- )` | Vocabulaire contenant le lecteur de notation ABC: environ 80 mots (`token`, `note`, `chord`, `read-key`, les tableaux `nt nd nk` des notes...). Gardé à part pour ne pas cacher vos propres noms; `also abc-int words` les liste. |
+| `abc-int` | `( -- )` | Vocabulaire contenant le lecteur de notation ABC : environ 80 mots (`token`, `note`, `chord`, `read-key`, les tableaux `nt nd nk` des notes...). Gardé à part pour ne pas cacher vos propres noms ; `also abc-int words` les liste. |
 | `smf` | `( -- a )` | Tampon de 32 Ko où le fichier MIDI est construit. |
 | `smf-n` | `( -- n )` | Valeur. Octets écrits dans `smf`. |
 | `smf-t` | `( -- n )` | Valeur. Heure du dernier événement écrit, en ticks. |
@@ -445,12 +445,12 @@ cherché par défaut.
 | `sbe32,` | `( n -- )` | Ajoute un nombre de 32 bits, octet de poids fort d'abord. |
 | `(vlq)` | `( n flag -- )` | Ajoute un nombre de longueur variable, groupes de poids fort d'abord. |
 | `vlq,` | `( n -- )` | Ajoute un nombre de longueur variable MIDI. |
-| `emit-group` | `( first -- next )` | Écrit les notes qui commencent ensemble: toutes allumées, puis toutes éteintes. |
+| `emit-group` | `( first -- next )` | Écrit les notes qui commencent ensemble : toutes allumées, puis toutes éteintes. |
 | `build-smf` | `( -- )` | Construit dans `smf` le fichier MIDI de l'air. |
 | `tune-music` | `( -- mus )` | Valeur. La musique en train de jouer, 0 pour aucune. |
 | `tune-path` | `( -- a n )` | Crée un nouveau fichier vide avec un nom propre dans `/tmp` (avec `mkstemps`, donc sans conflit possible avec un autre utilisateur ou une autre exécution) et donne son nom. |
 | `tune-load` | `( -- )` | Écrit le fichier MIDI dans un fichier temporaire, le charge comme musique et supprime le fichier. |
-| `c-mkstemps` | `( z n -- n )` | Le `mkstemps` du C: fait un fichier unique à partir d'un modèle finissant par XXXXXX. |
+| `c-mkstemps` | `( z n -- n )` | Le `mkstemps` du C : fait un fichier unique à partir d'un modèle finissant par XXXXXX. |
 | `c-close` | `( n -- n )` | Le `close` du C. |
 | `tmpl` | `( -- a )` | Tampon de 64 octets pour le modèle et le nom du fichier temporaire. |
 | `tune-code` | `( -- n )` | Valeur. Code d'erreur gardé pendant la suppression du fichier temporaire. |
@@ -459,10 +459,10 @@ cherché par défaut.
 
 `graphic` fait marcher les mots de dessin à l'invite de la console en
 matériel nu (Raspberry Pi, PC UEFI), de la fenêtre console (`--gui`) et
-du terminal web, sans `screen`: une zone de dessin est montrée sous
-(web: au-dessus de) le texte, qui reste utilisable. `0 0 100 100 line`,
+du terminal web, sans `screen` : une zone de dessin est montrée sous
+(web : au-dessus de) le texte, qui reste utilisable. `0 0 100 100 line`,
 `red color`, `cls`. Les mots ci-dessous existent dans les mots courts de
-ces versions; ils sont listés ici avec les autres.
+ces versions ; ils sont listés ici avec les autres.
 
 ### Zone de dessin
 
@@ -470,29 +470,29 @@ ces versions; ils sont listés ici avec les autres.
 |------|-------|--------------|
 | `graphic` | `( -- )` | Met `gfx` dans l'ordre de recherche et ouvre la zone de dessin (`gfx-on`), 640 par 480 pixels logiques. |
 | `gfx-on` | `( -- )` | Ouvre la zone de dessin sous le texte de la console (matériel nu) et fixe `width`, `height` et `gfx-mode`. |
-| `graphic-size` | `( w h -- )` | Ouvre la zone de dessin avec une autre taille, jusqu'à 1920 par 1440. L'écran de la console lui-même fait 640 par 480 fois `console-zoom`. Web: `graphic-on` fait la même chose avec 640 par 480. |
+| `graphic-size` | `( w h -- )` | Ouvre la zone de dessin avec une autre taille, jusqu'à 1920 par 1440. L'écran de la console lui-même fait 640 par 480 fois `console-zoom`. Web : `graphic-on` fait la même chose avec 640 par 480. |
 | `gfx-mode` | `( -- f )` | Valeur. Vrai (-1) tant que les mots de dessin marchent sous la console. |
-| `gfx-cls` | `( -- )` | À l'invite: efface la zone de dessin en noir, quel que soit le crayon. `cls` l'appelle. |
-| `graphic-zoom` | `( n -- )` | Web, et fenêtre console de Linux, macOS, Windows, Haiku: montre la zone de dessin n fois sa taille (1 à 16), ce qui dépasse est coupé; 0, par défaut, prend autant de fois entières que la fenêtre en contient. Le dessin lui-même ne change pas. |
-| `graphic-on` | `( -- )` | Web seulement: `640 480 graphic-size`. |
+| `gfx-cls` | `( -- )` | À l'invite : efface la zone de dessin en noir, quel que soit le crayon. `cls` l'appelle. |
+| `graphic-zoom` | `( n -- )` | Web, et fenêtre console de Linux, macOS, Windows, Haiku : montre la zone de dessin n fois sa taille (1 à 16), ce qui dépasse est coupé ; 0, par défaut, prend autant de fois entières que la fenêtre en contient. Le dessin lui-même ne change pas. |
+| `graphic-on` | `( -- )` | Web seulement : `640 480 graphic-size`. |
 
 ### Touches sur les cartes (interne)
 
 La ligne série des cartes est lue comme un flot de caractères, sans
 relâchements de touches (un clavier USB est lu par du code C, voir
-`pressed?`): une touche compte comme tenue pendant `key-hold`
+`pressed?`) : une touche compte comme tenue pendant `key-hold`
 millisecondes après son dernier appui.
 
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
 | `key-hold` | `( -- n )` | Valeur, 120 par défaut. Durée pendant laquelle une touche compte comme tenue après son dernier appui, en ms. |
-| `key-times` | `( -- a )` | Tableau de 256 cellules: l'heure (`ticks`) du dernier appui de chaque code de touche. |
-| `key-hit` | `( k -- )` | Note l'appui de la touche k: fixe `last-key` et `key-times`. |
+| `key-times` | `( -- a )` | Tableau de 256 cellules : l'heure (`ticks`) du dernier appui de chaque code de touche. |
+| `key-hit` | `( k -- )` | Note l'appui de la touche k : fixe `last-key` et `key-times`. |
 | `forget-keys` | `( -- )` | Marque toutes les touches comme non pressées. |
-| `key-within` | `( ms -- k\|-1 )` | Attend au plus ms un octet de la ligne série: l'octet, ou -1 s'il n'en vient pas à temps. |
-| `one-key` | `( c -- )` | Note un caractère c reçu sur la ligne série comme un appui de touche (`key-hit`): les lettres deviennent minuscules, 10 est `key-enter`, 127 `key-backspace`, ESC lance `escape`. |
-| `escape` | `( -- c\|-1 )` | Après un ESC: lit ce qui suit, une flèche ou la touche Échap. |
-| `arrow` | `( c -- )` | Note la flèche nommée par la lettre qui termine une séquence d'échappement: A `key-up`, B `key-down`, C `key-right`, D `key-left`. |
+| `key-within` | `( ms -- k\|-1 )` | Attend au plus ms un octet de la ligne série : l'octet, ou -1 s'il n'en vient pas à temps. |
+| `one-key` | `( c -- )` | Note un caractère c reçu sur la ligne série comme un appui de touche (`key-hit`) : les lettres deviennent minuscules, 10 est `key-enter`, 127 `key-backspace`, ESC lance `escape`. |
+| `escape` | `( -- c\|-1 )` | Après un ESC : lit ce qui suit, une flèche ou la touche Échap. |
+| `arrow` | `( c -- )` | Note la flèche nommée par la lettre qui termine une séquence d'échappement : A `key-up`, B `key-down`, C `key-right`, D `key-left`. |
 | `ticks>ms` | `( ticks -- ms )` | Convertit la durée d'une note en ticks en millisecondes, d'après `tune-bpm` (airs ABC). |
 | `tune-level` | `( -- n )` | Valeur, 2500 par défaut. Amplitude des notes d'un air, 0 à 32767. |
 | `tune-send` | `( loop -- )` | Envoie les notes de l'air courant au mixer, une fois (0) ou en boucle (-1). Utilisé par `tune-play` et `tune-loop`. |
@@ -501,7 +501,7 @@ millisecondes après son dernier appui.
 
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
-| `sound-off` | `( -- )` | Arrête le son (le contrôleur Intel HD Audio est réinitialisé) et écrit `sound = off` dans `lugforth.ini` à la racine de la clé: lu au démarrage. Pour un PC dont le codec fait du bruit. |
+| `sound-off` | `( -- )` | Arrête le son (le contrôleur Intel HD Audio est réinitialisé) et écrit `sound = off` dans `lugforth.ini` à la racine de la clé : lu au démarrage. Pour un PC dont le codec fait du bruit. |
 | `sound` `sound-on` | `( -- )` | Permet de nouveau le son, écrit `sound = on`. Le contrôleur démarre au prochain mot de son. |
 | `snd-ok` | `( -- f )` | Démarre le son si besoin et dit si un contrôleur a répondu. |
 
@@ -512,9 +512,9 @@ Un alias est une simple définition en deux-points qui appelle le mot,
 donc il marche partout où `gfx` marche (Linux, web, rpi, efi).
 Ajoutez-en ici.
 
-Où les changer: un alias tient en une ligne, `: plot ( x y -- ) dot ;`,
+Où les changer : un alias tient en une ligne, `: plot ( x y -- ) dot ;`,
 écrite juste après le mot qu'elle renomme dans chacune des trois sources
-des mots courts, qui doivent rester égales:
+des mots courts, qui doivent rester égales :
 
 | Version | Source |
 |-------|--------|
@@ -525,15 +525,15 @@ des mots courts, qui doivent rester égales:
 Ajoutez ensuite la ligne au tableau ci-dessus, et le mot à l'index
 alphabétique à la fin de cette page.
 
-D'où viennent les autres sections de cette page: ce fichier est écrit à
-la main, section par section, d'après les sources: Noyau, Images, Texte,
-Son et Airs (`ports/posix/sdl2.fs`, `sdl2_image.fs`, `sdl2_ttf.fs`,
-`sdl2_mixer.fs`, `sdl2_abc.fs`); les mots des cartes et de la page web
-(`ports/baremetal/sdl2.fs`, `ports/web/sdl2.fs`,
-`ports/web/sdl2_abc.fs`); `sound-off` et `snd-ok`
+D'où viennent les autres sections de cette page : ce fichier est écrit à
+la main, section par section, d'après les sources : Noyau, Images,
+Texte, Son et Airs (`ports/posix/sdl2.fs`, `sdl2_image.fs`,
+`sdl2_ttf.fs`, `sdl2_mixer.fs`, `sdl2_abc.fs`) ; les mots des cartes et
+de la page web (`ports/baremetal/sdl2.fs`, `ports/web/sdl2.fs`,
+`ports/web/sdl2_abc.fs`) ; `sound-off` et `snd-ok`
 (`ports/efi/sound_ini.fs`, `ports/efi/hda.h`). La liste générée des
-autres mots est `docs/en/12_WORDS.md` (voir `docs/en/dev/PITFALLS.md`, «
-Adding words »).
+autres mots est `docs/en/12_WORDS.md` (voir `docs/en/dev/PITFALLS.md`,
+« Adding words »).
 
 | Alias | Pareil que | Pourquoi |
 |-------|---------|-----|

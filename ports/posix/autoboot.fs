@@ -18,8 +18,7 @@
 internals definitions
 ( lugforth --gui [file.fs]: the console window with a menu; a terminal if it cannot open )
 create lug-main 4200 allot
-: lug? ( a n -- f )   \ the name ends with .lug
-   dup 4 < if 2drop 0 exit then  + 4 - 4 s" .lug" compare 0= ;
+: lug? ( a n -- f )   vfs-lug? ;   \ the name ends with .lug or .zip
 : lug-included ( a n -- )   \ a project container: its main.fs runs, the other files are name.lug/x.fs
    4190 min dup >r  lug-main swap cmove
    s" /main.fs" drop lug-main r@ + 8 cmove

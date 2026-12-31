@@ -232,7 +232,13 @@ O_RDWR constant R/W
 : DELETE-FILE ( a n -- ior ) s>zt unlink sign-extend 0<ior ;
 : RENAME-FILE ( a n a n -- ior )
    here >r  s>z -rot s>zt swap rename sign-extend 0<ior  r> here - allot ;
-: WRITE-FILE ( a n fh -- ior ) -rot dup >r write r> = 0=ior ;
+( write may take only a part, as on a full disk: go on until all is written or it says why )
+: WRITE-FILE ( a n fh -- ior )
+   >r begin dup while
+      2dup r@ -rot write
+      dup 1 < if drop 2drop r> drop errno dup 0= if drop 5 then exit then
+      dup >r - swap r> + swap
+   repeat 2drop r> drop 0 ;
 : READ-FILE ( a n fh -- n ior ) -rot read d0<ior ;
 : FILE-POSITION ( fh -- n ior ) 0 SEEK_CUR lseek d0<ior ;
 : REPOSITION-FILE ( n fh -- ior ) swap SEEK_SET lseek 0<ior ;

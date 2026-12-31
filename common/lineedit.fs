@@ -236,6 +236,7 @@ z" getenv" 1 sysfunc le-getenv
 : le-name ( a n -- )   \ a name of the folder, fdir says whether it is a folder itself
   dup 62 > if 2drop exit then
   dup 4 > if 2dup + 4 - 4 s" .lug" compare 0= if -1 fdir ! then then   \ a project container is a folder
+  dup 4 > if 2dup + 4 - 4 s" .zip" compare 0= if -1 fdir ! then then
   over c@ [char] . = over 1 = and if 2drop exit then
   2dup le-hidden? if 2drop exit then
   dup fl !  fname swap cmove

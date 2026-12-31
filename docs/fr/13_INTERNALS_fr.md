@@ -4,9 +4,9 @@ Un guide court pour qui veut savoir comment Lugforth est fait, où il
 tourne, quelle est sa vitesse et ce qu'il vaut mieux éviter. Rien de
 tout cela n'est nécessaire pour apprendre le Forth avec le manuel. Les
 notes de travail détaillées des mainteneurs (construction, tests,
-portages, pièges, mesures, idées) restent dans le dépôt, dans le
-dossier `docs/en/dev/` (et `docs/fr/dev/` pour une partie en
-français), à l'adresse <https://github.com/luginf/lugforth>.
+portages, pièges, mesures, idées) restent dans le dépôt, dans le dossier
+`docs/en/dev/` (et `docs/fr/dev/` pour une partie en français), à
+l'adresse <https://github.com/luginf/lugforth>.
 
 ## Un petit noyau, le reste en Forth
 

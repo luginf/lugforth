@@ -24,6 +24,7 @@
 \ of the system, or a command typed). Up goes up (or Backspace). The box beside the
 \ buttons holds a name for New folder and Rename, or a path for Go. Delete asks first
 \ and takes a folder with everything in it. What it does to the files is in filer_ops.fs.
+\ A name.lug or name.zip is shown and entered as a folder; "Open with" still takes it as a file.
 \ The desktop gives the hooks fx-open-text and fx-open-forth ( a n -- ) before this file.
 
 ui
@@ -94,17 +95,21 @@ create panels psize 2 * allot
    d k p-isdir c!   sz k p-size !
    a p-names p-names# @ + n cmove   n p-names# +!
    p-names# @ k 1+ p-at !   k 1+ p-n ! ;
-: file-bytes ( a n -- u )
-   r/o open-file if drop 0 exit then
-   dup file-size if 2drop 0 else drop then
-   swap close-file drop ;
-: add-entry {: a n | d sz :}
-   p-dir p-dir# @ a n fo-join 2dup fo-folder? dup to d
-   if 2drop 0 else file-bytes then to sz
+\ In an archive the listing knows the folders; asking the size reads the archive's
+\ directory once a file, so only the first 200 lines say it.
+: add-entry {: a n dh | d sz :}
+   p-n @ max-entries >= if exit then
+   dh fo-virtual? if
+      dh fo-last-dir? to d
+      -1 to sz   d 0= p-n @ 200 < and if p-dir p-dir# @ a n fo-join fo-size to sz then
+   else
+      p-dir p-dir# @ a n fo-join 2dup fo-folder? dup to d
+      if 2drop 0 else fo-size then to sz
+   then
    a n d sz entry+ ;
 : scan-from {: dh :}
    begin dh read-dir dup while
-     2dup fo-dots? if 2drop else add-entry then
+     2dup fo-dots? if 2drop else dh add-entry then
    repeat 2drop  dh close-dir drop ;
 : up? ( -- f )   p-dir# @ 1 > ;
 : scan ( -- )
@@ -143,7 +148,7 @@ create ltext 700 allot   0 value lt#
    1048576 / n+ s"  M" lt+ ;
 : line ( k -- a n )   \ the text of the entry k
    lt0  dup p-isdir c@ if s" [" lt+ pname lt+ s" ]" lt+
-   else dup pname lt+  s"   " lt+  p-size @ size+ then
+   else dup pname lt+  p-size @ dup 0< if drop else s"   " lt+ size+ then then
    ltext lt# ;
 : marks ( -- )   \ the path above each list, a > on the active one
    2 0 do
@@ -238,10 +243,14 @@ create sniff 512 allot
 ( ---- "Open with": a window, its buttons close it ---- )
 create ow-path 800 allot   0 value ow-path#   0 value ow-entry
 : ow-text ( -- )   ow-path ow-path# fx-open-text  ui-quit ;
-: ow-forth ( -- )   ow-path ow-path# fx-open-forth  ui-quit ;
-: ow-system ( -- )   ow-path ow-path# s" xdg-open" 2swap fx-shell  ui-quit ;
+: ow-forth ( -- )   \ a .lug runs its main.fs
+   ow-path ow-path# 2dup fo-lug? if s" main.fs" fo-join then  fx-open-forth  ui-quit ;
+: ow-inside? ( -- f )   \ another program cannot see into a .lug
+   ow-path ow-path# fo-in-lug? dup if s" It is inside an archive: copy it out first" status ui-quit then ;
+: ow-system ( -- )   ow-inside? if exit then  ow-path ow-path# s" xdg-open" 2swap fx-shell  ui-quit ;
 : ow-command ( -- )
    ow-entry ui-text@ dup 0= if 2drop s" Type a command in the box first" status exit then
+   ow-inside? if 2drop exit then
    ow-path ow-path# fx-shell  ui-quit ;
 : ask-open ( a n -- )   \ with what?
    800 min dup to ow-path# ow-path swap cmove
@@ -266,8 +275,9 @@ create ow-path 800 allot   0 value ow-path#   0 value ow-entry
    pname p-dir p-dir# @ 2swap fo-join open-file ;
 : open-with! ( -- )   \ the "Open with" choice, whatever the file is
    picked dup 0< if drop s" Choose a file first" status exit then
-   dup p-isdir c@ if drop s" Open with is for a file, not a folder" status exit then
-   pname p-dir p-dir# @ 2swap fo-join ask-open ;
+   dup p-isdir c@ >r  pname p-dir p-dir# @ 2swap fo-join
+   r> if 2dup fo-lug? 0= if 2drop s" Open with is for a file, not a folder" status exit then then
+   ask-open ;
 : left-double ( -- )   0 to active  open! ;
 : right-double ( -- )   1 to active  open! ;
 : go! ( -- )

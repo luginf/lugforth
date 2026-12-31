@@ -566,8 +566,20 @@ create ur3-line 32 allot   0 value ur3-line#
          i ur3-opt$ ur3-button
       loop
    then ;
+: ur3-centred {: a n x y :}   x n ur3-size small-width 2/ -  y a n ur3-say 2drop ;
+: ur3-question   \ over the board: yes or no
+   asking 0= if exit then
+   $f0e070 to ur3-tint  136 186 448 168 ur3-text-box
+   $2a1c12 to ur3-tint  140 190 440 160 ur3-text-box
+   $f0e070 to ur3-tint  3 to ur3-size  question 360 214 ur3-centred
+   $c8bca8 to ur3-tint  200 270 130 56 ur3-text-box  390 270 130 56 ur3-text-box
+   $2a1c12 to ur3-tint  s" YES" 265 287 ur3-centred  s" NO" 455 287 ur3-centred ;
+: ur3-question-click {: x y :}   ( x y -- )   \ elsewhere: the question stays
+   y 270 < y 326 > or if exit then
+   x 200 < 0=  x 330 > 0=  and if -1 answer exit then
+   x 390 < 0=  x 520 > 0=  and if 0 answer then ;
 : ur3-text-mesh   -0.0e ur3-layer sf!  ur3-up
-   ur3-status ur3-players ur3-legend ;
+   ur3-status ur3-players ur3-legend ur3-question ;
 
 : ur3-begin ( -- )   ur3-mesh to ur3-pen ;
 
@@ -657,7 +669,9 @@ matrix ur3-flat
    ur3-text-buf ur3-text-n corners-of ;
 
 ( ---- The game ---- )
-: ur3-changed ( -- )   -1 to ur3-dirty  -1 to ur3-dirty-text  0 to ur3-due ;
+: ur3-changed ( -- )
+   asking if 0 to ur3-showing  0 to ur3-options then
+   -1 to ur3-dirty  -1 to ur3-dirty-text  0 to ur3-due ;
 : ur3-moved ( kind -- )   drop ;
 ' ur3-changed is changed   ' ur3-moved is moved
 : ur3-roll ( -- )
@@ -671,17 +685,17 @@ matrix ur3-flat
 : ur3-option ( i -- )   \ a button of the panel; a new setting keeps it open
    case
      0 of ur3-shut 1 ur3-rules endof
-     1 of ur3-shut restart ur3-changed endof
+     1 of ur3-shut ask-new endof
      2 of ur3-shut take-back ur3-changed endof
-     3 of two-players endof
-     4 of change-sides endof
+     3 of ask-two endof
+     4 of ask-sides endof
      5 of level 4 mod 1+ to level ur3-changed endof
      6 of next-style -1 to ur3-dirty-board ur3-changed endof
      7 of mirrored 0= to mirrored -1 to ur3-dirty-board ur3-changed endof
      8 of ur3-hints-off 0= to ur3-hints-off ur3-changed endof
      9 of ur3-shut ur3-first-view endof
      10 of ur3-stacked 0= to ur3-stacked ur3-changed endof
-     11 of next-rules endof
+     11 of ask-next-rules endof
    endcase ;
 : ur3-menu? {: mx my | k :} ( mx my -- f )   \ the click was for the menu
    mx ur3-bx 4 - >= my ur3-by 4 - >= and if ur3-toggle -1 exit then
@@ -699,6 +713,7 @@ matrix ur3-flat
    ur3-fitting
    wx 2* pw - s>f pw s>f f/ ur3-sx sf@ f/ 1e f+ 2e f/ ur3-win-w s>f f* f>s to mx
    wy 2* ph - s>f ph s>f f/ ur3-sy sf@ f/ 1e f+ 2e f/ ur3-win-h s>f f* f>s to my
+   asking if mx my ur3-question-click exit then
    mx my ur3-menu? if exit then
    ur3-ask? if ur3-roll exit then   \ a roll to make: a click anywhere
    dice# 0 do
@@ -742,19 +757,23 @@ create ur3-was 256 allot   ur3-was 256 erase
    then ;
 0 value ur3-done
 : ur3-keys
+   asking if   \ only the answer is heard
+      [char] y ur3-just if -1 answer exit then
+      [char] n ur3-just key-esc ur3-just or if 0 answer then exit
+   then
    key-esc ur3-just if ur3-showing if 0 ur3-rules else -1 to ur3-done then then
    ur3-showing if
       [char] r ur3-just  32 ur3-just or if ur3-next-page then exit
    then
    [char] r ur3-just if 1 ur3-rules exit then
    [char] o ur3-just if ur3-toggle then
-   [char] g ur3-just if next-rules then
+   [char] g ur3-just if ask-next-rules then
    [char] i ur3-just if ur3-stacked 0= to ur3-stacked ur3-changed then
    32 ur3-just if ur3-roll then
-   [char] n ur3-just if restart then
+   [char] n ur3-just if ask-new then
    [char] u ur3-just if take-back then
-   [char] f ur3-just if change-sides then
-   [char] t ur3-just if two-players then
+   [char] f ur3-just if ask-sides then
+   [char] t ur3-just if ask-two then
    5 1 do [char] 0 i + ur3-just if i to level ur3-changed then loop
    [char] h ur3-just if ur3-hints-off 0= to ur3-hints-off ur3-changed then
    [char] b ur3-just if next-style -1 to ur3-dirty-board ur3-changed then

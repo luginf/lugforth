@@ -47,7 +47,9 @@ DOS, TIC-80. Voir les <a href="ports.html">portages</a>.</div>
 ## Points forts
 
 * **Standard** : passe les 12 jeux de mots de la suite de tests Forth
-  2012 exécutés dessus (le calcul flottant n'est pas testé).
+  2012, ainsi que ses tests de calcul flottant (avec des flottants
+  simples, sur certains systèmes, trois cas qui exigent la double
+  précision échouent).
 * **Petit** : un programme d'environ 400 Ko sous Linux, environ 180 Ko
   pour la version mini.
 * **Graphismes et son** : fenêtres, dessin, images, texte, son et airs

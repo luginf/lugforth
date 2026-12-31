@@ -34,6 +34,7 @@
 -1 value last-to
 0 value last-side
 0 value last-lost      \ the side whose turn was just lost, 0 for none
+0 value asking         \ a change that waits for a yes (see ask-change), 0 for none
 defer moved ( kind -- )
 defer changed ( -- )
 
@@ -70,7 +71,7 @@ defer changed ( -- )
 : computer-turn? ( -- f )   side computer =  over-game? 0=  and ;
 : need-roll? ( -- f )   die 0<  over-game? 0=  and ;
 : stuck? ( -- f )   die 0< if 0 exit then  moves-left 0=  over-game? 0=  and ;
-: auto? ( -- f )   computer-turn?  stuck? 0=  and ;   \ a turn with no move waits
+: auto? ( -- f )   computer-turn?  stuck? 0=  and  asking 0=  and ;   \ a turn with no move waits
 : choosing? ( -- f )   \ a human has to choose a piece
    die 0< 0=  auto? 0=  and  over-game? 0=  and ;
 
@@ -125,7 +126,7 @@ defer changed ( -- )
       and
    while repeat
    forget-last  show-dice  changed ;
-: restart ( -- )   new-game  forget-last  0 to dice-side  changed ;
+: restart ( -- )   new-game  forget-last  0 to dice-side  0 to asking  changed ;
 : play-rules ( k -- )   rules!  restart ;
 : next-rules ( -- )   rules# 1+ rule-sets mod play-rules ;
 : rules-name ( -- a n )
@@ -135,3 +136,24 @@ defer changed ( -- )
 : change-sides ( -- )   computer if computer else side negate then play-as ;
 : two-players ( -- )   \ or against the computer again, which takes the other side
    computer if 0 else side negate then to computer  changed ;
+
+\ A change that ends or alters the game being played is asked first. The front
+\ end calls ask-new..., then, while asking is not 0, shows question and gives
+\ answer the yes or the no.
+: underway? ( -- f )   moves# 0>  dice-side 0<>  or  over-game? 0=  and ;
+: do-change {: k :}   ( k -- )   \ 1 a new game, 2 sides, 3 two players, 10+ other rules
+   k 1 = if restart then
+   k 2 = if change-sides then
+   k 3 = if two-players then
+   k 10 < 0= if k 10 - play-rules then ;
+: ask-change ( k -- )   underway? if to asking changed else do-change then ;
+: ask-new ( -- )   1 ask-change ;
+: ask-sides ( -- )   2 ask-change ;
+: ask-two ( -- )   3 ask-change ;
+: ask-next-rules ( -- )   rules# 1+ rule-sets mod 10 + ask-change ;
+: question ( -- a n )
+   asking 1 = if s" NEW GAME?" exit then
+   asking 2 = if s" CHANGE SIDES?" exit then
+   asking 3 = if computer if s" TWO PLAYERS?" else s" AGAINST THE COMPUTER?" then exit then
+   s" NEW RULES: NEW GAME?" ;
+: answer ( f -- )   asking 0 to asking  swap if do-change else drop then  changed ;

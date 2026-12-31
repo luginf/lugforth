@@ -155,6 +155,7 @@ variable zp-exact   \ true: the entry must be named exactly lib-wanted (a projec
    zp-ent @ dup 10 + zp-u16 zp-meth !
    dup 20 + zp-u32 zp-clen !  dup 24 + zp-u32 zp-len !
    zp-meth @ dup 0<> swap 8 <> and if drop 0 0 exit then
+   dup 8 + zp-u16 1 and if drop 0 0 exit then   \ encrypted
    42 + zp-u32 zp-base @ + dup zp-lh ! zp-seek
    zp-tail 30 zp-read
    zp-lh @ zp-tail 26 + zp-u16 + zp-tail 28 + zp-u16 + 30 + zp-seek
@@ -223,11 +224,18 @@ create zw-eocd 22 allot
    zp-size @ 1+ allocate throw zw-old !
    0 0 zp-fid @ reposition-file throw
    zw-old @ zp-size @ zp-fid @ read-file throw drop ;
+: zw-unstream ( -- )   \ an entry written as a stream has its crc and sizes after the data, which is
+   zw-r @ 8 + zp-u16 8 and 0= if exit then   \ not copied: they go back into the two headers
+   zw-r @ 8 + zp-u16 8 invert and  dup zw-r @ 8 + zw-u16!  zw-img @ zw-ip @ + 6 + zw-u16!
+   zw-r @ 16 + zp-u32 zw-img @ zw-ip @ + 14 + zw-u32!
+   zw-r @ 20 + zp-u32 zw-img @ zw-ip @ + 18 + zw-u32!
+   zw-r @ 24 + zp-u32 zw-img @ zw-ip @ + 22 + zw-u32! ;
 : zw-copy-entry ( rec -- )   \ the local header, the name and the data of an entry kept, to the new file; its place in the directory follows
    zw-r !
    zw-r @ 42 + zp-u32 zp-base @ + zw-old @ + zw-h !
    zw-h @ 26 + zp-u16 zw-h @ 28 + zp-u16 + 30 +  zw-r @ 20 + zp-u32 +  zw-t !
    zw-h @ zw-img @ zw-ip @ + zw-t @ cmove
+   zw-unstream
    zw-ip @ zp-base @ - zw-r @ 42 + zw-u32!
    zw-t @ zw-ip +! ;
 : zw-compact ( -- )   \ the new file begins with what lay before the zip, then the entries kept one after the other: no dead space
@@ -236,6 +244,35 @@ create zw-eocd 22 allot
    zw-buf @ begin dup zw-buf @ zw-cdn @ + < while
       dup zw-copy-entry  dup zw-rec-len +
    repeat drop ;
+\ The archive is rewritten where it is (its permissions and links stay). Its old bytes are first
+\ kept beside it, in name.saving, which is removed once the new file is written. The copy is made
+\ as name.saving~ and renamed when complete, so that a name.saving is always the whole archive.
+\ One already there is what a write that was cut left: it is never written over.
+create zw-bak 4200 allot   variable zw-bak#
+: zw-bak$ ( -- a n )   zw-bak zw-bak# @ ;
+: zw-part$ ( -- a n )   zw-bak zw-bak# @ 1+ ;
+create zw-chunk 4096 allot
+: zw-pour ( in out -- )   \ all of in, read from the disk: the bytes in memory have been patched
+   >r begin
+      zw-chunk 4096 2 pick read-file throw ?dup
+   while zw-chunk swap r@ write-file throw repeat drop r> drop ;
+: zw-copy ( -- )
+   zw-part$ w/o create-file throw close-file throw   zw-part$ vfs-private
+   zw-c 2@ r/o open-file throw   zw-part$ w/o create-file throw
+   2dup ['] zw-pour catch ?dup if >r 2drop close-file drop close-file drop r> throw then
+   close-file swap close-file drop throw ;
+: zw-keep ( -- )
+   zw-c 2@ dup 4180 > if -1 throw then
+   dup 7 + zw-bak# !   dup >r zw-bak swap cmove   s" .saving~" zw-bak r> + swap cmove
+   zw-bak$ r/o open-file 0= if
+      close-file drop  ." lug: " zw-bak$ type ."  is left from a write that was cut: move it away first" cr -1 throw
+   else drop then
+   ['] zw-copy catch ?dup if zw-part$ delete-file drop throw then
+   zw-part$ zw-bak$ rename-file throw ;
+: zw-over ( -- )
+   zw-c 2@ w/o create-file throw >r
+   zw-img @ zw-ip @ r@ write-file throw
+   r> close-file throw ;
 : zw-write ( -- )   \ the new file: the kept entries, the new one, the directory, the end record
    zw-ip @ zw-pos !
    zw-del @ 0= if zw-local zw-record then
@@ -246,14 +283,26 @@ create zw-eocd 22 allot
    0 zw-eocd 4 + zw-u16!  0 zw-eocd 6 + zw-u16!  0 zw-eocd 20 + zw-u16!
    zw-cdn @ zw-ip +!
    zw-eocd zw-img @ zw-ip @ + 22 cmove   22 zw-ip +!
-   zw-c 2@ w/o create-file throw >r
-   zw-img @ zw-ip @ r@ write-file throw
-   r> close-file throw ;
+   zw-c 2@ r/w open-file throw close-file throw   \ a read-only archive: nothing to keep
+   zw-keep
+   ['] zw-over catch ?dup if ." lug: the archive as it was is in " zw-bak$ type cr throw then
+   zw-bak$ delete-file drop ;
 : zw-clean ( -- )   zw-old @ free drop  zw-img @ free drop  zw-buf @ free drop ;
+: zw-plain? ( rec -- f )   \ not encrypted, not zip64: what a new directory can keep
+   dup 8 + zp-u16 1 and 0=
+   over 20 + zp-u32 $ffffffff <> and  over 24 + zp-u32 $ffffffff <> and
+   swap 42 + zp-u32 $ffffffff <> and ;
+: zw-writable? ( -- f )   \ the open zip can be written again without losing anything of its entries
+   zp-cd @ begin dup zp-cd @ zp-cd# @ + < while
+      dup zp-u32 $02014b50 <> if drop 0 exit then
+      dup zw-plain? 0= if drop 0 exit then
+      dup zw-rec-len +
+   repeat drop -1 ;
 : lug-put ( d dn  e en  c cn -- )   \ the text d dn becomes the entry e en of the container c cn
    zw-c 2!  zw-e 2!  zw-d 2!  0 zw-del !
    zw-c 2@ r/o open-file if drop zw-c 2@ zw-empty else close-file drop then
    zw-c 2@ zp-open 0= if -1 throw then
+   zw-writable? 0= if zp-close -1 throw then
    zw-e 2@ lib-wanted 2!
    zp-cd# @ 46 + zw-e 2@ nip + allocate throw zw-buf !
    zw-slurp  zw-copy-cd  zw-compact
@@ -263,28 +312,37 @@ create zw-eocd 22 allot
 : lug-del ( e en c cn -- f )   \ takes the entry out of the container: true when it was there
    zw-c 2!  zw-e 2!
    zw-c 2@ zp-open 0= if 0 exit then
+   zw-writable? 0= if zp-close 0 exit then
    zw-e 2@ lib-wanted 2!  -1 zp-exact !  zp-find 0 zp-exact !
    0= if zp-close 0 exit then
    zp-cd# @ allocate throw zw-buf !  -1 zw-del !  0 0 zw-d 2!
    zw-slurp  zw-copy-cd  zw-compact
    zp-close
-   zw-buf @ zw-out !  zw-write  zw-clean  -1 ;
+   zw-buf @ zw-out !  ['] zw-write catch 0=  zw-clean ;
 ' lug-del is vfs-del
 \ the names of a folder: one level down, each once, a line each; . and .. first
 2variable zl-pre   2variable zl-nm   2variable zl-c
 variable zl-buf   variable zl-n   variable zl-found   variable zl-p
 create zl-pbuf 300 allot
 : zl-eol ( a -- n )   0 begin 2dup + c@ 10 <> while 1+ repeat nip ;
-: zl-has? ( a n -- f )   \ the name is already a line of the buffer
-   zl-c 2!  0 zl-p !
-   begin zl-p @ zl-n @ < while
-      zl-buf @ zl-p @ + dup zl-eol  2dup zl-c 2@ compare 0= if 2drop -1 exit then
-      nip 1+ zl-p +!
-   repeat 0 ;
-: zl-add ( a n -- )
-   2dup zl-has? if 2drop exit then
-   zl-buf @ zl-n @ + swap dup >r cmove
-   10 zl-buf @ zl-n @ r@ + + c!  r> 1+ zl-n +! ;
+variable zl-tab   variable zl-mask   \ for each name, its place in the buffer + 1
+: zl-hash ( a n -- h )   5381 -rot over + swap ?do 33 * i c@ + loop ;
+: zl-line? { a n o -- f }   \ the line at o of the buffer is the name a n
+   o n + zl-n @ < 0= if 0 exit then
+   zl-buf @ o + n + c@ 10 <> if 0 exit then
+   zl-buf @ o + n a n compare 0= ;
+: zl-add { a n }
+   a n zl-hash zl-mask @ and
+   begin dup cells zl-tab @ + @ dup while
+      1- a n rot zl-line? if drop exit then
+      1+ zl-mask @ and
+   repeat drop
+   zl-n @ 1+ swap cells zl-tab @ + !
+   a zl-buf @ zl-n @ + n cmove
+   10 zl-buf @ zl-n @ n + + c!  n 1+ zl-n +! ;
+: zl-table ( names -- )   \ room for twice as many
+   2* 8 + 16 begin 2dup > while 2* repeat nip
+   dup 1- zl-mask !  cells dup allocate throw dup zl-tab !  swap 0 fill ;
 : zl-child { ra rl -- }   \ the first part of what follows the folder name
    rl 0= if exit then
    0 begin dup rl < if ra over + c@ [char] / <> else 0 then while 1+ repeat
@@ -303,10 +361,11 @@ create zl-pbuf 300 allot
    else 2drop 0 0 zl-pre 2! then
    zp-open 0= if 0 0 0 exit then
    zp-cd# @ 16 + allocate throw zl-buf !  0 zl-n !  0 zl-found !
+   zp-cd# @ 46 / 4 + zl-table
    s" ." zl-add  s" .." zl-add
    zp-cd @ begin dup zp-cd @ zp-cd# @ + < while
       dup zp-u32 $02014b50 <> if drop zp-cd @ zp-cd# @ + else dup zl-rec dup zw-rec-len + then
-   repeat drop  zp-close
+   repeat drop  zp-close  zl-tab @ free drop
    zl-pre 2@ nip 0= zl-found @ or if zl-buf @ zl-n @ -1
    else zl-buf @ free drop 0 0 0 then ;
 ' lug-list is vfs-list

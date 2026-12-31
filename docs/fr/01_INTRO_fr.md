@@ -2,34 +2,41 @@
 
 ![](../images/lugforth_logo.png)
 
-## Qu'est-ce que Lugforth?
+## Qu'est-ce que Lugforth ?
 
-Le Forth est un petit langage porteur d'une grande idée: on construit un
-programme en définissant ses propres mots, les uns sur les autres, et on
-essaie chacun aussitôt, à l'invite. Lugforth est un Forth moderne fait
-pour apprendre et pour jouer: on tape `2 3 + .` et on obtient la
-réponse, on tape `graphic` et on dessine, on tape `440 300 beep` et on
-entend une note.
+> **LUGFORTH** n.m. (XXIe siècle ; de *Lug*, « divinité praticienne de
+> tous les arts », et de *Forth*, langage). Petit Forth en un seul
+> programme.
 
-Il tourne partout de la même façon: sur un PC (Linux, Windows, macOS),
+En Forth, on construit un programme en définissant ses propres mots, les
+uns à partir des autres, et on essaie chacun aussitôt, à l'invite.
+Lugforth est un Forth moderne fait pour apprendre et pour jouer : on
+tape `2 3 + .` et on obtient la réponse, on tape `graphic` et on
+dessine, on tape `440 300 beep` et on entend une note.
+
+Il tourne partout de la même façon : sur un PC (Linux, Windows, macOS),
 dans un navigateur web, sur un téléphone Android, et sur des cartes
 comme le Raspberry Pi, le Raspberry Pi Pico et l'ESP32. Ce qu'on apprend
 sur l'un sert sur les autres, et un programme écrit sur le PC tourne le
 plus souvent tel quel sur le reste.
 
 Lugforth est un logiciel libre (Apache 2.0). C'est un fork d'ueForth, de
-Brad Nelson, à cellules de 64 bits, qui ignore la casse: `DUP`, `dup` et
-`Dup` sont le même mot.
+Brad Nelson, à cellules de 64 bits, qui ignore la casse : `DUP`, `dup`
+et `Dup` sont le même mot.
 
 ## Comment lire ce manuel
 
+Vous pouvez taper les exemples depuis le début, ou aller directement au
+chapitre qui vous intéresse. La référence, à la fin, se consulte au
+besoin.
+
 * **Démarrage rapide** met Lugforth en marche sur votre machine.
 * **Apprendre** (chapitres 1 à 10) est un tutoriel. Commencez au
-  chapitre 1 et tapez chaque exemple; aucune connaissance préalable du
+  chapitre 1 et tapez chaque exemple ; aucune connaissance préalable du
   Forth n'est nécessaire.
 * **Lugforth à l'œuvre** (chapitres 11 à 15) montre ce que le système
-  fait au-delà du langage: l'invite et les éditeurs, le dessin et le
-  son, les fenêtres et la 3D, les cartes. Chaque chapitre se lit seul:
+  fait au-delà du langage : l'invite et les éditeurs, le dessin et le
+  son, les fenêtres et la 3D, les cartes. Chaque chapitre se lit seul :
   prenez celui qu'il vous faut.
 * **Référence** donne la liste de tous les mots.
 

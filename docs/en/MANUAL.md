@@ -13,11 +13,15 @@ lugforth -e include tools/make_manual.fs -e make-manuals bye -->
 
 ## What is Lugforth?
 
-Forth is a small language with a big idea: you build a program by
-defining your own words, one on top of the other, and you try each one
-at once, at a prompt. Lugforth is a modern Forth made for learning and
-for playing: you type `2 3 + .` and get the answer, you type
-`graphic` and draw, you type `440 300 beep` and hear a note.
+> **LUGFORTH** n. (21st century; from *Lug*, "a deity who practises all
+> the arts", and *Forth*, a language). A small Forth in a single
+> program.
+
+In Forth you build a program by defining your own words, one from
+another, and you try each one at once, at a prompt. Lugforth is a modern
+Forth made for learning and for playing: you type `2 3 + .` and get the
+answer, you type `graphic` and draw, you type `440 300 beep` and hear a
+note.
 
 It runs the same way everywhere: on a PC (Linux, Windows, macOS), in a
 web browser, on an Android phone, and on boards such as the Raspberry
@@ -30,6 +34,9 @@ Nelson, with 64-bit cells, and it ignores case: `DUP`, `dup` and `Dup`
 are the same word.
 
 ## How to read this manual
+
+You can type the examples from the start, or go straight to the chapter
+you care about. The reference, at the end, is there to look things up.
 
 * **Quick start** gets Lugforth running on your machine.
 * **Learn** (chapters 1 to 10) is a tutorial. Start at chapter 1 and
@@ -100,7 +107,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.31.5
+Lugforth v2026.12.31.10
 =:;============>>
 type 'info' for help
  ok
@@ -204,9 +211,9 @@ Try each one with `.s`:
 25  ok
 ```
 
-`dup *` squares a number. Here is the whole idea of Forth: small words
-that work on the stack, glued together. Keep a pencil handy, and write
-the stack down after each word until it becomes natural.
+`dup *` squares a number. In Forth you write small words that work on
+the stack, then put them together. The stack is often confusing at
+first: keep a pencil handy and write it down after each word.
 
 To empty the stack, use `drop` until `.s` shows `<0>`. `depth` gives the
 number of items.
@@ -645,24 +652,38 @@ cd myfolder && zip -r ../mygame.lug .
 ```
 
 To give a program away, rename the binary after its container: `mygame`
-(`mygame.exe`) beside `mygame.lug` runs that container's `main.fs` when it
-starts, as `lugforth mygame.lug` would, and the arguments of the command
-follow. `mygame --no-lug` or `mygame -e ...` gives the plain Forth. The
-binary still named `lugforth` does this only with no argument (or
-`--gui`), so `lugforth prog.fs` runs `prog.fs` as always. The `.lug` is
-looked for beside the binary, never in the current folder. Not handled: a
-symbolic link to the binary (Linux sees the file it points to) and the
-AppImage.
+(`mygame.exe`) beside `mygame.lug` runs that container's `main.fs` when
+it starts, as `lugforth mygame.lug` would, and the arguments of the
+command follow. `mygame --no-lug` or `mygame -e ...` gives the plain
+Forth. The binary still named `lugforth` does this only with no argument
+(or `--gui`), so `lugforth prog.fs` runs `prog.fs` as always. The `.lug`
+is looked for beside the binary, never in the current folder. Not
+handled: a symbolic link to the binary (Linux sees the file it points
+to) and the AppImage.
 
 The libraries the program loads (`lib-needs`, and `sdl2` under Windows)
 can go inside the `.lug`, in a folder `lib/`: they are looked for beside
-the binary first, then there. For a Windows program take the `lib/` of the
-Windows zip, which has `sdl2.fs` (the `lib/` of the sources does not).
-Under Windows the SDL2 DLLs cannot go in
-the `.lug`: put `SDL2.dll` (and `SDL2_ttf.dll`, `SDL2_mixer.dll` if the
-program uses text or sound) beside `mygame.exe`. They are in the Windows
-zips of the releases; `SDL2_image.dll` is not distributed. So a Windows
-program is `mygame.exe`, `mygame.lug` with `lib/` inside, and `SDL2.dll`.
+the binary first, then there. For a Windows program take the `lib/` of
+the Windows zip, which has `sdl2.fs` (the `lib/` of the sources does
+not). Under Windows the SDL2 DLLs cannot go in the `.lug`: put
+`SDL2.dll` (and `SDL2_ttf.dll`, `SDL2_mixer.dll` if the program uses
+text or sound) beside `mygame.exe`. They are in the Windows zips of the
+releases; `SDL2_image.dll` is not distributed. So a Windows program is
+`mygame.exe`, `mygame.lug` with `lib/` inside, and `SDL2.dll`.
+
+The file managers of the examples (`examples/utils/filer.fs`,
+`ui_filer.fs`, and the Files window of the desktop) show a `.lug` as a
+folder: you can go into it, and copy, move or delete files in and out.
+
+An ordinary `.zip` is treated the same way, by these file managers and by
+the words above (`cd photos.zip`, `ed notes.zip/todo.txt`). Writing into
+an archive writes the whole file again, and its comment, if it had one,
+is lost: keep a copy of an archive you care about. An encrypted or zip64
+archive can be listed but not changed, and encrypted files cannot be
+read. While an archive is written, its old content is kept beside it in
+`name.zip.saving`; if a write is cut, that file is the archive as it was:
+put it back under its name, and Lugforth writes nothing there until you
+have.
 
 ### All the examples in one file
 
@@ -684,24 +705,24 @@ lugforth lugforth.lug --text
 ```
 
 `lugforth --gui` (or `lugforth --gui lugforth.lug`) runs the menu of the
-terminal in the SDL console. With the file beside it, `lugforth --no-lug` gives the
-prompt back.
+terminal in the SDL console. With the file beside it, `lugforth
+--no-lug` gives the prompt back.
 
 The programs are listed by kind: games (terminal, SDL2 window, native
 window, 3D), graphics, music, stories, tools and the lessons. Closing a
 program comes back to the menu. A terminal program opens in a window of
 its own; those that take an argument or start words run in the terminal
 the menu was started from, and need one. In the terminal menu, a number
-starts a program and `q` leaves. From the source tree the same menu is `lugforth
-examples/main.fs`, and `sh tools/make_examples_lug.sh` makes the file in
-`out/`. It is made for Linux. Under Windows it was tried under wine
-only, with the `-mingw` zip of the release (not the other one): run
-`lugforth` beside `lugforth.lug`, with the `lib/` of the release beside
-`lugforth.exe`. Eight programs do not start there: the roguelike, the
-TIC-80 demo, the random tunes, the piano roll, the FM keyboard, the two
-file managers and the desktop. One program alone starts with `/` or `\`:
-`lugforth lugforth.lug\lessons\01_hello.fs`. macOS and Haiku
-read `.lug` files too but the menu is not tried there.
+starts a program and `q` leaves. From the source tree the same menu is
+`lugforth examples/main.fs`, and `sh tools/make_examples_lug.sh` makes
+the file in `out/`. It is made for Linux. Under Windows it was tried
+under wine only, with the `-mingw` zip of the release (not the other
+one): run `lugforth` beside `lugforth.lug`, with the `lib/` of the
+release beside `lugforth.exe`. Eight programs do not start there: the
+roguelike, the TIC-80 demo, the random tunes, the piano roll, the FM
+keyboard, the two file managers and the desktop. One program alone
+starts with `/` or `\`: `lugforth lugforth.lug\lessons\01_hello.fs`.
+macOS and Haiku read `.lug` files too but the menu is not tried there.
 
 What a program needs is what it needs anywhere. With the `lugforth`
 binary alone, the lessons, the console games and the plain SDL2 games
@@ -743,8 +764,8 @@ The words after `in` are only known on some systems for a bad address
 or a division by zero (Linux and Termux); for a `throw` they are known
 everywhere.
 
-After an error Lugforth empties the stack and gives the prompt back. A
-few habits save hours:
+Forth's messages are short. After an error Lugforth empties the stack
+and gives the prompt back. A few habits save hours:
 
 * Write the stack effect first and check it with `.s` after each test.
 * Test every word alone before using it in another.
@@ -1045,7 +1066,8 @@ read. Run one with `lugforth examples/games/gfx_breakout.fs`.
 | `gfx_breakout.fs`, `gfx_tetris.fs`, `gfx_2048.fs` | the classics |
 | `gfx_pacman.fs`, `gfx_digger.fs`, `gfx_loderunner.fs` | arcade games with sprites |
 | `gfx_corridor.fs`, `gfx_dungeon.fs`, `gfx_raycaster.fs` | 3D views drawn by the program itself |
-| `chess/`, `draughts/`, `qaranta/` | board games against the computer |
+| `chess/`, `draughts/`, `reversi/`, `qaranta/`, `hexxataxx/` | board games against the computer |
+| `halebarde/`, `mortelle/`, `ur/` | Halebarde et Gonfanon, Mortelle, the Royal Game of Ur (also in 3D, `ur/gl_ur.fs`) |
 | `zmachine.fs` | plays text adventures (Infocom, Inform) |
 | `fm/gfx_fm.fs` | a synthesizer you play with a MIDI keyboard |
 
@@ -1136,8 +1158,12 @@ expect.
 
 **Android.** The APK has a start screen with three versions: the
 terminal (the web version), the SDL2 games, and the native `ui`
-windows. The examples are copied to a folder you can edit. A phone
-keyboard bar gives Tab, the arrows and Ctrl.
+windows. The examples are copied to a folder you can edit. A phone keyboard bar gives Tab, the arrows and Ctrl.
+
+**Termux (Android).** `sh ports/termux/install.sh`, in a clone of the
+sources, builds Lugforth on the phone. With the app Termux:GUI the `ui`
+words work, and `lugforth-games` lists the games in windows, the Royal
+Game of Ur and Mortelle included.
 
 **In a web page.** The whole system, prompt included, runs in the
 browser, and so do the games, with touch controls on a phone. Cells are

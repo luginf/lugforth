@@ -25,6 +25,7 @@
 \   Tab, click          the other panel (alone in its window there are two panels)
 \   C, M                copy, move the selected one into the folder of the other panel
 \   Esc                 quit
+\ A name.lug or name.zip is a folder here; O on it takes it as a file (R runs its main.fs).
 \ Needs libSDL2 and libSDL2_ttf, and a TrueType font (see font-file below).
 
 gfx
@@ -60,8 +61,8 @@ create font-found 300 allot   variable font-n
 [defined] fo-copy 0= [if] include filer_ops.fs [then]
 
 also posix
+z" getcwd" 2 sysfunc fl-getcwd   ( the desktop finds its folder with these two )
 z" chdir" 1 sysfunc fl-chdir
-z" getcwd" 2 sysfunc fl-getcwd
 z" remove" 1 sysfunc fl-remove
 z" system" 1 sysfunc fl-system
 
@@ -100,21 +101,30 @@ create swap-buf ent-size allot
   loop ;
 
 create cwd 300 allot
-: get-cwd ( -- ) cwd 290 fl-getcwd drop ;
+: get-cwd ( -- )   fo-here 290 min  dup >r cwd swap cmove  0 cwd r> + c! ;   \ in a .lug too
+: go-cwd ( -- )   cwd z>s fo-cd drop ;
 
+[defined] internals [if] also internals [then]
+: scan-lug ( dh -- )   \ the folders of a .lug have no entry of the system
+  { dh }
+  begin dh read-dir dup while
+    2dup fo-dots? if 2drop else dh vfs-last-dir?  >r 2dup fo-lug? r> or  ent-add then
+  repeat 2drop  dh close-dir drop ;
 : fl-scan ( -- )
   0 { dh }  0 { e }  0 { na }  0 { nn }
   0 to nent
   s" .." -1 ent-add
   s" ." open-dir if drop ent-sort exit then
   to dh
+  dh vfs-dir? if dh scan-lug ent-sort exit then
   begin dh readdir dup while
     to e
     e .d_name z>s to nn to na
-    na c@ [char] . <> if na nn e .d_type 4 = ent-add then
+    na c@ [char] . <> if na nn e .d_type 4 =  dup 0= if drop na nn fo-lug? then  ent-add then
   repeat drop
   dh closedir drop
   ent-sort ;
+[defined] internals [if] previous [then]
 
 0 value panels   ( 1 one panel, 2 two: the host that places the list in its own window keeps one )
 0 value px   0 value pw   ( the left edge and the width of the panel being drawn )
@@ -133,7 +143,7 @@ create o-cwd 300 allot   create tmp-cwd 300 allot
   cwd tmp-cwd 300 cmove   o-cwd cwd 300 cmove   tmp-cwd o-cwd 300 cmove
   nent o-nent to nent to o-nent   fl-top o-top to fl-top to o-top   fl-sel o-sel to fl-sel to o-sel
   side 1 xor to side ;
-: switch ( -- )   panels 2 = if exch cwd fl-chdir drop then ;
+: switch ( -- )   panels 2 = if exch go-cwd then ;
 
 ( ---- The list in a rectangle: the origin is the corner of the area, so a desktop can place it in a window ---- )
 640 value fl-w   480 value fl-h
@@ -169,11 +179,14 @@ create fl-cmd 200 allot   0 value cmd-n
   s" Opened by the system" say ;
 : launch-sel ( how -- )   \ the selected file, opened that way
   0 to ow-on
-  dup 2 = if drop ow-name ow-n default-open exit then
+  dup 2 = if drop
+    ow-name ow-n fo-in-lug? if s" It is inside an archive: copy it out first" say exit then
+    ow-name ow-n default-open exit then
+  dup 1 = ow-name ow-n fo-lug? and if >r ow-name ow-n s" main.fs" fo-join r> fl-launch exit then   \ a .lug runs its main.fs
   >r ow-name ow-n r> fl-launch ;
 : ask-with ( -- )   \ the file is remembered, the choice shown
   fl-sel ent-name z>s 79 min dup to ow-n ow-name swap cmove  -1 to ow-on ;
-: go-dir ( z -- ) fl-chdir drop get-cwd 0 to fl-top 0 to fl-sel fl-scan ;
+: go-dir ( z -- ) z>s fo-cd drop get-cwd 0 to fl-top 0 to fl-sel fl-scan ;
 : fl-clamp ( -- )
   fl-sel 0 max nent 1- min to fl-sel
   fl-sel fl-top < if fl-sel to fl-top then
@@ -230,7 +243,8 @@ create fl-cmd 200 allot   0 value cmd-n
   fl-sel ent-name z>s 80 min dup to ow-n ow-name swap cmove
   ow-name ow-n text-file? if 0 launch-sel else ask-with then ;
 : open-with ( -- )
-  fl-sel ent-dir? if s" Open with is for a file, not a folder" say else ask-with then ;
+  fl-sel ent-dir? fl-sel ent-name z>s fo-lug? 0= and
+  if s" Open with is for a file, not a folder" say else ask-with then ;
 
 create src-buf 800 allot   0 value src-n   create dst-buf 800 allot   0 value dst-n
 : sel-name ( -- a n )   fl-sel ent-name z>s ;
@@ -239,7 +253,7 @@ create src-buf 800 allot   0 value src-n   create dst-buf 800 allot   0 value ds
   panels 2 = if o-cwd z>s sel-name fo-join 799 min dup to dst-n dst-buf swap cmove then ;
 : rescan-both ( -- )
   fl-scan fl-clamp
-  panels 2 = if exch cwd fl-chdir drop fl-scan fl-clamp exch cwd fl-chdir drop then ;
+  panels 2 = if exch go-cwd fl-scan fl-clamp exch go-cwd then ;
 : op-ok? ( -- f )   \ something chosen, and for a copy or a move the other panel
   fl-sel 0> 0= if s" Choose a file or a folder first" say 0 exit then -1 ;
 : pair-ok? ( -- f )
@@ -248,7 +262,7 @@ create src-buf 800 allot   0 value src-n   create dst-buf 800 allot   0 value ds
   cwd z>s o-cwd z>s compare 0= if s" Both panels show the same folder" say 0 exit then
   set-paths
   dst-buf dst-n fo-exists? if s" It is there already in the other folder" say 0 exit then
-  src-buf src-n dst-buf dst-n fo-inside? if s" A folder cannot go inside itself" say 0 exit then
+  dst-buf dst-n src-buf src-n fo-inside? if s" A folder cannot go inside itself" say 0 exit then
   -1 ;
 : copy-sel ( -- )
   pair-ok? 0= if exit then
@@ -320,13 +334,14 @@ create src-buf 800 allot   0 value src-n   create dst-buf 800 allot   0 value ds
   begin fl-step quit? until
   close-screen ;
 
+create edit-line 320 allot   \ not pad: reading writhdeck uses it before the name is parsed
 : file-open-now ( a n how -- )   \ 0 writhdeck, 1 run as Forth, 3 ed
   { na nn how }
-  how 1 = if na nn included exit then
+  how 1 = if cwd z>s na nn fo-join included exit then   \ whole: included looks beside the file that runs
   how 3 = if s" ed " else s" writhdeck " then
   { ca cn }
-  ca pad cn cmove  na pad cn + nn cmove
-  pad cn nn + evaluate ;
+  ca edit-line cn cmove  na edit-line cn + nn cmove
+  edit-line cn nn + evaluate ;
 
 : filer-go ( -- )
   0 to picked?

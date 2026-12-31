@@ -998,8 +998,8 @@ create dbuf 12 allot
   buf size fh read-file throw drop  fh close-file drop
   bname bnl w/o create-file if drop buf free drop s" Cannot write" say exit then
   { out }
-  buf size out write-file drop  out close-file drop  buf free drop
-  s" Backed up in backups/" say ;
+  buf size out write-file  out close-file  or  buf free drop
+  if s" Cannot write" else s" Backed up in backups/" then say ;
 : b-fav ( -- )
   bn 0= bsel b-dir? or if exit then
   bview 0= if b-sel-name b-abs else b-sel-name then

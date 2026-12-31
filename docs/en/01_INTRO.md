@@ -4,11 +4,15 @@
 
 ## What is Lugforth?
 
-Forth is a small language with a big idea: you build a program by
-defining your own words, one on top of the other, and you try each one
-at once, at a prompt. Lugforth is a modern Forth made for learning and
-for playing: you type `2 3 + .` and get the answer, you type
-`graphic` and draw, you type `440 300 beep` and hear a note.
+> **LUGFORTH** n. (21st century; from *Lug*, "a deity who practises all
+> the arts", and *Forth*, a language). A small Forth in a single
+> program.
+
+In Forth you build a program by defining your own words, one from
+another, and you try each one at once, at a prompt. Lugforth is a modern
+Forth made for learning and for playing: you type `2 3 + .` and get the
+answer, you type `graphic` and draw, you type `440 300 beep` and hear a
+note.
 
 It runs the same way everywhere: on a PC (Linux, Windows, macOS), in a
 web browser, on an Android phone, and on boards such as the Raspberry
@@ -21,6 +25,9 @@ Nelson, with 64-bit cells, and it ignores case: `DUP`, `dup` and `Dup`
 are the same word.
 
 ## How to read this manual
+
+You can type the examples from the start, or go straight to the chapter
+you care about. The reference, at the end, is there to look things up.
 
 * **Quick start** gets Lugforth running on your machine.
 * **Learn** (chapters 1 to 10) is a tutorial. Start at chapter 1 and

@@ -1,18 +1,18 @@
 # Apprendre
 
-Conventions: ce que vous tapez suit l'invite `>`; la réponse de Lugforth
-est sur la ligne suivante ou après votre saisie. La casse n'a pas
-d'importance: `DUP`, `dup` et `Dup` sont le même mot. Les mots sont
+Conventions : ce que vous tapez suit l'invite `>` ; la réponse de
+Lugforth est sur la ligne suivante ou après votre saisie. La casse n'a
+pas d'importance : `DUP`, `dup` et `Dup` sont le même mot. Les mots sont
 séparés par des espaces, et presque tout ce qui n'est pas un espace peut
 faire partie d'un nom de mot.
 
 ## 1. Premiers pas
 
 Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
-Vous obtenez une bannière et l'invite:
+Vous obtenez une bannière et l'invite :
 
 ```
-Lugforth v2026.12.31.5
+Lugforth v2026.12.31.10
 =:;============>>
 type 'info' for help
  ok
@@ -27,9 +27,9 @@ l'exécute, et dit ` ok` quand la ligne est terminée.
 5  ok
 ```
 
-Forth s'écrit en **notation postfixée**: les opérandes d'abord, puis
+Forth s'écrit en **notation postfixée** : les opérandes d'abord, puis
 l'opérateur. `2 3 +` veut dire « pose 2, pose 3, additionne ». Le mot
-`.` affiche le résultat. Sans lui, le résultat reste invisible:
+`.` affiche le résultat. Sans lui, le résultat reste invisible :
 
 ```
 > 2 3 +
@@ -38,8 +38,8 @@ l'opérateur. `2 3 +` veut dire « pose 2, pose 3, additionne ». Le mot
 5  ok
 ```
 
-Le 5 a attendu entre les deux lignes. Où? Sur la **pile**, sujet du
-chapitre suivant. D'abord l'arithmétique:
+Le 5 a attendu entre les deux lignes. Où ? Sur la **pile**, sujet du
+chapitre suivant. D'abord l'arithmétique :
 
 ```
 > 10 3 - .
@@ -57,27 +57,27 @@ chapitre suivant. D'abord l'arithmétique:
 ```
 
 Tous les nombres sont entiers (64 bits). `/` supprime la fraction en
-arrondissant vers moins l'infini: `-7 2 /` donne `-4`.
+arrondissant vers moins l'infini : `-7 2 /` donne `-4`.
 
-Une ligne peut contenir beaucoup de mots: `1 2 + 3 * .` affiche 9,
-c'est-à-dire `(1 + 2) * 3`. Il n'y a ni parenthèses ni priorités:
+Une ligne peut contenir beaucoup de mots : `1 2 + 3 * .` affiche 9,
+c'est-à-dire `(1 + 2) * 3`. Il n'y a ni parenthèses ni priorités :
 l'ordre des mots est l'ordre du travail.
 
 `info` (ou `help`) montre la révision et la mémoire (et le logo, dans la
 fenêtre de `lugforth --gui`), et `bye` quitte.
 
 Ce tutoriel n'a besoin que des mots de la norme Forth 2012. L'invite
-trouve aussi les éditeurs, le graphisme, `ls` et `cd`...; les autres
-extensions de Lugforth sont à une couche de là: `layers` les liste et
+trouve aussi les éditeurs, le graphisme, `ls` et `cd`... ; les autres
+extensions de Lugforth sont à une couche de là : `layers` les liste et
 `layers-all` les allume toutes (voir [Les couches en
 bref](#les-couches-en-bref)).
 
 ## 2. La pile
 
-Les nombres attendent sur la **pile**. Un nombre tapé est empilé; un mot
-comme `+` dépile ce qu'il lui faut et empile son résultat. `.s` montre
-la pile sans la modifier. Le nombre d'éléments est entre chevrons, le
-sommet de la pile est à droite:
+Les nombres attendent sur la **pile**. Un nombre tapé est empilé ; un
+mot comme `+` dépile ce qu'il lui faut et empile son résultat. `.s`
+montre la pile sans la modifier. Le nombre d'éléments est entre
+chevrons, le sommet de la pile est à droite :
 
 ```
 > 1 2 3 .s
@@ -92,8 +92,9 @@ Chaque `.` dépile le nombre du sommet et l'affiche, donc les nombres
 sortent dans l'ordre inverse.
 
 Les mots qui réarrangent la pile. Le commentaire entre parenthèses est
-un **effet de pile**: ce qui est pris avant `--`, et ce qui reste après.
-`( a b -- b a )` pour `swap` veut dire « a sous b devient b sous a ».
+un **effet de pile** : ce qui est pris avant `--`, et ce qui reste
+après. `( a b -- b a )` pour `swap` veut dire « a sous b devient b sous
+a ».
 
 | Mot | Effet de pile | Action |
 |---|---|---|
@@ -107,7 +108,7 @@ un **effet de pile**: ce qui est pris avant `--`, et ce qui reste après.
 | `2dup` | `( a b -- a b a b )` | copie la paire du dessus |
 | `2drop` | `( a b -- )` | jette la paire du dessus |
 
-Essayez chacun avec `.s`:
+Essayez chacun avec `.s` :
 
 ```
 > 1 2 swap .s
@@ -116,10 +117,9 @@ Essayez chacun avec `.s`:
 25  ok
 ```
 
-`dup *` met un nombre au carré. Voilà toute l'idée de Forth: de petits
-mots qui travaillent sur la pile, collés ensemble. Gardez un crayon sous
-la main et notez la pile après chaque mot, jusqu'à ce que ça devienne
-naturel.
+`dup *` met un nombre au carré. En Forth, on écrit de petits mots qui
+travaillent sur la pile, puis on les assemble. La pile déroute souvent
+au début : gardez un crayon sous la main et notez-la après chaque mot.
 
 Pour vider la pile, utilisez `drop` jusqu'à ce que `.s` montre `<0>`.
 `depth` donne le nombre d'éléments.
@@ -144,8 +144,8 @@ partie du langage.
 25  ok
 ```
 
-Écrivez toujours l'effet de pile juste après le nom; le compilateur
-l'ignore, mais pas vous:
+Écrivez toujours l'effet de pile juste après le nom ; le compilateur
+l'ignore, mais pas vous :
 
 ```
 : square ( n -- n*n )  dup * ;
@@ -153,8 +153,8 @@ l'ignore, mais pas vous:
 ```
 
 Un mot peut utiliser des mots définis avant lui. C'est la
-**factorisation**: quand une phrase apparaît deux fois, donnez-lui un
-nom. Les mots sont minuscules et testables un par un:
+**factorisation** : quand une phrase apparaît deux fois, donnez-lui un
+nom. Les mots sont minuscules et testables un par un :
 
 ```
 > 3 cube .
@@ -164,7 +164,7 @@ nom. Les mots sont minuscules et testables un par un:
 212  ok
 ```
 
-Deux outils pour regarder autour de soi:
+Deux outils pour regarder autour de soi :
 
 ```
 > see square
@@ -178,7 +178,7 @@ Deux outils pour regarder autour de soi:
 `see` décompile un mot. Pour un mot écrit
 en C il en montre le code C (pas dans `lugforth-mini`), pour un
 vocabulaire son nombre de mots, pour une fonction d'une bibliothèque C
-son nombre d'arguments; un chargeur comme `sdl2` montre les premières
+son nombre d'arguments ; un chargeur comme `sdl2` montre les premières
 lignes de son source. `words` liste tous les mots du vocabulaire
 courant, le plus récent d'abord (votre `square` vient en premier). `\`
 commence un commentaire jusqu'à la fin de la ligne, et `( ... )` est un
@@ -197,7 +197,7 @@ fichier.
 
 ## 4. Décisions
 
-Une comparaison laisse un **indicateur** (flag): `-1` pour vrai, `0`
+Une comparaison laisse un **indicateur** (flag) : `-1` pour vrai, `0`
 pour faux.
 
 ```
@@ -216,7 +216,7 @@ Les comparaisons sont `=`, `<>`, `<`, `>`, `<=`, `>=`, et `0=`, `0<`,
 combinent des indicateurs.
 
 `if ... then` exécute son corps quand l'indicateur est vrai. `else`
-ajoute l'autre cas:
+ajoute l'autre cas :
 
 ```
 : sign ( n -- )
@@ -234,7 +234,7 @@ positive ok
 avant le premier test et le `drop` dans la branche qui n'a pas besoin du
 nombre.
 
-Pour plusieurs valeurs d'un même nombre, `case`:
+Pour plusieurs valeurs d'un même nombre, `case` :
 
 ```
 : kind ( n -- )
@@ -248,16 +248,16 @@ two ok
 ```
 
 > **Les mots de contrôle hors définition.** `if`, `do`, `begin`, `case`,
-> `for` (avec `layers-all`: il est dans la couche lugforth) et leurs >
+> `for` (avec `layers-all` : il est dans la couche lugforth) et leurs >
 partenaires fonctionnent aussi tapés à l'invite, au > niveau supérieur
-d'un fichier ou dans une chaîne passée à > `evaluate`: `3 0 do i . loop`
-affiche `0 1 2`, `1 if ." yes" then` affiche `yes`. La structure est >
-compilée dans un mot anonyme temporaire, exécutée dès qu'elle est >
-fermée (`loop`, `then`, `until`...), puis oubliée. Elle peut s'étendre >
-sur plusieurs lignes, et les éléments laissés sur la pile avant elle >
-restent disponibles. Une structure encore ouverte quand une erreur >
-survient est abandonnée; la suivante repart de zéro. >
-(`common/interpret_control.fs`.)
+d'un fichier ou dans une chaîne passée à > `evaluate` :
+`3 0 do i . loop` affiche `0 1 2`, `1 if ." yes" then` affiche `yes`. La
+structure est > compilée dans un mot anonyme temporaire, exécutée dès
+qu'elle est > fermée (`loop`, `then`, `until`...), puis oubliée. Elle
+peut s'étendre > sur plusieurs lignes, et les éléments laissés sur la
+pile avant elle > restent disponibles. Une structure encore ouverte
+quand une erreur > survient est abandonnée ; la suivante repart de
+zéro. > (`common/interpret_control.fs`.)
 
 **Exercices**
 
@@ -267,7 +267,7 @@ survient est abandonnée; la suivante repart de zéro. >
 
 ## 5. Boucles
 
-`do ... loop` répète avec une limite et un départ:
+`do ... loop` répète avec une limite et un départ :
 `limite départ do ... loop`. À l'intérieur, `i` est le compteur.
 
 ```
@@ -280,12 +280,12 @@ survient est abandonnée; la suivante repart de zéro. >
 ```
 
 `42 emit` affiche le caractère de code 42 (`*`). `?do` saute la boucle
-quand la limite égale le départ; `do` la ferait tourner un tour complet
+quand la limite égale le départ ; `do` la ferait tourner un tour complet
 de la droite des nombres. Ne donnez pas non plus à `?do` un départ
 supérieur à la limite.
 
-* `+loop` ajoute un pas au lieu de 1: `: t 10 0 do i . 3 +loop ;`
-  affiche `0 3 6 9`. Un pas négatif compte à rebours:
+* `+loop` ajoute un pas au lieu de 1 : `: t 10 0 do i . 3 +loop ;`
+  affiche `0 3 6 9`. Un pas négatif compte à rebours :
   `: t 0 5 do i . -1 +loop ;` affiche `5 4 3 2 1 0`.
 * `leave` quitte la boucle aussitôt.
 * `j` est le compteur de la boucle englobante dans des boucles
@@ -293,7 +293,7 @@ supérieur à la limite.
 
 Quand le nombre de tours n'est pas connu d'avance, `begin ... until`
 boucle jusqu'à ce que l'indicateur soit vrai, et
-`begin ... while ... repeat` teste au début:
+`begin ... while ... repeat` teste au début :
 
 ```
 : countdown ( n -- )  begin dup . 1- dup 0= until drop ;
@@ -304,7 +304,7 @@ boucle jusqu'à ce que l'indicateur soit vrai, et
 6  ok
 ```
 
-Un mot peut s'appeler lui-même avec `recurse`:
+Un mot peut s'appeler lui-même avec `recurse` :
 
 ```
 : fact ( n -- n! )  dup 1 > if dup 1- recurse * then ;
@@ -315,11 +315,11 @@ Un mot peut s'appeler lui-même avec `recurse`:
 **Deux mots nommés `do`.** `do`, `loop`, `if`, `begin` et les autres
 mots de contrôle agissent à deux moments. Pendant la compilation d'une
 définition, le **mot de compilation** `do` s'exécute aussitôt (il est
-immédiat): il écrit dans la définition un appel au **mot d'exécution**
+immédiat) : il écrit dans la définition un appel au **mot d'exécution**
 `DO` et retient où la boucle commence, pour `loop`. À chaque exécution
 de la définition, le `DO` d'exécution met la limite et le compteur sur
 la pile de retour. Seuls les mots d'exécution restent dans le code
-compilé, et `see` les montre:
+compilé, et `see` les montre :
 
 ```
 : compte  5 0 do i . loop ;
@@ -331,13 +331,13 @@ compilé, et `see` les montre:
 ;
 ```
 
-Les deux ont le même nom (la casse est ignorée), comme dans uEforth: le
+Les deux ont le même nom (la casse est ignorée), comme dans uEforth : le
 mot de compilation, défini en dernier, est celui qu'on trouve quand on
 tape `do`, et le mot d'exécution est rangé dans le vocabulaire
 `internalized`. Donc `see do` et `see DO` montrent le mot de
-compilation; pour voir celui d'exécution, mettez `internalized` dans
-l'ordre de recherche (`internals` est dans la couche lugforth:
-`layers-all` d'abord):
+compilation ; pour voir celui d'exécution, mettez `internalized` dans
+l'ordre de recherche (`internals` est dans la couche lugforth :
+`layers-all` d'abord) :
 
 ```
 > see do
@@ -348,10 +348,10 @@ l'ordre de recherche (`internals` est dans la couche lugforth:
 C code: DO runs the opcode (DO)
 ```
 
-`DO ?DO LOOP +LOOP` sont écrits en C sur la plupart des versions; sur la
-version web ce sont des mots Forth, et la même ligne montre leur
+`DO ?DO LOOP +LOOP` sont écrits en C sur la plupart des versions ; sur
+la version web ce sont des mots Forth, et la même ligne montre leur
 définition (`: DO SWAP R> -rot >R >R >R ;`). gforth fait pareil avec
-d'autres noms: son mot d'exécution est `(do)`, et son `see` le réécrit
+d'autres noms : son mot d'exécution est `(do)`, et son `see` le réécrit
 `DO`.
 
 **Exercices**
@@ -363,10 +363,10 @@ d'autres noms: son mot d'exécution est `(do)`, et son `see` le réécrit
 3. Affichez la table de multiplication de 1 à 9 sous forme de grille,
    avec deux boucles imbriquées.
 
-## 6. Mémoire: variables, constantes, tableaux
+## 6. Mémoire (variables, constantes, tableaux)
 
 Une **variable** est une cellule de mémoire nommée. Son nom empile son
-*adresse*; `!` range et `@` lit.
+*adresse* ; `!` range et `@` lit.
 
 ```
 > variable score
@@ -379,7 +379,7 @@ Une **variable** est une cellule de mémoire nommée. Son nom empile son
 ```
 
 `?` est le raccourci de `@ .`. Une **constante** est un nom pour une
-valeur qui ne change pas:
+valeur qui ne change pas :
 
 ```
 > 42 constant answer
@@ -388,7 +388,7 @@ valeur qui ne change pas:
 ```
 
 Une **valeur** (`value`) se lit comme une constante et se change avec
-`to`; pratique pour un compteur qu'on lit souvent:
+`to` ; pratique pour un compteur qu'on lit souvent :
 
 ```
 > 0 value lives
@@ -398,7 +398,7 @@ Une **valeur** (`value`) se lit comme une constante et se change avec
 ```
 
 Un **tableau** est un bloc de mémoire créé avec `create`. Une cellule
-fait 8 octets, donc utilisez `cells` pour indexer:
+fait 8 octets, donc utilisez `cells` pour indexer :
 
 ```
 create primes  2 , 3 , 5 , 7 , 11 ,      \ , range un nombre et avance
@@ -408,10 +408,10 @@ create buf 10 allot                       \ 10 octets, remplis de ce qui s'y tro
 ```
 
 Les octets se lisent avec `c@` et s'écrivent avec `c!`. La mémoire n'est
-pas mise à zéro pour vous: utilisez `buf 10 erase` ou `buf 10 1 fill`.
+pas mise à zéro pour vous : utilisez `buf 10 erase` ou `buf 10 1 fill`.
 
 Les **locales** donnent des noms aux éléments de pile à l'intérieur
-d'une définition:
+d'une définition :
 
 ```
 : hyp2 { a b -- r }  a a *  b b * + ;
@@ -437,9 +437,9 @@ d'une boucle.
 Hello, world! ok
 ```
 
-`."` affiche le texte jusqu'au guillemet fermant; à utiliser dans les
+`."` affiche le texte jusqu'au guillemet fermant ; à utiliser dans les
 définitions. `s"` donne une chaîne sous forme d'adresse et de longueur,
-à utiliser avec `type`:
+à utiliser avec `type` :
 
 ```
 > : greet ( a n -- )  ." Hello, " type ." !" ;
@@ -447,25 +447,25 @@ définitions. `s"` donne une chaîne sous forme d'adresse et de longueur,
 Hello, Forth! ok
 ```
 
-Mots de sortie: `cr` (nouvelle ligne), `space`, `n spaces`, `n emit` (un
-code de caractère), `type`, et `.r` pour aligner un nombre à droite dans
-un champ: `5 3 .r 7 3 .r` affiche `  5  7`.
+Mots de sortie : `cr` (nouvelle ligne), `space`, `n spaces`, `n emit`
+(un code de caractère), `type`, et `.r` pour aligner un nombre à droite
+dans un champ : `5 3 .r 7 3 .r` affiche `  5  7`.
 
 Les nombres utilisent la **base** courante. `hex` et `decimal` la
-changent:
+changent :
 
 ```
 > 255 hex . decimal
 FF  ok
 ```
 
-Autres opérateurs: `1+ 1- 2* 2/ negate`, `and or xor`, `lshift rshift`,
+Autres opérateurs : `1+ 1- 2* 2/ negate`, `and or xor`, `lshift rshift`,
 `/mod` (reste et quotient), `*/` (multiplie, puis divise, sans perdre de
-précision: `2 3 4 */` est `2 * 3 / 4`). `u.` affiche un nombre non
-signé: `-1 u.` affiche `18446744073709551615`.
+précision : `2 3 4 */` est `2 * 3 / 4`). `u.` affiche un nombre non
+signé : `-1 u.` affiche `18446744073709551615`.
 
 Les flottants existent aussi, avec leur propre pile et un `e` final sur
-les littéraux:
+les littéraux :
 
 ```
 > 1.5e 2.5e f+ f.
@@ -497,16 +497,16 @@ create a 3 sfloats allot   create b 3 sfloats allot
 
 Le tissu de `examples/graphics/cloth.fs` est calculé avec eux.
 
-Nombres aléatoires: `n random` donne un nombre de 0 à n-1. Initialisez
-d'abord la graine, sinon vous obtenez la même suite à chaque exécution:
+Nombres aléatoires : `n random` donne un nombre de 0 à n-1. Initialisez
+d'abord la graine, sinon vous obtenez la même suite à chaque exécution :
 `ms-ticks 1 or rand-seed !`.
 
 ## 8. Fichiers et éditeurs
 
 Écrivez vos mots dans un fichier avec n'importe quel éditeur, ou avec
-celui de Lugforth: `ed mygame.fs` (détails dans [ed](#ed)). Enregistrez
+celui de Lugforth : `ed mygame.fs` (détails dans [ed](#ed)). Enregistrez
 avec Ctrl+S, quittez avec Ctrl+Q. Un fichier est simplement le texte que
-vous taperiez:
+vous taperiez :
 
 ```
 \ squares.fs
@@ -514,7 +514,7 @@ vous taperiez:
 : squares ( n -- )  1+ 1 ?do i square . loop ;
 ```
 
-Chargez-le, puis servez-vous des mots:
+Chargez-le, puis servez-vous des mots :
 
 ```
 > include squares.fs
@@ -523,16 +523,16 @@ Chargez-le, puis servez-vous des mots:
 ```
 
 `include` est relatif au fichier qui le contient. `needs nom` charge une
-bibliothèque une seule fois. Pour lancer directement un programme:
+bibliothèque une seule fois. Pour lancer directement un programme :
 `lugforth squares.fs`. Ajoutez `bye` en dernière ligne pour quitter
 ensuite.
 
 L'ancienne façon de Forth, les sources gardées dans des blocs
 numérotés de 1024 caractères et éditées avec `blocks-editor`, marche
-aussi: voir [Blocs](#blocs).
+aussi : voir [Blocs](#blocs).
 
 Si une erreur interrompt le chargement, Lugforth dit à quelle ligne et
-pourquoi:
+pourquoi :
 
     Error including: squares.fs, line 7: division by zero (-10) in half < squares
 
@@ -603,6 +603,22 @@ versions ; `SDL2_image.dll` n'est pas distribuée. Un programme Windows,
 c'est donc `mon_jeu.exe`, `mon_jeu.lug` avec `lib/` dedans, et
 `SDL2.dll`.
 
+Les gestionnaires de fichiers des exemples (`examples/utils/filer.fs`,
+`ui_filer.fs`, et la fenêtre « Files » du bureau) montrent un `.lug`
+comme un dossier : on peut y entrer, et copier, déplacer ou supprimer
+des fichiers dedans comme dehors.
+
+Un `.zip` ordinaire est traité de la même façon, par ces gestionnaires de
+fichiers et par les mots ci-dessus (`cd photos.zip`,
+`ed notes.zip/todo.txt`). Écrire dans une archive réécrit tout le
+fichier, et son commentaire, s'il y en avait un, est perdu : gardez une
+copie d'une archive à laquelle vous tenez. Une archive chiffrée ou zip64
+peut être parcourue mais pas modifiée, et ses fichiers chiffrés ne sont
+pas lisibles. Pendant l'écriture, l'ancien contenu est gardé à côté, dans
+`nom.zip.saving` ; si une écriture est interrompue, ce fichier est
+l'archive telle qu'elle était : remettez-le sous son nom. Tant qu'il est
+là, Lugforth n'écrit plus dans l'archive.
+
 ### Tous les exemples en un fichier
 
 `lugforth.lug`, joint à chaque release, est un tel conteneur : les
@@ -623,8 +639,8 @@ lugforth lugforth.lug --text
 ```
 
 `lugforth --gui` (ou `lugforth --gui lugforth.lug`) ouvre le menu du
-terminal dans la console SDL. Quand le fichier est à côté, `lugforth --no-lug`
-redonne l'invite.
+terminal dans la console SDL. Quand le fichier est à côté,
+`lugforth --no-lug` redonne l'invite.
 
 Les programmes sont rangés par genre : jeux (terminal, fenêtre SDL2,
 fenêtre native, 3D), graphisme, musique, histoires, outils et les leçons.
@@ -636,12 +652,12 @@ quitte. Depuis les sources, le même menu est `lugforth
 examples/main.fs`, et `sh tools/make_examples_lug.sh` fabrique le fichier
 dans `out/`. Il est fait pour Linux. Sous Windows il n'a été essayé
 qu'avec wine, avec le zip `-mingw` de la version (pas l'autre) : lancez
-`lugforth` à côté de `lugforth.lug`, avec le `lib/` de la version à côté de
-`lugforth.exe`. Huit programmes n'y démarrent pas : le roguelike, la
+`lugforth` à côté de `lugforth.lug`, avec le `lib/` de la version à côté
+de `lugforth.exe`. Huit programmes n'y démarrent pas : le roguelike, la
 démo TIC-80, les airs aléatoires, le piano roll, le clavier FM, les deux
 gestionnaires de fichiers et le bureau. Un programme seul se lance avec
-`/` ou `\` : `lugforth lugforth.lug\lessons\01_hello.fs`. macOS
-et Haiku lisent aussi les `.lug`, mais le menu n'y est pas essayé.
+`/` ou `\` : `lugforth lugforth.lug\lessons\01_hello.fs`. macOS et Haiku
+lisent aussi les `.lug`, mais le menu n'y est pas essayé.
 
 Un programme demande ce qu'il demande ailleurs. Avec le seul binaire
 `lugforth`, les leçons, les jeux en console et les jeux SDL2 simples
@@ -676,17 +692,17 @@ pas recherchés. Depuis les sources, seule la ligne est retirée.
 |---|---|
 | `ERROR: foo NOT FOUND!` | le mot `foo` n'est pas défini (faute de frappe, ou pas encore chargé) |
 | `STACK UNDERFLOW` | un mot voulait plus de nombres que la pile n'en contenait |
-| `ERROR: division by zero (-10) in half < squares` | ce qui s'est passé, son code `throw`, et où: dans `half`, appelé par `squares` |
-| `ERROR: return stack overflow (-5) in r` | un mot s'est appelé trop de fois, le plus souvent sans fin: `: r recurse ;` (Linux, Termux) |
+| `ERROR: division by zero (-10) in half < squares` | ce qui s'est passé, son code `throw`, et où : dans `half`, appelé par `squares` |
+| `ERROR: return stack overflow (-5) in r` | un mot s'est appelé trop de fois, le plus souvent sans fin : `: r recurse ;` (Linux, Termux) |
 | `ERROR: exception 99` | un `throw` avec un nombre qui n'a pas de texte à lui |
 | `Error including: file, line 7` | une erreur a interrompu le chargement de ce fichier à cette ligne |
 
 Les mots après `in` ne sont connus que sur certains systèmes pour une
-mauvaise adresse ou une division par zéro (Linux et Termux); pour un
+mauvaise adresse ou une division par zéro (Linux et Termux) ; pour un
 `throw`, ils le sont partout.
 
-Après une erreur, Lugforth vide la pile et rend l'invite. Quelques
-habitudes font gagner des heures:
+Les messages de Forth sont brefs. Après une erreur, Lugforth vide la
+pile et rend l'invite. Quelques habitudes font gagner des heures :
 
 * Écrivez d'abord l'effet de pile et vérifiez-le avec `.s` après chaque
   essai.
@@ -697,7 +713,7 @@ habitudes font gagner des heures:
 
 ## 10. Trois petits programmes
 
-**FizzBuzz.** Les nombres de 1 à 15; les multiples de 3 donnent Fizz,
+**FizzBuzz.** Les nombres de 1 à 15 ; les multiples de 3 donnent Fizz,
 ceux de 5 Buzz, ceux des deux FizzBuzz.
 
 ```
@@ -713,9 +729,9 @@ ceux de 5 Buzz, ceux des deux FizzBuzz.
 ```
 
 **Un crible d'Ératosthène.** Un tableau d'indicateurs, un octet par
-nombre; on raye les multiples de chaque nombre premier trouvé. Remarquez
-le test avant `?do`: quand `i * i` dépasse la limite, il n'y a rien à
-rayer et `?do` ne doit pas être entré.
+nombre ; on raye les multiples de chaque nombre premier trouvé.
+Remarquez le test avant `?do` : quand `i * i` dépasse la limite, il n'y
+a rien à rayer et `?do` ne doit pas être entré.
 
 ```
 50 constant limit
@@ -736,7 +752,7 @@ create flags limit allot
 
 **Un mot qui prend un mot.** `'` (tick) donne l'adresse d'un mot,
 `execute` l'exécute. C'est ainsi que Forth passe un comportement en
-argument:
+argument :
 
 ```
 : .name ( -- ) ." Lugforth" ;
@@ -745,11 +761,11 @@ argument:
 Lugforth Lugforth Lugforth  ok
 ```
 
-**La suite.** Les chapitres 11 à 15 montrent le reste de Lugforth: les
+**La suite.** Les chapitres 11 à 15 montrent le reste de Lugforth : les
 éditeurs, le dessin et le son, les jeux, les fenêtres et la 3D, et les
 petites cartes. Lisez `examples/games/gfx_snake.fs`, le jeu le plus
 court, puis `gfx_tetris.fs` et `gfx_breakout.fs`. `ed` et `writhdeck`
-sont aussi écrits en Forth, dans `ports/posix/`: les lire montre les
+sont aussi écrits en Forth, dans `ports/posix/` : les lire montre les
 mêmes mots à plus grande échelle. La dernière partie de ce manuel liste
 chaque mot. Pour aller plus loin, les livres classiques sont *Starting
 Forth* et *Thinking Forth* de Leo Brodie, tous deux libres en ligne.
@@ -761,7 +777,7 @@ Forth* et *Thinking Forth* de Leo Brodie, tous deux libres en ligne.
 
 **3.** (1) `: double-sum ( a b -- n ) + 2* ;` (2)
 `: area ( w h -- a ) * ;` puis `: volume ( w h d -- v ) >r area r> * ;`,
-ou avec `rot`: `: volume ( w h d -- v ) -rot * * ;` (3)
+ou avec `rot` : `: volume ( w h d -- v ) -rot * * ;` (3)
 `: fahrenheit>c ( f -- c ) 32 - 5 * 9 / ;`
 
 **4.** (1) `: abs2 ( n -- |n| ) dup 0< if negate then ;` (2)

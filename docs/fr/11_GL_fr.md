@@ -17,8 +17,9 @@ fichier Forth.
 
 Il faut : sous Linux, libSDL2 et un pilote OpenGL ES 3.0 ; sous Windows,
 un pilote OpenGL ES 3.0 ou OpenGL 3.3 (la DLL SDL2 est dans le zip) ;
-dans un navigateur, WebGL 2. Pas dans les binaires statiques. Cela ne marchera pas tel quel sous macOS, qui n'a
-pas OpenGL ES. Pas essayé sous Haiku ni Termux.
+dans un navigateur, WebGL 2. Pas dans les binaires statiques. Cela ne
+marchera pas tel quel sous macOS, qui n'a pas OpenGL ES. Pas essayé sous
+Haiku ni Termux.
 
 ## Fenêtre et images
 
@@ -153,11 +154,12 @@ Forth : voir `examples/graphics/gl_demo.fs`.
 
 ## Une illusion : le carrousel
 
-`lugforth examples/graphics/spin_illusion/gl_carousel.fs` dessine un carrousel sans
-indice de profondeur : il tourne dans un sens ou dans l'autre, selon ce
-que l'oeil décide. Gauche et
-droite poussent la rotation de ce côté (en passant par le point mort,
-elle repart dans l'autre sens), Espace l'inverse, haut et bas l'inclinaison, `p` montre la profondeur.
+`lugforth examples/graphics/spin_illusion/gl_carousel.fs` dessine un
+carrousel sans indice de profondeur : il tourne dans un sens ou dans
+l'autre, selon ce que l'oeil décide. Gauche et droite poussent la
+rotation de ce côté (en passant par le point mort, elle repart dans
+l'autre sens), Espace l'inverse, haut et bas l'inclinaison, `p` montre
+la profondeur.
 
 `lugforth examples/graphics/spin_illusion/gl_bowl.fs` est une boule
 granuleuse coupée par une couronne de cinq pointes, au bord lumineux et
@@ -165,22 +167,22 @@ fin : l'intérieur, vu par l'ouverture, est dessiné comme l'extérieur,
 donc elle peut tourner dans les deux sens. Mêmes touches que la flèche.
 
 `lugforth examples/graphics/spin_illusion/gl_crescent.fs` est un oeil
-plat, courbé en un arc de cercle régulier plus profond qu'un demi-cercle (de
-profil une demi-lune, de face un oeil), granuleux, au bord violet lumineux et aux nervures
-discrètes, tournant autour de la verticale. Rien ne dit quelle face est
-proche, donc il peut tourner dans les deux sens. Une barre en haut a des
-boutons - et + pour l'arc (degrés), la largeur (pour cent) et la
-vitesse. Gauche et droite
-changent la rotation par petits pas (une poussée contre elle l'arrête
-d'abord), Espace arrête puis repart dans l'autre sens, haut et bas
-inclinent, un glissé de souris le tourne et l'incline à la main, Échap
-quitte. Sur le web, c'est la page `gl_crescent.html`. Les quatre
-illusions sont dans `examples/graphics/spin_illusion/`.
+plat, courbé en un arc de cercle régulier plus profond qu'un demi-cercle
+(de profil une demi-lune, de face un oeil), granuleux, au bord violet
+lumineux et aux nervures discrètes, tournant autour de la verticale.
+Rien ne dit quelle face est proche, donc il peut tourner dans les deux
+sens. Une barre en haut a des boutons - et + pour l'arc (degrés), la
+largeur (pour cent) et la vitesse. Gauche et droite changent la rotation
+par petits pas (une poussée contre elle l'arrête d'abord), Espace arrête
+puis repart dans l'autre sens, haut et bas inclinent, un glissé de
+souris le tourne et l'incline à la main, Échap quitte. Sur le web, c'est
+la page `gl_crescent.html`. Les quatre illusions sont dans
+`examples/graphics/spin_illusion/`.
 
-`lugforth examples/graphics/spin_illusion/gl_arrow.fs` est la même illusion avec une
-flèche en 3D: un contour lumineux et un pointillé, rien ne dit quel
-bout vient vers vous. Mêmes touches, sauf `p` (pas de profondeur à
-montrer).
+`lugforth examples/graphics/spin_illusion/gl_arrow.fs` est la même
+illusion avec une flèche en 3D : un contour lumineux et un pointillé,
+rien ne dit quel bout vient vers vous. Mêmes touches, sauf `p` (pas de
+profondeur à montrer).
 
 `lugforth examples/games/qaranta/gl_qaranta.fs` est le jeu de plateau
 QARANTA en 3D, contre l'ordinateur : glisser tourne le plateau, cliquer

@@ -11,34 +11,41 @@ lugforth -e include tools/make_manual.fs -e make-manuals bye -->
 
 ![](../images/lugforth_logo.png)
 
-## Qu'est-ce que Lugforth?
+## Qu'est-ce que Lugforth ?
 
-Le Forth est un petit langage porteur d'une grande idée: on construit un
-programme en définissant ses propres mots, les uns sur les autres, et on
-essaie chacun aussitôt, à l'invite. Lugforth est un Forth moderne fait
-pour apprendre et pour jouer: on tape `2 3 + .` et on obtient la
-réponse, on tape `graphic` et on dessine, on tape `440 300 beep` et on
-entend une note.
+> **LUGFORTH** n.m. (XXIe siècle ; de *Lug*, « divinité praticienne de
+> tous les arts », et de *Forth*, langage). Petit Forth en un seul
+> programme.
 
-Il tourne partout de la même façon: sur un PC (Linux, Windows, macOS),
+En Forth, on construit un programme en définissant ses propres mots, les
+uns à partir des autres, et on essaie chacun aussitôt, à l'invite.
+Lugforth est un Forth moderne fait pour apprendre et pour jouer : on
+tape `2 3 + .` et on obtient la réponse, on tape `graphic` et on
+dessine, on tape `440 300 beep` et on entend une note.
+
+Il tourne partout de la même façon : sur un PC (Linux, Windows, macOS),
 dans un navigateur web, sur un téléphone Android, et sur des cartes
 comme le Raspberry Pi, le Raspberry Pi Pico et l'ESP32. Ce qu'on apprend
 sur l'un sert sur les autres, et un programme écrit sur le PC tourne le
 plus souvent tel quel sur le reste.
 
 Lugforth est un logiciel libre (Apache 2.0). C'est un fork d'ueForth, de
-Brad Nelson, à cellules de 64 bits, qui ignore la casse: `DUP`, `dup` et
-`Dup` sont le même mot.
+Brad Nelson, à cellules de 64 bits, qui ignore la casse : `DUP`, `dup`
+et `Dup` sont le même mot.
 
 ## Comment lire ce manuel
 
+Vous pouvez taper les exemples depuis le début, ou aller directement au
+chapitre qui vous intéresse. La référence, à la fin, se consulte au
+besoin.
+
 * **Démarrage rapide** met Lugforth en marche sur votre machine.
 * **Apprendre** (chapitres 1 à 10) est un tutoriel. Commencez au
-  chapitre 1 et tapez chaque exemple; aucune connaissance préalable du
+  chapitre 1 et tapez chaque exemple ; aucune connaissance préalable du
   Forth n'est nécessaire.
 * **Lugforth à l'œuvre** (chapitres 11 à 15) montre ce que le système
-  fait au-delà du langage: l'invite et les éditeurs, le dessin et le
-  son, les fenêtres et la 3D, les cartes. Chaque chapitre se lit seul:
+  fait au-delà du langage : l'invite et les éditeurs, le dessin et le
+  son, les fenêtres et la 3D, les cartes. Chaque chapitre se lit seul :
   prenez celui qu'il vous faut.
 * **Référence** donne la liste de tous les mots.
 
@@ -61,21 +68,21 @@ jeux](#13-dessin-son-et-jeux) - [14 Fenêtres et
 
 Tout se trouve sur la page des publications du projet,
 <https://github.com/luginf/lugforth/releases>. La version web n'a besoin
-de rien: ouvrez <https://luginf.github.io/lugforth/> et prenez la page
+de rien : ouvrez <https://luginf.github.io/lugforth/> et prenez la page
 du terminal.
 
 | Vous avez | Faites ceci |
 |---|---|
-| Linux | Téléchargez l'AppImage, rendez-la exécutable (`chmod +x`) et lancez-la: depuis un terminal vous obtenez l'invite, un double clic ouvre la fenêtre console. Ou prenez l'archive et lancez `lugforth`. |
+| Linux | Téléchargez l'AppImage, rendez-la exécutable (`chmod +x`) et lancez-la : depuis un terminal vous obtenez l'invite, un double clic ouvre la fenêtre console. Ou prenez l'archive et lancez `lugforth`. |
 | Windows | Décompressez l'archive `windows-x64` et lancez `lugforth.exe`, ou double-cliquez `lugforth-gui.bat` pour la fenêtre console. Lancez-le depuis son propre dossier. |
-| macOS | Décompressez l'archive `macos`; la première fois, clic droit puis Ouvrir. Les graphismes demandent `brew install sdl2 sdl2_ttf`. |
-| Android | Installez l'APK. Son écran d'accueil propose trois versions: le terminal (web), les jeux SDL2 et les fenêtres natives. |
-| Un navigateur | Ouvrez le site ci-dessus: rien à installer, la même invite, et les jeux tournent dans la page. |
+| macOS | Décompressez l'archive `macos` ; la première fois, clic droit puis Ouvrir. Les graphismes demandent `brew install sdl2 sdl2_ttf`. |
+| Android | Installez l'APK. Son écran d'accueil propose trois versions : le terminal (web), les jeux SDL2 et les fenêtres natives. |
+| Un navigateur | Ouvrez le site ci-dessus : rien à installer, la même invite, et les jeux tournent dans la page. |
 | un Raspberry Pi, un PC, un Pico, un ESP32, DOS | Voir le [chapitre 15](#15-au-delà-du-pc). |
-| les sources | `git clone https://github.com/luginf/lugforth`, puis `python3 configure.py && ninja posix`; le programme est `out/posix/lugforth`. |
+| les sources | `git clone https://github.com/luginf/lugforth`, puis `python3 configure.py && ninja posix` ; le programme est `out/posix/lugforth`. |
 
 Lancez `lugforth`. Une bannière, puis l'invite `>`. Tapez ceci et
-appuyez sur Entrée:
+appuyez sur Entrée :
 
 ```
 > 2 3 + .
@@ -87,24 +94,24 @@ Bonjour, Forth!
 
 Si cela marche, vous êtes prêt pour le chapitre 1. Le dossier
 `examples`, à côté du programme, contient des jeux et des démonstrations
-à lire et à lancer plus tard: `lugforth examples/games/gfx_snake.fs`
+à lire et à lancer plus tard : `lugforth examples/games/gfx_snake.fs`
 joue à Snake.
 
 # Apprendre
 
-Conventions: ce que vous tapez suit l'invite `>`; la réponse de Lugforth
-est sur la ligne suivante ou après votre saisie. La casse n'a pas
-d'importance: `DUP`, `dup` et `Dup` sont le même mot. Les mots sont
+Conventions : ce que vous tapez suit l'invite `>` ; la réponse de
+Lugforth est sur la ligne suivante ou après votre saisie. La casse n'a
+pas d'importance : `DUP`, `dup` et `Dup` sont le même mot. Les mots sont
 séparés par des espaces, et presque tout ce qui n'est pas un espace peut
 faire partie d'un nom de mot.
 
 ## 1. Premiers pas
 
 Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
-Vous obtenez une bannière et l'invite:
+Vous obtenez une bannière et l'invite :
 
 ```
-Lugforth v2026.12.31.5
+Lugforth v2026.12.31.10
 =:;============>>
 type 'info' for help
  ok
@@ -119,9 +126,9 @@ l'exécute, et dit ` ok` quand la ligne est terminée.
 5  ok
 ```
 
-Forth s'écrit en **notation postfixée**: les opérandes d'abord, puis
+Forth s'écrit en **notation postfixée** : les opérandes d'abord, puis
 l'opérateur. `2 3 +` veut dire « pose 2, pose 3, additionne ». Le mot
-`.` affiche le résultat. Sans lui, le résultat reste invisible:
+`.` affiche le résultat. Sans lui, le résultat reste invisible :
 
 ```
 > 2 3 +
@@ -130,8 +137,8 @@ l'opérateur. `2 3 +` veut dire « pose 2, pose 3, additionne ». Le mot
 5  ok
 ```
 
-Le 5 a attendu entre les deux lignes. Où? Sur la **pile**, sujet du
-chapitre suivant. D'abord l'arithmétique:
+Le 5 a attendu entre les deux lignes. Où ? Sur la **pile**, sujet du
+chapitre suivant. D'abord l'arithmétique :
 
 ```
 > 10 3 - .
@@ -149,27 +156,27 @@ chapitre suivant. D'abord l'arithmétique:
 ```
 
 Tous les nombres sont entiers (64 bits). `/` supprime la fraction en
-arrondissant vers moins l'infini: `-7 2 /` donne `-4`.
+arrondissant vers moins l'infini : `-7 2 /` donne `-4`.
 
-Une ligne peut contenir beaucoup de mots: `1 2 + 3 * .` affiche 9,
-c'est-à-dire `(1 + 2) * 3`. Il n'y a ni parenthèses ni priorités:
+Une ligne peut contenir beaucoup de mots : `1 2 + 3 * .` affiche 9,
+c'est-à-dire `(1 + 2) * 3`. Il n'y a ni parenthèses ni priorités :
 l'ordre des mots est l'ordre du travail.
 
 `info` (ou `help`) montre la révision et la mémoire (et le logo, dans la
 fenêtre de `lugforth --gui`), et `bye` quitte.
 
 Ce tutoriel n'a besoin que des mots de la norme Forth 2012. L'invite
-trouve aussi les éditeurs, le graphisme, `ls` et `cd`...; les autres
-extensions de Lugforth sont à une couche de là: `layers` les liste et
+trouve aussi les éditeurs, le graphisme, `ls` et `cd`... ; les autres
+extensions de Lugforth sont à une couche de là : `layers` les liste et
 `layers-all` les allume toutes (voir [Les couches en
 bref](#les-couches-en-bref)).
 
 ## 2. La pile
 
-Les nombres attendent sur la **pile**. Un nombre tapé est empilé; un mot
-comme `+` dépile ce qu'il lui faut et empile son résultat. `.s` montre
-la pile sans la modifier. Le nombre d'éléments est entre chevrons, le
-sommet de la pile est à droite:
+Les nombres attendent sur la **pile**. Un nombre tapé est empilé ; un
+mot comme `+` dépile ce qu'il lui faut et empile son résultat. `.s`
+montre la pile sans la modifier. Le nombre d'éléments est entre
+chevrons, le sommet de la pile est à droite :
 
 ```
 > 1 2 3 .s
@@ -184,8 +191,9 @@ Chaque `.` dépile le nombre du sommet et l'affiche, donc les nombres
 sortent dans l'ordre inverse.
 
 Les mots qui réarrangent la pile. Le commentaire entre parenthèses est
-un **effet de pile**: ce qui est pris avant `--`, et ce qui reste après.
-`( a b -- b a )` pour `swap` veut dire « a sous b devient b sous a ».
+un **effet de pile** : ce qui est pris avant `--`, et ce qui reste
+après. `( a b -- b a )` pour `swap` veut dire « a sous b devient b sous
+a ».
 
 | Mot | Effet de pile | Action |
 |---|---|---|
@@ -199,7 +207,7 @@ un **effet de pile**: ce qui est pris avant `--`, et ce qui reste après.
 | `2dup` | `( a b -- a b a b )` | copie la paire du dessus |
 | `2drop` | `( a b -- )` | jette la paire du dessus |
 
-Essayez chacun avec `.s`:
+Essayez chacun avec `.s` :
 
 ```
 > 1 2 swap .s
@@ -208,10 +216,9 @@ Essayez chacun avec `.s`:
 25  ok
 ```
 
-`dup *` met un nombre au carré. Voilà toute l'idée de Forth: de petits
-mots qui travaillent sur la pile, collés ensemble. Gardez un crayon sous
-la main et notez la pile après chaque mot, jusqu'à ce que ça devienne
-naturel.
+`dup *` met un nombre au carré. En Forth, on écrit de petits mots qui
+travaillent sur la pile, puis on les assemble. La pile déroute souvent
+au début : gardez un crayon sous la main et notez-la après chaque mot.
 
 Pour vider la pile, utilisez `drop` jusqu'à ce que `.s` montre `<0>`.
 `depth` donne le nombre d'éléments.
@@ -236,8 +243,8 @@ partie du langage.
 25  ok
 ```
 
-Écrivez toujours l'effet de pile juste après le nom; le compilateur
-l'ignore, mais pas vous:
+Écrivez toujours l'effet de pile juste après le nom ; le compilateur
+l'ignore, mais pas vous :
 
 ```
 : square ( n -- n*n )  dup * ;
@@ -245,8 +252,8 @@ l'ignore, mais pas vous:
 ```
 
 Un mot peut utiliser des mots définis avant lui. C'est la
-**factorisation**: quand une phrase apparaît deux fois, donnez-lui un
-nom. Les mots sont minuscules et testables un par un:
+**factorisation** : quand une phrase apparaît deux fois, donnez-lui un
+nom. Les mots sont minuscules et testables un par un :
 
 ```
 > 3 cube .
@@ -256,7 +263,7 @@ nom. Les mots sont minuscules et testables un par un:
 212  ok
 ```
 
-Deux outils pour regarder autour de soi:
+Deux outils pour regarder autour de soi :
 
 ```
 > see square
@@ -270,7 +277,7 @@ Deux outils pour regarder autour de soi:
 `see` décompile un mot. Pour un mot écrit
 en C il en montre le code C (pas dans `lugforth-mini`), pour un
 vocabulaire son nombre de mots, pour une fonction d'une bibliothèque C
-son nombre d'arguments; un chargeur comme `sdl2` montre les premières
+son nombre d'arguments ; un chargeur comme `sdl2` montre les premières
 lignes de son source. `words` liste tous les mots du vocabulaire
 courant, le plus récent d'abord (votre `square` vient en premier). `\`
 commence un commentaire jusqu'à la fin de la ligne, et `( ... )` est un
@@ -289,7 +296,7 @@ fichier.
 
 ## 4. Décisions
 
-Une comparaison laisse un **indicateur** (flag): `-1` pour vrai, `0`
+Une comparaison laisse un **indicateur** (flag) : `-1` pour vrai, `0`
 pour faux.
 
 ```
@@ -308,7 +315,7 @@ Les comparaisons sont `=`, `<>`, `<`, `>`, `<=`, `>=`, et `0=`, `0<`,
 combinent des indicateurs.
 
 `if ... then` exécute son corps quand l'indicateur est vrai. `else`
-ajoute l'autre cas:
+ajoute l'autre cas :
 
 ```
 : sign ( n -- )
@@ -326,7 +333,7 @@ positive ok
 avant le premier test et le `drop` dans la branche qui n'a pas besoin du
 nombre.
 
-Pour plusieurs valeurs d'un même nombre, `case`:
+Pour plusieurs valeurs d'un même nombre, `case` :
 
 ```
 : kind ( n -- )
@@ -340,16 +347,16 @@ two ok
 ```
 
 > **Les mots de contrôle hors définition.** `if`, `do`, `begin`, `case`,
-> `for` (avec `layers-all`: il est dans la couche lugforth) et leurs >
+> `for` (avec `layers-all` : il est dans la couche lugforth) et leurs >
 partenaires fonctionnent aussi tapés à l'invite, au > niveau supérieur
-d'un fichier ou dans une chaîne passée à > `evaluate`: `3 0 do i . loop`
-affiche `0 1 2`, `1 if ." yes" then` affiche `yes`. La structure est >
-compilée dans un mot anonyme temporaire, exécutée dès qu'elle est >
-fermée (`loop`, `then`, `until`...), puis oubliée. Elle peut s'étendre >
-sur plusieurs lignes, et les éléments laissés sur la pile avant elle >
-restent disponibles. Une structure encore ouverte quand une erreur >
-survient est abandonnée; la suivante repart de zéro. >
-(`common/interpret_control.fs`.)
+d'un fichier ou dans une chaîne passée à > `evaluate` :
+`3 0 do i . loop` affiche `0 1 2`, `1 if ." yes" then` affiche `yes`. La
+structure est > compilée dans un mot anonyme temporaire, exécutée dès
+qu'elle est > fermée (`loop`, `then`, `until`...), puis oubliée. Elle
+peut s'étendre > sur plusieurs lignes, et les éléments laissés sur la
+pile avant elle > restent disponibles. Une structure encore ouverte
+quand une erreur > survient est abandonnée ; la suivante repart de
+zéro. > (`common/interpret_control.fs`.)
 
 **Exercices**
 
@@ -359,7 +366,7 @@ survient est abandonnée; la suivante repart de zéro. >
 
 ## 5. Boucles
 
-`do ... loop` répète avec une limite et un départ:
+`do ... loop` répète avec une limite et un départ :
 `limite départ do ... loop`. À l'intérieur, `i` est le compteur.
 
 ```
@@ -372,12 +379,12 @@ survient est abandonnée; la suivante repart de zéro. >
 ```
 
 `42 emit` affiche le caractère de code 42 (`*`). `?do` saute la boucle
-quand la limite égale le départ; `do` la ferait tourner un tour complet
+quand la limite égale le départ ; `do` la ferait tourner un tour complet
 de la droite des nombres. Ne donnez pas non plus à `?do` un départ
 supérieur à la limite.
 
-* `+loop` ajoute un pas au lieu de 1: `: t 10 0 do i . 3 +loop ;`
-  affiche `0 3 6 9`. Un pas négatif compte à rebours:
+* `+loop` ajoute un pas au lieu de 1 : `: t 10 0 do i . 3 +loop ;`
+  affiche `0 3 6 9`. Un pas négatif compte à rebours :
   `: t 0 5 do i . -1 +loop ;` affiche `5 4 3 2 1 0`.
 * `leave` quitte la boucle aussitôt.
 * `j` est le compteur de la boucle englobante dans des boucles
@@ -385,7 +392,7 @@ supérieur à la limite.
 
 Quand le nombre de tours n'est pas connu d'avance, `begin ... until`
 boucle jusqu'à ce que l'indicateur soit vrai, et
-`begin ... while ... repeat` teste au début:
+`begin ... while ... repeat` teste au début :
 
 ```
 : countdown ( n -- )  begin dup . 1- dup 0= until drop ;
@@ -396,7 +403,7 @@ boucle jusqu'à ce que l'indicateur soit vrai, et
 6  ok
 ```
 
-Un mot peut s'appeler lui-même avec `recurse`:
+Un mot peut s'appeler lui-même avec `recurse` :
 
 ```
 : fact ( n -- n! )  dup 1 > if dup 1- recurse * then ;
@@ -407,11 +414,11 @@ Un mot peut s'appeler lui-même avec `recurse`:
 **Deux mots nommés `do`.** `do`, `loop`, `if`, `begin` et les autres
 mots de contrôle agissent à deux moments. Pendant la compilation d'une
 définition, le **mot de compilation** `do` s'exécute aussitôt (il est
-immédiat): il écrit dans la définition un appel au **mot d'exécution**
+immédiat) : il écrit dans la définition un appel au **mot d'exécution**
 `DO` et retient où la boucle commence, pour `loop`. À chaque exécution
 de la définition, le `DO` d'exécution met la limite et le compteur sur
 la pile de retour. Seuls les mots d'exécution restent dans le code
-compilé, et `see` les montre:
+compilé, et `see` les montre :
 
 ```
 : compte  5 0 do i . loop ;
@@ -423,13 +430,13 @@ compilé, et `see` les montre:
 ;
 ```
 
-Les deux ont le même nom (la casse est ignorée), comme dans uEforth: le
+Les deux ont le même nom (la casse est ignorée), comme dans uEforth : le
 mot de compilation, défini en dernier, est celui qu'on trouve quand on
 tape `do`, et le mot d'exécution est rangé dans le vocabulaire
 `internalized`. Donc `see do` et `see DO` montrent le mot de
-compilation; pour voir celui d'exécution, mettez `internalized` dans
-l'ordre de recherche (`internals` est dans la couche lugforth:
-`layers-all` d'abord):
+compilation ; pour voir celui d'exécution, mettez `internalized` dans
+l'ordre de recherche (`internals` est dans la couche lugforth :
+`layers-all` d'abord) :
 
 ```
 > see do
@@ -440,10 +447,10 @@ l'ordre de recherche (`internals` est dans la couche lugforth:
 C code: DO runs the opcode (DO)
 ```
 
-`DO ?DO LOOP +LOOP` sont écrits en C sur la plupart des versions; sur la
-version web ce sont des mots Forth, et la même ligne montre leur
+`DO ?DO LOOP +LOOP` sont écrits en C sur la plupart des versions ; sur
+la version web ce sont des mots Forth, et la même ligne montre leur
 définition (`: DO SWAP R> -rot >R >R >R ;`). gforth fait pareil avec
-d'autres noms: son mot d'exécution est `(do)`, et son `see` le réécrit
+d'autres noms : son mot d'exécution est `(do)`, et son `see` le réécrit
 `DO`.
 
 **Exercices**
@@ -455,10 +462,10 @@ d'autres noms: son mot d'exécution est `(do)`, et son `see` le réécrit
 3. Affichez la table de multiplication de 1 à 9 sous forme de grille,
    avec deux boucles imbriquées.
 
-## 6. Mémoire: variables, constantes, tableaux
+## 6. Mémoire (variables, constantes, tableaux)
 
 Une **variable** est une cellule de mémoire nommée. Son nom empile son
-*adresse*; `!` range et `@` lit.
+*adresse* ; `!` range et `@` lit.
 
 ```
 > variable score
@@ -471,7 +478,7 @@ Une **variable** est une cellule de mémoire nommée. Son nom empile son
 ```
 
 `?` est le raccourci de `@ .`. Une **constante** est un nom pour une
-valeur qui ne change pas:
+valeur qui ne change pas :
 
 ```
 > 42 constant answer
@@ -480,7 +487,7 @@ valeur qui ne change pas:
 ```
 
 Une **valeur** (`value`) se lit comme une constante et se change avec
-`to`; pratique pour un compteur qu'on lit souvent:
+`to` ; pratique pour un compteur qu'on lit souvent :
 
 ```
 > 0 value lives
@@ -490,7 +497,7 @@ Une **valeur** (`value`) se lit comme une constante et se change avec
 ```
 
 Un **tableau** est un bloc de mémoire créé avec `create`. Une cellule
-fait 8 octets, donc utilisez `cells` pour indexer:
+fait 8 octets, donc utilisez `cells` pour indexer :
 
 ```
 create primes  2 , 3 , 5 , 7 , 11 ,      \ , range un nombre et avance
@@ -500,10 +507,10 @@ create buf 10 allot                       \ 10 octets, remplis de ce qui s'y tro
 ```
 
 Les octets se lisent avec `c@` et s'écrivent avec `c!`. La mémoire n'est
-pas mise à zéro pour vous: utilisez `buf 10 erase` ou `buf 10 1 fill`.
+pas mise à zéro pour vous : utilisez `buf 10 erase` ou `buf 10 1 fill`.
 
 Les **locales** donnent des noms aux éléments de pile à l'intérieur
-d'une définition:
+d'une définition :
 
 ```
 : hyp2 { a b -- r }  a a *  b b * + ;
@@ -529,9 +536,9 @@ d'une boucle.
 Hello, world! ok
 ```
 
-`."` affiche le texte jusqu'au guillemet fermant; à utiliser dans les
+`."` affiche le texte jusqu'au guillemet fermant ; à utiliser dans les
 définitions. `s"` donne une chaîne sous forme d'adresse et de longueur,
-à utiliser avec `type`:
+à utiliser avec `type` :
 
 ```
 > : greet ( a n -- )  ." Hello, " type ." !" ;
@@ -539,25 +546,25 @@ définitions. `s"` donne une chaîne sous forme d'adresse et de longueur,
 Hello, Forth! ok
 ```
 
-Mots de sortie: `cr` (nouvelle ligne), `space`, `n spaces`, `n emit` (un
-code de caractère), `type`, et `.r` pour aligner un nombre à droite dans
-un champ: `5 3 .r 7 3 .r` affiche `  5  7`.
+Mots de sortie : `cr` (nouvelle ligne), `space`, `n spaces`, `n emit`
+(un code de caractère), `type`, et `.r` pour aligner un nombre à droite
+dans un champ : `5 3 .r 7 3 .r` affiche `  5  7`.
 
 Les nombres utilisent la **base** courante. `hex` et `decimal` la
-changent:
+changent :
 
 ```
 > 255 hex . decimal
 FF  ok
 ```
 
-Autres opérateurs: `1+ 1- 2* 2/ negate`, `and or xor`, `lshift rshift`,
+Autres opérateurs : `1+ 1- 2* 2/ negate`, `and or xor`, `lshift rshift`,
 `/mod` (reste et quotient), `*/` (multiplie, puis divise, sans perdre de
-précision: `2 3 4 */` est `2 * 3 / 4`). `u.` affiche un nombre non
-signé: `-1 u.` affiche `18446744073709551615`.
+précision : `2 3 4 */` est `2 * 3 / 4`). `u.` affiche un nombre non
+signé : `-1 u.` affiche `18446744073709551615`.
 
 Les flottants existent aussi, avec leur propre pile et un `e` final sur
-les littéraux:
+les littéraux :
 
 ```
 > 1.5e 2.5e f+ f.
@@ -589,16 +596,16 @@ create a 3 sfloats allot   create b 3 sfloats allot
 
 Le tissu de `examples/graphics/cloth.fs` est calculé avec eux.
 
-Nombres aléatoires: `n random` donne un nombre de 0 à n-1. Initialisez
-d'abord la graine, sinon vous obtenez la même suite à chaque exécution:
+Nombres aléatoires : `n random` donne un nombre de 0 à n-1. Initialisez
+d'abord la graine, sinon vous obtenez la même suite à chaque exécution :
 `ms-ticks 1 or rand-seed !`.
 
 ## 8. Fichiers et éditeurs
 
 Écrivez vos mots dans un fichier avec n'importe quel éditeur, ou avec
-celui de Lugforth: `ed mygame.fs` (détails dans [ed](#ed)). Enregistrez
+celui de Lugforth : `ed mygame.fs` (détails dans [ed](#ed)). Enregistrez
 avec Ctrl+S, quittez avec Ctrl+Q. Un fichier est simplement le texte que
-vous taperiez:
+vous taperiez :
 
 ```
 \ squares.fs
@@ -606,7 +613,7 @@ vous taperiez:
 : squares ( n -- )  1+ 1 ?do i square . loop ;
 ```
 
-Chargez-le, puis servez-vous des mots:
+Chargez-le, puis servez-vous des mots :
 
 ```
 > include squares.fs
@@ -615,16 +622,16 @@ Chargez-le, puis servez-vous des mots:
 ```
 
 `include` est relatif au fichier qui le contient. `needs nom` charge une
-bibliothèque une seule fois. Pour lancer directement un programme:
+bibliothèque une seule fois. Pour lancer directement un programme :
 `lugforth squares.fs`. Ajoutez `bye` en dernière ligne pour quitter
 ensuite.
 
 L'ancienne façon de Forth, les sources gardées dans des blocs
 numérotés de 1024 caractères et éditées avec `blocks-editor`, marche
-aussi: voir [Blocs](#blocs).
+aussi : voir [Blocs](#blocs).
 
 Si une erreur interrompt le chargement, Lugforth dit à quelle ligne et
-pourquoi:
+pourquoi :
 
     Error including: squares.fs, line 7: division by zero (-10) in half < squares
 
@@ -695,6 +702,22 @@ versions ; `SDL2_image.dll` n'est pas distribuée. Un programme Windows,
 c'est donc `mon_jeu.exe`, `mon_jeu.lug` avec `lib/` dedans, et
 `SDL2.dll`.
 
+Les gestionnaires de fichiers des exemples (`examples/utils/filer.fs`,
+`ui_filer.fs`, et la fenêtre « Files » du bureau) montrent un `.lug`
+comme un dossier : on peut y entrer, et copier, déplacer ou supprimer
+des fichiers dedans comme dehors.
+
+Un `.zip` ordinaire est traité de la même façon, par ces gestionnaires de
+fichiers et par les mots ci-dessus (`cd photos.zip`,
+`ed notes.zip/todo.txt`). Écrire dans une archive réécrit tout le
+fichier, et son commentaire, s'il y en avait un, est perdu : gardez une
+copie d'une archive à laquelle vous tenez. Une archive chiffrée ou zip64
+peut être parcourue mais pas modifiée, et ses fichiers chiffrés ne sont
+pas lisibles. Pendant l'écriture, l'ancien contenu est gardé à côté, dans
+`nom.zip.saving` ; si une écriture est interrompue, ce fichier est
+l'archive telle qu'elle était : remettez-le sous son nom. Tant qu'il est
+là, Lugforth n'écrit plus dans l'archive.
+
 ### Tous les exemples en un fichier
 
 `lugforth.lug`, joint à chaque release, est un tel conteneur : les
@@ -715,8 +738,8 @@ lugforth lugforth.lug --text
 ```
 
 `lugforth --gui` (ou `lugforth --gui lugforth.lug`) ouvre le menu du
-terminal dans la console SDL. Quand le fichier est à côté, `lugforth --no-lug`
-redonne l'invite.
+terminal dans la console SDL. Quand le fichier est à côté,
+`lugforth --no-lug` redonne l'invite.
 
 Les programmes sont rangés par genre : jeux (terminal, fenêtre SDL2,
 fenêtre native, 3D), graphisme, musique, histoires, outils et les leçons.
@@ -728,12 +751,12 @@ quitte. Depuis les sources, le même menu est `lugforth
 examples/main.fs`, et `sh tools/make_examples_lug.sh` fabrique le fichier
 dans `out/`. Il est fait pour Linux. Sous Windows il n'a été essayé
 qu'avec wine, avec le zip `-mingw` de la version (pas l'autre) : lancez
-`lugforth` à côté de `lugforth.lug`, avec le `lib/` de la version à côté de
-`lugforth.exe`. Huit programmes n'y démarrent pas : le roguelike, la
+`lugforth` à côté de `lugforth.lug`, avec le `lib/` de la version à côté
+de `lugforth.exe`. Huit programmes n'y démarrent pas : le roguelike, la
 démo TIC-80, les airs aléatoires, le piano roll, le clavier FM, les deux
 gestionnaires de fichiers et le bureau. Un programme seul se lance avec
-`/` ou `\` : `lugforth lugforth.lug\lessons\01_hello.fs`. macOS
-et Haiku lisent aussi les `.lug`, mais le menu n'y est pas essayé.
+`/` ou `\` : `lugforth lugforth.lug\lessons\01_hello.fs`. macOS et Haiku
+lisent aussi les `.lug`, mais le menu n'y est pas essayé.
 
 Un programme demande ce qu'il demande ailleurs. Avec le seul binaire
 `lugforth`, les leçons, les jeux en console et les jeux SDL2 simples
@@ -768,17 +791,17 @@ pas recherchés. Depuis les sources, seule la ligne est retirée.
 |---|---|
 | `ERROR: foo NOT FOUND!` | le mot `foo` n'est pas défini (faute de frappe, ou pas encore chargé) |
 | `STACK UNDERFLOW` | un mot voulait plus de nombres que la pile n'en contenait |
-| `ERROR: division by zero (-10) in half < squares` | ce qui s'est passé, son code `throw`, et où: dans `half`, appelé par `squares` |
-| `ERROR: return stack overflow (-5) in r` | un mot s'est appelé trop de fois, le plus souvent sans fin: `: r recurse ;` (Linux, Termux) |
+| `ERROR: division by zero (-10) in half < squares` | ce qui s'est passé, son code `throw`, et où : dans `half`, appelé par `squares` |
+| `ERROR: return stack overflow (-5) in r` | un mot s'est appelé trop de fois, le plus souvent sans fin : `: r recurse ;` (Linux, Termux) |
 | `ERROR: exception 99` | un `throw` avec un nombre qui n'a pas de texte à lui |
 | `Error including: file, line 7` | une erreur a interrompu le chargement de ce fichier à cette ligne |
 
 Les mots après `in` ne sont connus que sur certains systèmes pour une
-mauvaise adresse ou une division par zéro (Linux et Termux); pour un
+mauvaise adresse ou une division par zéro (Linux et Termux) ; pour un
 `throw`, ils le sont partout.
 
-Après une erreur, Lugforth vide la pile et rend l'invite. Quelques
-habitudes font gagner des heures:
+Les messages de Forth sont brefs. Après une erreur, Lugforth vide la
+pile et rend l'invite. Quelques habitudes font gagner des heures :
 
 * Écrivez d'abord l'effet de pile et vérifiez-le avec `.s` après chaque
   essai.
@@ -789,7 +812,7 @@ habitudes font gagner des heures:
 
 ## 10. Trois petits programmes
 
-**FizzBuzz.** Les nombres de 1 à 15; les multiples de 3 donnent Fizz,
+**FizzBuzz.** Les nombres de 1 à 15 ; les multiples de 3 donnent Fizz,
 ceux de 5 Buzz, ceux des deux FizzBuzz.
 
 ```
@@ -805,9 +828,9 @@ ceux de 5 Buzz, ceux des deux FizzBuzz.
 ```
 
 **Un crible d'Ératosthène.** Un tableau d'indicateurs, un octet par
-nombre; on raye les multiples de chaque nombre premier trouvé. Remarquez
-le test avant `?do`: quand `i * i` dépasse la limite, il n'y a rien à
-rayer et `?do` ne doit pas être entré.
+nombre ; on raye les multiples de chaque nombre premier trouvé.
+Remarquez le test avant `?do` : quand `i * i` dépasse la limite, il n'y
+a rien à rayer et `?do` ne doit pas être entré.
 
 ```
 50 constant limit
@@ -828,7 +851,7 @@ create flags limit allot
 
 **Un mot qui prend un mot.** `'` (tick) donne l'adresse d'un mot,
 `execute` l'exécute. C'est ainsi que Forth passe un comportement en
-argument:
+argument :
 
 ```
 : .name ( -- ) ." Lugforth" ;
@@ -837,11 +860,11 @@ argument:
 Lugforth Lugforth Lugforth  ok
 ```
 
-**La suite.** Les chapitres 11 à 15 montrent le reste de Lugforth: les
+**La suite.** Les chapitres 11 à 15 montrent le reste de Lugforth : les
 éditeurs, le dessin et le son, les jeux, les fenêtres et la 3D, et les
 petites cartes. Lisez `examples/games/gfx_snake.fs`, le jeu le plus
 court, puis `gfx_tetris.fs` et `gfx_breakout.fs`. `ed` et `writhdeck`
-sont aussi écrits en Forth, dans `ports/posix/`: les lire montre les
+sont aussi écrits en Forth, dans `ports/posix/` : les lire montre les
 mêmes mots à plus grande échelle. La dernière partie de ce manuel liste
 chaque mot. Pour aller plus loin, les livres classiques sont *Starting
 Forth* et *Thinking Forth* de Leo Brodie, tous deux libres en ligne.
@@ -853,7 +876,7 @@ Forth* et *Thinking Forth* de Leo Brodie, tous deux libres en ligne.
 
 **3.** (1) `: double-sum ( a b -- n ) + 2* ;` (2)
 `: area ( w h -- a ) * ;` puis `: volume ( w h d -- v ) >r area r> * ;`,
-ou avec `rot`: `: volume ( w h d -- v ) -rot * * ;` (3)
+ou avec `rot` : `: volume ( w h d -- v ) -rot * * ;` (3)
 `: fahrenheit>c ( f -- c ) 32 - 5 * 9 / ;`
 
 **4.** (1) `: abs2 ( n -- |n| ) dup 0< if negate then ;` (2)
@@ -872,40 +895,41 @@ ou avec `rot`: `: volume ( w h d -- v ) -rot * * ;` (3)
 # Lugforth à l'œuvre
 
 Le tutoriel a enseigné le langage. Ces chapitres montrent ce que
-Lugforth ajoute autour. Ils sont indépendants: lisez celui dont vous
+Lugforth ajoute autour. Ils sont indépendants : lisez celui dont vous
 avez besoin.
 
 ## 11. L'invite et ses commodités
 
 **Éditer une ligne.** Dans un terminal, dans la fenêtre console et sur
-les cartes, la ligne tapée peut être corrigée: les flèches, Début et Fin
-déplacent le curseur, Haut et Bas rappellent les 64 dernières lignes,
-Ctrl+A et Ctrl+E vont au début et à la fin de la ligne. **Tab complète**
-un mot, et après `include` il complète un nom de fichier.
+les cartes, la ligne tapée peut être corrigée : les flèches, Début et
+Fin déplacent le curseur, Haut et Bas rappellent les 64 dernières
+lignes, Ctrl+A et Ctrl+E vont au début et à la fin de la ligne. **Tab
+complète** un mot, et après `include` il complète un nom de fichier.
 
 **Sorties longues.** Une commande qui affiche beaucoup s'arrête à chaque
-écran sur `-- more --`: espace montre la page suivante, Entrée une
+écran sur `-- more --` : espace montre la page suivante, Entrée une
 ligne, `q` arrête. `pager-off` supprime cet arrêt.
 
 **Lancer un fichier.** `lugforth jeu.fs` charge un fichier et vous
-laisse à l'invite; `lugforth -e "1 2 + . cr bye"` exécute une ligne et
+laisse à l'invite ; `lugforth -e "1 2 + . cr bye"` exécute une ligne et
 s'arrête. À l'invite, `include jeu.fs` charge un fichier, et `needs
 jeu.fs` ne le charge qu'une fois.
 
 **La fenêtre console.** `lugforth --gui` ouvre l'invite dans une
 fenêtre, avec une police TrueType, la souris, le copier-coller, et un
-menu derrière le bouton en haut à droite (ou F10): les exemples, la
+menu derrière le bouton en haut à droite (ou F10) : les exemples, la
 taille du texte, les couleurs, les polices. Ctrl+ et Ctrl- changent la
 taille, Alt+Entrée passe en plein écran. Sur Android et dans le
 navigateur, la console est déjà une fenêtre.
 
-**Ligne de commande.** `lugforth --help` liste les options: `lugforth
+**Ligne de commande.** `lugforth --help` liste les options : `lugforth
 fichier.fs` exécute un fichier, `lugforth -e mots...` exécute des mots,
 `lugforth --gui [fichier.fs]` ouvre la fenêtre console. `--zoom 150`
 (en premier sur la ligne, ou la variable `LUGFORTH_ZOOM=150`) montre
-chaque fenêtre SDL2 à 150 pour cent de sa taille (50 à 400): celle de la
-console aussi, dont le texte grandit alors avec elle, sauf si une taille
-a été choisie dans le menu View. `window-zoom` contient ce pourcentage.
+chaque fenêtre SDL2 à 150 pour cent de sa taille (50 à 400) : celle de
+la console aussi, dont le texte grandit alors avec elle, sauf si une
+taille a été choisie dans le menu View. `window-zoom` contient ce
+pourcentage.
 
 **S'y retrouver.** `info` montre la bannière et une courte aide, `words`
 liste les mots, `see nom` montre comment un mot est écrit. La référence
@@ -915,9 +939,9 @@ de tous les mots est la dernière partie de ce manuel.
 
 Lugforth garde les mots de la norme Forth 2012 à part des siens. Une
 invite nue connaît les mots standard (`forth`), les commandes de
-fichiers (`shell`: `ls`, `cd`, `cat`...) et les programmes (`apps`:
+fichiers (`shell` : `ls`, `cd`, `cat`...) et les programmes (`apps` :
 `ed`, `writhdeck`, `gfx`, `ui`...). Les extensions pour les programmes
-(`{ locales }`, chaînes `r|`, tâches...) sont à une commande de là:
+(`{ locales }`, chaînes `r|`, tâches...) sont à une commande de là :
 
 ```
 > layers          \ les couches et les autres vocabulaires
@@ -925,15 +949,15 @@ fichiers (`shell`: `ls`, `cd`, `cat`...) et les programmes (`apps`:
 > layers-base     \ les mots standard seulement
 ```
 
-Un fichier chargé par `include` voit toujours toutes les couches: un
+Un fichier chargé par `include` voit toujours toutes les couches : un
 programme n'a donc jamais à s'en occuper.
 
 ### Bibliothèques
 
-Quelques grosses bibliothèques ne sont pas intégrées: ce sont des
+Quelques grosses bibliothèques ne sont pas intégrées : ce sont des
 fichiers du dossier `lib`, lus au besoin. La plupart se chargent
 d'elles- mêmes quand on appelle leur mot (`writhdeck`, `opengl`,
-`gfx-tic80`). Pour les autres: `lib-needs httpd.fs` charge un petit
+`gfx-tic80`). Pour les autres : `lib-needs httpd.fs` charge un petit
 serveur web, `lib-needs telnetd.fs` un serveur Telnet, `lib-needs
 pthreads.fs` des fils d'exécution sur plusieurs cœurs.
 
@@ -960,10 +984,10 @@ console.
 
 ### writhdeck
 
-`writhdeck notes.md` est le même éditeur tourné vers l'écriture: le
+`writhdeck notes.md` est le même éditeur tourné vers l'écriture : le
 texte est replié dans une colonne centrée, Markdown et txt2tags sont
 colorés, et la barre d'état compte vos mots et votre progression vers un
-objectif quotidien. La touche Échap ouvre son menu: mode concentration
+objectif quotidien. La touche Échap ouvre son menu : mode concentration
 (seul le paragraphe courant est clair), mode Hemingway (pas de retour en
 arrière), minuterie, plan des titres, statistiques, remplacement,
 sauvegarde automatique. `writhdeck` seul montre un navigateur de
@@ -971,7 +995,7 @@ fichiers.
 
 ### Blocs
 
-La plus ancienne façon de garder du source Forth est le **bloc**: 1024
+La plus ancienne façon de garder du source Forth est le **bloc** : 1024
 caractères dans un emplacement numéroté d'un fichier. `use carres.fb`
 choisit le fichier, `1 list` montre le bloc 1, `1 load` l'exécute, et
 `blocks-editor` le modifie avec un éditeur plein écran. Les fichiers
@@ -980,16 +1004,17 @@ c'est ce qu'utilisaient les premiers Forth.
 
 ## 13. Dessin, son et jeux
 
-Trois familles de mots, du plus simple au plus riche: dessiner et jouer
+Trois familles de mots, du plus simple au plus riche : dessiner et jouer
 directement à l'invite, écrire un petit programme avec sa propre
 fenêtre, ou lancer l'un des jeux fournis avec Lugforth. Tous utilisent
-les mots `gfx`: ce qu'on apprend à l'invite est ce que les jeux
+les mots `gfx` : ce qu'on apprend à l'invite est ce que les jeux
 emploient.
 
 ### Dessiner à l'invite
 
-Tapez `graphic` une fois, puis dessinez comme sur un micro 8 bits: le
-dessin apparaît aussitôt, sous le texte. `gfx` tapé à l'invite le fait aussi.
+Tapez `graphic` une fois, puis dessinez comme sur un micro 8 bits : le
+dessin apparaît aussitôt, sous le texte. `gfx` tapé à l'invite le fait
+aussi.
 
     graphic
     red color 200 100 50 30 box
@@ -999,7 +1024,7 @@ dessin apparaît aussitôt, sous le texte. `gfx` tapé à l'invite le fait aussi
 
 ![Un dessin fait à l'invite](../images/manual_graphic.png)
 
-La zone de dessin fait 640 par 480 points. Les mots:
+La zone de dessin fait 640 par 480 points. Les mots :
 
 | Mot | Effet |
 |---|---|
@@ -1007,45 +1032,45 @@ La zone de dessin fait 640 par 480 points. Les mots:
 | `$ff8800 color`, `r g b rgb` | toute autre couleur |
 | `5 ink` | une couleur par son numéro, de 0 à 15 |
 | `x y dot` | un point |
-| `x1 y1 x2 y2 line` | une ligne; `lineto` continue depuis le dernier point |
+| `x1 y1 x2 y2 line` | une ligne ; `lineto` continue depuis le dernier point |
 | `x y w h box`, `x y w h frame` | un rectangle plein, vide |
 | `x y r disc`, `x y r circle` | un cercle plein, vide |
 | `x y paint` | remplir la zone autour de ce point |
 | `cls`, `page` | effacer le dessin, effacer le texte |
 | `n graphic-zoom` | montrer le dessin n fois plus grand |
 
-Rien n'empêche de mettre ces mots dans une définition et de l'appeler:
+Rien n'empêche de mettre ces mots dans une définition et de l'appeler :
 c'est ainsi qu'un programme naît. Un dessin n'est qu'une couleur et
 quelques nombres.
 
 ### Le son à l'invite
 
-Tapez `sound` dans la fenêtre console (ou `gfx` ailleurs), puis:
+Tapez `sound` dans la fenêtre console (ou `gfx` ailleurs), puis :
 
     440 300 beep                       \ une note: fréquence en Hz, durée en ms
     s" t140 o4 l8 c d e c e4 g4 r4 >c2" play
 
 `play` lit une mélodie écrite en *MML*, la notation des commandes
-musicales des vieux BASIC: les lettres `c d e f g a b` sont les notes,
+musicales des vieux BASIC : les lettres `c d e f g a b` sont les notes,
 `#` et `-` les dièsent et les bémolisent, un nombre après une note est
 sa durée (4 une noire, 8 une croche), `r` est un silence, `o4` choisit
 l'octave (`<` et `>` descendent et montent), `t140` le tempo, `v8` le
 volume et `w1` la forme d'onde. Une virgule commence une autre voix, et
-toutes les voix jouent ensemble:
+toutes les voix jouent ensemble :
 
     s" t120 o4 l8 e d c d e e e4, o3 l4 c g c g c2" play
 
 La forme du son se choisit avec `square triangle saw noise sine`, et
 `adsr ( attaque déclin maintien relâche -- )` donne à chaque note une
-enveloppe: `10 80 60 120 adsr` est une corde pincée, `300 0 100 300
+enveloppe : `10 80 60 120 adsr` est une corde pincée, `300 0 100 300
 adsr` une houle lente. `adsr-off` revient à la note simple et `silence`
 arrête tout.
 
 ### Un premier programme avec une fenêtre
 
 À l'invite, le dessin est immédiat. Un programme refait la même chose
-sans cesse, plusieurs fois par seconde: c'est la *boucle d'images*. Ici
-un carré rouge suit les flèches du clavier:
+sans cesse, plusieurs fois par seconde : c'est la *boucle d'images*. Ici
+un carré rouge suit les flèches du clavier :
 
 ```forth
 gfx
@@ -1064,13 +1089,13 @@ variable x  variable y   100 x !  100 y !
 run
 ```
 
-Quatre idées suffisent: `screen` ouvre la fenêtre, `events` lit le
+Quatre idées suffisent : `screen` ouvre la fenêtre, `events` lit le
 clavier et la souris une fois par image, les mots de dessin peignent une
 image cachée, et `flip` la montre. `pressed?` demande si une touche est
 enfoncée (`[char] a pressed?` pour une lettre), `mouse-x` et `mouse-y`
 donnent le pointeur, et `quit?` devient vrai quand on ferme la fenêtre.
 
-Aller plus loin ne demande que d'autres mots du même genre: `gfx-image`
+Aller plus loin ne demande que d'autres mots du même genre : `gfx-image`
 charge des images, `gfx-font` dessine du texte en TrueType, `gfx-sound`
 joue des échantillons et `gfx-abc` joue des airs écrits en notation ABC.
 La liste complète, avec l'effet sur la pile de chaque mot, est dans le
@@ -1086,16 +1111,17 @@ courts pour être lus. Lancez-en un avec
 
 | Programme | Quoi |
 |---|---|
-| `gfx_snake.fs` | Snake, le plus court: le meilleur à lire d'abord |
+| `gfx_snake.fs` | Snake, le plus court : le meilleur à lire d'abord |
 | `gfx_breakout.fs`, `gfx_tetris.fs`, `gfx_2048.fs` | les classiques |
 | `gfx_pacman.fs`, `gfx_digger.fs`, `gfx_loderunner.fs` | jeux d'arcade à sprites |
 | `gfx_corridor.fs`, `gfx_dungeon.fs`, `gfx_raycaster.fs` | vues 3D dessinées par le programme lui-même |
-| `chess/`, `draughts/`, `qaranta/` | jeux de plateau contre l'ordinateur |
+| `chess/`, `draughts/`, `reversi/`, `qaranta/`, `hexxataxx/` | jeux de plateau contre l'ordinateur |
+| `halebarde/`, `mortelle/`, `ur/` | Halebarde et Gonfanon, Mortelle, le Jeu royal d'Ur (aussi en 3D, `ur/gl_ur.fs`) |
 | `zmachine.fs` | joue des aventures textuelles (Infocom, Inform) |
 | `fm/gfx_fm.fs` | un synthétiseur que l'on joue avec un clavier MIDI |
 
 La plupart tournent aussi dans le navigateur, avec des boutons tactiles
-sur téléphone: cherchez-les sur le site.
+sur téléphone : cherchez-les sur le site.
 
 ## 14. Fenêtres et 3D
 
@@ -1103,7 +1129,7 @@ sur téléphone: cherchez-les sur le site.
 
 Les mots `ui` construisent de vraies fenêtres avec boutons, menus,
 listes, zones de texte et une toile de dessin, avec les éléments du
-système. Une fenêtre se décrit de haut en bas, puis `ui-run` l'affiche:
+système. Une fenêtre se décrit de haut en bas, puis `ui-run` l'affiche :
 
 ```forth
 ui
@@ -1124,12 +1150,13 @@ ui-run
 
 Les mots donnés aux boutons et aux menus (ici `greet`) s'exécutent quand
 l'utilisateur clique. Les mêmes mots marchent dans le navigateur, sous
-Windows et sous Android sans rien installer; sous Linux ils demandent
+Windows et sous Android sans rien installer ; sous Linux ils demandent
 une petite bibliothèque, compilée une fois par `make -C ports/iup`. Le
-jeu d'échecs des exemples est écrit ainsi: un plateau dessiné sur une
+jeu d'échecs des exemples est écrit ainsi : un plateau dessiné sur une
 toile, des menus, des boutons, et un moteur en Forth derrière.
 
-![Les échecs dans une fenêtre ui (examples/games/chess/ui_chess.fs)](../images/manual_chess.png)
+![Les échecs dans une fenêtre ui
+(examples/games/chess/ui_chess.fs)](../images/manual_chess.png)
 
 Les autres éléments, les dialogues, la toile et la sauvegarde des
 réglages sont dans le chapitre *Fenêtres natives*. Lancez `lugforth
@@ -1140,7 +1167,7 @@ et où l'on voit le résultat dans une fenêtre.
 
 `opengl` dessine avec la carte graphique, sous Linux et dans la version
 web. Un programme fournit un petit *shader* (le code qui colore chaque
-point) et une liste de sommets. Celui-ci dessine un triangle orange:
+point) et une liste de sommets. Celui-ci dessine un triangle orange :
 
 ```forth
 opengl
@@ -1176,13 +1203,17 @@ décrits dans le chapitre *3D : les mots `opengl`*.
 ## 15. Au-delà du PC
 
 Le même Forth tourne sur de petites machines. Chacune a un README dans
-le dossier `ports` des sources avec les étapes exactes; voici ce qu'il
+le dossier `ports` des sources avec les étapes exactes ; voici ce qu'il
 faut en attendre.
 
-**Android.** L'APK a un écran d'accueil à trois versions: le terminal
+**Android.** L'APK a un écran d'accueil à trois versions : le terminal
 (la version web), les jeux SDL2, et les fenêtres natives `ui`. Les
-exemples sont copiés dans un dossier que l'on peut modifier. Une barre
-de clavier donne Tab, les flèches et Ctrl.
+exemples sont copiés dans un dossier que l'on peut modifier. Une barre de clavier donne Tab, les flèches et Ctrl.
+
+**Termux (Android).** `sh ports/termux/install.sh`, dans un clone des
+sources, construit Lugforth sur le téléphone. Avec l'application
+Termux:GUI les mots `ui` fonctionnent, et `lugforth-games` liste les jeux
+en fenêtres, dont le Jeu royal d'Ur et Mortelle.
 
 **Dans une page web.** Tout le système, invite comprise, tourne dans le
 navigateur, et les jeux aussi, avec des commandes tactiles sur
@@ -1190,18 +1221,18 @@ téléphone. Les cellules y font 32 bits au lieu de 64, ce qui ne compte
 que pour les très grands nombres.
 
 **Raspberry Pi, sans Linux.** Lugforth peut démarrer seul sur un
-Raspberry Pi 3 (le Pi 4 est prévu mais moins testé): il dessine à
+Raspberry Pi 3 (le Pi 4 est prévu mais moins testé) : il dessine à
 l'écran, lit le clavier et la souris, joue du son, et garde ses fichiers
 sur la carte SD. `make -C ports/rpi run` l'essaie d'abord sous QEMU sur
 un PC. Alt+F1 à Alt+F4 ouvrent quatre terminaux indépendants.
 
 **PC, sans système d'exploitation.** Un programme UEFI sur une clé USB
-FAT: démarrez le PC sur la clé (F12 sur beaucoup de machines) et vous
+FAT : démarrez le PC sur la clé (F12 sur beaucoup de machines) et vous
 avez l'invite, les mots `gfx`, `include` et les éditeurs. `make -C
 ports/efi usb` construit l'image de la clé.
 
 **DOS.** `lugforth.exe` pour un 386 ou mieux, avec graphismes, souris et
-son Sound Blaster: les jeux tournent. Essayé sous DOSBox.
+son Sound Blaster : les jeux tournent. Essayé sous DOSBox.
 
 **ESP32.** La version ESP32, compilée et envoyée avec l'IDE Arduino,
 donne une invite sur la liaison série à 115200 bauds, un petit système
@@ -1209,7 +1240,7 @@ de fichiers en flash (`/spiffs`), un éditeur, et des airs en notation
 ABC sur un buzzer.
 
 **Raspberry Pi Pico et Pico 2.** La publication contient un zip avec un
-fichier `.uf2`: maintenez BOOTSEL en branchant la carte et copiez le
+fichier `.uf2` : maintenez BOOTSEL en branchant la carte et copiez le
 fichier sur le lecteur qui apparaît. L'invite est sur le port série USB.
 Les fichiers survivent à un redémarrage, et des airs jouent sur une
 broche.
@@ -1217,35 +1248,35 @@ broche.
 **Autres cibles.** Une cartouche Game Boy Advance avec un roguelike, un
 module pour la console fantasy TIC-80, `lugforth-mini` (la plus petite
 version Linux, 110 Ko) et une version statique sans bibliothèque
-existent aussi: voir les notes du dépôt.
+existent aussi : voir les notes du dépôt.
 
 # Référence
 
 Les chapitres qui suivent listent tous les mots, avec leur effet sur la
 pile et une courte description.
 
-* **Les mots fondamentaux par l'exemple**: la pile, l'arithmétique, la
+* **Les mots fondamentaux par l'exemple** : la pile, l'arithmétique, la
   mémoire, les boucles, le texte, les flottants, chacun avec un exemple
   à taper et sa vraie réponse.
-* **Les mots de Lugforth**: chaque mot de chaque vocabulaire.
-* **Référence des mots gfx**: dessin, touches, son, images et texte.
-* **Fenêtres natives** et **3D**: les mots `ui` et `opengl`.
-* **Sous le capot**: un résumé court de la façon dont Lugforth est fait,
-  de sa vitesse et d'où il tourne. Les notes détaillées des mainteneurs
-  sont dans le dossier `docs/en/dev` du dépôt.
+* **Les mots de Lugforth** : chaque mot de chaque vocabulaire.
+* **Référence des mots gfx** : dessin, touches, son, images et texte.
+* **Fenêtres natives** et **3D** : les mots `ui` et `opengl`.
+* **Sous le capot** : un résumé court de la façon dont Lugforth est
+  fait, de sa vitesse et d'où il tourne. Les notes détaillées des
+  mainteneurs sont dans le dossier `docs/en/dev` du dépôt.
 
 # Les mots fondamentaux par l'exemple
 
 Le Forth s'apprend en essayant. Chaque exemple ci-dessous tient sur une
-ligne: tapez-la après l'invite `>` et Lugforth répond sur la ligne
+ligne : tapez-la après l'invite `>` et Lugforth répond sur la ligne
 suivante (les réponses montrées viennent d'une vraie exécution). Ce qui
 suit `\` n'est qu'un commentaire pour vous. Changez un nombre,
-échangez deux mots, cassez tout: la pile ne mord pas.
+échangez deux mots, cassez tout : la pile ne mord pas.
 
 ## La pile
 
 Chaque mot prend ses arguments sur la pile et y laisse ses résultats.
-`.s` montre toute la pile sans la modifier: le nombre entre `<>` est le
+`.s` montre toute la pile sans la modifier : le nombre entre `<>` est le
 nombre d'éléments, le sommet est à droite.
 
 ```
@@ -1386,11 +1417,11 @@ vrai et `0` pour faux, c'est pourquoi `if` et `and` s'en servent.
 FF
 ```
 
-## Mémoire: variables, constantes, tables
+## Mémoire (variables, constantes, tables)
 
-Une variable donne l'adresse d'une cellule; `@` la lit, `!` l'écrit. Une
-constante ou une valeur donne le nombre lui-même. `create` donne un nom
-à la mémoire libre suivante, et `,` y range un nombre.
+Une variable donne l'adresse d'une cellule ; `@` la lit, `!` l'écrit.
+Une constante ou une valeur donne le nombre lui-même. `create` donne un
+nom à la mémoire libre suivante, et `,` y range un nombre.
 
 ```
 > variable v  5 v !  v @ .                \ ! range, @ lit
@@ -1425,8 +1456,8 @@ constante ou une valeur donne le nombre lui-même. `create` donne un nom
 
 ## Décisions et boucles
 
-Ces mots s'emploient dans une définition. `if` consomme un indicateur;
-`do` prend la limite et le départ; `i` est le compteur de boucle.
+Ces mots s'emploient dans une définition. `if` consomme un indicateur ;
+`do` prend la limite et le départ ; `i` est le compteur de boucle.
 
 ```
 \ if ... else ... then, imbriqués
@@ -1508,7 +1539,7 @@ abc
 ## Nombres à virgule flottante
 
 Les nombres réels ont leur propre pile. Un nombre est réel s'il porte un
-`e`: `2e`, `1.5e`. `s>f` convertit un entier, `f>s` revient, et `f.`
+`e` : `2e`, `1.5e`. `s>f` convertit un entier, `f>s` revient, et `f.`
 affiche.
 
 ```
@@ -1531,7 +1562,7 @@ affiche.
 
 ## Fabriquer vos propres mots
 
-Une définition n'est qu'un début: le Forth permet de créer de nouvelles
+Une définition n'est qu'un début : le Forth permet de créer de nouvelles
 sortes de mots, de choisir un comportement plus tard, ou d'écrire des
 mots qui écrivent du code.
 
@@ -1574,7 +1605,7 @@ yes
 
 ## Regarder à l'intérieur
 
-Le Forth est ouvert: on peut demander comment un mot est fait et
+Le Forth est ouvert : on peut demander comment un mot est fait et
 regarder la mémoire.
 
 ```
@@ -1594,7 +1625,7 @@ regarder la mémoire.
 Chaque mot du système, avec son effet sur la pile, est dans le chapitre
 *Les mots de Lugforth*. `see nom` montre comment un mot est défini, et
 `words` liste les mots utilisables. D'autres exemples, dans le même
-esprit, se trouvent dans *Forth is Fun*:
+esprit, se trouvent dans *Forth is Fun* :
 <https://gitlab.com/garvalf/forth-is-fun/>.
 
 # gfx : graphisme, touches et son (SDL2 sous POSIX)
@@ -1604,7 +1635,7 @@ anglaise fait foi).*
 
 Fenêtres, dessin, clavier, souris, images, texte et son pour les jeux,
 grâce aux bibliothèques partagées de SDL2. Rien n'est lié dans
-`lugforth`: les bibliothèques sont ouvertes à l'exécution (`dlopen`) la
+`lugforth` : les bibliothèques sont ouvertes à l'exécution (`dlopen`) la
 première fois qu'on s'en sert.
 
 ```forth
@@ -1615,37 +1646,38 @@ gfx                          \ charge, gfx devient votre vocabulaire
 run
 ```
 
-Exemples: `gfx_demo.fs` (visite des mots), `gfx_breakout.fs` (un jeu,
+Exemples : `gfx_demo.fs` (visite des mots), `gfx_breakout.fs` (un jeu,
 environ 200 lignes), `gfx_drums.fs` (boîte à rythmes de 16 pas),
 `fm/gfx_fm.fs` (synthétiseur FM à deux opérateurs, entrée MIDI, gardé
-hors de l'interpréteur: voir `fm/README.md`), `gfx_pianoroll.fs` (piano
+hors de l'interpréteur : voir `fm/README.md`), `gfx_pianoroll.fs` (piano
 roll avec lecture par soundfont et export en `.mid` et ABC, POSIX
 seulement), `gfx_roguelike.fs` (planche de tuiles, avec musique),
 `gfx_3d.fs` (cube, pyramide et octaèdre en fil de fer qui tournent),
 `gfx_2048.fs` (2048 avec une animation de glissement, `--no-anim` la
-coupe; chiffres dessinés à partir d'un bitmap 3x5), `pinball/pinball.fs`
-(un flipper dans le style de Night Mission, physique en virgule fixe).
-Le casse-briques, les percussions, le synthétiseur FM et le roguelike
-tournent aussi dans le navigateur.
+coupe ; chiffres dessinés à partir d'un bitmap 3x5),
+`pinball/pinball.fs` (un flipper dans le style de Night Mission,
+physique en virgule fixe). Le casse-briques, les percussions, le
+synthétiseur FM et le roguelike tournent aussi dans le navigateur.
 
-`gfx` s'appelait d'abord `sdl2`; les anciens noms marchent toujours
+`gfx` s'appelait d'abord `sdl2` ; les anciens noms marchent toujours
 (voir [Noms](#noms)). Les mêmes mots courts tournent sans SDL sur les
 cartes, sous DOS et sur le web.
 
-Tous les mots: [09_GFX-words.md](09_GFX-words_fr.md). Les mots courts
-existent aussi dans la version web, voir [08_GFX-web.md](08_GFX-web_fr.md).
+Tous les mots : [09_GFX-words.md](09_GFX-words_fr.md). Les mots courts
+existent aussi dans la version web, voir
+[08_GFX-web.md](08_GFX-web_fr.md).
 
 ## Noms
 
 Les chargeurs ont des noms neutres, car les mots tournent avec ou sans
-SDL. Chaque ancien nom marche toujours et fait la même chose:
+SDL. Chaque ancien nom marche toujours et fait la même chose :
 
 | Chargeur | Ancien nom | POSIX, Windows, macOS | Cartes (Pi, PC) et DOS | Web |
 |---|---|---|---|---|
-| `gfx` | `sdl2` | charge SDL2: fenêtre, dessin, touches, souris, bips | le framebuffer, les mêmes mots | le canvas, les mêmes mots |
-| `gfx-image` | `sdl2-image` | charge SDL2_image: images depuis des fichiers | `gfx`: les images sont intégrées au noyau | `gfx`: images par URL |
-| `gfx-font` | `sdl2-ttf` | charge SDL2_ttf: polices TrueType | `gfx`: `load-font` agrandit la police 8x8 intégrée | absent (pas de mots de texte) |
-| `gfx-sound` | `sdl2-mixer` | charge SDL2_mixer: fichiers son, musique, soundfont | `gfx`: pas de fichiers, le synthétiseur seul | `gfx`: pas de MIDI ni de soundfont |
+| `gfx` | `sdl2` | charge SDL2 : fenêtre, dessin, touches, souris, bips | le framebuffer, les mêmes mots | le canvas, les mêmes mots |
+| `gfx-image` | `sdl2-image` | charge SDL2_image : images depuis des fichiers | `gfx` : les images sont intégrées au noyau | `gfx` : images par URL |
+| `gfx-font` | `sdl2-ttf` | charge SDL2_ttf : polices TrueType | `gfx` : `load-font` agrandit la police 8x8 intégrée | absent (pas de mots de texte) |
+| `gfx-sound` | `sdl2-mixer` | charge SDL2_mixer : fichiers son, musique, soundfont | `gfx` : pas de fichiers, le synthétiseur seul | `gfx` : pas de MIDI ni de soundfont |
 | `gfx-abc` | `sdl2-abc` | airs en notation ABC, par le mixeur | pareil, par le synthétiseur | pareil, par WebAudio |
 
 Un programme qui dit `gfx gfx-font` tourne donc aussi bien sous Linux
@@ -1670,114 +1702,115 @@ où vont vos définitions.
 
 ## Mots courts (`gfx`)
 
-Écran: `screen ( w h -- )`, `close-screen`, `zoom` (valeur, à fixer
+Écran : `screen ( w h -- )`, `close-screen`, `zoom` (valeur, à fixer
 avant `screen`), `title ( a n -- )`, `fullscreen ( f -- )`,
 `cursor ( f -- )`, `width`, `height`.
 
 Sur une console texte Linux (ni X ni Wayland), SDL2 dessine avec son
-pilote KMSDRM; les fenêtres, le clavier et la souris marchent, et `flip`
-dessine une flèche pour la souris. Il faut être dans le groupe `input`,
-et `SDL_VIDEODRIVER` est choisi par SDL (ou mettre
-`SDL_VIDEODRIVER=kmsdrm`). Détails et pièges: `docs/en/dev/PORTS.md`.
+pilote KMSDRM ; les fenêtres, le clavier et la souris marchent, et
+`flip` dessine une flèche pour la souris. Il faut être dans le groupe
+`input`, et `SDL_VIDEODRIVER` est choisi par SDL (ou mettre
+`SDL_VIDEODRIVER=kmsdrm`). Détails et pièges : `docs/en/dev/PORTS.md`.
 
-Couleurs: `color ( $rrggbb -- )`, `rgb ( r g b -- )`,
+Couleurs : `color ( $rrggbb -- )`, `rgb ( r g b -- )`,
 `rgba ( r g b a -- )`, `alpha ( a -- )`, et les couleurs nommées
 `black white red green blue yellow cyan magenta orange purple pink brown gray`
 (`red color`), et `ink ( n -- )`, une couleur par son numéro de 0 à 15
 (0 noir, 1 rouge, 2 vert, 3 jaune, 4 bleu, 5 magenta, 6 cyan, 7
 blanc...).
 
-Dessin: `cls`, `dot ( x y -- )`, `line ( x1 y1 x2 y2 -- )`,
+Dessin : `cls`, `dot ( x y -- )`, `line ( x1 y1 x2 y2 -- )`,
 `box ( x y w h -- )`, `frame ( x y w h -- )`, `hline ( x y w -- )`,
 `disc ( cx cy r -- )`, `circle ( cx cy r -- )`, `flip`,
 `pixel@ ( x y -- $rrggbb )`.
 
-Pixels depuis la mémoire: `draw-pixels ( a w h x y dw dh -- )` dessine w
-x h pixels de 32 bits (`$rrggbb`, comme les écrit `l!`) depuis l'adresse
-a, étirés à dw x dh en x y; `draw-indexed ( a w h pal x y dw dh -- )`
-prend un octet par pixel, le numéro d'une couleur dans les cellules en
-pal (une palette de `$rrggbb`). Une image entière dessinée en mémoire
-est montrée d'un coup (ainsi font les mots de TIC-80 ci-dessous).
-`draw-indexed-key ( a w h pal key x y dw dh -- )` laisse transparente
-la couleur numéro key, pour poser une seconde couche sur la première;
+Pixels depuis la mémoire : `draw-pixels ( a w h x y dw dh -- )` dessine
+w x h pixels de 32 bits (`$rrggbb`, comme les écrit `l!`) depuis
+l'adresse a, étirés à dw x dh en x y ;
+`draw-indexed ( a w h pal x y dw dh -- )` prend un octet par pixel, le
+numéro d'une couleur dans les cellules en pal (une palette de
+`$rrggbb`). Une image entière dessinée en mémoire est montrée d'un coup
+(ainsi font les mots de TIC-80 ci-dessous).
+`draw-indexed-key ( a w h pal key x y dw dh -- )` laisse transparente la
+couleur numéro key, pour poser une seconde couche sur la première ;
 `draw-pixels-blend` (POSIX) garde l'octet alpha de `$aarrggbb`.
 
-Boucle d'image: `events` (à appeler une fois par image), `quit?`,
+Boucle d'image : `events` (à appeler une fois par image), `quit?`,
 `quit!`, `wait`, `ticks ( -- ms )`, `delay ( ms -- )`, `dt` (ms prises
 par la dernière image).
 
-Entrées: `pressed? ( key -- f )` avec `[char] a`, `key-left key-right
+Entrées : `pressed? ( key -- f )` avec `[char] a`, `key-left key-right
 key-up key-down key-space key-enter key-esc key-tab key-backspace`,
 `LEFT-BUTTON MIDDLE-BUTTON RIGHT-BUTTON`, `mouse-x`, `mouse-y`,
 `last-key`, `wheel`, `typed` (le prochain caractère tapé, pour une
 invite dans la fenêtre), `unpress`. Mêmes noms et même sens que
 l'interface graphique générique. `scan? ( scancode -- f )` dit si une
-touche est tenue d'après sa place sur le clavier (code de balayage SDL:
+touche est tenue d'après sa place sur le clavier (code de balayage SDL :
 4 est la touche A d'un QWERTY, 20 est Q...), quelle que soit la
-disposition: servez-vous-en pour un piano ou une rangée de touches de
+disposition : servez-vous-en pour un piano ou une rangée de touches de
 type WASD qui ne doit pas bouger sur un clavier AZERTY. `pad-button? (
-player button -- f )`: bouton 0 à 7 (haut, bas, gauche, droite, A, B,
+player button -- f )` : bouton 0 à 7 (haut, bas, gauche, droite, A, B,
 X, Y) de la manette 0 à 3, le stick gauche comptant comme les flèches
-(manettes de jeu de SDL, Gamepad API du navigateur; pas dans le binaire
+(manettes de jeu de SDL, Gamepad API du navigateur ; pas dans le binaire
 statique, construit sans manettes).
 
-Bips (aucune bibliothèque au-delà de libSDL2): `beep ( freq ms -- )` met
-une tonalité en file, donc plusieurs `beep` de suite jouent une mélodie.
-`wave` fixe la forme (0 carré, 1 triangle, 2 dent de scie, 3 bruit, 4
-sinus), comme `color` fixe la couleur: `1 wave`, ou les mots
+Bips (aucune bibliothèque au-delà de libSDL2) : `beep ( freq ms -- )`
+met une tonalité en file, donc plusieurs `beep` de suite jouent une
+mélodie. `wave` fixe la forme (0 carré, 1 triangle, 2 dent de scie, 3
+bruit, 4 sinus), comme `color` fixe la couleur : `1 wave`, ou les mots
 `square triangle saw noise sine`. `beep-volume ( n -- )` et
-`pitch-drop ( n -- )` fonctionnent de la même façon; relisez un réglage
+`pitch-drop ( n -- )` fonctionnent de la même façon ; relisez un réglage
 avec `wave@`, `beep-volume@`, `pitch-drop@`. `to wave` marche toujours.
 Aussi `silence`, `beeping?`. Des échantillons calculés par le
-programme: `audio-queue ( a n -- )` joue n échantillons de 16 bits
+programme : `audio-queue ( a n -- )` joue n échantillons de 16 bits
 (mono, 44100 Hz) après ceux déjà en file, `audio-queued ( -- n )` dit
 combien attendent (le son de TIC-80 ci-dessous s'en sert).
 
 `play ( a n -- )` met en file des notes écrites en MML (Music Macro
-Language, le `PLAY` des BASIC du MSX, de GW-BASIC et de QBasic):
+Language, le `PLAY` des BASIC du MSX, de GW-BASIC et de QBasic) :
 `s" t140 o4 l8 c d e c  e4 g4 r4 >c2" play`.
 
 | Commande | Signification |
 |---|---|
-| `c d e f g a b` | une note; `#` ou `+` après elle la diésie, `-` la bémolise |
-| un nombre après une note | sa durée: 4 noire, 8 croche, 1 ronde; un point ajoute la moitié (`c4.`) |
+| `c d e f g a b` | une note ; `#` ou `+` après elle la diésie, `-` la bémolise |
+| un nombre après une note | sa durée : 4 noire, 8 croche, 1 ronde ; un point ajoute la moitié (`c4.`) |
 | `r` ou `p` | un silence (même syntaxe de durée) |
-| `o4` | l'octave, 0 à 8; `o4 c` est le do du milieu (262 Hz) |
+| `o4` | l'octave, 0 à 8 ; `o4 c` est le do du milieu (262 Hz) |
 | `<` `>` | une octave plus bas, plus haut |
 | `l8` | la durée par défaut |
 | `t120` | le tempo, en noires par minute |
-| `n49` | une note par son numéro: n1 est le do le plus grave (octave 0), n49 est le do du milieu; n0 est un silence |
-| `&` | lie une note à la suivante de même hauteur: `c4&c8` |
+| `n49` | une note par son numéro : n1 est le do le plus grave (octave 0), n49 est le do du milieu ; n0 est un silence |
+| `&` | lie une note à la suivante de même hauteur : `c4&c8` |
 | `v8` | le volume, 0 à 15 (il fixe `beep-volume`) |
 | `w1` | l'onde, comme `1 to wave` (ne fait pas partie du MML habituel) |
 
-Les espaces sont libres; les réglages restent d'un `play` au suivant.
-Différences avec les dialectes: la numérotation des octaves est celle du
-MSX (`o4 c` est le do du milieu; vérifiez un air écrit pour un autre
-dialecte, ils diffèrent); pas d'accords, pas de modes `m` (legato,
+Les espaces sont libres ; les réglages restent d'un `play` au suivant.
+Différences avec les dialectes : la numérotation des octaves est celle
+du MSX (`o4 c` est le do du milieu ; vérifiez un air écrit pour un autre
+dialecte, ils diffèrent) ; pas d'accords, pas de modes `m` (legato,
 staccato) et pas de `x` (jouer une variable chaîne). Cela marche à
 l'invite après `gfx` (la fenêtre console, les cartes, la page web).
 
-Plusieurs voix: une virgule dans la chaîne commence une autre voix, et
+Plusieurs voix : une virgule dans la chaîne commence une autre voix, et
 les voix démarrent ensemble (`s" o4 e d c d e e e2, o3 c1 g1" play`). 4
-voix au plus, 512 notes chacune; chaque voix commence avec l'octave, la
+voix au plus, 512 notes chacune ; chaque voix commence avec l'octave, la
 durée, le tempo, l'onde et le volume avec lesquels le `play` a démarré.
 Sous Linux les voix sont mélangées dans un seul tampon et mises en file
-entières (donc un air très long demande un instant de préparation); sur
-les cartes chaque voix a sa propre file; sur la page web les notes de
+entières (donc un air très long demande un instant de préparation) ; sur
+les cartes chaque voix a sa propre file ; sur la page web les notes de
 chaque voix sont programmées à partir du même instant.
 
-Enveloppe: `adsr ( attack decay sustain release -- )` (ms, ms,
-pourcentage, ms) façonne chaque `beep` et chaque note de `play`; le
+Enveloppe : `adsr ( attack decay sustain release -- )` (ms, ms,
+pourcentage, ms) façonne chaque `beep` et chaque note de `play` ; le
 relâchement est la fin de la note, il ne s'y ajoute pas. `adsr@` lit les
 valeurs, `adsr-off` supprime l'enveloppe (le défaut). Les coups et les
 airs ABC ne sont pas touchés.
 
-Coups: `drum-hit ( freq ms -- )` démarre aussitôt et joue par-dessus les
-autres sons (8 à la fois), en s'éteignant; `pitch-drop` (pourcentage)
-fait tomber la hauteur, assez pour une grosse caisse. Appelez `flip` ou
-`delay` régulièrement, comme le fait une boucle de jeu. Utilisez `beep`
-ou `drum-hit` dans un programme, pas les deux.
+Coups : `drum-hit ( freq ms -- )` démarre aussitôt et joue par-dessus
+les autres sons (8 à la fois), en s'éteignant ; `pitch-drop`
+(pourcentage) fait tomber la hauteur, assez pour une grosse caisse.
+Appelez `flip` ou `delay` régulièrement, comme le fait une boucle de
+jeu. Utilisez `beep` ou `drum-hit` dans un programme, pas les deux.
 
 ## Images (`gfx-image`)
 
@@ -1789,8 +1822,8 @@ avec des dossiers qui n'est pas trouvé est réessayé sans eux, donc
 `s" examples/tiles.png" load-image` marche aussi depuis `examples/`.
 
 `load-image` prend le nom d'un fichier (PNG, JPG, BMP...) et laisse un
-nombre, l'image: gardez-le dans une `constant` ou une `value`, et
-donnez-le aux mots qui dessinent. Depuis le haut des sources:
+nombre, l'image : gardez-le dans une `constant` ou une `value`, et
+donnez-le aux mots qui dessinent. Depuis le haut des sources :
 
 ```forth
 gfx-image
@@ -1807,7 +1840,7 @@ flip
 Rien ne s'affiche avant `flip`, comme pour les autres mots de dessin.
 Dans un jeu, redessinez les images à chaque image du jeu, après `cls`.
 `free-image` rend la mémoire quand l'image ne sert plus. Un nom
-illisible s'arrête sur l'erreur de SDL; `try-image` laisse 0 à la
+illisible s'arrête sur l'erreur de SDL ; `try-image` laisse 0 à la
 place.
 
 ## Texte (`gfx-font`)
@@ -1824,13 +1857,14 @@ place.
 `music-once`, `stop-music`, `music-volume`, `music?`, `free-music`. Les
 sons qui se chevauchent sont mélangés.
 
-Fichiers de musique: OGG, MP3, FLAC, Opus, WAV, MOD et MIDI, dans la
+Fichiers de musique : OGG, MP3, FLAC, Opus, WAV, MOD et MIDI, dans la
 mesure où votre SDL2_mixer a les décodeurs. Le MIDI demande une
-soundfont: `soundfont ( a n -- )` fixe un `.sf2` ou `.sf3` (`soundfont?`
-renvoie un indicateur au lieu de lever une exception). Le nom est essayé
-tel quel, puis dans le dossier courant, puis dans le dossier du script,
-donc `s" mygame.sf2" soundfont` trouve un fichier à côté du programme.
-Sans soundfont, FluidSynth utilise celle du système s'il y en a une.
+soundfont : `soundfont ( a n -- )` fixe un `.sf2` ou `.sf3`
+(`soundfont?` renvoie un indicateur au lieu de lever une exception). Le
+nom est essayé tel quel, puis dans le dossier courant, puis dans le
+dossier du script, donc `s" mygame.sf2" soundfont` trouve un fichier à
+côté du programme. Sans soundfont, FluidSynth utilise celle du système
+s'il y en a une.
 
 ## Airs (`gfx-abc`)
 
@@ -1838,7 +1872,7 @@ Les airs écrits en [notation ABC](https://abcnotation.com/), un format
 texte pour les mélodies, peuvent être joués avec la soundfont. Tapez
 `gfx-abc` une fois (il charge `gfx-sound` si besoin). Comme l'ABC
 emploie la barre verticale, écrivez l'air avec `r~ ... ~`, une chaîne
-multiligne qui se termine à un tilde:
+multiligne qui se termine à un tilde :
 
 ```forth
 sdl2-abc
@@ -1855,28 +1889,28 @@ C D E F | [CEG]2 z2 |
 tune abc-play                      \ une fois; abc-loop répète; tune-stop arrête
 ```
 
-`abc ( a n -- )` lit l'air; `tune-play`, `tune-loop`, `tune-stop` et
-`tune-playing?` le jouent; `abc-play` et `abc-loop` font les deux. Après
-`abc` on peut changer `tune-bpm` et `tune-program` (instrument General
-MIDI), lire `tune-ms` et `tune-notes`, ou écrire un fichier MIDI avec
-`tune-save`.
+`abc ( a n -- )` lit l'air ; `tune-play`, `tune-loop`, `tune-stop` et
+`tune-playing?` le jouent ; `abc-play` et `abc-loop` font les deux.
+Après `abc` on peut changer `tune-bpm` et `tune-program` (instrument
+General MIDI), lire `tune-ms` et `tune-notes`, ou écrire un fichier MIDI
+avec `tune-save`.
 
-Compris: `K:` `L:` `M:` `Q:` et `%%MIDI program n`; notes, altérations,
-marques d'octave, durées, silences, accords, liaisons, rythme brisé,
-nolets, barres de mesure. Ignorés: symboles d'accords, décorations,
-appoggiatures, commentaires, paroles. Non gérés: reprises, plusieurs
-voix, changements de tempo. 1024 notes au plus. La version web a les
-mêmes mots avec un synthétiseur simple.
+Compris : `K:` `L:` `M:` `Q:` et `%%MIDI program n` ; notes,
+altérations, marques d'octave, durées, silences, accords, liaisons,
+rythme brisé, nolets, barres de mesure. Ignorés : symboles d'accords,
+décorations, appoggiatures, commentaires, paroles. Non gérés : reprises,
+plusieurs voix, changements de tempo. 1024 notes au plus. La version web
+a les mêmes mots avec un synthétiseur simple.
 
 ## Fenêtre console (`sdl2_console.fs`)
 
 Dans la fenêtre console, `graphic` fait marcher les mots de dessin à
-l'invite (`0 0 100 100 line`): une texture de 640x480 les reçoit,
-dessinée sous le texte depuis son coin en haut à gauche; `cls`
+l'invite (`0 0 100 100 line`) : une texture de 640x480 les reçoit,
+dessinée sous le texte depuis son coin en haut à gauche ; `cls`
 l'efface, `flip` redessine la fenêtre. Elle est montrée un nombre entier
-de fois sa taille, pour que ses pixels restent nets: autant de fois que
+de fois sa taille, pour que ses pixels restent nets : autant de fois que
 la fenêtre en contient, ou `n graphic-zoom` (`2 graphic-zoom`, 0 pour
-automatique; ce qui dépasse est coupé). Une fenêtre plus petite que le
+automatique ; ce qui dépasse est coupé). Une fenêtre plus petite que le
 dessin le réduit. `w h graphic-size` fixe la taille de la texture (16 à
 4096).
 Un programme qui
@@ -1885,56 +1919,56 @@ de chaque redessin.
 
 `w h screen` tapé à l'invite de la fenêtre console (pas lancé par un
 programme chargé avec `include` ou depuis le menu) fait comme `w h
-graphic-size`: sa propre fenêtre serait couverte par le texte à la
+graphic-size` : sa propre fenêtre serait couverte par le texte à la
 touche suivante, alors la console reprend la fenêtre, et les mots de
 dessin tapés ensuite dessinent sous le texte, comme dans l'exemple des
-images plus haut. `cls` y efface la couche en transparent: le texte
+images plus haut. `cls` y efface la couche en transparent : le texte
 reste lisible, et la couleur de `cls` ne se voit pas.
 
-`n graphic-paper` donne un fond au dessin: le `cls` suivant le remplit
+`n graphic-paper` donne un fond au dessin : le `cls` suivant le remplit
 de cette couleur au lieu de l'effacer en transparent (`4 graphic-paper
-cls`: papier bleu; `-1 graphic-paper` revient au transparent, le
+cls` : papier bleu ; `-1 graphic-paper` revient au transparent, le
 défaut). Rien ne change avant le `cls` suivant.
 
 `fg bg console-colors` fixe les couleurs du texte et du fond de la
-fenêtre console, comme `SCREEN 7,4` dans le BASIC du Thomson TO7: `7 4
+fenêtre console, comme `SCREEN 7,4` dans le BASIC du Thomson TO7 : `7 4
 console-colors` écrit en blanc sur bleu. Un nombre de 0 à 15 est une
 couleur de `ink` (0 noir, 1 rouge, 2 vert, 3 jaune, 4 bleu, 5 magenta, 6
 cyan, 7 blanc, puis 8 gris à 15 gris clair), tout autre est `$rrggbb`
 (`$ffb000 0 console-colors`), et -1 garde une couleur telle quelle (`-1
-1 console-colors`: fond rouge). Il est trouvé à l'invite nue, sans
-`graphic` avant; le texte déjà écrit prend les nouvelles couleurs, ainsi
-que ce que la couche de dessin laisse transparent. Avec le menu
+1 console-colors` : fond rouge). Il est trouvé à l'invite nue, sans
+`graphic` avant ; le texte déjà écrit prend les nouvelles couleurs,
+ainsi que ce que la couche de dessin laisse transparent. Avec le menu
 (`desktop`), les couleurs sont gardées dans `lugforth.ini` comme celles
 du menu Couleurs. Sur Android le même mot marche (même code, pas essayé
 sur le téléphone), mais rien ne garde les couleurs pour le démarrage
 suivant.
 
 `lugforth --gui [fichier.fs]` ouvre une fenêtre console (`type` et `key`
-vont vers une fenêtre SDL). Le code fait partie du binaire: `gui-load`
+vont vers une fenêtre SDL). Le code fait partie du binaire : `gui-load`
 le charge, puis `desktop console` le démarre (Android utilise
 `gui-load smooth-font console`). Sans SDL2 ou sans écran, `--gui` le dit
 et garde le terminal.
 
-Le menu est caché: le bouton en haut à droite, ou F10, le montre (un
-clic droit sur le menu ouvert le ferme; un clic droit sur le bouton
+Le menu est caché : le bouton en haut à droite, ou F10, le montre (un
+clic droit sur le menu ouvert le ferme ; un clic droit sur le bouton
 cache le bouton, et à sa place le montre de nouveau) (Examples,
 seulement quand le dossier contient des fichiers `.fs`, View, Colors,
 Font, Help). Examples liste les fichiers `.fs` de `LUGFORTH_EXAMPLES`
-(par défaut: le dossier courant). Colors a un sélecteur de couleur pour
+(par défaut : le dossier courant). Colors a un sélecteur de couleur pour
 le texte et pour le fond (un carré de saturation et de luminosité, une
 bande de teintes, la valeur hexadécimale) et quelques thèmes.
 Alt+Entrée, ou View, bascule le plein écran. Font liste les polices
 TrueType et OpenType à chasse fixe trouvées dans `/usr/share/fonts`,
 `~/.local/share/fonts` et `~/.fonts` (la molette fait défiler un long
 menu). View a aussi More margin et Less margin (`margin=` dans le
-`.ini`, en pixels). Aussi: sélection à la souris (copiée), clic du
+`.ini`, en pixels). Aussi : sélection à la souris (copiée), clic du
 milieu ou Ctrl+V pour coller, molette ou Page préc./Page suiv. pour
 remonter, Ctrl+molette, Ctrl +/-, Ctrl 0 pour la taille du texte. ASCII
 seulement.
 
 Les réglages sont gardés dans `lugforth.ini` dans
-`~/.config/lugforth` (ou `LUGFORTH_HOME`):
+`~/.config/lugforth` (ou `LUGFORTH_HOME`) :
 
 ```
 size=15
@@ -1945,7 +1979,7 @@ margin=12
 fullscreen=Alt+Enter
 ```
 
-`fullscreen=` est la touche du plein écran: `Alt+Enter`, `F11`,
+`fullscreen=` est la touche du plein écran : `Alt+Enter`, `F11`,
 `Ctrl+Shift+F`...
 
 `font=` l'emporte sur `LUGFORTH_FONT`, puis DejaVu Sans Mono et d'autres
@@ -1957,7 +1991,7 @@ les réglages (pilotes factices, comme les autres tests SDL).
 `gfx-tic80` charge les mots de la console imaginaire TIC-80 dans le
 vocabulaire `tic80`, par-dessus `sdl2`, pour qu'une cartouche écrite
 pour le Forth de Lugforth dans TIC-80 (`ports/tic80`) tourne aussi ici
-dans une fenêtre. Sur la page web les mots sont les mêmes: taper une
+dans une fenêtre. Sur la page web les mots sont les mêmes : taper une
 cartouche à l'invite de `terminal.html`, ou faire `include` d'un fichier
 que la page sert (`ports/web/BUILD` copie les fichiers dans `out/web`).
 
@@ -1968,24 +2002,24 @@ tic80-run          \ BOOT une fois, puis TIC 60 fois par seconde; Échap arrête
 ```
 
 `lugforth jeu.fth` fait tout cela pour une cartouche de TIC-80, reconnue
-au `script: forth` que TIC-80 écrit dans son en-tête: `gfx-tic80`, le
+au `script: forth` que TIC-80 écrit dans son en-tête : `gfx-tic80`, le
 fichier, puis `tic80-run`. Une cartouche peut aussi le faire elle-même,
-comme `tic80_hello.fth`, pour que `include` seul la lance: `[DEFINED]
+comme `tic80_hello.fth`, pour que `include` seul la lance : `[DEFINED]
 gfx-tic80 [IF] gfx-tic80 [THEN]` en tête, `[DEFINED] tic80-run [IF]
 tic80-run [THEN]` à la fin (TIC-80 n'a aucun des deux mots et saute les
-deux); `lugforth` ne la lance alors pas une seconde fois.
+deux) ; `lugforth` ne la lance alors pas une seconde fois.
 
 Les noms et les effets de pile sont ceux de `ports/tic80/api.h` (le
-binding pForth qu'avait TIC-80), le dernier argument au sommet: `CLS (
+binding pForth qu'avait TIC-80), le dernier argument au sommet : `CLS (
 color -- )`, `PIX ( x y -- color )`, `PIX! ( x y color -- )`, `LINE ( x0
 y0 x1 y1 color -- )`, `RECT` et `RECTB ( x y w h color -- )`, `CIRC` et
 `CIRCB ( x y r color -- )`, `ELLI` et `ELLIB ( x y a b color -- )`,
 `TRI` et `TRIB ( x1 y1 x2 y2 x3 y3 color -- )`, `PAINT ( x y color
-border -- )` (border -1: la zone de même couleur), `CLIP ( x y w h --
+border -- )` (border -1 : la zone de même couleur), `CLIP ( x y w h --
 )`, `CLIP0`, `PRINT ( a n x y color fixed scale alt -- width )` avec la
 police de TIC-80, `TRACE ( a n color -- )`, `SPR ( id x y colorkey scale
-flip rotate w h -- )` (colorkey -1: aucune; flip 1 en miroir, 2 à
-l'envers; rotate 1 à 3 quarts de tour), `MAP ( cellx celly cellw cellh
+flip rotate w h -- )` (colorkey -1 : aucune ; flip 1 en miroir, 2 à
+l'envers ; rotate 1 à 3 quarts de tour), `MAP ( cellx celly cellw cellh
 sx sy colorkey scale -- )`, `MGET ( x y -- tile )`, `MSET ( x y tile --
 )`, `FGET ( id flag -- f )`, `FSET ( id flag f -- )`, `BTN ( id -- f )`,
 `BTNP ( id hold period -- f )`, `BTNR ( id -- f )`, `KEYPRESSED`, `KEYP`
@@ -1994,7 +2028,7 @@ middle right scrollx scrolly )`, `TIME ( -- ms )`, `TSTAMP ( -- s )`
 (pas sur le web), `EXITGAME`, `PMEM ( index -- n )` et `PMEM! ( n index
 -- )` (en mémoire seulement, pas gardés dans un fichier).
 
-Les autres mots de l'API sont là aussi: `PEEK ( addr bits -- n )`,
+Les autres mots de l'API sont là aussi : `PEEK ( addr bits -- n )`,
 `POKE ( addr n bits -- )` (bits 8, 4, 2 ou 1), `PEEK1` `PEEK2` `PEEK4 (
 addr -- n )`, `POKE1` `POKE2` `POKE4 ( addr n -- )`, `MEMCPY ( dst src
 size -- )`, `MEMSET ( dst value size -- )`, `VBANK ( bank -- previous
@@ -2003,13 +2037,14 @@ cw ch fixed scale alt -- width )` (les caractères sont les sprites 256
 à 511), `TTRI ( x1 y1 x2 y2 x3 y3 u1 v1 u2 v2 u3 v3 texsrc colorkey z1
 z2 z3 depth -- )` (texsrc 0 les tuiles, 1 la carte, 2 l'autre banque),
 `RRECT` et `RRECTB ( x y w h color radius exponent -- )`, `SFX ( id
-note octave duration channel volume speed -- )` (note -1: la note de
-l'effet; duration -1: jusqu'à l'arrêt; id -1 arrête la voie), `MUSIC (
-track frame row loop sustain tempo speed -- )` (track -1 arrête), `FFT`
-et `FFTS ( start end -- n )` (toujours 0 ici: pas d'entrée sonore).
+note octave duration channel volume speed -- )` (note -1 : la note de
+l'effet ; duration -1 : jusqu'à l'arrêt ; id -1 arrête la voie),
+`MUSIC ( track frame row loop sustain tempo speed -- )` (track -1
+arrête), `FFT` et `FFTS ( start end -- n )` (toujours 0 ici : pas
+d'entrée sonore).
 
 La mémoire de TIC-80 est là, à ses adresses, donc les POKE habituels
-marchent: l'écran à partir de 0 (deux pixels par octet, celui de gauche
+marchent : l'écran à partir de 0 (deux pixels par octet, celui de gauche
 dans les quatre bits du bas), la palette en `$3FC0`, la table de
 couleurs en `$3FF0` (une couleur dessinée en devient une autre), la
 couleur transparente de la banque 1 en `$3FF8`, le décalage de l'écran
@@ -2021,31 +2056,31 @@ police en `$14604` (`PRINT` la lit). `VBANK 1` dessine sur un second
 écran montré par-dessus le premier, sans sa couleur transparente.
 
 L'écran fait 240x136, montré 3 fois sa taille, dans les 16 couleurs de
-SWEETIE-16; les couleurs sont des nombres de 0 à 15. Les boutons du
+SWEETIE-16 ; les couleurs sont des nombres de 0 à 15. Les boutons du
 joueur 1 sont les flèches et Z X A S, par leur place sur un clavier
-QWERTY comme dans TIC-80; les manettes 1 à 4 sont les joueurs 1 à 4
+QWERTY comme dans TIC-80 ; les manettes 1 à 4 sont les joueurs 1 à 4
 (boutons 0 à 31). Tant que `tic80` est dans l'ordre de recherche, ses
 `CLS` et `LINE` cachent ceux de `sdl2` (Forth ignore la casse), et les
 mots de la cartouche vont dans `tic80`.
 
 Les sections qu'une cartouche porte dans ses commentaires (`\ <TILES>`
-... `\ </TILES>`) sont lues pendant l'inclusion du fichier: `TILES`
+... `\ </TILES>`) sont lues pendant l'inclusion du fichier : `TILES`
 (tuiles 0 à 255), `SPRITES` (256 à 511), `MAP`, `FLAGS`, `PALETTE` (la
 ligne 000 pour les deux banques, 001 pour la banque 1), `WAVES`, `SFX`,
-`PATTERNS`, `TRACKS` et `SCREEN`; les banques 1 à 7 (`<TILES1>`...)
-sont sautées. C'est le `\ ` de `tic80` qui les lit: la cartouche doit
+`PATTERNS`, `TRACKS` et `SCREEN` ; les banques 1 à 7 (`<TILES1>`...)
+sont sautées. C'est le `\ ` de `tic80` qui les lit : la cartouche doit
 être incluse avec `tic80` dans l'ordre de recherche (après
-`gfx-tic80`); une cartouche qui se lance elle-même appelle `tic80-run`
+`gfx-tic80`) ; une cartouche qui se lance elle-même appelle `tic80-run`
 après ses sections.
 
-`tic80-run` garde une copie de la mémoire telle que chargée: `RESET` y
+`tic80-run` garde une copie de la mémoire telle que chargée : `RESET` y
 revient (`PMEM` gardée) et relance `BOOT`, `SYNC` en copie des parties
 (banque 0 seulement). À chaque image les registres du son sont remplis
 (la musique, puis les effets), `TIC` tourne, les quatre voies jouent un
 soixantième de seconde, et l'écran dessiné en mémoire est montré entier
 par `flip` (`draw-indexed`, et `draw-indexed-key` pour la banque 1).
 
-Absents: le segment de blit de `$3FFC` (`SPR` et `FONT` prennent
+Absents : le segment de blit de `$3FFC` (`SPR` et `FONT` prennent
 toujours 4 bits par pixel), la police alternative de `PRINT`, le remap
 de `MAP`, la bordure autour de l'écran, la stéréo (le son est mono), les
 rappels `SCN`, `BDR`, `OVR`. Les démos de TIC-80 en Forth
@@ -2054,28 +2089,28 @@ quelles.
 
 ## Limites
 
-* Les appels ne passent que des entiers et des pointeurs: pas de
+* Les appels ne passent que des entiers et des pointeurs : pas de
   flottants ni de structures par valeur (`SDL_RenderCopyEx`,
   rotation...).
-* Pas de rappels de C vers Forth: l'audio utilise des files (`beep`,
+* Pas de rappels de C vers Forth : l'audio utilise des files (`beep`,
   `drum-hit`) ou le mixer.
 * Les positions de la souris sont en pixels logiques, quel que soit le
   `zoom`.
-* `pressed?` lit l'état tenu une fois par `events`; un appui plus court
+* `pressed?` lit l'état tenu une fois par `events` ; un appui plus court
   qu'une image est manqué.
 * Les noms ignorent la casse, donc la fonction `SDL_Quit` est liée sous
-  le nom `sdl-shutdown`; `SDL_QUIT` est la constante d'événement.
+  le nom `sdl-shutdown` ; `SDL_QUIT` est la constante d'événement.
 
 ## Tests
 
-Ils demandent les bibliothèques, donc `ninja posix` ne les lance pas:
+Ils demandent les bibliothèques, donc `ninja posix` ne les lance pas :
 
 ```sh
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth ports/posix/sdl2_tests.fs
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy out/posix/lugforth lib/tic80_tests.fs
 ```
 
-Pareil pour `sdl2_media_tests.fs` (depuis le haut des sources: il
+Pareil pour `sdl2_media_tests.fs` (depuis le haut des sources : il
 charge `docs/images/lugforth_logo.png`) et `sdl2_abc_tests.fs`.
 
 # Mots courts gfx pour le web
@@ -2084,8 +2119,8 @@ charge `docs/images/lugforth_logo.png`) et `sdl2_abc_tests.fs`.
 version anglaise fait foi).*
 
 La version web a les mêmes mots courts `gfx` que la version Linux
-([07_GFX.md](07_GFX_fr.md)), dessinés sur un canevas HTML. Un jeu écrit avec
-eux tourne sans changement dans les deux:
+([07_GFX.md](07_GFX_fr.md)), dessinés sur un canevas HTML. Un jeu écrit
+avec eux tourne sans changement dans les deux :
 `examples/games/gfx_breakout.fs` est chargé tel quel par
 `ports/web/gfx_breakout.html`, `examples/music/gfx_drums.fs` par
 `ports/web/gfx_drums.html`, `examples/music/fm/gfx_fm.fs` (un
@@ -2095,36 +2130,35 @@ par `examples/music/fm/gfx_fm.html`, `examples/games/gfx_roguelike.fs`
 `ports/web/gfx_roguelike.html` et `examples/games/pinball/` par
 `ports/web/gfx_pinball.html`, et `examples/games/gfx_raycaster.fs` (un
 labyrinthe 3D, dirigé à la souris) par `ports/web/gfx_raycaster.html`.
-Les cellules de la version web font 32 bits: un jeu qui calcule en
+Les cellules de la version web font 32 bits : un jeu qui calcule en
 virgule fixe 16.16 doit multiplier par `*/` (voir le raycaster).
 
 À l'invite de `terminal.html`, comme dans la fenêtre console sous Linux,
-`graphic` ouvre une zone de dessin au-dessus du texte (640x480;
+`graphic` ouvre une zone de dessin au-dessus du texte (640x480 ;
 `w h graphic-size` pour une autre taille). Chacun de ses pixels prend un
 nombre entier de pixels d'écran, dans la moitié de la hauteur de la
-page, ou jusqu'aux trois quarts pour du un pour un; une page plus
+page, ou jusqu'aux trois quarts pour du un pour un ; une page plus
 étroite la réduit en la lissant. `n graphic-zoom` demande n pixels
-d'écran pour chacun (0: automatique comme ci-dessus); ce qui dépasse de
-la page ou des trois quarts de sa hauteur est coupé. Les mots de dessin marchent depuis
-l'invite, le terminal restant utilisable, aussi sur un téléphone:
-`graphic`, puis `10 10 150 140 line`,
-`red color 200 20 100 60 box`, `cls`. `gfx` seul
-donne aussi les mots de son à l'invite (`s" t200 o4 c d e" play`,
-`440 300 beep`): la première touche pressée ou le premier toucher permet
-à la page de jouer des sons.
+d'écran pour chacun (0 : automatique comme ci-dessus) ; ce qui dépasse
+de la page ou des trois quarts de sa hauteur est coupé. Les mots de
+dessin marchent depuis l'invite, le terminal restant utilisable, aussi
+sur un téléphone : `graphic`, puis `10 10 150 140 line`,
+`red color 200 20 100 60 box`, `cls`. `gfx` seul donne aussi les mots de
+son à l'invite (`s" t200 o4 c d e" play`, `440 300 beep`) : la première
+touche pressée ou le premier toucher permet à la page de jouer des sons.
 
 `n graphic-paper` fixe la couleur dont le `cls` suivant remplit la zone
-de dessin (un nombre de 0 à 15 est une couleur de `ink`; -1, le défaut,
+de dessin (un nombre de 0 à 15 est une couleur de `ink` ; -1, le défaut,
 garde la couleur du crayon, comme avant). `fg bg console-colors` fixe
 les couleurs du texte et de la page, comme `SCREEN 7,4` sur un Thomson
-TO7 (`7 4 console-colors`: blanc sur bleu; 0 à 15 sont les couleurs de
-`ink`, un autre nombre est `$rrggbb`, -1 en garde une telle quelle); le
+TO7 (`7 4 console-colors` : blanc sur bleu ; 0 à 15 sont les couleurs de
+`ink`, un autre nombre est `$rrggbb`, -1 en garde une telle quelle) ; le
 navigateur les garde pour la visite suivante (localStorage
 `lugcon-colors`). `gfx-tic80` donne ici aussi les mots de TIC-80 (voir
 [07_GFX_fr.md](07_GFX_fr.md)), sans `TSTAMP`.
 
 La version web a les couches de Linux (`layers`, `layers-all`,
-`layers-base`, `without`, `which`): `terminal.html` démarre comme un
+`layers-base`, `without`, `which`) : `terminal.html` démarre comme un
 `lugforth` nu, avec forth, shell (vide ici) et apps, et une page qui
 lance un script Forth (un jeu, `?run=`) garde toutes les couches.
 
@@ -2140,7 +2174,7 @@ run
 
 La page charge son fichier Forth avec un XMLHttpRequest, que les
 navigateurs refusent sur `file://`, donc servez le dossier de
-compilation en http:
+compilation en http :
 
 ```sh
 ninja web
@@ -2156,11 +2190,11 @@ Les flèches, la souris ou le toucher déplacent la raquette. Espace, clic
 ou toucher lance la balle. Échap quitte, et la page propose alors « Play
 again ».
 
-Dans la boîte à rythmes, tout se fait à la souris: cliquer ou glisser
+Dans la boîte à rythmes, tout se fait à la souris : cliquer ou glisser
 sur la grille, boutons play/stop, tempo
 - et + (1 bpm avec le bouton gauche, 5 avec le droit, maintenir pour
   répéter), CLR et X (quitter), et les pads colorés à gauche jouent les
-  percussions. Le clavier marche aussi: espace, haut/bas (5 bpm), 1 2 3
+  percussions. Le clavier marche aussi : espace, haut/bas (5 bpm), 1 2 3
   4, c, Échap.
 
 Dans le roguelike, les flèches ou w a s d déplacent, espace attend et un
@@ -2169,46 +2203,46 @@ clic avance vers la case cliquée.
 Dans le flipper (Night Raid), z et m ou les flèches bougent les
 palettes, bas maintenu puis relâché lance la balle, espace ou n secoue
 et Entrée démarre une partie. Sur un écran tactile (ou avec `?touch`
-dans l'adresse) la page montre des boutons sur le jeu: les deux palettes
-en bas, LAUNCH, START et NUDGE. Chacun suit son propre doigt et fixe la
-touche dans `context.sdl.down` (les mêmes codes que le clavier), donc
-les deux palettes peuvent être tenues à la fois, ce que le pointeur
+dans l'adresse) la page montre des boutons sur le jeu : les deux
+palettes en bas, LAUNCH, START et NUDGE. Chacun suit son propre doigt et
+fixe la touche dans `context.sdl.down` (les mêmes codes que le clavier),
+donc les deux palettes peuvent être tenues à la fois, ce que le pointeur
 unique du canevas ne peut pas faire.
 
 Les autres jeux (Lode Runner, Corridor, Pac-Man, Digger, Space
 Invaders, Snake, Tetris, Donjon, Raycaster) montrent sur écran tactile
 un levier flottant en bas à gauche, centré là où le doigt se pose, et
 les boutons dont ils ont besoin. Dans Corridor le levier est
-analogique et un glissement n'importe où pilote aussi le vaisseau; le
+analogique et un glissement n'importe où pilote aussi le vaisseau ; le
 Démineur a un bouton FLAG qui change les touchers en drapeaux.
 
 ## Ce qui existe
 
 Ces mots ont les mêmes noms et les mêmes effets de pile que sous Linux,
-voir [09_GFX-words.md](09_GFX-words_fr.md) pour ce que fait chacun:
+voir [09_GFX-words.md](09_GFX-words_fr.md) pour ce que fait chacun :
 
-* Écran:
+* Écran :
   `screen close-screen screen-open? zoom width height title fullscreen cursor`
-* Couleurs: `color rgb rgba alpha ink` et les couleurs nommées
+* Couleurs : `color rgb rgba alpha ink` et les couleurs nommées
   `black white red green blue yellow cyan magenta orange purple pink brown gray`
-* Dessin: `cls dot line box frame hline disc circle flip pixel@`,
+* Dessin : `cls dot line box frame hline disc circle flip pixel@`,
   `draw-pixels draw-indexed`
-* Temps: `ticks delay dt`
-* Entrées:
+* Temps : `ticks delay dt`
+* Entrées :
   `events quit? quit! pressed? scan? last-key mouse-x mouse-y wheel`,
   les constantes `key-`
   (`key-left key-right key-up key-down key-space key-enter key-esc key-tab key-backspace`)
   et `LEFT-BUTTON MIDDLE-BUTTON RIGHT-BUTTON`
-* Images (les mots de `gfx-image`, qui ne fait rien ici):
+* Images (les mots de `gfx-image`, qui ne fait rien ici) :
   `load-image free-image image-size draw draw-size draw-part image-alpha image-tint`
-* Bips et coups:
+* Bips et coups :
   `beep drum-hit pitch-drop silence beeping? wave beep-volume audio-open audio-open? latency`
 
 ## Ce qui est différent
 
-* **Non disponibles:** les mots bruts `SDL_`, `gfx-font`, les fichiers
+* **Non disponibles :** les mots bruts `SDL_`, `gfx-font`, les fichiers
   de sons et de musique de `gfx-sound` (`load-sound`, `play`,
-  `load-music`, `music`...), et quelques aides:
+  `load-music`, `music`...), et quelques aides :
   `wait sdl-error window-handle renderer pen pen-r pen-g pen-b pen-a sample-rate`.
 * **`screen`** met une couche noire avec son propre canevas sur toute la
   page, donc le terminal est caché pendant que le jeu tourne. Le canevas
@@ -2217,7 +2251,7 @@ voir [09_GFX-words.md](09_GFX-words_fr.md) pour ce que fait chacun:
 * **`flip`** attend l'image d'animation suivante, donc les jeux tournent
   à la fréquence de rafraîchissement de l'écran, et s'arrêtent quand
   l'onglet est caché.
-* **Les touches** sont prises au terminal tant qu'un écran est ouvert:
+* **Les touches** sont prises au terminal tant qu'un écran est ouvert :
   elles n'y sont pas tapées. Les combinaisons avec Ctrl, Alt ou Meta et
   les touches F ne sont pas interceptées (les combinaisons Ctrl restent
   traitées par le terminal, comme dans toute page de la version web).
@@ -2226,14 +2260,14 @@ voir [09_GFX-words.md](09_GFX-words_fr.md) pour ce que fait chacun:
 * **Les positions de la souris et du toucher** sont en pixels logiques,
   comme sous Linux, et un toucher compte comme `LEFT-BUTTON`.
 * **Sur un téléphone**, le clavier de l'appareil ne monte pas tant qu'un
-  écran est ouvert: le terminal ne donne le focus à son champ de texte
+  écran est ouvert : le terminal ne donne le focus à son champ de texte
   caché, sur un toucher, que lorsqu'aucun écran n'est ouvert, et
   `screen` le lui retire.
 * **Les images** sont chargées par le navigateur, donc tout format qu'il
   lit convient. `load-image` attend le fichier (l'interpréteur cède la
   main entre-temps) et lève une exception s'il ne peut pas être chargé.
   Comme sous Linux, un nom avec des dossiers qui n'est pas trouvé est
-  réessayé sans eux: `s" examples/games/gfx_tiles.png"` trouve
+  réessayé sans eux : `s" examples/games/gfx_tiles.png"` trouve
   `gfx_tiles.png` à côté de la page. `image-tint` multiplie les
   couleurs, comme dans SDL, avec une copie de l'image gardée pour chaque
   couleur.
@@ -2243,14 +2277,14 @@ voir [09_GFX-words.md](09_GFX-words_fr.md) pour ce que fait chacun:
   pas allongée. Un `drum-hit` joue aussitôt par-dessus les autres sons,
   avec 24 sons vivants au plus.
 * **Les airs** (`gfx-abc`, le lecteur de notation ABC, voir
-  [07_GFX.md](07_GFX_fr.md)) ont les mêmes mots que sous Linux:
+  [07_GFX.md](07_GFX_fr.md)) ont les mêmes mots que sous Linux :
   `abc abc-play abc-loop tune-play tune-loop tune-stop tune-playing? tune-bpm tune-program tune-ms tune-notes`,
   mais il n'y a ni synthétiseur MIDI ni soundfont dans un navigateur.
   Chaque note est jouée par un oscillateur (l'onde triangle, ou celle
   choisie avec `wave`), donc l'instrument de `%%MIDI program` est
   ignoré, et `tune-midi` et `tune-save` n'existent pas. `soundfont?`
   répond toujours faux et `soundfont` ne fait rien, donc un programme
-  qui nomme une soundfont tourne sans changement; `gfx-sound` n'existe
+  qui nomme une soundfont tourne sans changement ; `gfx-sound` n'existe
   que pour être tapé et donne `music-volume`. Un air en boucle attend
   que le son soit permis et démarre à sa répétition suivante s'il ne
   l'était pas encore. Le volume est `music-volume` (0 à 128, comme sous
@@ -2271,19 +2305,19 @@ voir [09_GFX-words.md](09_GFX-words_fr.md) pour ce que fait chacun:
 
 ## Tests
 
-Vérifié avec Chrome 150 sans écran, piloté par le protocole DevTools: la
-page se charge sans erreur de console, le casse-briques est dessiné,
+Vérifié avec Chrome 150 sans écran, piloté par le protocole DevTools :
+la page se charge sans erreur de console, le casse-briques est dessiné,
 bouger le pointeur et tenir une touche déplacent la raquette, un très
 court appui sur espace lance la balle, un robot qui suit la balle à la
 souris casse des briques et programme du son, Échap ferme l'écran. La
-page de la boîte à rythmes a été vérifiée de la même façon: un clic sur
+page de la boîte à rythmes a été vérifiée de la même façon : un clic sur
 la grille bascule un pas, les boutons démarrent et arrêtent le
 séquenceur (des sons sont programmés, plusieurs à la fois), changent le
 tempo, vident la grille et quittent, et un clic sur un pad joue sa
-percussion. La page du roguelike aussi: la planche de tuiles se charge
+percussion. La page du roguelike aussi : la planche de tuiles se charge
 (64x8), les touches et les clics jouent un tour sans atteindre le
 terminal, les cases mémorisées sont plus sombres, les monstres
-poursuivent et blessent, Échap ferme l'écran. Sa musique aussi: l'air
+poursuivent et blessent, Échap ferme l'écran. Sa musique aussi : l'air
 est lu (37 notes, 21,8 s à 88 bpm), toutes ses notes sont programmées et
 répétées, `m` l'arrête et le relance, et Échap l'arrête. Firefox et
 Safari ne sont pas testés.
@@ -2291,24 +2325,23 @@ Safari ne sont pas testés.
 ## Jeux sans page à eux
 
 `terminal.html?run=<fichier>.fs` lance tout fichier de jeu servi à côté
-de la page (plusieurs fichiers, chargés dans cet ordre:
+de la page (plusieurs fichiers, chargés dans cet ordre :
 `?run=2048.fs,gfx_2048.fs`). Testé avec Chromium sans écran le
-2026-10-30 (l'écran s'ouvre et se dessine): `gfx_2048` (avec `2048.fs`),
-`gfx_snake`, `gfx_digger`, `gfx_corridor`, `gfx_loderunner`,
+2026-10-30 (l'écran s'ouvre et se dessine) : `gfx_2048` (avec
+`2048.fs`), `gfx_snake`, `gfx_digger`, `gfx_corridor`, `gfx_loderunner`,
 `gfx_dungeon` (avec `dungeon_levels.fs`), `gfx_tetris`,
-`gfx_minesweeper`,
-`gfx_mastermind`, `gfx_invaders`, `gfx_magnoquill`, `gfx_demo`, `gfx_3d`
-(avec `3d.fs`), `gfx_turtle` (les commandes se tapent dans une invite
-sous le dessin). `ports/web/BUILD` les copie dans `out/web` et la page
-d'accueil les relie. Ne tournent pas sur le web: `gfx_mouse_test`
-(demande `gfx-font`), `gfx_pianoroll` (une soundfont; pas essayé). Un
-fichier qui fait `include` demande la garde
+`gfx_minesweeper`, `gfx_mastermind`, `gfx_invaders`, `gfx_magnoquill`,
+`gfx_demo`, `gfx_3d` (avec `3d.fs`), `gfx_turtle` (les commandes se
+tapent dans une invite sous le dessin). `ports/web/BUILD` les copie dans
+`out/web` et la page d'accueil les relie. Ne tournent pas sur le web :
+`gfx_mouse_test` (demande `gfx-font`), `gfx_pianoroll` (une soundfont ;
+pas essayé). Un fichier qui fait `include` demande la garde
 `[undefined] mot [if] include fichier.fs [then]` et son fichier inclus
-placé en premier dans `run=`: `gfx_digger` demande
+placé en premier dans `run=` : `gfx_digger` demande
 `?run=gfx_spr.fs,gfx_digger_sprites.fs,gfx_digger.fs`, `gfx_loderunner`
-`?run=gfx_spr.fs,gfx_loderunner_sprites.fs,gfx_loderunner.fs`. Une bibliothèque
-chargée ainsi doit commencer par `gfx`, sinon son `color` et son `box`
-sont ceux du graphisme de la console.
+`?run=gfx_spr.fs,gfx_loderunner_sprites.fs,gfx_loderunner.fs`. Une
+bibliothèque chargée ainsi doit commencer par `gfx`, sinon son `color`
+et son `box` sont ceux du graphisme de la console.
 
 # Référence des mots gfx
 
@@ -2320,12 +2353,12 @@ Chaque mot du vocabulaire `gfx`, pour la version POSIX
 (`out/posix/lugforth`). Pour une visite guidée avec des exemples, lisez
 d'abord [07_GFX.md](07_GFX_fr.md). Cette page est la liste complète. `gfx`
 s'appelait d'abord `sdl2`, et chaque chargeur a un ancien nom qui marche
-toujours (`sdl2`, `sdl2-image`, `sdl2-ttf`, `sdl2-mixer`, `sdl2-abc`;
-`sdl2 definitions` et `also sdl2` aussi): voir [Noms](07_GFX_fr.md#noms)
-pour ce que fait chacun sur chaque plateforme.
+toujours (`sdl2`, `sdl2-image`, `sdl2-ttf`, `sdl2-mixer`, `sdl2-abc` ;
+`sdl2 definitions` et `also sdl2` aussi) : voir
+[Noms](07_GFX_fr.md#noms) pour ce que fait chacun sur chaque plateforme.
 
 Les mots viennent de cinq chargeurs, chacun chargeant sa source la
-première fois qu'on le tape. Tous ajoutent au même vocabulaire `gfx`:
+première fois qu'on le tape. Tous ajoutent au même vocabulaire `gfx` :
 
 | Chargeur | Bibliothèque | Section |
 |--------|---------|---------|
@@ -2335,20 +2368,20 @@ première fois qu'on le tape. Tous ajoutent au même vocabulaire `gfx`:
 | `gfx-sound` | `libSDL2_mixer-2.0.so.0` | [Son](#son-gfx-sound) |
 | `gfx-abc` | (charge `gfx-sound`) | [Airs](#airs-gfx-abc) |
 
-Notation de pile: `x y` sont des coordonnées en pixels, `w h` des
+Notation de pile : `x y` sont des coordonnées en pixels, `w h` des
 tailles, `a n` une chaîne Forth (adresse, longueur), `z` une chaîne C
 terminée par zéro, `f` un indicateur, `$rrggbb` une couleur.
 `img snd mus font` sont des poignées renvoyées par les mots `load-`. Les
-valeurs se lisent par leur nom et se changent avec `to`: `3 to zoom`.
+valeurs se lisent par leur nom et se changent avec `to` : `3 to zoom`.
 
 Les liaisons C brutes gardent le nom et l'ordre des arguments du C.
 Chacune empile exactement un résultat. Quand le tableau dit `void`, la
-fonction C ne renvoie rien mais une valeur est quand même empilée:
+fonction C ne renvoie rien mais une valeur est quand même empilée :
 faites-lui `drop`. Les résultats entiers qui peuvent être négatifs (`-1`
 pour une erreur) doivent passer par `sign-extend` du vocabulaire
 `posix`.
 
-Listes de mots: [index alphabétique](#index-alphabétique).
+Listes de mots : [index alphabétique](#index-alphabétique).
 
 ## Noyau (gfx)
 
@@ -2360,7 +2393,7 @@ Listes de mots: [index alphabétique](#index-alphabétique).
 | `screen` | `( w h -- )` | Ouvre une fenêtre de w*`zoom` par h*`zoom` pixels dont la zone de dessin fait w par h pixels logiques (mise à l'échelle, rapport conservé). Ferme d'abord l'écran précédent. Utilise un moteur de rendu accéléré avec synchro verticale, ou le logiciel si cela échoue. Lève une exception avec le message de SDL en cas d'échec. |
 | `close-screen` | `( -- )` | Détruit le moteur de rendu et la fenêtre, exécute `close-hook`, ferme le périphérique audio et appelle `sdl-shutdown` (la fonction C `SDL_Quit`). |
 | `screen-open?` | `( -- f )` | Vrai tant qu'un écran est ouvert. |
-| `zoom` | `( -- n )` | Valeur, 1 par défaut. Facteur d'échelle de la fenêtre utilisé par le prochain `screen`: `3 to zoom`. |
+| `zoom` | `( -- n )` | Valeur, 1 par défaut. Facteur d'échelle de la fenêtre utilisé par le prochain `screen` : `3 to zoom`. |
 | `width` | `( -- n )` | Valeur. Largeur logique donnée au dernier `screen`. |
 | `height` | `( -- n )` | Valeur. Hauteur logique donnée au dernier `screen`. |
 | `title` | `( a n -- )` | Fixe le titre de la fenêtre. |
@@ -2378,9 +2411,9 @@ Listes de mots: [index alphabétique](#index-alphabétique).
 | `rgb` | `( r g b -- )` | Fixe la couleur de dessin à partir de composantes de 0 à 255, opaque. |
 | `rgba` | `( r g b a -- )` | Fixe la couleur de dessin et l'alpha. Un alpha inférieur à 255 se mélange à ce qui est déjà dessiné. |
 | `alpha` | `( a -- )` | Change seulement l'alpha de la couleur courante. |
-| `black` `white` `red` `green` `blue` `yellow` `cyan` `magenta` `orange` `purple` `pink` `brown` `gray` | `( -- $rrggbb )` | Couleurs nommées, constantes: `$000000 $ffffff $ff0000 $00c000 $0000ff $ffff00 $00ffff $ff00ff $ff8000 $800080 $ff80c0 $804000 $808080`. À utiliser ainsi: `red color`. |
+| `black` `white` `red` `green` `blue` `yellow` `cyan` `magenta` `orange` `purple` `pink` `brown` `gray` | `( -- $rrggbb )` | Couleurs nommées, constantes : `$000000 $ffffff $ff0000 $00c000 $0000ff $ffff00 $00ffff $ff00ff $ff8000 $800080 $ff80c0 $804000 $808080`. À utiliser ainsi : `red color`. |
 | `pen-r` `pen-g` `pen-b` `pen-a` | `( -- n )` | Valeurs. Composantes de la couleur courante. Lisez-les, fixez la couleur avec `rgba`. |
-| `ink` | `( n -- )` | Fixe la couleur de dessin par son numéro, comme sur un micro 8 bits: 0 noir, 1 rouge, 2 vert, 3 jaune, 4 bleu, 5 magenta, 6 cyan, 7 blanc, 8 à 15 gris, orange, rose, marron, violet, vert clair, bleu clair, gris clair. `1 ink` est `red color`. Opaque. |
+| `ink` | `( n -- )` | Fixe la couleur de dessin par son numéro, comme sur un micro 8 bits : 0 noir, 1 rouge, 2 vert, 3 jaune, 4 bleu, 5 magenta, 6 cyan, 7 blanc, 8 à 15 gris, orange, rose, marron, violet, vert clair, bleu clair, gris clair. `1 ink` est `red color`. Opaque. |
 | `pen` | `( -- n )` | Valeur. Couleur courante empaquetée en `r + g<<8 + b<<16 + a<<24`, la disposition d'un `SDL_Color` passé par valeur (utilisé par `text`). |
 
 ### Dessin
@@ -2412,15 +2445,15 @@ Listes de mots: [index alphabétique](#index-alphabétique).
 
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
-| `events` | `( -- )` | Traite tous les événements en attente: touches, souris, fermeture de la fenêtre. À appeler une fois par image, avant de lire les entrées. |
+| `events` | `( -- )` | Traite tous les événements en attente : touches, souris, fermeture de la fenêtre. À appeler une fois par image, avant de lire les entrées. |
 | `wait` | `( -- )` | Bloque jusqu'à l'arrivée d'un événement et le traite. |
 | `quit?` | `( -- f )` | Vrai une fois la fenêtre fermée ou `quit!` appelé. |
 | `quit!` | `( -- )` | Fixe l'indicateur de sortie, comme si la fenêtre était fermée. |
 | `pressed?` | `( key -- f )` | Vrai tant que la touche ou le bouton de souris est tenu, d'après le dernier `events`. La touche est un caractère (`[char] a`, casse ignorée), une constante `key-`, ou une constante `-BUTTON`. Un appui relâché dans la même image n'est pas vu. |
-| `scan?` | `( scancode -- f )` | Vrai tant que la touche à cette place du clavier est tenue (code de balayage SDL: 4 à 29 sont A à Z d'un QWERTY, 30 à 39 sont 1 à 9 et 0, 54 55 56 sont virgule, point, barre oblique), quelle que soit la disposition. |
+| `scan?` | `( scancode -- f )` | Vrai tant que la touche à cette place du clavier est tenue (code de balayage SDL : 4 à 29 sont A à Z d'un QWERTY, 30 à 39 sont 1 à 9 et 0, 54 55 56 sont virgule, point, barre oblique), quelle que soit la disposition. |
 | `last-key` | `( -- n )` | Valeur. Code de la dernière touche pressée. |
 | `typed` | `( -- c )` | Le prochain caractère tapé, ou 0 s'il n'y en a pas. Les caractères imprimables viennent des événements de saisie de texte (majuscules, accents et AltGr sont donc justes), plus 13 pour Entrée, 8 pour Retour arrière et 1 pour la flèche haut. À lire en boucle après `events` pour une invite dans la fenêtre (examples/graphics/gfx_turtle.fs). Les plus anciens sont perdus si le programme ne les lit pas. |
-| `unpress` | `( key -- )` | Oublie une touche enfoncée: `pressed?` dit non jusqu'à ce qu'elle soit pressée de nouveau (pour prendre un Échap une seule fois). |
+| `unpress` | `( key -- )` | Oublie une touche enfoncée : `pressed?` dit non jusqu'à ce qu'elle soit pressée de nouveau (pour prendre un Échap une seule fois). |
 | `mouse-x` `mouse-y` | `( -- n )` | Valeurs. Dernière position de la souris vue dans les événements, en pixels logiques (la taille de `screen`), quel que soit le `zoom`. |
 | `wheel` | `( -- n )` | Valeur. Mouvement de la molette traité par le dernier `events` (vers le haut est positif). |
 | `key-left` `key-right` `key-up` `key-down` | `( -- n )` | Constantes. Flèches, pour `pressed?`. |
@@ -2432,20 +2465,20 @@ Listes de mots: [index alphabétique](#index-alphabétique).
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
 | `beep` | `( freq ms -- )` | Met en file une tonalité de freq Hz durant ms millisecondes. Les tonalités jouent l'une après l'autre, donc une série de `beep` est une mélodie. Silencieux si aucun périphérique audio n'a pu être ouvert. |
-| `drum-hit` | `( freq ms -- )` | Joue un son percussif tout de suite, par-dessus ce qui joue déjà: il s'éteint linéairement et sa hauteur peut tomber (`pitch-drop`). Jusqu'à 8 à la fois, un neuvième coupe le plus ancien. Utilise `wave` et `beep-volume`. Le mélange est mis en file environ 50 ms à l'avance par `drum-hit`, `flip` et `delay`, donc appelez régulièrement `flip` ou `delay`. Un `beep` attend la file alors qu'un coup non, ne comptez donc pas sur leur alignement. |
+| `drum-hit` | `( freq ms -- )` | Joue un son percussif tout de suite, par-dessus ce qui joue déjà : il s'éteint linéairement et sa hauteur peut tomber (`pitch-drop`). Jusqu'à 8 à la fois, un neuvième coupe le plus ancien. Utilise `wave` et `beep-volume`. Le mélange est mis en file environ 50 ms à l'avance par `drum-hit`, `flip` et `delay`, donc appelez régulièrement `flip` ou `delay`. Un `beep` attend la file alors qu'un coup non, ne comptez donc pas sur leur alignement. |
 | `pitch-drop` | `( n -- )` | Réglage (`pitch-drop@` le lit), 0 par défaut. Pourcentage dont la hauteur des prochains coups tombe pendant qu'ils jouent, de 0 à 100. Le bruit n'a pas de hauteur. |
 | `silence` | `( -- )` | Abandonne tous les bips en file et arrête tous les coups. |
-| `latency` | `( -- n )` | Valeur, 2205 par défaut. Échantillons gardés en file par `flip`, `delay` et `drum-hit` (50 ms); baissez-la pour un instrument plus réactif. |
-| `render-hook` `active-hook` | `( -- xt )` | Valeurs, 0 par défaut. Sources supplémentaires pour le mélange de `pump`: `render-hook` est exécuté comme `( n -- )` et ajoute n échantillons au tableau de cellules `mix`, `active-hook` comme `( -- f )` dit qu'il a du son à donner. `sdl2-fm` s'en sert. |
+| `latency` | `( -- n )` | Valeur, 2205 par défaut. Échantillons gardés en file par `flip`, `delay` et `drum-hit` (50 ms) ; baissez-la pour un instrument plus réactif. |
+| `render-hook` `active-hook` | `( -- xt )` | Valeurs, 0 par défaut. Sources supplémentaires pour le mélange de `pump` : `render-hook` est exécuté comme `( n -- )` et ajoute n échantillons au tableau de cellules `mix`, `active-hook` comme `( -- f )` dit qu'il a du son à donner. `sdl2-fm` s'en sert. |
 | `beeping?` | `( -- f )` | Vrai tant qu'il reste des bips ou des coups en file. |
-| `wave` | `( n -- )` | Réglage. Forme des prochains bips: 0 carré, 1 triangle, 2 dent de scie, 3 bruit, 4 sinus (`wave@` le lit; `to wave` marche aussi). |
+| `wave` | `( n -- )` | Réglage. Forme des prochains bips : 0 carré, 1 triangle, 2 dent de scie, 3 bruit, 4 sinus (`wave@` le lit ; `to wave` marche aussi). |
 | `beep-volume` | `( n -- )` | Réglage (`beep-volume@` le lit), 3000 par défaut. Amplitude des bips, 0 à 32767. |
-| `square` `triangle` `saw` `noise` `sine` | `( -- )` | Choisissent l'onde des prochains bips par leur nom: `0 wave`, `1 wave`, `2 wave`, `3 wave`, `4 wave`. |
-| `play` | `( a n -- )` | Joue une mélodie écrite en texte (MML, comme sur le MSX), mise en file comme `beep`: `s" t140 o4 l8 c d e c  e4 g4 r4 >c2" play`. Notes `c d e f g a b`, `#` ou `+` dièse, `-` bémol, puis une durée (4 noire, 8 croche, un point rallonge de moitié); `r` ou `p` un silence; `o4` octave, `<` une octave plus bas, `>` une plus haut; `l8` durée par défaut; `t120` tempo en noires par minute; `w1` l'onde; `v8` le volume 0 à 15; `n49` une note par son numéro (`n0` un silence, 49 est le do du milieu); `c4&c8` lie deux notes de même hauteur. Les espaces sont libres; les réglages restent d'un `play` au suivant. Une virgule commence une autre voix, jouée avec les autres (4 voix, 512 notes chacune, chacune commence avec l'octave, la durée, le tempo, l'onde et le volume avec lesquels le `play` a démarré). Seulement dans les mots courts (`gfx`), pas dans le mixer: avec `gfx-sound`, `play` est le mot qui joue un son. |
-| `adsr` | `( a d s r -- )` | Enveloppe des bips et de `play`: attaque et décroissance en ms, maintien en pourcentage du pic, relâchement en ms (la fin de la note, il ne s'y ajoute pas). Les coups et les airs ABC ne sont pas touchés. Désactivée par défaut. |
+| `square` `triangle` `saw` `noise` `sine` | `( -- )` | Choisissent l'onde des prochains bips par leur nom : `0 wave`, `1 wave`, `2 wave`, `3 wave`, `4 wave`. |
+| `play` | `( a n -- )` | Joue une mélodie écrite en texte (MML, comme sur le MSX), mise en file comme `beep` : `s" t140 o4 l8 c d e c  e4 g4 r4 >c2" play`. Notes `c d e f g a b`, `#` ou `+` dièse, `-` bémol, puis une durée (4 noire, 8 croche, un point rallonge de moitié) ; `r` ou `p` un silence ; `o4` octave, `<` une octave plus bas, `>` une plus haut ; `l8` durée par défaut ; `t120` tempo en noires par minute ; `w1` l'onde ; `v8` le volume 0 à 15 ; `n49` une note par son numéro (`n0` un silence, 49 est le do du milieu) ; `c4&c8` lie deux notes de même hauteur. Les espaces sont libres ; les réglages restent d'un `play` au suivant. Une virgule commence une autre voix, jouée avec les autres (4 voix, 512 notes chacune, chacune commence avec l'octave, la durée, le tempo, l'onde et le volume avec lesquels le `play` a démarré). Seulement dans les mots courts (`gfx`), pas dans le mixer : avec `gfx-sound`, `play` est le mot qui joue un son. |
+| `adsr` | `( a d s r -- )` | Enveloppe des bips et de `play` : attaque et décroissance en ms, maintien en pourcentage du pic, relâchement en ms (la fin de la note, il ne s'y ajoute pas). Les coups et les airs ABC ne sont pas touchés. Désactivée par défaut. |
 | `adsr@` | `( -- a d s r )` | Les quatre valeurs de `adsr`. |
 | `adsr-off` | `( -- )` | Retour à la note simple, sans enveloppe. |
-| `setting` | `( n "name" -- )` | Définit un réglage, comme le sont `wave`, `beep-volume` et `pitch-drop`: `3000 beep-volume` range, `to beep-volume` aussi, et `beep-volume@` lit. |
+| `setting` | `( n "name" -- )` | Définit un réglage, comme le sont `wave`, `beep-volume` et `pitch-drop` : `3000 beep-volume` range, `to beep-volume` aussi, et `beep-volume@` lit. |
 | `audio-open` | `( -- )` | Ouvre le périphérique audio des bips tout de suite au lieu du premier `beep`. |
 | `audio-open?` | `( -- f )` | Vrai quand le périphérique audio des bips est ouvert. |
 | `sample-rate` | `( -- n )` | Constante 44100. Fréquence d'échantillonnage des bips. |
@@ -2481,7 +2514,7 @@ Listes de mots: [index alphabétique](#index-alphabétique).
 
 ### Liaisons C brutes (noyau)
 
-`sdl-shutdown` est la fonction C `SDL_Quit`: lugforth ignore la casse,
+`sdl-shutdown` est la fonction C `SDL_Quit` : lugforth ignore la casse,
 elle ne pouvait donc pas partager son nom avec la constante d'événement
 `SDL_QUIT`.
 
@@ -2545,21 +2578,21 @@ vocabulaire et peuvent cacher vos propres noms ou être cachés par eux.
 | `?sdl` | `( n -- )` | Lève une exception avec le texte d'erreur de SDL quand un résultat entier est négatif. |
 | `ev` | `( -- a )` | Tampon contenant le `SDL_Event` courant, 64 octets. |
 | `ev-type` | `( -- n )` | Type de l'événement dans `ev`. |
-| `rect` | `( -- a )` | Tampon `SDL_Rect` partagé (quatre int32: x y w h). |
+| `rect` | `( -- a )` | Tampon `SDL_Rect` partagé (quatre int32 : x y w h). |
 | `rect-at!` | `( x y w h a -- )` | Remplit un `SDL_Rect` à l'adresse a. |
 | `rect!` | `( x y w h -- )` | Remplit `rect`. |
 | `px` | `( -- a )` | Tampon de 4 octets utilisé par `pixel@`. |
 | `span-x` | `( -- n )` | Valeur. Demi-largeur courante utilisée par `disc` et `circle`. |
 | `span-step` | `( i r -- )` | Réduit `span-x` jusqu'à ce qu'il tienne dans le cercle de rayon r à la rangée i. |
 | `dots4` | `( cx cy a b -- )` | Trace les quatre points symétriques cx+-a, cy+-b. |
-| `key-index` | `( sym scancode -- n )` | Transforme une touche SDL en code de 0 à 255 utilisé par `pressed?`: ASCII tel quel, touches spéciales en 128 plus le code de balayage. |
+| `key-index` | `( sym scancode -- n )` | Transforme une touche SDL en code de 0 à 255 utilisé par `pressed?` : ASCII tel quel, touches spéciales en 128 plus le code de balayage. |
 | `key-event` | `( f -- )` | Range un appui (1) ou un relâchement (0) de touche d'après `ev`. |
 | `button-event` | `( f -- )` | Range un appui ou un relâchement de bouton de souris d'après `ev`. |
 | `handle-event` | `( -- )` | Aiguille l'événement de `ev` selon son type. |
 | `keys` | `( -- a )` | Table de 256 octets des touches et boutons tenus. |
 | `fold-case` | `( k -- k )` | Met en minuscule le code d'une lettre majuscule. |
 | `quitting` | `( -- n )` | Valeur. Indicateur de sortie derrière `quit?`. |
-| `close-hook` | `( -- xt )` | Valeur. xt facultatif exécuté par `close-screen`; le mixer s'en sert. |
+| `close-hook` | `( -- xt )` | Valeur. xt facultatif exécuté par `close-screen` ; le mixer s'en sert. |
 | `last-flip` | `( -- ms )` | Valeur. Heure du dernier `flip`. |
 | `make-renderer` | `( -- a )` | Crée le moteur de rendu, accéléré avec synchro verticale, sinon logiciel. |
 | `audio-dev` | `( -- n )` | Valeur. Identifiant du périphérique audio des bips, 0 quand fermé. |
@@ -2569,10 +2602,10 @@ vocabulaire et peuvent cacher vos propres noms ou être cachés par eux.
 | `wave-sample` | `( phase -- n )` | Échantillon de la `wave` courante à la phase 0 à 65535. |
 | `fill-beep` | `( freq n buf -- )` | Écrit n échantillons d'une tonalité dans buf, avec un court fondu de sortie. |
 | `base-name` | `( a n -- a' n' )` | Un nom de fichier sans ses dossiers. |
-| `audio-hook` | `( -- xt )` | Valeur. xt facultatif exécuté par `flip` et `delay`; il est fixé à `pump`. |
+| `audio-hook` | `( -- xt )` | Valeur. xt facultatif exécuté par `flip` et `delay` ; il est fixé à `pump`. |
 | `run-audio-hook` | `( -- )` | Exécute `audio-hook` s'il est fixé. |
 | `#voices` | `( -- 8 )` | Constante. Nombre de coups pouvant jouer à la fois. |
-| `voice-size` | `( -- n )` | Constante. Octets d'une voix: 7 cellules (phase, fréquence, échantillons restants, échantillons au total, onde, chute de hauteur, volume). |
+| `voice-size` | `( -- n )` | Constante. Octets d'une voix : 7 cellules (phase, fréquence, échantillons restants, échantillons au total, onde, chute de hauteur, volume). |
 | `voices` | `( -- a )` | Table des voix. |
 | `voice` | `( i -- a )` | Adresse de la voix i. |
 | `clear-voices` | `( -- )` | Arrête tous les coups sans toucher à la file audio. |
@@ -2628,7 +2661,7 @@ courante.
 | `load-font` | `( a n pt -- font )` | Ouvre un fichier TrueType à pt points, en initialisant SDL_ttf la première fois. Lève une exception en cas d'échec. |
 | `font` | `( font -- )` | Choisit la police utilisée par `text` et `text-size`. |
 | `free-font` | `( font -- )` | Ferme la police. |
-| `text` | `( x y a n -- )` | Dessine la chaîne avec la police et la couleur courantes, coin supérieur gauche en x y. Construit une texture à chaque appel: bien pour les scores et les menus. |
+| `text` | `( x y a n -- )` | Dessine la chaîne avec la police et la couleur courantes, coin supérieur gauche en x y. Construit une texture à chaque appel : bien pour les scores et les menus. |
 | `text-size` | `( a n -- w h )` | Taille que prendrait la chaîne avec la police courante. |
 | `sdlttf` | `( z n "name" -- )` | Poignée de libSDL2_ttf faite par `shared-library`. |
 
@@ -2661,7 +2694,7 @@ dans le noyau.
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
 | `soundfont` | `( a n -- )` | Utilise un fichier soundfont (.sf2 ou .sf3) pour la musique MIDI. Le nom est essayé tel quel, puis sans ses dossiers dans le dossier courant, puis dans le dossier du script, donc une soundfont posée à côté du programme est trouvée de partout. Lève une exception si elle n'est pas trouvée. Sans elle FluidSynth utilise la soundfont du système. |
-| `soundfont?` | `( a n -- f )` | Pareil, mais renvoie un indicateur au lieu de lever une exception: vrai quand le fichier a été trouvé et fixé. |
+| `soundfont?` | `( a n -- f )` | Pareil, mais renvoie un indicateur au lieu de lever une exception : vrai quand le fichier a été trouvé et fixé. |
 | `load-sound` | `( a n -- snd )` | Charge un effet WAV, OGG, MP3 ou FLAC. Ouvre le mixer la première fois. Lève une exception en cas d'échec. |
 | `play` | `( snd -- )` | Joue le son sur un canal libre. Les sons se chevauchent et sont mélangés. |
 | `free-sound` | `( snd -- )` | Libère le son. |
@@ -2709,7 +2742,7 @@ dans le noyau.
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
 | `path-buf` | `( -- a )` | Tampon de 512 octets contenant le nom trouvé à côté du script. |
-| `beside-script` | `( a n -- a' n' f )` | Le nom de fichier dans le dossier du script en cours; f est vrai quand ce fichier existe. |
+| `beside-script` | `( a n -- a' n' f )` | Le nom de fichier dans le dossier du script en cours ; f est vrai quand ce fichier existe. |
 | `find-file` | `( a n -- a' n' f )` | Cherche un fichier tel que donné, puis par son seul nom dans le dossier courant, puis à côté du script. |
 | `mixer-init` | `( -- )` | Ouvre le mixer à 44100 Hz, 16 bits, stéréo, s'il n'est pas déjà ouvert. |
 | `mixer-open?` | `( -- f )` | Vrai quand le mixer est ouvert. |
@@ -2727,7 +2760,7 @@ web, où de simples oscillateurs jouent les notes.
 
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
-| `abc` | `( a n -- )` | Lit un air écrit en notation ABC (une chaîne, plusieurs lignes). Compris: les champs K: (tonalité et mode), L:, M:, Q:, la ligne `%%MIDI program n`; les notes `A`-`G` et `a`-`g` avec `^ _ =` et `, '`, des durées comme `2`, `/2`, `3/2`; les silences `z x`; les accords `[CEG]`; les liaisons `-`; le rythme brisé `> <`; les nolets `(3`; les barres de mesure. Paroles, décorations, appoggiatures, reprises, voix et autres champs sont ignorés: une voix, une ligne mélodique. Fixe `tune-bpm` et `tune-program` d'après l'air. Utilisez `r~ ... ~` pour une chaîne multiligne, car l'ABC emploie la barre verticale. |
+| `abc` | `( a n -- )` | Lit un air écrit en notation ABC (une chaîne, plusieurs lignes). Compris : les champs K : (tonalité et mode), L:, M:, Q:, la ligne `%%MIDI program n` ; les notes `A`-`G` et `a`-`g` avec `^ _ =` et `, '`, des durées comme `2`, `/2`, `3/2` ; les silences `z x` ; les accords `[CEG]` ; les liaisons `-` ; le rythme brisé `> <` ; les nolets `(3` ; les barres de mesure. Paroles, décorations, appoggiatures, reprises, voix et autres champs sont ignorés : une voix, une ligne mélodique. Fixe `tune-bpm` et `tune-program` d'après l'air. Utilisez `r~ ... ~` pour une chaîne multiligne, car l'ABC emploie la barre verticale. |
 | `tune-play` | `( -- )` | Joue une fois l'air lu par `abc`, en MIDI par la soundfont. |
 | `tune-loop` | `( -- )` | Le rejoue sans cesse jusqu'à `tune-stop`. |
 | `tune-stop` | `( -- )` | Arrête l'air. |
@@ -2748,7 +2781,7 @@ cherché par défaut.
 
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
-| `abc-int` | `( -- )` | Vocabulaire contenant le lecteur de notation ABC: environ 80 mots (`token`, `note`, `chord`, `read-key`, les tableaux `nt nd nk` des notes...). Gardé à part pour ne pas cacher vos propres noms; `also abc-int words` les liste. |
+| `abc-int` | `( -- )` | Vocabulaire contenant le lecteur de notation ABC : environ 80 mots (`token`, `note`, `chord`, `read-key`, les tableaux `nt nd nk` des notes...). Gardé à part pour ne pas cacher vos propres noms ; `also abc-int words` les liste. |
 | `smf` | `( -- a )` | Tampon de 32 Ko où le fichier MIDI est construit. |
 | `smf-n` | `( -- n )` | Valeur. Octets écrits dans `smf`. |
 | `smf-t` | `( -- n )` | Valeur. Heure du dernier événement écrit, en ticks. |
@@ -2757,12 +2790,12 @@ cherché par défaut.
 | `sbe32,` | `( n -- )` | Ajoute un nombre de 32 bits, octet de poids fort d'abord. |
 | `(vlq)` | `( n flag -- )` | Ajoute un nombre de longueur variable, groupes de poids fort d'abord. |
 | `vlq,` | `( n -- )` | Ajoute un nombre de longueur variable MIDI. |
-| `emit-group` | `( first -- next )` | Écrit les notes qui commencent ensemble: toutes allumées, puis toutes éteintes. |
+| `emit-group` | `( first -- next )` | Écrit les notes qui commencent ensemble : toutes allumées, puis toutes éteintes. |
 | `build-smf` | `( -- )` | Construit dans `smf` le fichier MIDI de l'air. |
 | `tune-music` | `( -- mus )` | Valeur. La musique en train de jouer, 0 pour aucune. |
 | `tune-path` | `( -- a n )` | Crée un nouveau fichier vide avec un nom propre dans `/tmp` (avec `mkstemps`, donc sans conflit possible avec un autre utilisateur ou une autre exécution) et donne son nom. |
 | `tune-load` | `( -- )` | Écrit le fichier MIDI dans un fichier temporaire, le charge comme musique et supprime le fichier. |
-| `c-mkstemps` | `( z n -- n )` | Le `mkstemps` du C: fait un fichier unique à partir d'un modèle finissant par XXXXXX. |
+| `c-mkstemps` | `( z n -- n )` | Le `mkstemps` du C : fait un fichier unique à partir d'un modèle finissant par XXXXXX. |
 | `c-close` | `( n -- n )` | Le `close` du C. |
 | `tmpl` | `( -- a )` | Tampon de 64 octets pour le modèle et le nom du fichier temporaire. |
 | `tune-code` | `( -- n )` | Valeur. Code d'erreur gardé pendant la suppression du fichier temporaire. |
@@ -2771,10 +2804,10 @@ cherché par défaut.
 
 `graphic` fait marcher les mots de dessin à l'invite de la console en
 matériel nu (Raspberry Pi, PC UEFI), de la fenêtre console (`--gui`) et
-du terminal web, sans `screen`: une zone de dessin est montrée sous
-(web: au-dessus de) le texte, qui reste utilisable. `0 0 100 100 line`,
+du terminal web, sans `screen` : une zone de dessin est montrée sous
+(web : au-dessus de) le texte, qui reste utilisable. `0 0 100 100 line`,
 `red color`, `cls`. Les mots ci-dessous existent dans les mots courts de
-ces versions; ils sont listés ici avec les autres.
+ces versions ; ils sont listés ici avec les autres.
 
 ### Zone de dessin
 
@@ -2782,29 +2815,29 @@ ces versions; ils sont listés ici avec les autres.
 |------|-------|--------------|
 | `graphic` | `( -- )` | Met `gfx` dans l'ordre de recherche et ouvre la zone de dessin (`gfx-on`), 640 par 480 pixels logiques. |
 | `gfx-on` | `( -- )` | Ouvre la zone de dessin sous le texte de la console (matériel nu) et fixe `width`, `height` et `gfx-mode`. |
-| `graphic-size` | `( w h -- )` | Ouvre la zone de dessin avec une autre taille, jusqu'à 1920 par 1440. L'écran de la console lui-même fait 640 par 480 fois `console-zoom`. Web: `graphic-on` fait la même chose avec 640 par 480. |
+| `graphic-size` | `( w h -- )` | Ouvre la zone de dessin avec une autre taille, jusqu'à 1920 par 1440. L'écran de la console lui-même fait 640 par 480 fois `console-zoom`. Web : `graphic-on` fait la même chose avec 640 par 480. |
 | `gfx-mode` | `( -- f )` | Valeur. Vrai (-1) tant que les mots de dessin marchent sous la console. |
-| `gfx-cls` | `( -- )` | À l'invite: efface la zone de dessin en noir, quel que soit le crayon. `cls` l'appelle. |
-| `graphic-zoom` | `( n -- )` | Web, et fenêtre console de Linux, macOS, Windows, Haiku: montre la zone de dessin n fois sa taille (1 à 16), ce qui dépasse est coupé; 0, par défaut, prend autant de fois entières que la fenêtre en contient. Le dessin lui-même ne change pas. |
-| `graphic-on` | `( -- )` | Web seulement: `640 480 graphic-size`. |
+| `gfx-cls` | `( -- )` | À l'invite : efface la zone de dessin en noir, quel que soit le crayon. `cls` l'appelle. |
+| `graphic-zoom` | `( n -- )` | Web, et fenêtre console de Linux, macOS, Windows, Haiku : montre la zone de dessin n fois sa taille (1 à 16), ce qui dépasse est coupé ; 0, par défaut, prend autant de fois entières que la fenêtre en contient. Le dessin lui-même ne change pas. |
+| `graphic-on` | `( -- )` | Web seulement : `640 480 graphic-size`. |
 
 ### Touches sur les cartes (interne)
 
 La ligne série des cartes est lue comme un flot de caractères, sans
 relâchements de touches (un clavier USB est lu par du code C, voir
-`pressed?`): une touche compte comme tenue pendant `key-hold`
+`pressed?`) : une touche compte comme tenue pendant `key-hold`
 millisecondes après son dernier appui.
 
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
 | `key-hold` | `( -- n )` | Valeur, 120 par défaut. Durée pendant laquelle une touche compte comme tenue après son dernier appui, en ms. |
-| `key-times` | `( -- a )` | Tableau de 256 cellules: l'heure (`ticks`) du dernier appui de chaque code de touche. |
-| `key-hit` | `( k -- )` | Note l'appui de la touche k: fixe `last-key` et `key-times`. |
+| `key-times` | `( -- a )` | Tableau de 256 cellules : l'heure (`ticks`) du dernier appui de chaque code de touche. |
+| `key-hit` | `( k -- )` | Note l'appui de la touche k : fixe `last-key` et `key-times`. |
 | `forget-keys` | `( -- )` | Marque toutes les touches comme non pressées. |
-| `key-within` | `( ms -- k\|-1 )` | Attend au plus ms un octet de la ligne série: l'octet, ou -1 s'il n'en vient pas à temps. |
-| `one-key` | `( c -- )` | Note un caractère c reçu sur la ligne série comme un appui de touche (`key-hit`): les lettres deviennent minuscules, 10 est `key-enter`, 127 `key-backspace`, ESC lance `escape`. |
-| `escape` | `( -- c\|-1 )` | Après un ESC: lit ce qui suit, une flèche ou la touche Échap. |
-| `arrow` | `( c -- )` | Note la flèche nommée par la lettre qui termine une séquence d'échappement: A `key-up`, B `key-down`, C `key-right`, D `key-left`. |
+| `key-within` | `( ms -- k\|-1 )` | Attend au plus ms un octet de la ligne série : l'octet, ou -1 s'il n'en vient pas à temps. |
+| `one-key` | `( c -- )` | Note un caractère c reçu sur la ligne série comme un appui de touche (`key-hit`) : les lettres deviennent minuscules, 10 est `key-enter`, 127 `key-backspace`, ESC lance `escape`. |
+| `escape` | `( -- c\|-1 )` | Après un ESC : lit ce qui suit, une flèche ou la touche Échap. |
+| `arrow` | `( c -- )` | Note la flèche nommée par la lettre qui termine une séquence d'échappement : A `key-up`, B `key-down`, C `key-right`, D `key-left`. |
 | `ticks>ms` | `( ticks -- ms )` | Convertit la durée d'une note en ticks en millisecondes, d'après `tune-bpm` (airs ABC). |
 | `tune-level` | `( -- n )` | Valeur, 2500 par défaut. Amplitude des notes d'un air, 0 à 32767. |
 | `tune-send` | `( loop -- )` | Envoie les notes de l'air courant au mixer, une fois (0) ou en boucle (-1). Utilisé par `tune-play` et `tune-loop`. |
@@ -2813,7 +2846,7 @@ millisecondes après son dernier appui.
 
 | Mot | Pile | Ce qu'il fait |
 |------|-------|--------------|
-| `sound-off` | `( -- )` | Arrête le son (le contrôleur Intel HD Audio est réinitialisé) et écrit `sound = off` dans `lugforth.ini` à la racine de la clé: lu au démarrage. Pour un PC dont le codec fait du bruit. |
+| `sound-off` | `( -- )` | Arrête le son (le contrôleur Intel HD Audio est réinitialisé) et écrit `sound = off` dans `lugforth.ini` à la racine de la clé : lu au démarrage. Pour un PC dont le codec fait du bruit. |
 | `sound` `sound-on` | `( -- )` | Permet de nouveau le son, écrit `sound = on`. Le contrôleur démarre au prochain mot de son. |
 | `snd-ok` | `( -- f )` | Démarre le son si besoin et dit si un contrôleur a répondu. |
 
@@ -2824,9 +2857,9 @@ Un alias est une simple définition en deux-points qui appelle le mot,
 donc il marche partout où `gfx` marche (Linux, web, rpi, efi).
 Ajoutez-en ici.
 
-Où les changer: un alias tient en une ligne, `: plot ( x y -- ) dot ;`,
+Où les changer : un alias tient en une ligne, `: plot ( x y -- ) dot ;`,
 écrite juste après le mot qu'elle renomme dans chacune des trois sources
-des mots courts, qui doivent rester égales:
+des mots courts, qui doivent rester égales :
 
 | Version | Source |
 |-------|--------|
@@ -2837,15 +2870,15 @@ des mots courts, qui doivent rester égales:
 Ajoutez ensuite la ligne au tableau ci-dessus, et le mot à l'index
 alphabétique à la fin de cette page.
 
-D'où viennent les autres sections de cette page: ce fichier est écrit à
-la main, section par section, d'après les sources: Noyau, Images, Texte,
-Son et Airs (`ports/posix/sdl2.fs`, `sdl2_image.fs`, `sdl2_ttf.fs`,
-`sdl2_mixer.fs`, `sdl2_abc.fs`); les mots des cartes et de la page web
-(`ports/baremetal/sdl2.fs`, `ports/web/sdl2.fs`,
-`ports/web/sdl2_abc.fs`); `sound-off` et `snd-ok`
+D'où viennent les autres sections de cette page : ce fichier est écrit à
+la main, section par section, d'après les sources : Noyau, Images,
+Texte, Son et Airs (`ports/posix/sdl2.fs`, `sdl2_image.fs`,
+`sdl2_ttf.fs`, `sdl2_mixer.fs`, `sdl2_abc.fs`) ; les mots des cartes et
+de la page web (`ports/baremetal/sdl2.fs`, `ports/web/sdl2.fs`,
+`ports/web/sdl2_abc.fs`) ; `sound-off` et `snd-ok`
 (`ports/efi/sound_ini.fs`, `ports/efi/hda.h`). La liste générée des
-autres mots est `docs/en/12_WORDS.md` (voir `docs/en/dev/PITFALLS.md`, «
-Adding words »).
+autres mots est `docs/en/12_WORDS.md` (voir `docs/en/dev/PITFALLS.md`,
+« Adding words »).
 
 | Alias | Pareil que | Pourquoi |
 |-------|---------|-----|
@@ -2906,7 +2939,7 @@ Adding words »).
 `typed` `unpress` `wait` `wave` `wheel` `white` `width` `window-handle`
 `yellow` `zoom`
 
-# Fenêtres natives: les mots `ui`
+# Fenêtres natives, les mots `ui`
 
 *Traduction française de [docs/en/10_UI.md](../en/10_UI.md).*
 
@@ -2916,30 +2949,31 @@ sélecteur de fichier du système, pour de petits programmes. Linux
 navigateur"). Pas dans les binaires statiques (ils ne peuvent pas ouvrir
 de bibliothèque).
 
-Le travail est fait par une bibliothèque, ouverte quand on tape `ui`:
+Le travail est fait par une bibliothèque, ouverte quand on tape `ui` :
 rien de tout cela n'est dans `lugforth`. Il y en a deux, avec les mêmes
-mots:
+mots :
 
-* `out/iup/liblugiup.so`, Linux et Haiku (`liblugiup.dll` sous Windows):
-  [IUP](https://github.com/gen2brain/iup-go) (la bibliothèque C du
-  projet iup-go, licence MIT) et un petit relais, `ports/iup/lugiup.c`.
-* `out/haiku/liblughaiku.so`, Haiku seulement: écrite avec l'Interface
+* `out/iup/liblugiup.so`, Linux et Haiku (`liblugiup.dll` sous
+  Windows) : [IUP](https://github.com/gen2brain/iup-go) (la bibliothèque
+  C du projet iup-go, licence MIT) et un petit relais,
+  `ports/iup/lugiup.c`.
+* `out/haiku/liblughaiku.so`, Haiku seulement : écrite avec l'Interface
   Kit (`ports/haiku/lughaiku.cpp`), rien à télécharger.
 
 Sous Android, `ports/android/build_iup_apk.sh` construit un APK à part
 où lugforth, IUP avec son pilote Android et le relais forment une seule
-bibliothèque: les programmes `ui` tournent dans des widgets Android
+bibliothèque : les programmes `ui` tournent dans des widgets Android
 natifs, choisis dans une liste (voir ports/android/README.md).
 
 Dans Termux, sous Android aussi, la bibliothèque est `liblugtermux.so`
-(`ports/termux/lugtermux.c`), que `ports/termux/install.sh` compile; elle
+(`ports/termux/lugtermux.c`), que `ports/termux/install.sh` compile ; elle
 affiche avec l'app Termux:GUI. Ce qui change là est dans
-ports/termux/README.md: pas de `ui-area[` (pas de bureau), pas de
+ports/termux/README.md : pas de `ui-area[` (pas de bureau), pas de
 touches, pas de gras.
 
 ## Compiler la bibliothèque
 
-La version web n'en a pas besoin: ses mots sont dans `lugforth.js`.
+La version web n'en a pas besoin : ses mots sont dans `lugforth.js`.
 
 ```sh
 make -C ports/iup         # télécharge IUP à une version fixe, une fois, et compile
@@ -2951,12 +2985,12 @@ make -C ports/haiku package   # Haiku : un .hpkg avec lugforth dedans
 ```
 
 Linux demande `g++`, `git`, `pkg-config` et les en-têtes de GTK3 (Debian,
-Ubuntu: `libgtk-3-dev`). Haiku ne demande que son compilateur et `git`.
+Ubuntu : `libgtk-3-dev`). Haiku ne demande que son compilateur et `git`.
 macOS ne demande que le compilateur de Xcode (`xcode-select --install`)
-et `git`: les fenêtres sont celles de Cocoa, le pilote d'IUP qu'iup-go
-y compile (`ports/iup/Makefile`; écrit pour macOS, pas compilé ici).
+et `git` : les fenêtres sont celles de Cocoa, le pilote d'IUP qu'iup-go
+y compile (`ports/iup/Makefile` ; écrit pour macOS, pas compilé ici).
 `make -C ports/iup GTK=1` prend GTK3 à la place (MacPorts `gtk3` ou
-Homebrew `gtk+3`, avec `pkg-config`), qui y demande un serveur X:
+Homebrew `gtk+3`, avec `pkg-config`), qui y demande un serveur X :
 XQuartz et `DISPLAY`, sinon `ui` dit "no display".
 
 Sous Haiku, `ninja posix` construit lui-même la bibliothèque native, et
@@ -2969,14 +3003,14 @@ système, la bibliothèque native (Haiku, Termux) avant IUP à chaque
 fois.
 
 Une bibliothèque plus ancienne que `lugforth` (celle d'un paquet plus
-ancien, par exemple) se charge quand même: un mot dont elle n'a pas la
+ancien, par exemple) se charge quand même : un mot dont elle n'a pas la
 fonction le dit quand il s'exécute (`ui: the library has no
 lug_polygon...`), et `ui-code` devient un simple `ui-textarea`.
 Recompilez la bibliothèque pour les avoir.
 
 Sous Windows les versions publiées ont `liblugiup.dll` à côté de
 `lugforth.exe`, et il n'y a rien à compiler. `ui` prend `LUGFORTH_UI`,
-ou `liblugiup.dll` là où Windows cherche: le dossier de `lugforth.exe`
+ou `liblugiup.dll` là où Windows cherche : le dossier de `lugforth.exe`
 d'abord.
 
 Sous Linux l'archive publiée et l'AppImage (depuis 2026.12.18.11) ont
@@ -3012,14 +3046,15 @@ les mots donnés aux boutons, menus et autres événements, jusqu'à
 `ui-quit` ou la case de fermeture. Ces mots, les *actions*, ne prennent
 et ne laissent rien.
 
-Dans une définition on écrit `['] saluer`; `' saluer` sert à l'invite et
-au premier niveau d'un fichier.
+Dans une définition on écrit `['] saluer` ; `' saluer` sert à l'invite
+et au premier niveau d'un fichier.
 
 ## Éléments
 
 Une *poignée* `w` désigne un élément, pour le lire ou le changer ensuite.
-Les éléments s'empilent en colonne; `ui-row[` ... `]ui-row` les met côte à
-côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une ligne.
+Les éléments s'empilent en colonne ; `ui-row[` ... `]ui-row` les met
+côte à côte, `ui-col[` ... `]ui-col` les empile de nouveau dans une
+ligne.
 
 | mot | pile | quoi |
 |---|---|---|
@@ -3052,26 +3087,26 @@ disposition de la fenêtre "Sample" d'iup-go).
 | mot | pile | rôle |
 |---|---|---|
 | `ui-frame[` | `( a n -- )` | un cadre de ce titre autour de ce qui suit, jusqu'à `]ui-frame` |
-| `ui-split[` | `( -- )` | une barre à tirer entre les deux boîtes qui suivent (`ui-col[` ... `]ui-col`), jusqu'à `]ui-split`; `ui-last` est le séparateur, `ui-value@` et `ui-value!` donnent ou fixent la largeur de la première boîte en millièmes |
-| `ui-radio[` | `( -- )` | un groupe de boutons radio, jusqu'à `]ui-radio`: un seul de ses `ui-option` est allumé à la fois |
-| `ui-option` | `( a n -- w )` | un bouton radio du groupe; `ui-value@` est vrai pour celui qui est allumé |
-| `ui-tabs[` | `( -- )` | des onglets, jusqu'à `]ui-tabs`; chaque page est `ui-tab[` ... `]ui-tab` |
-| `ui-tab[` | `( a n -- )` | une page des onglets, avec ce titre; les éléments déclarés jusqu'à `]ui-tab` sont dessus |
-| `ui-spin` | `( -- w )` | une boîte avec un nombre entier et deux flèches; `ui-value@`, `ui-value!` |
+| `ui-split[` | `( -- )` | une barre à tirer entre les deux boîtes qui suivent (`ui-col[` ... `]ui-col`), jusqu'à `]ui-split` ; `ui-last` est le séparateur, `ui-value@` et `ui-value!` donnent ou fixent la largeur de la première boîte en millièmes |
+| `ui-radio[` | `( -- )` | un groupe de boutons radio, jusqu'à `]ui-radio` : un seul de ses `ui-option` est allumé à la fois |
+| `ui-option` | `( a n -- w )` | un bouton radio du groupe ; `ui-value@` est vrai pour celui qui est allumé |
+| `ui-tabs[` | `( -- )` | des onglets, jusqu'à `]ui-tabs` ; chaque page est `ui-tab[` ... `]ui-tab` |
+| `ui-tab[` | `( a n -- )` | une page des onglets, avec ce titre ; les éléments déclarés jusqu'à `]ui-tab` sont dessus |
+| `ui-spin` | `( -- w )` | une boîte avec un nombre entier et deux flèches ; `ui-value@`, `ui-value!` |
 | `ui-spin-range!` | `( lo hi w -- )` | le plus petit et le plus grand nombre d'un `ui-spin` (0 et 100 au départ) |
-| `ui-progress` | `( -- w )` | une barre de progression de 0 à 100; `ui-value!` la fait avancer |
-| `ui-switch` | `( -- w )` | un interrupteur, allumé ou éteint comme une case (dessiné ainsi sous Windows): `ui-value@`, `ui-value!` |
+| `ui-progress` | `( -- w )` | une barre de progression de 0 à 100 ; `ui-value!` la fait avancer |
+| `ui-switch` | `( -- w )` | un interrupteur, allumé ou éteint comme une case (dessiné ainsi sous Windows) : `ui-value@`, `ui-value!` |
 | `ui-tree` | `( -- w )` | un arbre |
-| `ui-tree-add` | `( a n depth folder w -- )` | une ligne de l'arbre, dans l'ordre où elles s'affichent: la profondeur 0 est le haut, folder vrai pour une ligne qui en contient d'autres |
+| `ui-tree-add` | `( a n depth folder w -- )` | une ligne de l'arbre, dans l'ordre où elles s'affichent : la profondeur 0 est le haut, folder vrai pour une ligne qui en contient d'autres |
 | `ui-table` | `( cols -- w )` | un tableau de cols colonnes, sans ligne encore |
 | `ui-table-add` | `( w -- )` | une ligne de plus à la fin |
-| `ui-table-cell!` | `( a n row col w -- )` | le texte d'une cellule; la ligne 0 est l'en-tête; lignes et colonnes se comptent depuis 1 |
+| `ui-table-cell!` | `( a n row col w -- )` | le texte d'une cellule ; la ligne 0 est l'en-tête ; lignes et colonnes se comptent depuis 1 |
 | `ui-label-colour!` | `( rgb w -- )` | la couleur du texte d'une étiquette, `$RRGGBB` |
 | `ui-bold!` | `( w -- )` | le texte d'une étiquette ou d'un bouton en gras |
 
 Pour les onglets, l'arbre et le tableau, `ui-value@` est la page, la
 ligne ou la rangée choisie, à partir de 1 (0 pour aucune) et `ui-value!`
-en choisit une; `ui-onchange` s'exécute quand l'utilisateur en choisit
+en choisit une ; `ui-onchange` s'exécute quand l'utilisateur en choisit
 une autre. Dans un arbre, les lignes sont numérotées dans l'ordre où
 elles s'affichent, un dossier avant ce qu'il contient.
 
@@ -3089,9 +3124,9 @@ s" Figures" 0 -1 arbre ui-tree-add   s" triangle" 1 0 arbre ui-tree-add
 
 | mot | pile | quoi |
 |---|---|---|
-| `ui-text@` | `( w -- a n )` | le texte: le copier pour le garder |
+| `ui-text@` | `( w -- a n )` | le texte : le copier pour le garder |
 | `ui-text!` | `( a n w -- )` | le change |
-| `ui-value@` | `( w -- n )` | case: vrai ou faux; liste et choix: la ligne à partir de 1, 0 pour aucune; curseur |
+| `ui-value@` | `( w -- n )` | case : vrai ou faux ; liste et choix : la ligne à partir de 1, 0 pour aucune ; curseur |
 | `ui-value!` | `( n w -- )` | la change |
 | `ui-add` | `( a n w -- )` | une ligne de plus dans une liste ou un choix |
 | `ui-clear` | `( w -- )` | la vide |
@@ -3103,17 +3138,17 @@ s" Figures" 0 -1 arbre ui-tree-add   s" triangle" 1 0 arbre ui-tree-add
 |---|---|---|
 | `ui-message` | `( a n -- )` | montre un message |
 | `ui-ask` | `( a n -- f )` | une question, vrai pour Yes |
-| `ui-file-open` | `( -- a n )` | le sélecteur de fichier; n vaut 0 si annulé |
+| `ui-file-open` | `( -- a n )` | le sélecteur de fichier ; n vaut 0 si annulé |
 | `ui-file-save` | `( -- a n )` | le même, pour enregistrer |
-| `ui-text-open` | `( -- a n )` | le texte d'un fichier choisi par l'utilisateur; n vaut 0 si annulé |
-| `ui-text-save` | `( a n -- f )` | demande un nom et y écrit le texte; faux si annulé |
+| `ui-text-open` | `( -- a n )` | le texte d'un fichier choisi par l'utilisateur ; n vaut 0 si annulé |
+| `ui-text-save` | `( a n -- f )` | demande un nom et y écrit le texte ; faux si annulé |
 | `ui-screen-window` | `( f -- )` | dans le navigateur, `screen` s'ouvre dans une fenêtre de la page (voir plus bas) |
 | `ui-screen-fullscreen` | `( f -- )` | dans le navigateur, `screen` prend toute la page, et tout l'écran si le navigateur le permet |
 | `ui-screen-stop` | `( -- )` | dans le navigateur, un clic sur le dernier bouton arrête aussi l'écran qui tourne |
 | `ui-colour-ask` | `( rgb -- rgb' )` | un choix de couleur, partant de rgb ; -1 si annulé |
 
 `ui-message`, `ui-ask`, `ui-file-open`, `ui-file-save` et
-`ui-colour-ask` sont différés: un bureau les montre dans des fenêtres à
+`ui-colour-ask` sont différés : un bureau les montre dans des fenêtres à
 lui (`ui_desktop.fs` le fait, pour ses programmes aussi).
 `ui-native-message` et les autres mots `ui-native-...` restent ceux du
 système ou du navigateur.
@@ -3145,14 +3180,14 @@ Redemander `ui-after` pour le même mot avant son exécution la repousse. Un
 mot qui se redemande lui-même a besoin d'un `defer`.
 
 `ui-step` sert à une boucle à soi dans une action, un terminal qui
-attend une touche par exemple: les autres fenêtres restent vivantes
+attend une touche par exemple : les autres fenêtres restent vivantes
 pendant ce temps. `ui-poll` sert à une boucle qui dessine sans attendre
-(un jeu): il exécute ce qui attend et rend la main aussitôt.
+(un jeu) : il exécute ce qui attend et rend la main aussitôt.
 
 À côté des caractères, `ui-key` donne les mêmes codes sur tous les
-systèmes (ceux d'IUP): `ui-k-left`, `ui-k-right`, `ui-k-up`,
+systèmes (ceux d'IUP) : `ui-k-left`, `ui-k-right`, `ui-k-up`,
 `ui-k-down`, `ui-k-home`, `ui-k-end`, `ui-k-pgup`, `ui-k-pgdn`,
-`ui-k-del`; Ctrl avec une lettre vaut `ui-k-ctrl` combiné (`or`) avec
+`ui-k-del` ; Ctrl avec une lettre vaut `ui-k-ctrl` combiné (`or`) avec
 la lettre en capitale (`ui-k-ctrl [char] Q or`), Maj avec l'une de ces
 touches ajoute `ui-k-shift`. Entrée vaut 13, Échap 27 (IUP donne
 `K_ESC`, changé en 27 par `lugiup.c`), Tab 9, retour arrière 8.
@@ -3160,9 +3195,9 @@ touches ajoute `ui-k-shift`. Entrée vaut 13, Échap 27 (IUP donne
 ## Plusieurs fenêtres
 
 `ui-window` appelé pendant que `ui-run` tourne (dans une action) crée
-une autre fenêtre; `ui-run` l'affiche alors et rend la main aussitôt,
+une autre fenêtre ; `ui-run` l'affiche alors et rend la main aussitôt,
 et le premier `ui-run` obéit aux deux. Chaque fenêtre a ses éléments,
-sa toile, ses touches et sa case de fermeture; une action s'exécute
+sa toile, ses touches et sa case de fermeture ; une action s'exécute
 avec sa fenêtre courante, donc les mots de dessin et `ui-quit` vont à
 elle.
 
@@ -3174,18 +3209,18 @@ elle.
 | `ui-front` | `( win -- )` | au-dessus des autres, plus réduite |
 | `ui-use` | `( win -- )` | le dessin va à cette fenêtre, jusqu'au prochain événement |
 | `ui-maximize` | `( -- )` | la fenêtre en construction prend tout l'écran |
-| `ui-visible!` | `( f w -- )` | montre ou cache un élément; caché, il ne prend pas de place, et la fenêtre s'agrandit ou se réduit avec ce qu'elle montre ; sur la poignée de `ui-code`, montre ou cache la liste des mots (la zone reste) |
+| `ui-visible!` | `( f w -- )` | montre ou cache un élément ; caché, il ne prend pas de place, et la fenêtre s'agrandit ou se réduit avec ce qu'elle montre ; sur la poignée de `ui-code`, montre ou cache la liste des mots (la zone reste) |
 
 `ui-quit` dans une seconde fenêtre ne ferme qu'elle. Jusqu'à 16
 fenêtres.
 
-## Un bureau: des fenêtres dans une fenêtre
+## Un bureau, des fenêtres dans une fenêtre
 
 `ui-area[` ... `]ui-area` place une zone dans la fenêtre en
 construction. Les éléments déclarés entre les deux y vont, à l'endroit
 que leur donne `ui-move` (les icônes d'un bureau), et chaque fenêtre
 créée après est une fenêtre dans cette zone, encadrée par les éléments
-de la boîte à outils: une barre de titre qui la déplace (un double clic
+de la boîte à outils : une barre de titre qui la déplace (un double clic
 remplit la zone), des boutons qui la cachent (`ui-front` la ramène), lui
 font remplir la zone ou la ferment, un coin qui la redimensionne. Elle
 reste sur la zone, se ferme avec la fenêtre de la zone, et ses touches
@@ -3193,32 +3228,32 @@ et ses actions sont les siennes, comme pour les autres fenêtres.
 
 | mot | pile | quoi |
 |---|---|---|
-| `ui-area[` | `( -- )` | une zone: les fenêtres créées après sont dedans |
+| `ui-area[` | `( -- )` | une zone : les fenêtres créées après sont dedans |
 | `]ui-area` | `( -- )` | la fin de ce qui y va |
 | `ui-move` | `( x y w -- )` | un élément de la zone en x, y |
-| `ui-icon` | `( a w h ta tn xt -- )` | un bouton plat, l'image au-dessus du texte ta tn, qui exécute xt; glissé, il se déplace et xt s'exécute avec `ui-mouse-kind` = `ui-icon-moved`, `ui-mouse` sa nouvelle place |
+| `ui-icon` | `( a w h ta tn xt -- )` | un bouton plat, l'image au-dessus du texte ta tn, qui exécute xt ; glissé, il se déplace et xt s'exécute avec `ui-mouse-kind` = `ui-icon-moved`, `ui-mouse` sa nouvelle place |
 | `ui-area-colour!` | `( rgb -- )` | la couleur de la zone |
-| `ui-area-size!` | `( w h -- )` | une taille fixe de la zone, en pixels; `0 0`: elle remplit sa fenêtre (au départ) |
-| `ui-title-colour!` | `( rgb -- )` | la couleur des barres de titre des fenêtres intérieures; -1: l'habituelle |
-| `ui-picture-menu[` | `( a w h -- )` | un bouton avec une image qui ouvre un menu: ses `ui-item` suivent |
+| `ui-area-size!` | `( w h -- )` | une taille fixe de la zone, en pixels ; `0 0` : elle remplit sa fenêtre (au départ) |
+| `ui-title-colour!` | `( rgb -- )` | la couleur des barres de titre des fenêtres intérieures ; -1 : l'habituelle |
+| `ui-picture-menu[` | `( a w h -- )` | un bouton avec une image qui ouvre un menu : ses `ui-item` suivent |
 | `]ui-picture-menu` | `( -- )` | sa fin |
 
 Avec IUP les fenêtres intérieures sont faites d'éléments IUP dans la
-zone (Linux; Windows pas essayé); dans le navigateur ce sont des boîtes
-de la page à l'intérieur; sous Haiku ce sont des fenêtres sans la
-bordure du système, flottant au-dessus de la seule fenêtre de la zone,
-gardées sur sa zone et déplacées avec elle.
+zone (Linux ; Windows pas essayé) ; dans le navigateur ce sont des
+boîtes de la page à l'intérieur ; sous Haiku ce sont des fenêtres sans
+la bordure du système, flottant au-dessus de la seule fenêtre de la
+zone, gardées sur sa zone et déplacées avec elle.
 
 ## La toile
 
-Une par fenêtre. Elle commence blanche; les couleurs sont en `$RRGGBB`;
-l'origine est en haut à gauche.
+Une par fenêtre. Elle commence blanche ; les couleurs sont en
+`$RRGGBB` ; l'origine est en haut à gauche.
 
 | mot | pile | quoi |
 |---|---|---|
-| `ui-canvas` | `( w h xt -- )` | une toile de cette taille; xt s'exécute sur la souris |
+| `ui-canvas` | `( w h xt -- )` | une toile de cette taille ; xt s'exécute sur la souris |
 | `ui-mouse` | `( -- x y )` | où est la souris, dans xt |
-| `ui-mouse-kind` | `( -- n )` | `ui-down`, `ui-drag` ou `ui-up` (bouton gauche); `ui-hover` dans l'action de `ui-onhover` |
+| `ui-mouse-kind` | `( -- n )` | `ui-down`, `ui-drag` ou `ui-up` (bouton gauche) ; `ui-hover` dans l'action de `ui-onhover` |
 | `ui-onhover` | `( xt -- )` | xt s'exécute quand la souris bouge sur la toile sans bouton enfoncé : voir `ui-mouse` |
 | `ui-browse` | `( a n -- )` | ouvre une adresse web (`http`, `https`) dans le navigateur ; sur le web, et quand c'est impossible, l'affiche dans un message |
 | `ui-hand` | `( f -- )` | vrai : le pointeur sur la toile est une main, comme sur un lien ; faux : celui d'habitude |
@@ -3248,7 +3283,7 @@ l'origine est en haut à gauche.
 | `ui-print-scale` | `( n -- )` | la taille de `ui-print`, 1 à 8 fois |
 | `ui-erase` | `( -- )` | tout en blanc |
 | `ui-keep` | `( -- )` | garde l'image, |
-| `ui-restore` | `( -- )` | et la ramène: pour une forme en cours de tracé |
+| `ui-restore` | `( -- )` | et la ramène : pour une forme en cours de tracé |
 | `ui-pixel@` | `( x y -- rgb )` | un pixel, -1 en dehors |
 | `ui-picture-save` | `( a n -- f )` | écrit un fichier PNG |
 | `ui-picture-load` | `( a n -- f )` | lit une image en haut à gauche |
@@ -3261,10 +3296,10 @@ entiers), 256 au plus. La forme est remplie avec la couleur, selon la
 règle pair-impair.
 
 `ui-pixels` donne les pixels de la toile, 4 octets chacun (rouge, vert,
-bleu, opacité) depuis le haut à gauche, ligne après ligne: un programme
+bleu, opacité) depuis le haut à gauche, ligne après ligne : un programme
 qui les écrit lui-même les voit à la prochaine attente (`ui-step`,
 `ui-poll`). `ui-pixels-from` prend des pixels de la même sorte, de
-n'importe quelle taille: le bureau montre ainsi les images de `gfx`,
+n'importe quelle taille : le bureau montre ainsi les images de `gfx`,
 pour qu'on puisse agrandir ou réduire leur fenêtre.
 
 ## Une toile qui suit la fenêtre
@@ -3281,46 +3316,46 @@ redessine en général le tout.
 
 ## Programmes
 
-* `examples/utils/ui_convert.fs`: températures, longueurs et poids,
+* `examples/utils/ui_convert.fs` : températures, longueurs et poids,
   choisis par un menu.
-* `examples/utils/ui_widgets.fs`: un de chaque élément dans une fenêtre
+* `examples/utils/ui_widgets.fs` : un de chaque élément dans une fenêtre
   (boutons, étiquettes, cases, un interrupteur, des boutons radio, des
   boîtes de texte, une boîte de nombre, des listes, un tableau, des
   onglets, un curseur, une barre de progression, une toile, un arbre).
-* `examples/graphics/ui_draw.fs`: dessin libre, lignes, rectangles,
-  cercles; fichiers PNG ouverts et enregistrés.
-* `examples/games/pig/ui_pig.fs`: le jeu de dés du cochon.
-* `examples/games/chess/ui_chess.fs`: les échecs contre l'ordinateur,
+* `examples/graphics/ui_draw.fs` : dessin libre, lignes, rectangles,
+  cercles ; fichiers PNG ouverts et enregistrés.
+* `examples/games/pig/ui_pig.fs` : le jeu de dés du cochon.
+* `examples/games/chess/ui_chess.fs` : les échecs contre l'ordinateur,
   avec le moteur de `chess.fs` (voir `examples/games/chess/README.md`).
-* `examples/games/draughts/ui_draughts.fs`: les dames sur 10x10, règles
+* `examples/games/draughts/ui_draughts.fs` : les dames sur 10x10, règles
   françaises, contre l'ordinateur (voir son README).
-* `examples/games/qaranta/ui_qaranta.fs`: QARANTA, le jeu de Steve
+* `examples/games/qaranta/ui_qaranta.fs` : QARANTA, le jeu de Steve
   Gardner, contre l'ordinateur (voir son README).
-* `examples/utils/ui_live.fs`: Forth en direct: coller du code, "Run"
+* `examples/utils/ui_live.fs` : Forth en direct : coller du code, "Run"
   montre ce qu'il a affiché et laissé sur la pile, Load et Save un
-  fichier texte; une cartouche TIC-80 tourne comme telle. Le code est
+  fichier texte ; une cartouche TIC-80 tourne comme telle. Le code est
   en couleurs, avec à côté la liste des mots qu'il définit (`: nom`),
-  un clic y mène; "Clear window" vide le code et la sortie après une
+  un clic y mène ; "Clear window" vide le code et la sortie après une
   question. Dans le navigateur, la case "Run windowed" (cochée au
-  départ) ouvre l'écran dans une fenêtre à côté de l'éditeur;
+  départ) ouvre l'écran dans une fenêtre à côté de l'éditeur ;
   décochée, l'écran prend toute la page.
-* `examples/utils/ui_desktop.fs`: un bureau fait de ces fenêtres, à
+* `examples/utils/ui_desktop.fs` : un bureau fait de ces fenêtres, à
   l'aspect de la boîte à outils. Le logo en haut à gauche est un bouton
   avec son menu (les programmes des icônes, Lugforth live, un terminal
-  Forth, les fichiers, les réglages, Quit); la barre à côté a un bouton
+  Forth, les fichiers, les réglages, Quit) ; la barre à côté a un bouton
   par fenêtre qu'il a ouverte, un clic remet cette fenêtre au-dessus des
   autres. Ses icônes sont celles du bureau SDL (lignes `desk` de
   `lugforth.ini`), des boutons plats avec un emoji devant leur nom
-  (gardé sans lui dans l'ini, que lit aussi le bureau SDL): un clic (ou
+  (gardé sans lui dans l'ini, que lit aussi le bureau SDL) : un clic (ou
   un double clic, au choix dans les réglages) en lance une, un glisser
   la déplace (sa place est gardée). Ce qu'elles lancent s'ouvre dans une
-  fenêtre à l'intérieur du bureau: Lugforth live et les autres
+  fenêtre à l'intérieur du bureau : Lugforth live et les autres
   programmes des mots `ui`, les fichiers, les réglages, writhdeck dans
   une fenêtre de terminal (ed se tape dans la Console, il n'a pas
   d'icône ici, pas plus que le terminal Forth du bureau SDL : Console
   est la même invite), et l'écran d'un programme `gfx` (SDL dessine dans
   une fenêtre cachée, chaque `flip` copie l'image, les touches et la
-  souris de cette fenêtre vont à `gfx`; un à la fois), mis à l'échelle
+  souris de cette fenêtre vont à `gfx` ; un à la fois), mis à l'échelle
   en gardant ses proportions, pour qu'on puisse réduire ou agrandir sa
   fenêtre, et plus petit qu'un bureau de taille fixe. Console ouvre la
   console SDL (celle de `lugforth --gui`) dans une telle fenêtre aussi,
@@ -3333,12 +3368,12 @@ redessine en général le tout.
   icône cachée reste dans le menu du logo), gardés dans `lugforth.ini`
   avec la taille de la dernière fenêtre de terminal (`desk-bg`,
   `desk-title`, `desk-area`, `desk-term`, `desk-term-font`,
-  `desk-click`, `desk-hide`; pas gardées dans le navigateur). Messages,
+  `desk-click`, `desk-hide` ; pas gardées dans le navigateur). Messages,
   questions, le choix d'une couleur et, hors du navigateur, le choix
   d'un fichier s'ouvrent aussi dans des fenêtres du bureau, ceux de ses
-  programmes aussi. Dans le navigateur il n'y a ni fichiers ni éditeurs:
-  leurs icônes sont écartées, et l'écran de `gfx` s'ouvre dans une
-  fenêtre de la page à l'intérieur du bureau.
+  programmes aussi. Dans le navigateur il n'y a ni fichiers ni
+  éditeurs : leurs icônes sont écartées, et l'écran de `gfx` s'ouvre
+  dans une fenêtre de la page à l'intérieur du bureau.
 
 ```sh
 out/posix/lugforth examples/graphics/ui_draw.fs
@@ -3350,9 +3385,9 @@ Sur le web ce sont `terminal.html?run=ui_convert.fs`, `ui_draw.fs`,
 
 ## Dans le navigateur
 
-`terminal.html?run=ui_draw.fs` lance un programme: la fenêtre est
+`terminal.html?run=ui_draw.fs` lance un programme : la fenêtre est
 dessinée dans la page, par-dessus le terminal, avec les éléments du
-navigateur. Les mêmes mots, avec ces différences:
+navigateur. Les mêmes mots, avec ces différences :
 
 * La fenêtre se déplace par sa barre de titre, au-delà des bords de
   la page aussi (le point saisi reste dans la page, pour qu'on puisse
@@ -3388,31 +3423,33 @@ navigateur. Les mêmes mots, avec ces différences:
   programme avec le code tel qu'il est, au même endroit.
 * Les boîtes de dialogue sont des boîtes de la page, avec les mêmes
   boutons.
-* `bye` après `ui` ne fait rien: les programmes finissent par
+* `bye` après `ui` ne fait rien : les programmes finissent par
   `ui-run bye`, et l'invite est là une fois la fenêtre fermée.
-* Les cellules ont 32 bits: un programme qui a besoin de grands nombres
+* Les cellules ont 32 bits : un programme qui a besoin de grands nombres
   utilise des doubles cellules, comme le convertisseur.
 * `include nom` lit un fichier servi à côté de la page
-  (`include media/dice.f`); les autres systèmes l'ont déjà.
+  (`include media/dice.f`) ; les autres systèmes l'ont déjà.
 
 ## Sous gforth
 
 Les mêmes mots tournent sous gforth 1.0 ou plus, sur la même
-bibliothèque `liblugiup.so` : `gforth ports/gforth/ui.fs votre_programme.fs`
-(ou `require` depuis le programme). La bibliothèque n'appelle jamais
-Forth, donc gforth n'a qu'à appeler ses fonctions, ce que fait son
-interface C (gcc est nécessaire au premier chargement). La bibliothèque
-est cherchée dans `$LUGFORTH_UI`, sinon dans `out/iup`. Le fichier est
-une copie de `ports/posix/ui.fs` avec la liste des fonctions à la
-manière de gforth ; `make -C ports/gforth test` lance ses tests ; `gforth ports/gforth/lugforth.fs
-programme.fs` est la couche générale, qui le charge à `ui` (un
-écran ou `xvfb-run`). Le son et le minuteur de SDL2 n'y sont pas :
-`ports/gforth/audio_pipe.fs` donne `audio-queue` et les autres par un
-tube vers `aplay`, et `examples/music/sid/ui_sidplayer.fs` tourne
-dessus. La couche existe aussi en un seul fichier,
-`lugforth-gforth-VERSION.fs` parmi les fichiers d'une release (ou
-`make -C ports/gforth one`) : `gforth lugforth-gforth.fs programme.fs`,
-avec `liblugiup.so` à côté pour `ui`.
+bibliothèque `liblugiup.so` :
+`gforth ports/gforth/ui.fs votre_programme.fs` (ou `require` depuis le
+programme). La bibliothèque n'appelle jamais Forth, donc gforth n'a qu'à
+appeler ses fonctions, ce que fait son interface C (gcc est nécessaire
+au premier chargement). La bibliothèque est cherchée dans
+`$LUGFORTH_UI`, sinon dans `out/iup`. Le fichier est une copie de
+`ports/posix/ui.fs` avec la liste des fonctions à la manière de gforth ;
+`make -C ports/gforth test` lance ses tests ;
+`gforth ports/gforth/lugforth.fs programme.fs` est la couche générale,
+qui le charge à `ui` (un écran ou `xvfb-run`). Le son et le minuteur de
+SDL2 n'y sont pas : `ports/gforth/audio_pipe.fs` donne `audio-queue` et
+les autres par un tube vers `aplay`, et
+`examples/music/sid/ui_sidplayer.fs` tourne dessus. La couche existe
+aussi en un seul fichier, `lugforth-gforth-VERSION.fs` parmi les
+fichiers d'une release (ou `make -C ports/gforth one`) :
+`gforth lugforth-gforth.fs programme.fs`, avec `liblugiup.so` à côté
+pour `ui`.
 
 ## Limites
 
@@ -3420,13 +3457,13 @@ avec `liblugiup.so` à côté pour `ui`.
   avant son `ui-run`.
 * Pendant qu'un programme `gfx` lancé du bureau tourne, les autres
   fenêtres ne répondent que quand il appelle `flip` ou `events`.
-* Pendant qu'une action s'exécute, la fenêtre attend: un long calcul la
+* Pendant qu'une action s'exécute, la fenêtre attend : un long calcul la
   fige.
 * Avec la fenêtre console (`--gui`), la console n'est pas redessinée
   pendant `ui-run`.
-* Avec `--gui`, taper `ui` avant de définir ses propres mots: il change
+* Avec `--gui`, taper `ui` avant de définir ses propres mots : il change
   l'ordre de recherche, et ce qui était défini avant n'est plus trouvé.
-* Haiku avec IUP: l'application ne répond pas à `hey`, et sans doute ni
+* Haiku avec IUP : l'application ne répond pas à `hey`, et sans doute ni
   au "Quitter" de la Deskbar ni à l'arrêt du système, pendant `ui-run`.
   La case de fermeture de la fenêtre marche. La bibliothèque native
   répond, et une demande de fermeture fait comme la case (essayé depuis
@@ -3451,8 +3488,9 @@ fichier Forth.
 
 Il faut : sous Linux, libSDL2 et un pilote OpenGL ES 3.0 ; sous Windows,
 un pilote OpenGL ES 3.0 ou OpenGL 3.3 (la DLL SDL2 est dans le zip) ;
-dans un navigateur, WebGL 2. Pas dans les binaires statiques. Cela ne marchera pas tel quel sous macOS, qui n'a
-pas OpenGL ES. Pas essayé sous Haiku ni Termux.
+dans un navigateur, WebGL 2. Pas dans les binaires statiques. Cela ne
+marchera pas tel quel sous macOS, qui n'a pas OpenGL ES. Pas essayé sous
+Haiku ni Termux.
 
 ## Fenêtre et images
 
@@ -3587,11 +3625,12 @@ Forth : voir `examples/graphics/gl_demo.fs`.
 
 ## Une illusion : le carrousel
 
-`lugforth examples/graphics/spin_illusion/gl_carousel.fs` dessine un carrousel sans
-indice de profondeur : il tourne dans un sens ou dans l'autre, selon ce
-que l'oeil décide. Gauche et
-droite poussent la rotation de ce côté (en passant par le point mort,
-elle repart dans l'autre sens), Espace l'inverse, haut et bas l'inclinaison, `p` montre la profondeur.
+`lugforth examples/graphics/spin_illusion/gl_carousel.fs` dessine un
+carrousel sans indice de profondeur : il tourne dans un sens ou dans
+l'autre, selon ce que l'oeil décide. Gauche et droite poussent la
+rotation de ce côté (en passant par le point mort, elle repart dans
+l'autre sens), Espace l'inverse, haut et bas l'inclinaison, `p` montre
+la profondeur.
 
 `lugforth examples/graphics/spin_illusion/gl_bowl.fs` est une boule
 granuleuse coupée par une couronne de cinq pointes, au bord lumineux et
@@ -3599,22 +3638,22 @@ fin : l'intérieur, vu par l'ouverture, est dessiné comme l'extérieur,
 donc elle peut tourner dans les deux sens. Mêmes touches que la flèche.
 
 `lugforth examples/graphics/spin_illusion/gl_crescent.fs` est un oeil
-plat, courbé en un arc de cercle régulier plus profond qu'un demi-cercle (de
-profil une demi-lune, de face un oeil), granuleux, au bord violet lumineux et aux nervures
-discrètes, tournant autour de la verticale. Rien ne dit quelle face est
-proche, donc il peut tourner dans les deux sens. Une barre en haut a des
-boutons - et + pour l'arc (degrés), la largeur (pour cent) et la
-vitesse. Gauche et droite
-changent la rotation par petits pas (une poussée contre elle l'arrête
-d'abord), Espace arrête puis repart dans l'autre sens, haut et bas
-inclinent, un glissé de souris le tourne et l'incline à la main, Échap
-quitte. Sur le web, c'est la page `gl_crescent.html`. Les quatre
-illusions sont dans `examples/graphics/spin_illusion/`.
+plat, courbé en un arc de cercle régulier plus profond qu'un demi-cercle
+(de profil une demi-lune, de face un oeil), granuleux, au bord violet
+lumineux et aux nervures discrètes, tournant autour de la verticale.
+Rien ne dit quelle face est proche, donc il peut tourner dans les deux
+sens. Une barre en haut a des boutons - et + pour l'arc (degrés), la
+largeur (pour cent) et la vitesse. Gauche et droite changent la rotation
+par petits pas (une poussée contre elle l'arrête d'abord), Espace arrête
+puis repart dans l'autre sens, haut et bas inclinent, un glissé de
+souris le tourne et l'incline à la main, Échap quitte. Sur le web, c'est
+la page `gl_crescent.html`. Les quatre illusions sont dans
+`examples/graphics/spin_illusion/`.
 
-`lugforth examples/graphics/spin_illusion/gl_arrow.fs` est la même illusion avec une
-flèche en 3D: un contour lumineux et un pointillé, rien ne dit quel
-bout vient vers vous. Mêmes touches, sauf `p` (pas de profondeur à
-montrer).
+`lugforth examples/graphics/spin_illusion/gl_arrow.fs` est la même
+illusion avec une flèche en 3D : un contour lumineux et un pointillé,
+rien ne dit quel bout vient vers vous. Mêmes touches, sauf `p` (pas de
+profondeur à montrer).
 
 `lugforth examples/games/qaranta/gl_qaranta.fs` est le jeu de plateau
 QARANTA en 3D, contre l'ordinateur : glisser tourne le plateau, cliquer
@@ -5982,9 +6021,9 @@ Un guide court pour qui veut savoir comment Lugforth est fait, où il
 tourne, quelle est sa vitesse et ce qu'il vaut mieux éviter. Rien de
 tout cela n'est nécessaire pour apprendre le Forth avec le manuel. Les
 notes de travail détaillées des mainteneurs (construction, tests,
-portages, pièges, mesures, idées) restent dans le dépôt, dans le
-dossier `docs/en/dev/` (et `docs/fr/dev/` pour une partie en
-français), à l'adresse <https://github.com/luginf/lugforth>.
+portages, pièges, mesures, idées) restent dans le dépôt, dans le dossier
+`docs/en/dev/` (et `docs/fr/dev/` pour une partie en français), à
+l'adresse <https://github.com/luginf/lugforth>.
 
 ## Un petit noyau, le reste en Forth
 
