@@ -14,7 +14,7 @@ PGUP, PGDN = '\x1b[5~', '\x1b[6~'
 
 
 class Term:
-  def __init__(self, home):
+  def __init__(self, home, layers=True):
     env = dict(os.environ, TERM='xterm', LUGFORTH_HOME=home, LINES='24', COLUMNS='80')
     self.pid, self.fd = pty.fork()
     if self.pid == 0:
@@ -22,7 +22,8 @@ class Term:
       os.execvpe(LF, [LF], env)
     self.buf = b''
     time.sleep(1.0)       # send layers-all, whatever the prompt starts with: use and blocks-editor are in the layers
-    os.write(self.fd, b'layers-all\r')
+    if layers:
+      os.write(self.fd, b'layers-all\r')
 
   def pump(self, secs):
     end = time.time() + secs
@@ -72,6 +73,14 @@ def block_line(path, n, y):
 
 
 with tempfile.TemporaryDirectory() as home:
+  # a bare prompt, without layers-all: the editor loads and opens all the same
+  t = Term(home, layers=False)
+  check('bare prompt', t.wait_for('ok'))
+  t.send('blocks-editor 0\r', 0.8)
+  check('opens from a bare prompt', t.wait_for('^Q quit') or t.wait_for('Block 0'))
+  t.send('\x11')
+  t.send('bye\r')
+
   fb = os.path.join(home, 't.fb')
   t = Term(home)
   check('prompt', t.wait_for('ok'))

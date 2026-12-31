@@ -196,7 +196,7 @@ current !  previous previous previous previous previous
 
 : be-eval ( a n -- )   \ a copy is evaluated: the source then stays whole
   dup allocate throw { a n b }
-  a b n cmove  b n ['] evaluate catch  b free drop  throw ;
+  a b n cmove  b n ['] evaluate ['] with-layers catch  b free drop  rethrow ;
 
 forth definitions internals
 : blocks-editor ( "n" -- )   \ full screen editor of block n, or of the block last listed
