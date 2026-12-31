@@ -17,6 +17,8 @@
 \   lug-turnkey game.fs my_game                  makes my_game.lug
 \   lug-turnkey game.fs my_game levels/ a.png    with more files and folders
 \   lug-turnkey game.fs my_game --bin            and a copy of lugforth named my_game
+\   lug-turnkey game.fs my_game --icon logo.png  the picture of the container, as icon.png
+\                                               (without it, the icon.png beside game.fs)
 \ The words take the rest of their line. From a shell:
 \   lugforth -e lug-turnkey game.fs my_game --bin -e bye
 \
@@ -292,12 +294,40 @@ create tk-in tk-max 2* cells allot   ( the names in the container )
    s sn a n compare 0= if ." lug-turnkey: " a n type ."  is the lugforth that runs" cr exit then
    a n tk-program? 0= if tk-warn a n type ."  is there and is not a program: no copy of lugforth" cr exit then
    a n s sn tk-slurp tk-copy-to ;
+\ ---- icon.png at the root of the container: its picture
+2variable tk-icon   ( the file it comes from, "" for none )
+variable tk-icon-next
+: tk-png-head ( b m -- f )   4 < if drop 0 exit then
+   dup c@ 137 =  over 1+ c@ [char] P = and  over 2 + c@ [char] N = and  swap 3 + c@ [char] G = and ;
+: tk-png? ( a n -- f )   2dup tk-there? 0= if 2drop 0 exit then  tk-slurp tk-png-head ;
+: tk-icon! ( a n -- )   tk-whole tk-copy tk-icon 2! ;
+: tk-icon-default ( -- )   ( without --icon, the icon.png beside the program )
+   tk-icon 2@ nip if exit then
+   s" icon.png" 0 tk-name dirname vfs-join tk-copy
+   2dup tk-there? if tk-icon 2! else 2drop then ;
+: tk-icon-one { k }   ( a file of the project already goes in as icon.png )
+   k tk-in@ s" icon.png" compare if exit then
+   k tk-name tk-icon 2@ compare if
+      ." lug-turnkey: icon.png is already " k tk-name type cr -1 throw then
+   0 0 tk-icon 2! ;
+: tk-icon-check ( -- )
+   tk-icon-next @ if ." lug-turnkey: --icon needs a PNG file" cr -1 throw then
+   tk-icon-default
+   tk-icon 2@ nip 0= if exit then
+   tk-icon 2@ tk-png? 0= if ." lug-turnkey: not a PNG file: " tk-icon 2@ type cr -1 throw then
+   tk-n @ 0 ?do i tk-icon-one loop ;
+: tk-icon-write ( -- )
+   tk-icon 2@ nip 0= if exit then
+   tk-icon 2@ tk-slurp s" icon.png" tk-store ;
+
 variable tk-bin
 : tk-arg { a n }
+   tk-icon-next @ if 0 tk-icon-next !  a n tk-icon! exit then
+   a n s" --icon" compare 0= if -1 tk-icon-next ! exit then
    a n s" --bin" compare 0= if -1 tk-bin ! exit then
    -1 tk-cwd-used !  a n tk-add-path ;
 : tk-run { p pn o on }
-   0 tk-n !  0 tk-warned !  0 tk-cwd-used !  0 tk-list# !
+   0 tk-n !  0 tk-warned !  0 tk-cwd-used !  0 tk-list# !  0 tk-icon-next !  0 0 tk-icon 2!
    o on s" .lug" tk-ends if on 4 - to on then
    on 0= if ." lug-turnkey: lug-turnkey program.fs name [files] [--bin]" cr exit then
    o on tk-whole tk-copy to on to o
@@ -309,10 +339,11 @@ variable tk-bin
    tk-mine? 0= if ." lug-turnkey: " tk-lug$ type ."  is there and was not made by lug-turnkey" cr exit then
    tk-scan-all
    tk-cwd!  tk-root!
-   tk-names
+   tk-names  tk-icon-check
    tk-part$ delete-file drop
    ." lug-turnkey: " tk-lug$ type cr
    tk-n @ 0 ?do i tk-write loop
+   tk-icon-write
    tk-main!  tk-main tk-main# @ s" main.fs" tk-put
    tk-list tk-list# @ s" turnkey.txt" tk-put
    tk-part$ tk-lug$ rename-file throw

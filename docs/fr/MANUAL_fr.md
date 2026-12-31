@@ -111,7 +111,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite :
 
 ```
-Lugforth v2026.12.31.41
+Lugforth v2026.12.31.43
 =:;============>>
 type 'info' for help
  ok
@@ -701,6 +701,15 @@ du son) à côté de `mon_jeu.exe`. Elles sont dans les zips Windows des
 versions ; `SDL2_image.dll` n'est pas distribuée. Un programme Windows,
 c'est donc `mon_jeu.exe`, `mon_jeu.lug` avec `lib/` dedans, et
 `SDL2.dll`.
+
+Un conteneur peut avoir une image : un fichier PNG nommé `icon.png` à sa
+racine (`zip mon_jeu.lug icon.png` en ajoute une ; un carré de 64 à 256
+pixels convient le mieux). Le gestionnaire de fichiers SDL (`filer`)
+l'affiche pour le `.lug` ou le `.zip` sélectionné, quand SDL2_image est
+présent, et la page web `play.html` pour le conteneur qu'on y dépose.
+`lug-turnkey` la reçoit avec `--icon logo.png`, sinon il prend un
+`icon.png` posé à côté du programme. Les icônes du gestionnaire de
+fichiers de votre bureau ne viennent pas de là.
 
 Lugforth sait réunir lui-même les fichiers d'un programme, sous Linux
 (et en principe macOS) :
@@ -4445,7 +4454,7 @@ comme les primitives, avec leur code en C et en Forth.
 | `lib-path` | `( a n -- a2 n2 )` | The whole path of the file a n of lib/, the libraries that are not built in, from any folder: $LUGFORTH_LIB, beside lugforth, ../../lib (the source tree), ../share/lugforth/lib, ../data/lugforth/lib (Haiku), $LUGFORTH_EXAMPLES/../lib. Throws when it is nowhere. | P - | apps |
 | `line` | `( x1 y1 x2 y2 -- )` | Draws a line in the current color. Typed at the web prompt before `graphic`, it opens the drawing area first. | - W |  |
 | `lineto` | `( x y -- )` | A line from the end of the last `line`, `lineto` or `plot` to x y (gfx short words). See docs/en/09_GFX-words.md. | - W |  |
-| `lug-turnkey` | `( "program" "name" [ "file" ... ] -- )` | Packs a program and the files its sources name into name.lug, with `--bin` also a copy of lugforth named name (lib/turnkey.fs, Linux): `lug-turnkey game.fs mygame levels/ --bin`. | P - | apps |
+| `lug-turnkey` | `( "program" "name" [ "file" ... ] -- )` | Packs a program and the files its sources name into name.lug, with `--bin` also a copy of lugforth named name (lib/turnkey.fs, Linux): `lug-turnkey game.fs mygame levels/ --bin`. `--icon logo.png` gives the container its icon.png. | P - | apps |
 | `lugforth` | `( -- )` | The layer of the extensions of Lugforth and uEforth (vocabulary): `also lugforth` adds it to the search order, `layers-all` turns every layer on. See the Layers section of the manual. | P W | forth |
 | `lugforth-builtins` |  | The fork that holds the primitives of C that are not standard (`sp@ -rot >link`...), in the layer lugforth. | P W | lugforth |
 | `magenta` | `( -- $rrggbb )` | The color magenta, $ff00ff: `magenta color`. | - W |  |

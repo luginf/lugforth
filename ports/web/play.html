@@ -36,9 +36,11 @@ limitations under the License.
   body.over #drop { border-color: #f0e070; background: #1c2744; }
   #list button { display: block; width: 100%; text-align: left; margin: 0.2em 0; }
   #error { color: #ff9080; }
+  .icon { width: 48px; height: 48px; object-fit: contain; }
+  header .icon { width: 28px; height: 28px; }
   iframe { flex: 1; border: 0; width: 100%; background: #fff; }
 </style>
-<header><span id="name"></span><button id="again">Restart</button><button id="back">Close</button></header>
+<header><img id="headicon" class="icon" alt="" hidden><span id="name"></span><button id="again">Restart</button><button id="back">Close</button></header>
 <main>
   <h1>Run a Lugforth program</h1>
   <label id="drop">Drop a <b>.fs</b> file or a <b>.lug</b> container here<br>(or click to choose)
@@ -47,6 +49,7 @@ limitations under the License.
      it can include the files dropped with it, but cannot open files, run shell commands
      or load pictures and fonts from them.</p>
   <p id="error"></p>
+  <img id="icon" class="icon" alt="" hidden>
   <div id="list"></div>
 </main>
 <script>
@@ -111,6 +114,19 @@ limitations under the License.
       list = all.map(function(n) { return {group: '', title: n, load: [n], start: ''}; });
     }
     return list;
+  }
+
+  // icon.png at the root of a container is its picture
+  var icon = null;
+  function setIcon(data) {
+    if (icon) { URL.revokeObjectURL(icon); icon = null; }
+    if (data && data[0] === 137 && data[1] === 80 && data[2] === 78 && data[3] === 71) {
+      icon = URL.createObjectURL(new Blob([data], {type: 'image/png'}));
+    }
+    ['icon', 'headicon'].forEach(function(n) {
+      if (icon) { el(n).src = icon; } else { el(n).removeAttribute('src'); }
+      el(n).hidden = !icon;
+    });
   }
 
   function close() {
@@ -182,6 +198,7 @@ limitations under the License.
         }
       }
       files = next;
+      setIcon(files.get('icon.png'));
       show();
     } catch (err) {
       el('error').textContent = err.message;

@@ -172,6 +172,15 @@ s" L=" lt+  0 argv lt+  s" ; case $L in /*) ;; *) L=$PWD/$L ;; esac; " lt+
 tmp" cd /tmp/lugforth-tk-test/src && $L -e lug-turnkey code/main.fs ../run/mygame --bin -e bye </dev/null >/dev/null 2>&1; rm -rf /tmp/lugforth-tk-test/src" lt-sh
 lt-tk s" app level-two" lt-has? s" lug-turnkey: main.fs and app.fs, data named from the current folder" lt-say
 tmp" rm -rf /tmp/lugforth-tk-test" lt-sh
+\ --icon: a PNG from another folder becomes icon.png, and stays where the program names it
+tmp" mkdir -p /tmp/lugforth-tk-test/src /tmp/lugforth-tk-test/run; printf '\211PNG-test' > /tmp/lugforth-tk-test/src/logo.png" lt-sh
+r| s" logo.png" r/o open-file throw pad 8 rot read-file throw pad 1+ swap 1- type cr bye| tmp" /tmp/lugforth-tk-test/src/game.fs" lt-src
+s" L=" lt+  0 argv lt+  s" ; case $L in /*) ;; *) L=$PWD/$L ;; esac; " lt+
+tmp" cd /tmp/lugforth-tk-test/src && $L -e lug-turnkey game.fs ../run/mygame --icon logo.png --bin -e bye </dev/null >/dev/null 2>&1; rm -rf /tmp/lugforth-tk-test/src" lt-sh
+lt-tk s" PNG-tes" lt-has? s" lug-turnkey --icon: the program still has its picture" lt-say
+tmp" unzip -l /tmp/lugforth-tk-test/run/mygame.lug | grep -q ' icon.png$' && echo there > /tmp/lugforth-tk-test/out" lt-sh
+tmp" /tmp/lugforth-tk-test/out" r/o open-file throw dup pad 5 rot read-file throw swap close-file throw pad swap s" there" compare 0= s" lug-turnkey --icon: icon.png is at the root" lt-say
+tmp" rm -rf /tmp/lugforth-tk-test" lt-sh
 lt-fail @ 0= [IF] .( lug_tests: all ok) cr [THEN]
 tmp" rm -f /tmp/lugforth-lug-test.lug /tmp/lugforth-lug-test.out /tmp/lugforth-lug-test.chk" lt+ lt-run
 bye

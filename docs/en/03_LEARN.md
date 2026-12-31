@@ -11,7 +11,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.31.41
+Lugforth v2026.12.31.43
 =:;============>>
 type 'info' for help
  ok
@@ -574,6 +574,14 @@ not). Under Windows the SDL2 DLLs cannot go in the `.lug`: put
 text or sound) beside `mygame.exe`. They are in the Windows zips of the
 releases; `SDL2_image.dll` is not distributed. So a Windows program is
 `mygame.exe`, `mygame.lug` with `lib/` inside, and `SDL2.dll`.
+
+A container can have a picture: a PNG file named `icon.png` at its root
+(`zip mygame.lug icon.png` adds one; a square of 64 to 256 pixels is
+best). The SDL file manager (`filer`) shows it for the selected `.lug`
+or `.zip`, when SDL2_image is there, and the web page `play.html` shows
+it for the container dropped on it. `lug-turnkey` takes it with
+`--icon logo.png`, else from an `icon.png` beside the program. The icons
+of your desktop's file manager do not come from it.
 
 Lugforth can gather the files of a program itself, on Linux (and in
 principle macOS):

@@ -12,7 +12,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite :
 
 ```
-Lugforth v2026.12.31.41
+Lugforth v2026.12.31.43
 =:;============>>
 type 'info' for help
  ok
@@ -602,6 +602,15 @@ du son) à côté de `mon_jeu.exe`. Elles sont dans les zips Windows des
 versions ; `SDL2_image.dll` n'est pas distribuée. Un programme Windows,
 c'est donc `mon_jeu.exe`, `mon_jeu.lug` avec `lib/` dedans, et
 `SDL2.dll`.
+
+Un conteneur peut avoir une image : un fichier PNG nommé `icon.png` à sa
+racine (`zip mon_jeu.lug icon.png` en ajoute une ; un carré de 64 à 256
+pixels convient le mieux). Le gestionnaire de fichiers SDL (`filer`)
+l'affiche pour le `.lug` ou le `.zip` sélectionné, quand SDL2_image est
+présent, et la page web `play.html` pour le conteneur qu'on y dépose.
+`lug-turnkey` la reçoit avec `--icon logo.png`, sinon il prend un
+`icon.png` posé à côté du programme. Les icônes du gestionnaire de
+fichiers de votre bureau ne viennent pas de là.
 
 Lugforth sait réunir lui-même les fichiers d'un programme, sous Linux
 (et en principe macOS) :

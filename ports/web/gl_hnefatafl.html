@@ -52,5 +52,12 @@ limitations under the License.
     }, 300);
   })();
 </script>
+<script type="text/forth">
+also web
+JSWORD: hnefatafl-tall? { -- f }
+  return window.innerHeight > window.innerWidth ? -1 : 0;
+~
+previous
+</script>
 <script type="text/forth" src="gl_hnefatafl.fs"></script>
 <script src="lugforth.js"></script>

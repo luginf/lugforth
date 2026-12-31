@@ -28,6 +28,9 @@
 \ The solids and the text are those of gl_chess.fs. Every word of this file
 \ starts with tf3-, so that none hides a word of the files it includes.
 
+0 value tf3-tall   ( a phone held upright, said by gl_hnefatafl.html: a tall window )
+[defined] hnefatafl-tall? [if] hnefatafl-tall? to tf3-tall [then]
+
 opengl
 include hnefatafl.fs
 include hnefatafl_play.fs
@@ -393,8 +396,18 @@ fvariable tf3-layer
 : tf3-legend ( -- )
    2 to tf3-tsz  $8890b0 tf3-paint
    12 tf3-win-h 44 - s" DRAG TURNS  N NEW  U UNDO  F SIDES  T TWO" tf3-say 2drop
-   12 tf3-win-h 24 - s" 1-5 LEVEL  R RULES  ESC QUIT" tf3-say 2drop ;
+   12 tf3-win-h 24 - s" 1-5 LEVEL  R RULES  + - ZOOM  ESC QUIT" tf3-say 2drop ;
 0 value tf3-showing   \ the rules are on the screen
+100 value tf3-zoom   ( percent: the board alone grows, the letters stay )
+0 value tf3-frames
+: tf3-zoom-by ( n -- )   tf3-zoom + 100 max 250 min to tf3-zoom ;   ( only the matrices change )
+\ the two buttons, at the top right of the picture: a finger has no wheel
+44 constant tf3-button
+: tf3-button-x ( n -- x )   tf3-win-w swap tf3-button 8 + * - ;   ( 1 is the right one )
+: tf3-draw-button {: a n x :}
+   -0.89e tf3-layer sf!  $50506a tf3-paint  x 8 tf3-button tf3-button tf3-text-box
+   -0.9e tf3-layer sf!  4 to tf3-tsz  $f4f1de tf3-paint  x 12 + 16 a n tf3-say 2drop ;
+: tf3-buttons ( -- )   s" -" 2 tf3-button-x tf3-draw-button  s" +" 1 tf3-button-x tf3-draw-button ;
 0 value tf3-line
 : tf3-rules-line ( a n -- )   2>r 24 tf3-line 2r> tf3-say 2drop  18 +to tf3-line ;
 : tf3-rules-page ( -- )
@@ -404,7 +417,7 @@ fvariable tf3-layer
 : tf3-text-mesh ( -- bytes )
    tf3-text-corners to tf3-pen  -0.9e tf3-layer sf!
    0.4e tf3-cnx sf!  0.7e tf3-cny sf!  0.6e tf3-cnz sf!
-   tf3-showing if tf3-rules-page else tf3-status tf3-players tf3-legend then
+   tf3-showing if tf3-rules-page else tf3-status tf3-players  tf3-tall 0= if tf3-legend then  tf3-buttons then
    tf3-pen tf3-text-corners - ;
 
 ( ---- The light: that of gl_scene.fs, and a shine for the black pieces ---- )
@@ -445,7 +458,8 @@ void main() {
 5.5e fconstant tf3-eye
 \ The window may have any shape: the picture keeps its own (720 by 540), as
 \ large as it goes, or the letters would be squeezed (as in gl_ur.fs).
-matrix tf3-fit   matrix tf3-shown
+matrix tf3-fit   matrix tf3-shown   matrix tf3-big   matrix tf3-head
+fvariable tf3-lift   ( how far the letters go up: to the top of a tall window )
 : tf3-fitting ( -- )
    gl-size {: pw ph :}
    tf3-fit m-identity
@@ -456,6 +470,10 @@ matrix tf3-fit   matrix tf3-shown
    then ;
 : tf3-cameras ( -- )
    tf3-fitting
+   tf3-zoom 0= if
+      tf3-frames 1+ to tf3-frames
+      tf3-frames 3 > if gl-size < if 145 else 100 then to tf3-zoom then   ( a phone held upright: larger )
+   then
    projection tf3-win-w tf3-win-h m-perspective
    tf3-yaw sf@ model tf3-turn-y
    tf3-pitch sf@ view-turn tf3-turn-x
@@ -463,7 +481,10 @@ matrix tf3-fit   matrix tf3-shown
    view-move view-turn view m*
    view model seen m*
    projection seen tf3-shown m*
-   tf3-fit tf3-shown mvp m* ;
+   tf3-big m-identity
+   tf3-fit sf@ tf3-zoom ?dup 0= if 100 then s>f 100e f/ f* tf3-big 0 m!
+   tf3-fit 5 sfloats + sf@ tf3-zoom ?dup 0= if 100 then s>f 100e f/ f* tf3-big 5 m!
+   tf3-big tf3-shown mvp m* ;
 
 create tf3-night 4 sfloats allot
 0.063e tf3-night sf!  0.094e tf3-night 4 + sf!  0.19e tf3-night 8 + sf!  1e tf3-night 12 + sf!
@@ -493,7 +514,9 @@ matrix tf3-flat
    tf3-showing 0= if
       tf3-frame-buf tf3-frame-n corners-of  tf3-board-buf tf3-board-n corners-of
    then
-   tf3-flat m-identity  u-mvp tf3-fit gl-matrix  u-model tf3-flat gl-matrix
+   tf3-tall if 1e tf3-fit 5 sfloats + sf@ f- else 0e then tf3-lift sf!
+   tf3-head m-identity  tf3-fit sf@ tf3-head 0 m!  tf3-fit 5 sfloats + sf@ tf3-head 5 m!  tf3-lift sf@ tf3-head 13 m!
+   tf3-flat m-identity  u-mvp tf3-head gl-matrix  u-model tf3-flat gl-matrix
    tf3-text-buf tf3-text-n corners-of ;
 
 ( ---- Finding the square under the pointer ---- )
@@ -517,6 +540,17 @@ create tf3-was 256 allot   tf3-was 256 erase
 : tf3-just ( k -- f )   \ pressed now, not at the last look
    dup pressed? swap 255 and tf3-was + 2dup c@ 0= and >r c! r> ;
 0 value tf3-held   0 value tf3-dragged   0 value tf3-press-x   0 value tf3-press-y   0 value tf3-last-x   0 value tf3-last-y
+: tf3-button-at {: x y | pw ph px py :}   ( mouse -- zoom step, 0 off the buttons )
+   gl-size to ph to pw
+   x s>f 2e f* pw s>f f/ 1e f-  tf3-fit sf@ f/  1e f+ tf3-win-w s>f f* 2e f/ f>s to px
+   y s>f -2e f* ph s>f f/ 1e f+  tf3-lift sf@ f-  tf3-fit 5 sfloats + sf@ f/  fnegate 1e f+ tf3-win-h s>f f* 2e f/ f>s to py
+   py 8 < py 8 tf3-button + >= or if 0 exit then
+   px 2 tf3-button-x >=  px 2 tf3-button-x tf3-button + < and if -25 exit then
+   px 1 tf3-button-x >=  px 1 tf3-button-x tf3-button + < and if 25 exit then
+   0 ;
+: tf3-tap ( -- )
+   tf3-press-x tf3-press-y tf3-button-at ?dup if tf3-zoom-by exit then
+   kbd-off  tf3-press-x tf3-press-y tf3-pick-square click ;
 : tf3-mouse ( -- )
    LEFT-BUTTON pressed? if
       tf3-held 0= if mouse-x dup to tf3-press-x to tf3-last-x  mouse-y dup to tf3-press-y to tf3-last-y  0 to tf3-dragged  -1 to tf3-held then
@@ -528,7 +562,7 @@ create tf3-was 256 allot   tf3-was 256 erase
       mouse-x to tf3-last-x  mouse-y to tf3-last-y
    else
       tf3-held tf3-dragged 0= and if
-         kbd-off  tf3-press-x tf3-press-y tf3-pick-square click
+         tf3-tap
       then
       0 to tf3-held
    then ;
@@ -539,6 +573,9 @@ create tf3-was 256 allot   tf3-was 256 erase
    [char] f tf3-just if change-sides then
    [char] t tf3-just if two-players then
    [char] v tf3-just if tf3-first-view then
+   [char] = tf3-just  [char] + tf3-just  or if 25 tf3-zoom-by then
+   [char] - tf3-just if -25 tf3-zoom-by then
+   wheel ?dup if 10 * tf3-zoom-by then
    6 1 do [char] 0 i + tf3-just if i to level changed then loop
    key-left tf3-just if -1 0 cursor-move then
    key-right tf3-just if 1 0 cursor-move then
@@ -569,9 +606,10 @@ variable tf3-quit
    tf3-thinking if tf3-think-now else computer-turn? if -1 to tf3-thinking  -1 to tf3-dirty then then
    tf3-draw gl-flip ;
 : hnefatafl-3d ( -- )
-   tf3-win-w tf3-win-h gl-screen  s" Hnefatafl in 3D" title
+   tf3-tall if 540 960 else tf3-win-w tf3-win-h then gl-screen  s" Hnefatafl in 3D" title
    tf3-program  0 to tf3-frame-buf  -1 to tf3-dirty
    tf3-first-view  restart  0 tf3-quit !
+   0 to tf3-zoom  0 to tf3-frames   ( chosen once the window has its shape )
    begin tf3-step tf3-quit @ quit? or until
    gl-close ;
 

@@ -3902,3 +3902,27 @@ file, the renamed binary, sources removed), by hand with `lib-needs`, a
 relative `.lug` name and Ur 3D and the roguelike under Xvfb. Not
 tested: macOS; not for Windows yet (the stub is POSIX only). Sounds and
 fonts are read by C and are only warned about.
+
+### icon.png, the picture of a container (2026.12.31.42)
+
+A PNG named `icon.png` at the root of a `.lug` or `.zip`. Read by
+`examples/utils/filer.fs` (selected archive, through `try-image`, not
+`load-image`, which would fall back to an `icon.png` of the current
+folder), by `ports/web/play.html`, written by `lug-turnkey` (`--icon`,
+else beside the program) and by `tools/make_examples_lug.sh` (the
+logo). Not read by `ui_filer.fs`, by the windows of the programs
+(`SDL_SetWindowIcon` is not bound) nor by desktop file managers (that
+takes a `.lug` MIME type and a thumbnailer).
+
+### Hnefatafl on a phone (2026.12.31.43)
+
+`gfx_hnefatafl.fs`: the panel has buttons (new, sides, two or one
+player, undo, level, rules, below or beside); new, sides and players ask
+twice while a game is under way, also by their keys. `p` or the button
+moves the panel under the board; `hnefatafl.html` starts it so on a
+window taller than wide. `gl_hnefatafl.fs`: zoom of the board alone
+(100 to 250 %) by the two buttons, `+` `-` and the wheel; on a tall
+window `gl_hnefatafl.html` asks for a 540 x 960 drawing, zoom 145 and the
+letters at the top. Tested in headless Chrome at 390 x 780 (turn the
+browser cache off, else old `.fs` files are served), not on a phone.
+The 3D page still has no touch buttons for new, undo or rules.

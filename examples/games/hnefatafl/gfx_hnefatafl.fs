@@ -24,6 +24,8 @@
 \   1 to 5  the level    t  two players, or against the computer again
 \   arrows  a cursor on the board, space clicks its square
 \   r  the rules         esc  quit
+\   p  the panel under the board (a phone held upright) or beside it
+\ The panel has buttons for these; new game, sides and players ask twice.
 
 include hnefatafl.fs
 include hnefatafl_play.fs
@@ -32,8 +34,12 @@ gfx
 
 19 constant sq-size
 5 constant board-x   5 constant board-y
-340 constant w   220 constant h
-222 constant panel-x
+\ flat: the panel right of the board; upright (a phone): under it
+0 value tall
+[defined] hnefatafl-tall? [if] hnefatafl-tall? to tall [then]   \ hnefatafl.html
+: w ( -- n )   tall if 219 else 340 then ;
+: h ( -- n )   tall if 376 else 220 then ;
+: panel-x ( -- x )   tall if 6 else 222 then ;
 $d9b77e constant light   $cfa96c constant alt   $8a5a2b constant line-color
 $a5662f constant royal   $f6f669 constant chosen  $b8a83a constant last-color
 $c8553d constant taken-color
@@ -67,11 +73,11 @@ create font35 0 , 9346 , 0 , 0 , 0 , 0 , 0 , 0 , 5265 , 17556 , 0 , 0 ,
 39 32 - cells font35 + 9216 swap !   \ the apostrophe and the comma, for the rules
 44 32 - cells font35 + 20 swap !
 0 value showing      \ the rules are on the screen
-: rules-line ( a n -- )   20 text-y say  7 +to text-y ;
+: rules-line ( a n -- )   tall if 10 else 20 then text-y say  7 +to text-y ;
 : draw-rules ( -- )
    $202028 color cls  1 to tscale  $f4f1de color  10 to text-y
    ['] rules-line tafl-rules
-   $8890b0 color  s" R, ESC OR A CLICK: BACK TO THE GAME" 20 208 say
+   $8890b0 color  s" R, ESC OR A CLICK: BACK TO THE GAME" tall if 10 else 20 then 208 say
    2 to tscale  flip  0 to dirty ;
 
 ( ---- The board ---- )
@@ -118,19 +124,41 @@ create level-text 8 allot
       thinking if s" THINKING" pline else side .side s" TO PLAY" pline then
       0
    endcase ;
+( ---- The buttons of the panel, for a mouse or a finger ---- )
+0 value asking   ( the button that wants a second press, 1 to 3, 0 for none )
+7 constant #buttons
+: columns ( -- n )   tall if 3 else 2 then ;
+: button-w ( -- n )   tall if 68 else 57 then ;
+19 constant button-h
+: button-x ( i -- x )   columns mod button-w 2 + * panel-x +  tall 0= if 2 - then ;
+: button-y ( i -- y )   columns / button-h 3 + * tall if 308 else 126 then + ;
+: button-label ( i -- a n )
+   dup asking 1- = if drop s" SURE?" exit then
+   case
+      0 of s" NEW" endof
+      1 of s" SIDES" endof
+      2 of computer if s" TWO" else s" ONE" then endof
+      3 of s" UNDO" endof
+      4 of s" LEVEL" endof
+      5 of s" RULES" endof
+      6 of tall if s" BESIDE" else s" BELOW" then endof
+      s" " rot
+   endcase ;
+: draw-button ( i -- )
+   $50506a color  dup button-x over button-y button-w button-h box
+   white color  dup button-label  rot dup button-x 4 + swap button-y 5 + say ;
+: draw-buttons ( -- )   #buttons 0 do i draw-button loop ;
 : draw-panel ( -- )
-   $303040 color panel-x 4 - 0 w panel-x - 4 + h box
-   white color  12 to text-y
+   tall if $303040 color 0 218 w h 218 - box  222 to text-y
+   else $303040 color panel-x 4 - 0 w panel-x - 4 + h box  8 to text-y then
+   white color
    computer if s" YOU:" pline computer negate .side else s" TWO PLAYERS" pline then
    s" LEVEL " level-text swap move  [char] 0 level + level-text 6 + c!
-   level-text 7 pline  gap
+   level-text 7 pline  tall 0= if gap then
    $f0e070 color .status
-   moves# if gap $a0c0ff color moves# 1- undo-slot @ move>s pline then
-   1 to tscale  $9090a0 color
-   s" N NEW  U UNDO" panel-x 188 say  s" F SIDES  T TWO" panel-x 196 say
-  
-   s" 1-5 LEVEL  R RULES" panel-x 204 say  s" ESC QUIT" panel-x 212 say
-   2 to tscale ;
+   moves# if $a0c0ff color moves# 1- undo-slot @ move>s pline then
+   draw-buttons ;
+
 : draw-all ( -- )
    $202028 color cls
    121 0 do i draw-square loop
@@ -150,6 +178,29 @@ create level-text 8 allot
 : think-now ( -- )   computer-plays  0 to thinking  -1 to dirty ;
 
 ( ---- Keys and the mouse ---- )
+: open-window ( -- )   w h screen  s" Hnefatafl" title  -1 to dirty ;
+: turn-panel ( -- )   tall 0= to tall  0 to asking  open-window ;
+: do-button ( b -- )   \ the three that end or change the game
+   0 to asking
+   dup 1 = if drop restart exit then
+   dup 2 = if drop change-sides exit then
+   drop two-players ;
+: ask-button ( b -- )   \ a game under way is not lost on one press
+   moves# 0= result 0<> or  over asking = or if do-button exit then
+   to asking  -1 to dirty ;
+: next-level ( -- )   level 5 mod 1+ to level  -1 to dirty ;
+: press-button ( i -- )
+   dup 3 < if 1+ ask-button exit then
+   0 to asking  -1 to dirty
+   dup 3 = if drop take-back exit then
+   dup 4 = if drop next-level exit then
+   dup 5 = if drop -1 to showing exit then
+   drop turn-panel ;
+: inside? ( x y i -- f )
+   {: x y i :}
+   x i button-x >=  x i button-x button-w + < and  y i button-y >= and  y i button-y button-h + < and ;
+: mouse-button ( -- i | -1 )
+   #buttons 0 do mouse-x mouse-y i inside? if i unloop exit then loop -1 ;
 create was 256 allot   was 256 erase
 : just ( k -- f )
    dup pressed? swap 255 and was + 2dup c@ 0= and >r c! r> ;
@@ -158,17 +209,20 @@ create was 256 allot   was 256 erase
    x 0< y 0< or  x sq-size 11 * < 0= or  y sq-size 11 * < 0= or if -1 exit then
    y sq-size / 11 *  x sq-size / + ;
 : handle-keys ( -- )
-   [char] n just if restart then
-   [char] u just if take-back then
-   [char] f just if change-sides then
-   [char] t just if two-players then
+   [char] n just if 1 ask-button then
+   [char] u just if 0 to asking take-back then
+   [char] f just if 2 ask-button then
+   [char] t just if 3 ask-button then
+   [char] p just if turn-panel then
    6 1 do [char] 0 i + just if i to level -1 to dirty then loop
    key-left just if -1 0 cursor-move then
    key-right just if 1 0 cursor-move then
    key-up just if 0 -1 cursor-move then
    key-down just if 0 1 cursor-move then
    32 just if kbd-play then
-   LEFT-BUTTON just if kbd-off mouse-square click then ;
+   LEFT-BUTTON just if
+      kbd-off  mouse-button dup 0< if drop 0 to asking mouse-square click else press-button then
+   then ;
 
 : rules-keys ( -- )   \ all three are looked at, so that none stays pending
    [char] r just  key-esc just or  32 just or  LEFT-BUTTON just or
@@ -187,9 +241,8 @@ create was 256 allot   was 256 erase
 [defined] hnefatafl-no-run [if] [else]
 ms-ticks tafl-seed !
 3 to zoom
-w h screen
-s" Hnefatafl" title
 restart
+open-window
 run
 script-bye
 [then]

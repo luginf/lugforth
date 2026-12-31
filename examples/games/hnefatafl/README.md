@@ -57,3 +57,7 @@ king searched first. The evaluation counts the men, the ways of the king
 to the edge and to the corners, and the attackers against the king.
 `level` is the depth in half moves. Moves are written `d11-d9`: the files
 a to k from the left, the ranks 1 to 11 from the bottom.
+
+On a phone: in the window version the panel goes under the board (button
+BELOW / BESIDE, or `p`) and its buttons replace the keys; in the 3D
+version the `-` and `+` buttons zoom the board.

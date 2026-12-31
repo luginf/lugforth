@@ -66,6 +66,16 @@ z" chdir" 1 sysfunc fl-chdir
 z" remove" 1 sysfunc fl-remove
 z" system" 1 sysfunc fl-system
 
+( ---- The picture of a container: its icon.png, shown for the selected .lug or .zip ---- )
+defer fm-load ( a n -- img or 0 )
+:noname ( a n -- img ) 2drop 0 ; is fm-load
+: fm-load-images ( -- )   \ with SDL2_image; without it the file manager goes without pictures
+   get-current >r get-order
+   s" gfx-image" ['] evaluate catch if 2drop then
+   set-order r> set-current ;
+fm-load-images
+[defined] try-image [if] ' try-image is fm-load [then]
+
 ( ---- The list: records of 64 bytes, byte 0 = 1 for a folder, then the name, zero-ended ---- )
 512 constant max-ent
 64 constant ent-size
@@ -210,6 +220,24 @@ create fl-cmd 200 allot   0 value cmd-n
   nent fl-top - rows-shown min 0 max 0 ?do
     fl-top i + top-h i row-h * + draw-row
   loop ;
+create icon-of 400 allot   0 value icon-of-n   0 value icon-img   0 value icon-ren
+: icon-drop ( -- )
+  icon-img icon-ren renderer = and if icon-img SDL_DestroyTexture drop then  0 to icon-img ;
+: icon-for ( a n -- )   \ the picture of the container a n, read once while it stays selected
+  2dup icon-of icon-of-n compare 0=  icon-ren renderer = and if 2drop exit then
+  icon-drop  renderer to icon-ren
+  399 min dup to icon-of-n  icon-of swap cmove
+  icon-of icon-of-n s" icon.png" fo-join fm-load to icon-img ;
+: icon-at ( x y -- )
+   $101020 color  over 4 - over 4 - 72 72 box
+   64 64 rect rect-at!  renderer icon-img 0 rect SDL_RenderCopy drop ;
+: draw-icon ( -- )   \ bottom right of the panel with the keyboard
+  nent 0= if exit then
+  fl-sel ent-name z>s fo-lug? 0= if exit then
+  cwd z>s fl-sel ent-name z>s fo-join icon-for
+  icon-img 0= if exit then
+  panels 2 = side 0= and if fl-w 2/ else fl-w then 72 -
+  fl-h row-h 2* - 72 -  icon-at ;
 : fl-draw ( -- )
   panels 2 = if fl-w 2/ else fl-w then to pw
   $202030 color 0 0 fl-w fl-h box
@@ -236,7 +264,8 @@ create fl-cmd 200 allot   0 value cmd-n
   pending if red color 8 fl-h row-h 2* - 4 + s" Delete the selected one (a folder with all it holds)? Y to confirm, any other key cancels" text
   else
     white color 8 fl-h row-h 2* - 4 + msg msg-n text
-  then ;
+  then
+  draw-icon ;
 
 : open-sel ( -- )
   fl-sel ent-dir? if fl-sel ent-name go-dir exit then
@@ -252,7 +281,7 @@ create src-buf 800 allot   0 value src-n   create dst-buf 800 allot   0 value ds
   cwd z>s sel-name fo-join 799 min dup to src-n src-buf swap cmove
   panels 2 = if o-cwd z>s sel-name fo-join 799 min dup to dst-n dst-buf swap cmove then ;
 : rescan-both ( -- )
-  fl-scan fl-clamp
+  0 to icon-of-n  fl-scan fl-clamp
   panels 2 = if exch go-cwd fl-scan fl-clamp exch go-cwd then ;
 : op-ok? ( -- f )   \ something chosen, and for a copy or a move the other panel
   fl-sel 0> 0= if s" Choose a file or a folder first" say 0 exit then -1 ;
