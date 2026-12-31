@@ -35,6 +35,7 @@
 \                                   the lines `( logo: ...` and `( end of the logo )`
 \   examples/utils/ui_desktop.fs    the logo of the bar (56x40, the same as logo_name.png),
 \                                   between `( logo: ...` and `( end of the logo )`
+\   examples/menu_gfx.fs            the same rows, for the menu of the examples
 \   ports/web/platform.fs           the logo of `info` in the web terminal (the PNG of
 \                                   96 in base 64), between `// logo: ...` and
 \                                   `// end of the logo`
@@ -302,6 +303,9 @@ create mark1 64 allot   create mark2 64 allot
 : desktop-bits ( -- )
   s" ( logo: tools/make_logos" s" ( end of the logo )" marks
   s" examples/utils/ui_desktop.fs" ['] crop-rows, section-file ;
+: launcher-bits ( -- )
+  s" ( logo: tools/make_logos" s" ( end of the logo )" marks
+  s" examples/menu_gfx.fs" ['] crop-rows, section-file ;
 : console-bits ( -- )
   s" ( logo: tools/make_logos" s" ( end of the logo )" marks
   s" ports/posix/sdl2_console.fs" ['] bits-rows, section-file ;
@@ -426,7 +430,7 @@ create polys 256 cells allot   0 value polys-n
   3 432 s" ports/android/app/res/drawable-xxxhdpi/ic_launcher_monochrome.png" mono-file
   s" docs/images/eforth.ico" ico-file
   console-bits
-  desktop-bits
+  desktop-bits  launcher-bits
   web-logo-file
   hvif-file
   close-screen ;

@@ -45,10 +45,65 @@ create note 80 allot   variable note-len
    top-e in-group rows - 0 max min to top-e ;
 
 : say ( x y a n rgb -- )   color 2 small-type ;
+
+( ---- The logo, the name and the sign, as in the menu bar of lugforth --gui ---- )
+: hex-row ( "hex" -- )   \ the next word, in hex, two digits a byte
+   parse-name  base @ >r hex
+   0 ?do  dup i + 2 0 0 2swap >number 2drop drop c,  2 +loop drop  r> base ! ;
+create logo-bits
+( logo: tools/make_logos.fs writes these rows from docs/images/lugforth_logo.png, 56 by 40 )
+hex-row E0000000000030
+hex-row 00000000012038
+hex-row 00F4BFFFFC901C
+hex-row 0000000000480E
+hex-row 00F4BFFFFC9007
+hex-row 00010000012003
+hex-row 00000000000001
+hex-row 00000000000000
+hex-row 00000000000000
+hex-row 00FE0000000000
+hex-row 007C0000000000
+hex-row 00380000000000
+hex-row 0038000007E000
+hex-row 003807CF8CF800
+hex-row 00380387187000
+hex-row 00380187187000
+hex-row 00380187187000
+hex-row 003809870CE000
+hex-row 003819870FC000
+hex-row 007C718F180000
+hex-row 00FFF0FB9FE000
+hex-row 00000000183000
+hex-row 00000000301000
+hex-row 00000000383000
+hex-row 00000000387000
+hex-row 7FF000001FC000
+hex-row 3C380000000000
+hex-row 1C180000043C00
+hex-row 1C0000000C1C00
+hex-row 1C40F07B3F9C00
+hex-row 1CC39C3F9C1DC0
+hex-row 1FC70E389C1EE0
+hex-row 1C4E07381C1C70
+hex-row 1C0E07381C1C70
+hex-row 1C0E07381C1C70
+hex-row 1C070E381CDC70
+hex-row 3C039C381F9CF0
+hex-row 7E00F07E0F3EF8
+hex-row 00000000000000
+hex-row 00000000000000
+( end of the logo )
+: logo-bit? ( x y -- f )   7 * over 3 rshift + logo-bits + c@  swap 7 and 7 swap - rshift 1 and ;
+: draw-logo ( x y -- )   \ 56 by 40, a square of 1 for each black pixel
+   $ffffff color
+   40 0 do  56 0 do
+      i j logo-bit? if over i + over j + 1 1 box then
+   loop loop 2drop ;
 : button ( x a n -- )   2>r  dup $2d4a6a color 14 108 36 box  12 + 25 2r> $ffffff say ;
 : draw-head ( -- )
    $1b2b3c color 0 0 mw 62 box
-   20 25 editing if s" EDIT THE LIST" else s" LUGFORTH EXAMPLES" then $ffd060 say
+   18 11 draw-logo
+   92 25 editing if s" EDIT THE LIST" else s" EXAMPLES" then $ffd060 say
    700 editing if s"  DONE" else s"  EDIT" then button   820 s"  QUIT" button ;
 : draw-groups ( -- )
    #groups @ rows min 0 ?do
