@@ -27,6 +27,10 @@
    s" sdl2-abc" ['] evaluate with-layers ;
 : gfx-abc ( -- ) sdl2-abc ;   \ the same, under the name of gfx
 
+\ A program and its files into one container: lug-turnkey game.fs my_game
+: lug-turnkey ( "program" "name" [ "file" ... ] -- )
+   s" turnkey.fs" lib-include  s" lug-turnkey" lib-again ;
+
 \ The X11 words and the window of the generic graphics interface (vocabulary graphics)
 : x11 ( -- )   \ the bindings of Xlib (vocabulary x11)
    s" x11.fs" lib-include  s" x11" lib-again ;

@@ -12,7 +12,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite :
 
 ```
-Lugforth v2026.12.31.38
+Lugforth v2026.12.31.39
 =:;============>>
 type 'info' for help
  ok
@@ -602,6 +602,32 @@ du son) à côté de `mon_jeu.exe`. Elles sont dans les zips Windows des
 versions ; `SDL2_image.dll` n'est pas distribuée. Un programme Windows,
 c'est donc `mon_jeu.exe`, `mon_jeu.lug` avec `lib/` dedans, et
 `SDL2.dll`.
+
+Lugforth sait réunir lui-même les fichiers d'un programme, sous Linux
+(et en principe macOS) :
+
+```
+lugforth -e lug-turnkey jeu.fs mon_jeu --bin -e bye
+```
+
+La commande fabrique `mon_jeu.lug` et, avec `--bin`, une copie de
+lugforth nommée `mon_jeu`. Les sources sont lues sans être exécutées :
+`include`, `needs`, `lib-needs`, les bibliothèques derrière des mots
+comme `opengl`, et chaque chaîne `s"` qui nomme un fichier présent. Un
+nom construit pendant l'exécution (`level` suivi d'un numéro) échappe à
+cette lecture : ajoutez les fichiers ou les dossiers après le nom, comme
+dans `lug-turnkey jeu.fs mon_jeu niveaux/`.
+
+Les fichiers gardent leurs places sous le dossier qu'ils partagent, et
+un `main.fs` lance le programme. Les données sont ensuite trouvées dans
+le conteneur quand elles sont ouvertes en lecture par un nom relatif que
+le disque n'a pas ; les sauvegardes vont sur le disque comme avant. Les
+sons, musiques, banques de sons et polices sont lus par des
+bibliothèques en C qui ne voient pas dans un conteneur : livrez-les à
+côté du programme, comme les bibliothèques natives (SDL2,
+`liblugiup.so` pour les mots `ui`). Lisez la liste et les avertissements
+que la commande affiche, puis essayez le résultat depuis un autre
+dossier.
 
 Les gestionnaires de fichiers des exemples (`examples/utils/filer.fs`,
 `ui_filer.fs`, et la fenêtre « Files » du bureau) montrent un `.lug`

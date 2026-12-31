@@ -107,7 +107,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.31.38
+Lugforth v2026.12.31.39
 =:;============>>
 type 'info' for help
  ok
@@ -670,6 +670,29 @@ not). Under Windows the SDL2 DLLs cannot go in the `.lug`: put
 text or sound) beside `mygame.exe`. They are in the Windows zips of the
 releases; `SDL2_image.dll` is not distributed. So a Windows program is
 `mygame.exe`, `mygame.lug` with `lib/` inside, and `SDL2.dll`.
+
+Lugforth can gather the files of a program itself, on Linux (and in
+principle macOS):
+
+```
+lugforth -e lug-turnkey game.fs mygame --bin -e bye
+```
+
+This makes `mygame.lug` and, with `--bin`, a copy of lugforth named
+`mygame`. The sources are read, not run: `include`, `needs`,
+`lib-needs`, the libraries behind words such as `opengl`, and each
+`s"` string that names a file that is there. A name built while the
+program runs (`level` and a number) cannot be seen: add the files or
+folders after the name, as in `lug-turnkey game.fs mygame levels/`.
+
+The files keep their places below the folder they share, and a `main.fs`
+starts the program. The data is then found inside the container when it
+is opened for reading by a relative name and the disk has no such file;
+saved games go to the disk as before. Sounds, music, soundfonts and
+fonts are read by C libraries that cannot look into a container: ship
+them beside the program, as well as the native libraries (SDL2,
+`liblugiup.so` for the `ui` words). Read the list and the warnings the
+command prints, then try the result from another folder.
 
 The file managers of the examples (`examples/utils/filer.fs`,
 `ui_filer.fs`, and the Files window of the desktop) show a `.lug` as a
@@ -3575,7 +3598,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 
 ## The `forth` vocabulary
 
-653 words. 61 are described by the reference pages, 184 by the notes, 210 are standard words the project leaves to the standard, 192 have only a stack comment or binding, 6 have no description yet.
+654 words. 61 are described by the reference pages, 185 by the notes, 210 are standard words the project leaves to the standard, 192 have only a stack comment or binding, 6 have no description yet.
 
 
 ### Arguments
@@ -4285,6 +4308,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `lib-path` | `( a n -- a2 n2 )` | The whole path of the file a n of lib/, the libraries that are not built in, from any folder: $LUGFORTH_LIB, beside lugforth, ../../lib (the source tree), ../share/lugforth/lib, ../data/lugforth/lib (Haiku), $LUGFORTH_EXAMPLES/../lib. Throws when it is nowhere. | P - | apps |
 | `line` | `( x1 y1 x2 y2 -- )` | Draws a line in the current color. Typed at the web prompt before `graphic`, it opens the drawing area first. | - W |  |
 | `lineto` | `( x y -- )` | A line from the end of the last `line`, `lineto` or `plot` to x y (gfx short words). See docs/en/09_GFX-words.md. | - W |  |
+| `lug-turnkey` | `( "program" "name" [ "file" ... ] -- )` | Packs a program and the files its sources name into name.lug, with `--bin` also a copy of lugforth named name (lib/turnkey.fs, Linux): `lug-turnkey game.fs mygame levels/ --bin`. | P - | apps |
 | `lugforth` | `( -- )` | The layer of the extensions of Lugforth and uEforth (vocabulary): `also lugforth` adds it to the search order, `layers-all` turns every layer on. See the Layers section of the manual. | P W | forth |
 | `lugforth-builtins` |  | The fork that holds the primitives of C that are not standard (`sp@ -rot >link`...), in the layer lugforth. | P W | lugforth |
 | `magenta` | `( -- $rrggbb )` | The color magenta, $ff00ff: `magenta color`. | - W |  |
@@ -4813,6 +4837,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lib-at?` | `( a n b m -- f )` | the name in the folder a n followed by b m: does it open? | P |
 | `lib-buf` |  |  | P |
 | `lib-buf#` |  |  | P |
+| `lib-chmod` |  | C function `chmod`, 2 arguments. | P |
 | `lib-current` |  |  | P |
 | `lib-dot?` | `( a n -- f )` |  | P |
 | `lib-env` | `( z -- a n )` | a variable of the environment, 0 0 when it is not set | P |
@@ -4863,7 +4888,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lug-list` | `( c cn d dn -- a n f )` |  | P |
 | `lug-main` |  |  | P |
 | `lug-put` | `( d dn  e en  c cn -- )` | the text d dn becomes the entry e en of the container c cn | P |
-| `lug?` | `( a n -- f )` | the name ends with .lug | P |
+| `lug?` | `( a n -- f )` | the name ends with .lug or .zip | P |
 | `lup` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `m-neg` |  |  | P |
 | `m-rem` |  |  | P |
@@ -5063,13 +5088,21 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-create-file` | `( a n fam -- fh ior )` |  | P |
 | `vfs-cwd` |  | the current folder inside a container (cd name.lug): a relative path is then made whole before it is used | P |
 | `vfs-cwd#` |  |  | P |
+| `vfs-data` |  | Folders of a container where a file only read is looked for when the disk has none of that relative name: the main.fs that lug-turnkey writes names them (two at most), so that the data of a program packed with it is found. None, the usual case: nothing is looked for. Writes go to the disk as before. | P |
+| `vfs-data#` |  |  | P |
+| `vfs-data-at` | `( i -- a )` |  | P |
+| `vfs-data-in` |  |  | P |
+| `vfs-data-n` |  |  | P |
+| `vfs-data-set` |  |  | P |
 | `vfs-del` |  |  | P |
 | `vfs-delete-file` | `( a n -- ior )` |  | P |
 | `vfs-dir-slash` |  |  | P |
 | `vfs-dir?` | `( dh -- f )` |  | P |
 | `vfs-dirs` |  | folders: open-dir on name.lug or name.lug/folder lists the entries one level down (and . and ..) cells of a folder handle: 0 next, 1 the names (one per line), 2 their size, 3 the place of the next one, 4 the last one was a folder | P |
+| `vfs-dn` |  |  | P |
 | `vfs-drive?` | `( a n -- f )` | C: alone, on Windows | P |
 | `vfs-en` | `( r -- a )` |  | P |
+| `vfs-ext?` | `( a -- f )` | the four characters at a are .lug or .zip, in any case | P |
 | `vfs-f` |  |  | P |
 | `vfs-file-position` | `( fh -- ud ior )` |  | P |
 | `vfs-file-size` | `( fh -- ud ior )` |  | P |
@@ -5099,6 +5132,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-no-del` | `( e en c cn -- f )` |  | P |
 | `vfs-no-get` | `( c cn e en -- a n f )` |  | P |
 | `vfs-no-list` | `( c cn d dn -- a n f )` |  | P |
+| `vfs-no-private` | `( a n -- )` |  | P |
 | `vfs-no-put` | `( d dn e en c cn -- )` |  | P |
 | `vfs-normalize` | `( a n -- a2 n2 )` | an absolute path without . .. and doubled slashes, in vfs-out | P |
 | `vfs-old` |  |  | P |
@@ -5111,6 +5145,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-path?` | `( a n -- f )` |  | P |
 | `vfs-pop` | `( -- )` | the last component of vfs-out goes, with its slash; a drive stays | P |
 | `vfs-pos` | `( r -- a )` |  | P |
+| `vfs-private` |  |  | P |
 | `vfs-prog` |  |  | P |
 | `vfs-prog#` |  |  | P |
 | `vfs-prog$` | `( -- a n )` |  | P |
@@ -5142,6 +5177,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `vfs-t` |  |  | P |
 | `vfs-tmp-a` |  |  | P |
 | `vfs-tmp-b` |  |  | P |
+| `vfs-try-data` | `( a n fam -- fh ior )` |  | P |
+| `vfs-try-in` | `( a n fam i -- fh ior )` |  | P |
 | `vfs-unlink` | `( r -- )` |  | P |
 | `vfs-unlink-dir` | `( r -- )` |  | P |
 | `vfs-write` | `( a n r -- ior )` |  | P |
@@ -5175,19 +5212,23 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `xt-hide` | `( xt -- )` |  | P |
 | `xt-transfer` | `( xt -- )` |  | P |
 | `YIELD` |  | Primitive defined in C. | P |
-| `zl-add` | `( a n -- )` |  | P |
+| `zl-add` |  |  | P |
 | `zl-buf` |  |  | P |
 | `zl-c` |  |  | P |
 | `zl-child` | `( ra rl -- )` | the first part of what follows the folder name | P |
 | `zl-eol` | `( a -- n )` |  | P |
 | `zl-found` |  |  | P |
-| `zl-has?` | `( a n -- f )` | the name is already a line of the buffer | P |
+| `zl-hash` | `( a n -- h )` |  | P |
+| `zl-line?` | `( a n o -- f )` | the line at o of the buffer is the name a n | P |
+| `zl-mask` |  |  | P |
 | `zl-n` |  |  | P |
 | `zl-nm` |  |  | P |
 | `zl-p` |  |  | P |
 | `zl-pbuf` |  |  | P |
 | `zl-pre` |  | the names of a folder: one level down, each once, a line each; . and .. first | P |
 | `zl-rec` | `( rec -- )` |  | P |
+| `zl-tab` |  | for each name, its place in the buffer + 1 | P |
+| `zl-table` | `( names -- )` | room for twice as many | P |
 | `zp-base` |  |  | P |
 | `zp-cd` |  |  | P |
 | `zp-cd#` |  |  | P |
@@ -5216,11 +5257,16 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `zp-u16` | `( a -- n )` |  | P |
 | `zp-u32` | `( a -- n )` |  | P |
 | `zplace` | `( a n -- )` |  | P |
+| `zw-bak` |  | The archive is rewritten where it is (its permissions and links stay). Its old bytes are first kept beside it, in name.saving, which is removed once the new file is written. The copy is made as name.saving~ and renamed when complete, so that a name.saving is always the whole archive. One already there is what a write that was cut left: it is never written over. | P |
+| `zw-bak#` |  |  | P |
+| `zw-bak$` | `( -- a n )` |  | P |
 | `zw-buf` |  |  | P |
 | `zw-c` |  |  | P |
 | `zw-cdn` |  |  | P |
+| `zw-chunk` |  |  | P |
 | `zw-clean` | `( -- )` |  | P |
 | `zw-compact` | `( -- )` | the new file begins with what lay before the zip, then the entries kept one after the other: no dead space | P |
+| `zw-copy` | `( -- )` |  | P |
 | `zw-copy-cd` | `( -- )` | the records of the old directory but the one of the new name | P |
 | `zw-copy-entry` | `( rec -- )` | the local header, the name and the data of an entry kept, to the new file; its place in the directory follows | P |
 | `zw-crc` |  |  | P |
@@ -5233,12 +5279,17 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `zw-h` |  |  | P |
 | `zw-img` |  |  | P |
 | `zw-ip` |  |  | P |
+| `zw-keep` | `( -- )` |  | P |
 | `zw-local` | `( -- )` | the local header, the name and the data, in zw-out | P |
 | `zw-n` |  |  | P |
 | `zw-old` |  |  | P |
 | `zw-out` |  |  | P |
 | `zw-outn` | `( -- n )` |  | P |
+| `zw-over` | `( -- )` |  | P |
+| `zw-part$` | `( -- a n )` |  | P |
+| `zw-plain?` | `( rec -- f )` | not encrypted, not zip64: what a new directory can keep | P |
 | `zw-pos` |  |  | P |
+| `zw-pour` | `( in out -- )` | all of in, read from the disk: the bytes in memory have been patched | P |
 | `zw-r` |  |  | P |
 | `zw-rec-len` | `( rec -- n )` |  | P |
 | `zw-record` | `( -- )` | the directory record of the new entry, after the old ones | P |
@@ -5246,6 +5297,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `zw-t` |  |  | P |
 | `zw-u16!` | `( n a -- )` |  | P |
 | `zw-u32!` | `( n a -- )` |  | P |
+| `zw-unstream` | `( -- )` | an entry written as a stream has its crc and sizes after the data, which is | P |
+| `zw-writable?` | `( -- f )` | the open zip can be written again without losing anything of its entries | P |
 | `zw-write` | `( -- )` | the new file: the kept entries, the new one, the directory, the end record | P |
 | `{:uninit` | `( "names" -- )` |  | P |
 | `}?` | `( a n -- )` |  | P |
@@ -5865,6 +5918,7 @@ Words that run at the same time on several cores, and their messages (`lib/pthre
 | `upload-start` | `( filename n )` | JavaScript function of the web page. | W |
 | `upload-success?` | `( -- f )` | JavaScript function of the web page. | W |
 | `viewport@` | `( -- w h )` | JavaScript function of the web page. | W |
+| `web-fetch-end` | `(  )` | JavaScript function of the web page. | W |
 | `web-fetch-start` | `( a n )` | JavaScript function of the web page. | W |
 | `web-fetched-copy` | `( a )` | JavaScript function of the web page. | W |
 | `web-fetched-length` | `( -- n )` | JavaScript function of the web page. | W |

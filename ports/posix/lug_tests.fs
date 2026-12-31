@@ -148,6 +148,30 @@ s" lib-needs zz_own .( lib) lt-own-lib . cr bye" s" main.fs" tmp" /tmp/lugforth-
 s" ../mygame" s" lib55" s" lib/ inside the container of the program" lt-own
 s" cd .. && ./lugforth mygame.lug" s" lib55" s" also with the container given by a relative name" lt-own
 tmp" rm -rf /tmp/lugforth-own-test" lt-sh
+\ lug-turnkey (lib/turnkey.fs): a small project packed with the program of the test, its sources
+\ removed, then run from another folder
+tmp" rm -rf /tmp/lugforth-tk-test; mkdir -p /tmp/lugforth-tk-test/src/game /tmp/lugforth-tk-test/src/shared /tmp/lugforth-tk-test/run" lt-sh
+: lt-src ( text tn name nn -- )   w/o create-file throw lt-file ;
+s" : lt-hi .( shared ) ;" tmp" /tmp/lugforth-tk-test/src/shared/hi.fs" lt-src
+r| include ../shared/hi.fs lt-hi s" level.txt" r/o open-file throw pad 9 rot read-file throw pad swap type cr bye| tmp" /tmp/lugforth-tk-test/src/game/game.fs" lt-src
+s" level-one" tmp" /tmp/lugforth-tk-test/src/game/level.txt" lt-src
+s" L=" lt+  0 argv lt+  s" ; case $L in /*) ;; *) L=$PWD/$L ;; esac; " lt+
+tmp" cd /tmp/lugforth-tk-test/src/game && $L -e lug-turnkey game.fs ../../run/mygame --bin </dev/null >/dev/null 2>&1; rm -rf /tmp/lugforth-tk-test/src" lt-sh
+: lt-tk ( -- a n )   \ what the packed program prints
+   tmp" cd /tmp/lugforth-tk-test && run/mygame </dev/null >out 2>&1" lt-sh
+   tmp" /tmp/lugforth-tk-test/out" r/o open-file throw >r
+   here 4000 r@ read-file throw  r> close-file throw  here swap ;
+lt-tk s" shared level-one" lt-has? s" lug-turnkey packs the includes and the data files" lt-say
+tmp" rm -rf /tmp/lugforth-tk-test" lt-sh
+\ a program named main.fs that includes app.fs, run from the folder above, its data named from there
+tmp" mkdir -p /tmp/lugforth-tk-test/src/code /tmp/lugforth-tk-test/src/data /tmp/lugforth-tk-test/run" lt-sh
+r| include app.fs lt-app s" data/level.txt" r/o open-file throw pad 9 rot read-file throw pad swap type cr bye| tmp" /tmp/lugforth-tk-test/src/code/main.fs" lt-src
+s" : lt-app .( app ) ;" tmp" /tmp/lugforth-tk-test/src/code/app.fs" lt-src
+s" level-two" tmp" /tmp/lugforth-tk-test/src/data/level.txt" lt-src
+s" L=" lt+  0 argv lt+  s" ; case $L in /*) ;; *) L=$PWD/$L ;; esac; " lt+
+tmp" cd /tmp/lugforth-tk-test/src && $L -e lug-turnkey code/main.fs ../run/mygame --bin -e bye </dev/null >/dev/null 2>&1; rm -rf /tmp/lugforth-tk-test/src" lt-sh
+lt-tk s" app level-two" lt-has? s" lug-turnkey: main.fs and app.fs, data named from the current folder" lt-say
+tmp" rm -rf /tmp/lugforth-tk-test" lt-sh
 lt-fail @ 0= [IF] .( lug_tests: all ok) cr [THEN]
 tmp" rm -f /tmp/lugforth-lug-test.lug /tmp/lugforth-lug-test.out /tmp/lugforth-lug-test.chk" lt+ lt-run
 bye

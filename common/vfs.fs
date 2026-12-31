@@ -202,10 +202,39 @@ create vfs-bs-a 4200 allot   create vfs-bs-b 4200 allot   variable vfs-bs-flip  
    swap 2dup 2>r cmove 2r>  2dup vfs-bs-turn ;
 : vfs-abs ( a n -- a2 n2 )   vfs-abs-cwd vfs-slashes ;
 
+\ Folders of a container where a file only read is looked for when the disk has none of that
+\ relative name: the main.fs that lug-turnkey writes names them (two at most), so that the data of
+\ a program packed with it is found. None, the usual case: nothing is looked for. Writes go to the
+\ disk as before.
+create vfs-data 8400 allot   create vfs-data# 2 cells allot   variable vfs-data-n
+create vfs-dn 8500 allot
+: vfs-data-at ( i -- a )   4200 * vfs-data + ;
+: vfs-data-set { a n d }
+   vfs-prog d vfs-prog# @ cmove   a d vfs-prog# @ + n cmove
+   n vfs-prog# @ +  n 0> if [char] / over d + c! 1+ then
+   vfs-data# vfs-data-n @ cells + !   1 vfs-data-n +! ;
+: vfs-data-in { a n }   ( the folder a n of the container of the program, "" for its root )
+   vfs-prog$ nip 0=  vfs-data-n @ 2 < 0= or  n vfs-prog# @ + 4190 > or if exit then
+   a n vfs-data-n @ vfs-data-at vfs-data-set ;
+: vfs-try-in { a n fam i -- fh ior }
+   i vfs-data-at vfs-dn  vfs-data# i cells + @ cmove
+   a vfs-dn vfs-data# i cells + @ + n cmove
+   vfs-dn  vfs-data# i cells + @ n +  vfs-normalize vfs-split 0= if 0 -37 exit then
+   fam vfs-open ;
+: vfs-try-data { a n fam -- fh ior }
+   vfs-data-n @ 0=  fam r/o <> or  n 0= or  n 4000 > or  if 0 -37 exit then
+   a n vfs-absolute? if 0 -37 exit then
+   a n fam 0 vfs-try-in  dup 0= if exit then
+   vfs-data-n @ 2 < if exit then
+   2drop a n fam 1 vfs-try-in ;
+
 forth definitions internals
 
-: open-file ( a n fam -- fh ior )
-   >r vfs-abs 2dup vfs-split if 2>r 2>r 2drop 2r> 2r> r> vfs-open exit then r> vfs-open-file ;
+: open-file { a n fam -- fh ior }
+   a n vfs-abs to n to a
+   a n vfs-split if fam vfs-open exit then
+   a n fam vfs-open-file dup 0= if exit then
+   a n fam vfs-try-data dup 0= if 2swap 2drop else 2drop then ;
 : create-file ( a n fam -- fh ior )
    >r vfs-abs 2dup vfs-split if 2>r 2>r 2drop 2r> 2r> r> drop vfs-create exit then r> vfs-create-file ;
 : close-file ( fh -- ior )   dup vfs? if vfs-close else vfs-close-file then ;

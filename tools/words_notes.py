@@ -201,6 +201,7 @@ NOTES = {
   'tic80-lib': ('( -- )', 'Reads lib/tic80.fs, the words of TIC-80, the first time `gfx-tic80` runs (common/tic80.fs).'),
   'lib-include': ('( a n -- )', 'Includes the file a n of lib/ once (what `lib-needs` does with a parsed name): from a folder, else from the zip glued to lugforth (lugforth-full) or lugforth-lib.zip beside it.'),
   'lib-path': ('( a n -- a2 n2 )', 'The whole path of the file a n of lib/, the libraries that are not built in, from any folder: $LUGFORTH_LIB, beside lugforth, ../../lib (the source tree), ../share/lugforth/lib, ../data/lugforth/lib (Haiku), $LUGFORTH_EXAMPLES/../lib. Throws when it is nowhere.'),
+  'lug-turnkey': ('( "program" "name" [ "file" ... ] -- )', 'Packs a program and the files its sources name into name.lug, with `--bin` also a copy of lugforth named name (lib/turnkey.fs, Linux): `lug-turnkey game.fs mygame levels/ --bin`.'),
   'lib-needs': ('( "name" -- )', 'Includes the file of lib/ once, as needs does, from any folder: `lib-needs httpd.fs`, `lib-needs pthreads.fs`.'),
   'tic80-eval': ('( a n -- )', 'Evaluates a string with every layer on (`with-layers`): how `gfx-tic80` compiles its source.'),
   'tic80-loaded': ('( -- f )', 'True once `gfx-tic80` has compiled its words.'),

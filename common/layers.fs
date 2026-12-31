@@ -76,7 +76,7 @@ apps definitions
 layer{
   writhdeck ed gfx sdl2 sdl2-image gfx-image sdl2-ttf gfx-font sdl2-mixer
   gfx-sound sdl2-abc gfx-abc gfx-tic80 x11 blocks-editor
-  visual asm graphics ui opengl lib-needs lib-include lib-path lib-again
+  visual asm graphics ui opengl lib-needs lib-include lib-path lib-again lug-turnkey
 }layer
 
 lugforth definitions

@@ -11,6 +11,7 @@ telnetd.fs
 termux_api.fs
 termux_gui.fs
 tic80.fs
+turnkey.fs
 visual.fs
 web_interface.fs
 writhdeck.fs

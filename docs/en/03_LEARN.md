@@ -11,7 +11,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2026.12.31.38
+Lugforth v2026.12.31.39
 =:;============>>
 type 'info' for help
  ok
@@ -574,6 +574,29 @@ not). Under Windows the SDL2 DLLs cannot go in the `.lug`: put
 text or sound) beside `mygame.exe`. They are in the Windows zips of the
 releases; `SDL2_image.dll` is not distributed. So a Windows program is
 `mygame.exe`, `mygame.lug` with `lib/` inside, and `SDL2.dll`.
+
+Lugforth can gather the files of a program itself, on Linux (and in
+principle macOS):
+
+```
+lugforth -e lug-turnkey game.fs mygame --bin -e bye
+```
+
+This makes `mygame.lug` and, with `--bin`, a copy of lugforth named
+`mygame`. The sources are read, not run: `include`, `needs`,
+`lib-needs`, the libraries behind words such as `opengl`, and each
+`s"` string that names a file that is there. A name built while the
+program runs (`level` and a number) cannot be seen: add the files or
+folders after the name, as in `lug-turnkey game.fs mygame levels/`.
+
+The files keep their places below the folder they share, and a `main.fs`
+starts the program. The data is then found inside the container when it
+is opened for reading by a relative name and the disk has no such file;
+saved games go to the disk as before. Sounds, music, soundfonts and
+fonts are read by C libraries that cannot look into a container: ship
+them beside the program, as well as the native libraries (SDL2,
+`liblugiup.so` for the `ui` words). Read the list and the warnings the
+command prints, then try the result from another folder.
 
 The file managers of the examples (`examples/utils/filer.fs`,
 `ui_filer.fs`, and the Files window of the desktop) show a `.lug` as a

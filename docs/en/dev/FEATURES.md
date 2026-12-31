@@ -3874,3 +3874,31 @@ serves every mesh: a browser gives Forth 4 MB in all. The black pieces shine (a 
 `tf3-program` of the game; a normal twice as long marks a polished corner)
 (.35).
 Not done: web pages, the exit forts of Copenhagen. Tried under Xvfb only.
+
+### lug-turnkey (2026.12.31.39)
+
+`lug-turnkey program.fs name [files] [--bin]` (`lib/turnkey.fs`, a stub
+in `ports/posix/lib_stubs.fs`) packs a program into `name.lug`. It
+reads the sources, it does not run them; both branches of an `[if]` are
+read. The entries keep their places below the common folder of the
+project files, the files of `lib/` go in `lib/`, a generated `main.fs`
+starts the program and `turnkey.txt` lists what went in. An existing
+`name.lug` without `turnkey.txt` is not replaced; `--bin` does not
+overwrite a file that is not an ELF or Mach-O program.
+
+For the data, `common/vfs.fs` has `vfs-data-in`: a file opened `r/o`
+by a relative name that the disk does not have is looked for in the
+folders of the container named with it, two at most: the folder of the
+program and, when data was found or given from the current folder, that
+one (the common folder then covers it). None unless the generated
+`main.fs` names them, so other containers behave as before. Writes go to
+the disk. A library found only in a zip (`lugforth-lib.zip`,
+lugforth-full) is copied into `lib/` too. Two files that would take the
+same name in the container stop the command; a program named `main.fs`
+becomes `lug-app.fs`.
+
+Tested on Linux: `ports/posix/lug_tests.fs` (include from `../`, a data
+file, the renamed binary, sources removed), by hand with `lib-needs`, a
+relative `.lug` name and Ur 3D and the roguelike under Xvfb. Not
+tested: macOS; not for Windows yet (the stub is POSIX only). Sounds and
+fonts are read by C and are only warned about.
