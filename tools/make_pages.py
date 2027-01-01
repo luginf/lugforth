@@ -230,7 +230,7 @@ def main():
     for name in ('terminal.html', 'lugforth.js', 'tiny.html', 'tiny.js', 'tiny.img', 'tiny_core.fs', 'tiny_ans.fs', 'gfx_breakout.html', 'gfx_breakout.fs',
                  'gfx_drums.html', 'gfx_drums.fs', 'gfx_fm.html', 'gfx_fm.fs',
                  'fm_midi_parser.fs', 'fm_engine_web.fs', 'gfx_roguelike.html',
-                 'gfx_roguelike.fs', 'gfx_tiles.png', 'gfx_raycaster.html', 'gfx_raycaster.fs', 'gl_demo.html', 'gl_demo.fs', 'gl_scene.fs', 'gl_obj.fs',
+                 'gfx_roguelike.fs', 'gfx_tiles.png', 'gfx_raycaster.html', 'gfx_raycaster.fs', 'gl_demo.html', 'gl_demo.fs', 'gl_newyear.html', 'gl_newyear.fs', 'gl_scene.fs', 'gl_obj.fs',
                  'gl_house.obj', 'gl_house.mtl', 'gl_tree.obj', 'gl_tree.mtl',
                  'gfx_cloth.html', 'gl_cloth.html', 'gfx_cloth.fs', 'gl_cloth.fs', 'gl_crescent.html', 'gl_crescent.fs', 'gl_dirac.html', 'gl_dirac.fs', 'cloth.fs', 'cloth_controls.fs', 'tiny_font.fs', 'small_font.fs',
                  'gfx_pinball.html', 'gfx_loderunner.html', 'gfx_corridor.html', 'gfx_pacman.html', 'gfx_digger.html', 'gfx_tetris.html', 'gfx_dungeon.html', 'gfx_minesweeper.html', 'gfx_invaders.html', 'gfx_snake.html', 'gfx_touch.js',

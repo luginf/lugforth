@@ -83,6 +83,7 @@ gfx|graphics/tic80_hello.fth|The words of TIC-80
 ui|graphics/ui_draw.fs|Drawing program
 [3D with OpenGL]
 gl|graphics/gl_demo.fs|Demo
+gl|graphics/gl_newyear.fs|New year card
 gl|graphics/gl_cloth.fs|Cloth
 gl|graphics/gl_viewer.fs|Model viewer
 gl|graphics/spin_illusion/gl_arrow.fs|Spin illusion: arrow

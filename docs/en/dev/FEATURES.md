@@ -1657,7 +1657,12 @@ in `examples/utils/gemlug/README.md`; the plan in IDEAS.md.
 ## 3D, the `opengl` words (lib/gl.fs, ports/web/gl.fs) - 2026-11-30
 
 OpenGL ES 3.0 through SDL2 and WebGL 2, same words ([11_GL.md](../11_GL.md)).
-Demo: `examples/graphics/gl_demo.fs`. OBJ reader
+Demo: `examples/graphics/gl_demo.fs`. New year card (2027-01-01):
+`examples/graphics/gl_newyear.fs`, which loads `gl_demo.fs` without its
+demo (`gl-demo-no-run`) for the letters; firs drawn from one mesh, snow
+moved by its vertex shader. Web page `gl_newyear.html` (`?en` for the
+English wish). Tried under Xvfb and headless Chrome, not on a phone.
+OBJ reader
 `examples/graphics/gl_obj.fs` (tests in `make -C examples test-ports`),
 models baked from Kenney's palette-textured kit by `tools/obj_bake.py`
 (CC0, see NOTICE; kenney.nl refuses scripted downloads, the kit was taken
