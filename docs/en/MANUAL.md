@@ -132,7 +132,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2027.01.02.4
+Lugforth v2027.01.02.5
 =:;============>>
 type 'info' for help
  ok

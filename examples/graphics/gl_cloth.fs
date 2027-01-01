@@ -122,7 +122,8 @@ create floor-corners floor-bytes allot
   pen floor-corners - ;
 
 \ ---- The legend and buttons: the squares of tiny_font.fs as triangles ----
-\ Placed in a window of w x h (cloth_controls.fs), straight on the screen.
+\ Placed in a window of w x h (cloth_controls.fs), straight on the screen. Both follow the window
+\ (draw), so the text keeps its size and the buttons are where the mouse clicks.
 8000 corner-size * constant text-bytes
 create text-corners text-bytes allot
 : text-paint ( $rrggbb -- ) to tint ;
@@ -199,6 +200,7 @@ create night 4 sfloats allot
 : card ( a bytes -- buffer count ) dup corner-size / >r gl-buffer r> ;
 : once ( a bytes -- ) card 2dup corners-of drop gl-delete-buffer ;   ( drawn, then let go )
 : draw ( -- )
+  gl-size to h to w
   cameras  night gl-clear
   cloth-program gl-use  c-mvp mvp gl-matrix  c-model model gl-matrix
   floor-buffer floor-count corners-of

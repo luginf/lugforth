@@ -24,7 +24,7 @@
 include cloth.fs
 include tiny_font.fs
 
-720 constant w   540 constant h   \ the window
+720 value w   540 value h   \ the window (gl_cloth.fs follows its size)
 fvariable yaw   fvariable pitch   \ how the cloth is seen, in radians
 defer paint ( $rrggbb -- )
 defer shape-changed ( -- )   :noname ; is shape-changed   \ after the shape changed

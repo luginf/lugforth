@@ -283,7 +283,15 @@ create qa3-night 4 sfloats allot
 0.063e qa3-night sf!  0.094e qa3-night 4 + sf!  0.19e qa3-night 8 + sf!  1e qa3-night 12 + sf!
 : qa3-card ( a bytes -- buffer count )   dup corner-size / >r gl-buffer r> ;
 : qa3-free ( buffer -- )   ?dup if gl-delete-buffer then ;
-matrix qa3-flat
+matrix qa3-flat   matrix qa3-fit
+: qa3-fitting ( -- )   \ the letters keep their shape whatever the window: they fill its narrow side (as gl_chess.fs)
+   gl-size {: pw ph :}
+   qa3-fit m-identity
+   pw qa3-win-h * ph qa3-win-w * > if
+      ph qa3-win-w * s>f pw qa3-win-h * s>f f/ qa3-fit 0 m!
+   else
+      pw qa3-win-h * s>f ph qa3-win-w * s>f f/ qa3-fit 5 m!
+   then ;
 \ The meshes stay on the card between two changes of the position (a turn of the
 \ board is only the matrices): they are made again when qa3-dirty is set.
 0 value qa3-board-buf   0 value qa3-board-n   0 value qa3-text-buf   0 value qa3-text-n
@@ -298,7 +306,7 @@ matrix qa3-flat
    scene-use
    qa3-dirty if qa3-rebuild then
    qa3-board-buf qa3-board-n corners-of
-   qa3-flat m-identity  u-mvp qa3-flat gl-matrix  u-model qa3-flat gl-matrix
+   qa3-flat m-identity  qa3-fitting  u-mvp qa3-fit gl-matrix  u-model qa3-flat gl-matrix
    qa3-text-buf qa3-text-n corners-of ;
 
 ( ---- Finding the square under the pointer ---- )
