@@ -125,12 +125,16 @@ include catalogue_edit.fs
    again ;
 
 \ ---- which menu
+\ on-mac? and on-haiku? are words of the posix vocabulary (Windows has none)
+[defined] posix [if] also posix [then]
+[defined] on-mac? [if] on-mac? [else] 0 [then]
+[defined] on-haiku? [if] on-haiku? or [then]   constant own-display
+[defined] posix [if] previous [then]
 : option? { a n }   argc 2 max 2 ?do i argv a n compare 0= if unloop -1 exit then loop 0 ;
 : set? ( z -- f )   lib-env nip 0<> ;
 : display? ( -- f )   \ without a display SDL may take the tty: not tried then
    on-windows if -1 exit then
-   [defined] on-mac? [if] on-mac? if -1 exit then [then]
-   [defined] on-haiku? [if] on-haiku? if -1 exit then [then]
+   own-display if -1 exit then   \ macOS, Haiku: no DISPLAY to look for
    z" DISPLAY" set?  z" WAYLAND_DISPLAY" set? or ;
 : gfx-menu? ( -- f )   \ the SDL menu ran; false: nothing to show it with
    display? 0= if 0 exit then

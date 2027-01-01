@@ -3756,6 +3756,9 @@ not ignore, with `main.fs` at its root, and fails when the catalogue
 names a missing file. Since 2027.01.01.7 `ninja` runs it each time
 (target `lug`, in `ports/posix/BUILD`, left out when `zip`, git or `.git`
 is missing).
+Until 2027.01.01.8 Haiku and macOS always got the terminal menu:
+`on-haiku?` and `on-mac?` are in the `posix` vocabulary, which `main.fs`
+did not search (checked in the window on RenkuOS; macOS untried).
 `LUGFORTH_LAUNCHER_LIST=1` prints the command of each entry instead of
 the menu (lines end in CR LF): that list was used to run every entry from
 the bundle, from a folder outside the tree, under Xvfb.
