@@ -741,8 +741,38 @@ defer ex-walk ( dpa dpn pa pn depth -- )
   dh closedir drop ;
 ' ex-walk1 is ex-walk
 : ex-list ( -- )   ex-dir s" " 0 ex-walk ;
+( The window menu of the examples, examples/main.fs: what the Examples title opens when
+  the examples folder holds it, or lugforth.lug lies beside lugforth. )
+also internals   ( lib-exe-dir, lib-self, lib-system )
+create ex-main 1200 allot   create ex-cmd 4096 allot   0 value ex-cmd#
+[defined] vfs-backslash [if] vfs-backslash [else] 0 [then] constant ex-windows
+create ex-dq 34 c,
+0 value ex-window   ( true when there is such a menu )
+: ex-there? ( a n -- f )   r/o open-file if drop 0 else close-file drop -1 then ;
+: ex-holds? ( a n -- f )   ex-dir 2swap ex-main path+ ex-there? ;
+: ex-launcher ( -- a n )   \ the file that starts it, 0 0 when there is none
+  s" menu_gfx.fs" ex-holds?  s" catalogue.txt" ex-holds? and if
+    ex-dir s" main.fs" ex-main path+  2dup ex-there? if exit then 2drop
+  then
+  lib-exe-dir dup 0= if exit then
+  dup >r ex-main swap cmove   s" lugforth.lug" ex-main r@ + swap cmove   ex-main r> 12 +
+  2dup ex-there? if exit then 2drop 0 0 ;
+: ex+ ( a n -- )   4090 ex-cmd# - min 0 max  dup >r ex-cmd ex-cmd# + swap cmove  r> +to ex-cmd# ;
+: ex-q ( -- )   ex-windows if ex-dq 1 ex+ else s" '" ex+ then ;
+: ex-quoted ( a n -- )   ex-q
+  ex-windows if ex+ else over + swap ?do i c@ 39 = if s" '\''" ex+ else i 1 ex+ then loop then ex-q ;
+[defined] lib-system [if] : ex-system ( a n -- )   s>zt lib-system drop ;
+[else] : ex-system ( a n -- )   system ; [then]
+: ex-open ( a n -- )   \ in a lugforth of its own, not waited for: the console stays usable
+  0 to ex-cmd#   lib-exe-dir 2drop   ( it sets lib-self )
+  ex-windows if s" start " ex+ ex-dq 1 ex+ ex-dq 1 ex+ s"  " ex+ then
+  lib-self 2@ ex-quoted   ex-windows 0= if s"  --no-lug" ex+ then
+  s"  " ex+ ex-quoted   ex-windows 0= if s"  &" ex+ then
+  ex-cmd ex-cmd# ex-system ;
 : ex-check ( -- )   \ looked at again each time the bar opens: the folder may have changed
-  0 to ent-count   0 to ent-used   ex-list   ent-count 0<> to ex-have   0 to ent-count   0 to ent-used ;
+  0 to ent-count   0 to ent-used   ex-list   ex-launcher nip 0<> to ex-window
+  ent-count 0<> ex-window or to ex-have   0 to ent-count   0 to ent-used ;
+previous
 
 create mk 64 allot
 : spaced ( a n -- a' n' )   ( two spaces before a name: room for the mark of the font in use )
@@ -855,7 +885,7 @@ defer font-pick ( k -- )   ' drop is font-pick
   dup 0 = if drop s" Lugforth" exit then
   dup 1 = if drop s" " exit then
   dup 2 = if drop s" Menu: the button at the top right, or F10. Right click on the button hides it, and on its place shows it again." exit then
-  dup 3 = if drop s" Examples: run a file of your examples folder." exit then
+  dup 3 = if drop s" Examples: the menu of the examples, or the files of your examples folder." exit then
   dup 4 = if drop s" View: text size (Ctrl+wheel, Ctrl + and Ctrl - too)." exit then
   dup 5 = if drop s" Colors (with a picker) and Font: kept with the size in" exit then
   dup 6 = if drop s" ~/.config/lugforth/lugforth.ini" exit then
@@ -1508,6 +1538,7 @@ previous
   ev-y bar-h < if
     ev-x m-at to menu-clicked
     menu-clicked menu-open = if close-menu exit then
+    menu-clicked 0= ex-window and if close-menu ex-launcher dup if ex-open exit then 2drop then
     menu-clicked 0< 0= if menu-clicked open-menu else close-menu then exit
   then
   menu-open 0< 0= if
@@ -1525,7 +1556,8 @@ previous
   menu-open 0< 0= if
     ev-x ev-y drop-hit to hover  -1 to dirty
     ev-y bar-h < if
-      ev-x m-at dup 0< 0= over menu-open <> and if open-menu else drop then
+      ev-x m-at dup 0< 0= over menu-open <> and  over 0= ex-window and 0= and
+      if open-menu else drop then
     then
     exit then
   dragging if ev-x ev-y mouse>cell to sel-b  sel-a sel-b <> to sel-on  -1 to dirty then ;

@@ -1438,7 +1438,8 @@ The core, the editors and the SDL2 examples run on the Darwin systems.
   make, which does not read our Makefiles), `gtk3` and `pkgconf`. Not
   tried: the SDL2 examples (`pkg install sdl2 sdl2_image sdl2_ttf
   sdl2_mixer`; the libraries are in `/usr/local/lib`), the editors, the
-  web build.
+  web build. Later a plain `ninja` stopped in the ESP32 part: since
+  2027.01.01.10 it is left out there (`ninja esp32` asks for it).
 
 ## Assembly core (ports/asm) - 2026-12-26
 

@@ -3759,6 +3759,11 @@ is missing).
 Until 2027.01.01.8 Haiku and macOS always got the terminal menu:
 `on-haiku?` and `on-mac?` are in the `posix` vocabulary, which `main.fs`
 did not search (checked in the window on RenkuOS; macOS untried).
+In `lugforth --gui` the Examples title of the menu bar opens this menu
+in a process of its own (2027.01.01.10, `ex-open` in `sdl2_console.fs`)
+when the examples folder holds it or `lugforth.lug` lies beside the
+binary; else it drops down the list of the files, as before. Clicked
+under Xvfb and wine; on Haiku only the window was seen.
 `LUGFORTH_LAUNCHER_LIST=1` prints the command of each entry instead of
 the menu (lines end in CR LF): that list was used to run every entry from
 the bundle, from a folder outside the tree, under Xvfb.

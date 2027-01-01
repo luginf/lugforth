@@ -105,7 +105,9 @@ Run('$dst/gen/esp32_sim_opcodes.h', '$dst/gen/print-esp32-builtins')
 
 # Main Alias.
 Alias('esp32', ' '.join(ESP32_FILES + ESP32_OPTIONAL))
-Default('esp32')
+# Left out of plain `ninja` on FreeBSD, where it stops the build: on request there (`ninja esp32`).
+if not sys.platform.startswith('freebsd'):
+  Default('esp32')
 
 # Automate building / flashing.
 BOARDS = {
