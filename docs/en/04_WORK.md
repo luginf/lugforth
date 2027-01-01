@@ -63,6 +63,48 @@ word (`writhdeck`, `opengl`, `gfx-tic80`). For the others:
 `lib-needs httpd.fs` loads a small web server, `lib-needs telnetd.fs`
 a Telnet server, `lib-needs pthreads.fs` threads on several cores.
 
+### Packages
+
+A package is a program or a library somebody else wrote, kept in a git
+repository. You get it from a *source*: a list of packages that you
+chose to trust. This needs `git` (Linux, macOS, Haiku, Termux).
+
+```
+lugforth --pkg add-source NAME https://github.com/someone/their-list
+lugforth --pkg list
+lugforth --pkg install hello
+lugforth --pkg run hello
+```
+
+An installed library loads with `lib-needs hello`. The other commands
+are `installed`, `remove`, `sources`, `remove-source`, and:
+
+- `refresh` reads the lists again. Nothing installed changes;
+- `upgrade` moves a package (or all of them) to what the list says now,
+  and asks first;
+- `rollback` goes back to the version before.
+
+At the prompt, `lib-needs pkg` gives the same as words: `pkg-list`,
+`pkg-install hello`, and so on.
+
+A package runs with all your rights, like any program: add only the
+sources you trust. A list is read, never run, and it names the exact
+commit of each package, so what you get is what its author looked at.
+
+To publish your own, make a git repository with one file named
+`packages`, an entry for each package, and a blank line between them:
+
+```
+Package: hello
+Version: 1.0
+Repo: https://github.com/you/hello
+Commit: the 40 digits that git rev-parse HEAD gives
+License: MIT
+Description: says hello
+```
+
+The repository of the package `hello` has a file `hello.fs` at its root.
+
 ## 12. Editors
 
 Lugforth carries two text editors, for the terminal and the console

@@ -67,6 +67,50 @@ d'elles- mêmes quand on appelle leur mot (`writhdeck`, `opengl`,
 serveur web, `lib-needs telnetd.fs` un serveur Telnet, `lib-needs
 pthreads.fs` des fils d'exécution sur plusieurs cœurs.
 
+### Paquets
+
+Un paquet est un programme ou une bibliothèque écrit par quelqu'un
+d'autre, rangé dans un dépôt git. On le prend dans une *source* : une
+liste de paquets à laquelle on a choisi de faire confiance. Il faut
+`git` (Linux, macOS, Haiku, Termux).
+
+```
+lugforth --pkg add-source NOM https://github.com/quelquun/sa-liste
+lugforth --pkg list
+lugforth --pkg install hello
+lugforth --pkg run hello
+```
+
+Une bibliothèque installée se charge par `lib-needs hello`. Les autres
+commandes sont `installed`, `remove`, `sources`, `remove-source`, et :
+
+- `refresh` relit les listes. Rien de ce qui est installé ne change ;
+- `upgrade` amène un paquet (ou tous) à ce que la liste indique
+  maintenant, après une question ;
+- `rollback` revient à la version d'avant.
+
+À l'invite, `lib-needs pkg` donne la même chose en mots : `pkg-list`,
+`pkg-install hello`, et ainsi de suite.
+
+Un paquet tourne avec tous vos droits, comme tout programme : n'ajoutez
+que des sources de confiance. Une liste est lue, jamais exécutée, et
+elle donne le commit exact de chaque paquet : ce que vous recevez est ce
+que son auteur a regardé.
+
+Pour publier la vôtre, faites un dépôt git avec un fichier nommé
+`packages`, une entrée par paquet, et une ligne vide entre elles :
+
+```
+Package: hello
+Version: 1.0
+Repo: https://github.com/vous/hello
+Commit: les 40 chiffres que donne git rev-parse HEAD
+License: MIT
+Description: dit bonjour
+```
+
+Le dépôt du paquet `hello` a un fichier `hello.fs` à sa racine.
+
 ## 12. Éditeurs
 
 Lugforth porte deux éditeurs de texte, pour le terminal et la fenêtre

@@ -13,7 +13,7 @@ du terminal.
 | Android | Installez l'APK. Son écran d'accueil propose trois versions : le terminal (web), les jeux SDL2 et les fenêtres natives. |
 | Un navigateur | Ouvrez le site ci-dessus : rien à installer, la même invite, et les jeux tournent dans la page. |
 | un Raspberry Pi, un PC, un Pico, un ESP32, DOS | Voir le [chapitre 15](#15-au-delà-du-pc). |
-| les sources | `git clone https://github.com/luginf/lugforth`, puis `python3 configure.py && ninja posix` ; le programme est `out/posix/lugforth`. |
+| les sources | `git clone https://github.com/luginf/lugforth`, puis `make && sudo make install` (ou `make install PREFIX=~/.local`, pour vous seul) ; `make uninstall` l'enlève. Il faut Python 3, `ninja` et un compilateur C++. |
 
 Lancez `lugforth`. Une bannière, puis l'invite `>`. Tapez ceci et
 appuyez sur Entrée :
@@ -30,3 +30,30 @@ Si cela marche, vous êtes prêt pour le chapitre 1. Le dossier
 `examples`, à côté du programme, contient des jeux et des démonstrations
 à lire et à lancer plus tard : `lugforth examples/games/gfx_snake.fs`
 joue à Snake.
+
+## Installer depuis les sources
+
+`make` construit, `make install` copie. Rien n'est construit pendant
+l'installation : `sudo` ne laisse donc aucun fichier de root dans les
+sources.
+
+```
+make
+sudo make install                 # dans /usr/local
+make install PREFIX=~/.local      # ou pour vous seul, sans sudo
+make uninstall                    # avec le même PREFIX
+```
+
+Sont installés, sous `PREFIX` :
+
+- `bin/` : `lugforth`, `lugforth-mini` et `lugforth-jit` ;
+- `share/lugforth/` : les bibliothèques, et `lugforth.lug`, qui contient
+  les exemples : `lugforth ~/.local/share/lugforth/lugforth.lug` ouvre
+  leur menu (fait seulement si `zip` est présent) ;
+- `share/doc/lugforth/` : ce manuel et les licences ;
+- `lib/liblugiup.so`, pour les fenêtres natives, si vous l'avez
+  construite.
+
+`make uninstall` garde vos réglages et vos paquets. `make test` lance
+les tests. Pour faire un paquet de distribution, `DESTDIR` se met devant
+`PREFIX`. Sur Termux, prenez `sh ports/termux/install.sh`.

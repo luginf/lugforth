@@ -27,6 +27,10 @@ ninja posix
 out/posix/lugforth
 ```
 
+Pour l'installer : `make && sudo make install` (dans `/usr/local` ; `make install PREFIX=~/.local` pour
+vous seul), et `make uninstall`. `lugforth --pkg` va chercher des paquets faits par d'autres
+([comment](docs/fr/04_WORK_fr.md#paquets)).
+
 À l'invite, `info` (ou `help`) montre la révision, la mémoire et quelques mots pour commencer.
 
 Les binaires (archive Linux et AppImage, APK Android) sont joints à chaque publication. Les compilations pour les

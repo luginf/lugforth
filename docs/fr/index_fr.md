@@ -59,6 +59,9 @@ DOS, TIC-80. Voir les <a href="ports.html">portages</a>.</div>
   C d'une primitive aussi), `which` d'où il vient, `words-all` tout ce
   qui est chargé. À l'invite, l'historique, les touches de curseur, la
   complétion par Tab et un pagineur.
+* **Des paquets** (Linux, macOS, Haiku, Termux) : `lugforth --pkg` va
+  chercher des programmes et des bibliothèques faits par d'autres, dans
+  les listes git que vous choisissez.
 * **Rangé** : les mots sont dans des `layers` (couches), les mots
   standard à part.
 * **Outils fournis** : deux éditeurs de texte, `ed` et `writhdeck`, et

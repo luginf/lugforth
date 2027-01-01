@@ -69,6 +69,7 @@ create ui-exe 800 allot
    s" liblughaiku.so" ui-beside? if ui-path exit then
    s" liblugtermux.so" ui-beside? if ui-path exit then
    s" liblugiup.so" ui-beside? if ui-path exit then
+   s" ../lib/liblugiup.so" ui-beside? if ui-path exit then   \ make install
    s" liblughaiku.so" ui-system? if ui-path exit then
    s" liblugtermux.so" ui-system? if ui-path exit then
    s" liblugiup.so" ui-system? if ui-path exit then

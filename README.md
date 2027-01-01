@@ -26,6 +26,10 @@ ninja posix
 out/posix/lugforth
 ```
 
+To install it: `make && sudo make install` (in `/usr/local`; `make install PREFIX=~/.local` for you alone),
+and `make uninstall`. `lugforth --pkg` fetches packages made by others
+([how](docs/en/04_WORK.md#packages)).
+
 At the prompt, `info` (or `help`) shows the revision, the memory and a few starting words.
 
 Binaries (Linux tarball and AppImage, Android APK) are attached to each release. Builds for the other
@@ -75,6 +79,8 @@ Details of each are in the [manual](docs/en/MANUAL.md).
 * [Taichi](https://github.com/taichi-dev/taichi): the cloth falling on a ball (`examples/graphics/gl_cloth.fs`) follows its
   example `mass_spring_3d_ggui.py`, written again in Forth.
 * [WrithDeck](https://github.com/luginf/writhdeck): the model of `writhdeck`.
+* [BasicForth](https://github.com/bblodget/BasicForth), by Brandon Blodget (GPL v2, no code taken): the ideas of packages
+  listed in git repositories with the whole commit, and of `make install`.
 * [Dark Star](https://github.com/bblodget/basicforth-dark-star) for BasicForth, by Brandon Blodget: the idea of a sliding
   puzzle in Forth, `examples/games/gfx_floe.fs` (rules, levels and pictures are our own). The games
   of this kind go back to The Tinies (Macintosh, 1991).

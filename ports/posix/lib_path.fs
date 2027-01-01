@@ -24,6 +24,8 @@
 \ folders of Haiku. The folder of lugforth comes
 \ from /proc/self/exe, else from the command, else from PATH for a bare name (Haiku and
 \ macOS have no /proc).
+\ The packages of the user (lib/pkg.fs) come last, after the zips: they cannot take the place of a
+\ library of lugforth.
 \ When no folder holds the file, a zip is read (flat names, entries stored, not deflated) and
 \ the text of the entry is evaluated: the zip glued to the end of lugforth (lugforth-full:
 \ tools/pack_lib.fs), else lugforth-lib.zip in the folder of lugforth.
@@ -107,10 +109,24 @@ create lib-seen 1500 allot   variable lib-seen#
    ." lib: no " lib-wanted 2@ type ."  in lib/, in lugforth-lib.zip or glued to lugforth (LUGFORTH_LIB can name the folder)" cr
    -38 throw ;
 
+\ ---- the packages of the user (lib/pkg.fs): packages/NAME/NAME.fs in lib-pkg-root
+create lib-root 1000 allot
+: lib-pkg-root ( -- a n )   \ $LUGFORTH_PKG, else the folder of data of the user; 0 characters with no HOME
+   z" LUGFORTH_PKG" lib-env dup if exit then 2drop
+   0 lib-buf# !  z" XDG_DATA_HOME" lib-env dup if lib+ else
+      2drop z" HOME" lib-env dup 0= if exit then  lib+ s" /.local/share" lib+ then
+   s" /lugforth" lib+   lib-buf lib-root lib-buf# @ cmove  lib-root lib-buf# @ ;
+: lib-pkg? ( -- f )   \ lib-wanted is NAME.fs, and the package NAME is there: its path is in lib-buf
+   lib-wanted 2@ { a n }   n 4 < if 0 exit then   a n + 3 - 3 s" .fs" compare if 0 exit then
+   a n s" /" search nip nip if 0 exit then
+   lib-pkg-root dup 0= if 2drop 0 exit then
+   0 lib-buf# !  lib+ s" /packages/" lib+ a n 3 - lib+ s" /" lib+ a n lib+
+   lib-buf lib-buf# @ r/o open-file if drop 0 else close-file drop -1 then ;
+
 : lib-load ( -- )
    lib-find if lib-found required exit then
    lib-seen? if exit then
-   lib-zip dup 0= if 2drop lib-missing then
+   lib-zip dup 0= if 2drop  lib-pkg? if lib-found required exit then  lib-missing then
    lib-seen+  ['] evaluate with-layers ;
 create lib-order 17 cells allot
 variable lib-current
@@ -119,7 +135,7 @@ create lib-name 80 allot
 
 also forth definitions previous   ( internals stays in the order )
 : lib-path ( a n -- a2 n2 )   \ the file a n of lib/, from any folder
-   lib-wanted 2!  lib-find if lib-found exit then  lib-missing ;
+   lib-wanted 2!  lib-find if lib-found exit then  lib-pkg? if lib-found exit then  lib-missing ;
 : lib-include ( a n -- )   \ once: the file of lib/, else the entry of the zip; forth definitions while it loads; the search order and the current vocabulary are kept
    lib-wanted 2!
    get-current lib-current !   \ lib/ is written for forth definitions (--gui has gfx)

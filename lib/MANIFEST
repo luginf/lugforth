@@ -5,6 +5,7 @@ blocks_editor.fs
 didactic.fs
 gl.fs
 httpd.fs
+pkg.fs
 pthreads.fs
 sdl2_abc.fs
 telnetd.fs

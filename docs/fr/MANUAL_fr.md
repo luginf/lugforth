@@ -79,7 +79,7 @@ du terminal.
 | Android | Installez l'APK. Son écran d'accueil propose trois versions : le terminal (web), les jeux SDL2 et les fenêtres natives. |
 | Un navigateur | Ouvrez le site ci-dessus : rien à installer, la même invite, et les jeux tournent dans la page. |
 | un Raspberry Pi, un PC, un Pico, un ESP32, DOS | Voir le [chapitre 15](#15-au-delà-du-pc). |
-| les sources | `git clone https://github.com/luginf/lugforth`, puis `python3 configure.py && ninja posix` ; le programme est `out/posix/lugforth`. |
+| les sources | `git clone https://github.com/luginf/lugforth`, puis `make && sudo make install` (ou `make install PREFIX=~/.local`, pour vous seul) ; `make uninstall` l'enlève. Il faut Python 3, `ninja` et un compilateur C++. |
 
 Lancez `lugforth`. Une bannière, puis l'invite `>`. Tapez ceci et
 appuyez sur Entrée :
@@ -97,6 +97,33 @@ Si cela marche, vous êtes prêt pour le chapitre 1. Le dossier
 à lire et à lancer plus tard : `lugforth examples/games/gfx_snake.fs`
 joue à Snake.
 
+## Installer depuis les sources
+
+`make` construit, `make install` copie. Rien n'est construit pendant
+l'installation : `sudo` ne laisse donc aucun fichier de root dans les
+sources.
+
+```
+make
+sudo make install                 # dans /usr/local
+make install PREFIX=~/.local      # ou pour vous seul, sans sudo
+make uninstall                    # avec le même PREFIX
+```
+
+Sont installés, sous `PREFIX` :
+
+- `bin/` : `lugforth`, `lugforth-mini` et `lugforth-jit` ;
+- `share/lugforth/` : les bibliothèques, et `lugforth.lug`, qui contient
+  les exemples : `lugforth ~/.local/share/lugforth/lugforth.lug` ouvre
+  leur menu (fait seulement si `zip` est présent) ;
+- `share/doc/lugforth/` : ce manuel et les licences ;
+- `lib/liblugiup.so`, pour les fenêtres natives, si vous l'avez
+  construite.
+
+`make uninstall` garde vos réglages et vos paquets. `make test` lance
+les tests. Pour faire un paquet de distribution, `DESTDIR` se met devant
+`PREFIX`. Sur Termux, prenez `sh ports/termux/install.sh`.
+
 # Apprendre
 
 Conventions : ce que vous tapez suit l'invite `>` ; la réponse de
@@ -111,7 +138,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite :
 
 ```
-Lugforth v2027.01.02.1
+Lugforth v2027.01.02.3
 =:;============>>
 type 'info' for help
  ok
@@ -996,6 +1023,50 @@ d'elles- mêmes quand on appelle leur mot (`writhdeck`, `opengl`,
 `gfx-tic80`). Pour les autres : `lib-needs httpd.fs` charge un petit
 serveur web, `lib-needs telnetd.fs` un serveur Telnet, `lib-needs
 pthreads.fs` des fils d'exécution sur plusieurs cœurs.
+
+### Paquets
+
+Un paquet est un programme ou une bibliothèque écrit par quelqu'un
+d'autre, rangé dans un dépôt git. On le prend dans une *source* : une
+liste de paquets à laquelle on a choisi de faire confiance. Il faut
+`git` (Linux, macOS, Haiku, Termux).
+
+```
+lugforth --pkg add-source NOM https://github.com/quelquun/sa-liste
+lugforth --pkg list
+lugforth --pkg install hello
+lugforth --pkg run hello
+```
+
+Une bibliothèque installée se charge par `lib-needs hello`. Les autres
+commandes sont `installed`, `remove`, `sources`, `remove-source`, et :
+
+- `refresh` relit les listes. Rien de ce qui est installé ne change ;
+- `upgrade` amène un paquet (ou tous) à ce que la liste indique
+  maintenant, après une question ;
+- `rollback` revient à la version d'avant.
+
+À l'invite, `lib-needs pkg` donne la même chose en mots : `pkg-list`,
+`pkg-install hello`, et ainsi de suite.
+
+Un paquet tourne avec tous vos droits, comme tout programme : n'ajoutez
+que des sources de confiance. Une liste est lue, jamais exécutée, et
+elle donne le commit exact de chaque paquet : ce que vous recevez est ce
+que son auteur a regardé.
+
+Pour publier la vôtre, faites un dépôt git avec un fichier nommé
+`packages`, une entrée par paquet, et une ligne vide entre elles :
+
+```
+Package: hello
+Version: 1.0
+Repo: https://github.com/vous/hello
+Commit: les 40 chiffres que donne git rev-parse HEAD
+License: MIT
+Description: dit bonjour
+```
+
+Le dépôt du paquet `hello` a un fichier `hello.fs` à sa racine.
 
 ## 12. Éditeurs
 
@@ -3923,6 +3994,18 @@ comme les primitives, avec leur code en C et en Forth.
 | `SFLOAT` | `( -- 4 )` | Constant, the size in bytes of a float (single precision). | P W | lugforth |
 | `SFLOAT+` | `( a -- a' )` | ANS. Primitive defined in C. | P W | forth |
 | `SFLOATS` | `( n -- bytes )` | ANS. Primitive defined in C. | P W | forth |
+| `V*` | `( a b c n -- )` |  | P W | lugforth |
+| `V+` | `( a b c n -- )` |  | P W | lugforth |
+| `V-` | `( a b c n -- )` |  | P W | lugforth |
+| `V/` | `( a b c n -- )` |  | P W | lugforth |
+| `VAXPY` | `( a b c n F: r -- )` |  | P W | lugforth |
+| `VCLAMP` | `( a c n F: lo hi -- )` |  | P W | lugforth |
+| `VDOT` | `( a b n -- F: r )` |  | P W | lugforth |
+| `VFILL` | `( a n F: r -- )` |  | P W | lugforth |
+| `VGATHER` | `( src idx dst n -- )` |  | P W | lugforth |
+| `VSCALE` | `( a c n F: m k -- )` |  | P W | lugforth |
+| `VSCATTER+` | `( src idx dst n -- )` |  | P W | lugforth |
+| `VSQRT` | `( a c n -- )` |  | P W | lugforth |
 
 ### Interpret Time Conditions
 
@@ -3931,6 +4014,7 @@ comme les primitives, avec leur code en C et en Forth.
 | `[ELSE]` | `( -- )` | ANS. Interpret time ELSE. | P W | forth |
 | `[IF]` | `( f -- )` | ANS. Conditionally interpret the text the follows. | P W | forth |
 | `[THEN]` | `( -- )` | ANS. Interpret time THEN. | P W | forth |
+| `banner-off` | `( -- )` | A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only. | P W | lugforth |
 | `DEFINED?` | `( "name" -- xt\|0 )` | Check if a word exists (works at compile time too). | P W | lugforth |
 
 ### Linux Opcodes
@@ -4397,7 +4481,6 @@ comme les primitives, avec leur code en C et en Forth.
 | `alpha` | `( a -- )` | Sets the opacity of the drawing color, 0 to 255 (after `color`, which resets it). | - W |  |
 | `anew` | `( "name" -- )` | Like marker, but first forgets the word of that name and everything after it if it exists, so a file can be loaded again without piling up its words. | P W | lugforth |
 | `apps` | `( -- )` | The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm lib-needs`... (vocabulary): `also apps` adds it. | P W | forth |
-| `banner-off` | `( -- )` | A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only. | P W | lugforth |
 | `begin-structure` | `( "name" -- addr 0 )` |  | P W | forth |
 | `black` | `( -- $rrggbb )` | The color black, $000000: `black color`. | - W |  |
 | `blue` | `( -- $rrggbb )` | The color blue, $0000ff: `blue color`. | - W |  |
@@ -4509,18 +4592,6 @@ comme les primitives, avec leur code en C et en Forth.
 | `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
 | `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W | lugforth |
 | `ui` | `( -- )` | Lazy loaded words for windows (the web version; Linux and Haiku after `make -C ports/iup`); then the vocabulary they are in. See `docs/en/10_UI.md`. | P W | apps |
-| `V*` | `( a b c n -- )` |  | P W | lugforth |
-| `V+` | `( a b c n -- )` |  | P W | lugforth |
-| `V-` | `( a b c n -- )` |  | P W | lugforth |
-| `V/` | `( a b c n -- )` |  | P W | lugforth |
-| `VAXPY` | `( a b c n F: r -- )` |  | P W | lugforth |
-| `VCLAMP` | `( a c n F: lo hi -- )` |  | P W | lugforth |
-| `VDOT` | `( a b n -- F: r )` |  | P W | lugforth |
-| `VFILL` | `( a n F: r -- )` |  | P W | lugforth |
-| `VGATHER` | `( src idx dst n -- )` |  | P W | lugforth |
-| `VSCALE` | `( a c n F: m k -- )` |  | P W | lugforth |
-| `VSCATTER+` | `( src idx dst n -- )` |  | P W | lugforth |
-| `VSQRT` | `( a c n -- )` |  | P W | lugforth |
 | `web` | `( -- )` | Web build: the vocabulary of the words specific to the browser (the JS interpreter, `JSWORD:`...). | - W |  |
 | `which` | `( "name" -- )` | The vocabularies that hold a word of this name, and how to reach those not searched. | P W | forth |
 | `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
@@ -5007,7 +5078,10 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lib-name` | `( z-linux a-mac n-mac -- z )` | the file name of a shared library on this system | P |
 | `lib-on-path` | `( a n -- a2 n2 )` | the folder of PATH that holds the command a n, or 0 0 | P |
 | `lib-order` |  |  | P |
+| `lib-pkg-root` | `( -- a n )` | $LUGFORTH_PKG, else the folder of data of the user; 0 characters with no HOME | P |
+| `lib-pkg?` | `( -- f )` | lib-wanted is NAME.fs, and the package NAME is there: its path is in lib-buf | P |
 | `lib-realpath` |  | C function `realpath`, 2 arguments. | P |
+| `lib-root` |  | ---- the packages of the user (lib/pkg.fs): packages/NAME/NAME.fs in lib-pkg-root | P |
 | `lib-seen` |  | the names already run from a zip (a file goes through required) | P |
 | `lib-seen#` |  |  | P |
 | `lib-seen+` | `( -- )` |  | P |

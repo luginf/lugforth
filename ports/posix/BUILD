@@ -128,6 +128,12 @@ Alias('posix', ' '.join([
               '$dst/posix/lugforth ports/posix/lug_tests.fs '
               '< /dev/null > $dst/tests/posix_lug_test.out 2>&1 && '
               'grep -q "lug_tests: all ok" $dst/tests/posix_lug_test.out'),
+  # the packages (lib/pkg.fs): git repositories made in a temporary folder, no network
+  TestCommand('$dst/tests/posix_pkg_test.out',
+              '$dst/posix/lugforth $src/lib/pkg.fs $src/lib/pkg_tests.fs',
+              '$dst/posix/lugforth lib/pkg_tests.fs '
+              '< /dev/null > $dst/tests/posix_pkg_test.out 2>&1 && '
+              'grep -q "pkg_tests: all ok" $dst/tests/posix_pkg_test.out'),
   # the whole manual (docs/en/MANUAL.md, docs/fr/MANUAL_fr.md) is generated from its chapters: it must be up to date
   TestCommand('$dst/tests/posix_manual_test.out',
               '$dst/posix/lugforth $src/tools/make_manual.fs $src/docs/CHAPTERS',

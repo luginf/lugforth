@@ -141,6 +141,10 @@ previous
          e-run exit
       then
       1 argv s" --gui" compare 0= if gui-start exit then
+      [ DEFINED? lib-pkg-root ] [IF]   ( the packages, lib/pkg.fs: it ends with the status of the command )
+      1 argv s" --pkg" compare 0= if 
+         s" pkg.fs" ['] lib-include catch if 1 terminate then  s" also internals pkg-main" evaluate 1 terminate then
+      [THEN]
       1 argv ['] script-included catch if 1 terminate then exit
    then
    ( Open remembered file if any. )

@@ -742,7 +742,7 @@ defer ex-walk ( dpa dpn pa pn depth -- )
 ' ex-walk1 is ex-walk
 : ex-list ( -- )   ex-dir s" " 0 ex-walk ;
 ( The window menu of the examples, examples/main.fs: what the Examples title opens when
-  the examples folder holds it, or lugforth.lug lies beside lugforth. )
+  the examples folder holds it, or lugforth.lug lies beside lugforth or in ../share/lugforth. )
 also internals   ( lib-exe-dir, lib-self, lib-system )
 create ex-main 1200 allot   create ex-cmd 4096 allot   0 value ex-cmd#
 [defined] vfs-backslash [if] vfs-backslash [else] 0 [then] constant ex-windows
@@ -755,8 +755,8 @@ create ex-dq 34 c,
     ex-dir s" main.fs" ex-main path+  2dup ex-there? if exit then 2drop
   then
   lib-exe-dir dup 0= if exit then
-  dup >r ex-main swap cmove   s" lugforth.lug" ex-main r@ + swap cmove   ex-main r> 12 +
-  2dup ex-there? if exit then 2drop 0 0 ;
+  2dup s" lugforth.lug" ex-main path+ 2dup ex-there? if 2swap 2drop exit then 2drop
+  s" ../share/lugforth/lugforth.lug" ex-main path+ 2dup ex-there? if exit then 2drop 0 0 ;   \ make install
 : ex+ ( a n -- )   4090 ex-cmd# - min 0 max  dup >r ex-cmd ex-cmd# + swap cmove  r> +to ex-cmd# ;
 : ex-q ( -- )   ex-windows if ex-dq 1 ex+ else s" '" ex+ then ;
 : ex-quoted ( a n -- )   ex-q

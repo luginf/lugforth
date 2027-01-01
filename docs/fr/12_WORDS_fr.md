@@ -178,6 +178,18 @@ comme les primitives, avec leur code en C et en Forth.
 | `SFLOAT` | `( -- 4 )` | Constant, the size in bytes of a float (single precision). | P W | lugforth |
 | `SFLOAT+` | `( a -- a' )` | ANS. Primitive defined in C. | P W | forth |
 | `SFLOATS` | `( n -- bytes )` | ANS. Primitive defined in C. | P W | forth |
+| `V*` | `( a b c n -- )` |  | P W | lugforth |
+| `V+` | `( a b c n -- )` |  | P W | lugforth |
+| `V-` | `( a b c n -- )` |  | P W | lugforth |
+| `V/` | `( a b c n -- )` |  | P W | lugforth |
+| `VAXPY` | `( a b c n F: r -- )` |  | P W | lugforth |
+| `VCLAMP` | `( a c n F: lo hi -- )` |  | P W | lugforth |
+| `VDOT` | `( a b n -- F: r )` |  | P W | lugforth |
+| `VFILL` | `( a n F: r -- )` |  | P W | lugforth |
+| `VGATHER` | `( src idx dst n -- )` |  | P W | lugforth |
+| `VSCALE` | `( a c n F: m k -- )` |  | P W | lugforth |
+| `VSCATTER+` | `( src idx dst n -- )` |  | P W | lugforth |
+| `VSQRT` | `( a c n -- )` |  | P W | lugforth |
 
 ### Interpret Time Conditions
 
@@ -186,6 +198,7 @@ comme les primitives, avec leur code en C et en Forth.
 | `[ELSE]` | `( -- )` | ANS. Interpret time ELSE. | P W | forth |
 | `[IF]` | `( f -- )` | ANS. Conditionally interpret the text the follows. | P W | forth |
 | `[THEN]` | `( -- )` | ANS. Interpret time THEN. | P W | forth |
+| `banner-off` | `( -- )` | A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only. | P W | lugforth |
 | `DEFINED?` | `( "name" -- xt\|0 )` | Check if a word exists (works at compile time too). | P W | lugforth |
 
 ### Linux Opcodes
@@ -652,7 +665,6 @@ comme les primitives, avec leur code en C et en Forth.
 | `alpha` | `( a -- )` | Sets the opacity of the drawing color, 0 to 255 (after `color`, which resets it). | - W |  |
 | `anew` | `( "name" -- )` | Like marker, but first forgets the word of that name and everything after it if it exists, so a file can be loaded again without piling up its words. | P W | lugforth |
 | `apps` | `( -- )` | The layer of the programs loaded when called, `ed writhdeck gfx x11 visual asm lib-needs`... (vocabulary): `also apps` adds it. | P W | forth |
-| `banner-off` | `( -- )` | A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only. | P W | lugforth |
 | `begin-structure` | `( "name" -- addr 0 )` |  | P W | forth |
 | `black` | `( -- $rrggbb )` | The color black, $000000: `black color`. | - W |  |
 | `blue` | `( -- $rrggbb )` | The color blue, $0000ff: `blue color`. | - W |  |
@@ -764,18 +776,6 @@ comme les primitives, avec leur code en C et en Forth.
 | `traverse-wordlist` | `( i*x xt wid -- j*x )` | Calls xt ( nt -- f ) on each word of wid, the newest first, while it gives true. The words of the kernel (the builtins of C) and the smudged ones are not in the walk. | P W | forth |
 | `ud.` | `( ud -- )` | Prints an unsigned double number followed by a space. | P W | lugforth |
 | `ui` | `( -- )` | Lazy loaded words for windows (the web version; Linux and Haiku after `make -C ports/iup`); then the vocabulary they are in. See `docs/en/10_UI.md`. | P W | apps |
-| `V*` | `( a b c n -- )` |  | P W | lugforth |
-| `V+` | `( a b c n -- )` |  | P W | lugforth |
-| `V-` | `( a b c n -- )` |  | P W | lugforth |
-| `V/` | `( a b c n -- )` |  | P W | lugforth |
-| `VAXPY` | `( a b c n F: r -- )` |  | P W | lugforth |
-| `VCLAMP` | `( a c n F: lo hi -- )` |  | P W | lugforth |
-| `VDOT` | `( a b n -- F: r )` |  | P W | lugforth |
-| `VFILL` | `( a n F: r -- )` |  | P W | lugforth |
-| `VGATHER` | `( src idx dst n -- )` |  | P W | lugforth |
-| `VSCALE` | `( a c n F: m k -- )` |  | P W | lugforth |
-| `VSCATTER+` | `( src idx dst n -- )` |  | P W | lugforth |
-| `VSQRT` | `( a c n -- )` |  | P W | lugforth |
 | `web` | `( -- )` | Web build: the vocabulary of the words specific to the browser (the JS interpreter, `JSWORD:`...). | - W |  |
 | `which` | `( "name" -- )` | The vocabularies that hold a word of this name, and how to reach those not searched. | P W | forth |
 | `white` | `( -- $rrggbb )` | The color white, $ffffff: `white color`. | - W |  |
@@ -1262,7 +1262,10 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lib-name` | `( z-linux a-mac n-mac -- z )` | the file name of a shared library on this system | P |
 | `lib-on-path` | `( a n -- a2 n2 )` | the folder of PATH that holds the command a n, or 0 0 | P |
 | `lib-order` |  |  | P |
+| `lib-pkg-root` | `( -- a n )` | $LUGFORTH_PKG, else the folder of data of the user; 0 characters with no HOME | P |
+| `lib-pkg?` | `( -- f )` | lib-wanted is NAME.fs, and the package NAME is there: its path is in lib-buf | P |
 | `lib-realpath` |  | C function `realpath`, 2 arguments. | P |
+| `lib-root` |  | ---- the packages of the user (lib/pkg.fs): packages/NAME/NAME.fs in lib-pkg-root | P |
 | `lib-seen` |  | the names already run from a zip (a file goes through required) | P |
 | `lib-seen#` |  |  | P |
 | `lib-seen+` | `( -- )` |  | P |

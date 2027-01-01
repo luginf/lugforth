@@ -476,6 +476,34 @@ it also runs on the DOS port (reported by the maintainer, 2026-11-04).
   player, hand drawn levels (the 8 maps), the "digger gets a free life
   by cherries" detail; the sounds are beeps.
 
+## Packages (lib/pkg.fs) and make install - done 2027-01-02
+
+`lugforth --pkg command`, or `lib-needs pkg` and the words `pkg-...`.
+The idea is that of BasicForth (sources, a commit of 40 digits); the
+code is ours. The option is caught in `ports/posix/autoboot.fs`, which
+loads the library and runs `pkg-main`.
+
+- `lib-needs NAME` finds `packages/NAME/NAME.fs` (`lib-pkg?`,
+  `ports/posix/lib_path.fs`) after `lib/` and the zips: a package cannot
+  replace a library of lugforth.
+- What a list says goes into shell commands: names, commits and
+  addresses are checked character by character (`e-good?`), then quoted
+  (`cq`). git runs no hook and asks nothing. Descriptions are printed
+  without control characters.
+- A package is cloned aside (`packages/.new-NAME`), checked, then moved.
+  Files changed by hand stop `remove`, `upgrade` and `rollback`.
+- No dependencies between packages: one that needs another says so with
+  `lib-needs`, which fails when it is missing.
+- No source comes with lugforth: there is no official list yet.
+- Tests: `lib/pkg_tests.fs` (40 commands, in `ninja posix`), local
+  repositories only. Tried by hand over https. Not tried on macOS, Haiku
+  or Termux. Windows has no `--pkg`.
+
+`Makefile` only wraps ninja. `make install` builds nothing, so that
+`sudo` leaves no file of root in `out/`. `uninstall` removes files by
+name: with `PREFIX=~/.local`, `share/lugforth` also holds the settings
+and the packages.
+
 ## Floe (examples/games/gfx_floe.fs) - done 2027-01-01
 
 A sliding puzzle on the ice, asked for after a look at Dark Star for

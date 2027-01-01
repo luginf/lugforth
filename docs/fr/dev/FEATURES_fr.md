@@ -416,6 +416,36 @@ il tourne aussi sur le port DOS (signalé par le mainteneur, le
   second joueur, les niveaux dessinés à la main (les 8 cartes), le
   détail des vies gagnées avec les cerises; les sons sont des bips.
 
+## Paquets (lib/pkg.fs) et make install - fait le 2027-01-02
+
+`lugforth --pkg commande`, ou `lib-needs pkg` et les mots `pkg-...`.
+L'idée est celle de BasicForth (des sources, un commit de 40 chiffres) ;
+le code est à nous. L'option est prise dans `ports/posix/autoboot.fs`,
+qui charge la bibliothèque et lance `pkg-main`.
+
+- `lib-needs NOM` trouve `packages/NOM/NOM.fs` (`lib-pkg?`,
+  `ports/posix/lib_path.fs`) après `lib/` et les zips : un paquet ne
+  peut pas remplacer une bibliothèque de lugforth.
+- Ce que dit une liste entre dans des commandes du shell : noms, commits
+  et adresses sont vérifiés caractère par caractère (`e-good?`), puis
+  mis entre guillemets (`cq`). git ne lance aucun hook et ne demande
+  rien. Les descriptions sont affichées sans caractères de contrôle.
+- Un paquet est cloné à part (`packages/.new-NOM`), vérifié, puis
+  déplacé. Des fichiers changés à la main arrêtent `remove`, `upgrade`
+  et `rollback`.
+- Pas de dépendances entre paquets : celui qui a besoin d'un autre le
+  dit par `lib-needs`, qui échoue s'il manque.
+- Aucune source n'est livrée avec lugforth : il n'y a pas encore de
+  liste officielle.
+- Tests : `lib/pkg_tests.fs` (40 commandes, dans `ninja posix`), dépôts
+  locaux seulement. Essayé à la main en https. Pas essayé sur macOS,
+  Haiku ou Termux. Windows n'a pas `--pkg`.
+
+Le `Makefile` ne fait qu'appeler ninja. `make install` ne construit
+rien, pour que `sudo` ne laisse pas de fichiers de root dans `out/`.
+`uninstall` enlève les fichiers par leur nom : avec `PREFIX=~/.local`,
+`share/lugforth` contient aussi les réglages et les paquets.
+
 ## Floe (examples/games/gfx_floe.fs) - fait le 2027-01-01
 
 Un casse-tête de glisse sur la banquise, demandé après avoir vu Dark

@@ -30,6 +30,7 @@ leave changes in the working tree, and do not remind them that they can read the
 
     python3 configure.py && ninja posix     # out/posix/lugforth (and lugforth-mini, lugforth-lib.zip, lugforth-full); also runs all .fs tests
     ninja lug                               # out/lugforth.lug (examples and launcher, needs zip); plain `ninja` makes it too
+    make && make install PREFIX=~/.local    # root Makefile: wraps ninja, installs the binaries, lib/, lugforth.lug (uninstall too)
     .github/workflows/test.yml              # on GitHub, each pull request and push to main: ninja posix, forth2012, the pty test
     python3 tools/editors_pty_test.py out/posix/lugforth   # pty test of ed, writhdeck (save, browser, idle CPU)
     make -C examples smoke                  # headless load of the SDL2 examples (SDL_VIDEODRIVER=dummy)
@@ -77,7 +78,7 @@ with `lugforth`, `lugforth-mini` and `gforth` when it is installed.
 
 At each modification of the code, tools or ports, raise the version, even by a fraction (a change that only adds to the docs does not need it): in the root `BUILD`,
 `SetVersions(version='YYYY.MM.DD.N', date='YYYY-MM-DD')` (the date of the change, N = 1, 2... for the changes of that day; `info` shows it
-under the revision), and the banner of the manual (`Lugforth vYYYY.MM.DD.N`: in the chapters `docs/en/03_LEARN.md` and `docs/fr/03_LEARN_fr.md`, then rebuild `MANUAL.md`, see "The manual is built from chapters" below; also `docs/en/dev/MANUAL-FULL.md`). Now 2027.01.02.1 (2027-01-02). The release tag is
+under the revision), and the banner of the manual (`Lugforth vYYYY.MM.DD.N`: in the chapters `docs/en/03_LEARN.md` and `docs/fr/03_LEARN_fr.md`, then rebuild `MANUAL.md`, see "The manual is built from chapters" below; also `docs/en/dev/MANUAL-FULL.md`). Now 2027.01.02.3 (2027-01-02). The release tag is
 `v` + this version (`v2026.10.23.1`): the release workflow refuses a tag that differs from `BUILD`. Dotted digits on purpose (the release
 workflow, the packages and the Android `versionCode` read it). Do it in the same change set. (Before 2026.10.23.1 it was 7.0.11.N, and the
 tags v0.5.x.)
@@ -87,7 +88,7 @@ tags v0.5.x.)
 - `examples/` is split in `games/` (with `pinball/`, the tile sheet, their tests), `graphics/`, `music/` (with `fm/`), `utils/`
   (`inference/`, `infix/`, `gemini/`, txt2tags...), `system/` (network, assemblers, `varvara/`), `bench/`, `web/`. Tests stay
   beside the code they load (`include` is relative to the including file). Write paths as `examples/<folder>/name.fs`.
-- `lib/`: libraries left out of the binary (TIC-80, pthreads, httpd, telnetd, web_interface, termux_api, termux_gui, gl, abc, sdl2_abc, x11, x11_graphics, visual, blocks_editor, writhdeck, turnkey), found from any folder by `lib-needs name`, else from lugforth-lib.zip beside lugforth or a zip glued to it (lugforth-full, `tools/pack_lib.fs`)
+- `lib/`: libraries left out of the binary (TIC-80, pthreads, httpd, pkg (`lugforth --pkg`, packages from git), telnetd, web_interface, termux_api, termux_gui, gl, abc, sdl2_abc, x11, x11_graphics, visual, blocks_editor, writhdeck, turnkey), found from any folder by `lib-needs name`, else from lugforth-lib.zip beside lugforth or a zip glued to it (lugforth-full, `tools/pack_lib.fs`)
   (`ports/posix/lib_path.fs`: beside lugforth, ../../lib, ../share/lugforth/lib...). Shipped by `tools/release_lib.sh`, `make_appimage.sh --lib`, the Haiku package.
   Not the `lib/` of the Windows package or of the EFI/Pi disks (editors, SDL bindings copied there).
   A word that must exist at once in the binary (`writhdeck`, `x11`, `visual`...) is a stub of `ports/posix/lib_stubs.fs` (or `lib_stubs_base.fs`, also in the mini): `lib-include`, then `lib-again` runs the word the file redefined (the boots without `lib-needs` read the files with `needs`, `common/phase_visual.fs`). A new library goes in `lib/MANIFEST` too (one name per line): Forth cannot list a folder, `tools/pack_lib.fs` reads that file, and `tools/lib_zip_test.fs` (run by `ninja posix`) fails with "X is not in lib/MANIFEST" when one is missing. Add it in the same change.
