@@ -148,10 +148,15 @@ void main() {
 
 ( ---- Placing a mesh: moved, then made larger, then the whole scene turned ---- )
 matrix placed   matrix spin
+0 value turned   ( the angle of the scene, in hundredths of a degree )
+: m-turn-fine { a } ( hundredths a -- )   ( m-turn-y takes whole degrees: too coarse to rock )
+  s>f 100e f/ radians fsincos turn-cos sf! turn-sin sf!  a m-identity
+  turn-cos sf@ a 0 m!   turn-sin sf@ fnegate a 2 m!
+  turn-sin sf@ a 8 m!   turn-cos sf@ a 10 m! ;
 : stand { x y z percent }   ( sets model, seen and mvp; x y z in hundredths )
   x y z placed m-move
   percent s>f 100e f/  fdup placed 0 m!  fdup placed 5 m!  placed 10 m!
-  yaw spin m-turn-y
+  turned spin m-turn-fine
   spin placed model m*
   view model seen m*
   projection seen mvp m* ;
@@ -223,7 +228,8 @@ create snow-time 4 sfloats allot   snow-time 4 sfloats 0 fill
   else 0 to held then
   arrow-turn
   key-space pressed? if rock-again then
-  dragged 0= if now s>f 1600e f/ fsin 16e f* f>s to yaw then
+  dragged if yaw 100 * to turned
+  else now s>f 1600e f/ fsin 1600e f* f>s to turned  turned 100 / to yaw then
   pitch 0 max 45 min to pitch ;
 
 : newyear ( -- )

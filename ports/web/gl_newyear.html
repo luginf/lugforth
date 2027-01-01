@@ -33,8 +33,12 @@ limitations under the License.
   #again { position: fixed; inset: 0; display: none; align-items: center;
            justify-content: center; flex-direction: column; gap: 1em;
            z-index: 200000; background: #101830; color: #fff; }
+  #source { position: fixed; bottom: 4px; left: 0; right: 0; width: max-content;
+            margin: auto; z-index: 200001; padding: 2px 10px; border-radius: 4px;
+            background: #101830; color: #9cc9ff; }
   #again button { font-size: 1.5em; padding: 0.5em 1.5em; cursor: pointer; }
 </style>
+<a id="source" href="https://github.com/luginf/lugforth/blob/main/examples/graphics/gl_newyear.fs">source</a>
 <div id="again">
   <div>Closed.</div>
   <button onclick="location.reload()">Open again</button>
