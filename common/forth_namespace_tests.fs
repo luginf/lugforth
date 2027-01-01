@@ -339,6 +339,18 @@ e: check-float-opcodes
   out: FMIN 
   out: FMAX 
   out: FSQRT 
+  out: VFILL 
+  out: V+ 
+  out: V- 
+  out: V* 
+  out: V/ 
+  out: VSCALE 
+  out: VAXPY 
+  out: VSQRT 
+  out: VCLAMP 
+  out: VDOT 
+  out: VGATHER 
+  out: VSCATTER+ 
 ;e
 
 e: check-files-dir
@@ -436,6 +448,7 @@ e: check-[]conds
   out: [THEN] 
   out: DEFINED? 
   out: (defined?) 
+  out: banner-off 
 ;e
 
 e: check-utils
@@ -590,12 +603,20 @@ e: check-ansi-compat
   out: forth-wordlist 
   out: locals| 
   out: {: 
+  out: represent 
   out: fe. 
   out: fs. 
   out: >float 
   out: f>d 
   out: d>f 
   out: to 
+  out: dffield: 
+  out: dfalign 
+  out: dfaligned 
+  out: dfloats 
+  out: dfloat+ 
+  out: df@ 
+  out: df! 
   out: f~ 
   out: flnp1 
   out: fexpm1 

@@ -65,6 +65,7 @@ e: test-error-abort   ( abort says nothing, abort" has spoken )
 
 \ A fault does not run throw: the signal handler notes the place, on Linux (ports/posix/faults.h).
 \ Elsewhere, or if the compiler keeps ip out of the registers, it notes nothing.
+DEFINED? esp 0= [IF]   \ on an ESP32 a read at 0 is not caught: it stops the program
 e: test-error-fault
   internals
   : err-a 0 @ 1 ;
@@ -73,6 +74,7 @@ e: test-error-fault
   ' err-b catch drop
   fault-trace @ 0= fault-trace 2 cells + @ return-word ' err-a = or assert
 ;e
+[THEN]
 
 \ The file and its line. The path printed depends on the folder of the tests: only the line is looked at.
 DEFINED? included [IF]
