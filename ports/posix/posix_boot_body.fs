@@ -51,4 +51,5 @@ needs ../../editors/editor.fs
 needs sockets.fs
 needs see.fs
 needs ../../common/layers.fs
+needs help.fs
 needs autoboot.fs

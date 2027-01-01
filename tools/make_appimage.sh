@@ -154,6 +154,9 @@ if [ -n "$LIBDIR" ]; then   # --lib DIR: its .fs files (not *_tests.fs) in usr/s
 	for f in "$LIBDIR"/*.fs; do
 		case "$f" in *_tests.fs) ;; *) cp "$f" "$APPDIR/usr/share/$ID/lib/" ;; esac
 	done
+	if [ -f docs/en/MANUAL.md ]; then   # the manual, for help NAME
+		mkdir -p "$APPDIR/usr/share/doc/$ID" && cp docs/en/MANUAL.md docs/fr/MANUAL_fr.md "$APPDIR/usr/share/doc/$ID/"
+	fi
 fi
 
 if [ -n "$LOGO" ]; then

@@ -4,6 +4,7 @@ abc.fs
 blocks_editor.fs
 didactic.fs
 gl.fs
+help.fs
 httpd.fs
 pkg.fs
 pthreads.fs

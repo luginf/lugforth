@@ -134,6 +134,12 @@ Alias('posix', ' '.join([
               '$dst/posix/lugforth lib/pkg_tests.fs '
               '< /dev/null > $dst/tests/posix_pkg_test.out 2>&1 && '
               'grep -q "pkg_tests: all ok" $dst/tests/posix_pkg_test.out'),
+  # help NAME, which reads the manual (lib/help.fs)
+  TestCommand('$dst/tests/posix_help_test.out',
+              '$dst/posix/lugforth $src/lib/help.fs $src/lib/help_tests.fs $src/docs/en/MANUAL.md',
+              '$dst/posix/lugforth lib/help_tests.fs '
+              '< /dev/null > $dst/tests/posix_help_test.out 2>&1 && '
+              'grep -q "help_tests: all ok" $dst/tests/posix_help_test.out'),
   # the whole manual (docs/en/MANUAL.md, docs/fr/MANUAL_fr.md) is generated from its chapters: it must be up to date
   TestCommand('$dst/tests/posix_manual_test.out',
               '$dst/posix/lugforth $src/tools/make_manual.fs $src/docs/CHAPTERS',

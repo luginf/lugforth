@@ -416,6 +416,23 @@ il tourne aussi sur le port DOS (signalé par le mainteneur, le
   second joueur, les niveaux dessinés à la main (les 8 cartes), le
   détail des vies gagnées avec les cerises; les sons sont des bips.
 
+## Aide (lib/help.fs) - fait le 2027-01-02
+
+`help NOM`, `help TITRE`, `help topics`. Rien du manuel n'est dans le
+binaire : `ports/posix/help.fs` est une amorce qui charge `lib/help.fs`,
+qui lit `MANUAL_fr.md` (ou `MANUAL.md`) au premier appel.
+
+- Les endroits cherchés sont dans `hp-find` : `$LUGFORTH_DOC`, à côté de
+  `lugforth`, l'arbre des sources, `../share/doc/lugforth`, `/usr`, puis
+  `docs/` dans `lugforth.lug`.
+- Un mot est trouvé dans la première colonne des tableaux du manuel ;
+  puis les sections qui le nomment sont énumérées. Sinon le nom est un
+  titre.
+- Le texte des mots standard est dans `tools/words_ans.txt`, lu par
+  `tools/words_reference.py` pour faire `12_WORDS.md`.
+- Sans l'amorce (Windows, web, cartes) `help NOM` montre `info`.
+- Tests : `lib/help_tests.fs`, dans `ninja posix`.
+
 ## Paquets (lib/pkg.fs) et make install - fait le 2027-01-02
 
 `lugforth --pkg commande`, ou `lib-needs pkg` et les mots `pkg-...`.

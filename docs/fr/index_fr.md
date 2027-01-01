@@ -55,10 +55,11 @@ DOS, TIC-80. Voir les <a href="ports.html">portages</a>.</div>
 * **Graphismes et son** : fenêtres, dessin, images, texte, son et airs
   en ABC avec les mêmes mots `gfx` sur ordinateur (SDL2) et dans le
   navigateur.
-* **Facile à explorer** : `see` montre comment un mot est écrit (le code
-  C d'une primitive aussi), `which` d'où il vient, `words-all` tout ce
-  qui est chargé. À l'invite, l'historique, les touches de curseur, la
-  complétion par Tab et un pagineur.
+* **Facile à explorer** : `help dup` montre ce que le manuel dit d'un
+  mot (Linux, macOS, Haiku, Termux), `see` montre comment un mot est
+  écrit (le code C d'une primitive aussi), `which` d'où il vient,
+  `words-all` tout ce qui est chargé. À l'invite, l'historique, les
+  touches de curseur, la complétion par Tab et un pagineur.
 * **Des paquets** (Linux, macOS, Haiku, Termux) : `lugforth --pkg` va
   chercher des programmes et des bibliothèques faits par d'autres, dans
   les listes git que vous choisissez.

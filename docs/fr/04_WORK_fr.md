@@ -37,7 +37,8 @@ la console aussi, dont le texte grandit alors avec elle, sauf si une
 taille a été choisie dans le menu View. `window-zoom` contient ce
 pourcentage.
 
-**S'y retrouver.** `info` montre la bannière et une courte aide, `words`
+**S'y retrouver.** `info` montre la bannière et une courte aide,
+`help dup` ce que le manuel dit d'un mot (voir [Aide](#aide)), `words`
 liste les mots, `see nom` montre comment un mot est écrit. La référence
 de tous les mots est la dernière partie de ce manuel.
 
@@ -57,6 +58,17 @@ fichiers (`shell` : `ls`, `cd`, `cat`...) et les programmes (`apps` :
 
 Un fichier chargé par `include` voit toujours toutes les couches : un
 programme n'a donc jamais à s'en occuper.
+
+### Aide
+
+`help dup` montre ce que le manuel dit d'un mot : son effet sur la pile,
+ce qu'il fait (en anglais), et les sections à lire. `help` suivi du
+titre d'une section la montre, et `help topics` énumère les chapitres.
+Le fichier lu est `MANUAL_fr.md` si le système est en français, sinon
+`MANUAL.md`. Il est cherché à côté de `lugforth`, dans
+`share/doc/lugforth` (où `make install` le met) et dans le
+`lugforth.lug` à côté. La variable `LUGFORTH_DOC` donne le dossier s'il
+est ailleurs.
 
 ### Bibliothèques
 

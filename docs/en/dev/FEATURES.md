@@ -476,6 +476,22 @@ it also runs on the DOS port (reported by the maintainer, 2026-11-04).
   player, hand drawn levels (the 8 maps), the "digger gets a free life
   by cherries" detail; the sounds are beeps.
 
+## Help (lib/help.fs) - done 2027-01-02
+
+`help NAME`, `help TITLE`, `help topics`. Nothing of the manual is in
+the binary: `ports/posix/help.fs` is a stub that loads `lib/help.fs`,
+which reads `MANUAL.md` (or `MANUAL_fr.md`) at the first call.
+
+- The places searched are in `hp-find`: `$LUGFORTH_DOC`, beside
+  `lugforth`, the source tree, `../share/doc/lugforth`, `/usr`, then
+  `docs/` in `lugforth.lug`.
+- A word is found in the first column of the tables of the manual; then
+  the sections that name it are listed. Else the name is a title.
+- The text of the standard words is in `tools/words_ans.txt`, read by
+  `tools/words_reference.py` to make `12_WORDS.md`.
+- Without the stub (Windows, web, boards) `help NAME` shows `info`.
+- Tests: `lib/help_tests.fs`, in `ninja posix`.
+
 ## Packages (lib/pkg.fs) and make install - done 2027-01-02
 
 `lugforth --pkg command`, or `lib-needs pkg` and the words `pkg-...`.

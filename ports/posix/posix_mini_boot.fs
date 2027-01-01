@@ -38,5 +38,6 @@ needs ../../common/pager.fs
 needs sockets.fs
 needs see.fs
 needs ../../common/layers.fs
+needs help.fs
 needs autoboot.fs
 needs ../../common/fini.fs

@@ -112,30 +112,30 @@ comme les primitives, avec leur code en C et en Forth.
 
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
-| `BIN` | `( fh -- fh )` | ANS. | P - | forth |
+| `BIN` | `( fam -- fam' )` | ANS. The same way of opening a file, for bytes and not text: `r/o bin`. | P - | forth |
 | `blocks-editor` | `( n -- )` | Full screen editor of block n of the file chosen with use, as in `1 blocks-editor`; with an empty stack, the block last listed. `blocks-editor 1` works too. Compiled on first use. | P - | apps |
 | `close-dir` | `( dh -- ior )` | Closes a directory opened with `open-dir`. | P - | lugforth |
-| `close-file` | `( fh -- ior )` | ANS. | P - | forth |
-| `create-file` | `( a n fam -- fh ior )` | ANS. | P - | forth |
-| `delete-file` | `( a n -- ior )` | ANS. | P - | forth |
+| `close-file` | `( fh -- ior )` | ANS. Closes a file; ior is 0 when all went well. | P - | forth |
+| `create-file` | `( a n fam -- fh ior )` | ANS. Makes the file named a n, empty, and opens it. | P - | forth |
+| `delete-file` | `( a n -- ior )` | ANS. Deletes the file named a n. | P - | forth |
 | `file-exists?` | `( a n -- f )` | True if the named file can be opened. | P - | lugforth |
-| `file-position` | `( fh -- ud ior )` | ANS. | P - | forth |
-| `file-size` | `( fh -- ud ior )` | ANS. | P - | forth |
+| `file-position` | `( fh -- ud ior )` | ANS. Where the next read or write will be, in characters from the start (a double). | P - | forth |
+| `file-size` | `( fh -- ud ior )` | ANS. The size of an open file (a double). | P - | forth |
 | `included?` | `( a n -- f )` | True if the file was already included. | P - | lugforth |
 | `needs` | `( "name" -- )` | Includes a file unless it was already included. | P - | forth |
 | `NON-BLOCK` | `( fh -- ior )` | Puts an open file or socket in non-blocking mode. | P - | lugforth |
 | `open-dir` | `( a n -- dh ior )` | Opens a directory by name. | P - | lugforth |
-| `open-file` | `( a n fam -- fh ior )` | ANS. | P - | forth |
-| `R/O` | `( -- mode )` | ANS. | P - | forth |
-| `R/W` | `( -- mode )` | ANS. | P - | forth |
+| `open-file` | `( a n fam -- fh ior )` | ANS. Opens the file named a n; fam is `r/o`, `w/o` or `r/w`. ior is 0 when all went well. | P - | forth |
+| `R/O` | `( -- fam )` | ANS. To open a file for reading only. | P - | forth |
+| `R/W` | `( -- fam )` | ANS. To open a file for reading and writing. | P - | forth |
 | `read-dir` | `( dh -- a n )` | The name of the next entry of an open directory, or 0 at the end. | P - | lugforth |
-| `read-file` | `( a n fh -- n ior )` | ANS. | P - | forth |
-| `reposition-file` | `( ud fh -- ior )` | ANS. | P - | forth |
+| `read-file` | `( a n fh -- n2 ior )` | ANS. Reads up to n characters to a; n2 is how many came, 0 at the end of the file. | P - | forth |
+| `reposition-file` | `( ud fh -- ior )` | ANS. The next read or write will be at the place ud. | P - | forth |
 | `require` | `( "name" -- )` |  | P - | forth |
 | `streams` | `( -- )` | Vocabulary of byte streams (ring buffers). | P - | lugforth |
 | `visual` | `( -- )` | Lazy loaded visual (full screen) editor. | P - | apps |
-| `W/O` | `( -- mode )` | ANS. | P - | forth |
-| `write-file` | `( a n fh -- ior )` | ANS. | P - | forth |
+| `W/O` | `( -- fam )` | ANS. To open a file for writing only. | P - | forth |
+| `write-file` | `( a n fh -- ior )` | ANS. Writes the n characters at a. | P - | forth |
 
 ### Floating-Point
 
@@ -144,40 +144,40 @@ comme les primitives, avec leur code en C et en Forth.
 | `#fs` | `( r -- )` | Pictured numeric output for a float: adds its digits (and a minus sign) to the number being built. Used by `f.`. | P W | lugforth |
 | `1/F` | `( r -- r2 )` | The inverse of a float, 1/r. | P W | lugforth |
 | `afliteral` | `( r -- )` | Compiles a float as a literal. Immediate. | P W | lugforth |
-| `F*` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
-| `F+` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `F*` | `( F: r1 r2 -- r3 )` | ANS. Multiplies two floats. | P W | forth |
+| `F+` | `( F: r1 r2 -- r3 )` | ANS. Adds two floats. | P W | forth |
 | `f,` | `( r -- )` |  | P W | lugforth |
-| `F-` | `( F: a b -- a-b )` | ANS. Primitive defined in C. | P W | forth |
+| `F-` | `( F: r1 r2 -- r3 )` | ANS. Subtracts: r1 - r2. | P W | forth |
 | `f.s` | `( -- )` | Print float stack. | P W | lugforth |
-| `F/` | `( r r -- r )` | ANS. Primitive defined in C. | P W | forth |
-| `F0<` | `( r -- f )` | ANS. Primitive defined in C. | P W | forth |
-| `F0=` | `( r -- f )` | ANS. Primitive defined in C. | P W | forth |
-| `F<` | `( r r -- f )` | ANS. Primitive defined in C. | P W | forth |
+| `F/` | `( F: r1 r2 -- r3 )` | ANS. Divides: r1 / r2. | P W | forth |
+| `F0<` | `( F: r -- ) ( -- f )` | ANS. True when r is below zero. | P W | forth |
+| `F0=` | `( F: r -- ) ( -- f )` | ANS. True when r is zero. | P W | forth |
+| `F<` | `( F: r1 r2 -- ) ( -- f )` | ANS. True when r1 is smaller than r2. | P W | forth |
 | `F<=` | `( r1 r2 -- f )` | True if r1 is less than or equal to r2. | P W | lugforth |
 | `F<>` | `( r1 r2 -- f )` | True if r1 and r2 are different. | P W | lugforth |
 | `F=` | `( r1 r2 -- f )` | True if r1 and r2 are equal. | P W | lugforth |
 | `F>` | `( r1 r2 -- f )` | True if r1 is greater than r2. | P W | lugforth |
 | `F>=` | `( r1 r2 -- f )` | True if r1 is greater than or equal to r2. | P W | lugforth |
-| `F>S` | `( r -- n )` | ANS. Primitive defined in C. | P W | forth |
-| `fconstant` | `( r "name" )` | ANS. | P W | forth |
-| `FDROP` | `( r -- )` | ANS. Primitive defined in C. | P W | forth |
-| `FDUP` | `( r -- r r )` | ANS. Primitive defined in C. | P W | forth |
+| `F>S` | `( F: r -- ) ( -- n )` | ANS. The float as an integer; what is after the point is dropped. | P W | forth |
+| `fconstant` | `( F: r "name" -- )` | ANS. Makes a constant that holds a float: `3.14e fconstant about-pi`. | P W | forth |
+| `FDROP` | `( F: r -- )` | ANS. Drops the top float. | P W | forth |
+| `FDUP` | `( F: r -- r r )` | ANS. Copies the top float. | P W | forth |
 | `fliteral` | `( r -- )` | ANS. IMMEDIATE | P W | forth |
 | `FNIP` | `( ra rb -- rb )` | Drops the float below the top of the float stack. | P W | lugforth |
-| `FOVER` | `( ra rb -- ra rb ra )` | ANS. Primitive defined in C. | P W | forth |
+| `FOVER` | `( F: r1 r2 -- r1 r2 r1 )` | ANS. Copies the second float to the top. | P W | forth |
 | `FP!` | `( a -- )` | Sets the float stack pointer. | P W | lugforth |
 | `FP@` | `( -- a )` | The float stack pointer. | P W | lugforth |
-| `FSQRT` | `( F: r -- sqrt )` | ANS. Primitive defined in C. | P W | forth |
-| `FSWAP` | `( ra rb -- rb ra )` | ANS. Primitive defined in C. | P W | forth |
-| `fvariable` | `( "name" )` | ANS. | P W | forth |
+| `FSQRT` | `( F: r1 -- r2 )` | ANS. The square root. | P W | forth |
+| `FSWAP` | `( F: r1 r2 -- r2 r1 )` | ANS. Swaps the two top floats. | P W | forth |
+| `fvariable` | `( "name" -- )` | ANS. Makes a variable that holds a float, read with `f@` and written with `f!`. | P W | forth |
 | `PI` | `( -- r )` | The constant pi. | P W | lugforth |
-| `S>F` | `( n -- r )` | ANS. Primitive defined in C. | P W | forth |
+| `S>F` | `( n -- ) ( F: -- r )` | ANS. The integer as a float. | P W | forth |
 | `SF!` | `( r a -- )` | ANS. Single precision store | P W | forth |
 | `sf,` | `( r -- )` | Compiles a float into the dictionary. | P W | lugforth |
 | `SF@` | `( a -- r )` | ANS. Single precision load | P W | forth |
 | `SFLOAT` | `( -- 4 )` | Constant, the size in bytes of a float (single precision). | P W | lugforth |
-| `SFLOAT+` | `( a -- a' )` | ANS. Primitive defined in C. | P W | forth |
-| `SFLOATS` | `( n -- bytes )` | ANS. Primitive defined in C. | P W | forth |
+| `SFLOAT+` | `( a -- a2 )` | ANS. The next address in an array of 4 byte floats. | P W | forth |
+| `SFLOATS` | `( n -- n2 )` | ANS. The size of n floats of 4 bytes. | P W | forth |
 | `V*` | `( a b c n -- )` |  | P W | lugforth |
 | `V+` | `( a b c n -- )` |  | P W | lugforth |
 | `V-` | `( a b c n -- )` |  | P W | lugforth |
@@ -340,316 +340,316 @@ comme les primitives, avec leur code en C et en Forth.
 
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
-| `CREATE` | `( "name" -- )` | ANS. Primitive defined in C. | P W | forth |
-| `find` | `( c-addr -- c-addr 0 \| xt 1 \| xt -1 )` | ANS. The standard FIND: a counted string in, 1 for an immediate word, -1 for the others, the string and 0 if missing. | P W | forth |
-| `PARSE` | `( ch -- a n )` | ANS. Primitive defined in C. | P W | forth |
+| `CREATE` | `( "name" -- )` | ANS. Makes a word that gives the address of the memory that follows it: `create table 1 , 2 , 3 ,`. See `does>`. | P W | forth |
+| `find` | `( a -- a 0 / xt 1 / xt -1 )` | ANS. Looks for the word whose counted name is at a: 1 for an immediate word, -1 for another, 0 when there is none. | P W | forth |
+| `PARSE` | `( c "text" -- a n )` | ANS. The text of the input up to the character c. | P W | forth |
 
 ### Standard words
 
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
-| `!` |  | ANS. Primitive defined in C. | P W | forth |
-| `#` | `( ud -- ud' )` | ANS. | P W | forth |
-| `#>` | `( xd -- a n )` | ANS. | P W | forth |
-| `#s` | `( ud -- 0 0 )` | ANS. | P W | forth |
-| `#tib` | `( -- a )` | ANS. | P W | lugforth |
-| `'` |  | ANS. | P W | forth |
-| `(` |  | ANS. | P W | forth |
-| `(local)` | `( a n -- )` | ANS. | P W | forth |
-| `*` | `( a b -- a*b )` | ANS. Primitive defined in C. | P W | forth |
-| `*/` | `( a b c -- a*b/c )` | ANS. | P W | forth |
-| `*/MOD` |  | ANS. Primitive defined in C. | P W | forth |
-| `+` |  | ANS. Primitive defined in C. | P W | forth |
-| `+!` | `( n a -- )` | ANS. Primitive defined in C. | P W | forth |
-| `+loop` | `( n -- )` | ANS. The loop ends on the signed overflow of x + n, x = index - limit + MIN_INT (see primitives.h). | P W | forth |
-| `,` | `( n -- )` | ANS. | P W | forth |
-| `-` | `( a b -- a-b )` | ANS. Primitive defined in C. | P W | forth |
-| `-trailing` | `( a n -- a n' )` | ANS. | P W | forth |
-| `.` | `( w -- )` | ANS. | P W | forth |
-| `."` |  | ANS. | P W | forth |
-| `.(` | `( -- )` | ANS. | P W | forth |
-| `.r` | `( n width -- )` | ANS. | P W | forth |
-| `.s` |  | ANS. | P W | forth |
-| `/` | `( n d -- quot )` | ANS. Primitive defined in C. | P W | forth |
-| `/mod` | `( n d -- rem quot )` | ANS. Primitive defined in C. | P W | forth |
-| `/string` | `( a n k -- a n )` | ANS. | P W | forth |
-| `0<` |  | ANS. Primitive defined in C. | P W | forth |
-| `0<>` | `( n -- f )` | ANS. Primitive defined in C. | P W | forth |
-| `0=` |  | ANS. Primitive defined in C. | P W | forth |
-| `0>` | `( n -- f )` | ANS. | P W | forth |
-| `1+` | `( n -- n+1 )` | ANS. Primitive defined in C. | P W | forth |
-| `1-` | `( n -- n-1 )` | ANS. Primitive defined in C. | P W | forth |
-| `2!` | `( x1 x2 a -- )` | ANS. Primitive defined in C. | P W | forth |
-| `2*` | `( n -- n*2 )` | ANS. Primitive defined in C. | P W | forth |
-| `2/` | `( n -- n/2 )` | ANS. Primitive defined in C. | P W | forth |
-| `2>r` | `( a b -- )` | ANS. | P W | forth |
-| `2@` | `( a -- x1 x2 )` | ANS. Primitive defined in C. | P W | forth |
-| `2constant` | `( a b "name" -- )` | ANS. | P W | forth |
-| `2drop` | `( a b -- )` | ANS. Primitive defined in C. | P W | forth |
-| `2dup` | `( a b -- a b a b )` | ANS. Primitive defined in C. | P W | forth |
-| `2literal` | `( a b -- )` | ANS. | P W | forth |
-| `2over` | `( a b c d -- a b c d a b )` | ANS. | P W | forth |
-| `2r>` | `( -- a b )` | ANS. | P W | forth |
-| `2r@` | `( -- a b )` | ANS. | P W | forth |
-| `2rot` | `( d1 d2 d3 -- d2 d3 d1 )` | ANS. | P W | forth |
-| `2swap` | `( a b c d -- c d a b )` | ANS. | P W | forth |
-| `2value` | `( x1 x2 "name" -- )` | ANS. | P W | forth |
-| `2variable` | `( "name" -- )` | ANS. | P W | forth |
-| `:` |  | ANS. Primitive defined in C. | P W | forth |
-| `:noname` | `( -- xt )` | ANS. | P W | forth |
-| `;` |  | ANS. | P W | forth |
-| `<` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
-| `<#` | `( -- )` | ANS. | P W | forth |
-| `<>` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
-| `=` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
-| `>` | `( a b -- f )` | ANS. Primitive defined in C. | P W | forth |
-| `>BODY` |  | ANS. Primitive defined in C. | P W | forth |
-| `>in` | `( c -- )` | ANS. Primitive defined in C. | P W | forth |
-| `>number` | `( lo hi a n -- lo hi a n )` | ANS. | P W | forth |
-| `>R` |  | ANS. Primitive defined in C. | P W | forth |
-| `?` | `( a -- )` | ANS. | P W | forth |
-| `?do` | `( n n -- n n f .. )` | ANS. | P W | forth |
-| `?dup` | `( n -- n n \| 0 )` | ANS. Primitive defined in C. | P W | forth |
-| `@` |  | ANS. Primitive defined in C. | P W | forth |
-| `[` | `( -- )` | ANS. | P W | forth |
-| `[']` |  | ANS. | P W | forth |
-| `[char]` |  | ANS. | P W | forth |
-| `[compile]` | `( "name" -- )` | ANS. | P W | forth |
-| `\` | `( -- )` | ANS. | P W | forth |
-| `]` | `( -- )` | ANS. | P W | forth |
-| `abort` |  | ANS. | P W | forth |
-| `abort"` | `( x -- )` | ANS. | P W | forth |
-| `abs` | `( n -- +n )` | ANS. Primitive defined in C. | P W | forth |
-| `accept` | `( a n -- n )` | ANS. | P W | forth |
-| `action-of` | `( "name" -- xt )` | ANS. | P W | forth |
-| `again` |  | ANS. | P W | forth |
-| `ahead` |  | ANS. | P W | forth |
-| `align` |  | ANS. Primitive defined in C. | P W | forth |
-| `aligned` | `( a -- a )` | ANS. Primitive defined in C. | P W | forth |
-| `allocate` | `( n -- a ior )` | ANS. | P - | forth |
-| `allot` | `( n -- )` | ANS. Primitive defined in C. | P W | forth |
-| `AND` |  | ANS. Primitive defined in C. | P W | forth |
-| `at-xy` | `( x y -- )` | ANS. | P W | forth |
-| `base` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
-| `begin` |  | ANS. | P W | forth |
-| `bl` | `( -- 32 )` | ANS. Primitive defined in C. | P W | forth |
-| `blank` | `( a n -- )` | ANS. Primitive defined in C. | P W | forth |
-| `blk` | `( -- a )` | ANS. | P W | forth |
-| `buffer:` | `( u "name" -- )` | ANS. | P W | forth |
-| `bye` |  | ANS. | P W | forth |
-| `C!` |  | ANS. Primitive defined in C. | P W | forth |
-| `c"` | `( "ccc<quote>" -- c-addr )` | ANS. A counted string: the length in the first byte. Compiled as an s" whose text starts with that byte, so see and the r\| copies treat it as any string. | P W | forth |
-| `c,` | `( ch -- )` | ANS. | P W | forth |
-| `C@` |  | ANS. Primitive defined in C. | P W | forth |
-| `CASE` | `( n -- )` | ANS. | P W | forth |
-| `catch` | `( xt -- n )` | ANS. | P W | forth |
-| `cell+` | `( a -- a' )` | ANS. Primitive defined in C. | P W | forth |
-| `cells` | `( n -- bytes )` | ANS. Primitive defined in C. | P W | forth |
-| `char` |  | ANS. | P W | forth |
-| `char+` | `( a -- a )` | ANS. | P W | forth |
-| `chars` | `( n -- n )` | ANS. | P W | forth |
-| `cmove` | `( from to n -- )` | ANS. Primitive defined in C. | P W | forth |
-| `cmove>` | `( from to n -- )` | ANS. Primitive defined in C. | P W | forth |
-| `compare` | `( a1 n1 a2 n2 -- -1\|0\|1 )` | ANS. | P W | forth |
-| `compile,` | `( xt -- )` | ANS. | P W | forth |
-| `CONSTANT` | `( n name -- )` | ANS. Primitive defined in C. | P W | forth |
-| `count` | `( a -- a n )` | ANS. | P W | forth |
-| `cr` |  | ANS. | P W | forth |
-| `d+` | `( lo1 hi1 lo2 hi2 -- lo hi )` | ANS. | P W | forth |
-| `d-` | `( d d -- d )` | ANS. | P W | forth |
-| `d.` | `( d -- )` | ANS. | P W | forth |
-| `d.r` | `( d width -- )` | ANS. | P W | forth |
-| `d0<` | `( d -- f )` | ANS. | P W | forth |
-| `d0=` | `( d -- f )` | ANS. | P W | forth |
-| `d2*` | `( lo hi -- lo hi )` | ANS. | P W | forth |
-| `d2/` | `( lo hi -- lo hi )` | ANS. | P W | forth |
-| `d<` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W | forth |
-| `d=` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W | forth |
-| `d>f` | `( d -- r )` | ANS. | P W | forth |
-| `d>s` | `( d -- n )` | ANS. | P W | forth |
-| `dabs` | `( d -- d )` | ANS. | P W | forth |
-| `decimal` | `( -- )` | ANS. | P W | forth |
-| `defer` | `( "name" -- )` | ANS. | P W | forth |
-| `defer!` | `( xt' xt -- )` | ANS. | P W | forth |
-| `defer@` | `( xt -- xt' )` | ANS. | P W | forth |
-| `depth` | `( -- n )` | ANS. | P W | forth |
-| `df!` | `( a -- )` | ANS. | P W | forth |
-| `df@` | `( a -- )` | ANS. | P W | forth |
-| `dfalign` | `( -- )` | ANS. | P W | forth |
-| `dfaligned` | `( a -- a' )` | ANS. | P W | forth |
-| `dfloat+` | `( a -- a' )` | ANS. | P W | forth |
-| `dfloats` | `( n -- n' )` | ANS. | P W | forth |
-| `dmax` | `( d1 d2 -- d )` | ANS. | P W | forth |
-| `dmin` | `( d1 d2 -- d )` | ANS. | P W | forth |
-| `dnegate` | `( d -- d )` | ANS. | P W | forth |
-| `do` | `( n n -- .. )` | ANS. | P W | forth |
-| `does>` |  | ANS. The locals of the defining part end at DOES>: the part that follows has its own. | P W | forth |
-| `DROP` |  | ANS. Primitive defined in C. | P W | forth |
-| `du<` | `( lo1 hi1 lo2 hi2 -- f )` | ANS. | P W | forth |
-| `DUP` |  | ANS. Primitive defined in C. | P W | forth |
-| `else` |  | ANS. | P W | forth |
-| `emit` | `( n -- )` | ANS. | P W | forth |
-| `ENDCASE` |  | ANS. | P W | forth |
-| `ENDOF` |  | ANS. | P W | forth |
-| `environment?` | `( a n -- 0 \| val -1 )` | ANS. | P W | forth |
-| `erase` | `( a n -- )` | ANS. Primitive defined in C. | P W | forth |
-| `evaluate` | `( a n -- )` | ANS. | P W | forth |
-| `EXECUTE` |  | ANS. Primitive defined in C. | P W | forth |
-| `exit` |  | ANS. Primitive defined in C. | P W | forth |
-| `F!` |  | ANS. Primitive defined in C. | P W | forth |
-| `F**` |  | ANS. Primitive defined in C. | P W | forth |
-| `f.` | `( r -- )` | ANS. | P W | forth |
-| `f>d` | `( r -- d )` | ANS. Within the range of a cell. | P W | forth |
-| `F@` |  | ANS. Primitive defined in C. | P W | forth |
-| `FABS` |  | ANS. Primitive defined in C. | P W | forth |
-| `facos` | `( r -- r' )` | ANS. | P W | forth |
-| `facosh` | `( r -- r' )` | ANS. | P W | forth |
-| `falign` | `( -- )` | ANS. | P W | forth |
-| `faligned` | `( a -- a' )` | ANS. | P W | forth |
-| `falog` | `( r -- r' )` | ANS. | P W | forth |
-| `false` |  | ANS. Constant, 0. | P W | forth |
-| `fasin` | `( r -- r' )` | ANS. | P W | forth |
-| `fasinh` | `( r -- r' )` | ANS. | P W | forth |
-| `fatan` | `( r -- r' )` | ANS. | P W | forth |
-| `FATAN2` |  | ANS. Primitive defined in C. | P W | forth |
-| `fatanh` | `( r -- r' )` | ANS. | P W | forth |
-| `FCOS` |  | ANS. Primitive defined in C. | P W | forth |
-| `fcosh` | `( r -- r' )` | ANS. | P W | forth |
-| `fdepth` | `( -- n )` | ANS. | P W | forth |
-| `fe.` | `( r -- )` | ANS. Engineering notation: an exponent that is a multiple of 3. | P W | forth |
-| `FEXP` |  | ANS. Primitive defined in C. | P W | forth |
-| `fexpm1` | `( r -- r' )` | ANS. | P W | forth |
-| `ffield:` | `( n1 "name" -- n2 )` | ANS. | P W | forth |
-| `file-status` | `( a n -- x ior )` | ANS. | P - | forth |
-| `fill` | `( a n ch -- )` | ANS. JavaScript function of the web page. | P W | forth |
-| `FLN` |  | ANS. Primitive defined in C. | P W | forth |
-| `flnp1` | `( r -- r' )` | ANS. | P W | forth |
-| `float+` | `( a -- a' )` | ANS. | P W | forth |
-| `floats` | `( n -- n' )` | ANS. | P W | forth |
-| `flog` | `( r -- r' )` | ANS. | P W | forth |
-| `FLOOR` |  | ANS. Primitive defined in C. | P W | forth |
-| `flush-file` | `( fh -- ior )` | ANS. | P - | forth |
-| `fm/mod` | `( lo hi n -- rem quot )` | ANS. | P W | forth |
-| `FMAX` |  | ANS. Primitive defined in C. | P W | forth |
-| `FMIN` |  | ANS. Primitive defined in C. | P W | forth |
-| `FNEGATE` |  | ANS. Primitive defined in C. | P W | forth |
-| `forget` | `( "name" )` | ANS. | P W | forth |
-| `free` | `( a -- ior )` | ANS. | P - | forth |
-| `FROT` |  | ANS. Primitive defined in C. | P W | forth |
-| `fround` | `( r -- r' )` | ANS. "round to nearest" (12.3.2): of two integers as near, the one whose last bit is zero, the even one: 2.5e gives 2e, 3.5e 4e, -2.5e -2e; a negative r stays negative (-0.4e gives -0e) | P W | forth |
-| `fs.` | `( r -- )` | ANS. Scientific notation: one digit before the point. | P W | forth |
-| `FSIN` |  | ANS. Primitive defined in C. | P W | forth |
-| `FSINCOS` |  | ANS. Primitive defined in C. | P W | forth |
-| `fsinh` | `( r -- r' )` | ANS. | P W | forth |
-| `ftan` | `( r -- r' )` | ANS. | P W | forth |
-| `ftanh` | `( r -- r' )` | ANS. | P W | forth |
-| `f~` | `( r1 r2 r3 -- f )` | ANS. r3 > 0: \|r1-r2\| < r3; r3 = 0: the same bits (+0 and -0 differ, a NaN equals its own bits); r3 < 0: \|r1-r2\| < \|r3\| * (\|r1\|+\|r2\|). | P W | forth |
-| `get-current` | `( -- wid )` | ANS. | P W | forth |
-| `get-order` | `( -- widn .. wid1 n )` | ANS. | P W | forth |
-| `here` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
-| `hex` | `( -- )` | ANS. | P W | forth |
-| `hold` | `( c -- )` | ANS. | P W | forth |
-| `holds` | `( a n -- )` | ANS. | P W | forth |
-| `I` |  | ANS. | P W | forth |
-| `if` |  | ANS. | P W | forth |
-| `IMMEDIATE` |  | ANS. Primitive defined in C. | P W | forth |
-| `include` | `( "name" -- )` | ANS. | P W | forth |
-| `include-file` | `( fh -- )` | ANS. | P - | forth |
-| `included` | `( a n -- )` | ANS. | P W | forth |
-| `invert` | `( n -- ~n )` | ANS. Primitive defined in C. | P W | forth |
-| `is` | `( xt "name -- )` | ANS. | P W | forth |
-| `J` | `( -- n )` | ANS. | P W | forth |
-| `key` |  | ANS. | P W | forth |
-| `key?` |  | ANS. | P W | forth |
-| `leave` |  | ANS. | P W | forth |
-| `literal` | `( n -- )` | ANS. Primitive defined in C. | P W | forth |
-| `locals\|` | `( "names \|" -- )` | ANS. The first name takes the top of the stack. | P W | forth |
-| `loop` |  | ANS. a step of 1: until index = limit | P W | forth |
-| `LSHIFT` |  | ANS. Primitive defined in C. | P W | forth |
-| `m*` | `( n n -- d )` | ANS. | P W | forth |
-| `m*/` | `( d1 n1 +n2 -- d2 )` | ANS. d1 * n1 / n2 through a triple-cell product, floored as / is. | P W | forth |
-| `m+` | `( d n -- d )` | ANS. | P W | forth |
-| `marker` | `( "name" -- )` | ANS. | P W | forth |
-| `max` | `( a b -- n )` | ANS. Primitive defined in C. | P W | forth |
-| `min` | `( a b -- n )` | ANS. Primitive defined in C. | P W | forth |
-| `mod` | `( n d -- rem )` | ANS. Primitive defined in C. | P W | forth |
-| `move` | `( src dst n -- )` | ANS. | P W | forth |
-| `name>string` | `( nt -- a n )` | ANS. | P W | forth |
-| `negate` | `( n -- -n )` | ANS. Primitive defined in C. | P W | forth |
-| `nip` | `( a b -- b )` | ANS. Primitive defined in C. | P W | forth |
-| `OF` | `( n -- )` | ANS. | P W | forth |
-| `OR` |  | ANS. Primitive defined in C. | P W | forth |
-| `OVER` |  | ANS. Primitive defined in C. | P W | forth |
-| `pad` | `( -- a )` | ANS. | P W | forth |
-| `page` |  | ANS. | P W | forth |
-| `parse-name` | `( "name" -- a n )` | ANS. | P W | forth |
-| `pick` | `( xu .. x0 u -- xu .. x0 xu )` | ANS. | P W | forth |
-| `postpone` | `( "name" -- )` | ANS. | P W | forth |
-| `precision` |  | ANS. | P W | forth |
-| `quit` |  | ANS. | P W | forth |
-| `R>` |  | ANS. Primitive defined in C. | P W | forth |
-| `R@` |  | ANS. Primitive defined in C. | P W | forth |
-| `read-line` | `( a u fh -- n f ior )` | ANS. | P - | forth |
-| `recurse` |  | ANS. | P W | forth |
-| `refill` | `( -- f )` | ANS. REFILL: the next line of the file being read, the next line typed at the keyboard, and false for the text of EVALUATE (or the end of the file). | P W | forth |
-| `rename-file` | `( a n b m -- ior )` | ANS. | P - | forth |
-| `repeat` |  | ANS. | P W | forth |
-| `replaces` | `( a1 n1 a2 n2 -- )` | ANS. Gives the name a2 n2 the text a1 n1, for SUBSTITUTE. | P W | forth |
-| `represent` | `( a u -- n flag1 flag2 )` | ANS. The u first digits of r rounded (a tie to even), its exponent n (r = 0.ddd x 10^n), its sign and whether it is a number. Past the digits that a float holds, 7 for a single and 16 for a double, the digits are 0. | P W | forth |
-| `required` | `( a n -- )` | ANS. | P - | forth |
-| `resize` | `( a n -- a ior )` | ANS. | P - | forth |
-| `resize-file` | `( ud fh -- ior )` | ANS. | P - | forth |
-| `restore-input` | `( xn .. x1 n -- f )` | ANS. | P W | forth |
-| `roll` | `( xu .. x0 u -- xu-1 .. x0 xu )` | ANS. | P W | forth |
-| `rot` | `( a b c -- b c a )` | ANS. Primitive defined in C. | P W | forth |
-| `RSHIFT` |  | ANS. Primitive defined in C. | P W | forth |
-| `s"` |  | ANS. | P W | forth |
-| `s>d` | `( n -- d )` | ANS. | P W | forth |
-| `s\"` | `( "ccc<quote>" -- a n )` | ANS. Like s" with the escapes of the standard: \n \t \" \\ \xHH ... | P W | forth |
-| `save-input` | `( -- x3 x2 x1 3 )` | ANS. | P W | forth |
-| `search` | `( a1 n1 a2 n2 -- a3 n3 f )` | ANS. | P W | forth |
-| `search-wordlist` | `( a n wid -- 0 \| xt 1 \| xt -1 )` | ANS. | P W | forth |
-| `set-current` | `( wid -- )` | ANS. | P W | forth |
-| `set-order` | `( widn .. wid1 n -- )` | ANS. | P W | forth |
-| `set-precision` | `( n -- )` | ANS. | P W | forth |
-| `sfalign` | `( -- )` | ANS. | P W | forth |
-| `sfaligned` | `( a -- a' )` | ANS. | P W | forth |
-| `sign` | `( n -- )` | ANS. | P W | forth |
-| `sliteral` | `( a n -- )` | ANS. | P W | forth |
-| `sm/rem` | `( lo hi n -- rem quot )` | ANS. | P W | forth |
-| `source` | `( -- a n )` | ANS. | P W | forth |
-| `source-id` | `( -- 0 \| -1 \| fileid )` | ANS. the keyboard, EVALUATE text, an included file | P W | forth |
-| `space` |  | ANS. | P W | forth |
-| `spaces` | `( n -- )` | ANS. | P W | forth |
-| `state` | `( -- a )` | ANS. Primitive defined in C. | P W | forth |
-| `substitute` | `( a1 n1 a2 n2 -- a2 n3 n4 )` | ANS. Copies a1 n1 to a2 (room for n2 characters), %name% replaced by its text and %% by %. n4: the number of replacements, negative when the result does not fit. | P W | forth |
-| `SWAP` |  | ANS. Primitive defined in C. | P W | forth |
-| `synonym` | `( "new" "old" -- )` | ANS. | P W | forth |
-| `then` |  | ANS. | P W | forth |
-| `throw` | `( n -- )` | ANS. | P W | forth |
-| `to` | `( x \| x1 x2 \| r "name" -- )` | ANS. TO also stores in a 2value and in an fvalue. | P W | forth |
-| `true` |  | ANS. Constant, -1. | P W | forth |
-| `tuck` | `( a b -- b a b )` | ANS. | P W | forth |
-| `type` |  | ANS. | P W | forth |
-| `u.` | `( u -- )` | ANS. | P W | forth |
-| `u.r` | `( u width -- )` | ANS. | P W | forth |
-| `U<` |  | ANS. Primitive defined in C. | P W | forth |
-| `u>` | `( u u -- f )` | ANS. | P W | forth |
-| `um*` | `( u u -- ud )` | ANS. | P W | forth |
-| `um/mod` | `( lo hi u -- rem quot )` | ANS. | P W | forth |
-| `unescape` | `( a1 n1 a2 -- a2 n2 )` | ANS. Doubles each % of a1 n1, copied to a2. | P W | forth |
-| `UNLOOP` |  | ANS. | P W | forth |
-| `until` |  | ANS. | P W | forth |
-| `unused` | `( -- u )` | ANS. | P W | forth |
-| `value` | `( n -- )` | ANS. | P W | forth |
-| `VARIABLE` | `( name -- )` | ANS. Primitive defined in C. | P W | forth |
-| `while` |  | ANS. | P W | forth |
-| `within` | `( n lo hi -- f )` | ANS. | P W | forth |
-| `word` | `( ch -- a )` | ANS. | P W | forth |
-| `wordlist` | `( -- wid )` | ANS. | P W | forth |
-| `write-line` | `( a n fh -- ior )` | ANS. | P - | forth |
-| `XOR` |  | ANS. Primitive defined in C. | P W | forth |
-| `{:` | `( "args \| vals -- outs :}" -- )` | ANS. | P W | forth |
+| `!` | `( x a -- )` | ANS. Stores x in the cell at a: `5 count !`. | P W | forth |
+| `#` | `( ud1 -- ud2 )` | ANS. Between `<#` and `#>`: adds the next digit, from the right. | P W | forth |
+| `#>` | `( ud -- a n )` | ANS. Ends the writing of a number that `<#` began, and gives its text. | P W | forth |
+| `#s` | `( ud -- 0 0 )` | ANS. Between `<#` and `#>`: adds all the digits left, at least one. | P W | forth |
+| `#tib` | `( -- a )` | ANS. Variable: the number of characters in the input line (old name, see `source`). | P W | lugforth |
+| `'` | `( "name" -- xt )` | ANS. The execution token of a word, which `execute` runs. Inside a definition, use `[']`. | P W | forth |
+| `(` | `( "text)" -- )` | ANS. A comment, up to the closing parenthesis. | P W | forth |
+| `(local)` | `( a n -- )` | ANS. Makes one local variable; `{:` is the way to write it. | P W | forth |
+| `*` | `( n1 n2 -- n3 )` | ANS. Multiplies. | P W | forth |
+| `*/` | `( n1 n2 n3 -- n4 )` | ANS. n1 * n2 / n3, with a product twice as wide so that it does not overflow: `200 15 100 */` is 30. | P W | forth |
+| `*/MOD` | `( n1 n2 n3 -- rem quot )` | ANS. As `*/`, with the remainder too. | P W | forth |
+| `+` | `( n1 n2 -- n3 )` | ANS. Adds. | P W | forth |
+| `+!` | `( n a -- )` | ANS. Adds n to the cell at a: `1 count +!`. | P W | forth |
+| `+loop` | `( n -- )` | ANS. Ends `do` with a step of n: `10 0 do i . 2 +loop` shows 0 2 4 6 8. | P W | forth |
+| `,` | `( x -- )` | ANS. Adds a cell that holds x at the end of the dictionary. | P W | forth |
+| `-` | `( n1 n2 -- n3 )` | ANS. Subtracts: n1 - n2. | P W | forth |
+| `-trailing` | `( a n -- a n2 )` | ANS. The same text without the spaces at its end. | P W | forth |
+| `.` | `( n -- )` | ANS. Shows a number and a space. | P W | forth |
+| `."` | `( "text" -- )` | ANS. Inside a definition: shows the text, up to the closing quote, when the word runs. | P W | forth |
+| `.(` | `( "text)" -- )` | ANS. Shows the text at once, even while compiling. | P W | forth |
+| `.r` | `( n width -- )` | ANS. Shows a number at the right of a field of that width. | P W | forth |
+| `.s` | `( -- )` | ANS. Shows the whole stack without changing it, the top at the right. | P W | forth |
+| `/` | `( n1 n2 -- n3 )` | ANS. Divides, rounded down: `-7 2 /` is -4. | P W | forth |
+| `/mod` | `( n1 n2 -- rem quot )` | ANS. The remainder and the quotient. | P W | forth |
+| `/string` | `( a n k -- a2 n2 )` | ANS. The text without its first k characters. | P W | forth |
+| `0<` | `( n -- f )` | ANS. True when n is below zero. | P W | forth |
+| `0<>` | `( n -- f )` | ANS. True when n is not zero. | P W | forth |
+| `0=` | `( n -- f )` | ANS. True when n is zero; turns a flag over. | P W | forth |
+| `0>` | `( n -- f )` | ANS. True when n is above zero. | P W | forth |
+| `1+` | `( n -- n+1 )` | ANS. Adds one. | P W | forth |
+| `1-` | `( n -- n-1 )` | ANS. Takes one away. | P W | forth |
+| `2!` | `( x1 x2 a -- )` | ANS. Stores two cells, x2 first. | P W | forth |
+| `2*` | `( n -- n2 )` | ANS. Twice n (a shift to the left). | P W | forth |
+| `2/` | `( n -- n2 )` | ANS. Half of n, rounded down (a shift to the right that keeps the sign). | P W | forth |
+| `2>r` | `( x1 x2 -- ) ( R: -- x1 x2 )` | ANS. Moves two cells to the return stack. | P W | forth |
+| `2@` | `( a -- x1 x2 )` | ANS. Reads two cells; x2 is the one at a. | P W | forth |
+| `2constant` | `( x1 x2 "name" -- )` | ANS. Makes a constant of two cells. | P W | forth |
+| `2drop` | `( x1 x2 -- )` | ANS. Drops two cells. | P W | forth |
+| `2dup` | `( x1 x2 -- x1 x2 x1 x2 )` | ANS. Copies the two top cells. | P W | forth |
+| `2literal` | `( x1 x2 -- )` | ANS. Inside a definition: compiles the two cells as numbers. | P W | forth |
+| `2over` | `( x1 x2 x3 x4 -- x1 x2 x3 x4 x1 x2 )` | ANS. Copies the second pair to the top. | P W | forth |
+| `2r>` | `( -- x1 x2 ) ( R: x1 x2 -- )` | ANS. Takes two cells back from the return stack. | P W | forth |
+| `2r@` | `( -- x1 x2 ) ( R: x1 x2 -- x1 x2 )` | ANS. Copies two cells of the return stack. | P W | forth |
+| `2rot` | `( x1 x2 x3 x4 x5 x6 -- x3 x4 x5 x6 x1 x2 )` | ANS. Brings the third pair to the top. | P W | forth |
+| `2swap` | `( x1 x2 x3 x4 -- x3 x4 x1 x2 )` | ANS. Swaps the two top pairs. | P W | forth |
+| `2value` | `( x1 x2 "name" -- )` | ANS. A value of two cells, changed with `to`. | P W | forth |
+| `2variable` | `( "name" -- )` | ANS. A variable of two cells, for `2@` and `2!`. | P W | forth |
+| `:` | `( "name" -- )` | ANS. Starts the definition of a word: `: square dup * ;`. | P W | forth |
+| `:noname` | `( -- xt )` | ANS. Starts a word with no name; its execution token is left on the stack. | P W | forth |
+| `;` | `( -- )` | ANS. Ends a definition. | P W | forth |
+| `<` | `( n1 n2 -- f )` | ANS. True when n1 is smaller than n2. | P W | forth |
+| `<#` | `( -- )` | ANS. Begins the writing of a number, digit by digit from the right, ended by `#>`: `0 <# # # #>`. | P W | forth |
+| `<>` | `( x1 x2 -- f )` | ANS. True when the two are different. | P W | forth |
+| `=` | `( x1 x2 -- f )` | ANS. True when the two are the same. | P W | forth |
+| `>` | `( n1 n2 -- f )` | ANS. True when n1 is larger than n2. | P W | forth |
+| `>BODY` | `( xt -- a )` | ANS. The address of the data of a word made by `create`. | P W | forth |
+| `>in` | `( -- a )` | ANS. Variable: how far the input line has been read. | P W | forth |
+| `>number` | `( ud1 a n -- ud2 a2 n2 )` | ANS. Reads digits in the current `base` and adds them to ud1; stops at the first character that is not one. | P W | forth |
+| `>R` | `( x -- ) ( R: -- x )` | ANS. Moves the top cell to the return stack. Take it back with `r>` before the word ends. | P W | forth |
+| `?` | `( a -- )` | ANS. Shows the cell at a. | P W | forth |
+| `?do` | `( limit start -- )` | ANS. As `do`, but the loop does not run at all when limit and start are equal. | P W | forth |
+| `?dup` | `( x -- 0 / x x )` | ANS. Copies the top cell only when it is not zero; handy before `if`. | P W | forth |
+| `@` | `( a -- x )` | ANS. Reads the cell at a. | P W | forth |
+| `[` | `( -- )` | ANS. Inside a definition: what follows runs at once, up to `]`. | P W | forth |
+| `[']` | `( "name" -- )` | ANS. Inside a definition: the execution token of the word, as a number. | P W | forth |
+| `[char]` | `( "c" -- )` | ANS. Inside a definition: the code of the next character, as a number. | P W | forth |
+| `[compile]` | `( "name" -- )` | ANS. Compiles an immediate word instead of running it (old, see `postpone`). | P W | forth |
+| `\` | `( "line" -- )` | ANS. A comment, up to the end of the line. | P W | forth |
+| `]` | `( -- )` | ANS. Goes back to compiling after `[`. | P W | forth |
+| `abort` | `( -- )` | ANS. Empties the stacks and goes back to the prompt. | P W | forth |
+| `abort"` | `( f "text" -- )` | ANS. Inside a definition: when f is true, shows the text and aborts. | P W | forth |
+| `abs` | `( n -- u )` | ANS. The value without its sign. | P W | forth |
+| `accept` | `( a n -- n2 )` | ANS. Reads a line from the keyboard, n characters at most, to a; n2 is how many came. | P W | forth |
+| `action-of` | `( "name" -- xt )` | ANS. The word that a `defer` word runs now. | P W | forth |
+| `again` | `( -- )` | ANS. Ends a `begin` loop that never stops by itself. | P W | forth |
+| `ahead` | `( -- )` | ANS. A jump forward to `then`, always taken; for those who build control words. | P W | forth |
+| `align` | `( -- )` | ANS. Moves the end of the dictionary to an address where a cell can be. | P W | forth |
+| `aligned` | `( a -- a2 )` | ANS. The first address from a where a cell can be. | P W | forth |
+| `allocate` | `( n -- a ior )` | ANS. Asks the system for n bytes of memory; ior is 0 when they are given. See `free`. | P - | forth |
+| `allot` | `( n -- )` | ANS. Keeps n bytes at the end of the dictionary: `create buf 100 allot`. | P W | forth |
+| `AND` | `( x1 x2 -- x3 )` | ANS. The bits set in both; also "and" between two flags. | P W | forth |
+| `at-xy` | `( x y -- )` | ANS. Moves the cursor of the terminal to column x, line y. | P W | forth |
+| `base` | `( -- a )` | ANS. Variable: the base in which numbers are read and shown (10 by default). | P W | forth |
+| `begin` | `( -- )` | ANS. Starts a loop ended by `until`, `again`, or `while` and `repeat`. | P W | forth |
+| `bl` | `( -- c )` | ANS. The code of the space, 32. | P W | forth |
+| `blank` | `( a n -- )` | ANS. Fills n characters with spaces. | P W | forth |
+| `blk` | `( -- a )` | ANS. Variable: the block being read, 0 when it is not a block. | P W | forth |
+| `buffer:` | `( n "name" -- )` | ANS. Makes a word that gives the address of n bytes kept for it. | P W | forth |
+| `bye` | `( -- )` | ANS. Leaves Lugforth. | P W | forth |
+| `C!` | `( c a -- )` | ANS. Stores one byte at a. | P W | forth |
+| `c"` | `( "text" -- a )` | ANS. Inside a definition: the text as a counted string (its length in the first byte). | P W | forth |
+| `c,` | `( c -- )` | ANS. Adds one byte at the end of the dictionary. | P W | forth |
+| `C@` | `( a -- c )` | ANS. Reads one byte at a. | P W | forth |
+| `CASE` | `( -- )` | ANS. Starts a choice on a value: `case 1 of ... endof 2 of ... endof ... endcase`. | P W | forth |
+| `catch` | `( i*x xt -- j*x 0 / i*x n )` | ANS. Runs xt. Gives 0 when it ended well, else the number given to `throw`, the stacks back at their depth. | P W | forth |
+| `cell+` | `( a -- a2 )` | ANS. The address of the next cell. | P W | forth |
+| `cells` | `( n -- n2 )` | ANS. The size of n cells in bytes (8 each on a 64-bit machine). | P W | forth |
+| `char` | `( "c" -- c )` | ANS. The code of the next character. Inside a definition, use `[char]`. | P W | forth |
+| `char+` | `( a -- a2 )` | ANS. The address of the next character. | P W | forth |
+| `chars` | `( n -- n2 )` | ANS. The size of n characters: n. | P W | forth |
+| `cmove` | `( a1 a2 n -- )` | ANS. Copies n bytes from a1 to a2, the lowest first. | P W | forth |
+| `cmove>` | `( a1 a2 n -- )` | ANS. Copies n bytes from a1 to a2, the highest first: for a move upward that overlaps. | P W | forth |
+| `compare` | `( a1 n1 a2 n2 -- n )` | ANS. Compares two texts: 0 when they are the same, -1 when the first comes before, 1 after. | P W | forth |
+| `compile,` | `( xt -- )` | ANS. Adds the word to the definition being compiled. | P W | forth |
+| `CONSTANT` | `( x "name" -- )` | ANS. Makes a word that gives x: `7 constant days`. | P W | forth |
+| `count` | `( a -- a+1 n )` | ANS. The text of a counted string (its length is in the first byte). | P W | forth |
+| `cr` | `( -- )` | ANS. Goes to the next line. | P W | forth |
+| `d+` | `( d1 d2 -- d3 )` | ANS. Adds two doubles (numbers of two cells). | P W | forth |
+| `d-` | `( d1 d2 -- d3 )` | ANS. Subtracts two doubles. | P W | forth |
+| `d.` | `( d -- )` | ANS. Shows a double and a space. | P W | forth |
+| `d.r` | `( d width -- )` | ANS. Shows a double at the right of a field of that width. | P W | forth |
+| `d0<` | `( d -- f )` | ANS. True when the double is below zero. | P W | forth |
+| `d0=` | `( d -- f )` | ANS. True when the double is zero. | P W | forth |
+| `d2*` | `( d -- d2 )` | ANS. Twice a double. | P W | forth |
+| `d2/` | `( d -- d2 )` | ANS. Half of a double. | P W | forth |
+| `d<` | `( d1 d2 -- f )` | ANS. True when the double d1 is smaller than d2. | P W | forth |
+| `d=` | `( d1 d2 -- f )` | ANS. True when the two doubles are the same. | P W | forth |
+| `d>f` | `( d -- ) ( F: -- r )` | ANS. The double as a float. | P W | forth |
+| `d>s` | `( d -- n )` | ANS. The double as one cell. | P W | forth |
+| `dabs` | `( d -- ud )` | ANS. The double without its sign. | P W | forth |
+| `decimal` | `( -- )` | ANS. Numbers are read and shown in base 10. | P W | forth |
+| `defer` | `( "name" -- )` | ANS. Makes a word whose action is given later with `is`: a name to call before its definition, or to change. | P W | forth |
+| `defer!` | `( xt1 xt2 -- )` | ANS. Gives the action xt1 to the deferred word xt2. | P W | forth |
+| `defer@` | `( xt1 -- xt2 )` | ANS. The action of the deferred word xt1. | P W | forth |
+| `depth` | `( -- n )` | ANS. How many cells were on the stack. | P W | forth |
+| `df!` | `( a -- ) ( F: r -- )` | ANS. Stores a float in 8 bytes (double precision). | P W | forth |
+| `df@` | `( a -- ) ( F: -- r )` | ANS. Reads a float of 8 bytes (double precision). | P W | forth |
+| `dfalign` | `( -- )` | ANS. Moves the end of the dictionary to an address where an 8 byte float can be. | P W | forth |
+| `dfaligned` | `( a -- a2 )` | ANS. The first address from a where an 8 byte float can be. | P W | forth |
+| `dfloat+` | `( a -- a2 )` | ANS. The next address in an array of 8 byte floats. | P W | forth |
+| `dfloats` | `( n -- n2 )` | ANS. The size of n floats of 8 bytes. | P W | forth |
+| `dmax` | `( d1 d2 -- d3 )` | ANS. The larger of two doubles. | P W | forth |
+| `dmin` | `( d1 d2 -- d3 )` | ANS. The smaller of two doubles. | P W | forth |
+| `dnegate` | `( d -- -d )` | ANS. The double with the other sign. | P W | forth |
+| `do` | `( limit start -- )` | ANS. Starts a loop that counts from start up to limit, not included; `i` is the count: `5 0 do i . loop` shows 0 1 2 3 4. Runs at least once, see `?do`. | P W | forth |
+| `does>` | `( -- )` | ANS. In a word that uses `create`: what follows is what the words it makes will do, with the address of their data on the stack. | P W | forth |
+| `DROP` | `( x -- )` | ANS. Drops the top cell. | P W | forth |
+| `du<` | `( ud1 ud2 -- f )` | ANS. As `d<`, for doubles without a sign. | P W | forth |
+| `DUP` | `( x -- x x )` | ANS. Copies the top cell: `: square dup * ;`. | P W | forth |
+| `else` | `( -- )` | ANS. The other branch of `if`. | P W | forth |
+| `emit` | `( c -- )` | ANS. Shows the character of code c. | P W | forth |
+| `ENDCASE` | `( x -- )` | ANS. Ends `case`; drops the value when no `of` matched. | P W | forth |
+| `ENDOF` | `( -- )` | ANS. Ends the branch of an `of`; goes on after `endcase`. | P W | forth |
+| `environment?` | `( a n -- i*x -1 / 0 )` | ANS. Asks what this Forth can do, by the name of a feature or a limit of the standard. | P W | forth |
+| `erase` | `( a n -- )` | ANS. Fills n bytes with zeros. | P W | forth |
+| `evaluate` | `( i*x a n -- j*x )` | ANS. Runs a text as if it were typed. | P W | forth |
+| `EXECUTE` | `( i*x xt -- j*x )` | ANS. Runs the word of this execution token (see `'`). | P W | forth |
+| `exit` | `( -- )` | ANS. Leaves the word at once. Inside `do`, put `unloop` before. | P W | forth |
+| `F!` | `( a -- ) ( F: r -- )` | ANS. Stores a float. | P W | forth |
+| `F**` | `( F: r1 r2 -- r3 )` | ANS. r1 to the power r2. | P W | forth |
+| `f.` | `( F: r -- )` | ANS. Shows a float, with the number of digits of `precision`. | P W | forth |
+| `f>d` | `( F: r -- ) ( -- d )` | ANS. The float as a double integer. | P W | forth |
+| `F@` | `( a -- ) ( F: -- r )` | ANS. Reads a float. | P W | forth |
+| `FABS` | `( F: r1 -- r2 )` | ANS. The float without its sign. | P W | forth |
+| `facos` | `( F: r1 -- r2 )` | ANS. The angle, in radians, whose cosine is r1. | P W | forth |
+| `facosh` | `( F: r1 -- r2 )` | ANS. The inverse of `fcosh`. | P W | forth |
+| `falign` | `( -- )` | ANS. Moves the end of the dictionary to an address where a float can be. | P W | forth |
+| `faligned` | `( a -- a2 )` | ANS. The first address from a where a float can be. | P W | forth |
+| `falog` | `( F: r1 -- r2 )` | ANS. 10 to the power r1. | P W | forth |
+| `false` | `( -- 0 )` | ANS. The false flag, 0. | P W | forth |
+| `fasin` | `( F: r1 -- r2 )` | ANS. The angle, in radians, whose sine is r1. | P W | forth |
+| `fasinh` | `( F: r1 -- r2 )` | ANS. The inverse of `fsinh`. | P W | forth |
+| `fatan` | `( F: r1 -- r2 )` | ANS. The angle, in radians, whose tangent is r1. | P W | forth |
+| `FATAN2` | `( F: y x -- r )` | ANS. The angle of the point x y seen from the origin, in radians. | P W | forth |
+| `fatanh` | `( F: r1 -- r2 )` | ANS. The inverse of `ftanh`. | P W | forth |
+| `FCOS` | `( F: r1 -- r2 )` | ANS. The cosine of an angle in radians. | P W | forth |
+| `fcosh` | `( F: r1 -- r2 )` | ANS. The hyperbolic cosine. | P W | forth |
+| `fdepth` | `( -- n )` | ANS. How many floats are on the float stack. | P W | forth |
+| `fe.` | `( F: r -- )` | ANS. Shows a float with an exponent that is a multiple of 3. | P W | forth |
+| `FEXP` | `( F: r1 -- r2 )` | ANS. e to the power r1. | P W | forth |
+| `fexpm1` | `( F: r1 -- r2 )` | ANS. e to the power r1, less 1. | P W | forth |
+| `ffield:` | `( n "name" -- n2 )` | ANS. Adds a field for a float to a structure. | P W | forth |
+| `file-status` | `( a n -- x ior )` | ANS. ior is 0 when the file named a n is there. | P - | forth |
+| `fill` | `( a n c -- )` | ANS. Fills n bytes with c. | P W | forth |
+| `FLN` | `( F: r1 -- r2 )` | ANS. The natural logarithm. | P W | forth |
+| `flnp1` | `( F: r1 -- r2 )` | ANS. The natural logarithm of r1 + 1. | P W | forth |
+| `float+` | `( a -- a2 )` | ANS. The next address in an array of floats. | P W | forth |
+| `floats` | `( n -- n2 )` | ANS. The size of n floats in bytes. | P W | forth |
+| `flog` | `( F: r1 -- r2 )` | ANS. The logarithm in base 10. | P W | forth |
+| `FLOOR` | `( F: r1 -- r2 )` | ANS. The whole number just below r1, or r1. | P W | forth |
+| `flush-file` | `( fh -- ior )` | ANS. Makes the system write now what was given to `write-file`. | P - | forth |
+| `fm/mod` | `( d n -- rem quot )` | ANS. Divides a double by a cell, rounded down. | P W | forth |
+| `FMAX` | `( F: r1 r2 -- r3 )` | ANS. The larger of two floats. | P W | forth |
+| `FMIN` | `( F: r1 r2 -- r3 )` | ANS. The smaller of two floats. | P W | forth |
+| `FNEGATE` | `( F: r -- -r )` | ANS. The float with the other sign. | P W | forth |
+| `forget` | `( "name" -- )` | ANS. Removes the word and all those defined after it. See `marker`. | P W | forth |
+| `free` | `( a -- ior )` | ANS. Gives back the memory taken by `allocate`. | P - | forth |
+| `FROT` | `( F: r1 r2 r3 -- r2 r3 r1 )` | ANS. Brings the third float to the top. | P W | forth |
+| `fround` | `( F: r1 -- r2 )` | ANS. The nearest whole number. | P W | forth |
+| `fs.` | `( F: r -- )` | ANS. Shows a float with an exponent: 1.5E3. | P W | forth |
+| `FSIN` | `( F: r1 -- r2 )` | ANS. The sine of an angle in radians. | P W | forth |
+| `FSINCOS` | `( F: r -- sine cosine )` | ANS. The sine and the cosine of an angle in radians. | P W | forth |
+| `fsinh` | `( F: r1 -- r2 )` | ANS. The hyperbolic sine. | P W | forth |
+| `ftan` | `( F: r1 -- r2 )` | ANS. The tangent of an angle in radians. | P W | forth |
+| `ftanh` | `( F: r1 -- r2 )` | ANS. The hyperbolic tangent. | P W | forth |
+| `f~` | `( F: r1 r2 r3 -- ) ( -- f )` | ANS. True when r1 and r2 differ by less than r3; r3 = 0: the same bits; r3 below zero: relative to their size. | P W | forth |
+| `get-current` | `( -- wid )` | ANS. The word list where new words go. | P W | forth |
+| `get-order` | `( -- widn ... wid1 n )` | ANS. The word lists searched, wid1 first, and how many. | P W | forth |
+| `here` | `( -- a )` | ANS. The end of the dictionary, where `,` and `allot` add. | P W | forth |
+| `hex` | `( -- )` | ANS. Numbers are read and shown in base 16. | P W | forth |
+| `hold` | `( c -- )` | ANS. Between `<#` and `#>`: adds the character c. | P W | forth |
+| `holds` | `( a n -- )` | ANS. Between `<#` and `#>`: adds a text. | P W | forth |
+| `I` | `( -- n )` | ANS. The count of the `do` loop being run. | P W | forth |
+| `if` | `( f -- )` | ANS. Runs what follows when f is not zero, up to `else` or `then`: `if ... else ... then`. | P W | forth |
+| `IMMEDIATE` | `( -- )` | ANS. The last word defined runs even inside a definition. | P W | forth |
+| `include` | `( "file" -- )` | ANS. Reads a file as if it were typed. | P W | forth |
+| `include-file` | `( i*x fh -- j*x )` | ANS. As `include`, for an open file. | P - | forth |
+| `included` | `( i*x a n -- j*x )` | ANS. As `include`, for the file named a n. | P W | forth |
+| `invert` | `( x -- x2 )` | ANS. Turns every bit over. | P W | forth |
+| `is` | `( xt "name" -- )` | ANS. Gives its action to a `defer` word: `' dup is action`. | P W | forth |
+| `J` | `( -- n )` | ANS. The count of the `do` loop around the one being run. | P W | forth |
+| `key` | `( -- c )` | ANS. Waits for a key and gives its code. | P W | forth |
+| `key?` | `( -- f )` | ANS. True when a key was pressed; `key` will not wait. | P W | forth |
+| `leave` | `( -- )` | ANS. Leaves the `do` loop at once. | P W | forth |
+| `literal` | `( x -- )` | ANS. Inside a definition: compiles x as a number: `[ 60 60 * ] literal`. | P W | forth |
+| `locals\|` | `( x1 ... xn "names\|" -- )` | ANS. Local variables, the first name takes the top of the stack (old, see `{:`). | P W | forth |
+| `loop` | `( -- )` | ANS. Ends `do`, with a step of 1. | P W | forth |
+| `LSHIFT` | `( x u -- x2 )` | ANS. Shifts the bits u places to the left. | P W | forth |
+| `m*` | `( n1 n2 -- d )` | ANS. Multiplies two cells, to a double. | P W | forth |
+| `m*/` | `( d n1 n2 -- d2 )` | ANS. d * n1 / n2, with a product three cells wide. | P W | forth |
+| `m+` | `( d n -- d2 )` | ANS. Adds a cell to a double. | P W | forth |
+| `marker` | `( "name" -- )` | ANS. Makes a word that, when run, removes itself and all that was defined after it. | P W | forth |
+| `max` | `( n1 n2 -- n3 )` | ANS. The larger of the two. | P W | forth |
+| `min` | `( n1 n2 -- n3 )` | ANS. The smaller of the two. | P W | forth |
+| `mod` | `( n1 n2 -- n3 )` | ANS. The remainder of n1 / n2, with the sign of n2. | P W | forth |
+| `move` | `( a1 a2 n -- )` | ANS. Copies n bytes from a1 to a2, right even when they overlap. | P W | forth |
+| `name>string` | `( nt -- a n )` | ANS. The name of a word. | P W | forth |
+| `negate` | `( n -- -n )` | ANS. The number with the other sign. | P W | forth |
+| `nip` | `( x1 x2 -- x2 )` | ANS. Drops the second cell. | P W | forth |
+| `OF` | `( x1 x2 -- / x1 )` | ANS. In a `case`: runs what follows, up to `endof`, when the two are the same. | P W | forth |
+| `OR` | `( x1 x2 -- x3 )` | ANS. The bits set in one or the other; also "or" between two flags. | P W | forth |
+| `OVER` | `( x1 x2 -- x1 x2 x1 )` | ANS. Copies the second cell to the top. | P W | forth |
+| `pad` | `( -- a )` | ANS. A place for a text of passage; it moves with `here`. | P W | forth |
+| `page` | `( -- )` | ANS. Clears the screen. | P W | forth |
+| `parse-name` | `( "name" -- a n )` | ANS. The next word of the input, without the spaces around it. | P W | forth |
+| `pick` | `( xu ... x0 u -- xu ... x0 xu )` | ANS. Copies the cell u places under the top: `0 pick` is `dup`. | P W | forth |
+| `postpone` | `( "name" -- )` | ANS. Inside a definition: the word will be compiled when the definition runs; to write words that compile. | P W | forth |
+| `precision` | `( -- n )` | ANS. How many digits `f.` shows after the point. | P W | forth |
+| `quit` | `( -- )` | ANS. Goes back to the prompt without a message; the stack is kept. | P W | forth |
+| `R>` | `( -- x ) ( R: x -- )` | ANS. Takes a cell back from the return stack. | P W | forth |
+| `R@` | `( -- x ) ( R: x -- x )` | ANS. Copies the top of the return stack. | P W | forth |
+| `read-line` | `( a n fh -- n2 f ior )` | ANS. Reads a line of n characters at most to a; f is false at the end of the file. | P - | forth |
+| `recurse` | `( -- )` | ANS. Calls the word being defined. | P W | forth |
+| `refill` | `( -- f )` | ANS. Reads the next line of the input; false when there is none. | P W | forth |
+| `rename-file` | `( a1 n1 a2 n2 -- ior )` | ANS. Gives the file a1 n1 the name a2 n2. | P - | forth |
+| `repeat` | `( -- )` | ANS. Ends `begin ... while`: goes back to `begin`. | P W | forth |
+| `replaces` | `( a1 n1 a2 n2 -- )` | ANS. In the texts given to `substitute`, %name% (a2 n2) becomes a1 n1. | P W | forth |
+| `represent` | `( a n -- exp f1 f2 ) ( F: r -- )` | ANS. The first n digits of a float at a, its exponent, its sign, and whether it is a number. | P W | forth |
+| `required` | `( i*x a n -- j*x )` | ANS. As `included`, only the first time for a file. | P - | forth |
+| `resize` | `( a n -- a2 ior )` | ANS. Changes the size of a memory taken by `allocate`; it may move. | P - | forth |
+| `resize-file` | `( ud fh -- ior )` | ANS. Changes the size of an open file. | P - | forth |
+| `restore-input` | `( xn ... x1 n -- f )` | ANS. Goes back to the place of the input kept by `save-input`; false when it went well. | P W | forth |
+| `roll` | `( xu ... x0 u -- xu-1 ... x0 xu )` | ANS. Brings the cell u places under the top to the top: `2 roll` is `rot`. | P W | forth |
+| `rot` | `( x1 x2 x3 -- x2 x3 x1 )` | ANS. Brings the third cell to the top. | P W | forth |
+| `RSHIFT` | `( x u -- x2 )` | ANS. Shifts the bits u places to the right; zeros come in. | P W | forth |
+| `s"` | `( "text" -- a n )` | ANS. A text: its address and its length: `s" hello" type`. | P W | forth |
+| `s>d` | `( n -- d )` | ANS. The cell as a double. | P W | forth |
+| `s\"` | `( "text" -- a n )` | ANS. As `s"`, with codes such as `\n` (new line), `\t` (tab) and `\"`. | P W | forth |
+| `save-input` | `( -- xn ... x1 n )` | ANS. Describes the place reached in the input, for `restore-input`. | P W | forth |
+| `search` | `( a1 n1 a2 n2 -- a3 n3 f )` | ANS. Looks for the text a2 n2 in a1 n1; when found, a3 n3 is what remains from there. | P W | forth |
+| `search-wordlist` | `( a n wid -- 0 / xt 1 / xt -1 )` | ANS. Looks for a word in one word list: 1 immediate, -1 not. | P W | forth |
+| `set-current` | `( wid -- )` | ANS. New words go in this word list. | P W | forth |
+| `set-order` | `( widn ... wid1 n -- )` | ANS. Sets the word lists searched, wid1 first. | P W | forth |
+| `set-precision` | `( n -- )` | ANS. How many digits `f.` will show after the point. | P W | forth |
+| `sfalign` | `( -- )` | ANS. Moves the end of the dictionary to an address where a 4 byte float can be. | P W | forth |
+| `sfaligned` | `( a -- a2 )` | ANS. The first address from a where a 4 byte float can be. | P W | forth |
+| `sign` | `( n -- )` | ANS. Between `<#` and `#>`: adds a minus when n is below zero. | P W | forth |
+| `sliteral` | `( a n -- )` | ANS. Inside a definition: compiles the text, given again when the word runs. | P W | forth |
+| `sm/rem` | `( d n -- rem quot )` | ANS. Divides a double by a cell, rounded toward zero. | P W | forth |
+| `source` | `( -- a n )` | ANS. The input being read, a whole line. | P W | forth |
+| `source-id` | `( -- x )` | ANS. Where the input comes from: 0 the keyboard, -1 `evaluate`, else a file. | P W | forth |
+| `space` | `( -- )` | ANS. Shows a space. | P W | forth |
+| `spaces` | `( n -- )` | ANS. Shows n spaces. | P W | forth |
+| `state` | `( -- a )` | ANS. Variable: not zero while a definition is being compiled. | P W | forth |
+| `substitute` | `( a1 n1 a2 n2 -- a2 n3 n )` | ANS. Copies a1 n1 to a2 with its %names% replaced (see `replaces`); n is how many were. | P W | forth |
+| `SWAP` | `( x1 x2 -- x2 x1 )` | ANS. Swaps the two top cells. | P W | forth |
+| `synonym` | `( "new" "old" -- )` | ANS. Gives a second name to a word. | P W | forth |
+| `then` | `( -- )` | ANS. Ends `if`. | P W | forth |
+| `throw` | `( n -- )` | ANS. Does nothing when n is 0; else goes back to the last `catch`, which gives n. | P W | forth |
+| `to` | `( x "name" -- )` | ANS. Changes a `value` or a local variable: `5 to speed`. | P W | forth |
+| `true` | `( -- -1 )` | ANS. The true flag, -1: every bit set. | P W | forth |
+| `tuck` | `( x1 x2 -- x2 x1 x2 )` | ANS. Copies the top cell under the second. | P W | forth |
+| `type` | `( a n -- )` | ANS. Shows a text. | P W | forth |
+| `u.` | `( u -- )` | ANS. Shows a number without a sign, and a space. | P W | forth |
+| `u.r` | `( u width -- )` | ANS. Shows a number without a sign at the right of a field of that width. | P W | forth |
+| `U<` | `( u1 u2 -- f )` | ANS. As `<`, for numbers without a sign; also for addresses. | P W | forth |
+| `u>` | `( u1 u2 -- f )` | ANS. As `>`, for numbers without a sign. | P W | forth |
+| `um*` | `( u1 u2 -- ud )` | ANS. Multiplies two cells without a sign, to a double. | P W | forth |
+| `um/mod` | `( ud u -- rem quot )` | ANS. Divides a double by a cell, all without a sign. | P W | forth |
+| `unescape` | `( a1 n1 a2 -- a2 n2 )` | ANS. Copies a text with each % doubled, so that `substitute` leaves it as it is. | P W | forth |
+| `UNLOOP` | `( -- )` | ANS. Drops the count of the `do` loop, before `exit`. | P W | forth |
+| `until` | `( f -- )` | ANS. Ends `begin`: goes back to it until f is true. | P W | forth |
+| `unused` | `( -- n )` | ANS. The bytes left in the dictionary. | P W | forth |
+| `value` | `( x "name" -- )` | ANS. Makes a word that gives x and can be changed with `to`. | P W | forth |
+| `VARIABLE` | `( "name" -- )` | ANS. Makes a word that gives the address of a cell, read with `@` and written with `!`. | P W | forth |
+| `while` | `( f -- )` | ANS. In `begin ... while ... repeat`: goes on when f is true, else leaves the loop. | P W | forth |
+| `within` | `( n low high -- f )` | ANS. True when low <= n < high. | P W | forth |
+| `word` | `( c "text" -- a )` | ANS. The next text of the input up to the character c, as a counted string (see `parse-name`). | P W | forth |
+| `wordlist` | `( -- wid )` | ANS. Makes a new, empty word list. | P W | forth |
+| `write-line` | `( a n fh -- ior )` | ANS. Writes the text and a new line. | P - | forth |
+| `XOR` | `( x1 x2 -- x3 )` | ANS. The bits set in only one of the two. | P W | forth |
+| `{:` | `( x1 ... xn "names" -- )` | ANS. Local variables: `{: a b \| c -- :}` takes two cells from the stack, b the top, and c starts at 0. | P W | forth |
 
 ### Other
 
@@ -1043,6 +1043,8 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `ha` |  | Internal helper of the line editor (common/lineedit.fs): history, cursor moves and Tab completion of the line typed at the prompt. Not meant to be called. | P |
 | `handler` |  |  | P |
 | `heap-mark` | `( -- a )` |  | P |
+| `help-for` |  | what help shows for a name: the manual, where there is one (ports/posix/help.fs) | P |
+| `help-load` | `( a n -- )` | lib/help.fs puts its own word in help-for | P |
 | `hist` |  | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
 | `hist-add` | `( a n -- )` | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
 | `hist-avail` | `( -- n )` | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
@@ -1126,6 +1128,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `lay-count` |  |  | P |
 | `lay-find` | `( a n -- xt \| 0 )` | the newest word named a n in the list of forth itself | P |
 | `lay-forth` | `( -- wid )` |  | P |
+| `lay-help0` |  |  | P |
 | `lay-in-order?` | `( wid -- f )` |  | P |
 | `lay-info0` |  |  | P |
 | `lay-kid` | `( xt wid -- xt \| 0 )` | from xt on, the first vocabulary that is a child of wid | P |
@@ -2286,7 +2289,7 @@ Words that run at the same time on several cores, and their messages (`lib/pthre
 | `http-download` | `( url url_n name name_n session done -- )` | JavaScript function of the web page. | W |
 | `import` |  |  | W |
 | `importScripts` | `( dst dst_limit -- n )` | JavaScript function of the web page. | W |
-| `include-file` | `( fh -- )` | Standard word, see the ANS Forth standard. | W |
+| `include-file` | `( i*x fh -- j*x )` | As `include`, for an open file. | W |
 | `js-console-colors` | `( fg bg -- )` | The JavaScript of `console-colors` on the web page. | W |
 | `jseval` | `( a n )` | JavaScript function of the web page. | W |
 | `jseval!` | `( a n index -- )` |  | W |

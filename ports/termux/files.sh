@@ -24,6 +24,8 @@ to=$1
 mkdir -p "$to/bin" "$to/share/lugforth"
 rm -rf "$to/share/lugforth/lib"   # lib/ (lib-needs, gfx-tic80): found from bin as ../share/lugforth/lib
 sh tools/release_lib.sh "$to/share/lugforth/lib"
+mkdir -p "$to/share/doc/lugforth"   # for help NAME
+cp docs/en/MANUAL.md docs/fr/MANUAL_fr.md "$to/share/doc/lugforth/"
 # lugforth-games: the list of the games made with the ui words; copied, the clone may go
 games="$to/share/lugforth/games"
 rm -rf "$games"

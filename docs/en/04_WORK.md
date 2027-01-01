@@ -35,8 +35,9 @@ with it unless a size was chosen in the menu View. `window-zoom` holds
 that percentage.
 
 **Finding your way.** `info` shows the banner and a short help,
-`words` lists the words, `see name` shows how a word is written. The
-reference of every word is the last part of this manual.
+`help dup` what the manual says of a word (see [Help](#help)), `words`
+lists the words, `see name` shows how a word is written. The reference
+of every word is the last part of this manual.
 
 ### Layers in brief
 
@@ -54,6 +55,15 @@ A bare prompt knows the standard words (`forth`), the file commands
 
 A file loaded with `include` always sees every layer, so a program
 never has to think about it.
+
+### Help
+
+`help dup` shows what the manual says of a word: its stack effect, what
+it does, and the sections to read. `help The stack` shows a section by
+its title, and `help topics` lists the chapters. This reads `MANUAL.md`,
+looked for beside `lugforth`, in `share/doc/lugforth` (where
+`make install` puts it) and in the `lugforth.lug` beside it. Set
+`LUGFORTH_DOC` to the folder if it is elsewhere.
 
 ### Libraries
 

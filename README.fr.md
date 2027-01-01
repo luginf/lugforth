@@ -32,6 +32,7 @@ vous seul), et `make uninstall`. `lugforth --pkg` va chercher des paquets faits 
 ([comment](docs/fr/04_WORK_fr.md#paquets)).
 
 À l'invite, `info` (ou `help`) montre la révision, la mémoire et quelques mots pour commencer.
+`help dup` montre ce que le manuel dit d'un mot, `help topics` ses chapitres.
 
 Les binaires (archive Linux et AppImage, APK Android) sont joints à chaque publication. Les compilations pour les
 autres cibles sont dans les [notes de construction](docs/fr/dev/ARCHITECTURE_fr.md#système-de-compilation).

@@ -109,6 +109,7 @@ jobs:
           # the licenses and notices in one folder, not among the programs
           mkdir -p "release/lugforth-$VERSION-linux-x86_64/licenses"
           cp LICENSE NOTICE "release/lugforth-$VERSION-linux-x86_64/licenses/"
+          cp docs/en/MANUAL.md docs/fr/MANUAL_fr.md "release/lugforth-$VERSION-linux-x86_64/"   # help NAME reads it
           IUP=""
           if [ -f out/iup/liblugiup.so ] && [ -f iup-licenses/IUP-LICENSE.txt ]; then
             cp out/iup/liblugiup.so "release/lugforth-$VERSION-linux-x86_64/"

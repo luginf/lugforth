@@ -54,10 +54,11 @@ href="ports.html">ports</a>.</div>
 * **Graphics and sound**: windows, drawing, images, text, sound and ABC
   tunes with the same `gfx` words on the desktop (SDL2) and in the
   browser.
-* **Easy to explore**: `see` shows how a word is written (the C code of
-  a primitive too), `which` where it comes from, `words-all` everything
-  that is loaded. At the prompt, history, cursor keys, Tab completion
-  and a pager.
+* **Easy to explore**: `help dup` shows what the manual says of a word
+  (Linux, macOS, Haiku, Termux), `see` shows how a word is written (the
+  C code of a primitive too), `which` where it comes from, `words-all`
+  everything that is loaded. At the prompt, history, cursor keys, Tab
+  completion and a pager.
 * **Packages** (Linux, macOS, Haiku, Termux): `lugforth --pkg` fetches
   programs and libraries made by others, from the git lists you choose.
 * **Tidy**: the words are in `layers`, with the standard ones apart.

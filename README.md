@@ -31,6 +31,7 @@ and `make uninstall`. `lugforth --pkg` fetches packages made by others
 ([how](docs/en/04_WORK.md#packages)).
 
 At the prompt, `info` (or `help`) shows the revision, the memory and a few starting words.
+`help dup` shows what the manual says of a word, `help topics` its chapters.
 
 Binaries (Linux tarball and AppImage, Android APK) are attached to each release. Builds for the other
 targets are in the [build notes](docs/en/dev/ARCHITECTURE.md#build-system).

@@ -71,6 +71,11 @@ set-order wordlist
 block buffer empty-buffers flush list load save-buffers scr thru update blk
 """
 ANS = set(w.lower() for w in ANS_TEXT.split())
+ANS_NOTES = {}   # name: (stack, description), tools/words_ans.txt
+for _l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'words_ans.txt'), encoding='utf-8'):
+    if not _l.startswith('# '):
+        _n, _s, _d = _l.rstrip('\n').split('\t')
+        ANS_NOTES[_n] = (_s, _d)
 
 # ---- Friendly names for the groups of common/forth_namespace_tests.fs ----
 GROUPS = {
@@ -316,6 +321,8 @@ def main():
             return stack, n[1], 'note'
         if s and s['desc']:
             return s['stack'], s['desc'], 'site'
+        if key in ANS and key in ANS_NOTES:
+            return ANS_NOTES[key] + ('ans',)
         st = stacks.get(key, '') or (s['stack'] if s else '')
         d = desc_comments.get(key, '') or descs.get(key, '')
         if not d and key in tiers:
@@ -338,8 +345,8 @@ def main():
 words, so nothing here can be missing (run it again after adding words: see
 docs/en/dev/PITFALLS.md). The descriptions come, in this order, from the reference
 pages `attic/oldsite/*.html`, from short notes in `tools/words_notes.py`, and
-from the stack comments and bindings in the Forth sources. A word of the ANS Forth standard that the project does not describe is
-marked *ANS*: it does what the standard says (see the links below).
+from the stack comments and bindings in the Forth sources. The words of the ANS Forth standard are marked *ANS*: they do
+what the standard says (see the links below), told in short by `tools/words_ans.txt`. At the prompt, `help NAME` shows the line of a word.
 
 The columns: **Word**, **Stack** effect, **What it does**, where the word
 exists: **P** Linux (POSIX) build, **W** web build, and its **Layer** on Linux:
@@ -388,7 +395,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
         cats.setdefault(sec, []).append((names[key], s, d, key))
     total = len(allforth)
     T.append('## The `forth` vocabulary\n')
-    T.append('%d words. %d are described by the reference pages, %d by the notes, %d are standard words the project leaves to the standard, %d have only a stack comment or binding, %d have no description yet.\n' %
+    T.append('%d words. %d are described by the reference pages, %d by the notes, %d are standard words told in short, %d have only a stack comment or binding, %d have no description yet.\n' %
              (total, stats['site'], stats['note'], stats['ans'], stats['source'], stats['none']))
     for sec in sorted(cats, key=lambda c: (c == 'Other', c == 'Standard words', c)):
         T.append('\n### %s\n' % sec)

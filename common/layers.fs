@@ -283,9 +283,16 @@ forth definitions also internals
    2dup type ." :" cr  0 which-of
    0= if 2 spaces ." in no vocabulary (a program such as gfx adds its words when it is loaded)" cr then ;
 previous
+internals definitions
+defer help-for ( a n -- )   \ what help shows for a name: the manual, where there is one (ports/posix/help.fs)
+:noname ( a n -- )   2drop lay-info0 execute ;
+dup constant lay-help0   is help-for
+forth definitions also internals also forth   \ forth first: internals leads to the older info
 : info ( -- )   lay-info0 execute
-   ." layers: the vocabularies   layers-all: every word   layers-base: standard words only" cr ;
-: help ( -- )   info ;
+   ." layers: the vocabularies   layers-all: every word   layers-base: standard words only" cr
+   ['] help-for defer@ lay-help0 <> if ." help NAME: what the manual says of a word   help topics: its chapters" cr then ;
+: help ( "name" -- )   parse-name dup if help-for else 2drop info then ;
+previous previous
 
 internals definitions
 \ the newest word of forth at the end of the boot: the tests look at forth from there
