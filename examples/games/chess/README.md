@@ -107,3 +107,7 @@ ones move it, and space clicks its square: a piece, then the square where
 it goes. A click of the mouse puts the cursor away.
 In 3D the board is turned by a drag, or by `a` `d` `w` `s` (`z` for `w`
 on a French keyboard): the arrows are the cursor's.
+
+In the window version the panel keeps what is used often, and `o` (or
+`OPTIONS`) opens a menu over the board for the rest; `p` or the menu puts
+the panel under the board, as a phone held upright wants it.

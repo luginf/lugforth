@@ -1,7 +1,8 @@
 #!/bin/sh
 # Makes out/lugforth.lug (or $1): the examples and the launcher
-# (examples/main.fs) in one project container, a zip. Only the files git knows
-# go in (no generated sound, picture or binary), plus the licence and NOTICE.
+# (examples/main.fs) in one project container, a zip. The files git knows go
+# in, and the new ones it does not ignore (no generated sound, picture or binary),
+# plus the licence and NOTICE.
 #   sh tools/make_examples_lug.sh && out/posix/lugforth out/lugforth.lug
 set -e
 cd "$(dirname "$0")/.."
@@ -10,7 +11,7 @@ case $out in /*) ;; *) out=$PWD/$out ;; esac
 mkdir -p "$(dirname "$out")"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-git ls-files examples | grep -vE '^examples/(bench/|Makefile$)' |
+git ls-files --cached --others --exclude-standard examples | grep -vE '^examples/(bench/|Makefile$)' |
 while IFS= read -r f; do
   [ -f "$f" ] || continue
   d=$tmp/${f#examples/}

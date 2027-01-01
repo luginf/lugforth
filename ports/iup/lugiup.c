@@ -583,6 +583,7 @@ Ihandle *lug_textarea(void) {
 // ---- ui-code: a text box for Forth, in colours, beside the list of the words it defines ----
 // One per window. A change waits a little (a timer) before the colours are made again.
 static Ihandle *code_text, *code_list, *code_timer, *code_focus, *code_left;   // code_left: "Words" and the list
+static int code_wrap;   // ui-code-wrap!: long lines go on under
 static int code_size = 10;   // the size of the font of the box and the list, in points (ui-code-size!)
 static int *code_names;   // start and end of each name defined by :, in characters
 static int code_count, code_cap;   // the names found, and room for them (code_size is the font)
@@ -734,7 +735,7 @@ Ihandle *lug_code(void) {
   IupSetAttribute(code_text, "EXPAND", "YES");
   IupSetAttribute(code_text, "VISIBLELINES", "16");
   IupSetAttribute(code_text, "VISIBLECOLUMNS", "60");
-  IupSetAttribute(code_text, "WORDWRAP", "NO");
+  IupSetAttribute(code_text, "WORDWRAP", code_wrap ? "YES" : "NO");
   code_font();
   IupSetCallback(code_text, "VALUECHANGED_CB", (Icallback) on_code_change);
   code_paper();
@@ -2107,6 +2108,19 @@ void lug_code_theme(intptr_t n) {   // 0 default, 1 colorforth, 2 light, 3 solar
   if (n < 0 || n > 5) { return; }
   code_theme = (int) n;
   if (code_text) { code_paper(); code_colour(); }
+}
+// long lines go on under, or not; GTK and Windows read WORDWRAP only when the box is made
+void lug_code_wrap(intptr_t f) {
+  code_wrap = f != 0;
+  if (!code_text) { return; }
+  IupSetAttribute(code_text, "WORDWRAP", code_wrap ? "YES" : "NO");
+  void *box = IupGetAttribute(code_text, "WID");
+  if (!box) { return; }   // not shown yet: the attribute will do
+#if defined(LUG_GTK)
+  gtk_text_view_set_wrap_mode((GtkTextView *) box, code_wrap ? GTK_WRAP_WORD_CHAR : GTK_WRAP_NONE);
+#elif defined(_WIN32)
+  SendMessage((HWND) box, WM_USER + 72, 0, code_wrap ? 0 : 1);   // EM_SETTARGETDEVICE
+#endif
 }
 void lug_code_size(intptr_t n) {   // the size of the text of the box, in points (6 to 48)
   if (n < 6 || n > 48) { return; }

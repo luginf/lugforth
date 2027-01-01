@@ -17,16 +17,18 @@
 \ a piece are the moves it has left; a square it leaves collapses for good.
 \   n  a new game        u  take back your move     f  change sides
 \   1 to 5  the level    t  two players, or against the computer again
+\   o  the options (arrows, space or enter, esc)    p  the panel below or beside
 \   esc  quit
+\ The panel has NEW, UNDO and OPTIONS (board_menu.fs).
 
 include qaranta.fs
 include qaranta_play.fs
 gfx
+include ../board_menu.fs
 
 28 constant sq-size
 8 constant board-x   8 constant board-y
-372 constant w   240 constant h
-244 constant panel-x
+372 240 244 150 bm-layout   \ flat window, where its panel starts, and its height when below
 $f0d9b5 constant light   $b58863 constant dark
 $f6f669 constant chosen  $aaa23a constant last-dark   $d8c860 constant last-light
 $1e1e22 constant void-color   $5a4a30 constant void-last   $101012 constant void-hole
@@ -129,20 +131,20 @@ create level-text 8 allot
      thinking if s" THINKING" pline else side .side pline s" TO PLAY" pline then
    then ;
 : draw-panel ( -- )
-   $303040 color panel-x 4 - 0 w panel-x - 4 + h box
-   white color  12 to text-y
+   $303040 bm-background
+   white color  12 bm-text-y to text-y
    computer 0< if s" TWO PLAYERS" pline else s" YOU:" pline computer 1 xor .side pline then
    s" LEVEL " level-text swap move  [char] 0 level + level-text 6 + c!
    level-text 7 pline  gap
    $f0e070 color .status
    last-move if gap $a0c0ff color last-move move>s pline then
    1 to tscale  $9090a0 color
-   s" N NEW  U UNDO" panel-x 172 say  s" F SIDES  T TWO" panel-x 180 say
-   s" 1-5 LEVEL" panel-x 188 say  s" ESC QUIT" panel-x 196 say
-   s" RULES (C) STEVE GARDNER" panel-x 216 say  s" CC BY-NC 4.0" panel-x 224 say
-   2 to tscale ;
+   s" RULES (C) STEVE GARDNER" panel-x  tall if h 44 - else h 90 - then  say
+   s" CC BY-NC 4.0" panel-x  tall if h 36 - else h 82 - then  say
+   2 to tscale
+   bm-buttons ;
 : draw-all ( -- )
-   $202028 color cls  draw-board draw-panel flip  0 to dirty ;
+   $202028 color cls  draw-board draw-panel bm-draw flip  0 to dirty ;
 
 ( ---- Sounds ---- )
 : end-sound ( -- )
@@ -156,23 +158,35 @@ create level-text 8 allot
 ' gfx-changed is changed
 : think-now ( -- )   computer-plays  0 to thinking  -1 to dirty ;
 
+
+( ---- What board_menu.fs asks ---- )
+' say is bm-say
+: game-computer? ( -- f )   computer 0< 0= ;
+' game-computer? is bm-computer?
+' two-players is bm-players
+' change-sides is bm-sides
+' restart is bm-new
+' take-back is bm-undo
+: game-level@ ( -- n )   level ;
+: game-level! ( n -- )   to level ;
+' game-level@ is bm-level@   ' game-level! is bm-level!
+5 to bm-levels
+: game-under-way? ( -- f )   last-move 0<> outcome 0= and ;
+' game-under-way? is bm-under-way?
+: game-redraw ( -- )   -1 to dirty ;
+' game-redraw is bm-redraw
+: open-window ( -- )   bm-zoom to zoom  w h screen  s" QARANTA" title  -1 to dirty ;
+' open-window is bm-open-window
+
 ( ---- Keys and the mouse ---- )
-create was 256 allot   was 256 erase
-: just ( k -- f )   \ pressed now, not at the last look
-   dup pressed? swap 255 and was + 2dup c@ 0= and >r c! r> ;
 : handle-keys ( -- )
-   [char] n just if restart then
-   [char] u just if take-back then
-   [char] f just if change-sides then
-   [char] t just if two-players then
-   6 1 do [char] 0 i + just if i to level -1 to dirty then loop
-   LEFT-BUTTON just if
-     mouse-x board-x - mouse-y board-y - sq-size screen> click
-   then ;
+   bm-keys
+   LEFT-BUTTON just if bm-button-click 0= if mouse-x board-x - mouse-y board-y - sq-size screen> click then then ;
 
 : step ( -- )
    events
-   key-esc pressed? if quit! then
+   bm-open if bm-menu-keys  dirty if draw-all else 20 delay then exit then
+   key-esc just if quit! then
    handle-keys
    thinking if think-now exit then   \ the screen says THINKING meanwhile
    computer-turn? if -1 to thinking -1 to dirty then
@@ -181,10 +195,8 @@ create was 256 allot   was 256 erase
 
 [defined] qaranta-no-run [if] [else]
 ms-ticks qaranta-seed !
-3 to zoom
-w h screen
-s" QARANTA" title
 restart
+open-window
 run
 script-bye
 [then]

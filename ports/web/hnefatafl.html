@@ -24,7 +24,7 @@ limitations under the License.
   examples/games/hnefatafl/gfx_hnefatafl.fs, runs on Linux with SDL2. It
   includes the engine hnefatafl.fs (standard Forth), the mouse game
   hnefatafl_play.fs and the rules hnefatafl_rules.fs, read beside this page.
-  Click a piece, then its square. n new game, u undo, f change sides,
+  Click a piece, then its square. OPTIONS (or o) for the rest; n new game, u undo, f change sides,
   t two players, 1 to 5 the level, r the rules, Esc quits.
   Serve it over http from out/web:
   ninja web && cd out/web && python3 -m http.server
@@ -55,7 +55,7 @@ limitations under the License.
 </script>
 <script type="text/forth">
 also web
-JSWORD: hnefatafl-tall? { -- f }
+JSWORD: board-tall? { -- f }
   return window.innerHeight > window.innerWidth ? -1 : 0;
 ~
 previous

@@ -327,6 +327,7 @@ Une par fenêtre. Elle commence blanche ; les couleurs sont en
 | `ui-button-focus` | `( f -- )` | faux : les boutons et listes déroulantes faits ensuite ne prennent pas le focus du clavier (un clic ou Tab le laisse où il était), si bien qu'une touche comme Entrée lue par `ui-onkey` n'appuie pas aussi sur un bouton ; vrai rétablit l'usage. Une bibliothèque plus ancienne que ce mot l'ignore |
 | `ui-code-size!` | `( n -- )` | la taille du texte de `ui-code`, en points, de 6 à 48 (10 au départ) |
 | `ui-code-theme!` | `( n -- )` | les couleurs de `ui-code` : 0 défaut, 1 colorforth, 2 défaut sur fond clair, 3 solarized, 4 colorforth et 5 solarized sur fond clair (les thèmes de `writhdeck`, avec leur fond) |
+| `ui-code-wrap!` | `( f -- )` | les longues lignes de `ui-code` continuent dessous, ou non |
 | `ui-dark@` | `( -- f )` | vrai en mode sombre. Sur le web il suit le bouton de chaque barre de titre (gardé par le navigateur, sinon le choix du système), et les fenêtres foncent ; ailleurs c'est seulement un état que fixe `ui-dark!`, les fenêtres gardent les couleurs du système |
 | `ui-dark!` | `( f -- )` | mode sombre ou non ; lance l'action de `ui-ondark` |
 | `ui-ondark` | `( xt -- )` | xt s'exécute quand le mode sombre change (le bouton, ou `ui-dark!`) : le programme redessine avec ses propres couleurs. La bibliothèque n'assombrit jamais une toile ni ses images |
@@ -390,6 +391,13 @@ redessine en général le tout.
   françaises, contre l'ordinateur (voir son README).
 * `examples/games/qaranta/ui_qaranta.fs` : QARANTA, le jeu de Steve
   Gardner, contre l'ordinateur (voir son README).
+* `examples/utils/ui_edit.fs` : un éditeur de texte à la manière de
+  SciTE : jusqu'à huit fichiers en onglets, le Forth en couleurs avec la
+  liste de ses mots, Ctrl+N, O, S, W, Ctrl+PgPréc et PgSuiv, le retour à
+  la ligne dans le menu View (`ui-code-wrap!`). Les
+  fichiers à ouvrir peuvent être nommés à la suite. Un fichier qui n'est
+  pas du texte UTF-8 n'est pas ouvert. Tous les fichiers ont les
+  couleurs du Forth, et un changement d'onglet remet le curseur en haut.
 * `examples/utils/ui_live.fs` : Forth en direct : coller du code, "Run"
   montre ce qu'il a affiché et laissé sur la pile, Load et Save un
   fichier texte ; une cartouche TIC-80 tourne comme telle. Le code est

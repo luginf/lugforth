@@ -543,6 +543,10 @@ r~
     U.codeSize = n;
     U.widgets.forEach(function(w) { if (w && w.uiSize) { w.uiSize(); } });
   };
+  U.setCodeWrap = function(f) {
+    U.codeWrap = f;
+    U.widgets.forEach(function(w) { if (w && w.uiWrap) { w.uiWrap(f); } });
+  };
   U.setCodeTheme = function(n) {
     if (!(n >= 0 && n < THEMES.length)) { return; }
     U.codeTheme = n;
@@ -638,6 +642,8 @@ r~
       f.appendChild(document.createTextNode(t.slice(at) + NL + ' '));   // the last empty line
       pre.textContent = '';
       pre.appendChild(f);
+      // wrapped, the scroll bar of the text takes room: the colours leave the same
+      pre.style.right = ta.wrap === 'soft' ? Math.max(0, ta.offsetWidth - ta.clientWidth - 2) + 'px' : '0';
       pre.scrollTop = ta.scrollTop;
       pre.scrollLeft = ta.scrollLeft;
       list.textContent = '';
@@ -658,6 +664,13 @@ r~
     }
     ta.uiRefresh = draw;
     ta.uiList = function(f) { side.style.display = f ? '' : 'none'; };   // ui-visible! on the box
+    ta.uiWrap = function(f) {   // ui-code-wrap!: both layers must break at the same places
+      ta.wrap = f ? 'soft' : 'off';
+      ta.style.whiteSpace = pre.style.whiteSpace = f ? 'pre-wrap' : 'pre';
+      ta.style.overflowWrap = pre.style.overflowWrap = f ? 'break-word' : 'normal';
+      draw();
+    };
+    if (U.codeWrap) { ta.uiWrap(true); }
     ta.uiSize = function() {   // 13px, 1.4 high is 10 points
       var px = Math.round(U.codeSize * 1.3) + 'px/1.4 monospace';
       ta.style.font = px; pre.style.font = px;
@@ -2153,6 +2166,9 @@ JSWORD: ui-js-on-hover { id }
 ~
 JSWORD: ui-code-size! { n }
   context.ui.setCodeSize(n);
+~
+JSWORD: ui-code-wrap! { f }
+  context.ui.setCodeWrap(f !== 0);
 ~
 JSWORD: ui-code-theme! { n }
   context.ui.setCodeTheme(n);

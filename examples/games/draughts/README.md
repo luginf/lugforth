@@ -98,3 +98,7 @@ ones move it, and space clicks its square: a piece, then the square where
 it goes. A click of the mouse puts the cursor away.
 The cursor keeps to the dark squares: left and right go to the next one
 of the row, up and down to the neighbour in the next row.
+
+In the window version the panel keeps what is used often, and `o` (or
+`OPTIONS`) opens a menu over the board for the rest; `p` or the menu puts
+the panel under the board, as a phone held upright wants it.

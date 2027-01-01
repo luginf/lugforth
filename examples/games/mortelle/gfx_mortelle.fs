@@ -26,14 +26,17 @@
 \   b  walk or build (the chosen Mason)    h  show or hide the lights
 \   c  black and white (the default) or colors
 \   r  the rules (r, space, esc or a click closes them)
+\   o  the options (arrows, space or enter, esc)    p  the panel below or beside
 \   esc  quit
+\ The panel has NEW, UNDO and OPTIONS (board_menu.fs).
 
 include mortelle.fs
 include mortelle_play.fs
 gfx
+include ../board_menu.fs
 
-330 constant w   212 constant h
-212 constant panel-x
+330 212 212 160 bm-layout   \ flat window, where its panel starts, and its height when below
+232 to bm-bw   \ upright: wide enough for the rules
 101 constant board-cx   106 constant board-cy      \ the middle of the board
 0 value felt   0 value felt2   0 value last-col   0 value struct-col
 0 value red-col   0 value red-dark   0 value red-light
@@ -191,8 +194,8 @@ create count-text 24 allot   0 value count#
    0 to count#  mono if s" WHT " else s" RED " then ct+ 1 structs@ ct-n  mono if s"  BLK " else s"  BLU " then ct+ -1 structs@ ct-n
    count-text count# pline ;
 : draw-panel ( -- )
-   panel-col color panel-x 4 - 0 w panel-x - 4 + h box
-   txt-col color  12 to text-y
+   panel-col bm-background
+   txt-col color  12 bm-text-y to text-y
    s" MORTELLE" pline
    computer if s" YOU:" pline computer negate .color pline else s" TWO PLAYERS" pline then
    s" LEVEL " level-text swap move  [char] 0 level + level-text 6 + c!
@@ -201,12 +204,7 @@ create count-text 24 allot   0 value count#
    txt-col color s" STRUCTURES" pline counts
    building if gap head-col color s" BUILDING" pline then
    passed if gap warn-col color passed .color pline s" PASSES" pline then
-   1 to tscale  dim-col color
-   s" N NEW  U UNDO" panel-x 146 say  s" F SIDES  T TWO" panel-x 154 say
-   s" B BUILD  H LIGHTS" panel-x 162 say  s" 1-6 LEVEL" panel-x 170 say
-   s" RIGHT CLICK BUILD" panel-x 178 say  s" ESC QUIT" panel-x 186 say  s" C STYLE" panel-x 194 say
-   s" R RULES" panel-x 202 say
-   2 to tscale ;
+   bm-buttons ;
 : rl ( a n -- )   8 text-y say  8 +to text-y ;
 : rl2 ( a n -- )   txt-col color  28 text-y say  8 +to text-y ;     \ beside a drawing
 0 value icon-y
@@ -238,7 +236,7 @@ create count-text 24 allot   0 value count#
    bg-col color cls
    cells# 0 do i draw-cell loop
    cells# 0 do i draw-mark loop
-   draw-panel flip  0 to dirty ;
+   draw-panel bm-draw flip  0 to dirty ;
 
 ( ---- Sounds ---- )
 : end-sound ( -- )
@@ -261,10 +259,46 @@ create count-text 24 allot   0 value count#
 ' gfx-changed is changed
 : think-now ( -- )   computer-plays  0 to thinking  -1 to dirty ;
 
+( ---- What board_menu.fs asks ---- )
+' say is bm-say
+: game-computer? ( -- f )   computer 0<> ;
+' game-computer? is bm-computer?
+' two-players is bm-players
+' change-sides is bm-sides
+' restart is bm-new
+' take-back is bm-undo
+: game-level@ ( -- n )   level ;
+: game-level! ( n -- )   to level ;
+' game-level@ is bm-level@   ' game-level! is bm-level!
+6 to bm-levels
+: game-under-way? ( -- f )   last-m 0< 0= outcome 0= and ;
+' game-under-way? is bm-under-way?
+: game-redraw ( -- )   -1 to dirty ;
+' game-redraw is bm-redraw
+: open-window ( -- )   bm-zoom to zoom  w h screen  s" Mortelle" title  -1 to dirty ;
+' open-window is bm-open-window
+: game-extra-label ( i -- a n )
+   case
+      0 of s" RULES" endof
+      1 of
+   s" LIGHTS: " hints if s" ON" else s" OFF" then bm-join endof
+      2 of s" BUILD: " building if s" ON" else s" OFF" then bm-join endof
+      3 of s" STYLE: " mono if s" MONO" else s" COLOUR" then bm-join endof
+      s" " rot
+   endcase ;
+' game-extra-label is bm-extra-label
+: change-style ( -- )   mono 0= to mono apply-style  -1 to dirty ;
+: game-extra ( i -- )
+   case
+      0 of bm-hide -1 to showing endof
+      1 of hints 0= to hints endof
+      2 of bm-hide toggle-build endof
+      3 of change-style endof
+   endcase ;
+' game-extra is bm-extra
+4 to bm-extras
+
 ( ---- Keys and the mouse ---- )
-create was 256 allot   was 256 erase
-: just ( k -- f )   \ pressed now, not at the last look
-   dup pressed? swap 255 and was + 2dup c@ 0= and >r c! r> ;
 : handle-keys ( -- )
    showing if
       [char] r just  32 just or  LEFT-BUTTON just or  RIGHT-BUTTON just or
@@ -272,19 +306,16 @@ create was 256 allot   was 256 erase
    then
    [char] r just if -1 to showing -1 to dirty then
    [char] h just if hints 0= to hints -1 to dirty then
-   [char] n just if restart then
-   [char] u just if take-back then
-   [char] f just if change-sides then
-   [char] t just if two-players then
+   bm-keys
    [char] b just if toggle-build then
-   [char] c just if mono 0= to mono apply-style -1 to dirty then
-   7 1 do [char] 0 i + just if i to level -1 to dirty then loop
+   [char] c just if change-style then
    RIGHT-BUTTON just if toggle-build then
-   LEFT-BUTTON just if mouse-x mouse-y cell-at-xy click then ;
+   LEFT-BUTTON just if bm-button-click 0= if mouse-x mouse-y cell-at-xy click then then ;
 
 : step ( -- )
    events
-   key-esc pressed? if showing if 0 to showing -1 to dirty 300 delay else quit! then then
+   bm-open if bm-menu-keys  dirty showing 0= and if draw-all else 20 delay then exit then
+   key-esc just if showing if 0 to showing -1 to dirty else quit! then then
    handle-keys
    thinking if think-now exit then   \ the screen says THINKING meanwhile
    computer-turn? if -1 to thinking -1 to dirty then
@@ -293,10 +324,8 @@ create was 256 allot   was 256 erase
 
 [defined] mortelle-no-run [if] [else]
 ms-ticks mortelle-seed !
-3 to zoom
-w h screen
-s" Mortelle" title
 restart
+open-window
 run
 script-bye
 [then]

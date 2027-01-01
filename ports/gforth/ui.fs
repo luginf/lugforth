@@ -133,6 +133,7 @@ s" lugiup" add-lib
 \c intptr_t lug_button_color(intptr_t, intptr_t);
 \c intptr_t lug_browse(intptr_t, intptr_t);
 \c intptr_t lug_code_theme(intptr_t);
+\c intptr_t lug_code_wrap(intptr_t);
 \c intptr_t lug_code_size(intptr_t);
 \c intptr_t lug_area(void);
 \c intptr_t lug_move(intptr_t, intptr_t, intptr_t);
@@ -248,6 +249,7 @@ c-function lug-button-focus lug_button_focus n -- n
 c-function lug-button-color lug_button_color n n -- n
 c-function lug-browse lug_browse n n -- n
 c-function lug-code-theme lug_code_theme n -- n
+c-function lug-code-wrap lug_code_wrap n -- n
 c-function lug-code-size lug_code_size n -- n
 c-function lug-area lug_area -- n
 c-function lug-move lug_move n n n -- n
@@ -406,6 +408,7 @@ $10000000 constant ui-k-shift   \ with a key that is not a character
 : ui-hand ( f -- )   lug-hand drop ;
 : ui-button-focus ( f -- )   lug-button-focus drop ;
 : ui-code-size! ( n -- )   lug-code-size drop ;   \ the size of the text of ui-code, in points (10 at first)
+: ui-code-wrap! ( f -- )   lug-code-wrap drop ;   \ long lines of ui-code go on under
 : ui-code-theme! ( n -- )   lug-code-theme drop ;   \ the colours of ui-code: 0 default, 1 colorforth, 2 light, 3 solarized (the schemes of writhdeck)
 \ Dark mode: here only a state the program reads, the windows keep the colours of the system (a dark
 \ GTK or Windows theme does it); on the web the windows follow it too, with a button in each title bar.

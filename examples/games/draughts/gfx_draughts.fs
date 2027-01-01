@@ -23,16 +23,18 @@
 \   n  a new game        u  take back your move     f  change sides
 \   1 to 8  the level    t  two players, or against the computer again
 \   w  the board "wobbly" (an illusion: it seems to ripple)
+\   o  the options (arrows, space or enter, esc)    p  the panel below or beside
 \   esc  quit
+\ The panel has NEW, UNDO and OPTIONS (board_menu.fs).
 
 include draughts.fs
 include draughts_play.fs
 gfx
+include ../board_menu.fs
 
 20 constant sq-size
 10 constant board-x   10 constant board-y
-340 constant w   220 constant h
-222 constant panel-x
+340 220 222 150 bm-layout   \ flat window, where its panel starts, and its height when below
 $f0d9b5 constant light   $b58863 constant dark
 $f6f669 constant chosen  $aaa23a constant last-dark   $d07050 constant taken-dark
 
@@ -113,17 +115,14 @@ create level-text 8 allot
      0
    endcase ;
 : draw-panel ( -- )
-   $303040 color panel-x 4 - 0 w panel-x - 4 + h box
-   white color  12 to text-y
+   $303040 bm-background
+   white color  12 bm-text-y to text-y
    computer if s" YOU:" pline computer negate .color pline else s" TWO PLAYERS" pline then
    s" LEVEL " level-text swap move  [char] 0 level + level-text 6 + c!
    level-text 7 pline  gap
    $f0e070 color .status
    last? if gap $a0c0ff color last-move move>s pline then
-   1 to tscale  $9090a0 color
-   s" N NEW  U UNDO" panel-x 180 say  s" F SIDES  T TWO" panel-x 188 say
-   s" 1-8 LEVEL" panel-x 196 say  s" W WOBBLY  ESC QUIT" panel-x 204 say
-   2 to tscale ;
+   bm-buttons ;
 : frame {: x y s t :}   ( x y size thickness -- )
    x y s t box   x  y s + t -  s t box   x y t s box   x s + t -  y  t s box ;
 : draw-cursor ( -- )   \ a gold frame round the square of the keyboard
@@ -137,7 +136,7 @@ create level-text 8 allot
    wobbly if draw-crosses then
    51 1 do i draw-square loop
    draw-cursor
-   draw-labels draw-panel flip  0 to dirty ;
+   draw-labels draw-panel bm-draw flip  0 to dirty ;
 
 ( ---- Sounds ---- )
 : end-sound ( -- )
@@ -153,30 +152,48 @@ create level-text 8 allot
 ' gfx-changed is changed
 : think-now ( -- )   computer-plays  0 to thinking  -1 to dirty ;
 
+
+( ---- What board_menu.fs asks ---- )
+' say is bm-say
+: game-computer? ( -- f )   computer 0<> ;
+' game-computer? is bm-computer?
+' two-players is bm-players
+' change-sides is bm-sides
+' restart is bm-new
+' take-back is bm-undo
+: game-level@ ( -- n )   level ;
+: game-level! ( n -- )   to level ;
+' game-level@ is bm-level@   ' game-level! is bm-level!
+8 to bm-levels
+: game-under-way? ( -- f )   last? 0<> outcome 0= and ;
+' game-under-way? is bm-under-way?
+: game-redraw ( -- )   -1 to dirty ;
+' game-redraw is bm-redraw
+: open-window ( -- )   bm-zoom to zoom  w h screen  s" Draughts" title  -1 to dirty ;
+' open-window is bm-open-window
+: game-extra-label ( i -- a n )   drop s" WOBBLY: " wobbly if s" ON" else s" OFF" then bm-join ;
+' game-extra-label is bm-extra-label
+: game-extra ( i -- )   drop wobbly 0= to wobbly ;
+' game-extra is bm-extra
+1 to bm-extras
+
 ( ---- Keys and the mouse ---- )
-create was 256 allot   was 256 erase
-: just ( k -- f )   \ pressed now, not at the last look
-   dup pressed? swap 255 and was + 2dup c@ 0= and >r c! r> ;
 : handle-keys ( -- )
    [char] w just if wobbly 0= to wobbly -1 to dirty then
-   [char] n just if restart then
-   [char] u just if take-back then
-   [char] f just if change-sides then
-   [char] t just if two-players then
-   9 1 do [char] 0 i + just if i to level -1 to dirty then loop
+   bm-keys
    key-left just if -1 0 cursor-move then
    key-right just if 1 0 cursor-move then
    key-up just if 0 -1 cursor-move then
    key-down just if 0 1 cursor-move then
    32 just if kbd-play then
    LEFT-BUTTON just if
-     kbd-off
-     mouse-x board-x - mouse-y board-y - sq-size screen> click
+      kbd-off  bm-button-click 0= if mouse-x board-x - mouse-y board-y - sq-size screen> click then
    then ;
 
 : step ( -- )
    events
-   key-esc pressed? if quit! then
+   bm-open if bm-menu-keys  dirty if draw-all else 20 delay then exit then
+   key-esc just if quit! then
    handle-keys
    thinking if think-now exit then   \ the screen says THINKING meanwhile
    computer-turn? if -1 to thinking -1 to dirty then
@@ -185,10 +202,8 @@ create was 256 allot   was 256 erase
 
 [defined] draughts-no-run [if] [else]
 ms-ticks draughts-seed !
-3 to zoom
-w h screen
-s" Draughts" title
 restart
+open-window
 run
 script-bye
 [then]

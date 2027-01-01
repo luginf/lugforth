@@ -111,7 +111,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite :
 
 ```
-Lugforth v2027.01.01.6
+Lugforth v2027.01.01.7
 =:;============>>
 type 'info' for help
  ok
@@ -777,21 +777,22 @@ terminal dans la console SDL. Quand le fichier est à côté,
 `lugforth --no-lug` redonne l'invite.
 
 Les programmes sont rangés par genre : jeux (terminal, fenêtre SDL2,
-fenêtre native, 3D), graphisme, musique, histoires, outils et les leçons.
-Fermer un programme revient au menu. Un programme de terminal s'ouvre
-dans sa propre fenêtre ; ceux qui prennent un argument ou des mots de
-démarrage tournent dans le terminal d'où le menu a été lancé, et il en
-faut un. Dans le menu du terminal, un nombre lance un programme et `q`
-quitte. Depuis les sources, le même menu est `lugforth
-examples/main.fs`, et `sh tools/make_examples_lug.sh` fabrique le fichier
-dans `out/`. Il est fait pour Linux. Sous Windows il n'a été essayé
-qu'avec wine, avec le zip `-mingw` de la version (pas l'autre) : lancez
-`lugforth` à côté de `lugforth.lug`, avec le `lib/` de la version à côté
-de `lugforth.exe`. Huit programmes n'y démarrent pas : le roguelike, la
-démo TIC-80, les airs aléatoires, le piano roll, le clavier FM, les deux
-gestionnaires de fichiers et le bureau. Un programme seul se lance avec
-`/` ou `\` : `lugforth lugforth.lug\lessons\01_hello.fs`. macOS et Haiku
-lisent aussi les `.lug`, mais le menu n'y est pas essayé.
+fenêtre native, 3D), graphisme, musique, histoires, outils et les
+leçons. Fermer un programme revient au menu. Un programme de terminal
+s'ouvre dans sa propre fenêtre ; ceux qui prennent un argument ou des
+mots de démarrage tournent dans le terminal d'où le menu a été lancé, et
+il en faut un. Dans le menu du terminal, un nombre lance un programme et
+`q` quitte. Depuis les sources, le même menu est `lugforth
+examples/main.fs`, et `ninja` fabrique le fichier dans `out/` (`ninja
+lug` pour ce seul fichier). Il est fait pour Linux. Sous Windows il n'a
+été essayé qu'avec wine, avec le zip `-mingw` de la version (pas
+l'autre) : lancez `lugforth` à côté de `lugforth.lug`, avec le `lib/` de
+la version à côté de `lugforth.exe`. Huit programmes n'y démarrent pas :
+le roguelike, la démo TIC-80, les airs aléatoires, le piano roll, le
+clavier FM, les deux gestionnaires de fichiers et le bureau. Un
+programme seul se lance avec `/` ou `\` : `lugforth
+lugforth.lug\lessons\01_hello.fs`. macOS et Haiku lisent aussi les
+`.lug`, mais le menu n'y est pas essayé.
 
 Un programme demande ce qu'il demande ailleurs. Avec le seul binaire
 `lugforth`, les leçons, les jeux en console et les jeux SDL2 simples
@@ -3318,6 +3319,7 @@ Une par fenêtre. Elle commence blanche ; les couleurs sont en
 | `ui-button-focus` | `( f -- )` | faux : les boutons et listes déroulantes faits ensuite ne prennent pas le focus du clavier (un clic ou Tab le laisse où il était), si bien qu'une touche comme Entrée lue par `ui-onkey` n'appuie pas aussi sur un bouton ; vrai rétablit l'usage. Une bibliothèque plus ancienne que ce mot l'ignore |
 | `ui-code-size!` | `( n -- )` | la taille du texte de `ui-code`, en points, de 6 à 48 (10 au départ) |
 | `ui-code-theme!` | `( n -- )` | les couleurs de `ui-code` : 0 défaut, 1 colorforth, 2 défaut sur fond clair, 3 solarized, 4 colorforth et 5 solarized sur fond clair (les thèmes de `writhdeck`, avec leur fond) |
+| `ui-code-wrap!` | `( f -- )` | les longues lignes de `ui-code` continuent dessous, ou non |
 | `ui-dark@` | `( -- f )` | vrai en mode sombre. Sur le web il suit le bouton de chaque barre de titre (gardé par le navigateur, sinon le choix du système), et les fenêtres foncent ; ailleurs c'est seulement un état que fixe `ui-dark!`, les fenêtres gardent les couleurs du système |
 | `ui-dark!` | `( f -- )` | mode sombre ou non ; lance l'action de `ui-ondark` |
 | `ui-ondark` | `( xt -- )` | xt s'exécute quand le mode sombre change (le bouton, ou `ui-dark!`) : le programme redessine avec ses propres couleurs. La bibliothèque n'assombrit jamais une toile ni ses images |
@@ -3381,6 +3383,13 @@ redessine en général le tout.
   françaises, contre l'ordinateur (voir son README).
 * `examples/games/qaranta/ui_qaranta.fs` : QARANTA, le jeu de Steve
   Gardner, contre l'ordinateur (voir son README).
+* `examples/utils/ui_edit.fs` : un éditeur de texte à la manière de
+  SciTE : jusqu'à huit fichiers en onglets, le Forth en couleurs avec la
+  liste de ses mots, Ctrl+N, O, S, W, Ctrl+PgPréc et PgSuiv, le retour à
+  la ligne dans le menu View (`ui-code-wrap!`). Les
+  fichiers à ouvrir peuvent être nommés à la suite. Un fichier qui n'est
+  pas du texte UTF-8 n'est pas ouvert. Tous les fichiers ont les
+  couleurs du Forth, et un changement d'onglet remet le curseur en haut.
 * `examples/utils/ui_live.fs` : Forth en direct : coller du code, "Run"
   montre ce qu'il a affiché et laissé sur la pile, Load et Save un
   fichier texte ; une cartouche TIC-80 tourne comme telle. Le code est

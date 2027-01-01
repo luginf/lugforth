@@ -3750,9 +3750,12 @@ thousandths.
 library needed to show it) of the programs of `examples/catalogue.txt`.
 Each one runs in a lugforth of its own (`system`, the running binary),
 because many end with `bye` and their names would collide.
-`tools/make_examples_lug.sh` (sh: it needs `zip`) makes
-`out/lugforth.lug` from the tracked files of `examples/`, with
-`main.fs` at its root, and fails when the catalogue names a missing file.
+`tools/make_examples_lug.sh` (sh: it needs `zip` and git) makes
+`out/lugforth.lug` from the files of `examples/` that git tracks or does
+not ignore, with `main.fs` at its root, and fails when the catalogue
+names a missing file. Since 2027.01.01.7 `ninja` runs it each time
+(target `lug`, in `ports/posix/BUILD`, left out when `zip`, git or `.git`
+is missing).
 `LUGFORTH_LAUNCHER_LIST=1` prints the command of each entry instead of
 the menu (lines end in CR LF): that list was used to run every entry from
 the bundle, from a folder outside the tree, under Xvfb.
@@ -3921,13 +3924,44 @@ takes a `.lug` MIME type and a thumbnailer).
 
 ### Hnefatafl on a phone (2026.12.31.43)
 
-`gfx_hnefatafl.fs`: the panel has buttons (new, sides, two or one
-player, undo, level, rules, below or beside); new, sides and players ask
-twice while a game is under way, also by their keys. `p` or the button
-moves the panel under the board; `hnefatafl.html` starts it so on a
-window taller than wide. `gl_hnefatafl.fs`: zoom of the board alone
-(100 to 250 %) by the two buttons, `+` `-` and the wheel; on a tall
-window `gl_hnefatafl.html` asks for a 540 x 960 drawing, zoom 145 and the
+`gfx_hnefatafl.fs`: the panel can go under the board (`p`, or the
+options menu), and `hnefatafl.html` starts it so on a window taller than
+wide; new, sides and players ask twice while a game is under way.
+`gl_hnefatafl.fs`: zoom of the board alone (100 to 250 %) by the `-` `+`
+buttons, keys and wheel; on a tall window a 540 x 960 drawing, zoom 145,
 letters at the top. Tested in headless Chrome at 390 x 780 (turn the
-browser cache off, else old `.fs` files are served), not on a phone.
-The 3D page still has no touch buttons for new, undo or rules.
+browser cache off), not on a phone. The 3D page still has no touch
+buttons for new, undo or rules.
+
+### Options menu of the board games (2027.01.01.7)
+
+`examples/games/board_menu.fs`, included after `gfx` by the window
+version of chess, draughts, reversi, QARANTA, hexxataxx, Mortelle and
+Hnefatafl: window and panel layout (`bm-layout`, `w`, `h`, `panel-x`),
+buttons NEW, UNDO, OPTIONS, the menu, the second press before a game
+under way is lost, the shared keys and `just`. A game gives the words
+listed at the head of the file, and `bm-extras` settings of its own.
+Ur keeps its panel of text lines and has its own menu in its colours
+(`menu-open` in `gfx_ur.fs`). Halebarde is untouched: it has menus
+already. A web page defines `board-tall?` (Ur: `ur-tall?`) to start
+upright. Traps: a window opened anew under a held key never sees the
+release (`bm-released`); a menu item that shows a page must not leave the
+screen marked drawn. Checked by screenshots under Xvfb and in headless
+Chrome at 390 x 780, not on a phone.
+
+### The editor with tabs, ui_edit.fs (2027.01.01.7)
+
+`examples/utils/ui_edit.fs`, only `ui` words, the library untouched:
+one `ui-code` box, tabs made of 8 buttons, the stars by a timer that
+compares the text with the one on the disk. Traps met: `ui-onchange` does
+not reach `ui-code` (`ui-last` is its row); `ui-visible!` asked again on a
+shown button lays the window out and the box loses the focus; a file is
+refused when the box does not give it back byte for byte.
+Word wrap: `ui-code-wrap!` (IUP, web, gforth; Haiku keeps its lines),
+set on the GTK or Windows box itself once it is shown.
+Tests: `ui_edit_tests.fs` (in `make -C ports/iup test`), 28 checks; typing,
+the Ctrl keys and the question on close driven by xdotool under Xvfb.
+Not tried: Haiku, web, Windows, the close box of a window manager, dark
+mode. Missing in the `ui` words for a SciTE: tabs made and closed at run
+time, reading and placing the cursor (search, line number), colours of
+other languages, undo.

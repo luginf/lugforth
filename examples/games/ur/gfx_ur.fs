@@ -24,6 +24,8 @@
 \   1 to 4  the level    h  show or hide the lights
 \   r  the rules (r, space, esc or a click closes them)      esc  quit
 \ The keys of the panel can be clicked too (no keyboard on a phone).
+\   o  the options (arrows, space or enter, esc): players, sides, level,
+\      lights, mirror, board, panel below or beside, rules played
 \   b  another board     p  the board upright or flat     m  mirrored
 \ The drawings (ur_art.fs) are redrawn after the board of the British Museum.
 
@@ -243,10 +245,10 @@ create game-text 16 chars allot
    then
    dim-col color  0 to key#
    s" SPACE ROLL" key-line   s" N NEW" key-line   s" U UNDO" key-line
-   s" F SIDES" key-line  s" T TWO" key-line  s" 1-4 LEVEL" key-line
-   s" H LIGHTS" key-line  s" R RULES" key-line  s" B BOARD" key-line
-   s" P TURN" key-line  s" M MIRROR" key-line  game-line key-line  s" ESC QUIT" key-line
+   s" R RULES" key-line   s" O OPTIONS" key-line
+   tall 0= if game-line key-line  s" ESC QUIT" key-line then
    tall if txt-col color level-line key-line then ;
+
 
 :noname ( a n x y rgb -- )   color  2 to tscale  say ; is art-text
 : footer ( a n -- )   dim-col color  2 to tscale  8 scr-h 14 -  say ;
@@ -280,13 +282,51 @@ create game-text 16 chars allot
    y ask-y < y ask-y 28 + > or if exit then
    x ask-x 92 - < 0=  x ask-x 16 - > 0=  and if -1 answer exit then
    x ask-x 16 + < 0=  x ask-x 92 + > 0=  and if 0 answer then ;
+( ---- The options, over the board: what the panel leaves out ---- )
+0 value menu-open   0 value menu-sel
+10 constant menu-rows   18 constant menu-step   184 constant menu-w
+: menu-x ( -- x )   scr-w menu-w - 2/ ;
+: menu-y ( -- y )   scr-h menu-rows menu-step * - 24 - 2/ ;
+: menu-row-y ( i -- y )   menu-step * menu-y 22 + + ;
+create menu-text 24 allot   0 value menu-len
+: menu+ ( a n -- )   menu-text menu-len + swap dup +to menu-len cmove ;
+: menu-join ( a n b m -- a' n' )   0 to menu-len  2swap menu+ menu+  menu-text menu-len ;
+: on-off ( f -- a n )   if s" ON" else s" OFF" then ;
+: menu-label ( i -- a n )
+   case
+      0 of s" PLAYERS: " computer if s" ONE" else s" TWO" then menu-join endof
+      1 of s" CHANGE SIDES" endof
+      2 of level-line endof
+      3 of s" LIGHTS: " hints on-off menu-join endof
+      4 of s" MIRROR: " mirrored on-off menu-join endof
+      5 of s" OTHER BOARD" endof
+      6 of s" PANEL: " tall if s" BELOW" else s" BESIDE" then menu-join endof
+      7 of s" RULES: " rules-name menu-join endof
+      8 of s" HOW TO PLAY" endof
+      9 of s" CLOSE" endof
+      s" " rot
+   endcase ;
+: menu-line {: i :}
+   i menu-sel = if
+      gold-col color  menu-x 4 +  i menu-row-y 4 -  menu-w 8 -  menu-step  pbox
+      bg-col color
+   else txt-col color then
+   i menu-label  menu-x 12 +  i menu-row-y  say ;
+: draw-menu ( -- )
+   menu-open 0= if exit then
+   2 to tscale
+   head-col color  menu-x 2 -  menu-y 2 -  menu-w 4 +  menu-rows menu-step * 28 +  pbox
+   bg-col color    menu-x  menu-y  menu-w  menu-rows menu-step * 24 +  pbox
+   head-col color  s" OPTIONS"  menu-x 12 +  menu-y 6 +  say
+   menu-rows 0 do i menu-line loop ;
+
 : draw-all ( -- )
    0 to dirty
    showing if draw-rules exit then
    bg-col color cls
    draw-board  1 draw-boxes  -1 draw-boxes
    1 draw-pieces  -1 draw-pieces  draw-last  draw-lights  draw-cursor
-   draw-dice  draw-status  draw-lost  draw-panel  draw-question  flip ;
+   draw-dice  draw-status  draw-lost  draw-panel  draw-menu  draw-question  flip ;
 
 ( ---- Sounds ---- )
 : end-sound ( -- )
@@ -320,26 +360,50 @@ create was 256 allot   was 256 erase
 : next-level ( -- )   level 4 mod 1+ to level -1 to dirty ;
 : open-board ( -- )
    1 to zoom  scr-w 2*  scr-h 2*  screen  s" Royal Game of Ur" title  -1 to dirty ;
+: held? ( -- f )   LEFT-BUTTON pressed?  [char] p pressed? or  32 pressed? or  key-enter pressed? or ;
 : released ( -- )   \ a screen opened anew never sees the release
-   begin events  LEFT-BUTTON pressed?  [char] p pressed? or while 10 delay repeat ;
+   begin events held? while 10 delay repeat ;
 : mirror-board ( -- )   mirrored 0= to mirrored  -1 to dirty ;
 : turn-board ( -- )   released  tall 0= to tall  open-board ;
 : other-board ( -- )   next-style  -1 to dirty ;
+: menu-show ( -- )   -1 to menu-open  0 to menu-sel  -1 to dirty ;
+: menu-hide ( -- )   0 to menu-open  -1 to dirty ;
+: menu-take ( i -- )   \ the questions and the pages come after the menu has gone
+   -1 to dirty
+   case
+      0 of menu-hide ask-two endof
+      1 of menu-hide ask-sides endof
+      2 of next-level endof
+      3 of flip-hints endof
+      4 of mirror-board endof
+      5 of other-board endof
+      6 of menu-hide turn-board endof
+      7 of menu-hide ask-next-rules endof
+      8 of menu-hide show-rules endof
+      9 of menu-hide endof
+   endcase ;
+: menu-move ( step -- )   menu-sel + menu-rows + menu-rows mod to menu-sel  -1 to dirty ;
+: menu-click {: x y :}   ( x y -- )   \ outside the menu, it closes
+   x menu-x < x menu-x menu-w + >= or  y menu-y < or
+   y menu-rows menu-row-y 4 - >= or if menu-hide exit then
+   menu-rows 0 do
+      y i menu-row-y 4 - >=  y i menu-row-y 4 - menu-step + < and
+      if i to menu-sel  i menu-take  unloop exit then
+   loop ;
+: menu-keys ( -- )
+   key-up just if -1 menu-move then
+   key-down just if 1 menu-move then
+   32 just  key-enter just or if menu-sel menu-take then
+   [char] o just if menu-hide then
+   LEFT-BUTTON just if mouse-x 2/ mouse-y 2/ menu-click then ;
 : panel-key ( k -- )   \ the key line k of the panel
    case
      0 of human-roll endof
      1 of ask-new endof
      2 of take-back endof
-     3 of ask-sides endof
-     4 of ask-two endof
-     5 of next-level endof
-     6 of flip-hints endof
-     7 of show-rules endof
-     8 of other-board endof
-     9 of turn-board endof
-     10 of mirror-board endof
-     11 of ask-next-rules endof
-     13 of next-level endof   \ upright only: the level itself
+     3 of show-rules endof
+     4 of menu-show endof
+     5 of tall if next-level else ask-next-rules then endof   \ upright: the level
    endcase ;
 : panel-click {: x y | row :}
    y panel-y 4 - < if
@@ -375,10 +439,12 @@ create was 256 allot   was 256 erase
       LEFT-BUTTON just if mouse-x 2/ mouse-y 2/ question-click then
       exit
    then
+   menu-open if menu-keys exit then
    showing if
       [char] r just  32 just or  LEFT-BUTTON just or
       if next-page then exit
    then
+   [char] o just if menu-show then
    [char] r just if show-rules then
    [char] h just if flip-hints then
    [char] b just if other-board then
@@ -403,7 +469,8 @@ create was 256 allot   was 256 erase
    events
    key-esc pressed? if
       asking if 0 answer 300 delay else
-      showing if 0 to showing -1 to dirty 300 delay else quit! then then
+      menu-open if menu-hide 300 delay else
+      showing if 0 to showing -1 to dirty 300 delay else quit! then then then
    then
    handle-keys  ur-tick
    dirty  ms-ticks drawn-at - 1000 >=  or   \ each second too: a window resized

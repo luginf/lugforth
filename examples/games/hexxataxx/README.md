@@ -59,3 +59,7 @@ the arcade game *Ataxx* (Leland, 1990); Hexxagon is a game of Argo Games
 the two names may be trademarks: this one is called Hexxataxx. The
 layout of the hexagon (which cells are blocked, where the pieces start)
 was written from memory and may differ from the original.
+
+In the window version the panel keeps what is used often, and `o` (or
+`OPTIONS`) opens a menu over the board for the rest; `p` or the menu puts
+the panel under the board, as a phone held upright wants it.

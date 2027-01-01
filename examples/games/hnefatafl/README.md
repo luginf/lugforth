@@ -58,6 +58,7 @@ to the edge and to the corners, and the attackers against the king.
 `level` is the depth in half moves. Moves are written `d11-d9`: the files
 a to k from the left, the ranks 1 to 11 from the bottom.
 
-On a phone: in the window version the panel goes under the board (button
-BELOW / BESIDE, or `p`) and its buttons replace the keys; in the 3D
+In the window version the panel has `NEW`, `UNDO` and `OPTIONS`; the
+menu (`o`, then arrows, Space and Escape, or a click) holds the players,
+the sides, the level, the panel under the board, and the rules. In the 3D
 version the `-` and `+` buttons zoom the board.

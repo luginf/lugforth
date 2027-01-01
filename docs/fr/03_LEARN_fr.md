@@ -12,7 +12,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite :
 
 ```
-Lugforth v2027.01.01.6
+Lugforth v2027.01.01.7
 =:;============>>
 type 'info' for help
  ok
@@ -678,21 +678,22 @@ terminal dans la console SDL. Quand le fichier est à côté,
 `lugforth --no-lug` redonne l'invite.
 
 Les programmes sont rangés par genre : jeux (terminal, fenêtre SDL2,
-fenêtre native, 3D), graphisme, musique, histoires, outils et les leçons.
-Fermer un programme revient au menu. Un programme de terminal s'ouvre
-dans sa propre fenêtre ; ceux qui prennent un argument ou des mots de
-démarrage tournent dans le terminal d'où le menu a été lancé, et il en
-faut un. Dans le menu du terminal, un nombre lance un programme et `q`
-quitte. Depuis les sources, le même menu est `lugforth
-examples/main.fs`, et `sh tools/make_examples_lug.sh` fabrique le fichier
-dans `out/`. Il est fait pour Linux. Sous Windows il n'a été essayé
-qu'avec wine, avec le zip `-mingw` de la version (pas l'autre) : lancez
-`lugforth` à côté de `lugforth.lug`, avec le `lib/` de la version à côté
-de `lugforth.exe`. Huit programmes n'y démarrent pas : le roguelike, la
-démo TIC-80, les airs aléatoires, le piano roll, le clavier FM, les deux
-gestionnaires de fichiers et le bureau. Un programme seul se lance avec
-`/` ou `\` : `lugforth lugforth.lug\lessons\01_hello.fs`. macOS et Haiku
-lisent aussi les `.lug`, mais le menu n'y est pas essayé.
+fenêtre native, 3D), graphisme, musique, histoires, outils et les
+leçons. Fermer un programme revient au menu. Un programme de terminal
+s'ouvre dans sa propre fenêtre ; ceux qui prennent un argument ou des
+mots de démarrage tournent dans le terminal d'où le menu a été lancé, et
+il en faut un. Dans le menu du terminal, un nombre lance un programme et
+`q` quitte. Depuis les sources, le même menu est `lugforth
+examples/main.fs`, et `ninja` fabrique le fichier dans `out/` (`ninja
+lug` pour ce seul fichier). Il est fait pour Linux. Sous Windows il n'a
+été essayé qu'avec wine, avec le zip `-mingw` de la version (pas
+l'autre) : lancez `lugforth` à côté de `lugforth.lug`, avec le `lib/` de
+la version à côté de `lugforth.exe`. Huit programmes n'y démarrent pas :
+le roguelike, la démo TIC-80, les airs aléatoires, le piano roll, le
+clavier FM, les deux gestionnaires de fichiers et le bureau. Un
+programme seul se lance avec `/` ou `\` : `lugforth
+lugforth.lug\lessons\01_hello.fs`. macOS et Haiku lisent aussi les
+`.lug`, mais le menu n'y est pas essayé.
 
 Un programme demande ce qu'il demande ailleurs. Avec le seul binaire
 `lugforth`, les leçons, les jeux en console et les jeux SDL2 simples

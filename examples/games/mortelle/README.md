@@ -132,3 +132,7 @@ lights, `1` to `6` the level.
 * `perft` counts the positions: 18, 324 and 7506 plies 1 to 3. The 18
   moves of the start are worked out by hand; there is no other program
   to compare with, so plies 2 and 3 only guard against a change.
+
+In the window version the panel keeps what is used often, and `o` (or
+`OPTIONS`) opens a menu over the board for the rest; `p` or the menu puts
+the panel under the board, as a phone held upright wants it.

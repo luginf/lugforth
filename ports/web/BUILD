@@ -136,6 +136,7 @@ WEB_ITEMS += [Copy('$dst/web/gl_ur.html', '$src/ports/web/gl_ur.html')]
 
 # Hnefatafl: hnefatafl.html plays gfx_hnefatafl.fs, gl_hnefatafl.html the 3D
 # one, and terminal.html?run=hnefatafl_console.fs or ?run=ui_hnefatafl.fs.
+WEB_ITEMS += [Copy('$dst/web/board_menu.fs', '$src/examples/games/board_menu.fs')]
 for _name in ['hnefatafl.html', 'gl_hnefatafl.html']:
   WEB_ITEMS += [Copy('$dst/web/%s' % _name, '$src/ports/web/%s' % _name)]
 for _name in ['gfx_hnefatafl', 'hnefatafl', 'hnefatafl_play', 'hnefatafl_rules', 'hnefatafl_console', 'ui_hnefatafl', 'gl_hnefatafl']:

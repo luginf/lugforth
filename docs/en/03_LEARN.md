@@ -11,7 +11,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2027.01.01.6
+Lugforth v2027.01.01.7
 =:;============>>
 type 'info' for help
  ok
@@ -649,8 +649,8 @@ program comes back to the menu. A terminal program opens in a window of
 its own; those that take an argument or start words run in the terminal
 the menu was started from, and need one. In the terminal menu, a number
 starts a program and `q` leaves. From the source tree the same menu is
-`lugforth examples/main.fs`, and `sh tools/make_examples_lug.sh` makes
-the file in `out/`. It is made for Linux. Under Windows it was tried
+`lugforth examples/main.fs`, and `ninja` makes the file in `out/`
+(`ninja lug` for the file alone). It is made for Linux. Under Windows it was tried
 under wine only, with the `-mingw` zip of the release (not the other
 one): run `lugforth` beside `lugforth.lug`, with the `lib/` of the
 release beside `lugforth.exe`. Eight programs do not start there: the

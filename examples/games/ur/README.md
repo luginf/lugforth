@@ -108,3 +108,6 @@ While a game is being played, what would end or change it (new game,
 change of sides, two players, other rules) is asked first: answer with
 the mouse, with `y` and `n`, or with the arrows and space.
 
+In the window version the panel keeps what is used often, and `o` (or
+`OPTIONS`) opens a menu over the board for the rest; `p` or the menu puts
+the panel under the board, as a phone held upright wants it.

@@ -162,3 +162,7 @@ What the matches showed:
 Ideas left: the pie rule; a book of openings for level 5, as the
 original has; a noise that shrinks as the game goes on, so that the
 weak levels do not throw away won endings.
+
+In the window version the panel keeps what is used often, and `o` (or
+`OPTIONS`) opens a menu over the board for the rest; `p` or the menu puts
+the panel under the board, as a phone held upright wants it.

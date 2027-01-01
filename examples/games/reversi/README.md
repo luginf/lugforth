@@ -70,3 +70,7 @@ has New game, Undo, Play as (black, white, two players), Level (1 to 8) and
 Quit; the menu View has Show right panel, Show animation, Show the moves, Board
 (green felt, walnut, marble, blue: `board_themes.fs`), Discs (black and white,
 red and yellow, wood) and Dark mode. The choices are kept between runs.
+
+In the window version the panel keeps what is used often, and `o` (or
+`OPTIONS`) opens a menu over the board for the rest; `p` or the menu puts
+the panel under the board, as a phone held upright wants it.

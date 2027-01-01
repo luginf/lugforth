@@ -117,6 +117,7 @@ ui|utils/rpn/ui_rpn.fs|RPN calculator
 ui|utils/ui_convert.fs|Unit converter
 ui|utils/ui_desktop.fs|Desktop
 ui|utils/ui_dials_demo.fs|Round dials
+ui|utils/ui_edit.fs|Text editor with tabs
 ui|utils/ui_filer.fs|File manager
 ui|utils/ui_live.fs|Lugforth live, a Forth editor
 ui|utils/ui_widgets.fs|The widgets

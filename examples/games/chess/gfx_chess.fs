@@ -24,17 +24,19 @@
 \   n  a new game        u  take back your move     f  change sides
 \   1 to 6  the level    t  two players, or against the computer again
 \   w  the board "wobbly" (an illusion: it seems to ripple)
+\   o  the options (arrows, space or enter, esc)    p  the panel below or beside
 \   esc  quit
+\ The panel has NEW, UNDO and OPTIONS (board_menu.fs).
 
 include chess.fs
 include chess_art.fs
 include chess_play.fs
 gfx
+include ../board_menu.fs
 
 24 constant sq-size              \ a square: a piece of 12 pixels, twice as large
 12 constant board-x   12 constant board-y
-330 constant w   216 constant h
-222 constant panel-x
+330 216 222 150 bm-layout   \ flat window, where its panel starts, and its height when below
 $f0d9b5 constant light   $b58863 constant dark
 $f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dark
 
@@ -122,17 +124,14 @@ $f6f669 constant chosen  $cdd26a constant last-light   $aaa23a constant last-dar
    endcase ;
 create level-text 8 allot
 : draw-panel ( -- )
-   $303040 color panel-x 4 - 0 w panel-x - 4 + h box
-   white color  14 to text-y
+   $303040 bm-background
+   white color  14 bm-text-y to text-y
    computer if s" YOU:" pline computer negate .color pline else s" TWO PLAYERS" pline then
    s" LEVEL " level-text swap move  [char] 0 level + level-text 6 + c!
    level-text 7 pline  gap
    $f0e070 color .status
    last-move if gap $a0c0ff color last-move move>s pline then
-   1 to tscale  $9090a0 color
-   s" N NEW  U UNDO" panel-x 176 say  s" F SIDES  T TWO" panel-x 184 say
-   s" 1-6 LEVEL  W WOBBLY" panel-x 192 say  s" Q R B K PROMOTE" panel-x 200 say
-   2 to tscale ;
+   bm-buttons ;
 : frame {: x y s t :}   ( x y size thickness -- )
    x y s t box   x  y s + t -  s t box   x y t s box   x s + t -  y  t s box ;
 : draw-cursor ( -- )   \ a gold frame round the square of the keyboard
@@ -147,7 +146,7 @@ create level-text 8 allot
    99 21 do i sq@ off-board <> if i draw-square then loop
    in-check? if side king-sq draw-check then
    draw-cursor
-   draw-labels draw-panel flip  0 to dirty ;
+   draw-labels draw-panel bm-draw flip  0 to dirty ;
 
 ( ---- Sounds ---- )
 : move-sound ( capture? -- )
@@ -167,17 +166,45 @@ create level-text 8 allot
 ' gfx-changed is changed
 : think-now ( -- )   computer-plays  0 to thinking  -1 to dirty ;
 
+
+( ---- What board_menu.fs asks ---- )
+' say is bm-say
+: game-computer? ( -- f )   computer 0<> ;
+' game-computer? is bm-computer?
+' two-players is bm-players
+' change-sides is bm-sides
+' restart is bm-new
+' take-back is bm-undo
+: game-level@ ( -- n )   level ;
+: game-level! ( n -- )   to level ;
+' game-level@ is bm-level@   ' game-level! is bm-level!
+6 to bm-levels
+: game-under-way? ( -- f )   last-move 0<> outcome 0= and ;
+' game-under-way? is bm-under-way?
+: game-redraw ( -- )   -1 to dirty ;
+' game-redraw is bm-redraw
+: open-window ( -- )   bm-zoom to zoom  w h screen  s" Chess" title  -1 to dirty ;
+' open-window is bm-open-window
+create promotions queen , rook , bishop , knight ,
+: promotion-name ( -- a n )
+   promote-to queen = if s" QUEEN" exit then  promote-to rook = if s" ROOK" exit then
+   promote-to bishop = if s" BISHOP" else s" KNIGHT" then ;
+: next-promotion ( -- )
+   promote-to queen = if rook to promote-to exit then
+   promote-to rook = if bishop to promote-to exit then
+   promote-to bishop = if knight else queen then to promote-to ;
+: game-extra-label ( i -- a n )
+   0= if s" WOBBLY: " wobbly if s" ON" else s" OFF" then bm-join
+   else s" PAWN: " promotion-name bm-join then ;
+' game-extra-label is bm-extra-label
+: game-extra ( i -- )   0= if wobbly 0= to wobbly else next-promotion then ;
+' game-extra is bm-extra
+2 to bm-extras
+
 ( ---- Keys and the mouse ---- )
-create was 256 allot   was 256 erase
-: just ( k -- f )   \ pressed now, not at the last look
-   dup pressed? swap 255 and was + 2dup c@ 0= and >r c! r> ;
 : handle-keys ( -- )
    [char] w just if wobbly 0= to wobbly -1 to dirty then
-   [char] n just if restart then
-   [char] u just if take-back then
-   [char] f just if change-sides then
-   [char] t just if two-players then
-   7 1 do [char] 0 i + just if i to level -1 to dirty then loop
+   bm-keys
    [char] q just if queen to promote-to then  [char] r just if rook to promote-to then
    [char] b just if bishop to promote-to then [char] k just if knight to promote-to then
    key-left just if -1 0 cursor-move then
@@ -186,13 +213,13 @@ create was 256 allot   was 256 erase
    key-down just if 0 1 cursor-move then
    32 just if kbd-play then
    LEFT-BUTTON just if
-     kbd-off
-     mouse-x board-x - mouse-y board-y - sq-size screen> if click then
+      kbd-off  bm-button-click 0= if mouse-x board-x - mouse-y board-y - sq-size screen> if click then then
    then ;
 
 : step ( -- )
    events
-   key-esc pressed? if quit! then
+   bm-open if bm-menu-keys  dirty if draw-all else 20 delay then exit then
+   key-esc just if quit! then
    handle-keys
    thinking if think-now exit then   \ the screen says THINKING meanwhile
    computer-turn? if -1 to thinking -1 to dirty then
@@ -201,10 +228,8 @@ create was 256 allot   was 256 erase
 
 [defined] chess-no-run [if] [else]
 ms-ticks chess-seed !
-3 to zoom
-w h screen
-s" Chess" title
 restart
+open-window
 run
 script-bye
 [then]

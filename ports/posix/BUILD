@@ -171,3 +171,13 @@ OneShot('install',
         pool='console')
 
 Default('posix')
+
+# out/lugforth.lug: the examples and their launcher in one project container (`ninja`, or
+# `ninja lug` for it alone). It needs git (the list of the files) and zip. The output named
+# here is never written, so the script runs each time: a file added, changed or removed in
+# examples/ is taken with no new configure.
+if shutil.which('zip') and shutil.which('git') and os.path.exists(os.path.join(ROOT_DIR, '.git')):
+  Command('$dst/lug.always', '$src/tools/make_examples_lug.sh',
+          'sh $src/tools/make_examples_lug.sh $dst/lugforth.lug')
+  Alias('lug', '$dst/lug.always')
+  Default('lug')

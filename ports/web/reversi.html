@@ -25,7 +25,7 @@ limitations under the License.
   examples/games/reversi/gfx_reversi.fs, runs on Linux with SDL2. It
   includes the engine reversi.fs (standard Forth) and the mouse game
   reversi_play.fs, read beside this page.
-  Click a square where you can play. n new game, u undo, f change sides,
+  Click a square where you can play. OPTIONS (or o) for the rest; n new game, u undo, f change sides,
   t two players, h the dots, 1 to 8 the level, Esc quits.
   Serve it over http from out/web, where ninja web copies this page, its
   .fs files and lugforth.js:
@@ -54,6 +54,13 @@ limitations under the License.
       was = open;
     }, 300);
   })();
+</script>
+<script type="text/forth">
+also web
+JSWORD: board-tall? { -- f }
+  return window.innerHeight > window.innerWidth ? -1 : 0;
+~
+previous
 </script>
 <script type="text/forth" src="gfx_reversi.fs"></script>
 <script src="lugforth.js"></script>

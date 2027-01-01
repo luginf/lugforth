@@ -30,7 +30,7 @@ limitations under the License.
   drawings are ours. The page lists the game as abandonware and says
   "COPYRIGHT (C) 1958 HECATE SOFTWARE": see NOTICE.
   Click one of your pieces, then a lit cell. A Mason beside its Monarch
-  builds: b, a right click, or a second click on it. n new game, u undo,
+  builds: b, a right click, or a second click on it. OPTIONS (or o) for the rest; n new game, u undo,
   f change sides, t two players, h the lights, c colors or black and
   white, 1 to 6 the level, Esc quits.
   Serve it over http from out/web, where ninja web copies this page, its
@@ -60,6 +60,13 @@ limitations under the License.
       was = open;
     }, 300);
   })();
+</script>
+<script type="text/forth">
+also web
+JSWORD: board-tall? { -- f }
+  return window.innerHeight > window.innerWidth ? -1 : 0;
+~
+previous
 </script>
 <script type="text/forth" src="gfx_mortelle.fs"></script>
 <script src="lugforth.js"></script>

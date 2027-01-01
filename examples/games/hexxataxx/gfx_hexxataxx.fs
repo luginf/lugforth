@@ -22,14 +22,16 @@
 \   1 to 6  the level    t  two players, or against the computer again
 \   b  the other board: squares (Ataxx) or hexagons (Hexxagon)
 \   h  show or hide the lights of the cells you can reach
+\   o  the options (arrows, space or enter, esc)    p  the panel below or beside
 \   esc  quit
+\ The panel has NEW, UNDO and OPTIONS (board_menu.fs).
 
 include hexxataxx.fs
 include hexxataxx_play.fs
 gfx
+include ../board_menu.fs
 
-330 constant w   212 constant h
-212 constant panel-x
+330 212 212 150 bm-layout   \ flat window, where its panel starts, and its height when below
 101 constant board-cx   106 constant board-cy      \ the middle of the board
 $2f4a8a constant felt   $27427a constant felt2   $141a3a constant hole-col
 $e8e04a constant last-col   $d09040 constant turned-col
@@ -130,8 +132,8 @@ create count-text 16 allot   0 value count#
    0 to count#  s" RED " ct+ 1 discs ct-n  s"  BLU " ct+ -1 discs ct-n
    count-text count# pline ;
 : draw-panel ( -- )
-   $303040 color panel-x 4 - 0 w panel-x - 4 + h box
-   white color  12 to text-y
+   $303040 bm-background
+   white color  12 bm-text-y to text-y
    hexagon? if s" HEXXAGON" else s" ATAXX" then pline
    computer if s" YOU:" pline computer negate .color pline else s" TWO PLAYERS" pline then
    s" LEVEL " level-text swap move  [char] 0 level + level-text 6 + c!
@@ -139,16 +141,12 @@ create count-text 16 allot   0 value count#
    $f0e070 color .status
    white color counts
    passed if gap $ff9080 color passed .color pline s" PASSES" pline then
-   1 to tscale  $9090a0 color
-   s" N NEW  U UNDO" panel-x 148 say  s" F SIDES  T TWO" panel-x 156 say
-   s" B BOARD" panel-x 164 say  s" 1-6 LEVEL" panel-x 172 say
-   s" H LIGHTS" panel-x 180 say  s" ESC QUIT" panel-x 188 say
-   2 to tscale ;
+   bm-buttons ;
 : draw-all ( -- )
    $202028 color cls
    cells# 0 do i draw-cell loop
    cells# 0 do i draw-mark loop
-   draw-panel flip  0 to dirty ;
+   draw-panel bm-draw flip  0 to dirty ;
 
 ( ---- Sounds ---- )
 : end-sound ( -- )
@@ -168,23 +166,50 @@ create count-text 16 allot   0 value count#
    hex-board if use-hexxagon else use-ataxx then
    restart ;
 
+
+( ---- What board_menu.fs asks ---- )
+' say is bm-say
+: game-computer? ( -- f )   computer 0<> ;
+' game-computer? is bm-computer?
+' two-players is bm-players
+' change-sides is bm-sides
+' restart is bm-new
+' take-back is bm-undo
+: game-level@ ( -- n )   level ;
+: game-level! ( n -- )   to level ;
+' game-level@ is bm-level@   ' game-level! is bm-level!
+6 to bm-levels
+: game-under-way? ( -- f )   last-m 0< 0= outcome 0= and ;
+' game-under-way? is bm-under-way?
+: game-redraw ( -- )   -1 to dirty ;
+' game-redraw is bm-redraw
+: open-window ( -- )   bm-zoom to zoom  w h screen  s" Hexxataxx" title  -1 to dirty ;
+' open-window is bm-open-window
+defer next-board
+: game-extra-label ( i -- a n )
+   0= if
+   s" LIGHTS: " hints if s" ON" else s" OFF" then bm-join
+   else bm-asking 4 = if s" SURE?" exit then
+      s" BOARD: " hexagon? if s" HEXXAGON" else s" ATAXX" then bm-join then ;
+' game-extra-label is bm-extra-label
+: game-extra ( i -- )   0= if hints 0= to hints else 4 bm-item-ask then ;
+' game-extra is bm-extra
+2 to bm-extras
+
+' other-board is next-board
+' other-board is bm-own-end
+
 ( ---- Keys and the mouse ---- )
-create was 256 allot   was 256 erase
-: just ( k -- f )   \ pressed now, not at the last look
-   dup pressed? swap 255 and was + 2dup c@ 0= and >r c! r> ;
 : handle-keys ( -- )
    [char] h just if hints 0= to hints -1 to dirty then
-   [char] n just if restart then
-   [char] u just if take-back then
-   [char] f just if change-sides then
-   [char] t just if two-players then
-   [char] b just if other-board then
-   7 1 do [char] 0 i + just if i to level -1 to dirty then loop
-   LEFT-BUTTON just if mouse-x mouse-y cell-at click then ;
+   bm-keys
+   [char] b just if 4 bm-ask drop then
+   LEFT-BUTTON just if bm-button-click 0= if mouse-x mouse-y cell-at click then then ;
 
 : step ( -- )
    events
-   key-esc pressed? if quit! then
+   bm-open if bm-menu-keys  dirty if draw-all else 20 delay then exit then
+   key-esc just if quit! then
    handle-keys
    thinking if think-now exit then   \ the screen says THINKING meanwhile
    computer-turn? if -1 to thinking -1 to dirty then
@@ -193,10 +218,8 @@ create was 256 allot   was 256 erase
 
 [defined] hexxataxx-no-run [if] [else]
 ms-ticks hexxataxx-seed !
-3 to zoom
-w h screen
-s" Hexxataxx" title
 restart
+open-window
 run
 script-bye
 [then]
