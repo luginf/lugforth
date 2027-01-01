@@ -238,8 +238,37 @@ Un JIT sans changer le programme, `examples/utils/forth2c/jit.fs`
 sont dans son démarrage ; `lugforth jit.fs programme.fs` fait pareil)
 compte les appels de chaque mot et compile les mots chauds, tous ensemble,
 avec un seul `cc`. `forth2c` a appris pour cela les locales `{: :}` et
-`?dup if`. Sur QARANTA au niveau 5, la recherche passe de 4,9 s à 1,1 s
-sans changer le programme (un `case` sans cas par défaut laisse un chemin
-avec une autre profondeur de pile : le JIT ne suit pas les chemins
-minoritaires d'une jonction) : gforth-fast met 0,95 s. Les limites sont dans le
-README du dossier.
+`?dup if`. Sur QARANTA au niveau 5, la recherche passe de 4,9 s à 1,1 s ;
+gforth-fast met 0,95 s. Les limites sont dans le README du dossier.
+
+Depuis 2027.01.01.11 le JIT compte aussi les boucles et lance `cc` en
+arrière-plan : un crible qu'il ne compilait jamais passe de 3,1 à 0,5 s.
+
+Depuis 2027.01.02.1 les flottants et les mots `create ... does>` sont
+traduits, avec les mêmes résultats au bit près : `cloth.fs` en Forth mot
+à mot va 5 fois plus vite, le maillage de `gl_cloth.fs` environ 10 fois.
+Sa physique ne change pas : ce sont des mots sur tableaux, déjà en C. Un
+mot dont la profondeur de pile dépend du chemin (`( a -- x true |
+false )`) est maintenant refusé : le JIT devinait, et pouvait casser un
+programme juste.
+
+## Face à BasicForth (2027-01-01)
+
+[BasicForth](https://github.com/bblodget/BasicForth) (Brandon Blodget,
+GPL v2 seulement : des idées, pas de code) compile chaque mot en code
+machine x86-64 ou ARM64 dès la lecture du `;`, avec le sommet de la
+pile, les éléments d'un bloc et l'indice de boucle en registres. Version
+0.32.2 contre gforth-fast 1.0.2, en ms, démarrage déduit :
+
+| programme | BasicForth | gforth-fast | `lugforth` |
+|---|---:|---:|---:|
+| `fib.fs` de gforth | 37 | 77 | 253 |
+| `siev.fs` de gforth | 32 | 73 | 186 |
+| QARANTA, niveau 5 | 74 | 153 | 669 |
+| Reversi, perft 6 | 7,9 | 17 | 84 |
+| échecs, perft 4 | 51 | 112 | 595 |
+
+Il est plus rapide que `gcc -O0`, pas que `gcc -O2` (`fib` de 38 :
+237 ms, 376 et 96). Sur un programme de plus d'une seconde
+`lugforth-jit` est à peu près à égalité : échecs, perft 5, 1,3 s contre
+1,4 s.

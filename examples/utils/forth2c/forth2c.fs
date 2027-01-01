@@ -17,8 +17,8 @@
 \   include examples/utils/forth2c/forth2c.fs
 \   : somme ( n -- s ) 0 swap 0 do i + loop ;
 \   compile-c somme          \ somme now runs machine code; its callers too
-\ The thread of the word (and of the words it calls) is walked, the depth of the stacks is
-\ worked out at every instruction, and each stack cell becomes a C variable. The word is then
+\ The thread of the word (and of the words it calls) is walked, the depth of the stacks (data,
+\ return, floats) is worked out at every instruction, and each stack cell becomes a C variable. The word is then
 \ replaced in place. What cannot be translated is refused, and nothing changes. See README.md.
 
 vocabulary forth2c
@@ -29,12 +29,15 @@ also internals also posix also forth2c definitions   \ searched first: our names
 create p-create
 variable p-var
 0 constant p-con
+: p-maker create does> ;   p-maker p-does
 : p-colon ;
 : p-leave do leave loop ;
 ' p-create @ constant c-create
 ' p-var @ constant c-var
 ' p-con @ constant c-con
 ' p-colon @ constant c-colon
+' p-does @ constant c-does
+' p-does cell+ @ cell - @ constant x-does   \ compiled by DOES>, just before the part it starts
 ' p-leave cell+ cell+ @ constant x-leave    \ the run time LEAVE, hidden by the immediate one
 
 : >code ( "name" -- code ) ' @ ;
@@ -45,23 +48,28 @@ variable p-var
 >code (loop) constant c-loop      >code (+loop) constant c-+loop
 >code >r constant c->r            >code r> constant c-r>
 >code r@ constant c-r@            >code rdrop constant c-rdrop
+>code doflit constant c-flit
 >code nop constant c-nop          \ then and begin leave a marker in the thread
 ' execute constant x-execute
 ' unloop constant x-unloop
 ' j constant x-j
 ' ?dup constant x-?dup
+' pick constant x-pick
 ' local@ constant x-local@   ' local! constant x-local!   ' local+! constant x-local+!
 
-\ ---- the words written as a line of C: $0 $1... are the cells taken, the deepest first
+\ ---- the words written as a line of C: $0 $1... are the cells taken, the deepest first,
+\ and %0 %1... the floats taken
 
 variable ops   0 ops !
-: op: ( pops pushes "name" "C to the end of the line" -- )
-  here >r  ops @ ,  >code ,  swap , ,
+: fop: ( pops pushes fpops fpushes "name" "C to the end of the line" -- )
+  here >r  ops @ ,  >code ,  2swap swap , ,  swap , ,
   nl parse  dup ,  here swap dup allot cmove  align
   r> ops ! ;
+: op: ( pops pushes "name" "C to the end of the line" -- ) 0 0 fop: ;
 : op.next ( op -- op' ) @ ;            : op.code ( op -- n ) cell+ @ ;
 : op.pops ( op -- n ) 2 cells + @ ;    : op.pushes ( op -- n ) 3 cells + @ ;
-: op.text ( op -- a n ) dup 5 cells + swap 4 cells + @ ;
+: op.fpops ( op -- n ) 4 cells + @ ;   : op.fpushes ( op -- n ) 5 cells + @ ;
+: op.text ( op -- a n ) dup 7 cells + swap 6 cells + @ ;
 : find-op ( code -- op | 0 )
   ops @ begin dup while 2dup op.code = if nip exit then op.next repeat nip ;
 
@@ -101,6 +109,7 @@ variable ops   0 ops !
 1 1 op: 4/       $0 >>= 2;
 1 1 op: cells    $0 *= 8;
 1 1 op: cell+    $0 += 8;
+1 1 op: aligned  $0 = ($0 + 7) & -8;
 1 1 op: cell/    $0 >>= 3;
 0 1 op: cell     $0 = 8;
 0 1 op: 0        $0 = 0;
@@ -120,6 +129,8 @@ variable ops   0 ops !
 1 1 op: @        $0 = *(c *)$0;
 2 0 op: !        *(c *)$1 = $0;
 2 0 op: +!       *(c *)$1 += $0;
+1 2 op: 2@       { c *a = (c *)$0; $0 = a[1]; $1 = a[0]; }
+3 0 op: 2!       { c *a = (c *)$2; a[0] = $1; a[1] = $0; }
 1 1 op: c@       $0 = *(uint8_t *)$0;
 2 0 op: c!       *(uint8_t *)$1 = $0;
 1 1 op: sl@      $0 = *(int32_t *)$0;
@@ -134,6 +145,63 @@ variable ops   0 ops !
 3 0 op: cmove    for (c k = 0; k < $2; ++k) ((char *)$1)[k] = ((char *)$0)[k];
 3 0 op: cmove>   for (c k = $2 - 1; k >= 0; --k) ((char *)$1)[k] = ((char *)$0)[k];
 
+\ The floats: each line computes what the kernel does (common/primitives.h), in the type of its
+\ stack (fl: double, or float where the kernel has singles). An array is always of singles.
+1 0 0 1 fop: f@        %0 = *(fl *)$0;
+1 0 1 0 fop: f!        *(fl *)$0 = %0;
+1 0 0 1 fop: sf@       %0 = *(float *)$0;
+1 0 1 0 fop: sf!       *(float *)$0 = %0;
+0 0 1 2 fop: fdup      %1 = %0;
+0 0 2 1 fop: fnip      %0 = %1;
+0 0 1 0 fop: fdrop     ;
+0 0 2 3 fop: fover     %2 = %0;
+0 0 2 2 fop: fswap     { fl t = %0; %0 = %1; %1 = t; }
+0 0 3 3 fop: frot      { fl t = %0; %0 = %1; %1 = %2; %2 = t; }
+0 0 1 1 fop: fnegate   %0 = -%0;
+0 1 1 0 fop: f0<       $0 = -(%0 < 0);
+0 1 1 0 fop: f0=       $0 = -(%0 == 0);
+0 1 2 0 fop: f=        $0 = -(%0 == %1);
+0 1 2 0 fop: f<        $0 = -(%0 < %1);
+0 1 2 0 fop: f>        $0 = -(%0 > %1);
+0 1 2 0 fop: f<>       $0 = -(%0 != %1);
+0 1 2 0 fop: f<=       $0 = -(%0 <= %1);
+0 1 2 0 fop: f>=       $0 = -(%0 >= %1);
+0 0 2 1 fop: f+        %0 = %0 + %1;
+0 0 2 1 fop: f-        %0 = %0 - %1;
+0 0 2 1 fop: f*        %0 = %0 * %1;
+0 0 2 1 fop: f/        %0 = %0 / %1;
+0 0 1 1 fop: 1/f       %0 = 1.0f / %0;
+1 0 0 1 fop: s>f       %0 = (fl)$0;
+0 1 1 0 fop: f>s       $0 = (c)%0;
+0 1 0 0 fop: sfloat    $0 = 4;
+1 1 0 0 fop: sfloats   $0 *= 4;
+1 1 0 0 fop: sfloat+   $0 += 4;
+0 0 0 1 fop: pi        %0 = (fl)3.14159265358979323846;
+0 0 1 1 fop: fsin      %0 = sin(%0);
+0 0 1 1 fop: fcos      %0 = cos(%0);
+0 0 1 2 fop: fsincos   { fl t = %0; %1 = cos(t); %0 = sin(t); }
+0 0 2 1 fop: fatan2    %0 = atan2(%0, %1);
+0 0 2 1 fop: f**       %0 = pow(%0, %1);
+0 0 1 1 fop: floor     %0 = floor(%0);
+0 0 1 1 fop: fexp      %0 = exp(%0);
+0 0 1 1 fop: fln       %0 = log(%0);
+0 0 1 1 fop: fabs      %0 = fabs(%0);
+0 0 2 1 fop: fmin      %0 = fmin(%0, %1);
+0 0 2 1 fop: fmax      %0 = fmax(%0, %1);
+0 0 1 1 fop: fsqrt     %0 = sqrt(%0);
+2 0 1 0 fop: vfill     { float *a = (float *)$0; for (c i = 0; i < $1; ++i) a[i] = %0; }
+4 0 0 0 fop: v+        V3($0, $1, $2, $3, x[i] + y[i])
+4 0 0 0 fop: v-        V3($0, $1, $2, $3, x[i] - y[i])
+4 0 0 0 fop: v*        V3($0, $1, $2, $3, x[i] * y[i])
+4 0 0 0 fop: v/        V3($0, $1, $2, $3, x[i] / y[i])
+3 0 2 0 fop: vscale    V3($0, $0, $1, $2, x[i] * %0 + %1)
+4 0 1 0 fop: vaxpy     V3($0, $1, $2, $3, x[i] + %0 * y[i])
+3 0 0 0 fop: vsqrt     V3($0, $0, $1, $2, sqrt(x[i]))
+3 0 2 0 fop: vclamp    { float s; V3($0, $0, $1, $2, (s = x[i] < %0 ? %0 : x[i], s > %1 ? %1 : s)) }
+3 0 0 1 fop: vdot      { float *x = (float *)$0, *y = (float *)$1; fl s = 0; for (c i = 0; i < $2; ++i) s += (fl)x[i] * y[i]; %0 = s; }
+4 0 0 0 fop: vgather   { float *x = (float *)$0, *z = (float *)$2; c *k = (c *)$1; for (c i = 0; i < $3; ++i) z[i] = x[k[i]]; }
+4 0 0 0 fop: vscatter+ { float *x = (float *)$0, *z = (float *)$2; c *k = (c *)$1; for (c i = 0; i < $3; ++i) z[k[i]] += x[i]; }
+
 \ ---- the words already met: one record each
 
 1024 constant max-cells       \ the longest thread
@@ -147,7 +215,11 @@ variable ops   0 ops !
 >rdepths max-cells cells + constant >seen
 >seen max-cells + constant >xc
 >xc 64 + constant >joins
->joins 33 cells + constant /record     \ >joins: a count, then 16 pairs (offset, depth)
+>joins 33 cells + constant >fin#       \ >joins: a count, then 16 pairs (offset, depth)
+>fin# cell+ constant >fout#            \ the floats taken and left, and how high their stack goes
+>fout# cell+ constant >fhigh
+>fhigh cell+ constant >fdepths
+>fdepths max-cells cells + constant /record
 
 variable records   0 records !      \ newest first
 variable ids   0 ids !
@@ -158,8 +230,10 @@ variable rec                        \ the word being walked
   records @ begin dup while 2dup >xt + @ = if nip exit then >next + @ repeat nip ;
 
 variable quiet   0 quiet !           \ the jit sets it: a refusal is not an error there
+: does-part? ( xt -- f ) @ x-does = ;   \ not a word: the part after DOES>, one cell before its start
+: word-name ( xt -- a n ) dup does-part? if drop s" a DOES> part" else >name then ;
 : refuse ( a n -- )
-  quiet @ if 2drop else cr ." forth2c: " type ."  in " rec @ if >xt r.@ >name type then cr then  -1 throw ;
+  quiet @ if 2drop else cr ." forth2c: " type ."  in " rec @ if >xt r.@ word-name type then cr then  -1 throw ;
 
 \ ---- writing the C
 
@@ -175,16 +249,21 @@ variable emitting
 
 variable at#   variable dd   variable rr        \ offset in cells, data depth, return depth
 variable low   variable high   variable rhigh
-variable exit-seen   variable exit-depth
+variable exit-seen   variable exit-depth   variable exit-f
+variable fd   variable flow   variable fhigh    \ the same for the floats: depth, lowest, highest
 variable tolerant   0 tolerant !   \ -1: a minority of exits that leave another depth become trap() (the jit)
 variable canon   -999 canon !          \ the depth most paths leave (set after the first pass)
 
 : need ( n -- ) dd @ swap - low @ min low ! ;
 : moved ( pops pushes -- ) swap negate dd +!  dd +!  dd @ high @ max high ! ;
+: fneed ( n -- ) fd @ swap - flow @ min flow ! ;
+: fmoved ( pops pushes -- ) swap negate fd +!  fd +!  fd @ fhigh @ max fhigh ! ;
 : rneed ( n -- ) rr @ > if s" the return stack of the caller is used" refuse then ;
 : rmoved ( n -- ) rr +!  rr @ rhigh @ max rhigh ! ;
 : >s ( depth -- ) s" s" >c  >in# r.@ + >n ;      \ the C variable of the cell at this depth
 : >top ( below -- ) dd @ swap - 1- >s ;          \ 0 the top, 1 under it
+: >f ( depth -- ) s" f" >c  >fin# r.@ + >n ;     \ the C variable of a float
+: >ftop ( below -- ) fd @ swap - 1- >f ;
 : >r# ( below -- ) s" r" >c  rr @ swap - 1- >n ;
 
 : thread@ ( off -- x )   \ the first cell of a translated word was overwritten: the record keeps it
@@ -194,33 +273,45 @@ variable canon   -999 canon !          \ the depth most paths leave (set after t
 : >label ( off -- ) s" L" >c >n ;
 : >goto ( off -- ) s"  goto " >c >label s" ;" >c ;
 
-: template ( a n pops -- )   \ $k is the cell k of those taken
-  dd @ swap - >r
+: template ( a n pops fpops -- )   \ $k is the cell k of those taken, %k the float k
+  fd @ swap - >r  dd @ swap - >r
   begin dup while
     over c@ [char] $ = if over 1+ c@ [char] 0 - r@ + >s  2 /string
-    else over 1 >c  1 /string then
-  repeat 2drop r> drop >cr ;
+    else over c@ [char] % = if 2r@ drop >r over 1+ c@ [char] 0 - r> + >f  2 /string
+    else over 1 >c  1 /string then then
+  repeat 2drop 2r> 2drop >cr ;
 
 : push-hex ( x -- ) 0 1 moved  0 >top s"  = " >c >hex s" ;" >c >cr ;
 
-: call-code ( callee -- )
-  dup >in# + @ over >out# + @   ( callee in out )
-  over need
+variable callee
+: callee# ( field -- n ) callee @ + @ ;
+: call-code ( callee -- )   \ the cells go through the array t, the floats through g
+  callee !  >in# callee# need  >fin# callee# fneed
   emitting @ if
-    s" { c t[32];" >c
-    over 0 ?do s"  t[" >c i >n s" ] = " >c  over i - 1- >top s" ;" >c loop
-    s"  " >c rot >r  r@ >fn s" (t);" >c
-    2dup moved
-    dup 0 ?do s"  " >c  dup i - 1- >top s"  = t[" >c i >n s" ];" >c loop
-    s"  }" >c >cr  r> drop 2drop
-  else
-    moved drop
+    s" { c t[" >c  >in# callee# >out# callee# max 1 max >n
+    s" ]; fl g[" >c  >fin# callee# >fout# callee# max 1 max >n  s" ];" >c
+    >in# callee# 0 ?do s"  t[" >c i >n s" ] = " >c  >in# callee# i - 1- >top s" ;" >c loop
+    >fin# callee# 0 ?do s"  g[" >c i >n s" ] = " >c  >fin# callee# i - 1- >ftop s" ;" >c loop
+    s"  " >c callee @ >fn s" (t, g);" >c
+  then
+  >in# callee# >out# callee# moved  >fin# callee# >fout# callee# fmoved
+  emitting @ if
+    >out# callee# 0 ?do s"  " >c  >out# callee# i - 1- >top s"  = t[" >c i >n s" ];" >c loop
+    >fout# callee# 0 ?do s"  " >c  >fout# callee# i - 1- >ftop s"  = g[" >c i >n s" ];" >c loop
+    s"  }" >c >cr
   then ;
 
-\ ---- one instruction: leaves the places where the run goes on, ( off d r )... n
+variable jit-loop-xt   0 jit-loop-xt !       \ set by jit.fs: the word that ends the 5 cells before a DO
+: loop-count? ( -- f )   \ is the literal at at# the start of these cells (dolit counter dolit xt jit-loop)?
+  jit-loop-xt @ 0= if 0 exit then
+  at# @ 2 + thread@ @ c-lit <> if 0 exit then
+  at# @ 4 + thread@ jit-loop-xt @ = ;
+
+\ ---- one instruction: leaves the places where the run goes on, ( off d r f )... n
 
 defer translate ( xt -- rec )
-: here-and ( cells -- off d r 1 ) at# @ +  dd @  rr @  1 ;
+: place ( off -- off d r f ) dd @  rr @  fd @ ;
+: here-and ( cells -- off d r f 1 ) at# @ + place 1 ;
 
 : do-call ( xt cells -- succ n )
   >r
@@ -240,19 +331,22 @@ defer translate ( xt -- rec )
 
 : step ( -- succ... n )
   at# @ thread@
-  dup x-leave = if drop  2 rneed -2 rmoved  target >goto >cr  target dd @ rr @ 1 exit then
+  dup x-leave = if drop  2 rneed -2 rmoved  target >goto >cr  target place 1 exit then
   dup x-unloop = if drop 2 rneed -2 rmoved  1 here-and exit then
   dup x-j = if drop  3 rneed  0 1 moved  0 >top s"  = " >c  2 >r# s" ;" >c >cr  1 here-and exit then
   dup x-?dup = if drop     \ ?dup if ... then: the zero path drops the cell, the other keeps it
     at# @ 1+ thread@ @ c-0branch <> if s" ?dup is only handled before IF" refuse then
     1 need  s" if (!" >c 0 >top s" )" >c
     1 at# +!  target dup >goto >cr  -1 at# +!
-    dd @ 1- rr @   3 at# @ +  dd @ rr @  2 exit then
+    dd @ 1- rr @ fd @   3 at# @ + place  2 exit then
   dup find-record if 1 do-call exit then
   dup @                                              ( xt code )
   dup c-lit = if 2drop
+    loop-count? if 5 here-and exit then
     at# @ 2 + thread@
     dup x-execute = if drop arg 3 do-call exit then
+    dup x-pick = arg 0 max-slots within and if drop   \ n pick, n known
+      arg 1+ need  0 1 moved  0 >top s"  = " >c arg 1+ >top s" ;" >c >cr  3 here-and exit then
     dup x-local@ = if drop arg local-get 3 here-and exit then
     dup x-local! = if drop arg local-put 3 here-and exit then
     dup x-local+! = if drop arg local-add 3 here-and exit then
@@ -263,31 +357,33 @@ defer translate ( xt -- rec )
     tolerant @ if
       canon @ -999 <> if canon @ dd @ <> if s" trap();" >c >cr 0 exit then then   \ a path that leaves another depth: a CASE with no default
     else exit-seen @ if exit-depth @ dd @ <> if s" the depth of the stack depends on the path" refuse then then then
-    -1 exit-seen !  dd @ exit-depth !  s" goto done;" >c >cr  0 exit then
+    exit-f @ -999 <>  tolerant @ 0= canon @ -999 <> or and
+    if exit-f @ fd @ <> if s" the depth of the floats depends on the path" refuse then then
+    -1 exit-seen !  dd @ exit-depth !  fd @ exit-f !  s" goto done;" >c >cr  0 exit then
   dup c-nop = if 2drop 1 here-and exit then
-  dup c-branch = if 2drop  target >goto >cr  target dd @ rr @ 1 exit then
+  dup c-branch = if 2drop  target >goto >cr  target place 1 exit then
   dup c-0branch = if 2drop
     1 need  s" if (!" >c 0 >top s" )" >c target >goto >cr  1 0 moved
-    target dd @ rr @  2 at# @ +  dd @ rr @  2 exit then
+    target place  2 at# @ + place  2 exit then
   dup c-do = if 2drop
     2 need  s" r" >c rr @ >n s"  = " >c 1 >top s" ; r" >c rr @ 1+ >n s"  = " >c 0 >top s" ;" >c >cr
     2 0 moved  2 rmoved  1 here-and exit then
   dup c-?do = if 2drop
     2 need  s" if (" >c 1 >top s"  == " >c 0 >top s" )" >c target >goto
     s"  r" >c rr @ >n s"  = " >c 1 >top s" ; r" >c rr @ 1+ >n s"  = " >c 0 >top s" ;" >c >cr
-    2 0 moved  target dd @ rr @  2 rr +! rr @ rhigh @ max rhigh !  2 at# @ +  dd @  rr @  2 exit then
+    2 0 moved  target place  2 rr +! rr @ rhigh @ max rhigh !  2 at# @ + place  2 exit then
   dup c-loop = if 2drop
     2 rneed  s" if ((u)" >c 0 >r# s"  + 1 != (u)" >c 1 >r# s" ) { " >c
     0 >r# s"  = (u)" >c 0 >r# s"  + 1;" >c target >goto s"  }" >c >cr
-    target dd @ rr @  -2 rr +!  2 at# @ +  dd @  rr @  2 exit then
+    target place  -2 rr +!  2 at# @ + place  2 exit then
   dup c-+loop = if 2drop
     1 need  2 rneed
     s" if (!loop_ends(" >c 0 >r# s" , " >c 1 >r# s" , " >c 0 >top s" )) { " >c
     0 >r# s"  = (u)" >c 0 >r# s"  + (u)" >c 0 >top s" ;" >c target >goto s"  }" >c >cr
-    1 0 moved  target dd @ rr @  -2 rr +!  2 at# @ +  dd @  rr @  2 exit then
+    1 0 moved  target place  -2 rr +!  2 at# @ + place  2 exit then
   dup c-donext = if 2drop
     1 rneed  s" if (--" >c 0 >r# s"  != -1)" >c target >goto >cr
-    target dd @ rr @  -1 rr +!  2 at# @ +  dd @  rr @  2 exit then
+    target place  -1 rr +!  2 at# @ + place  2 exit then
   dup c->r = if 2drop
     1 need  s" r" >c rr @ >n s"  = " >c 0 >top s" ;" >c >cr  1 0 moved  1 rmoved  1 here-and exit then
   dup c-r> = over c-r@ = or if nip
@@ -297,19 +393,24 @@ defer translate ( xt -- rec )
   dup c-con = if drop cell+  0 1 moved  0 >top s"  = *(c *)" >c >hex s" ;" >c >cr  1 here-and exit then
   dup c-var = if drop cell+ push-hex 1 here-and exit then
   dup c-create = if drop 2 cells + push-hex 1 here-and exit then
+  dup c-flit = if 2drop
+    0 1 fmoved  0 >ftop s"  = fl_bits(" >c arg >hex s" );" >c >cr  2 here-and exit then
+  dup c-does = if drop    \ the address of its data, then the part after DOES>
+    dup 2 cells + push-hex  cell+ @ cell - 1 do-call exit then
   dup c-set = if 2drop
     1 need  s" *(c *)" >c arg >hex s"  = " >c 0 >top s" ;" >c >cr  1 0 moved  2 here-and exit then
   dup find-op ?dup if nip nip
-    dup op.pops need
-    dup op.text  2 pick op.pops  template
-    dup op.pops swap op.pushes moved  1 here-and exit then
+    dup op.pops need  dup op.fpops fneed
+    dup op.text  2 pick op.pops  3 pick op.fpops  template
+    dup op.pops over op.pushes moved  dup op.fpops swap op.fpushes fmoved  1 here-and exit then
   dup c-colon = if drop 1 do-call exit then
-  drop  quiet @ 0= if cr ." forth2c: no translation for " >name type then  s" " refuse ;
+  drop  quiet @ 0= if cr ." forth2c: no translation for " word-name type then  s" " refuse ;
 
 \ ---- the walk of a thread
 
 : seen ( off -- a ) rec @ >seen + + ;
 : depth-of ( off -- a ) cells rec @ >depths + + ;
+: fdepth-of ( off -- a ) cells rec @ >fdepths + + ;
 : rdepth-of ( off -- a ) cells rec @ >rdepths + + ;
 
 \ Where paths meet with different depths (a CASE with no default: the paths that match leave one cell
@@ -353,8 +454,8 @@ variable jf-off  variable jf-n  variable jf-bc  variable jf-best
     if i 0 hist@ join-for then
   loop ;
 
-: walk ( off d r -- )
-  rr ! dd ! at# !
+: walk ( off d r f -- )
+  fd ! rr ! dd ! at# !
   at# @ 0 max-cells within 0= if s" the word is too long" refuse then
   tolerant @ if
     at# @ dd @ hist-note
@@ -364,9 +465,10 @@ variable jf-off  variable jf-n  variable jf-bc  variable jf-best
     at# @ rdepth-of @ rr @ <> if s" the depth of the stack depends on the path" refuse then
     at# @ depth-of @ dd @ <> if
       tolerant @ if exit then  s" the depth of the stack depends on the path" refuse
-    then exit
+    then
+    at# @ fdepth-of @ fd @ <> if s" the depth of the floats depends on the path" refuse then exit
   then
-  1 at# @ seen c!   dd @ at# @ depth-of !   rr @ at# @ rdepth-of !
+  1 at# @ seen c!   dd @ at# @ depth-of !   rr @ at# @ rdepth-of !   fd @ at# @ fdepth-of !
   step 0 ?do recurse loop ;
 
 variable jit-tick-xt   0 jit-tick-xt !       \ set by jit.fs: the word that ends the 5 cell prologue
@@ -375,8 +477,8 @@ variable jit-tick-xt   0 jit-tick-xt !       \ set by jit.fs: the word that ends
   4 thread@ jit-tick-xt @ = if 5 else 0 then ;
 : analyze-once ( -- )
   rec @ >seen + max-cells 0 fill
-  0 low !  0 high !  0 rhigh !  0 exit-seen !  rec @ >xc + 64 0 fill  hn @ hbase @ >r hbase !
-  prologue 0 0 walk
+  0 low !  0 high !  0 rhigh !  0 flow !  0 fhigh !  -999 exit-f !  0 exit-seen !  rec @ >xc + 64 0 fill  hn @ hbase @ >r hbase !
+  prologue 0 0 0 walk
   tolerant @ if make-joins then
   hbase @ hn !  r> hbase !
   \ the depth that most exits leave
@@ -393,13 +495,15 @@ variable jit-tick-xt   0 jit-tick-xt !       \ set by jit.fs: the word that ends
     low @ negate   dup exit-depth @ +           ( in out )
     >known r.@ if
       over >in# r.@ =  over >out# r.@ = and
-      if 2drop  high @ >high r.!  rhigh @ >rhigh r.!  canon @ >canon r.!  unloop exit then
+      flow @ negate >fin# r.@ = and  exit-f @ flow @ - >fout# r.@ = and
+      if 2drop  high @ >high r.!  fhigh @ >fhigh r.!  rhigh @ >rhigh r.!  canon @ >canon r.!  unloop exit then
     then
-    >out# r.!  >in# r.!  -1 >known r.!
+    >out# r.!  >in# r.!  flow @ negate >fin# r.!  exit-f @ flow @ - >fout# r.!  -1 >known r.!
   loop s" the stack grows with the recursion" refuse ;
 
 : check-size ( -- )
   >in# r.@ >high r.@ + max-slots >  >out# r.@ max-slots > or  >rhigh r.@ max-slots > or
+  >fin# r.@ >fhigh r.@ + max-slots > or  >fout# r.@ max-slots > or
   if s" the stack is too deep" refuse then ;
 
 : new-record ( xt -- rec )
@@ -417,16 +521,18 @@ create done-list max-words cells allot   variable ordered
 : (translate) ( xt -- rec )
   dup find-record ?dup if
     nip dup >busy + @ if s" two words call each other" refuse then exit then
-  dup @ c-colon <> if >name type s"  is not a colon definition," refuse then
+  dup @ c-colon <> over does-part? 0= and if >name type s"  is not a colon definition," refuse then
   rec @ 0= if 0 hn !  0 hbase ! then
   rec @ >r  at# @ >r  dd @ >r  rr @ >r  low @ >r  high @ >r  rhigh @ >r
   exit-seen @ >r  exit-depth @ >r  canon @ >r
+  fd @ >r  flow @ >r  fhigh @ >r  exit-f @ >r
   new-record rec !
   analyze check-size
   0 >busy r.!
   ordered @ max-words = if s" too many words" refuse then
   rec @ done-list ordered @ cells + !  1 ordered +!
   rec @
+  r> exit-f !  r> fhigh !  r> flow !  r> fd !
   r> canon !  r> exit-depth !  r> exit-seen !
   r> rhigh !  r> high !  r> low !  r> rr !  r> dd !  r> at# !  r> rec ! ;
 ' (translate) is translate
@@ -434,7 +540,11 @@ create done-list max-words cells allot   variable ordered
 \ ---- the C file
 
 : header ( -- )
-  s\" #include <stdint.h>\n#include <signal.h>\n#include <string.h>\ntypedef intptr_t c; typedef uintptr_t u;\n" >c
+  s\" #include <stdint.h>\n#include <signal.h>\n#include <string.h>\n#include <math.h>\ntypedef intptr_t c; typedef uintptr_t u;\n" >c
+  /float cell = if s\" typedef double fl;\n" else s\" typedef float fl;\n" then >c
+  s\" static inline fl fl_bits(u x) { fl r; memcpy(&r, &x, sizeof r); return r; }\n" >c
+  s\" #define V3(A, B, C, N, E) { float *x = (float *)A, *y = (float *)B, *z = (float *)C; " >c
+  s\" for (c i = 0; i < N; ++i) z[i] = E; }\n" >c
   s\" static inline c fl_div(c a, c b) { if (!b) raise(SIGFPE); c q = a / b;\n" >c
   s\"   return q * b == a ? q : q - ((a < 0) ^ (b < 0)); }\n" >c
   s\" static void trap(void) { raise(SIGSEGV); }\n" >c
@@ -445,35 +555,44 @@ create done-list max-words cells allot   variable ordered
   s\" static inline int loop_ends(c i, c l, c n) { u x = (u)i - (u)l + ((u)1 << 63);\n" >c
   s\"   return (c)((x ^ (x + (u)n)) & ((u)n ^ (x + (u)n))) < 0; }\n" >c ;
 
-: declare ( count letter -- )   \ c s0 = 0, s1 = 0;
-  swap 0 ?do s"   c " >c dup >r pad c! pad 1 >c r> i >n s"  = 0;" >c >cr loop drop ;
+: declare ( count letter -- )   \ c s0 = 0; fl f0 = 0;
+  swap 0 ?do dup [char] f = if s"   fl " else s"   c " then >c dup >r pad c! pad 1 >c r> i >n s"  = 0;" >c >cr loop drop ;
 
 : emit-word ( r -- )
   rec !  >canon r.@ canon !  analyze-once          \ the depths again (with emitting off)
   -1 emitting !
-  s" static void " >c rec @ >fn s" (c *io) {   /* " >c >xt r.@ >name >c s"  */" >c >cr
+  s" static void " >c rec @ >fn s" (c *io, fl *fio) {   /* " >c
+  >xt r.@ word-name  2dup s" */" search nip nip if 2drop else >c then  s"  */" >c >cr
   >in# r.@ >high r.@ +  [char] s declare
   >rhigh r.@  [char] r declare
+  >fin# r.@ >fhigh r.@ +  [char] f declare
   >in# r.@ 0 ?do s"   s" >c i >n s"  = io[" >c i >n s" ];" >c >cr loop
+  >fin# r.@ 0 ?do s"   f" >c i >n s"  = fio[" >c i >n s" ];" >c >cr loop
   max-cells 0 do
     i seen c@ if
-      i at# !  i depth-of @ dd !  i rdepth-of @ rr !
+      i at# !  i depth-of @ dd !  i rdepth-of @ rr !  i fdepth-of @ fd !
       i >label s" : ;" >c >cr  s"   " >c
-      step 0 ?do drop 2drop loop
+      step 0 ?do 2drop 2drop loop
     then
   loop
   s" done:" >c >cr
   >out# r.@ 0 ?do s"   io[" >c i >n s" ] = s" >c i >n s" ;" >c >cr loop
+  >fout# r.@ 0 ?do s"   fio[" >c i >n s" ] = f" >c i >n s" ;" >c >cr loop
   s" }" >c >cr
   0 emitting ! ;
 
-: emit-entry ( r -- )   \ what CALLCODE calls: sp points to the top, gives the new sp
+: emit-entry ( r -- )   \ what CALLCODE calls: sp points to the top, gives the new sp; *fp to the top float
+  dup >xt + @ does-part? if drop exit then
   rec !  -1 emitting !
-  s" c *lug" >c >id r.@ >n s" (c *sp) {" >c >cr
-  s"   c t[32]; c *b = sp - " >c >in# r.@ >n s"  + 1;" >c >cr
+  s" c *lug" >c >id r.@ >n s" (c *sp, fl **fp) {" >c >cr
+  s"   c t[" >c >in# r.@ >out# r.@ max 1 max >n  s" ]; c *b = sp - " >c >in# r.@ >n s"  + 1;" >c >cr
+  s"   fl g[" >c >fin# r.@ >fout# r.@ max 1 max >n  s" ]; fl *q = *fp - " >c >fin# r.@ >n s"  + 1;" >c >cr
   >in# r.@ 0 ?do s"   t[" >c i >n s" ] = b[" >c i >n s" ];" >c >cr loop
-  s"   " >c rec @ >fn s" (t);" >c >cr
+  >fin# r.@ 0 ?do s"   g[" >c i >n s" ] = q[" >c i >n s" ];" >c >cr loop
+  s"   " >c rec @ >fn s" (t, g);" >c >cr
   >out# r.@ 0 ?do s"   b[" >c i >n s" ] = t[" >c i >n s" ];" >c >cr loop
+  >fout# r.@ 0 ?do s"   q[" >c i >n s" ] = g[" >c i >n s" ];" >c >cr loop
+  s"   *fp = q + " >c >fout# r.@ >n s"  - 1;" >c >cr
   s"   return b + " >c >out# r.@ >n s"  - 1;" >c >cr  s" }" >c >cr
   0 emitting ! ;
 
@@ -500,10 +619,11 @@ create cmd 2048 allot   variable cmd#
   ordered @ 0 ?do done-list i cells + @ emit-entry loop
   out-file close-file throw ;
 
+: cc-flags ( -- a n ) s" cc -O2 -fwrapv -fno-strict-aliasing -fno-math-errno -ffp-contract=off -shared -fPIC -o '" ;
 : run-cc ( -- )
   0 cmd# !
-  s" cc -O2 -fwrapv -fno-strict-aliasing -shared -fPIC -o '" cmd,  s" .so" path+ cmd,
-  s" ' '" cmd,  s" .c" path+ cmd,  s" '" cmd,
+  cc-flags cmd,  s" .so" path+ cmd,
+  s" ' '" cmd,  s" .c" path+ cmd,  s" ' -lm" cmd,
   cmd cmd# @ system ;
 
 : clean ( -- ) s" .c" path+ delete-file drop  s" .so" path+ delete-file drop ;
@@ -516,6 +636,7 @@ create name-buf 32 allot
 
 : install ( r -- )   \ the word now calls the C
   dup >done + @ if drop exit then
+  dup >xt + @ does-part? if -1 swap >done + ! exit then   \ nothing calls it but the C
   dup entry-of  over >xt + @          ( r entry xt )
   tuck cell+ !   ['] callcode @ swap !
   -1 swap >done + ! ;

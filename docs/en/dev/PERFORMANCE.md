@@ -227,7 +227,35 @@ A JIT without a change to the program, `examples/utils/forth2c/jit.fs`
 are in its boot; `lugforth jit.fs program.fs` does the same) counts
 the calls of every colon word and compiles the hot ones, all together, with
 one `cc`. `forth2c` learned `{: :}` locals and `?dup if` for it. On
-QARANTA at level 5 the search goes from 4.9 s to 1.1 s, with no change to
-the program (a `case` with no default leaves a path with another stack
-depth: the JIT does not follow the minority paths of a join): gforth-fast
+QARANTA at level 5 the search goes from 4.9 s to 1.1 s; gforth-fast
 takes 0.95 s. See the README of the folder for the limits.
+
+Since 2027.01.01.11 the JIT counts the loops too and runs `cc` in the
+background: a sieve that it never compiled goes from 3.1 to 0.5 s.
+
+Since 2027.01.02.1 the floats and the `create ... does>` words are
+translated, with the same results to the last bit: `cloth.fs` in plain
+Forth goes 5 times faster, the mesh of `gl_cloth.fs` about 10 times. Its
+physics do not change, they are words on arrays, in C already. A word
+whose stack depth depends on the path (`( a -- x true | false )`) is now
+refused: the JIT used to guess, and could break a right program.
+
+## Against BasicForth (2027-01-01)
+
+[BasicForth](https://github.com/bblodget/BasicForth) (Brandon Blodget,
+GPL v2 only: ideas, no code) compiles each word to x86-64 or ARM64
+machine code when `;` is read, with the top of the stack, the items of a
+block and the loop index in registers. Version 0.32.2 against
+gforth-fast 1.0.2, in ms, start taken off:
+
+| program | BasicForth | gforth-fast | `lugforth` |
+|---|---:|---:|---:|
+| `fib.fs` of gforth | 37 | 77 | 253 |
+| `siev.fs` of gforth | 32 | 73 | 186 |
+| QARANTA, level 5 | 74 | 153 | 669 |
+| Reversi, perft 6 | 7.9 | 17 | 84 |
+| chess, perft 4 | 51 | 112 | 595 |
+
+It is faster than `gcc -O0`, not than `gcc -O2` (`fib` of 38: 237 ms,
+376 and 96). On a program of more than a second `lugforth-jit` is about
+level with it: chess, perft 5, 1.3 s against 1.4 s.
