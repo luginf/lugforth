@@ -178,7 +178,13 @@ create level-text 8 allot
 : think-now ( -- )   computer-plays  0 to thinking  -1 to dirty ;
 
 ( ---- Keys and the mouse ---- )
-: open-window ( -- )   w h screen  s" Hnefatafl" title  -1 to dirty ;
+\ upright, the window of a PC must fit its screen; a browser (hnefatafl.html) scales it down anyway
+[defined] hnefatafl-tall? [if]
+: window-size ( -- n )   3 ;
+[else]
+: window-size ( -- n )   tall if 2 else 3 then ;
+[then]
+: open-window ( -- )   window-size to zoom  w h screen  s" Hnefatafl" title  -1 to dirty ;
 : turn-panel ( -- )   tall 0= to tall  0 to asking  open-window ;
 : do-button ( b -- )   \ the three that end or change the game
    0 to asking
@@ -240,7 +246,6 @@ create was 256 allot   was 256 erase
 
 [defined] hnefatafl-no-run [if] [else]
 ms-ticks tafl-seed !
-3 to zoom
 restart
 open-window
 run
