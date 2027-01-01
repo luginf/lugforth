@@ -223,6 +223,7 @@ read. Run one with `lugforth examples/games/gfx_breakout.fs`.
 | `gfx_snake.fs` | Snake, the shortest: the best one to read first |
 | `gfx_breakout.fs`, `gfx_tetris.fs`, `gfx_2048.fs` | the classics |
 | `gfx_pacman.fs`, `gfx_digger.fs`, `gfx_loderunner.fs` | arcade games with sprites |
+| `gfx_floe.fs` | a sliding puzzle, 24 levels found by a solver |
 | `gfx_corridor.fs`, `gfx_dungeon.fs`, `gfx_raycaster.fs` | 3D views drawn by the program itself |
 | `chess/`, `draughts/`, `reversi/`, `qaranta/`, `hexxataxx/` | board games against the computer |
 | `halebarde/`, `mortelle/`, `ur/` | Halebarde et Gonfanon, Mortelle, the Royal Game of Ur (also in 3D, `ur/gl_ur.fs`) |

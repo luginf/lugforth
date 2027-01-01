@@ -111,7 +111,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite :
 
 ```
-Lugforth v2027.01.01.10
+Lugforth v2027.01.01.12
 =:;============>>
 type 'info' for help
  ok
@@ -1165,6 +1165,7 @@ courts pour être lus. Lancez-en un avec
 | `gfx_snake.fs` | Snake, le plus court : le meilleur à lire d'abord |
 | `gfx_breakout.fs`, `gfx_tetris.fs`, `gfx_2048.fs` | les classiques |
 | `gfx_pacman.fs`, `gfx_digger.fs`, `gfx_loderunner.fs` | jeux d'arcade à sprites |
+| `gfx_floe.fs` | un casse-tête de glisse, 24 tableaux trouvés par un solveur |
 | `gfx_corridor.fs`, `gfx_dungeon.fs`, `gfx_raycaster.fs` | vues 3D dessinées par le programme lui-même |
 | `chess/`, `draughts/`, `reversi/`, `qaranta/`, `hexxataxx/` | jeux de plateau contre l'ordinateur |
 | `halebarde/`, `mortelle/`, `ur/` | Halebarde et Gonfanon, Mortelle, le Jeu royal d'Ur (aussi en 3D, `ur/gl_ur.fs`) |
@@ -2260,12 +2261,12 @@ fixe la touche dans `context.sdl.down` (les mêmes codes que le clavier),
 donc les deux palettes peuvent être tenues à la fois, ce que le pointeur
 unique du canevas ne peut pas faire.
 
-Les autres jeux (Lode Runner, Corridor, Pac-Man, Digger, Space
-Invaders, Snake, Tetris, Donjon, Raycaster) montrent sur écran tactile
-un levier flottant en bas à gauche, centré là où le doigt se pose, et
-les boutons dont ils ont besoin. Dans Corridor le levier est
-analogique et un glissement n'importe où pilote aussi le vaisseau ; le
-Démineur a un bouton FLAG qui change les touchers en drapeaux.
+Les autres jeux (Lode Runner, Corridor, Pac-Man, Digger, Space Invaders,
+Snake, Tetris, Donjon, Raycaster, Floe) montrent sur écran tactile un
+levier flottant en bas à gauche, centré là où le doigt se pose, et les
+boutons dont ils ont besoin. Dans Corridor le levier est analogique et
+un glissement n'importe où pilote aussi le vaisseau ; le Démineur a un
+bouton FLAG qui change les touchers en drapeaux.
 
 ## Ce qui existe
 

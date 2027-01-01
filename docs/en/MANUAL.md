@@ -107,7 +107,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2027.01.01.10
+Lugforth v2027.01.01.12
 =:;============>>
 type 'info' for help
  ok
@@ -1110,6 +1110,7 @@ read. Run one with `lugforth examples/games/gfx_breakout.fs`.
 | `gfx_snake.fs` | Snake, the shortest: the best one to read first |
 | `gfx_breakout.fs`, `gfx_tetris.fs`, `gfx_2048.fs` | the classics |
 | `gfx_pacman.fs`, `gfx_digger.fs`, `gfx_loderunner.fs` | arcade games with sprites |
+| `gfx_floe.fs` | a sliding puzzle, 24 levels found by a solver |
 | `gfx_corridor.fs`, `gfx_dungeon.fs`, `gfx_raycaster.fs` | 3D views drawn by the program itself |
 | `chess/`, `draughts/`, `reversi/`, `qaranta/`, `hexxataxx/` | board games against the computer |
 | `halebarde/`, `mortelle/`, `ur/` | Halebarde et Gonfanon, Mortelle, the Royal Game of Ur (also in 3D, `ur/gl_ur.fs`) |
@@ -2157,12 +2158,12 @@ key in `context.sdl.down` (the same codes as the keyboard), so both
 flippers can be held at once, which the single pointer of the canvas
 cannot do.
 
-The other games (Lode Runner, Corridor, Pac-Man, Digger, Space
-Invaders, Snake, Tetris, Dungeon, Raycaster) show a floating stick at
-the bottom left on a touch screen, centered where the finger lands, and
-the buttons they need. In Corridor the stick is analog and a drag
-anywhere flies the ship too; Minesweeper has a FLAG button that turns
-the taps into flags.
+The other games (Lode Runner, Corridor, Pac-Man, Digger, Space Invaders,
+Snake, Tetris, Dungeon, Raycaster, Floe) show a floating stick at the
+bottom left on a touch screen, centered where the finger lands, and the
+buttons they need. In Corridor the stick is analog and a drag anywhere
+flies the ship too; Minesweeper has a FLAG button that turns the taps
+into flags.
 
 ## What exists
 

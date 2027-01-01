@@ -16,6 +16,7 @@ gfx|games/gfx_corridor.fs|Corridor, a 3D rail shooter
 gfx|games/gfx_digger.fs|Digger
 gfx|games/gfx_dungeon.fs|Dungeon crawler
 gfx|games/gfx_dungeon_edit.fs|Dungeon level editor
+gfx|games/gfx_floe.fs|Floe
 gfx|games/gfx_invaders.fs|Space Invaders
 gfx|games/gfx_loderunner.fs|Lode Runner
 gfx|games/gfx_mastermind.fs|Mastermind

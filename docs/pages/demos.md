@@ -57,6 +57,8 @@ takes a few seconds).
 * [Space Invaders](demo/gfx_invaders.html) (touch controls on phones)
 * [Pac-Man](demo/gfx_pacman.html) (touch controls on phones)
 * [Digger](demo/gfx_digger.html) (touch controls on phones)
+* [Floe](demo/gfx_floe.html) (touch controls on phones): a puzzle on the
+  ice, a penguin and a seal that slide until something stops them
 * [Corridor](demo/gfx_corridor.html) (touch controls on phones): a
   wireframe 3D rail shooter
 * [Lode Runner](demo/gfx_loderunner.html) (touch controls on phones):

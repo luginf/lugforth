@@ -61,6 +61,9 @@ prend quelques secondes).
 * [Space Invaders](demo/gfx_invaders.html) (commandes tactiles sur téléphone)
 * [Pac-Man](demo/gfx_pacman.html) (commandes tactiles sur téléphone)
 * [Digger](demo/gfx_digger.html) (commandes tactiles sur téléphone)
+* [Floe](demo/gfx_floe.html) (commandes tactiles sur téléphone) : un
+  casse-tête sur la banquise, un manchot et un phoque qui glissent
+  jusqu'à ce que quelque chose les arrête
 * [Corridor](demo/gfx_corridor.html) (commandes tactiles sur
   téléphone) : un jeu de tir en fil de fer 3D
 * [Lode Runner](demo/gfx_loderunner.html) (commandes tactiles sur

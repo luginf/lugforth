@@ -416,6 +416,43 @@ il tourne aussi sur le port DOS (signalé par le mainteneur, le
   second joueur, les niveaux dessinés à la main (les 8 cartes), le
   détail des vies gagnées avec les cerises; les sons sont des bips.
 
+## Floe (examples/games/gfx_floe.fs) - fait le 2027-01-01
+
+Un casse-tête de glisse sur la banquise, demandé après avoir vu Dark
+Star pour BasicForth
+(https://github.com/bblodget/basicforth-dark-star, GPL v2 ; ses niveaux,
+son histoire et ses dessins viennent de jeux plus anciens sans licence
+indiquée). Seule la mécanique est gardée, celle de The Tinies
+(Macintosh, 1991) : le code, les 24 tableaux et les dessins sont à nous.
+Un manchot glisse et mange les poissons au passage ; un phoque glisse
+aussi, s'arrête devant un poisson, et sert de butée au manchot. Pas de
+chronomètre : les coups sont comptés face à la plus courte solution.
+
+- `floe.fs` : les règles, en Forth standard (`fl-can? fl-step
+  fl-slide`), et la lecture des tableaux. Un tableau finit par sa plus
+  courte solution, `rdlu` pour le manchot et `RDLU` pour le phoque ; le
+  jeu la montre (`h`).
+- `floe_solve.fs` : recherche en largeur sur les positions (manchot,
+  phoque, poissons restants, dans une cellule) avec une table de
+  hachage. Il tourne aussi sous gforth.
+- `floe_make.fs` : tire des tableaux au hasard, en miroir pour qu'ils
+  semblent faits à la main, et garde ceux dont la solution a la longueur
+  et les coups du phoque demandés. Les 24 prennent environ 3 s avec
+  `lugforth-jit` ; un autre `fm-seed` en donne d'autres. Sa sortie, la
+  licence en tête, est `floe_levels.fs`.
+- `gfx_floe_sprites.fs` : des dessins 16x16 pour `gfx_spr.fs`, tramés.
+  Les ombres, la traînée, le titre et son aurore sont tramés par le
+  programme (`fg-dither`, `fg-row` : une table de Bayer 4x4).
+- Une image n'est dessinée que si quelque chose a bougé (`fg-dirty`), et
+  tous les 24 pas pour les poissons : la trame coûte des milliers de
+  petits rectangles (environ 4 ms l'image sur un PC).
+- Tests : `floe_tests.fs` (règles, chaque tableau résolu de nouveau et
+  sa solution jouée, reprise au-delà des 256 coups retenus, solution
+  montrée). Images lues avec `SDL_RenderReadPixels`. La page
+  `gfx_floe.html` a été jouée dans Firefox sans fenêtre : tableau 1 aux
+  flèches, SWAP et HELP dans une fenêtre de 390x780. Le stick n'y a pas
+  été essayé, ni la page sur un téléphone.
+
 ## Sprites et éditeur de sprites - fait le 2026-11-02
 
 `examples/graphics/gfx_spr.fs` (POSIX et web): un sprite est une grille

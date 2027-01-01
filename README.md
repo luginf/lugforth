@@ -75,5 +75,8 @@ Details of each are in the [manual](docs/en/MANUAL.md).
 * [Taichi](https://github.com/taichi-dev/taichi): the cloth falling on a ball (`examples/graphics/gl_cloth.fs`) follows its
   example `mass_spring_3d_ggui.py`, written again in Forth.
 * [WrithDeck](https://github.com/luginf/writhdeck): the model of `writhdeck`.
+* [Dark Star](https://github.com/bblodget/basicforth-dark-star) for BasicForth, by Brandon Blodget: the idea of a sliding
+  puzzle in Forth, `examples/games/gfx_floe.fs` (rules, levels and pictures are our own). The games
+  of this kind go back to The Tinies (Macintosh, 1991).
 
 Credits and licenses of the added code: [NOTICE](NOTICE).

@@ -235,6 +235,7 @@ courts pour être lus. Lancez-en un avec
 | `gfx_snake.fs` | Snake, le plus court : le meilleur à lire d'abord |
 | `gfx_breakout.fs`, `gfx_tetris.fs`, `gfx_2048.fs` | les classiques |
 | `gfx_pacman.fs`, `gfx_digger.fs`, `gfx_loderunner.fs` | jeux d'arcade à sprites |
+| `gfx_floe.fs` | un casse-tête de glisse, 24 tableaux trouvés par un solveur |
 | `gfx_corridor.fs`, `gfx_dungeon.fs`, `gfx_raycaster.fs` | vues 3D dessinées par le programme lui-même |
 | `chess/`, `draughts/`, `reversi/`, `qaranta/`, `hexxataxx/` | jeux de plateau contre l'ordinateur |
 | `halebarde/`, `mortelle/`, `ur/` | Halebarde et Gonfanon, Mortelle, le Jeu royal d'Ur (aussi en 3D, `ur/gl_ur.fs`) |

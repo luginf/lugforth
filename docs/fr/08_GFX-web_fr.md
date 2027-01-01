@@ -94,12 +94,12 @@ fixe la touche dans `context.sdl.down` (les mêmes codes que le clavier),
 donc les deux palettes peuvent être tenues à la fois, ce que le pointeur
 unique du canevas ne peut pas faire.
 
-Les autres jeux (Lode Runner, Corridor, Pac-Man, Digger, Space
-Invaders, Snake, Tetris, Donjon, Raycaster) montrent sur écran tactile
-un levier flottant en bas à gauche, centré là où le doigt se pose, et
-les boutons dont ils ont besoin. Dans Corridor le levier est
-analogique et un glissement n'importe où pilote aussi le vaisseau ; le
-Démineur a un bouton FLAG qui change les touchers en drapeaux.
+Les autres jeux (Lode Runner, Corridor, Pac-Man, Digger, Space Invaders,
+Snake, Tetris, Donjon, Raycaster, Floe) montrent sur écran tactile un
+levier flottant en bas à gauche, centré là où le doigt se pose, et les
+boutons dont ils ont besoin. Dans Corridor le levier est analogique et
+un glissement n'importe où pilote aussi le vaisseau ; le Démineur a un
+bouton FLAG qui change les touchers en drapeaux.
 
 ## Ce qui existe
 

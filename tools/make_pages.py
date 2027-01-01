@@ -233,11 +233,11 @@ def main():
                  'gfx_roguelike.fs', 'gfx_tiles.png', 'gfx_raycaster.html', 'gfx_raycaster.fs', 'gl_demo.html', 'gl_demo.fs', 'gl_newyear.html', 'gl_newyear.fs', 'gl_scene.fs', 'gl_obj.fs',
                  'gl_house.obj', 'gl_house.mtl', 'gl_tree.obj', 'gl_tree.mtl',
                  'gfx_cloth.html', 'gl_cloth.html', 'gfx_cloth.fs', 'gl_cloth.fs', 'gl_crescent.html', 'gl_crescent.fs', 'gl_dirac.html', 'gl_dirac.fs', 'cloth.fs', 'cloth_controls.fs', 'tiny_font.fs', 'small_font.fs',
-                 'gfx_pinball.html', 'gfx_loderunner.html', 'gfx_corridor.html', 'gfx_pacman.html', 'gfx_digger.html', 'gfx_tetris.html', 'gfx_dungeon.html', 'gfx_minesweeper.html', 'gfx_invaders.html', 'gfx_snake.html', 'gfx_touch.js',
+                 'gfx_pinball.html', 'gfx_loderunner.html', 'gfx_corridor.html', 'gfx_pacman.html', 'gfx_digger.html', 'gfx_floe.html', 'gfx_tetris.html', 'gfx_dungeon.html', 'gfx_minesweeper.html', 'gfx_invaders.html', 'gfx_snake.html', 'gfx_touch.js',
                  'pinball_common.fs', 'pinball_raid.fs', 'pinball_night.fs',
                  'pinball_menu.fs',
                  # games without a page of their own: terminal.html?run=<file>.fs
-                 'gfx_2048.fs', '2048.fs', 'gfx_snake.fs', 'gfx_pacman.fs', 'gfx_digger.fs', 'gfx_corridor.fs', 'gfx_digger_sprites.fs', 'gfx_loderunner.fs', 'gfx_loderunner_sprites.fs', 'gfx_dungeon.fs', 'dungeon_levels.fs', 'gfx_spr.fs', 'abc_random.fs', 'abc_random_web.fs', 'abc_random.html', 'abc_random_page.fs', 'gfx_tetris.fs',
+                 'gfx_2048.fs', '2048.fs', 'gfx_snake.fs', 'gfx_pacman.fs', 'gfx_digger.fs', 'gfx_corridor.fs', 'gfx_digger_sprites.fs', 'gfx_floe.fs', 'gfx_floe_sprites.fs', 'floe.fs', 'floe_levels.fs', 'gfx_loderunner.fs', 'gfx_loderunner_sprites.fs', 'gfx_dungeon.fs', 'dungeon_levels.fs', 'gfx_spr.fs', 'abc_random.fs', 'abc_random_web.fs', 'abc_random.html', 'abc_random_page.fs', 'gfx_tetris.fs',
                  'gfx_minesweeper.fs', 'gfx_mastermind.fs', 'gfx_invaders.fs',
                  'gfx_magnoquill.fs', 'gfx_demo.fs', 'gfx_3d.fs', '3d.fs',
                  'gfx_turtle.fs', 'gfx_leaves.fs',

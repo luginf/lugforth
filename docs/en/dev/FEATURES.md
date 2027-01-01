@@ -476,6 +476,41 @@ it also runs on the DOS port (reported by the maintainer, 2026-11-04).
   player, hand drawn levels (the 8 maps), the "digger gets a free life
   by cherries" detail; the sounds are beeps.
 
+## Floe (examples/games/gfx_floe.fs) - done 2027-01-01
+
+A sliding puzzle on the ice, asked for after a look at Dark Star for
+BasicForth (https://github.com/bblodget/basicforth-dark-star, GPL v2;
+its levels, story and pictures come from older games with no stated
+license). Only the mechanics are kept, those of The Tinies (Macintosh,
+1991): the code, the 24 levels and the pictures are ours. A penguin
+slides and eats the fish on its way; a seal slides too, stops in front
+of a fish, and serves as a stop for the penguin. No clock: the moves are
+counted against the shortest solution.
+
+- `floe.fs`: the rules, in standard Forth (`fl-can? fl-step fl-slide`),
+  and the reader of levels. A level ends with its shortest solution,
+  `rdlu` for the penguin and `RDLU` for the seal; the game plays it
+  (`h`).
+- `floe_solve.fs`: search in breadth over the positions (penguin, seal,
+  fish left, in one cell) with a hash table. It also runs under gforth.
+- `floe_make.fs`: draws levels by chance, mirrored so that they look
+  made by hand, and keeps those whose solution has the length and the
+  moves of the seal asked for. All 24 take about 3 s with
+  `lugforth-jit`; another `fm-seed` gives others. Its output, with the
+  license on top, is `floe_levels.fs`.
+- `gfx_floe_sprites.fs`: 16x16 pictures for `gfx_spr.fs`, with
+  dithering. The shades, the trail, the title and its aurora are
+  dithered by the program (`fg-dither`, `fg-row`: a 4x4 Bayer table).
+- A picture is drawn only when something moved (`fg-dirty`), and every
+  24 steps for the fish: dithering costs thousands of small boxes
+  (about 4 ms a picture on a PC).
+- Tests: `floe_tests.fs` (rules, every level solved again and its
+  solution played, taking back beyond the 256 moves remembered, the
+  solution shown). Pictures read with `SDL_RenderReadPixels`. The page
+  `gfx_floe.html` was played in headless Firefox: level 1 with the
+  arrows, SWAP and HELP in a window of 390x780. The stick was not
+  tried there, nor the page on a phone.
+
 ## Sprites and the sprite editor - done 2026-11-02
 
 `examples/graphics/gfx_spr.fs` (POSIX and web): a sprite is a grid of

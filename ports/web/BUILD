@@ -81,6 +81,7 @@ WEB_ITEMS = [
   Copy('$dst/web/gfx_corridor.html', '$src/ports/web/gfx_corridor.html'),
   Copy('$dst/web/gfx_pacman.html', '$src/ports/web/gfx_pacman.html'),
   Copy('$dst/web/gfx_digger.html', '$src/ports/web/gfx_digger.html'),
+  Copy('$dst/web/gfx_floe.html', '$src/ports/web/gfx_floe.html'),
   Copy('$dst/web/gfx_tetris.html', '$src/ports/web/gfx_tetris.html'),
   Copy('$dst/web/gfx_dungeon.html', '$src/ports/web/gfx_dungeon.html'),
   Copy('$dst/web/gfx_minesweeper.html', '$src/ports/web/gfx_minesweeper.html'),
@@ -164,7 +165,7 @@ WEB_ITEMS += [Copy('$dst/web/ui_panel.fs', '$src/examples/games/ui_panel.fs')]
 # terminal.html?run=<file>.fs (the pages of the site link them like that).
 for _name, _dir in [
     ('gfx_2048', 'games'), ('2048', 'games'), ('gfx_snake', 'games'),
-    ('gfx_pacman', 'games'), ('gfx_digger', 'games'), ('gfx_corridor', 'games'), ('gfx_digger_sprites', 'games'), ('gfx_loderunner', 'games'), ('gfx_loderunner_sprites', 'games'), ('gfx_dungeon', 'games'), ('dungeon_levels', 'games'),
+    ('gfx_pacman', 'games'), ('gfx_digger', 'games'), ('gfx_corridor', 'games'), ('gfx_digger_sprites', 'games'), ('gfx_floe', 'games'), ('gfx_floe_sprites', 'games'), ('floe', 'games'), ('floe_levels', 'games'), ('gfx_loderunner', 'games'), ('gfx_loderunner_sprites', 'games'), ('gfx_dungeon', 'games'), ('dungeon_levels', 'games'),
     ('gfx_spr', 'graphics'),
     ('abc_random_web', 'music'),
     ('gfx_tetris', 'games'), ('gfx_minesweeper', 'games'),
