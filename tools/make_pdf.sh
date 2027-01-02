@@ -55,6 +55,7 @@ if [ -n "$fr" ]; then lang=fr contents='Table des matières'; else lang=en conte
   cat "$root/tools/pdf_header.tex"
   printf '\\newcommand{\\manualtitle}{%s}\n\\newcommand{\\manualversion}{%s}\n\\renewcommand{\\contentsname}{%s}\n' \
     "$title" "$version" "$contents"
+  printf '\\newcommand{\\manuallogo}{%s}\n' "$docs/images/lugforth_256.png"
   printf '\\AtBeginDocument{\\hypersetup{pdftitle={%s, %s}}}\n' "$title" "$version"
 } > "$tmp/header.tex"
 

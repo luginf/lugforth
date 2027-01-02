@@ -79,7 +79,24 @@ function Table(t)
   return t
 end
 
+-- French: the space before : ; ? ! » and after « does not break the line
+local function french(inlines)
+  for i = 2, #inlines do
+    local a, b = inlines[i - 1], inlines[i]
+    local gap = a.t == 'Space' or a.t == 'SoftBreak'
+    if gap and b.t == 'Str' and (b.text:match('^[:;?!]') or b.text:sub(1, 2) == '»') then
+      inlines[i - 1] = pandoc.Str('\u{a0}')
+    elseif a.t == 'Str' and a.text:sub(-2) == '«' and (b.t == 'Space' or b.t == 'SoftBreak') then
+      inlines[i] = pandoc.Str('\u{a0}')
+    end
+  end
+  return inlines
+end
+
 function Pandoc(doc)
+  if doc.meta['manual-lang'] and pandoc.utils.stringify(doc.meta['manual-lang']) == 'fr' then
+    doc = doc:walk({ Inlines = french })
+  end
   local function meta(k) return doc.meta[k] and pandoc.utils.stringify(doc.meta[k]) or '' end
   local fr = meta('manual-lang') == 'fr'
   local out, contents = pandoc.List(), pandoc.List()
@@ -113,7 +130,7 @@ function Pandoc(doc)
   out:insert(1, raw('\\manualcover{' .. (fr and 'Manuel' or 'Manual') .. '}{'
     .. (fr and 'un petit Forth, dans un seul programme' or 'a small Forth, in a single program') .. '}{'
     .. 'luginf.github.io/lugforth\\par ' .. meta('manual-date') .. '\\enspace /\\enspace Apache 2.0}'))
-  out:insert(2, raw('\\chapter*{\\contentsname}\\markboth{\\contentsname}{}\\hypertarget{manualcontents}{}\n'
+  out:insert(2, raw('\\chapter*{\\contentsname}\\markboth{\\protect\\hyperlink{manualcontents}{\\protect\\color{pale}\\contentsname}}{}\\hypertarget{manualcontents}{}\n'
     .. '\\setlength{\\columnsep}{10mm}\\begin{multicols}{2}\n' .. table.concat(contents, '\n') .. '\n\\end{multicols}'))
   doc.blocks = out
   return doc

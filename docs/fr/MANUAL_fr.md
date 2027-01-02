@@ -3818,8 +3818,8 @@ trémie (touche `s` ou bouton `shp` ; la forme suivante à chaque chute),
 calculé avec les mots sur des tableaux
 de flottants (ou un ressort à la fois en Forth : touche `f`), les
 triangles refaits à chaque image (page `gl_cloth.html`). Il prend un
-maillage plus fin à chaque chute tant qu'il suit, jusqu'à 100 x 100 ;
-+ et - le choisissent. Les flèches déplacent la forme sur le sol, un
+maillage plus fin à chaque chute tant qu'il suit, jusqu'à 100 x 100 ; les
+touches `+` et `-` le choisissent. Les flèches déplacent la forme sur le sol, un
 glissé de la souris tourne la vue à 360°, dans tous les sens.
 `gfx_cloth.fs` dessine le même tissu en lignes, sans carte graphique.
 

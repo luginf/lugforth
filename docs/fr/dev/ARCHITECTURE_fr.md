@@ -55,6 +55,62 @@ lent (mesuré avec g++ 14 et clang 18 sur x86-64; 2 à 3 fois plus lent
 avant le 2026-12-11, voir `PITFALLS.md`). Les builds statiques restent
 faits par `musl-gcc`.
 
+## Fabriquer les manuels (Markdown et PDF)
+
+Les sources sont les chapitres, `docs/en/NN_NOM.md` et
+`docs/fr/NN_NOM_fr.md`, dans l'ordre de `docs/CHAPTERS`. Les fichiers de
+`docs/en/dev/` et `docs/fr/dev/`, celui-ci compris, ne sont pas des
+chapitres : ils restent sur GitHub et ne sont dans aucun manuel.
+
+1. La liste des mots, après en avoir ajouté ou décrit un (l'outil
+   interroge les interpréteurs construits, celui du web aussi, d'où
+   node) :
+
+   ```
+   ninja posix web
+   python3 tools/words_reference.py
+   ```
+
+   Il nomme les mots de `tools/words_fr.txt` dont le français manque ou
+   n'est plus à jour, avec le nombre à y écrire.
+2. `MANUAL.md` et `MANUAL_fr.md`, après tout changement d'un chapitre
+   (`ninja posix` échoue quand ils ne sont pas à jour) :
+
+   ```
+   out/posix/lugforth -e include tools/make_manual.fs -e make-manuals bye
+   ```
+
+3. Les deux PDF, `docs/lugforth_manual.pdf` et
+   `docs/lugforth_manuel.pdf` (git les ignore, chaque publication les
+   contient) :
+
+   ```
+   sh tools/make_pdf.sh
+   sh tools/make_pdf.sh --fr
+   ```
+
+Le PDF demande `pandoc`, les polices DejaVu et un moteur LaTeX :
+
+- [Tectonic](https://tectonic-typesetting.github.io/), un seul programme
+  à mettre dans le `PATH`. Il va chercher les paquets LaTeX nécessaires
+  la première fois (quelques minutes, avec le réseau), puis les garde
+  dans son cache.
+- ou `xelatex`, comme le fait la publication sur GitHub : sous Debian et
+  Ubuntu, `apt install pandoc texlive-xetex texlive-latex-recommended
+  texlive-latex-extra lmodern fonts-dejavu`.
+
+`xelatex` est pris quand les deux sont là ;
+`PDF_ENGINE=/chemin/vers/tectonic` permet de choisir. `pdflatex` ne
+convient pas : le manuel utilise les polices du système et des
+caractères absents de ses tables.
+
+L'apparence est dans deux fichiers. `tools/pdf_header.tex` contient les
+couleurs (les lignes `\definecolor` du début), les bandeaux, les titres
+et les cadres de code. `tools/pdf_style.lua` écrit la couverture, le
+sommaire et les tableaux avec ces commandes. Pour voir le LaTeX
+lui-même, donner un nom qui finit par `.tex` :
+`sh tools/make_pdf.sh --fr /tmp/manuel.tex`.
+
 ## Tests
 
 Les tests s'exécutent pendant la compilation de la plateforme (par

@@ -49,6 +49,58 @@ the kernel built by g++ runs 10 to 40 % slower (measured with g++ 14 and
 clang 18 on x86-64; 2 to 3 times slower before 2026-12-11, see
 `PITFALLS.md`). The static builds are still made by `musl-gcc`.
 
+## Making the manuals (Markdown and PDF)
+
+The sources are the chapters, `docs/en/NN_NAME.md` and
+`docs/fr/NN_NAME_fr.md`, in the order of `docs/CHAPTERS`. The files of
+`docs/en/dev/` and `docs/fr/dev/`, this one included, are not chapters:
+they stay on GitHub and are in no manual.
+
+1. The list of the words, after adding or describing one (it asks the
+   built interpreters, the web one too, so that needs node):
+
+   ```
+   ninja posix web
+   python3 tools/words_reference.py
+   ```
+
+   It names the words of `tools/words_fr.txt` whose French is missing or
+   out of date, with the number to write there.
+2. `MANUAL.md` and `MANUAL_fr.md`, after any change of a chapter
+   (`ninja posix` fails when they are out of date):
+
+   ```
+   out/posix/lugforth -e include tools/make_manual.fs -e make-manuals bye
+   ```
+
+3. The two PDF, `docs/lugforth_manual.pdf` and
+   `docs/lugforth_manuel.pdf` (git ignores them, each release carries
+   them):
+
+   ```
+   sh tools/make_pdf.sh
+   sh tools/make_pdf.sh --fr
+   ```
+
+The PDF needs `pandoc`, the DejaVu fonts and a LaTeX engine:
+
+- [Tectonic](https://tectonic-typesetting.github.io/), one program to
+  put in the `PATH`. It fetches the LaTeX packages it needs the first
+  time (a few minutes, with the network), then keeps them in its cache.
+- or `xelatex`, as the release workflow does: on Debian and Ubuntu,
+  `apt install pandoc texlive-xetex texlive-latex-recommended
+  texlive-latex-extra lmodern fonts-dejavu`.
+
+`xelatex` is taken when both are there; `PDF_ENGINE=/path/to/tectonic`
+chooses. `pdflatex` does not do: the manual uses the fonts of the system
+and characters out of its tables.
+
+The look is in two files. `tools/pdf_header.tex` has the colors (the
+`\definecolor` lines at the top), the bands, the titles and the code
+boxes. `tools/pdf_style.lua` writes the cover, the contents and the
+tables with these commands. To see the LaTeX itself, give a name that
+ends with `.tex`: `sh tools/make_pdf.sh /tmp/manual.tex`.
+
 ## Tests
 
 Tests run as part of the platform build (e.g., `ninja posix` compiles
