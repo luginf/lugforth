@@ -475,7 +475,7 @@ def french(keys, text, table, notes):
     m = re.match(r'^C function (`\w+`), (\d+) arguments?\.$', text)
     if m:
         return 'Fonction C %s, %s argument%s.' % (m.group(1), m.group(2), 's' if int(m.group(2)) > 1 else '')
-    m = re.match(r'^Constant, (.*)$', text)
+    m = re.match(r'^Constant, ([-$0-9].*)$', text)
     if m:
         return 'Constante, ' + m.group(1)
     m = re.match(r'^The color (\w+), (.*?): (`.*)$', text)

@@ -24,6 +24,12 @@ function Table(tbl)
   for _, body in ipairs(tbl.bodies) do scan(body.body) end
   local total = 0
   for i = 1, n do total = total + w[i] end
+  -- the lists of words: the same columns in all of them
+  local head = tbl.head.rows[1] and pandoc.utils.stringify(tbl.head.rows[1].cells[1].contents)
+  local second = tbl.head.rows[1] and n > 2 and pandoc.utils.stringify(tbl.head.rows[1].cells[2].contents)
+  local fixed = (second == 'Stack' or second == 'Pile') and (head == 'Word' or head == 'Mot')
+    and ({ [3] = { 19, 22, 59 }, [4] = { 21, 23, 52, 4 }, [5] = { 17, 21, 46, 6, 10 } })[n]
+  if fixed then w, total = fixed, 100 end
   for i = 1, n do
     tbl.colspecs[i] = { tbl.colspecs[i][1], w[i] / total * 0.96 }
   end

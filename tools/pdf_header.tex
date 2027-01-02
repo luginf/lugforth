@@ -22,6 +22,7 @@
 \usepackage{xurl}
 \usepackage{colortbl}
 \usepackage{multicol}
+\usepackage{needspace}
 \usepackage{fancyhdr}
 \usepackage[most]{tcolorbox}
 
@@ -45,8 +46,8 @@
 \newcommand{\manualfoot}{%
   \renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}%
   \renewcommand{\footrule}{{\color{hairline}\hrule width\headwidth height\footrulewidth}\vskip 2mm}%
-  \fancyfoot[L]{\footnotesize\color{comment}\manualtitle}%
-  \fancyfoot[R]{\footnotesize\hyperlink{manualcontents}{\color{accent}\contentsname}\quad\color{ink}\textbf{\thepage}}}
+  \fancyfoot[L]{\leavevmode\footnotesize\color{comment}\manualtitle}%
+  \fancyfoot[R]{\leavevmode\footnotesize\hyperlink{manualcontents}{\color{accent}\contentsname}\quad\color{ink}\textbf{\thepage}}}
 \pagestyle{fancy}
 \fancyhf{}
 \manualfoot
@@ -87,18 +88,18 @@
 % ---- the lists of sections: {label}{title}, with the page
 \newcommand{\contentsentry}[2]{{\parskip 0pt\parindent 0pt\small\let\codecolor\relax
   \hyperref[#1]{\color{ink}\begin{minipage}[t]{\dimexpr\linewidth-9mm}\raggedright #2\strut\end{minipage}}\hfill
-  {\color{accent}\bfseries\pageref{#1}}\par\vspace{0.3mm}{\color{hairline}\hrule height 0.4pt}\vspace{1.2mm}}}
+  {\color{accent}\bfseries\pageref{#1}}\par\nobreak\vspace{0.3mm}{\color{hairline}\hrule height 0.4pt}\vspace{1.2mm}}}
 \newcommand{\contentschapter}[2]{{\parskip 0pt\parindent 0pt\let\codecolor\relax\vspace{3mm}%
   \hyperref[#1]{\color{accent}\bfseries\begin{minipage}[t]{\dimexpr\linewidth-9mm}\raggedright #2\strut\end{minipage}}\hfill
   {\color{accent}\bfseries\pageref{#1}}\par\nobreak\vspace{1.5mm}}}
-\newenvironment{chaptersections}[1]{{\color{accent}\bfseries #1\par}\setlength{\columnsep}{8mm}\begin{multicols}{2}}{\end{multicols}\vspace{2mm}}
+\newenvironment{chaptersections}[1]{{\color{accent}\bfseries #1\par}\setlength{\columnsep}{8mm}\begin{multicols}{2}\raggedcolumns}{\end{multicols}\vspace{2mm}}
 
-% ---- code: \W the word being defined, \C a comment, \P the prompt
-\newtcolorbox{codebox}{enhanced,breakable,colback=ground,frame hidden,boxrule=0pt,arc=0pt,outer arc=0pt,
-  borderline west={1.2pt}{0pt}{accent},left=3mm,right=2mm,top=1.5mm,bottom=1.5mm,before skip=3mm,after skip=4mm}
-\newcommand{\W}[1]{\textcolor{word}{\textbf{#1}}}
-\newcommand{\C}[1]{\textcolor{comment}{#1}}
-\newcommand{\Prm}[1]{\textcolor{accent}{\textbf{#1}}}
+% ---- code: the word being defined, a comment, the prompt
+\newtcolorbox{codebox}[1][]{enhanced,colback=ground,frame hidden,boxrule=0pt,arc=0pt,outer arc=0pt,
+  borderline west={1.2pt}{0pt}{accent},left=3mm,right=2mm,top=1.5mm,bottom=1.5mm,before skip=3mm,after skip=4mm,#1}
+\newcommand{\fthname}[1]{\textcolor{word}{\textbf{#1}}}
+\newcommand{\fthnote}[1]{\textcolor{comment}{#1}}
+\newcommand{\fthprompt}[1]{\textcolor{accent}{\textbf{#1}}}
 \DefineVerbatimEnvironment{forthcode}{Verbatim}{breaklines,breakanywhere,fontsize=\small,commandchars=\\\{\}}
 \renewenvironment{quote}{\begin{tcolorbox}[enhanced,breakable,colback=white,frame hidden,boxrule=0pt,arc=0pt,
   borderline west={1.2pt}{0pt}{hairline},left=4mm,top=0.5mm,bottom=0.5mm]}{\end{tcolorbox}}

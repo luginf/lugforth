@@ -80,6 +80,8 @@ Details of each are in the [manual](docs/en/MANUAL.md).
 * [Taichi](https://github.com/taichi-dev/taichi): the cloth falling on a ball (`examples/graphics/gl_cloth.fs`) follows its
   example `mass_spring_3d_ggui.py`, written again in Forth.
 * [WrithDeck](https://github.com/luginf/writhdeck): the model of `writhdeck`.
+* [PyForth](https://github.com/dgadams/pyforth), by D. G. Adams: the look of its reference in PDF gave the idea of ours
+  (style drawn anew).
 * [BasicForth](https://github.com/bblodget/BasicForth), by Brandon Blodget (GPL v2, no code taken): the ideas of packages
   listed in git repositories with the whole commit, and of `make install`.
 * [Dark Star](https://github.com/bblodget/basicforth-dark-star) for BasicForth, by Brandon Blodget: the idea of a sliding

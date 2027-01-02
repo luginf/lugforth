@@ -493,6 +493,10 @@ which reads `MANUAL.md` (or `MANUAL_fr.md`) at the first call.
   French descriptions are in `tools/words_fr.txt`: the word, the CRC-32
   of the English that was translated, the French. `words_reference.py`
   names the words that have none, or whose English changed since.
+- On a terminal or in the console window the word is in red, "Read
+  more:" inverted, the sections in italics (`hp-sgr`). Nothing of this
+  in a pipe, or with `NO_COLOR` or `TERM=dumb`. The console window has
+  no italics.
 - Without the stub (Windows, web, boards) `help NAME` shows `info`.
 - Tests: `lib/help_tests.fs`, in `ninja posix`.
 

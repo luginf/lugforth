@@ -434,6 +434,10 @@ qui lit `MANUAL_fr.md` (ou `MANUAL.md`) au premier appel.
   descriptions en français sont dans `tools/words_fr.txt` : le mot, le
   CRC-32 de l'anglais traduit, le français. `words_reference.py` nomme
   les mots qui n'en ont pas, ou dont l'anglais a changé depuis.
+- Sur un terminal ou dans la fenêtre console, le mot est en rouge,
+  « À lire : » en couleurs inversées, les sections en italique
+  (`hp-sgr`). Rien de cela dans un tube, ni avec `NO_COLOR` ou
+  `TERM=dumb`. La fenêtre console n'a pas d'italique.
 - Sans l'amorce (Windows, web, cartes) `help NOM` montre `info`.
 - Tests : `lib/help_tests.fs`, dans `ninja posix`.
 
