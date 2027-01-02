@@ -18,7 +18,7 @@
 \ Two oscillators and a filter for each of the 8 voices (engine.fs, all in Forth). Drag the
 \ sliders or turn the wheel on them, click a sound at the top.
 \ Play with the mouse, with a MIDI keyboard (pitch is not bent; CC 1 opens the filter, CC 7 is
-\ the volume, CC 64 the pedal), or with the computer keys, read by their place, so AZERTY and
+\ the volume, CC 64 the pedal, CC 91 the reverb, CC 93 the chorus, a program change picks a sound), or with the computer keys, read by their place, so AZERTY and
 \ QWERTY are the same: Z X C V B N M , . / is a C major scale with its black keys on the row
 \ above, Q W E R T Y U I O P with the digits 2 3 5 6 7 9 0 is the octave above.
 \   up / down   octave          left / right   sound          space   all notes off
@@ -34,6 +34,7 @@ include tune.fs
 [defined] posix [if] also posix  z" libasound.so.2" RTLD_NOW dlopen  previous [else] 0 [then]
 [if]
   include ../fm/engine_posix.fs   sdl2-fm   0 to render-hook
+  z" Lugforth synth" to midi-name
 [else]
   0 value midi-hook
   : midi-open ( -- f ) 0 ;   : midi-poll ( -- ) ;   : midi-in? ( -- f ) 0 ;   : midi-connect-all ( -- n ) 0 ;
@@ -141,9 +142,12 @@ create lit 128 allot   lit 128 erase
   st $0f and 9 = if exit then                        \ the drums of channel 10
   cmd $90 = b 0<> and if a b play-on then
   cmd $80 =  cmd $90 = b 0= and or if a play-off then
+  cmd $c0 = if a #presets mod load-preset then
   cmd $b0 = if
     a 1 = if b 100 * 127 / p-cutoff pv !  apply then
     a 7 = if b 100 * 127 / p-volume pv !  apply then
+    a 91 = if b 100 * 127 / p-reverb pv !  apply then
+    a 93 = if b 100 * 127 / p-chorus pv !  apply then
     a 64 = if b 63 > synth-pedal then
     a 120 = a 123 = or if all-off then
   then ;

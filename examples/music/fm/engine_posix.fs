@@ -31,6 +31,7 @@
 \ NOTE: the block below is a string, so it must not contain a vertical bar.
 
 [undefined] fm-midi-parser [if] include midi_parser.fs [then]
+[undefined] fx-block [if] include ../synth/effects.fs [then]
 
 also internals
 \ gfx is looked up when this runs, by evaluate: written directly it would be the
@@ -50,6 +51,10 @@ gfx definitions also posix
 300 value fm-mdecay    ( milliseconds for the modulation to fall to fm-msus )
 20 value fm-msus       ( percent of the index kept while the note is held )
 70 value fm-volume     ( percent )
+( After audio-stereo only, and heard at once: )
+0 value fm-spread      ( percent: low notes to the left, high ones to the right, as at a piano )
+0 value fm-chorus      ( percent )
+0 value fm-reverb      ( percent )
 
 ( ---- Tables ---- )
 4096 constant fv-size
@@ -116,6 +121,7 @@ create fv-all #fm fv-bytes * allot   fv-all #fm fv-bytes * erase
     cv fv-ea @ 8 < if 0 cv fv-ea !  0 cv fv-stage ! then
   then ;
 
+mix value fv-buf   ( where the samples are added: mix, or one voice alone in stereo )
 ( ---- Oscillators: the modulator bends the phase of the carrier ---- )
 : fv-osc { v at cnt }
   v fv-phc @ { phc }   v fv-phm @ { phm }
@@ -123,7 +129,7 @@ create fv-all #fm fv-bytes * allot   fv-all #fm fv-bytes * erase
   ic v fv-ratio @ * 100 / { im }
   v fv-idx @ v fv-em @ * 15 rshift { ie }
   v fv-amp @ v fv-ea @ * 15 rshift { g }
-  mix at cells + { out }
+  fv-buf at cells + { out }
   cnt 0 ?do
     phc  phm 12 rshift $fff and cells fv-sine + @ ie * 15 arshift +
     12 rshift $fff and cells fv-sine + @ g * 15 arshift
@@ -145,10 +151,48 @@ create fv-all #fm fv-bytes * allot   fv-all #fm fv-bytes * erase
 : fv-one ( n v -- )
   dup fv-stage @ 0= if 2drop exit then
   swap fv-run ;
-: fm-render ( n -- )   ( the render-hook of sdl2.fs )
+: fm-render ( n -- )   ( adds n samples of every voice to mix )
   #fm 0 ?do dup i fvoice fv-one loop drop ;
-: fm-active? ( -- f ) 0  #fm 0 ?do i fvoice fv-stage @ 0<> or loop ;
-' fm-render to render-hook
+: fm-sounding? ( -- f ) 0  #fm 0 ?do i fvoice fv-stage @ 0<> or loop ;
+
+( ---- In stereo: each voice has its place, then the effects of ../synth/effects.fs ---- )
+create fv-alone fx-size cells allot
+fx-size value fv-given   ( samples of the block already given )
+1000000 value fv-quiet   ( blocks since the last voice stopped )
+: fv-pan ( note -- n )   ( -65536 left to 65536 right )
+  64 - 2048 * fm-spread * 100 /  65536 min -65536 max ;
+: fv-place { v }   ( the voice in fv-alone goes to both sides and to the effects )
+  v fv-note @ fv-pan { p }
+  65536 p - 65536 min { gl }   65536 p + 65536 min { gr }
+  fm-chorus 65536 * 100 / { gc }   fm-reverb 65536 * 100 / { gv }
+  fx-size 0 do
+    fv-alone i cells + @
+    dup gl * 16 arshift out-l i cells + +!   dup gr * 16 arshift out-r i cells + +!
+    dup gc * 16 arshift to-chorus i cells + +!   gv * 16 arshift to-reverb i cells + +!
+  loop ;
+: fm-block ( -- )
+  fx-clear
+  fm-sounding? if 0 to fv-quiet else 1 +to fv-quiet then
+  fv-alone to fv-buf
+  #fm 0 do
+    i fvoice fv-stage @ if
+      fv-alone fx-size cells erase  fx-size i fvoice fv-one  i fvoice fv-place
+    then
+  loop
+  mix to fv-buf
+  fx-block ;
+: fm-render2 ( n -- )   ( adds n samples to mix, the left, and to mix-right )
+  0 ?do
+    fv-given fx-size = if fm-block 0 to fv-given then
+    out-l fv-given cells + @ knee mix i cells + +!
+    out-r fv-given cells + @ knee mix-right i cells + +!
+    1 +to fv-given
+  loop ;
+: fm-render-mono ( n -- ) audio-channels 2 = if drop else fm-render then ;
+: fm-active? ( -- f )   ( the echoes count too )
+  fm-sounding?  audio-channels 2 = fv-quiet rv-tail 2* 100 + < and  or ;
+' fm-render-mono to render-hook
+' fm-render2 to stereo-hook
 ' fm-active? to active-hook
 
 ( ---- Playing notes ---- )
@@ -197,7 +241,8 @@ create fv-all #fm fv-bytes * allot   fv-all #fm fv-bytes * erase
     i fvoice to cv
     cv fv-stage @ if 3 cv fv-stage !   100 fv-k cv fv-kr ! then
   loop ;
-: fm-reset ( -- ) fv-all #fm fv-bytes * erase   0 fm-bend ;
+: fm-reset ( -- ) fv-all #fm fv-bytes * erase   0 fm-bend
+  fx-reset  fx-size to fv-given  1000000 to fv-quiet ;
 : fm-active ( -- n ) 0 #fm 0 ?do i fvoice fv-stage @ 0<> if 1+ then loop ;
 
 | evaluate
@@ -227,13 +272,15 @@ z" snd_seq_query_next_port" 2 asound snd_seq_query_next_port ( a a -- n )
 
 create seqp 0 ,   create evp 0 ,   create infop 0 ,
 0 value midi-port
+z" Lugforth FM" value midi-name   ( how other programs see it; set it before midi-open )
 -1 value raw-fd   create raw-name 256 allot   create raw-buf 64 allot
 : midi-open? ( -- f ) seqp @ 0<> ;
 : midi-open ( -- f )   ( opens the sequencer and a port to connect keyboards to )
   midi-open? if -1 exit then
   seqp z" default" 2 1 snd_seq_open sign-extend 0< if 0 seqp !  0 exit then
-  seqp @ z" lugforth" snd_seq_set_client_name drop
-  seqp @ z" FM synth" 66 1048578 snd_seq_create_simple_port sign-extend
+  seqp @ midi-name snd_seq_set_client_name drop
+  ( 66: others may write to it and connect to it; 1441794: plays MIDI, a synthesizer, software, an application )
+  seqp @ midi-name 66 1441794 snd_seq_create_simple_port sign-extend
   dup 0< if drop seqp @ snd_seq_close drop 0 seqp !  0 exit then
   to midi-port   midi-reset   -1 ;
 : midi-raw ( a n -- f )   ( reads raw MIDI bytes from a device or a fifo: /dev/snd/midiC1D0 )
@@ -254,6 +301,7 @@ create seqp 0 ,   create evp 0 ,   create infop 0 ,
   dup 6 = if drop $90 midi-channel or  evp @ 17 + c@  evp @ 18 + c@  midi-3 exit then
   dup 7 = if drop $80 midi-channel or  evp @ 17 + c@  evp @ 18 + c@  midi-3 exit then
   dup 10 = if drop $b0 midi-channel or  evp @ 20 + sl@ $7f and  evp @ 24 + sl@ $7f and  midi-3 exit then
+  dup 11 = if drop $c0 midi-channel or midi-feed  evp @ 24 + sl@ $7f and midi-feed exit then
   13 = if
     evp @ 24 + sl@ 8192 +  dup $7f and  swap 7 rshift $7f and
     $e0 midi-channel or  -rot midi-3

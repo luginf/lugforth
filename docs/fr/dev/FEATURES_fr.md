@@ -33,6 +33,13 @@ simulées), le son mesuré et pas écouté. Pour lui `gfx` a deux canaux :
 `audio-stereo`, `hit-pan`, `audio-queue2`, `stereo-hook` et `mix-right`.
 Tout le son mono passe par `audio-send`, qui double les échantillons ;
 sur le web seuls les trois premiers existent (WebAudio).
+Depuis 2027.01.02.9 le synthétiseur FM est en stéréo aussi
+(`fm-spread`, `fm-chorus`, `fm-reverb`) : `music/synth/effects.fs` sous
+Linux, WebAudio sur le web (mesuré dans Firefox, dans un
+`OfflineAudioContext`), rien sans système. Les deux sont des clients
+ALSA à leur propre nom (`midi-name`), déclarés comme synthétiseurs
+logiciels, et suivent les changements de programme : les événements sont
+testés avec des faux, pas avec un vrai séquenceur.
 `examples/music/fm/` est un synthétiseur FM à
 deux opérateurs avec clavier à l'écran et entrée MIDI, sur les deux
 plateformes, volontairement gardé hors de l'interpréteur (voir son
@@ -66,7 +73,7 @@ docs/fr/dev/PORTS_fr.md); ses tests sont dans
   1 bit, `docs/images/lugforth_logo.png`: le lancer depuis le haut des
   sources),
   `ports/posix/sdl2_abc_tests.fs` (18 tests) et
-  `examples/music/fm/gfx_fm_tests.fs` (24 tests: lecteur MIDI et
+  `examples/music/fm/gfx_fm_tests.fs` (30 tests: lecteur MIDI et
   événements ALSA, voix, hauteur). `common/forth_namespace_tests.fs`
   liste les nouveaux vocabulaires.
 

@@ -124,13 +124,36 @@ create log 64 cells allot   0 value logn
 : test-bend-down-is-lower   -8192 fm-bend  fv-bendmul 65536 < assert  0 fm-bend  fv-bendmul 65536 =assert ;
 
 
+( ---- Stereo: mix is the left, mix-right the right ---- )
+: side ( a n -- peak ) 0 -rot 0 ?do dup i cells + @ abs rot max swap loop drop ;
+: render2-n ( n -- left right )
+  { n } mix n cells erase  mix-right n cells erase  n fm-render2
+  mix n side  mix-right n side ;
+: dry   0 to fm-spread  0 to fm-chorus  0 to fm-reverb ;
+: widest ( n -- max ) 0 swap 0 ?do mix i cells + @ mix-right i cells + @ - abs max loop ;
+: test-stereo-dry-is-the-mono
+  plain-patch dry  audio-open  69 127 fm-on  4096 render2-n  over =assert  { a }
+  plain-patch  69 127 fm-on  4096 render-n   peak a - abs 200 <assert   fm-reset ;
+: test-stereo-spread
+  plain-patch dry  100 to fm-spread  audio-open
+  40 127 fm-on  4096 render2-n 2* >assert   fm-reset
+  90 127 fm-on  4096 render2-n swap 2* >assert   fm-reset   64 127 fm-on 4096 render2-n =assert  fm-reset dry ;
+: test-stereo-chorus
+  plain-patch dry  100 to fm-chorus  audio-open  69 127 fm-on  4096 render2-n 2drop  4096 render2-n 2drop
+  4096 widest 500 >assert   fm-reset dry ;
+: test-stereo-reverb-tail
+  plain-patch dry  100 to fm-reverb  audio-open  69 127 fm-on  4096 render2-n 2drop  69 fm-off
+  3 0 do 4096 render2-n 2drop loop   fm-active 0 =assert
+  4096 render2-n 20 >assert 20 >assert   fm-reset   4096 render2-n 0 =assert 0 =assert  dry ;
+: test-stereo-buffer-back   fv-buf mix =assert ;
+
 ( ---- midi-event: an ALSA event written by hand, 28 bytes, offsets from alsa/seq_event.h ---- )
 create fake-ev 28 allot
 : fake ( type channel a b -- )   ( a b are note and velocity, or param and value )
   fake-ev 28 erase
   { type ch a b }
   type fake-ev c!   ch fake-ev 16 + c!
-  type 10 = type 13 = or if
+  type 10 = type 11 = or type 13 = or if
     a fake-ev 20 + l!   b fake-ev 24 + l!
   else
     a fake-ev 17 + c!   b fake-ev 18 + c!
@@ -145,6 +168,9 @@ create fake-ev 28 allot
 : test-event-controller
   start-log   10 2 7 99 fake  midi-event
   logn 1 =assert   0 0 log@ $b2 =assert   0 1 log@ 7 =assert   0 2 log@ 99 =assert ;
+: test-event-program
+  start-log   11 2 0 5 fake  midi-event
+  logn 1 =assert   0 0 log@ $c2 =assert   0 1 log@ 5 =assert ;
 : test-event-bend-low
   start-log   13 0 0 -8192 fake  midi-event
   logn 1 =assert   0 0 log@ $e0 =assert   0 1 log@ 0 =assert   0 2 log@ 0 =assert ;

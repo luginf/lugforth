@@ -45,6 +45,9 @@ gfx definitions also web
 300 value fm-mdecay    ( milliseconds for the modulation to fall to fm-msus )
 20 value fm-msus       ( percent of the index kept while the note is held )
 70 value fm-volume     ( percent )
+0 value fm-spread      ( percent: low notes to the left, high ones to the right, as at a piano )
+0 value fm-chorus      ( percent )
+0 value fm-reverb      ( percent )
 
 JSWORD: js-fm-setup { }
   var S = context.sdl;
@@ -69,7 +72,49 @@ JSWORD: js-fm-setup { }
   S.fmDone = function(v) {
     var k = S.fmVoices.indexOf(v);
     if (k >= 0) { S.fmVoices.splice(k, 1); }
-    try { v.oscC.disconnect(); v.oscM.disconnect(); v.gC.disconnect(); v.gM.disconnect(); } catch (e) {}
+    try { v.oscC.disconnect(); v.oscM.disconnect(); v.gC.disconnect(); v.gM.disconnect(); if (v.pan) { v.pan.disconnect(); } } catch (e) {}
+  };
+  // The chorus: four late copies, two for each ear, whose delay drifts; not below 150 Hz.
+  // The reverb: a convolution with a noise that fades, different in each ear, 2 seconds.
+  S.fmEffects = function(ac) {
+    S.fmOut = ac.createGain(); S.fmOut.connect(ac.destination);
+    S.fmCho = ac.createGain(); S.fmCho.gain.value = 0;
+    S.fmRev = ac.createGain(); S.fmRev.gain.value = 0;
+    S.fmOut.connect(S.fmCho); S.fmOut.connect(S.fmRev);
+    var cut = ac.createBiquadFilter();
+    cut.type = 'highpass'; cut.frequency.value = 150;
+    cut.channelCount = 1; cut.channelCountMode = 'explicit';
+    S.fmCho.connect(cut);
+    var ears = ac.createChannelMerger(2);
+    ears.connect(ac.destination);
+    var t = ac.currentTime;
+    var hz = 0.6;
+    for (var k = 0; k < 4; ++k) {
+      var line = ac.createDelay(0.05);
+      line.delayTime.value = 0.009;
+      var lfo = ac.createOscillator();
+      var depth = ac.createGain();
+      lfo.frequency.value = hz;
+      depth.gain.value = k < 2 ? 0.002 : -0.002;
+      lfo.connect(depth); depth.connect(line.delayTime);
+      lfo.start(t + (k % 2) / (4 * hz));
+      var level = ac.createGain();
+      level.gain.value = 0.35;
+      cut.connect(line); line.connect(level); level.connect(ears, 0, k % 2);
+    }
+    var n = Math.floor(ac.sampleRate * 2);
+    var room = ac.createBuffer(2, n, ac.sampleRate);
+    for (var c = 0; c < 2; ++c) {
+      var d = room.getChannelData(c);
+      var low = 0;
+      for (var i = Math.floor(ac.sampleRate * 0.025); i < n; ++i) {
+        low = low + (Math.random() * 2 - 1 - low) * (0.7 - 0.5 * i / n);
+        d[i] = low * Math.exp(-6.9 * i / n);
+      }
+    }
+    var conv = ac.createConvolver();
+    conv.buffer = room;
+    S.fmRev.connect(conv); conv.connect(ac.destination);
   };
   S.midiAttach = function() {
     var n = 0;
@@ -89,7 +134,21 @@ JSWORD: js-fm-setup { }
 ~
 js-fm-setup
 
-JSWORD: js-fm-on { note vel ratio idx a d sus md msus vol }
+JSWORD: js-fm-effects { cho rev }
+  var S = context.sdl;
+  S.fmSet = function() {
+    if (!S.fmOut) { return; }
+    S.fmCho.gain.setTargetAtTime(cho / 100, S.ac.currentTime, 0.02);
+    S.fmRev.gain.setTargetAtTime(rev / 100, S.ac.currentTime, 0.02);
+  };
+  S.fmSet();
+~
+-1 value fm-fx-sent   ( the two amounts last given to the browser )
+: fm-effects ( -- )   ( gives them again when they changed )
+  fm-chorus 1000 * fm-reverb + dup fm-fx-sent = if drop exit then
+  to fm-fx-sent   fm-chorus fm-reverb js-fm-effects ;
+
+JSWORD: js-fm-on { note vel ratio idx a d sus md msus vol spread }
   var S = context.sdl;
   S.ensureAudio();
   var ac = S.ac;
@@ -102,7 +161,7 @@ JSWORD: js-fm-on { note vel ratio idx a d sus md msus vol }
   }
   var live = S.fmVoices.filter(function(x) { return !x.released; });
   if (live.length >= 8) { S.fmRel(live[0], 15, t); }
-  if (!S.fmOut) { S.fmOut = ac.createGain(); S.fmOut.connect(ac.destination); }
+  if (!S.fmOut) { S.fmEffects(ac); S.fmSet(); }
   var v = { note: note, released: false };
   v.fc = 440 * Math.pow(2, (note - 69) / 12);
   var fc = S.fmFreq(v);
@@ -114,7 +173,12 @@ JSWORD: js-fm-on { note vel ratio idx a d sus md msus vol }
   v.oscC.frequency.value = fc; v.oscM.frequency.value = fc * ratio / 100;
   v.ratio = ratio;
   v.oscM.connect(v.gM); v.gM.connect(v.oscC.frequency);
-  v.oscC.connect(v.gC); v.gC.connect(S.fmOut);
+  v.oscC.connect(v.gC); 
+  if (spread > 0 && ac.createStereoPanner) {
+    v.pan = ac.createStereoPanner();
+    v.pan.pan.value = Math.max(-1, Math.min(1, (note - 64) / 32 * spread / 100));
+    v.gC.connect(v.pan); v.pan.connect(S.fmOut);
+  } else { v.gC.connect(S.fmOut); }
   var ta = t + a / 1000;
   var gm = v.gM.gain; var gc = v.gC.gain;
   gm.setValueAtTime(peakM, t);
@@ -128,7 +192,7 @@ JSWORD: js-fm-on { note vel ratio idx a d sus md msus vol }
   v.oscC.start(t); v.oscM.start(t);
   S.fmVoices.push(v);
 ~
-: fm-on ( note vel -- ) fm-ratio fm-index fm-attack fm-decay fm-sustain fm-mdecay fm-msus fm-volume js-fm-on ;
+: fm-on ( note vel -- ) fm-effects fm-ratio fm-index fm-attack fm-decay fm-sustain fm-mdecay fm-msus fm-volume fm-spread js-fm-on ;
 
 JSWORD: js-fm-off { note r }
   var S = context.sdl;
@@ -210,7 +274,7 @@ JSWORD: js-midi-byte { -- n }
   r|
 gfx definitions
 : midi-poll ( -- )   ( plays the MIDI messages that arrived; call it once per frame )
-  begin js-midi-byte dup 0< 0= while midi-feed repeat drop ;
+  fm-effects   begin js-midi-byte dup 0< 0= while midi-feed repeat drop ;
 previous
 | evaluate ;
 previous

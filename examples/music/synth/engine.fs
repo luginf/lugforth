@@ -20,30 +20,16 @@
 \   pad-patch synth-all   60 100 synth-on   ...   60 synth-off
 \   synth-block           computes the next 64 samples into out-l and out-r
 \   synth-sample          or one sample at a time ( -- left right ), 16 bits each
-\ The ideas of the effects (an amount for each voice, one room for all, the lows kept out of
-\ the chorus) come from "Adding depth: chorus and reverb",
-\ https://esp32.arduino-forth.com/article/synth_donnerRelief . The code is ours.
+\ The chorus and the reverb are in effects.fs.
 
 decimal
-44100 constant synth-rate
-64 constant blk            \ samples between two steps of the envelopes
+[undefined] fx-block [if] include effects.fs [then]
+fx-size constant blk       \ samples between two steps of the envelopes
 8 constant #synth
-65536 constant one         \ 1.0: levels and factors have 16 bits after the point
-$ffffffff constant wrap    \ a phase is 32 bits, a whole turn
-
-: f>fix ( F: r -- ) ( -- n )   65536e f* f>s ;
 : percent ( n -- fix )   65536 * 100 / ;
 : blocks ( ms -- n )   synth-rate * 1000 / blk / ;
-: samples>fix ( F: seconds -- ) ( -- n )   synth-rate s>f f* f>fix ;
 
-4096 constant sine-size
-create sines sine-size cells allot
-: make-sines ( -- )
-  sine-size 0 do  i s>f sine-size s>f f/ 6.283185307e f* fsin 65535e f* f>s  sines i cells + !  loop ;
-make-sines
-: sine ( phase -- n )   20 rshift $fff and cells sines + @ ;   \ -65535 to 65535
-
-\ ---- A create 20 numbers, in the units of the sliders ----
+\ ---- A patch: 20 numbers, in the units of the sliders ----
 20 constant /patch
 0 constant p-wave      \ 0 saw, 1 square, 2 triangle, 3 sine
 1 constant p-interval  \ the second oscillator: semitones above the first
@@ -157,10 +143,6 @@ create voice-mem #synth voice-cells * cells allot
 variable seed   12345 seed !
 : noise ( -- n )   seed @ 1103515245 * 12345 + $7fffffff and dup seed !  14 rshift one - ;
 
-\ ---- The sums of a block: what is heard as it is, what goes to the chorus and the reverb ----
-create out-l blk cells allot   create out-r blk cells allot
-create to-chorus blk cells allot   create to-reverb blk cells allot
-
 0 value vibrato-phase
 5.5e 4294967296e f* synth-rate s>f f/ blk s>f f* f>s constant vib-step
 0 value p1  0 value p2  0 value p3   0 value s1  0 value s2  0 value s3
@@ -203,67 +185,6 @@ create to-chorus blk cells allot   create to-reverb blk cells allot
   loop
   store-voice ;
 
-\ ---- The chorus: four late copies, two for each ear, whose delay drifts ----
-4096 constant ch-size
-create ch-line ch-size cells allot
-0 value ch-at   0 value ch-phase   0 value ch-step   0 value ch-depth   0 value ch-low
-0.009e samples>fix constant ch-delay     \ 9 ms in the middle of the drift
-: chorus-lfo ( F: hertz ms -- )
-  1000e f/ samples>fix to ch-depth   4294967296e f* synth-rate s>f f/ f>s to ch-step ;
-: ch-read ( delay -- n )   \ between two samples of the line
-  ch-at 16 lshift swap -  dup $ffff and swap 16 arshift
-  dup ch-size 1- and cells ch-line + @  swap 1+ ch-size 1- and cells ch-line + @
-  over - rot * 16 arshift + ;
-: copy ( k -- n )   30 lshift ch-phase + sine ch-depth * 16 arshift ch-delay + ch-read ;
-: chorus-block ( -- )
-  blk 0 do
-    to-chorus i cells + @
-    dup ch-low - 1400 * 16 arshift +to ch-low    \ below 150 Hz: left in the middle
-    ch-low -  ch-at cells ch-line + !
-    0 copy 2 copy + 11 * 5 arshift  out-l i cells + +!
-    1 copy 3 copy + 11 * 5 arshift  out-r i cells + +!
-    ch-at 1+ ch-size 1- and to ch-at   ch-phase ch-step + wrap and to ch-phase
-  loop ;
-
-\ ---- The reverb: a wait, a few reflections, then four lines that feed each other ----
-8192 constant rv-size
-: rv-line: ( "name" -- )   create rv-size cells allot ;
-rv-line: rv-in   rv-line: rv-a   rv-line: rv-b
-create rv-lines 4 rv-size * cells allot
-create rv-len 1557 , 2137 , 2953 , 4099 ,        \ no common divisor: the echoes do not pile up
-create rv-gain 4 cells allot   create rv-damp 4 cells allot
-0 value rv-at   0 value rv-clear   0 value rv-tail   0 value rv-level
-0 value r0  0 value r1  0 value r2  0 value r3  0 value rv-sum  0 value rv-new
-: reverb-room ( F: seconds clarity -- )   \ seconds: until the tail is 60 dB below
-  0.8e f* 0.15e f+ f>fix to rv-clear
-  fdup synth-rate s>f f* blk s>f f/ f>s to rv-tail
-  2.5e fover f/ fsqrt 1.3e fmin 0.5e f* f>fix to rv-level     \ a long tail piles up: let less in
-  4 0 do
-    fdup -6.907755e fswap f/  rv-len i cells + @ s>f f* synth-rate s>f f/ fexp f>fix  rv-gain i cells + !
-  loop fdrop ;
-: back ( line n -- a )   rv-at swap - rv-size 1- and cells + ;   \ what it got n samples ago
-: here! ( n line -- )   rv-at cells + ! ;
-: blur ( n line len -- n' )   \ an all-pass filter: one echo becomes many, no note stands out
-  over >r back @  swap over 39322 * 16 arshift -  dup r> here!  39322 * 16 arshift + ;
-: reflect ( a b c -- n )   rv-in swap back @  swap rv-in swap back @ +  swap rv-in swap back @ + 2 arshift ;
-: line-out ( k -- n )   \ the end of line k, weaker and duller at each turn
-  dup rv-size * cells rv-lines +  over cells rv-len + @ back @
-  over cells rv-damp + >r  r@ @ - rv-clear * 16 arshift r@ +!  r> @
-  swap cells rv-gain + @ * 16 arshift ;
-: line-in ( n k -- )   rv-size * cells rv-lines + here! ;
-: reverb-block ( -- )
-  blk 0 do
-    to-reverb i cells + @ rv-in here!
-    rv-in 1100 back @  rv-a 347 blur  rv-b 113 blur  rv-level * 16 arshift to rv-new
-    0 line-out to r0  1 line-out to r1  2 line-out to r2  3 line-out to r3
-    r0 r1 + r2 + r3 + 2/ to rv-sum               \ a mirror: as much comes back as went in
-    rv-sum r0 - rv-new + 0 line-in   rv-sum r1 - rv-new - 1 line-in
-    rv-sum r2 - rv-new + 2 line-in   rv-sum r3 - rv-new - 3 line-in
-    r0 r2 +  700 1327 1933 reflect +  out-l i cells + +!
-    r1 r3 +  857 1481 2203 reflect +  out-r i cells + +!
-    rv-at 1+ rv-size 1- and to rv-at
-  loop ;
-
 : synth-room ( patch -- )   \ the settings that all the voices share
   dup p-speed cells + @ s>f 10e f/
   dup p-speed cells + @ 20 > if 0.5e else 2e then chorus-lfo     \ fast: a smaller drift, or it wails
@@ -278,15 +199,12 @@ create rv-gain 4 cells allot   create rv-damp 4 cells allot
 : synth-active? ( -- f )   synth-tick 0<>  quiet rv-tail 2* 100 + < or ;
 : synth-block ( -- )
   synth-tick if synth-tick execute then
-  out-l blk cells erase  out-r blk cells erase  to-chorus blk cells erase  to-reverb blk cells erase
+  fx-clear
   vib-step +to vibrato-phase  vibrato-phase wrap and to vibrato-phase
   synth-voices if 0 to quiet else 1 +to quiet then
   #synth 0 do i voice! v-stage @ if voice-block then loop
-  synth-effects if chorus-block reverb-block then ;
+  synth-effects if fx-block then ;
 blk value out-at              \ samples of the block already given
-: knee ( n -- n )   \ 16 bits at most: rounded above 16384 instead of cut
-  dup abs 16384 > 0= if exit then
-  dup abs 16384 -  dup 16384 * swap 16384 + /  16384 +  swap 0< if negate then ;
 : synth-sample ( -- left right )
   out-at blk = if synth-block 0 to out-at then
   out-l out-at cells + @ 2/ knee  out-r out-at cells + @ 2/ knee   1 +to out-at ;
@@ -320,9 +238,7 @@ blk value out-at              \ samples of the block already given
 : synth-pan ( percent i -- )   voice! percent v-pan ! ;
 : synth-reset ( -- )   \ silence at once, the echoes included
   voice-mem #synth voice-cells * cells erase   0 to pedal   0 to synth-tick
-  ch-line ch-size cells erase   0 to ch-low
-  rv-in rv-size cells erase  rv-a rv-size cells erase  rv-b rv-size cells erase
-  rv-lines 4 rv-size * cells erase   rv-damp 4 cells erase
+  fx-reset
   blk to out-at   1000000 to quiet
   pad-patch synth-all ;
 synth-reset

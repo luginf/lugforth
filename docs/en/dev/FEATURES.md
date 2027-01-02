@@ -32,6 +32,12 @@ not heard. For it `gfx` has two channels: `audio-stereo`, `hit-pan`,
 `audio-queue2`, `stereo-hook` and `mix-right`. Every mono path goes
 through `audio-send`, which doubles the samples; on the web only the
 first three exist (WebAudio).
+Since 2027.01.02.9 the FM synthesizer is in stereo too (`fm-spread`,
+`fm-chorus`, `fm-reverb`): `music/synth/effects.fs` on Linux, WebAudio
+on the web (measured in Firefox, in an `OfflineAudioContext`), nothing
+on bare metal. Both are ALSA clients with a name of their own
+(`midi-name`), typed as software synthesizers, and take program changes:
+the events are tested by hand-written ones, not with a real sequencer.
 `examples/music/gfx_pianoroll.fs` is a piano-roll sequencer (4 tracks,
 chainable 16-step patterns, MIDI+soundfont playback, `.mid` and ABC
 export); POSIX only, not ported to the web build.
@@ -60,7 +66,7 @@ the Pico and the ESP32 (see docs/en/dev/PORTS.md); its tests are in
   1-bit palette, `docs/images/lugforth_logo.png`: run it from the top
   of the sources),
   `ports/posix/sdl2_abc_tests.fs` (18 tests) and
-  `examples/music/fm/gfx_fm_tests.fs` (24 tests: MIDI parser and ALSA
+  `examples/music/fm/gfx_fm_tests.fs` (30 tests: MIDI parser and ALSA
   events, voices, pitch). `common/forth_namespace_tests.fs` lists the
   new vocabularies.
 

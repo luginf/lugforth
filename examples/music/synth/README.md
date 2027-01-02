@@ -5,11 +5,20 @@
     lugforth examples/music/synth/synth_tests.fs    23 tests, without a window or a sound card
 
 * `engine.fs`: the synthesizer, all in Forth: 8 voices of two oscillators (saw, square, triangle, sine), a sub,
-  noise, a resonant low-pass filter with its own envelope, vibrato, then the two effects.
+  noise, a resonant low-pass filter with its own envelope, vibrato.
+* `effects.fs`: the chorus and the reverb, which the FM synthesizer of `../fm` uses too.
 * `tune.fs`: a piece of ten seconds for a pad, a bell and a bass, each with its sound and its place.
 * `gfx_synth.fs`: twenty sliders, eight sounds, a keyboard on screen, the computer keys, MIDI in (ALSA, through
   `../fm/engine_posix.fs`). Tab turns the effects off and on, Enter plays the piece. At the right of the two
   waves, a vertical line is a sound in the middle, a cloud a sound all around.
+
+## As a MIDI instrument
+
+While it runs, the other programs see a software synthesizer named `Lugforth synth`:
+`aplaymidi -p 'Lugforth synth' tune.mid` plays a file on it, `aconnect` or a sequencer connects to it, and it
+connects the keyboards it finds by itself. Notes, pedal (CC 64), filter (CC 1), volume (CC 7), reverb (CC 91),
+chorus (CC 93), program change (0 to 7, the sounds). All channels play the same sound, the 10th (drums) is ignored.
+Your user must be allowed to open `/dev/snd/seq` (the `audio` group on Debian and Ubuntu).
 
 ## Use it in a program
 

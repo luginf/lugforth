@@ -5,7 +5,7 @@ A two operator FM synthesizer with MIDI input, as an example: it is **not** part
 * `gfx_fm.fs`: the instrument (sliders, six sounds, keyboard on screen). `lugforth examples/music/fm/gfx_fm.fs` on Linux; `gfx_fm.html` in a browser (`python3 -m http.server` in `out/web`, built by `ninja web`).
 * `engine_posix.fs`, `engine_web.fs`: the synthesizer words for each platform (Forth samples and ALSA MIDI; WebAudio and Web MIDI). `include` one, then type `sdl2-fm`.
 * `midi_parser.fs`: the MIDI byte parser both share.
-* `gfx_fm_tests.fs`: 24 tests. `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy lugforth examples/music/fm/gfx_fm_tests.fs`.
+* `gfx_fm_tests.fs`: 30 tests. `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy lugforth examples/music/fm/gfx_fm_tests.fs`.
 
 The interpreter only offers three small generic hooks used here: `render-hook` and `active-hook` (extra sources for the mix of `pump`), `latency` as a value, and `scan?` (keys by place).
 
@@ -37,8 +37,28 @@ gives the bright start of a struck note. Notes: `fm-on ( note vel -- )`,
 `fm-off ( note -- )`, `fm-all-off`, `fm-bend ( -8192..8191 -- )` (two semitones either
 way), `fm-reset`, `fm-active ( -- n )` (voices sounding).
 
+In stereo (`audio-stereo`, as the instrument does; a browser always is) three more values, heard at once:
+`fm-spread` (percent: low notes to the left, high ones to the right, as at a piano; on the web read when a
+note starts), `fm-chorus` and `fm-reverb` (percent). On Linux they come from `../synth/effects.fs`, in Forth
+(about 7 percent of a core for 8 voices with the effects, measured 2027-01-02); in a browser from delays and
+a convolution of WebAudio. Not on bare metal, whose mixer has one channel: the instrument shows nine sliders there.
+
+### As a MIDI instrument
+
+While it runs, the other programs see it as a software synthesizer named `Lugforth FM` (`z" name" to midi-name`
+before `midi-open` changes it): it is in the list of the sequencers that use ALSA (Rosegarden, Qtractor...), and
+
+```
+aconnect -o                              # the list, with its number
+aconnect 'my keyboard' 'Lugforth FM'     # a keyboard to it (it connects those it finds by itself)
+aplaymidi -p 'Lugforth FM' tune.mid      # a file
+```
+
+`gfx_fm.fs` also understands the program change (the sound, 0 to 5), CC 91 (reverb) and CC 93 (chorus).
+It listens to every channel as one instrument, and exists only while the program runs.
+
 MIDI comes from the ALSA sequencer (`libasound.so.2`): `midi-open ( -- f )` opens a
-client named lugforth with one input port, `midi-client ( -- n )` is its number
+client named `Lugforth FM` with one input port, `midi-client ( -- n )` is its number
 (`aconnect 20:0 128:0` or `aplaymidi -p 128:0 file.mid` connect to it), and
 `midi-connect-all ( -- n )` connects every readable port of the other clients, so a
 USB keyboard works (call it again after plugging one). `midi-poll` reads what arrived
@@ -77,7 +97,9 @@ Include `engine_posix.fs` and type `sdl2-fm` once. Two operator FM (the phase of
 | `fm-sustain` | `( -- n )` | Value, 30. Percent of the peak level kept while the note is held. |
 | `fm-mdecay` `fm-msus` | `( -- n )` | Values, 300 and 20. Milliseconds for the modulation index to fall to `fm-msus` percent of its start. |
 | `fm-volume` | `( -- n )` | Value, 70. Percent. |
-| `midi-open` | `( -- f )` | Open the ALSA sequencer and an input port named lugforth. False when it cannot be opened (no permission on `/dev/snd/seq`: join the `audio` group). |
+| `fm-spread` `fm-chorus` `fm-reverb` | `( -- n )` | Values, 0. Percent, after `audio-stereo`. |
+| `midi-name` | `( -- z )` | Value, `Lugforth FM`. The name other programs see, read by `midi-open`. |
+| `midi-open` | `( -- f )` | Open the ALSA sequencer and an input port named `midi-name`. False when it cannot be opened (no permission on `/dev/snd/seq`: join the `audio` group). |
 | `midi-close` | `( -- )` | Close it, and the raw device. |
 | `midi-client` | `( -- n )` | Client number of the port, for `aconnect` and `aplaymidi -p n:0`. |
 | `midi-connect-all` | `( -- n )` | Connect every readable port of the other clients (keyboards, sequencers) to the input port, and give how many were connected. |
@@ -106,7 +128,7 @@ Include `engine_posix.fs` and type `sdl2-fm` once. Two operator FM (the phase of
 
 The web engine has the same words as on
   Linux: `fm-on fm-off fm-all-off fm-bend fm-reset fm-active`, the patch values `fm-ratio
-  fm-index fm-attack fm-decay fm-sustain fm-release fm-mdecay fm-msus fm-volume`, and
+  fm-index fm-attack fm-decay fm-sustain fm-release fm-mdecay fm-msus fm-volume fm-spread fm-chorus fm-reverb`, and
   `midi-open midi-close midi-poll midi-in? midi-connect-all midi-feed midi-hook`. A
   modulator oscillator feeds the frequency of a carrier through a gain, so WebAudio
   does the work and the spectrum is the same as the phase modulation of the Linux build.

@@ -82,12 +82,17 @@
 % ---- the cover: title, version, a line, what to put below
 \newcommand{\manualcover}[3]{%
   \begin{titlepage}\pagecolor{ink}\parindent 0pt\raggedright
-  \vspace*{8mm}{\color{pale}\small\textbf{: lugforth}\enspace #2 ;\par}
-  % the logo: its circle is in the middle of a larger clear square
-  \vspace{8mm}\hspace*{-10mm}\includegraphics[width=68mm]{\manuallogo}\par
-  \vspace{2mm}{\color{white}\fontsize{40}{46}\selectfont\bfseries Lugforth\par}
-  \vspace{3mm}{\color{white}\fontsize{21}{26}\selectfont #1\par}
-  \vspace{7mm}{\color{pale}\large\textbf{version \manualversion}\par}
+  \vspace*{8mm}{\color{pale}\small\ttfamily : \textbf{lugforth}\enspace.\textquotedbl\ #2\textquotedbl\ ;\par}
+  % a white panel that goes to the right edge of the paper; the circle of the logo is in the middle of a
+  % larger clear square, whose margins are taken back to put it above the title
+  \vspace{12mm}\hfill\rlap{\hspace*{-88mm}\begin{tcolorbox}[enhanced,width=110mm,colback=white,colframe=black,
+    boxrule=1.2pt,rightrule=0pt,
+    arc=0pt,outer arc=0pt,left=12mm,right=8mm,top=12mm,bottom=12mm,box align=top]
+    \vspace*{-11mm}\hspace*{-10.5mm}\includegraphics[width=68mm]{\manuallogo}\par
+    \vspace{-2mm}{\color{black}\fontsize{40}{46}\selectfont\bfseries Lugforth\par}
+    \vspace{3mm}{\color{black}\fontsize{21}{26}\selectfont #1\par}
+  \end{tcolorbox}}\par
+  \vspace{12mm}{\color{pale}\large\textbf{version \manualversion}\par}
   \vspace{9mm}{\color{inksoft}\rule{\linewidth}{0.6pt}\par}
   \vspace{6mm}{\color{white}\ttfamily : square\enspace dup * ;\par\vspace{1mm} 7 square .\enspace{\color{pale}49\enspace ok}\par}
   \vfill{\color{pale}\small #3\par}

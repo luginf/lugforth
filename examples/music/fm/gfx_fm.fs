@@ -19,15 +19,18 @@
 \ The same file runs on Linux (SDL2, ALSA MIDI) and in the browser (canvas, WebAudio,
 \ Web MIDI): see gfx_fm.html.
 \
-\ One modulator oscillator bends the phase of one carrier. Nine sliders shape the
+\ One modulator oscillator bends the phase of one carrier. Twelve sliders shape the
 \ sound (drag them, or use the mouse wheel), six buttons load a sound.
 \   RATIO    modulator frequency / carrier frequency (whole numbers sound like notes,
 \            others like bells)             INDEX    how much the modulator bends
 \   ATTACK DECAY SUSTAIN RELEASE            envelope of the loudness
 \   MDECAY   how fast the modulation fades  MSUS     modulation kept while held
 \   VOLUME
+\   SPREAD   low notes to the left, high ones to the right
+\   CHORUS REVERB   how much of them (these three in stereo: not on bare metal)
 \ Play with the mouse on the keyboard of the screen, with the computer keyboard, or with
-\ a MIDI keyboard (pitch bend, CC 1 = index, CC 7 = volume, channel 10 ignored).
+\ a MIDI keyboard (pitch bend, CC 1 = index, CC 7 = volume, CC 91 = reverb, CC 93 =
+\ chorus, program change = sound, channel 10 ignored).
 \ The computer keys are read by their place, so it is the same on AZERTY and QWERTY: the
 \ lower letter row (Z X C V B N M , . / on a QWERTY) is a C major scale with the black
 \ keys on the row above (S D G H J L ;), and Q W E R T Y U I O P with the digits 2 3 5 6
@@ -48,7 +51,7 @@ gfx
 sdl2-fm
 
 320 constant field-w   212 constant field-h
-52 constant sl-x   170 constant sl-w   28 constant sl-y   12 constant sl-pitch
+52 constant sl-x   170 constant sl-w   28 constant sl-y
 7 constant kb-x   140 constant kb-y   18 constant wk-w   54 constant wk-h
 11 constant bk-w   33 constant bk-h   29 constant kb-n
 
@@ -83,11 +86,14 @@ create font
   x y text ;
 
 ( ---- The patch: nine values, six sounds ---- )
-9 constant #params
-create params #params cells allot
-create pmin  25 , 0 , 0 , 10 , 0 , 10 , 10 , 0 , 0 ,
-create pmax  1600 , 200 , 500 , 3000 , 100 , 3000 , 3000 , 100 , 100 ,
-create pstep 25 , 1 , 1 , 10 , 1 , 10 , 10 , 1 , 1 ,
+\ The last three need the stereo of engine_posix.fs or engine_web.fs; a board has the first nine.
+12 constant /preset
+[defined] fm-spread [if] /preset [else] : audio-stereo ( -- ) ;  0 value fm-spread 0 value fm-chorus 0 value fm-reverb 9 [then] constant #params
+108 #params / constant sl-pitch
+create params /preset cells allot
+create pmin  25 , 0 , 0 , 10 , 0 , 10 , 10 , 0 , 0 , 0 , 0 , 0 ,
+create pmax  1600 , 200 , 500 , 3000 , 100 , 3000 , 3000 , 100 , 100 , 100 , 100 , 100 ,
+create pstep 25 , 1 , 1 , 10 , 1 , 10 , 10 , 1 , 1 , 1 , 1 , 1 ,
 : pv ( i -- a ) cells params + ;
 : pmin@ ( i -- n ) cells pmin + @ ;
 : pmax@ ( i -- n ) cells pmax + @ ;
@@ -101,21 +107,25 @@ create pstep 25 , 1 , 1 , 10 , 1 , 10 , 10 , 1 , 1 ,
   dup 5 = if drop s" RELEASE" exit then
   dup 6 = if drop s" MDECAY" exit then
   dup 7 = if drop s" MSUS" exit then
-  drop s" VOLUME" ;
+  dup 8 = if drop s" VOLUME" exit then
+  dup 9 = if drop s" SPREAD" exit then
+  dup 10 = if drop s" CHORUS" exit then
+  drop s" REVERB" ;
 : apply-params ( -- )
   0 pv @ to fm-ratio     1 pv @ to fm-index    2 pv @ to fm-attack
   3 pv @ to fm-decay     4 pv @ to fm-sustain  5 pv @ to fm-release
-  6 pv @ to fm-mdecay    7 pv @ to fm-msus     8 pv @ to fm-volume ;
+  6 pv @ to fm-mdecay    7 pv @ to fm-msus     8 pv @ to fm-volume
+  9 pv @ to fm-spread    10 pv @ to fm-chorus  11 pv @ to fm-reverb ;
 
 6 constant #presets
 create presets
-\ ratio index attack decay sustain release mdecay msus volume
-  100 , 25 , 3 , 900 , 15 , 300 , 250 , 10 , 70 ,
-  350 , 60 , 2 , 2500 , 0 , 1500 , 1800 , 5 , 70 ,
-  100 , 35 , 2 , 250 , 40 , 120 , 120 , 15 , 80 ,
-  100 , 50 , 60 , 300 , 70 , 150 , 200 , 60 , 60 ,
-  200 , 15 , 5 , 10 , 100 , 60 , 10 , 100 , 60 ,
-  200 , 45 , 1 , 500 , 0 , 200 , 100 , 0 , 75 ,
+\ ratio index attack decay sustain release mdecay msus volume spread chorus reverb
+  100 , 25 , 3 , 900 , 15 , 300 , 250 , 10 , 70 , 40 , 60 , 30 ,
+  350 , 60 , 2 , 2500 , 0 , 1500 , 1800 , 5 , 70 , 60 , 30 , 60 ,
+  100 , 35 , 2 , 250 , 40 , 120 , 120 , 15 , 80 , 0 , 0 , 5 ,
+  100 , 50 , 60 , 300 , 70 , 150 , 200 , 60 , 60 , 30 , 30 , 35 ,
+  200 , 15 , 5 , 10 , 100 , 60 , 10 , 100 , 60 , 20 , 80 , 40 ,
+  200 , 45 , 1 , 500 , 0 , 200 , 100 , 0 , 75 , 70 , 20 , 45 ,
 : preset-name ( i -- a n )
   dup 0 = if drop s" E.PIANO" exit then
   dup 1 = if drop s" BELL" exit then
@@ -125,7 +135,7 @@ create presets
   drop s" PLUCK" ;
 0 value cur-preset
 : load-preset ( i -- )
-  dup to cur-preset  #params * cells presets +  params #params cells move
+  dup to cur-preset  /preset * cells presets +  params /preset cells move
   apply-params ;
 : bump-param { p n }
   p pv @  n p pstep@ * +  p pmax@ min  p pmin@ max  p pv !  apply-params ;
@@ -150,7 +160,10 @@ create lit 128 allot   lit 128 erase
   cmd $b0 = a 123 = and if lit 128 erase then
   st a b fm-midi
   cmd $b0 = a 1 = and if fm-index 1 pv ! then
-  cmd $b0 = a 7 = and if fm-volume 8 pv ! then ;
+  cmd $b0 = a 7 = and if fm-volume 8 pv ! then
+  cmd $c0 = if a #presets mod load-preset then       \ program change: a sound
+  cmd $b0 = a 91 = and if b 100 * 127 / 11 pv !  apply-params then
+  cmd $b0 = a 93 = and if b 100 * 127 / 10 pv !  apply-params then ;
 
 ( ---- The keyboard of the screen ---- )
 : white? ( semitone -- f )
@@ -313,7 +326,8 @@ create pk-note #pk cells allot
   init-keys   48 to base-note   0 load-preset
   ['] ui-midi to midi-hook
   midi-open drop   midi-connect-all drop
-  1500 to latency ;
+  1500 to latency
+  audio-stereo ;
 
 ." keys Z-/ and Q-P: notes   up/down: octave   left/right: sound   space: all off   esc: quit" cr
 3 to zoom
