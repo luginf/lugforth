@@ -65,6 +65,10 @@ looked for beside `lugforth`, in `share/doc/lugforth` (where
 `make install` puts it) and in the `lugforth.lug` beside it. Set
 `LUGFORTH_DOC` to the folder if it is elsewhere.
 
+The manual is the French one when the system is in French (`LC_ALL`,
+`LC_MESSAGES` or `LANG`). `help-fr` and `help-en` choose the language
+until you leave.
+
 ### Libraries
 
 A few big libraries are not built in: they are files of the `lib`

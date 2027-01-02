@@ -232,7 +232,10 @@ NOTES = {
   'web': ('( -- )', 'Web build: the vocabulary of the words specific to the browser (the JS interpreter, `JSWORD:`...).'),
   # added by Lugforth
   'info': ('( -- )', 'Prints the version, the revision and the date of the build, the free dictionary, the stacks and a few hints.'),
-  'help': ('( -- )', 'Same as `info`.'),
+  'help': ('( "name" -- )', 'help NAME: what the manual says of this word, or the section of this title; help topics: its chapters (lib/help.fs). Alone, the same as `info`.'),
+  'help-fr': ('( -- )', '`help` from the French manual, until the end of the session.'),
+  'help-en': ('( -- )', '`help` from the English manual, until the end of the session.'),
+  'help-lang': ('( -- n )', 'Internal: the language that `help-fr` (1) or `help-en` (2) chose, 0 for that of the system.'),
   'graphic': ('( -- )', 'Loads `sdl2` and makes the drawing words (`line`, `box`, `color`, `cls`...) work at the prompt: in the console window under the text, on the web page in a drawing area above it.'),
   'ed': ('( "file" -- )', 'The text editor written in Forth. See the manual.'),
   'writhdeck': ('( "file" -- )', 'The writing editor (port of WrithDeck) built on `ed`, with a file browser when called alone. See the manual.'),

@@ -39,7 +39,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 
 ## The `forth` vocabulary
 
-654 words. 61 are described by the reference pages, 185 by the notes, 336 are standard words told in short, 66 have only a stack comment or binding, 6 have no description yet.
+656 words. 35 are described by the reference pages, 187 by the notes, 362 are standard words told in short, 66 have only a stack comment or binding, 6 have no description yet.
 
 
 ### Arguments
@@ -59,21 +59,21 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
-| `block` | `( n -- a )` | ANS. Get a 1024 byte block | P - | forth |
+| `block` | `( n -- a )` | ANS. The address of block n in memory (1024 characters), read from the block file when it is not there yet. | P - | forth |
 | `block-fid` | `( -- n )` | Value. The file handle of the file that holds the blocks, -1 if none. | P - | lugforth |
 | `block-id` | `( -- n )` | Value. The number of the block now in the block buffer, -1 if none. | P - | lugforth |
-| `buffer` | `( n -- a )` | ANS. Get a 1024 byte block without regard to old contents | P - | forth |
+| `buffer` | `( n -- a )` | ANS. As `block`, without reading the file: for a block about to be written whole. | P - | forth |
 | `copy` | `( from to -- )` | Copies a block to another block. | P - | lugforth |
 | `default-use` | `( -- )` | Deferred word run to open the default block file, `blocks.fb`. | P - | lugforth |
 | `editor` | `( -- )` | Vocabulary of the block editor. | P - | forth |
-| `empty-buffers` | `( -- )` | ANS. Empty all buffers | P - | forth |
-| `flush` | `( -- )` | ANS. Save and empty all buffers | P - | forth |
-| `list` | `( n -- )` | ANS. List a block | P - | forth |
-| `load` | `( n -- )` | ANS. Evaluate a block | P - | forth |
-| `save-buffers` | `( -- )` | ANS. Save all buffers | P - | forth |
-| `scr` | `( -- a )` | ANS. Pointer to last listed block | P - | forth |
-| `thru` | `( a b -- )` | ANS. Load blocks a thru b | P - | forth |
-| `update` | `( -- )` | ANS. Mark the last block modified | P - | forth |
+| `empty-buffers` | `( -- )` | ANS. Forgets the blocks in memory without saving their changes. | P - | forth |
+| `flush` | `( -- )` | ANS. Saves the changed blocks (`save-buffers`), then forgets them all. | P - | forth |
+| `list` | `( n -- )` | ANS. Shows block n as 16 lines of 64 characters, and keeps n in `scr`. | P - | forth |
+| `load` | `( n -- )` | ANS. Runs the text of block n. | P - | forth |
+| `save-buffers` | `( -- )` | ANS. Writes the blocks marked by `update` to the block file. | P - | forth |
+| `scr` | `( -- a )` | ANS. Variable: the block last shown by `list`. | P - | forth |
+| `thru` | `( n1 n2 -- )` | ANS. Loads the blocks n1 to n2, one after the other. | P - | forth |
+| `update` | `( -- )` | ANS. Marks the block last used as changed, so that `save-buffers` writes it. | P - | forth |
 | `use` | `( "name" -- )` | Use "name" as the blockfile, e.g. USE /spiffs/foo | P - | lugforth |
 
 ### Boot and system
@@ -88,7 +88,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `extract` | `( n base -- n2 c )` | Pictured numeric output: splits off the last digit of n. | P W | lugforth |
 | `for` | `( n -- )` | eForth counted loop: `n for ... next` runs the body n+1 times, `r@` gives the count from n down to 0. | P W | lugforth |
 | `fp0` | `( -- a )` | The float stack pointer at the start. | P W | lugforth |
-| `help` | `( -- )` | Same as `info`. | P W | forth |
+| `help` | `( "name" -- )` | help NAME: what the manual says of this word, or the section of this title; help topics: its chapters (lib/help.fs). Alone, the same as `info`. | P W | forth |
 | `hld` | `( -- a )` | Variable. The position in the pictured numeric output buffer. | P W | lugforth |
 | `info` | `( -- )` | Prints the version, the revision and the date of the build, the free dictionary, the stacks and a few hints. | P W | forth |
 | `K` | `( -- n )` | The index of the third enclosing `do` loop, after `i` and `j`. | P W | lugforth |
@@ -192,7 +192,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `fconstant` | `( F: r "name" -- )` | ANS. Makes a constant that holds a float: `3.14e fconstant about-pi`. | P W | forth |
 | `FDROP` | `( F: r -- )` | ANS. Drops the top float. | P W | forth |
 | `FDUP` | `( F: r -- r r )` | ANS. Copies the top float. | P W | forth |
-| `fliteral` | `( r -- )` | ANS. IMMEDIATE | P W | forth |
+| `fliteral` | `( F: r -- )` | ANS. Inside a definition: compiles the float on the stack as a number. | P W | forth |
 | `FNIP` | `( ra rb -- rb )` | Drops the float below the top of the float stack. | P W | lugforth |
 | `FOVER` | `( F: r1 r2 -- r1 r2 r1 )` | ANS. Copies the second float to the top. | P W | forth |
 | `FP!` | `( a -- )` | Sets the float stack pointer. | P W | lugforth |
@@ -202,9 +202,9 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `fvariable` | `( "name" -- )` | ANS. Makes a variable that holds a float, read with `f@` and written with `f!`. | P W | forth |
 | `PI` | `( -- r )` | The constant pi. | P W | lugforth |
 | `S>F` | `( n -- ) ( F: -- r )` | ANS. The integer as a float. | P W | forth |
-| `SF!` | `( r a -- )` | ANS. Single precision store | P W | forth |
+| `SF!` | `( a -- ) ( F: r -- )` | ANS. Stores a float in 4 bytes (single precision). | P W | forth |
 | `sf,` | `( r -- )` | Compiles a float into the dictionary. | P W | lugforth |
-| `SF@` | `( a -- r )` | ANS. Single precision load | P W | forth |
+| `SF@` | `( a -- ) ( F: -- r )` | ANS. Reads a float of 4 bytes (single precision). | P W | forth |
 | `SFLOAT` | `( -- 4 )` | Constant, the size in bytes of a float (single precision). | P W | lugforth |
 | `SFLOAT+` | `( a -- a2 )` | ANS. The next address in an array of 4 byte floats. | P W | forth |
 | `SFLOATS` | `( n -- n2 )` | ANS. The size of n floats of 4 bytes. | P W | forth |
@@ -225,9 +225,9 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
-| `[ELSE]` | `( -- )` | ANS. Interpret time ELSE. | P W | forth |
-| `[IF]` | `( f -- )` | ANS. Conditionally interpret the text the follows. | P W | forth |
-| `[THEN]` | `( -- )` | ANS. Interpret time THEN. | P W | forth |
+| `[ELSE]` | `( -- )` | ANS. The other branch of `[if]`. | P W | forth |
+| `[IF]` | `( f -- )` | ANS. Reads what follows only when f is true, else skips to `[else]` or `[then]`. Works outside a definition too, to choose what is compiled. | P W | forth |
+| `[THEN]` | `( -- )` | ANS. Ends `[if]`. | P W | forth |
 | `banner-off` | `( -- )` | A script run from the command line calls it: no banner (version, logo, hint) is printed after it, the prompt only. | P W | lugforth |
 | `DEFINED?` | `( "name" -- xt\|0 )` | Check if a word exists (works at compile time too). | P W | lugforth |
 
@@ -309,7 +309,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
-| `ms` | `( n -- )` | ANS. Pause for some number of milliseconds. | P W | forth |
+| `ms` | `( n -- )` | ANS. Waits at least n milliseconds. | P W | forth |
 | `ms-ticks` | `( -- n )` | Time since start in milliseconds. | P W | lugforth |
 | `terminate` | `( n -- )` | Call system exit. | P W | lugforth |
 
@@ -338,10 +338,10 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
 | `assert` | `( f -- )` | Testing framework: throws if the flag is false. See `common/testing.fs`. | P W | lugforth |
-| `dump` | `( a n -- )` | ANS. Dump a memory region | P W | forth |
+| `dump` | `( a n -- )` | ANS. Shows n bytes of memory, in hexadecimal and as characters. | P W | forth |
 | `dump-file` | `( data data# fn fn# -- )` | Write contents of a file throws on error. | P - | shell |
 | `remaining` | `( -- n )` | Bytes remaining in Forth heap. | P W | lugforth |
-| `see` | `( "name" -- )` | ANS. Attempt to decompile a word | P W | forth |
+| `see` | `( "name" -- )` | ANS. Shows the source of a word, rebuilt from what was compiled. | P W | forth |
 | `startswith?` | `( a n a2 n2 -- f )` | True if the first string starts with the second. | P W | lugforth |
 | `str=` | `( a n a2 n2 -- f )` | True if two strings are equal. | P W | lugforth |
 
@@ -349,13 +349,13 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 
 | Word | Stack | What it does | P W | Layer |
 |------|-------|--------------|-----|-------|
-| `also` | `( -- )` | ANS. Duplicate the vocabulary at the top of the vocabulary stack | P W | forth |
-| `definitions` | `( -- )` | ANS. Make the context vocabulary the current vocabulary | P W | forth |
-| `FORTH` | `( -- )` | ANS. Make the FORTH vocabulary the context vocabulary | P W | forth |
+| `also` | `( -- )` | ANS. Copies the first vocabulary of the search order, so that the next one named takes the place of the copy: `also gfx`. | P W | forth |
+| `definitions` | `( -- )` | ANS. New words go in the vocabulary searched first. | P W | forth |
+| `FORTH` | `( -- )` | ANS. Puts the vocabulary `forth` first in the search order. | P W | forth |
 | `internals` | `( -- )` | Vocabulary of the inner workings of the system. | P W | lugforth |
-| `only` | `( -- )` | ANS. Reset context stack to one item, the FORTH dictionary Non-standard, as there's no distinct ONLY vocabulary | P W | forth |
-| `order` | `( -- )` | ANS. Print the vocabulary search order | P W | forth |
-| `previous` | `( -- )` | ANS. Drop the vocabulary at the top of the vocabulary stack | P W | forth |
+| `only` | `( -- )` | ANS. Cuts the search order to its minimum. | P W | forth |
+| `order` | `( -- )` | ANS. Shows the vocabularies searched, and the one where new words go. | P W | forth |
+| `previous` | `( -- )` | ANS. Takes the first vocabulary off the search order. | P W | forth |
 | `recognizers` | `( -- )` | Vocabulary of the recognizers, which decide what to do with a word that is not found. | P W | lugforth |
 | `sealed` | `( -- )` | Alter the last vocabulary defined so it doesn't chain | P W | lugforth |
 | `transfer` | `( "name" )` | Move a word from its current dictionary to the current vocabulary Useful for "hiding" built-in words | P W | lugforth |
@@ -363,7 +363,7 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `vlist` | `( -- )` | List the words in the context vocabulary (not chains) | P W | lugforth |
 | `vocabulary` | `( "name" )` | Create a vocabulary with the current vocabulary as parent | P W | lugforth |
 | `with-layers` | `( i*x xt -- j*x )` | Runs xt with every layer on, then off again if they were off and xt did not say `layers-all` or `layers-base`: what `include` and the loaders do. `execute` where there are no layers. | P W | lugforth |
-| `words` | `( -- )` | ANS. List the words in the context vocabulary (including chains) | P W | forth |
+| `words` | `( -- )` | ANS. Lists the words that can be found. | P W | forth |
 | `}transfer` | `( -- )` | Ends a `transfer{` list. | P W | lugforth |
 
 ### µEforth Internals
@@ -750,6 +750,8 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 | `gui-src` | `( -- a n )` | The source of the console window (`lugforth --gui`), a string compiled when the window is first opened. | P - | lugforth |
 | `gui-ttf-src` | `( -- a n )` | The source of the TrueType font part of the console window, compiled only when a font is asked for. | P - | lugforth |
 | `gui-tty?` | `( -- f )` | True when standard input is a terminal (then the window is not needed). | P - | lugforth |
+| `help-en` | `( -- )` | `help` from the English manual, until the end of the session. | P - | apps |
+| `help-fr` | `( -- )` | `help` from the French manual, until the end of the session. | P - | apps |
 | `hline` | `( x y w -- )` | Draws a horizontal line of w pixels. | - W |  |
 | `ink` | `( n -- )` | Sets the drawing color by number, 0 to 15 (0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white...). | - W |  |
 | `layers` | `( -- )` | Every vocabulary with its number of words; + : in the search order, or a layer that is on. | P W | forth |
@@ -1074,6 +1076,7 @@ Words of the inner workings: the interpreter loop, the dictionary, system variab
 | `handler` |  |  | P |
 | `heap-mark` | `( -- a )` |  | P |
 | `help-for` |  | what help shows for a name: the manual, where there is one (ports/posix/help.fs) | P |
+| `help-lang` | `( -- n )` | Internal: the language that `help-fr` (1) or `help-en` (2) chose, 0 for that of the system. | P |
 | `help-load` | `( a n -- )` | lib/help.fs puts its own word in help-for | P |
 | `hist` |  | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |
 | `hist-add` | `( a n -- )` | Internal state or helper of the history of typed lines (common/lineedit.fs). Not meant to be used. | P |

@@ -37,6 +37,14 @@ ok: ! h The stack | grep -q 'Arithmetic and comparisons'
 ok: h loops | grep -q 'Several sections'
 ok: h topics | grep -q 'help 4. Decisions'
 ok: h zorglub | grep -q 'does not have zorglub'
+ok: $L -e help-fr -e help dup -e bye </dev/null | grep -q 'Copie la cellule du sommet'
+ok: $L -e help-fr -e help dup -e help-en -e help dup -e bye </dev/null | grep -q 'Copies the top cell'
+ok: LC_ALL=fr_FR.UTF-8 $L -e help-en -e help dup -e bye </dev/null | grep -q 'Read more'
+ok: $L -e help-fr -e help zorglub -e bye </dev/null | grep -q "n'a pas zorglub"
+\ colors on a terminal (script(1) makes one), none in a pipe
+ok: ! h dup | grep -q "$(printf '\033')"
+ok: command -v script >/dev/null || exit 0; TERM=xterm script -qec "$L -e help dup -e bye" /dev/null </dev/null | grep -q "$(printf '\033')\[1;31mdup"
+ok: command -v script >/dev/null || exit 0; ! NO_COLOR=1 TERM=xterm script -qec "$L -e help dup -e bye" /dev/null </dev/null | grep -q "$(printf '\033')\[1;31m"
 \ every standard word has a line that says something
 ok: ! grep -qE '[|] ANS[.]( Primitive defined in C[.])? [|]' docs/en/12_WORDS.md
 \ in French, and where the manual is looked for

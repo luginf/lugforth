@@ -1,7 +1,111 @@
+% Copyright 2026 Luginfo10
+% https://luginf.github.io/lugforth/
+%
+% Licensed under the Apache License, Version 2.0 (the "License");
+% you may not use this file except in compliance with the License.
+% You may obtain a copy of the License at
+%
+%     http://www.apache.org/licenses/LICENSE-2.0
+%
+% Unless required by applicable law or agreed to in writing, software
+% distributed under the License is distributed on an "AS IS" BASIS,
+% WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+% See the License for the specific language governing permissions and
+% limitations under the License.
+
+% The look of the manual (tools/make_pdf.sh): a dark cover, a band at the top of the pages, the chapters opened by a
+% large one with the list of their sections, the code on a pale ground, and the words of the tables in red, as the
+% words being defined in colorForth. The general idea comes from the reference of PyForth (D. G. Adams); drawn anew.
+% tools/pdf_style.lua writes the commands \manualcover, \contentschapter... defined here.
 \usepackage{fvextra}
-\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere}
 \usepackage{etoolbox}
-\AtBeginEnvironment{longtable}{\small\sloppy}
 \usepackage{xurl}
+\usepackage{colortbl}
+\usepackage{multicol}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+
+\definecolor{ink}{HTML}{26264D}       % the bands, the titles
+\definecolor{inksoft}{HTML}{41417A}   % the drawing in the bands
+\definecolor{pale}{HTML}{B9BCE8}      % small text on a band
+\definecolor{accent}{HTML}{5256B8}    % small titles, links
+\definecolor{word}{HTML}{C62828}      % the words of Forth
+\definecolor{comment}{HTML}{6B6F80}
+\definecolor{ground}{HTML}{F2F2F9}    % under the code
+\definecolor{zebra}{HTML}{F7F7FB}     % one row of the tables in two
+\definecolor{hairline}{HTML}{D3D4E6}
+
 \emergencystretch=3em
-\renewcommand{\texttt}[1]{{\ttfamily\hyphenchar\font=`\-\relax #1}}
+\linespread{1.1}
+\newcommand{\codecolor}{\color{ink}}
+\DeclareRobustCommand{\texttt}[1]{{\ttfamily\hyphenchar\font=`\-\relax\codecolor #1}}
+
+% ---- the bands: a rule as wide as the paper, drawn from the left margin (22 mm)
+\newcommand{\band}[2]{\rlap{\hspace*{-22mm}\raisebox{-#1}[0pt][0pt]{\color{ink}\rule{\paperwidth}{#2}}}}
+\newcommand{\manualfoot}{%
+  \renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}%
+  \renewcommand{\footrule}{{\color{hairline}\hrule width\headwidth height\footrulewidth}\vskip 2mm}%
+  \fancyfoot[L]{\footnotesize\color{comment}\manualtitle}%
+  \fancyfoot[R]{\footnotesize\hyperlink{manualcontents}{\color{accent}\contentsname}\quad\color{ink}\textbf{\thepage}}}
+\pagestyle{fancy}
+\fancyhf{}
+\manualfoot
+\fancyhead[L]{\band{6mm}{17mm}\footnotesize\color{white}\textbf{LUGFORTH}\enspace\color{pale}\manualversion}
+\fancyhead[R]{\footnotesize\color{pale}\let\codecolor\relax\nouppercase{\leftmark}}
+\fancypagestyle{plain}{\fancyhf{}\manualfoot}   % the page that opens a chapter: its own band
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{}
+
+% ---- the titles
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  {\parindent 0pt\parskip 0pt\raggedright\let\codecolor\relax
+   \leavevmode\band{32mm}{66mm}%
+   \rlap{\hspace*{134mm}\raisebox{-19mm}[0pt][0pt]{\color{inksoft}\fontsize{64}{64}\selectfont\ttfamily\bfseries :\,;}}%
+   \begin{minipage}[t][29mm][t]{128mm}\raggedright
+     {\footnotesize\color{pale}\textbf{LUGFORTH}\enspace\manualversion\par}\vspace{5mm}%
+     {\color{white}\fontsize{23}{28}\selectfont\bfseries #1\par}%
+   \end{minipage}\par\nobreak\vspace{12mm}}}
+\renewcommand{\@makeschapterhead}[1]{\@makechapterhead{#1}}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-7mm plus -2mm}{2.5mm}{\color{ink}\let\codecolor\relax\Large\bfseries\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-5mm plus -1mm}{1.5mm}{\color{accent}\let\codecolor\relax\large\bfseries\raggedright}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{0pt}{-4mm plus -1mm}{1mm}{\color{ink}\let\codecolor\relax\normalsize\bfseries\raggedright}}
+\makeatother
+
+% ---- the cover: title, version, a line, what to put below
+\newcommand{\manualcover}[3]{%
+  \begin{titlepage}\pagecolor{ink}\parindent 0pt\raggedright
+  \vspace*{8mm}{\color{pale}\small\textbf{: lugforth}\enspace #2 ;\par}
+  \vspace{38mm}{\color{white}\fontsize{40}{46}\selectfont\bfseries Lugforth\par}
+  \vspace{3mm}{\color{white}\fontsize{21}{26}\selectfont #1\par}
+  \vspace{7mm}{\color{pale}\large\textbf{version \manualversion}\par}
+  \vspace{9mm}{\color{inksoft}\rule{\linewidth}{0.6pt}\par}
+  \vspace{6mm}{\color{white}\ttfamily : square\enspace dup * ;\par\vspace{1mm} 7 square .\enspace{\color{pale}49\enspace ok}\par}
+  \vfill{\color{pale}\small #3\par}
+  \end{titlepage}\nopagecolor}
+
+% ---- the lists of sections: {label}{title}, with the page
+\newcommand{\contentsentry}[2]{{\parskip 0pt\parindent 0pt\small\let\codecolor\relax
+  \hyperref[#1]{\color{ink}\begin{minipage}[t]{\dimexpr\linewidth-9mm}\raggedright #2\strut\end{minipage}}\hfill
+  {\color{accent}\bfseries\pageref{#1}}\par\vspace{0.3mm}{\color{hairline}\hrule height 0.4pt}\vspace{1.2mm}}}
+\newcommand{\contentschapter}[2]{{\parskip 0pt\parindent 0pt\let\codecolor\relax\vspace{3mm}%
+  \hyperref[#1]{\color{accent}\bfseries\begin{minipage}[t]{\dimexpr\linewidth-9mm}\raggedright #2\strut\end{minipage}}\hfill
+  {\color{accent}\bfseries\pageref{#1}}\par\nobreak\vspace{1.5mm}}}
+\newenvironment{chaptersections}[1]{{\color{accent}\bfseries #1\par}\setlength{\columnsep}{8mm}\begin{multicols}{2}}{\end{multicols}\vspace{2mm}}
+
+% ---- code: \W the word being defined, \C a comment, \P the prompt
+\newtcolorbox{codebox}{enhanced,breakable,colback=ground,frame hidden,boxrule=0pt,arc=0pt,outer arc=0pt,
+  borderline west={1.2pt}{0pt}{accent},left=3mm,right=2mm,top=1.5mm,bottom=1.5mm,before skip=3mm,after skip=4mm}
+\newcommand{\W}[1]{\textcolor{word}{\textbf{#1}}}
+\newcommand{\C}[1]{\textcolor{comment}{#1}}
+\newcommand{\Prm}[1]{\textcolor{accent}{\textbf{#1}}}
+\DefineVerbatimEnvironment{forthcode}{Verbatim}{breaklines,breakanywhere,fontsize=\small,commandchars=\\\{\}}
+\renewenvironment{quote}{\begin{tcolorbox}[enhanced,breakable,colback=white,frame hidden,boxrule=0pt,arc=0pt,
+  borderline west={1.2pt}{0pt}{hairline},left=4mm,top=0.5mm,bottom=0.5mm]}{\end{tcolorbox}}
+
+% ---- tables
+\AtBeginEnvironment{longtable}{\small\sloppy}
+\arrayrulecolor{hairline}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\tablehead}{\footnotesize\bfseries\color{accent}}
+\newcommand{\wordname}[1]{{\renewcommand{\codecolor}{\color{word}\bfseries}#1}}

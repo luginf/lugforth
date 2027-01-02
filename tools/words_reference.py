@@ -28,7 +28,7 @@ and words of the ANS Forth standard are marked. Build first (ninja posix web).
     python3 tools/words_reference.py
 """
 
-import glob, html, json, os, re, subprocess, sys, tempfile
+import glob, html, json, os, re, subprocess, sys, tempfile, zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 sys.path.insert(0, ROOT + 'tools')
@@ -312,6 +312,8 @@ def main():
         nv = NOTES.get(vocab + ':' + key)   # a note for the word of that vocabulary only
         if nv:
             return nv[0], nv[1], 'note'
+        if key in ANS and key in ANS_NOTES:
+            return ANS_NOTES[key] + ('ans',)
         s = site.get(key)
         n = NOTES.get(key)
         if s and s['desc'] and s['page'] != 'ESP32forth.html':
@@ -321,8 +323,6 @@ def main():
             return stack, n[1], 'note'
         if s and s['desc']:
             return s['stack'], s['desc'], 'site'
-        if key in ANS and key in ANS_NOTES:
-            return ANS_NOTES[key] + ('ans',)
         st = stacks.get(key, '') or (s['stack'] if s else '')
         d = desc_comments.get(key, '') or descs.get(key, '')
         if not d and key in tiers:
@@ -443,25 +443,77 @@ The primitives, with their code in C and in Forth, are in [PRIMITIVES.md](PRIMIT
 FRENCH_HEAD = """# Les mots de Lugforth
 
 La référence de tous les mots, tels que les interpréteurs les énumèrent.
-**Les descriptions sont en anglais.** Colonnes : **Word** le mot,
-**Stack** son effet sur la pile, **What it does** ce qu'il fait, **P**
-version Linux, **W** version web, **Layer** sa couche sous Linux. Les
-mots graphiques, de fenêtres et OpenGL ont leurs propres chapitres,
-comme les primitives, avec leur code en C et en Forth.
+Les colonnes : le mot, son effet sur la pile, ce qu'il fait, **P**
+version Linux, **W** version web, et sa couche sous Linux. *ANS* marque
+les mots de la norme. Les mots graphiques, de fenêtres et OpenGL ont
+leurs propres chapitres, comme les primitives, avec leur code en C et en
+Forth. À l'invite, `help NOM` montre la ligne d'un mot.
 
 """
 
+FRENCH_COLORS = {'black': 'noir', 'blue': 'bleu', 'brown': 'marron', 'cyan': 'cyan', 'gray': 'gris', 'green': 'vert', 'magenta': 'magenta',
+                 'orange': 'orange', 'pink': 'rose', 'purple': 'violet', 'red': 'rouge', 'white': 'blanc', 'yellow': 'jaune'}
+
+def french_texts():
+    """tools/words_fr.txt: the word (or the title) -> (CRC-32 of the English translated, French)."""
+    t = {}
+    for l in open(ROOT + 'tools/words_fr.txt', encoding='utf-8'):
+        if not l.startswith('# '):
+            names, crc, text = l.rstrip('\n').split('\t')
+            for name in [names] if names.startswith('##') else names.split(' '):
+                t[name] = (crc, text)
+    return t
+
+def french(keys, text, table, notes):
+    """The French of a text, under the first of the keys that has one; the English when there is none. In both
+    cases notes gets a line when the translation is to be written or looked at again."""
+    if not text:
+        return text
+    if text.startswith('ANS. '):
+        return 'ANS. ' + french(keys, text[5:], table, notes)
+    crc = '%08x' % zlib.crc32(text.encode('utf-8'))
+    m = re.match(r'^C function (`\w+`), (\d+) arguments?\.$', text)
+    if m:
+        return 'Fonction C %s, %s argument%s.' % (m.group(1), m.group(2), 's' if int(m.group(2)) > 1 else '')
+    m = re.match(r'^Constant, (.*)$', text)
+    if m:
+        return 'Constante, ' + m.group(1)
+    m = re.match(r'^The color (\w+), (.*?): (`.*)$', text)
+    if m and m.group(1) in FRENCH_COLORS:
+        return 'La couleur %s, %s : %s' % (FRENCH_COLORS[m.group(1)], m.group(2), m.group(3))
+    for key in keys:
+        if key in table:
+            if table[key][0] != crc:
+                notes.append('%s: the English changed, look at the French again; number %s: %s' % (key, crc, text))
+            return table[key][1]
+    notes.append('%s: no French; number %s: %s' % (keys[-1], crc, text))
+    return text
+
 def write_french(src, dst):
-    """The French twin of the list: the titles and a short introduction in French, the tables as
-    they are (the descriptions of the words come from English sources). A chapter of the manual
-    (docs/fr/MANUAL_fr.md is built from the chapters by tools/make_manual.fs)."""
+    """The French twin of the list: the same tables, each description in the French of
+    tools/words_fr.txt. A chapter of the manual (docs/fr/MANUAL_fr.md is built from the
+    chapters by tools/make_manual.fs)."""
     text = open(src, encoding='utf-8').read()
-    body = text[text.index('## The `forth` vocabulary'):]
-    body = re.sub(r'^## The `(\S+)` vocabulary \(Linux\)$', r'## Le vocabulaire `\1` (Linux)', body, flags=re.M)
-    body = re.sub(r'^## The `(\S+)` vocabulary \(web only\)$', r'## Le vocabulaire `\1` (web seulement)', body, flags=re.M)
-    body = body.replace('## The `forth` vocabulary', '## Le vocabulaire `forth`')
-    body = re.sub(r'^([0-9]+) words\. .*$', r'\1 mots.', body, flags=re.M)
-    open(dst, 'w', encoding='utf-8').write(FRENCH_HEAD + body)
+    table, notes, out, vocab = french_texts(), [], [], 'forth'
+    for l in text[text.index('## The `forth` vocabulary'):].split('\n'):
+        if l.startswith('| `'):
+            c = re.split(r'(?<!\\)\|', l)
+            name = c[1].strip().strip('`').lower()
+            c[3] = ' ' + french([vocab + ':' + name, name], c[3].strip(), table, notes) + ' '
+            l = '|'.join(c)
+        elif l.startswith('| Word |'):
+            l = l.replace('| Word | Stack | What it does |', "| Mot | Pile | Ce qu'il fait |").replace('| Layer |', '| Couche |')
+        elif l.startswith('## '):
+            vocab = re.match(r'^## The `(\S+)` vocabulary', l).group(1)
+            l = re.sub(r'^## The `(\S+)` vocabulary', r'## Le vocabulaire `\1`', l).replace('(web only)', '(web seulement)')
+        elif re.match(r'^[0-9]+ words\. ', l):
+            l = l.split(' ')[0] + ' mots.'
+        elif l and not l.startswith('|--'):
+            l = french([l if l.startswith('#') else '## ' + vocab], l, table, notes)
+        out.append(l)
+    open(dst, 'w', encoding='utf-8').write(FRENCH_HEAD + '\n'.join(out))
+    for n in notes:
+        print('tools/words_fr.txt: ' + n)
 
 ANS_DOC_OK = set()
 if __name__ == '__main__':

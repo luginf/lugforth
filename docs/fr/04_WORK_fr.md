@@ -62,13 +62,17 @@ programme n'a donc jamais à s'en occuper.
 ### Aide
 
 `help dup` montre ce que le manuel dit d'un mot : son effet sur la pile,
-ce qu'il fait (en anglais), et les sections à lire. `help` suivi du
+ce qu'il fait, et les sections à lire. `help` suivi du
 titre d'une section la montre, et `help topics` énumère les chapitres.
 Le fichier lu est `MANUAL_fr.md` si le système est en français, sinon
 `MANUAL.md`. Il est cherché à côté de `lugforth`, dans
 `share/doc/lugforth` (où `make install` le met) et dans le
 `lugforth.lug` à côté. La variable `LUGFORTH_DOC` donne le dossier s'il
 est ailleurs.
+
+Le système est en français quand `LC_ALL`, `LC_MESSAGES` ou `LANG`
+commence par `fr`. `help-fr` et `help-en` choisissent la langue jusqu'à
+ce que vous quittiez.
 
 ### Bibliothèques
 

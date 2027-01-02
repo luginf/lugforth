@@ -489,6 +489,10 @@ which reads `MANUAL.md` (or `MANUAL_fr.md`) at the first call.
   the sections that name it are listed. Else the name is a title.
 - The text of the standard words is in `tools/words_ans.txt`, read by
   `tools/words_reference.py` to make `12_WORDS.md`.
+- The language is that of the system, or of `help-fr` / `help-en`. The
+  French descriptions are in `tools/words_fr.txt`: the word, the CRC-32
+  of the English that was translated, the French. `words_reference.py`
+  names the words that have none, or whose English changed since.
 - Without the stub (Windows, web, boards) `help NAME` shows `info`.
 - Tests: `lib/help_tests.fs`, in `ninja posix`.
 

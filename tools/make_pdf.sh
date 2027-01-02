@@ -43,10 +43,28 @@ for f in $names; do
   [ -z "$set_add" ] || set -- "$@" "$set_add"
 done
 
+# the engine: xelatex, else tectonic (the same one, which fetches its packages itself), or PDF_ENGINE
+engine=${PDF_ENGINE:-}
+if [ -z "$engine" ]; then
+  if command -v xelatex >/dev/null; then engine=xelatex
+  elif command -v tectonic >/dev/null; then engine=tectonic
+  else echo "make_pdf.sh: needs xelatex (texlive-xetex, texlive-latex-extra) or tectonic" >&2; exit 1; fi
+fi
+if [ -n "$fr" ]; then lang=fr contents='Table des matières'; else lang=en contents=Contents; fi
+{
+  cat "$root/tools/pdf_header.tex"
+  printf '\\newcommand{\\manualtitle}{%s}\n\\newcommand{\\manualversion}{%s}\n\\renewcommand{\\contentsname}{%s}\n' \
+    "$title" "$version" "$contents"
+  printf '\\AtBeginDocument{\\hypersetup{pdftitle={%s, %s}}}\n' "$title" "$version"
+} > "$tmp/header.tex"
+
 cd "$docs"
-pandoc -f gfm --pdf-engine=xelatex --toc --toc-depth=2 -V geometry:margin=2cm \
-  -V fontsize=10pt -V 'mainfont=DejaVu Sans' -V 'monofont=DejaVu Sans Mono' \
-  -V colorlinks=true -M "title=$title" -M "subtitle=version $version" -M "date=$(date +%Y-%m-%d)" \
-  --resource-path="$docs:$docs/en:$docs/fr" --lua-filter="$root/tools/pdf_tables.lua" --lua-filter="$root/tools/pdf_hide.lua" \
-  -H "$root/tools/pdf_header.tex" -o "$out" "$@"
+# an output named x.tex gives what goes to the engine
+pandoc -f gfm --pdf-engine="$engine" --top-level-division=chapter -V documentclass=report \
+  -V geometry:a4paper,left=22mm,right=22mm,top=28mm,bottom=24mm,headheight=10mm,headsep=18mm,footskip=11mm \
+  -V fontsize=10pt -V 'mainfont=DejaVu Sans Condensed' -V 'monofont=DejaVu Sans Mono' -V monofontoptions=Scale=0.86 \
+  -V colorlinks=true -V linkcolor=accent -V urlcolor=accent \
+  -M "manual-lang=$lang" -M "manual-date=$(date +%Y-%m-%d)" \
+  --resource-path="$docs:$docs/en:$docs/fr" --lua-filter="$root/tools/pdf_hide.lua" --lua-filter="$root/tools/pdf_tables.lua" \
+  --lua-filter="$root/tools/pdf_style.lua" -H "$tmp/header.tex" -s -o "$out" "$@"
 echo "wrote $out"

@@ -15,7 +15,11 @@
 
 ( help NAME: the manual, MANUAL.md, is read by lib/help.fs, loaded the first time )
 also internals definitions
+0 value help-lang   \ 0: the language of the system, 1: French, 2: English
 : help-load ( a n -- )   \ lib/help.fs puts its own word in help-for
    2>r s" help.fs" lib-include 2r> help-for ;
 ' help-load is help-for
+also apps definitions
+: help-fr ( -- )   1 to help-lang  ." help en français" cr ;
+: help-en ( -- )   2 to help-lang  ." help in English" cr ;
 only forth definitions

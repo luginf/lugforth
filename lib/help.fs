@@ -21,13 +21,15 @@
 \   help dup            the lines of the tables where dup is the word, and the sections that use it
 \   help The stack      a section, by its title; several titles: their list
 \   help topics         the chapters
+\   help-fr  help-en    the language, until the end of the session (ports/posix/help.fs)
 
-also posix also internals definitions
+also termios also posix also internals definitions
 
 0 value hp-a   0 value hp-n     ( the manual in memory )
 create hp-path 1200 allot   variable hp-path#
 : hp+ ( a n -- )   1190 hp-path# @ - min 0 max >r  hp-path hp-path# @ + r@ cmove  r> hp-path# +! ;
-: hp-french? ( -- f )   \ LC_ALL, else LC_MESSAGES, else LANG
+: hp-french? ( -- f )   \ what help-fr or help-en chose, else LC_ALL, else LC_MESSAGES, else LANG
+   help-lang if help-lang 1 = exit then
    z" LC_ALL" lib-env dup 0= if 2drop z" LC_MESSAGES" lib-env dup 0= if 2drop z" LANG" lib-env then then
    1 > if dup c@ [char] f = swap 1+ c@ [char] r = and else drop 0 then ;
 : hp-read ( -- f )   \ the file hp-path in memory
@@ -54,11 +56,25 @@ create hp-dir 1200 allot
    s" lugforth.lug/docs/" fr hp-beside? if -1 exit then
    s" ../lugforth.lug/docs/" fr hp-beside? if -1 exit then   \ the source tree: out/
    s" ../share/lugforth/lugforth.lug/docs/" fr hp-beside? ;
+0 value hp-fr      ( true when the manual in memory is the French one )
+0 value hp-asked   ( the help-lang it was read for )
 : hp-manual? ( -- f )
-   hp-n if -1 exit then
-   hp-french? if -1 hp-find if -1 exit then then
-   0 hp-find if -1 exit then   -1 hp-find if -1 exit then
+   hp-n if hp-asked help-lang = if -1 exit then  hp-a free drop  0 to hp-n then
+   help-lang to hp-asked
+   hp-french? dup to hp-fr  hp-find if -1 exit then
+   hp-fr 0= dup to hp-fr  hp-find if -1 exit then   \ the other one rather than nothing
    ." help: MANUAL.md is not found (LUGFORTH_DOC can name its folder): luginf.github.io/lugforth" cr 0 ;
+
+\ ---- colors: the word asked in red (as the words being defined in colorForth), on a terminal or in the
+\ console window only: never in a file or a pipe, nor with NO_COLOR or TERM=dumb
+: hp-color? ( -- f )
+   z" NO_COLOR" lib-env nip if 0 exit then
+   form-hook if -1 exit then
+   stdout isatty 0= if 0 exit then  z" TERM" lib-env s" dumb" compare 0<> ;
+: hp-sgr ( a n -- )   hp-color? if 27 emit [char] [ emit type [char] m emit else 2drop then ;
+: hp-red ( -- )   s" 1;31" hp-sgr ;     : hp-bold ( -- )   s" 1" hp-sgr ;
+: hp-inverse ( -- )   s" 7" hp-sgr ;    : hp-italic ( -- )   s" 3" hp-sgr ;
+: hp-plain ( -- )   s" 0" hp-sgr ;
 
 \ ---- lines
 0 value hl-a   0 value hl-n     ( what is left to read )
@@ -80,12 +96,12 @@ create hp-dir 1200 allot
    n m <> if 0 exit then  n 0 ?do a i + c@ hp-low b i + c@ hp-low <> if 0 unloop exit then loop -1 ;
 : hp-holds? {: a n b m -- f :}
    n m - 1+ 0 max 0 ?do a i + m b m hp-same? if -1 unloop exit then loop 0 ;
-variable hp-col
+variable hp-col   variable hp-ticks   \ hp-ticks: true to leave the ` around the code
 : hp-out {: a n | k -- :}   \ text wrapped at 72, without the ` of Markdown, \| as |
    begin n while
       0 to k  begin k n < if a k + c@ bl <> else 0 then while 1 +to k repeat
       hp-col @ k + 72 > if cr 4 spaces 4 hp-col ! then
-      k 0 ?do a i + c@ dup [char] ` = if drop else
+      k 0 ?do a i + c@ dup [char] ` =  hp-ticks @ 0= and if drop else
          dup [char] \ = i 1+ k < and if a i 1+ + c@ [char] | = if drop else emit then else emit then then loop
       k if space then  k 1+ hp-col +!  k 1+ n min dup +to a negate +to n
    repeat ;
@@ -111,13 +127,14 @@ variable hp-col
    again ;
 2variable hp-word   2variable hp-key   2variable hp-head   variable hp-hits
 : hp-row ( -- )   \ shows the current line of a table
-   1 hp-hits +!  0 hp-col !
-   hc-a hc-n 1 /string hp-cell hp-trim hp-out
+   1 hp-hits +!  0 hp-col !  0 hp-ticks !
+   hc-a hc-n 1 /string hp-cell hp-trim hp-red hp-out hp-plain
    hp-cell hp-trim 2dup s" `" hp-holds? 0= over 0<> and if cr 4 spaces 4 hp-col ! then hp-out  cr 4 spaces 4 hp-col !
+   -1 hp-ticks !
    begin dup while hp-cell hp-trim
       2dup s" P W" hp-same? >r 2dup s" P -" hp-same? r> or >r 2dup s" - W" hp-same? r> or if 2drop else hp-out then
    repeat 2drop
-   ."  (" hp-head 2@ 0 hp-col ! hp-out ." )" cr ;
+   ." (" hp-head 2@ type ." )" cr ;
 : hp-tables ( -- )
    hp-start  s" " hp-head 2!
    begin hp-line while
@@ -130,7 +147,9 @@ variable hp-col
 variable hp-told   variable hp-seen
 : hp-tell ( -- )   \ the title of a section, once
    hp-seen @ if exit then  -1 hp-seen !
-   hp-told @ 0= if ." Read more: " 11 hp-col ! else ." ; " 2 hp-col +! then  1 hp-told +!
+   hp-told @ 0= if
+      hp-inverse hp-fr if ." À lire :" 9 else ." Read more:" 11 then hp-col !  hp-plain space hp-italic
+   else ." ; " 2 hp-col +! then  1 hp-told +!
    hp-told @ 1 > hp-col @ hp-head 2@ nip + 72 > and if cr 4 spaces 4 hp-col ! then
    ." help " hp-head 2@ type  hp-head 2@ nip 5 + hp-col +! ;
 : hp-more ( -- )
@@ -147,11 +166,11 @@ variable hp-told   variable hp-seen
          then then
       then
    repeat
-   hp-told @ if cr then ;
+   hp-told @ if hp-plain cr then ;
 
 \ ---- the sections
 : hp-show ( -- )   \ the section whose title is the current line, up to the next title as high
-   hp-level {: lv :}  hp-title type cr
+   hp-level {: lv :}  hp-bold hp-title type hp-plain cr
    begin hp-line while
       hp-level dup 0<> swap lv > 0= and if exit then
       hc-a hc-n 3 min s" ```" compare 0=  hc-a hc-n 2 min s" ![" compare 0= or 0= if hc-a hc-n type cr then
@@ -171,11 +190,11 @@ variable hp-told   variable hp-seen
 : hp-section? {: a n -- f :}   \ shows the section of that title, or the titles that hold it
    a n ['] hp-same? hp-titles if hp-go -1 exit then
    a n ['] hp-in-title? hp-titles dup 0= if exit then
-   1 = if hp-go else ." Several sections:" cr a n hp-list then -1 ;
+   1 = if hp-go else hp-fr if ." Plusieurs sections :" else ." Several sections:" then cr a n hp-list then -1 ;
 : hp-topics ( -- )
    hp-start begin hp-line while
-      hp-level dup 1 = if hp-title cr type cr then
-      2 = if hp-title s" vocabulary" hp-holds? 0= if ."   help " hp-title type cr then then
+      hp-level dup 1 = if hp-title cr hp-bold type hp-plain cr then
+      2 = if hp-title s" vocabulary" hp-holds?  hp-title s" vocabulaire `" hp-holds? or 0= if ."   help " hp-title type cr then then
    repeat ;
 : hp-rest {: a n -- a n2 :}   \ the name and what follows it on the line: a title has blanks
    source + {: e :}  a source drop e 1+ within if a e a - hp-trim else a n then ;
@@ -188,6 +207,8 @@ variable hp-told   variable hp-seen
    a n hp-word 2!  hp-word 2@ hp-bare hp-key 2!  0 hp-hits !  hp-tables
    hp-hits @ if hp-more exit then
    b m hp-section? if hp-used exit then
-   a n hp-section? 0= if ." The manual does not have " hp-word 2@ type ."  (help topics: its chapters)" cr then ;
+   a n hp-section? 0= if
+      hp-fr if ." Le manuel n'a pas " hp-word 2@ type ."  (help topics : ses chapitres)"
+      else ." The manual does not have " hp-word 2@ type ."  (help topics: its chapters)" then cr then ;
 ' help-show is help-for
-previous previous definitions
+previous previous previous definitions

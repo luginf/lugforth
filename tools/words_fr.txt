@@ -1,0 +1,942 @@
+# The French of docs/en/12_WORDS.md, for docs/fr/12_WORDS_fr.md (tools/words_reference.py). Separated by tabs: the word (or
+# the words that share the text, separated by blanks; vocabulary:word when two words of that name differ; a title of the
+# table; ## and a vocabulary for its presentation), the CRC-32 of the English text that was translated, the French.
+# When the English changes, the tool names the word and gives the new number: look at the French again, then write it here.
+# The constants, the functions of C and the colors have a rule in the tool.
+### Arguments	a1622394	### Arguments
+argc	214b9ee0	Le nombre d'arguments de la ligne de commande.
+argv	e3e4bc18	L'argument numéro n de la ligne de commande, en chaîne (0 est le programme, 1 le script).
+### Assembler	4702661d	### Assembleur
+asm	89d962a8	Vocabulaire de l'assembleur en ligne pour le processeur de la machine. Voir `common/assembler.fs`.
+### Blocks	3c5b0307	### Blocs
+block	080c0824	L'adresse en mémoire du bloc n (1024 caractères), lu dans le fichier de blocs s'il n'est pas encore là.
+block-fid	888a3d4e	Value. Le descripteur du fichier qui contient les blocs, -1 s'il n'y en a pas.
+block-id	0e2a916d	Value. Le numéro du bloc qui est dans le tampon, -1 s'il n'y en a pas.
+buffer	2397b9a6	Comme `block`, sans lire le fichier : pour un bloc qu'on va écrire en entier.
+copy	5e674fa0	Copie un bloc dans un autre.
+default-use	8b4bb591	Mot différé lancé pour ouvrir le fichier de blocs par défaut, `blocks.fb`.
+editor	ea396d34	Vocabulaire de l'éditeur de blocs.
+empty-buffers	8a875d3b	Oublie les blocs en mémoire sans enregistrer leurs changements.
+flush	acf7593d	Enregistre les blocs changés (`save-buffers`), puis les oublie tous.
+list	0f8ba427	Montre le bloc n en 16 lignes de 64 caractères, et garde n dans `scr`.
+load	e2215337	Exécute le texte du bloc n.
+save-buffers	7450fc1d	Écrit dans le fichier de blocs ceux que `update` a marqués.
+scr	1156ab3c	Variable : le dernier bloc montré par `list`.
+thru	ca457ee7	Charge les blocs n1 à n2, l'un après l'autre.
+update	acbe5e79	Marque le dernier bloc utilisé comme changé, pour que `save-buffers` l'écrive.
+use	8bbdd060	Prend "name" comme fichier de blocs, par exemple USE /spiffs/foo
+### Boot and system	fb6c970a	### Démarrage et système
+#!	78a14248	Saute le reste de la ligne, pour qu'un script puisse commencer par `#! /usr/bin/env lugforth`. Immédiat.
+aft	c0319d5a	Mot de boucle d'eForth : dans `n for A aft B then C next`, A ne s'exécute qu'au premier tour, B à tous les autres, C à chaque tour.
+binary	cdaa0135	Passe en base 2.
+echo	b14821a5	Variable. Les caractères tapés sont affichés tant qu'elle est vraie.
+extend-line	7291aca2	l'entrée continue jusqu'au bout de la ligne suivante : faux à la fin du fichier
+extract	27f700b1	Écriture d'un nombre : détache le dernier chiffre de n.
+for	17b83182	Boucle comptée d'eForth : `n for ... next` exécute le corps n+1 fois, `r@` donne le compte, de n jusqu'à 0.
+fp0	460e37ea	Le pointeur de la pile des flottants au départ.
+help	eb89a1d9	help NOM : ce que le manuel dit de ce mot, ou la section de ce titre ; help topics : ses chapitres (lib/help.fs). Seul, pareil qu'`info`.
+hld	cd9526d1	Variable. La position dans le tampon où s'écrivent les nombres.
+info	cca5466b	Affiche la version, la révision et la date de construction, le dictionnaire libre, les piles et quelques conseils.
+k	855adffa	L'indice de la troisième boucle `do` englobante, après `i` et `j`.
+n.	320a02ff	Affiche un nombre sans espace après lui.
+next	15b15605	Termine une boucle `for`.
+octal	3745e9bf	Passe en base 8.
+parse-more	7edddabf	comme parse, mais sur autant de lignes d'un fichier qu'il en faut pour trouver ch
+parse-name-more	a4914ccf	le nom suivant, sur autant de lignes d'un fichier qu'il en faut : vide à la fin
+postpone,	1567b794	Compile un mot comme le ferait `postpone`.
+prompt	1c402ab1	Mot différé qui affiche l'invite.
+rp0	c439a565	Le pointeur de la pile de retour au départ.
+r~	622bf7fb	Chaîne brute terminée par `~`, sur plusieurs lignes au besoin : `r~ texte avec des \| barres ~`. Comme `r"` et `r\|`, elle ne demande aucun échappement.
+s>zt	d450257c	un s>z passager : here reste où il était, un mot de fichier ne déplace donc pas pad
+script-bye	7bf32b90	Termine un script : quitte le programme quand il venait d'un fichier, et ne fait rien à l'invite.
+sp0	90e25e7d	Le pointeur de la pile de données au départ.
+str	6d17ea58	Convertit un nombre signé en chaîne, dans la base courante.
+structures	30f8198a	Vocabulaire pour construire des structures comme en C.
+tib	1700b04a	L'adresse du tampon d'entrée du terminal.
+used	8f828dde	Le nombre d'octets utilisés du dictionnaire.
+### Desktop	c929df9f	### Bureau
+graphics	72c88e50	Interface graphique générique chargée à la demande (une fenêtre et un tampon d'image, sous X11 ou sur le web). Voir `common/graphics.fs`, `lib/x11_graphics.fs`.
+### Dictionary Images and Startup	eee56f0e	### Images du dictionnaire et démarrage
+remember	a7ddcb27	Enregistre un instantané dans le fichier par défaut (./myforth, ou /spiffs/myforth sur ESP32).
+reset	ad748fd3	Efface le nom de fichier par défaut.
+restore restore-name	f0c00045	Reprend un instantané dans un fichier.
+revive	362a05d7	Reprend l'instantané du fichier par défaut.
+save	c3675ac7	Enregistre dans un fichier un instantané du dictionnaire courant.
+startup:	c551d923	Enregistre un instantané dans le fichier par défaut, en faisant en sorte que "name" soit lancé au démarrage.
+### Dictionary entries	e57917a8	### Entrées du dictionnaire
+>flags	a2a684d3	L'octet de drapeaux d'une définition (le bit 0 est mis pour les mots immédiats).
+>flags&	d606b332	L'adresse de l'octet de drapeaux d'une définition.
+>link	b0c11a52	La définition qui précède celle-ci dans son vocabulaire.
+>link&	58e802b1	L'adresse du champ de lien d'une définition.
+>name	d4756530	Le nom d'une définition, en chaîne.
+>params	5ecac1bd	Le nombre de cellules de paramètres qu'une définition garde dans son en-tête.
+>size	5b2aaac0	La taille en octets de l'en-tête d'une définition : nom, drapeaux, lien et ses cellules de paramètres.
+### Files	d2a3710a	### Fichiers
+bin	f34e661e	La même façon d'ouvrir un fichier, pour des octets et non du texte : `r/o bin`.
+blocks-editor	28a953e2	Éditeur plein écran du bloc n du fichier choisi par use, comme dans `1 blocks-editor` ; avec une pile vide, le dernier bloc montré. `blocks-editor 1` marche aussi. Compilé à la première utilisation.
+close-dir	09caaad2	Ferme un dossier ouvert par `open-dir`.
+close-file	9c652700	Ferme un fichier ; ior vaut 0 quand tout s'est bien passé.
+create-file	ea42dc73	Crée le fichier nommé a n, vide, et l'ouvre.
+delete-file	3c5ace39	Supprime le fichier nommé a n.
+file-exists?	04ede442	Vrai si le fichier de ce nom peut être ouvert.
+file-position	b1a6d9d4	L'endroit de la prochaine lecture ou écriture, en caractères depuis le début (un double).
+file-size	62f67530	La taille d'un fichier ouvert (un double).
+included?	932563b4	Vrai si le fichier a déjà été inclus.
+needs	5889db70	Inclut un fichier, sauf s'il l'a déjà été.
+non-block	c3693f30	Met un fichier ou un socket ouvert en mode non bloquant.
+open-dir	a20ee5c0	Ouvre un dossier par son nom.
+open-file	09880751	Ouvre le fichier nommé a n ; fam est `r/o`, `w/o` ou `r/w`. ior vaut 0 quand tout s'est bien passé.
+r/o	306e6a24	Pour ouvrir un fichier en lecture seule.
+r/w	1df524f9	Pour ouvrir un fichier en lecture et en écriture.
+read-dir	909b3d6c	Le nom de l'entrée suivante d'un dossier ouvert, ou 0 à la fin.
+read-file	a4fa5174	Lit au plus n caractères vers a ; n2 dit combien sont venus, 0 à la fin du fichier.
+reposition-file	179466cb	La prochaine lecture ou écriture se fera à l'endroit ud.
+streams	55146db5	Vocabulaire des flux d'octets (tampons circulaires).
+visual	682a69c1	Éditeur visuel (plein écran) chargé à la demande.
+w/o	c8acbde9	Pour ouvrir un fichier en écriture seule.
+write-file	b176fbfa	Écrit les n caractères qui sont à a.
+### Floating-Point	7218b839	### Flottants
+#fs	0a5f7e3e	Écriture d'un flottant : ajoute ses chiffres (et un signe moins) au nombre en cours. Utilisé par `f.`.
+1/f	d1ed2a63	L'inverse d'un flottant, 1/r.
+afliteral	7fe6caf8	Compile un flottant comme littéral. Immédiat.
+f*	3aa3551f	Multiplie deux flottants.
+f+	8ac775ff	Additionne deux flottants.
+f-	0fe864f3	Soustrait : r1 - r2.
+f.s	4bb5d6c2	Affiche la pile des flottants.
+f/	83508ece	Divise : r1 / r2.
+f0<	9cbb4890	Vrai quand r est au-dessous de zéro.
+f0=	e0f96e85	Vrai quand r est nul.
+f<	5a4a1f85	Vrai quand r1 est plus petit que r2.
+f<=	11d59239	Vrai si r1 est plus petit que r2 ou égal.
+f<>	77ec4660	Vrai si r1 et r2 sont différents.
+f=	0c52df07	Vrai si r1 et r2 sont égaux.
+f>	18cf2bb0	Vrai si r1 est plus grand que r2.
+f>=	e6f510d2	Vrai si r1 est plus grand que r2 ou égal.
+f>s	c3b0df50	Le flottant en entier ; ce qui suit la virgule est perdu.
+fconstant	94c55a0e	Crée une constante qui contient un flottant : `3.14e fconstant about-pi`.
+fdrop	c2a00f76	Retire le flottant du sommet.
+fdup	b2379a94	Copie le flottant du sommet.
+fliteral	ed434082	Dans une définition : compile comme un nombre le flottant qui est sur la pile.
+fnip	6be5b286	Retire le flottant qui est sous le sommet de la pile des flottants.
+fover	4c1c8456	Copie le deuxième flottant au sommet.
+fp!	1f07dbc6	Fixe le pointeur de la pile des flottants.
+fp@	c2cc0dec	Le pointeur de la pile des flottants.
+fsqrt	f56a702c	La racine carrée.
+fswap	b71a6209	Échange les deux flottants du sommet.
+fvariable	ba9f2aee	Crée une variable qui contient un flottant, lue par `f@` et écrite par `f!`.
+pi	fbd911e7	La constante pi.
+s>f	97e6023a	L'entier en flottant.
+sf!	7d9a2da8	Range un flottant sur 4 octets (simple précision).
+sf,	3319bae5	Ajoute un flottant au dictionnaire.
+sf@	5f04affb	Lit un flottant de 4 octets (simple précision).
+sfloat	05482252	Constante, la taille en octets d'un flottant (simple précision).
+sfloat+	899828fd	L'adresse suivante dans un tableau de flottants de 4 octets.
+sfloats	9ee7dc99	La taille de n flottants de 4 octets.
+### Interpret Time Conditions	46d55a65	### Conditions à l'interprétation
+[else]	f3b3eb61	L'autre branche de `[if]`.
+[if]	4213cb9e	Ne lit la suite que si f est vrai, sinon saute à `[else]` ou à `[then]`. Marche aussi hors d'une définition, pour choisir ce qui est compilé.
+[then]	833c5044	Termine `[if]`.
+banner-off	e1bbd59a	Un script lancé depuis la ligne de commande l'appelle : aucune bannière (version, logo, conseil) n'est affichée après lui, seulement l'invite.
+defined?	02f7c87a	Dit si un mot existe (marche aussi à la compilation).
+### Linux Opcodes	7610cbc2	### Appels de Linux
+dlsym	4b46704a	Le `dlsym` du C : l'adresse d'un symbole dans une bibliothèque partagée, ou parmi les symboles du programme quand le module vaut 0.
+### Locals	47e2e5b6	### Variables locales
++to	d1d481bc	Ajoute n à une `value` ou à une locale : `1 +to count`.
+{	3c825a4b	Déclare des locales : `{ a b -- c }`. Les valeurs sont prises sur la pile ; ce qui suit `--` n'est qu'un commentaire.
+### Null Terminated Strings	29c73fac	### Chaînes terminées par zéro
+s>z	2ad5bba5	Convertit une chaîne avec longueur en chaîne terminée par zéro (la copie sur le tas)
+z"	0e8a0e00	Crée sur le tas une chaîne terminée par zéro
+z>s	2347ec8d	Convertit une chaîne terminée par zéro en chaîne avec longueur
+### Primitives	21c0751c	### Mots primitifs
+-rot	361e76fb	L'inverse de `rot`.
+3dup	1e5204ec	Copie les trois cellules du sommet.
+4*	baa05610	Multiplie par 4.
+4/	03d3e9df	Divise par 4 par un décalage arithmétique.
+<=	366465bd	Vrai si a est plus petit que b ou égal.
+>=	bed70b2a	Vrai si a est plus grand que b ou égal.
+arshift	46f5f480	Décale n de u bits vers la droite, en gardant le signe.
+cell	e39956ce	La taille d'une cellule en octets.
+cell/	51688719	Divise une taille en octets par celle d'une cellule.
+context	9de6d0b4	L'adresse du sommet de l'ordre de recherche.
+current	d643965d	L'adresse de la variable qui dit dans quel vocabulaire vont les définitions.
+l!	1cb2660f	Range les 32 bits de poids faible de n à l'adresse a.
+latestxt	82c0d78c	Le jeton d'exécution du dernier mot défini.
+nl	0530d6a1	Le caractère de nouvelle ligne, 10.
+rp!	ef362816	Fixe le pointeur de la pile de retour.
+rp@	34502a16	Le pointeur de la pile de retour.
+sl@	15c972c1	Lit un nombre signé de 32 bits.
+sp!	b31accf3	Fixe le pointeur de la pile de données.
+sp@	75b02f9c	Le pointeur de la pile de données.
+sw@	341edcfa	Lit un nombre signé de 16 bits.
+u/mod	d388fd1c	Division non signée, avec le reste.
+ul@	5ecdae5f	Lit un nombre non signé de 32 bits.
+uw@	7f1a0064	Lit un nombre non signé de 16 bits.
+w!	f245679b	Range les 16 bits de poids faible de n à l'adresse a.
+### Raw Strings	7ce3bd36	### Chaînes brutes
+r"	eddd3f58	Crée une chaîne temporaire, avec sa longueur
+r\|	aa4aa773	Crée une chaîne temporaire, avec sa longueur, terminée par \|
+### Shell Utilities	1e532e44	### Commandes de fichiers
+cat	5e0904e6	Affiche le contenu du fichier "path".
+cd	dc175685	Va dans le dossier "path".
+cp	d5fd55ba	Copie le fichier "src" vers "dst".
+ls	5a749919	Énumère les fichiers et les dossiers de "path".
+mkdir	2643a358	Crée le dossier "path".
+mv	f7d3c083	Renomme le fichier "src" en "dst".
+pwd	57a45f4b	Affiche le dossier courant.
+rm	aa9eedc6	Supprime le fichier "path".
+rmdir	0f84fb9c	Supprime le dossier "path".
+touch	5e0c4fca	Crée le fichier "path" s'il n'existe pas.
+### System	3bfb87f4	### Système
+ms	0eaab259	Attend au moins n millisecondes.
+ms-ticks	fafe4a68	Le temps écoulé depuis le départ, en millisecondes.
+terminate	7e114e0d	Appelle l'exit du système.
+### Tasks	84ce54c4	### Tâches
+pause	ff7c8f67	Laisse la main aux autres tâches.
+pause?	d6828da8	Vrai si une autre tâche attend de tourner.
+start-task	a68bfc5b	Active une tâche.
+task	41378562	Crée une tâche qui exécute xt, avec une pile de données de taille dsz et une pile de retour de taille rsz.
+tasks	d5798654	Vocabulaire des tâches coopératives.
+### Terminal colors	76f86d72	### Couleurs du terminal
+ansi	c59ee9b4	Vocabulaire des séquences d'échappement du terminal : couleurs, curseur, écran.
+bg	f235a9bc	Fixe la couleur de fond du terminal, 0 à 255 (séquence d'échappement ANSI).
+fg	97aa398f	Fixe la couleur du texte du terminal, 0 à 255 (séquence d'échappement ANSI).
+normal	c2ad7fc9	Remet les couleurs et les attributs du terminal par défaut.
+set-title	773b9453	Fixe le titre de la fenêtre du terminal.
+### Utilities	a974b2cf	### Utilitaires
+assert	4d378384	Pour les tests : lance une erreur si le drapeau est faux. Voir `common/testing.fs`.
+dump	aca78f52	Montre n octets de la mémoire, en hexadécimal et en caractères.
+dump-file	de4efeef	Écrit le contenu d'un fichier ; lance une erreur si cela échoue.
+remaining	1e607599	Les octets qui restent dans le tas de Forth.
+see	5af7bb6f	Montre le source d'un mot, reconstitué à partir de ce qui a été compilé.
+startswith?	3c99e1a7	Vrai si la première chaîne commence par la deuxième.
+str=	5901a83e	Vrai si les deux chaînes sont égales.
+### Vocabularies	88619f07	### Vocabulaires
+also	c9998da6	Copie le premier vocabulaire de l'ordre de recherche, pour que le prochain nommé prenne la place de la copie : `also gfx`.
+definitions	b5111d37	Les nouveaux mots vont dans le vocabulaire cherché en premier.
+forth	fec2631f	Met le vocabulaire `forth` en tête de l'ordre de recherche.
+internals	8031873a	Vocabulaire des rouages du système.
+only	6e01da69	Réduit l'ordre de recherche au minimum.
+order	a80e73a9	Montre les vocabulaires où l'on cherche, et celui où vont les nouveaux mots.
+previous	9bf35c72	Retire le premier vocabulaire de l'ordre de recherche.
+recognizers	9a81b682	Vocabulaire des recognizers, qui décident quoi faire d'un mot qui n'est pas trouvé.
+sealed	e36335d6	Coupe la chaîne du dernier vocabulaire défini
+transfer	ff292dbe	Déplace un mot de son dictionnaire vers le vocabulaire courant ; utile pour « cacher » des mots intégrés
+transfer{	1ab6804c	Commence une liste de noms à copier dans le vocabulaire courant, terminée par `}transfer` : `transfer{ dup drop }transfer`.
+vlist	73acab42	Énumère les mots du vocabulaire de contexte (sans suivre la chaîne)
+vocabulary	5a751d4e	Crée un vocabulaire dont le parent est le vocabulaire courant
+with-layers	568c6e1a	Exécute xt avec toutes les couches, puis les retire si elles ne l'étaient pas et si xt n'a pas dit `layers-all` ou `layers-base` : ce que font `include` et les chargeurs. `execute` là où il n'y a pas de couches.
+words	52f022f7	Énumère les mots qu'on peut trouver.
+}transfer	a66a1684	Termine une liste `transfer{`.
+### µEforth Internals	50db4e66	### Rouages d'µEforth
+create	8084291f	Crée un mot qui donne l'adresse de la mémoire qui le suit : `create table 1 , 2 , 3 ,`. Voir `does>`.
+find	92774d29	Cherche le mot dont le nom (avec sa longueur) est à a : 1 pour un mot immédiat, -1 pour un autre, 0 s'il n'y en a pas.
+parse	35fb1225	Le texte de l'entrée jusqu'au caractère c.
+### Standard words	39c9742c	### Mots standard
+!	84226366	Range x dans la cellule à a : `5 count !`.
+#	611ce7c8	Entre `<#` et `#>` : ajoute le chiffre suivant, en partant de la droite.
+#>	cec9fc62	Termine l'écriture d'un nombre commencée par `<#`, et donne son texte.
+#s	1062fec5	Entre `<#` et `#>` : ajoute tous les chiffres qui restent, au moins un.
+#tib	71906b20	Variable : le nombre de caractères de la ligne d'entrée (ancien nom, voir `source`).
+'	a4bbb2e8	Le jeton d'exécution d'un mot, que `execute` exécute. Dans une définition, prendre `[']`.
+(	e03706ee	Un commentaire, jusqu'à la parenthèse fermante.
+(local)	c4458ab1	Crée une variable locale ; `{:` est la façon de l'écrire.
+*	6d4e4e01	Multiplie.
+*/	d1951521	n1 * n2 / n3, avec un produit deux fois plus large pour qu'il ne déborde pas : `200 15 100 */` donne 30.
+*/mod	d4ebcb46	Comme `*/`, avec le reste en plus.
++	80efa2b6	Additionne.
++!	486ac714	Ajoute n à la cellule à a : `1 count +!`.
++loop	b45edde4	Termine `do` avec un pas de n : `10 0 do i . 2 +loop` affiche 0 2 4 6 8.
+,	313ca817	Ajoute à la fin du dictionnaire une cellule qui contient x.
+-	31c01a83	Soustrait : n1 - n2.
+-trailing	12b772e7	Le même texte sans les espaces de la fin.
+.	af6ed854	Affiche un nombre et un espace.
+."	f5998916	Dans une définition : affiche le texte, jusqu'au guillemet fermant, quand le mot s'exécute.
+.(	b42da8ff	Affiche le texte tout de suite, même pendant la compilation.
+.r	d5298ba1	Affiche un nombre à droite d'un champ de cette largeur.
+.s	eb7636e0	Montre toute la pile sans la changer, le sommet à droite.
+/	c564c33b	Divise, arrondi vers le bas : `-7 2 /` donne -4.
+/mod	ab15bcf2	Le reste et le quotient.
+/string	d713f27f	Le texte sans ses k premiers caractères.
+0<	ddbea5c6	Vrai quand n est au-dessous de zéro.
+0<>	c5264067	Vrai quand n n'est pas nul.
+0=	941889e4	Vrai quand n est nul ; retourne un drapeau.
+0>	0cb8439c	Vrai quand n est au-dessus de zéro.
+1+	ad9f0664	Ajoute un.
+1-	12af9719	Enlève un.
+2!	9657895e	Range deux cellules, x2 en premier.
+2*	ee49b8fc	Deux fois n (un décalage vers la gauche).
+2/	644b84db	La moitié de n, arrondie vers le bas (un décalage vers la droite qui garde le signe).
+2>r	b5b6dbeb	Déplace deux cellules vers la pile de retour.
+2@	9f460b8c	Lit deux cellules ; x2 est celle qui est à a.
+2constant	b6061334	Crée une constante de deux cellules.
+2drop	9786d924	Retire deux cellules.
+2dup	423ad743	Copie les deux cellules du sommet.
+2literal	e223f88b	Dans une définition : compile les deux cellules comme des nombres.
+2over	a33ccc89	Copie la deuxième paire au sommet.
+2r>	2440326b	Reprend deux cellules de la pile de retour.
+2r@	b50834b8	Copie deux cellules de la pile de retour.
+2rot	7a626229	Amène la troisième paire au sommet.
+2swap	e4db9e3a	Échange les deux paires du sommet.
+2value	1adefb96	Une valeur de deux cellules, changée par `to`.
+2variable	a68960d8	Une variable de deux cellules, pour `2@` et `2!`.
+:	4c0d6b28	Commence la définition d'un mot : `: square dup * ;`.
+:noname	36251190	Commence un mot sans nom ; son jeton d'exécution reste sur la pile.
+;	1aff991b	Termine une définition.
+<	0363bad0	Vrai quand n1 est plus petit que n2.
+<#	922dcffa	Commence l'écriture d'un nombre, chiffre par chiffre depuis la droite, terminée par `#>` : `0 <# # # #>`.
+<>	3fd7f12e	Vrai quand les deux sont différents.
+=	2e4b9867	Vrai quand les deux sont pareils.
+>	ad64cec7	Vrai quand n1 est plus grand que n2.
+>body	a2fa44f6	L'adresse des données d'un mot créé par `create`.
+>in	41a75ba8	Variable : jusqu'où la ligne d'entrée a été lue.
+>number	44b56f59	Lit des chiffres dans la `base` courante et les ajoute à ud1 ; s'arrête au premier caractère qui n'en est pas un.
+>r	7eaf104d	Déplace la cellule du sommet vers la pile de retour. La reprendre par `r>` avant la fin du mot.
+?	9560892e	Affiche la cellule qui est à a.
+?do	7d6450d1	Comme `do`, mais la boucle ne s'exécute pas du tout quand la limite et le départ sont égaux.
+?dup	c5e1af83	Copie la cellule du sommet seulement si elle n'est pas nulle ; pratique avant `if`.
+@	9acaf227	Lit la cellule qui est à a.
+[	e43148da	Dans une définition : ce qui suit s'exécute tout de suite, jusqu'à `]`.
+[']	a37af6b7	Dans une définition : le jeton d'exécution du mot, comme un nombre.
+[char]	24efaf68	Dans une définition : le code du caractère suivant, comme un nombre.
+[compile]	6582b1c9	Compile un mot immédiat au lieu de l'exécuter (ancien, voir `postpone`).
+\	99f4ce4c	Un commentaire, jusqu'à la fin de la ligne.
+]	d9b11f45	Revient à la compilation après `[`.
+abort	bc593e83	Vide les piles et revient à l'invite.
+abort"	90d96b4f	Dans une définition : quand f est vrai, affiche le texte et abandonne.
+abs	a3835042	La valeur sans son signe.
+accept	0aa17aa5	Lit au clavier une ligne de n caractères au plus, vers a ; n2 dit combien sont venus.
+action-of	886924ee	Le mot qu'un mot `defer` exécute en ce moment.
+again	d3c8c7b8	Termine une boucle `begin` qui ne s'arrête jamais d'elle-même.
+ahead	12856f1a	Un saut en avant jusqu'à `then`, toujours pris ; pour qui construit des mots de contrôle.
+align	e591d60d	Avance la fin du dictionnaire à une adresse où une cellule peut se mettre.
+aligned	85610d62	La première adresse à partir de a où une cellule peut se mettre.
+allocate	07402848	Demande n octets de mémoire au système ; ior vaut 0 quand ils sont donnés. Voir `free`.
+allot	a7cd39d2	Réserve n octets à la fin du dictionnaire : `create buf 100 allot`.
+and	9326f698	Les bits mis dans les deux ; aussi le « et » entre deux drapeaux.
+at-xy	ceb0ff1f	Place le curseur du terminal à la colonne x, ligne y.
+base	d1421ad2	Variable : la base dans laquelle les nombres sont lus et affichés (10 par défaut).
+begin	8d240fe2	Commence une boucle terminée par `until`, `again`, ou `while` et `repeat`.
+bl	a5570b89	Le code de l'espace, 32.
+blank	307ac1b2	Remplit n caractères d'espaces.
+blk	c61852dc	Variable : le bloc en cours de lecture, 0 quand ce n'est pas un bloc.
+buffer:	dae91af5	Crée un mot qui donne l'adresse de n octets réservés pour lui.
+bye	3305219f	Quitte Lugforth.
+c!	a6d68006	Range un octet à a.
+c"	cdab6c4d	Dans une définition : le texte précédé de sa longueur (dans le premier octet).
+c,	5c97e968	Ajoute un octet à la fin du dictionnaire.
+c@	8c559f6d	Lit un octet à a.
+case	403b9bed	Commence un choix selon une valeur : `case 1 of ... endof 2 of ... endof ... endcase`.
+catch	09c3e0ab	Exécute xt. Donne 0 si tout s'est bien fini, sinon le nombre donné à `throw`, les piles revenues à leur profondeur.
+cell+	48b19f38	L'adresse de la cellule suivante.
+cells	70a4d61a	La taille de n cellules en octets (8 chacune sur une machine 64 bits).
+char	2122ec15	Le code du caractère suivant. Dans une définition, prendre `[char]`.
+char+	58c52c08	L'adresse du caractère suivant.
+chars	ecfe3897	La taille de n caractères : n.
+cmove	18781097	Copie n octets de a1 vers a2, le plus bas en premier.
+cmove>	c75d9c62	Copie n octets de a1 vers a2, le plus haut en premier : pour un déplacement vers le haut qui se recouvre.
+compare	591ba05e	Compare deux textes : 0 s'ils sont pareils, -1 si le premier vient avant, 1 s'il vient après.
+compile,	10b8d881	Ajoute le mot à la définition en cours.
+constant	b2d8ca6a	Crée un mot qui donne x : `7 constant days`.
+count	a3f08315	Le texte d'une chaîne précédée de sa longueur (dans le premier octet).
+cr	3643b531	Va à la ligne.
+d+	df315474	Additionne deux doubles (des nombres de deux cellules).
+d-	866ef6e9	Soustrait deux doubles.
+d.	6a110d97	Affiche un double et un espace.
+d.r	70428e80	Affiche un double à droite d'un champ de cette largeur.
+d0<	0b3befe8	Vrai quand le double est au-dessous de zéro.
+d0=	0895140d	Vrai quand le double est nul.
+d2*	f5591e41	Deux fois un double.
+d2/	9979dae8	La moitié d'un double.
+d<	78625dbf	Vrai quand le double d1 est plus petit que d2.
+d=	7f1f2790	Vrai quand les deux doubles sont pareils.
+d>f	aa35dc63	Le double en flottant.
+d>s	fd8a99a2	Le double en une cellule.
+dabs	9e1ad341	Le double sans son signe.
+decimal	0a658ba3	Les nombres sont lus et affichés en base 10.
+defer	bfe1ae46	Crée un mot dont l'action est donnée plus tard par `is` : un nom à appeler avant sa définition, ou à changer.
+defer!	9fc83108	Donne l'action xt1 au mot différé xt2.
+defer@	82e98f0a	L'action du mot différé xt1.
+depth	cedcc7f1	Le nombre de cellules qui étaient sur la pile.
+df!	399bdabb	Range un flottant sur 8 octets (double précision).
+df@	1b0558e8	Lit un flottant de 8 octets (double précision).
+dfalign	ec1479c3	Avance la fin du dictionnaire à une adresse où un flottant de 8 octets peut se mettre.
+dfaligned	5833687f	La première adresse à partir de a où un flottant de 8 octets peut se mettre.
+dfloat+	a36db9d0	L'adresse suivante dans un tableau de flottants de 8 octets.
+dfloats	c948c9d6	La taille de n flottants de 8 octets.
+dmax	d0399b2d	Le plus grand de deux doubles.
+dmin	287dbd62	Le plus petit de deux doubles.
+dnegate	b2bc8f3c	Le double avec l'autre signe.
+do	c7060db7	Commence une boucle qui compte du départ jusqu'à la limite, non comprise ; `i` est le compte : `5 0 do i . loop` affiche 0 1 2 3 4. S'exécute au moins une fois, voir `?do`.
+does>	18831116	Dans un mot qui utilise `create` : ce qui suit est ce que feront les mots qu'il crée, avec l'adresse de leurs données sur la pile.
+drop	f12419b0	Retire la cellule du sommet.
+du<	06408b56	Comme `d<`, pour des doubles sans signe.
+dup	6e517af1	Copie la cellule du sommet : `: square dup * ;`.
+else	314c8996	L'autre branche de `if`.
+emit	59da41d3	Affiche le caractère de code c.
+endcase	2f871f6e	Termine `case` ; retire la valeur quand aucun `of` ne convenait.
+endof	2d9763a0	Termine la branche d'un `of` ; continue après `endcase`.
+environment?	3953532d	Demande ce que ce Forth sait faire, par le nom d'une possibilité ou d'une limite de la norme.
+erase	fdea49f4	Remplit n octets de zéros.
+evaluate	af778db2	Exécute un texte comme s'il était tapé.
+execute	8779c15b	Exécute le mot de ce jeton d'exécution (voir `'`).
+exit	8fa2d571	Quitte le mot tout de suite. Dans un `do`, mettre `unloop` avant.
+f!	084c3f7d	Range un flottant.
+f**	4343c272	r1 à la puissance r2.
+f.	2fe76963	Affiche un flottant, avec le nombre de chiffres de `precision`.
+f>d	15f3a895	Le flottant en entier double.
+f@	24317e92	Lit un flottant.
+fabs	41ae7e03	Le flottant sans son signe.
+facos	48e192d4	L'angle, en radians, dont le cosinus est r1.
+facosh	3766aa88	L'inverse de `fcosh`.
+falign	b263eb47	Avance la fin du dictionnaire à une adresse où un flottant peut se mettre.
+faligned	6f0e6755	La première adresse à partir de a où un flottant peut se mettre.
+falog	69624dd1	10 à la puissance r1.
+false	9d794851	Le drapeau faux, 0.
+fasin	11b8e742	L'angle, en radians, dont le sinus est r1.
+fasinh	1983d2f1	L'inverse de `fsinh`.
+fatan	cf4c8e61	L'angle, en radians, dont la tangente est r1.
+fatan2	7144167e	L'angle du point x y vu de l'origine, en radians.
+fatanh	34f6a988	L'inverse de `ftanh`.
+fcos	5a57194f	Le cosinus d'un angle en radians.
+fcosh	41deba3c	Le cosinus hyperbolique.
+fdepth	3de1ce67	Le nombre de flottants sur la pile des flottants.
+fe.	dce62a9a	Affiche un flottant avec un exposant multiple de 3.
+fexp	4681cb2a	e à la puissance r1.
+fexpm1	e7402b4a	e à la puissance r1, moins 1.
+ffield:	95b30b56	Ajoute à une structure un champ pour un flottant.
+file-status	af4663b0	ior vaut 0 quand le fichier nommé a n est là.
+fill	66b19d7c	Remplit n octets de c.
+fln	77533397	Le logarithme naturel.
+flnp1	a157ad5e	Le logarithme naturel de r1 + 1.
+float+	17861127	L'adresse suivante dans un tableau de flottants.
+floats	7e76f4ec	La taille de n flottants en octets.
+flog	749c76f8	Le logarithme en base 10.
+floor	236c8424	Le nombre entier juste au-dessous de r1, ou r1.
+flush-file	03251516	Fait écrire maintenant par le système ce qui a été donné à `write-file`.
+fm/mod	3d60fe94	Divise un double par une cellule, arrondi vers le bas.
+fmax	647e83f1	Le plus grand de deux flottants.
+fmin	42f6a52c	Le plus petit de deux flottants.
+fnegate	1607637c	Le flottant avec l'autre signe.
+forget	564cb76d	Retire le mot et tous ceux qui ont été définis après lui. Voir `marker`.
+free	eb714225	Rend la mémoire prise par `allocate`.
+frot	9a137910	Amène le troisième flottant au sommet.
+fround	ea4faead	Le nombre entier le plus proche.
+fs.	20aaff24	Affiche un flottant avec un exposant : 1.5E3.
+fsin	fbd8e9aa	Le sinus d'un angle en radians.
+fsincos	03518b50	Le sinus et le cosinus d'un angle en radians.
+fsinh	4e1bc180	Le sinus hyperbolique.
+ftan	c4961371	La tangente d'un angle en radians.
+ftanh	9cc3710a	La tangente hyperbolique.
+f~	64bdf5a6	Vrai quand r1 et r2 diffèrent de moins de r3 ; r3 = 0 : les mêmes bits ; r3 au-dessous de zéro : par rapport à leur taille.
+get-current	7b560073	La liste de mots où vont les nouveaux mots.
+get-order	741d0343	Les listes de mots où l'on cherche, wid1 en premier, et leur nombre.
+here	eaeca476	La fin du dictionnaire, là où `,` et `allot` ajoutent.
+hex	5c3f2c25	Les nombres sont lus et affichés en base 16.
+hold	f69ecb77	Entre `<#` et `#>` : ajoute le caractère c.
+holds	158d1e63	Entre `<#` et `#>` : ajoute un texte.
+i	d894b617	Le compte de la boucle `do` en cours.
+if	ef896fe1	Exécute ce qui suit quand f n'est pas nul, jusqu'à `else` ou `then` : `if ... else ... then`.
+immediate	e66a32ae	Le dernier mot défini s'exécute même dans une définition.
+include	6f423feb	Lit un fichier comme s'il était tapé.
+include-file	ea244a29	Comme `include`, pour un fichier ouvert.
+included	d0628f80	Comme `include`, pour le fichier nommé a n.
+invert	d0f97f95	Retourne chaque bit.
+is	81e51375	Donne son action à un mot `defer` : `' dup is action`.
+j	19801ae1	Le compte de la boucle `do` qui entoure celle en cours.
+key	453c681b	Attend une touche et donne son code.
+key?	dd5a5b48	Vrai quand une touche a été pressée ; `key` n'attendra pas.
+leave	e619c4ed	Quitte la boucle `do` tout de suite.
+literal	522581fb	Dans une définition : compile x comme un nombre : `[ 60 60 * ] literal`.
+locals\|	b6e9d8cf	Des variables locales, le premier nom prend le sommet de la pile (ancien, voir `{:`).
+loop	009e6243	Termine `do`, avec un pas de 1.
+lshift	eae39ffd	Décale les bits de u places vers la gauche.
+m*	c365c762	Multiplie deux cellules, en un double.
+m*/	c107b665	d * n1 / n2, avec un produit de trois cellules.
+m+	7e42252a	Ajoute une cellule à un double.
+marker	222711d4	Crée un mot qui, exécuté, se retire avec tout ce qui a été défini après lui.
+max	a840f51e	Le plus grand des deux.
+min	0e1b442c	Le plus petit des deux.
+mod	2c482006	Le reste de n1 / n2, avec le signe de n2.
+move	ddda02f0	Copie n octets de a1 vers a2, juste même s'ils se recouvrent.
+name>string	b2e2eb10	Le nom d'un mot.
+negate	64ef3bb5	Le nombre avec l'autre signe.
+nip	1967aab3	Retire la deuxième cellule.
+of	65a813bc	Dans un `case` : exécute ce qui suit, jusqu'à `endof`, quand les deux sont pareils.
+or	2cc967ff	Les bits mis dans l'un ou l'autre ; aussi le « ou » entre deux drapeaux.
+over	2cede781	Copie la deuxième cellule au sommet.
+pad	515d76a0	Une place pour un texte de passage ; elle se déplace avec `here`.
+page	abc9ad69	Efface l'écran.
+parse-name	10bfc686	Le mot suivant de l'entrée, sans les espaces autour.
+pick	fb810812	Copie la cellule qui est u places sous le sommet : `0 pick` est `dup`.
+postpone	aa35b297	Dans une définition : le mot sera compilé quand la définition s'exécutera ; pour écrire des mots qui compilent.
+precision	58883e83	Le nombre de chiffres que `f.` montre après la virgule.
+quit	c0f413b2	Revient à l'invite sans message ; la pile est gardée.
+r>	3e190ee7	Reprend une cellule de la pile de retour.
+r@	240379e4	Copie le sommet de la pile de retour.
+read-line	65e6af48	Lit vers a une ligne de n caractères au plus ; f est faux à la fin du fichier.
+recurse	9b6ea8b2	Appelle le mot en cours de définition.
+refill	3c92d64e	Lit la ligne suivante de l'entrée ; faux quand il n'y en a plus.
+rename-file	a04e8bc6	Donne au fichier a1 n1 le nom a2 n2.
+repeat	94cdf185	Termine `begin ... while` : retourne à `begin`.
+replaces	0f127230	Dans les textes donnés à `substitute`, %nom% (a2 n2) devient a1 n1.
+represent	d27df7d6	Les n premiers chiffres d'un flottant à a, son exposant, son signe, et s'il est un nombre.
+required	335f367a	Comme `included`, seulement la première fois pour un fichier.
+resize	bb5d847b	Change la taille d'une mémoire prise par `allocate` ; elle peut se déplacer.
+resize-file	b5fce2f9	Change la taille d'un fichier ouvert.
+restore-input	fcbcfd28	Revient à l'endroit de l'entrée gardé par `save-input` ; faux quand tout s'est bien passé.
+roll	907685be	Amène au sommet la cellule qui est u places sous lui : `2 roll` est `rot`.
+rot	f5b34921	Amène la troisième cellule au sommet.
+rshift	937e78be	Décale les bits de u places vers la droite ; des zéros entrent.
+s"	431d2922	Un texte : son adresse et sa longueur : `s" hello" type`.
+s>d	ad4e370a	La cellule en double.
+s\"	82527806	Comme `s"`, avec des codes tels que `\n` (nouvelle ligne), `\t` (tabulation) et `\"`.
+save-input	67b27401	Décrit l'endroit atteint dans l'entrée, pour `restore-input`.
+search	4b74e41f	Cherche le texte a2 n2 dans a1 n1 ; s'il est trouvé, a3 n3 est ce qui reste à partir de là.
+search-wordlist	e2bbd42b	Cherche un mot dans une seule liste : 1 immédiat, -1 non.
+set-current	cf4ff3f9	Les nouveaux mots vont dans cette liste de mots.
+set-order	745815a8	Fixe les listes de mots où l'on cherche, wid1 en premier.
+set-precision	6660e035	Le nombre de chiffres que `f.` montrera après la virgule.
+sfalign	9ce2907b	Avance la fin du dictionnaire à une adresse où un flottant de 4 octets peut se mettre.
+sfaligned	b04d1b87	La première adresse à partir de a où un flottant de 4 octets peut se mettre.
+sign	3dbd9cc5	Entre `<#` et `#>` : ajoute un signe moins quand n est au-dessous de zéro.
+sliteral	a4c2775c	Dans une définition : compile le texte, redonné quand le mot s'exécute.
+sm/rem	4d2132ab	Divise un double par une cellule, arrondi vers zéro.
+source	b037a146	L'entrée en cours de lecture, une ligne entière.
+source-id	5751630b	D'où vient l'entrée : 0 le clavier, -1 `evaluate`, sinon un fichier.
+space	66bee7a8	Affiche un espace.
+spaces	06139bb7	Affiche n espaces.
+state	1b51a313	Variable : non nulle pendant qu'une définition est compilée.
+substitute	3556b5f4	Copie a1 n1 vers a2 en remplaçant ses %noms% (voir `replaces`) ; n dit combien l'ont été.
+swap	b57f3687	Échange les deux cellules du sommet.
+synonym	dd32e0b4	Donne un second nom à un mot.
+then	ab58815b	Termine `if`.
+throw	59f660e5	Ne fait rien quand n vaut 0 ; sinon revient au dernier `catch`, qui donne n.
+to	3eba9b89	Change une `value` ou une variable locale : `5 to speed`.
+true	21b300ee	Le drapeau vrai, -1 : tous les bits mis.
+tuck	3099762b	Copie la cellule du sommet sous la deuxième.
+type	952bed1e	Affiche un texte.
+u.	9777b47c	Affiche un nombre sans signe, et un espace.
+u.r	37fc1614	Affiche un nombre sans signe à droite d'un champ de cette largeur.
+u<	15bbca73	Comme `<`, pour des nombres sans signe ; aussi pour des adresses.
+u>	98aa7a5d	Comme `>`, pour des nombres sans signe.
+um*	a8f47cbc	Multiplie deux cellules sans signe, en un double.
+um/mod	391b2af9	Divise un double par une cellule, le tout sans signe.
+unescape	a79ac9a4	Copie un texte en doublant chaque %, pour que `substitute` le laisse tel quel.
+unloop	df6ac911	Retire le compte de la boucle `do`, avant `exit`.
+until	802434d6	Termine `begin` : y retourne jusqu'à ce que f soit vrai.
+unused	455a1966	Les octets qui restent dans le dictionnaire.
+value	5c7ddb25	Crée un mot qui donne x et peut être changé par `to`.
+variable	88b9a156	Crée un mot qui donne l'adresse d'une cellule, lue par `@` et écrite par `!`.
+while	cac03650	Dans `begin ... while ... repeat` : continue quand f est vrai, sinon quitte la boucle.
+within	dade1a2f	Vrai quand low <= n < high.
+word	5214069f	Le texte suivant de l'entrée jusqu'au caractère c, précédé de sa longueur (voir `parse-name`).
+wordlist	b953af5e	Crée une liste de mots, nouvelle et vide.
+write-line	9fb0597e	Écrit le texte et une nouvelle ligne.
+xor	581dad25	Les bits mis dans un seul des deux.
+{:	8e5696f4	Des variables locales : `{: a b \| c -- :}` prend deux cellules de la pile, b le sommet, et c commence à 0.
+### Other	0dce0473	### Autres
+2+	cdba2ccb	Ajoute 2 à un nombre.
+2-	8fb5b99e	Enlève 2 à un nombre.
+>float	89e32a8d	Le texte standard d'un flottant (12.6.1.0558) : [signe] chiffres [. chiffres0] ou [signe] . chiffres, puis un exposant facultatif : e E d D, ou un signe seul, puis chiffres0. Un texte fait de blancs vaut 0 ; tout autre blanc fait que ce n'est pas un flottant.
+>name-length	624899dc	La longueur en octets du nom d'une définition.
+[defined]	c12681bf	Vrai quand le mot suivant est dans le dictionnaire. Sert surtout avec [if] : [defined] foo [if] ... [then]. Comme le veut la norme, le drapeau reste sur la pile dans tous les états : dans une définition, il est pour un [if] (ou [ [defined] foo ] literal).
+[undefined]	3e4cf6cc	Vrai quand le mot suivant n'est pas dans le dictionnaire : l'inverse de [defined].
+alpha	ef43cab7	Fixe l'opacité de la couleur de dessin, 0 à 255 (après `color`, qui la remet au maximum).
+anew	9c46dc87	Comme marker, mais oublie d'abord le mot de ce nom et tout ce qui le suit s'il existe : un fichier peut ainsi être rechargé sans empiler ses mots.
+apps	5e583c1f	La couche des programmes chargés quand on les appelle, `ed writhdeck gfx x11 visual asm lib-needs`... (vocabulaire) : `also apps` l'ajoute.
+box	26331348	Remplit un rectangle. À l'invite du web, ouvre d'abord la zone de dessin.
+call	c1e0c476	Appelle une fonction étrangère. Utilisé par `sofunc`, `sysfunc` (POSIX) et `JSWORD:` (web).
+cell-	71c0b8e5	L'adresse de la cellule précédente : a moins la taille d'une cellule (8 octets).
+circle	51bf1310	Trace le contour d'un cercle.
+cls	9a4b18cc	Efface la zone de dessin en noir.
+color	b378550b	Fixe la couleur de dessin : `red color`, `$ff8000 color`.
+colors	a515ce0f	Version web : affiche les 256 couleurs du terminal, pour voir ce que donnent `fg` et `bg`.
+console-colors	a286f013	Fixe les couleurs du texte et du fond de la fenêtre console ou de la page web, comme `SCREEN 7,4` sur un Thomson TO7 : de 0 à 15, les couleurs de `ink` ; un autre nombre est `$rrggbb` ; -1 garde la couleur.
+d>	b3a38e1c	Vrai quand le double signé d1 est plus grand que d2.
+default-key	9b888b1a	L'entrée standard `key` de la plateforme, ce que fait `key` par défaut.
+default-type	061b728a	La sortie standard `type` de la plateforme, ce que fait `type` par défaut.
+disc	c2eaebeb	Remplit un disque.
+dot	bc9f8544	Dessine un pixel. À l'invite du web, ouvre d'abord la zone de dessin.
+ed	585b3363	L'éditeur de texte écrit en Forth. Voir le manuel.
+ed-arg-n	595b6f95	La longueur du nom de fichier gardé dans `ed-arg` (le nom tapé après `ed` ou `writhdeck`).
+eval-copy	d20d2487	Évalue la chaîne a n après l'avoir copiée sur le tas, puis rétablit l'entrée. Sert pour du code gardé en chaîne et que l'évaluation écraserait (celui d'ed, de writhdeck et de la fenêtre console).
+fill32	cc1d1c07	4 octets chacun : l!, pas !
+form	43497989	La hauteur et la largeur du terminal, en caractères.
+forth-builtins	eca6f637	Le vocabulaire tout au fond de `forth`, avec les mots définis en C. Ils sont déplacés dans `forth` au démarrage.
+frame	4da58a9a	Trace le contour d'un rectangle.
+gfx	e2b82686	Mots de dessin, de clavier et de son pour les jeux, chargés à la demande (SDL2 sous Linux, Windows et macOS ; le framebuffer sur les cartes et DOS ; le canvas sur le web) ; ensuite, le vocabulaire où ils sont. Voir `docs/fr/07_GFX_fr.md`.
+gfx-abc	c0586641	Lecteur d'airs en notation ABC, chargé à la demande (le même que `sdl2-abc`). Voir `docs/fr/07_GFX_fr.md`.
+gfx-font	447c4b8c	Charge les mots des polices : SDL2_ttf (TrueType) sous Linux, Windows et macOS ; sur les cartes et DOS, la police 8x8 intégrée de `gfx`. Ancien nom : `sdl2-ttf`. Voir `docs/fr/07_GFX_fr.md`.
+gfx-image	e5cb0b9e	Charge les mots des images : SDL2_image (fichiers) sous Linux, Windows et macOS ; sur les cartes, DOS et le web, ceux de `gfx`. Ancien nom : `sdl2-image`. Voir `docs/fr/07_GFX_fr.md`.
+gfx-sound	f9104b21	Charge les mots des fichiers de son et de musique : SDL2_mixer sous Linux, Windows et macOS ; sur les cartes, DOS et le web, ceux de `gfx`. Ancien nom : `sdl2-mixer`. Voir `docs/fr/07_GFX_fr.md`.
+gfx-tic80	d339dad4	Mots de la console imaginaire TIC-80 (`CLS`, `PIX`, `RECT`, `CIRC`, `PRINT`, `BTN`...), chargés à la demande dans le vocabulaire `tic80`, avec les noms et les effets de pile de `ports/tic80/api.h` ; `tic80-run` appelle `BOOT` et `TIC` à 60 images par seconde. Voir `docs/fr/07_GFX_fr.md`.
+graphic	c7ac8d76	Charge `sdl2` et fait marcher les mots de dessin (`line`, `box`, `color`, `cls`...) à l'invite : sous le texte dans la fenêtre console, dans une zone de dessin au-dessus de lui sur la page web.
+gui-load	215abca5	Compile le code de la fenêtre console (`gui-src`) s'il ne l'est pas encore.
+gui-src	3a786f61	Le source de la fenêtre console (`lugforth --gui`), une chaîne compilée à la première ouverture de la fenêtre.
+gui-ttf-src	332bfd77	Le source de la partie TrueType de la fenêtre console, compilé seulement quand une police est demandée.
+gui-tty?	8557a570	Vrai quand l'entrée standard est un terminal (la fenêtre n'est alors pas nécessaire).
+help-en	35cf71dd	`help` d'après le manuel anglais, jusqu'à la fin de la session.
+help-fr	0a3c4bf9	`help` d'après le manuel français, jusqu'à la fin de la session.
+hline	12fa65ec	Dessine une ligne horizontale de w pixels.
+ink	1779ed9c	Fixe la couleur de dessin par son numéro, 0 à 15 (0 noir, 1 rouge, 2 vert, 3 jaune, 4 bleu, 5 magenta, 6 cyan, 7 blanc...).
+layers	2bced261	Chaque vocabulaire avec son nombre de mots ; + : dans l'ordre de recherche, ou une couche active.
+layers-all	305ef7ce	Toutes les couches : forth trouve tous les mots.
+layers-base	cacb3799	Aucune couche : forth n'a que les mots standard ; also NOM ajoute un vocabulaire.
+lib-again	b50f7285	la bibliothèque a redéfini le mot a n : exécute le nouveau, qui lit lui-même la ligne
+lib-include	e2595a66	Inclut une fois le fichier a n de lib/ (ce que fait `lib-needs` avec un nom lu) : depuis un dossier, sinon depuis le zip collé à lugforth (lugforth-full) ou lugforth-lib.zip à côté.
+lib-needs	9d37aace	Inclut une fois le fichier de lib/, comme needs, depuis n'importe quel dossier : `lib-needs httpd.fs`, `lib-needs pthreads.fs`.
+lib-path	2099539e	Le chemin entier du fichier a n de lib/, les bibliothèques qui ne sont pas intégrées, depuis n'importe quel dossier : $LUGFORTH_LIB, à côté de lugforth, ../../lib (l'arbre des sources), ../share/lugforth/lib, ../data/lugforth/lib (Haiku), $LUGFORTH_EXAMPLES/../lib. Lance une erreur s'il n'est nulle part.
+line	1f5ff25c	Trace une ligne dans la couleur courante. Tapé à l'invite du web avant `graphic`, ouvre d'abord la zone de dessin.
+lineto	22d27af1	Une ligne depuis la fin du dernier `line`, `lineto` ou `plot` jusqu'à x y (mots courts de gfx). Voir docs/fr/09_GFX-words_fr.md.
+lug-turnkey	136a6848	Réunit un programme et les fichiers que ses sources nomment dans name.lug ; avec `--bin`, aussi une copie de lugforth nommée name (lib/turnkey.fs, Linux) : `lug-turnkey game.fs mygame levels/ --bin`. `--icon logo.png` donne au conteneur son icon.png.
+lugforth	e106daa5	La couche des extensions de Lugforth et d'uEforth (vocabulaire) : `also lugforth` l'ajoute à l'ordre de recherche, `layers-all` active toutes les couches. Voir la partie sur les couches du manuel.
+lugforth-builtins	bb4f5f0e	La branche qui contient les primitives en C non standard (`sp@ -rot >link`...), dans la couche lugforth.
+noop	d74a8fcb	Ne fait rien. Pratique comme action par défaut d'un defer.
+not	f2d91c95	Retourne un drapeau (pareil que 0=) : 0 donne -1 (vrai), toute autre valeur donne 0 (faux).
+ok	26148ed2	Affiche le ` ok` après l'interprétation d'une ligne.
+opengl	29afabf1	charge les mots de la 3D (OpenGL ES 3.0, WebGL 2) et gfx
+order-keep	389e1d7d	Exécute xt ; après lui, même après un throw, l'ordre de recherche et le vocabulaire courant sont comme avant.
+order-restore	2b63c6de	Rétablit l'ordre de recherche et le vocabulaire courant d'order-save, et libère sa copie.
+order-save	63720916	Copie sur le tas l'ordre de recherche et le vocabulaire courant.
+pager-off	3abe5797	Arrête le pagineur.
+pager-on	cae626d9	À l'invite, arrête la sortie à chaque écran plein (espace, Entrée ou q).
+paint	fffb4ab0	Remplissage au crayon : la zone de la couleur trouvée en x y, jusqu'à toute autre couleur (mots courts de gfx, common/flood.fs). Voir docs/fr/09_GFX-words_fr.md.
+place	28b3683d	Copie la chaîne a n vers dst précédée de sa longueur : la longueur dans le premier octet, puis les caractères.
+plot	ef33ee2f	Autre nom de `dot` (mots courts de gfx) : dessine un pixel, et `lineto` part de là. Voir docs/fr/09_GFX-words_fr.md.
+posix	1f3b4690	Vocabulaire des appels système et des constantes de Linux et de macOS.
+rand-seed	a97516e0	La graine de random (un générateur congruentiel linéaire). La changer donne une autre suite : ms-ticks 1 or rand-seed !
+random scale translate beginpath button clearitems color! filltext font getitem getkey gpop gpush grmode http-download importscripts jseval keycount keys-height linewidth log mobile mouse moveto pairserial raw-download raw-http-upload release removeitem rotate serial-key-raw serial-type setitem shouldecho? smooth stroke text-size! textratios textwidth tone upload-done? upload-start upload-success? viewport@ web-fetch-end web-fetch-start web-fetched-copy web-fetched-length web-fetched? web-key-raw web-key?-raw web-logo web-terminate web-type-raw	67e07d84	Fonction JavaScript de la page web.
+rgb	7d824a7c	Fixe la couleur de dessin par ses trois composantes, 0 à 255.
+rgba	69a608c6	Pareil que `rgb`, avec l'opacité (alpha).
+scan	0dd35790	Saute les caractères de la chaîne a n jusqu'au premier ch. Laisse le reste, à partir de ce caractère (n vaut 0 si ch n'est pas trouvé).
+sdl2	c1f02eb9	Le premier nom de `gfx` : charge les mêmes mots et, une fois qu'ils le sont, choisit leur vocabulaire. Voir `docs/fr/07_GFX_fr.md`.
+sdl2-abc	d351538e	Lecteur d'airs en notation ABC, chargé à la demande. Voir `docs/fr/07_GFX_fr.md`.
+sdl2-image	c305d06f	Images par SDL2_image, chargées à la demande. Voir `docs/fr/07_GFX_fr.md`.
+sdl2-mixer	34ecbd08	Son, musique et soundfont par SDL2_mixer, chargés à la demande. Voir `docs/fr/07_GFX_fr.md`.
+sdl2-ttf	a6c5f442	Texte par SDL2_ttf, chargé à la demande. Voir `docs/fr/07_GFX_fr.md`.
+shell	a0111c47	La couche des commandes du shell, `ls cd pwd cat cp mv rm mkdir rmdir touch dump-file` (vocabulaire) : `also shell` l'ajoute.
+skip	7803a552	Saute les caractères ch du début de la chaîne a n. Laisse le reste, à partir du premier caractère qui n'est pas ch.
+sockets	12d114c9	Sockets BSD, chargés à la demande.
+spleen-b64	99d0e3a8	Les dessins des lettres de Spleen en base64 : 27008 octets une fois décodés (8x16, puis 12x24, puis 16x32).
+system	a0ee11fd	exécute une commande du shell : le SYSTEM de Forth 2012 (son résultat est perdu)
+termios	9b7ad889	Vocabulaire de la gestion du terminal.
+tic80-loader	bcee386c	Le vocabulaire de ce qui trouve et charge les mots et les cartouches de TIC-80 (`tic80-cart?`, `tic80-included`, `tic80-source`...) : `also tic80-loader`.
+traverse-wordlist	ee60492c	Appelle xt ( nt -- f ) sur chaque mot de wid, le plus récent en premier, tant qu'il donne vrai. Les mots du noyau (écrits en C) et ceux en cours de définition ne sont pas parcourus.
+ud.	0f60585d	Affiche un double non signé suivi d'un espace.
+ui	4ea3bb39	Mots pour les fenêtres, chargés à la demande (la version web ; Linux et Haiku après `make -C ports/iup`) ; ensuite, le vocabulaire où ils sont. Voir `docs/fr/10_UI_fr.md`.
+web	b5f42db9	Version web : le vocabulaire des mots propres au navigateur (l'interpréteur JS, `JSWORD:`...).
+which	3a8db5ed	Les vocabulaires qui ont un mot de ce nom, et comment atteindre ceux où l'on ne cherche pas.
+without	770267e3	Retire la couche de ce nom (lugforth, shell ou apps) de ce que `forth` trouve ; `layers-all` ou `also nom` la ramène.
+words-all	a7fbed82	Comme `words`, pour chaque vocabulaire où `forth` cherche (l'ordre de recherche, puis les couches actives), chacun sous son nom.
+words-of	1a4fd4d5	Comme `words`, pour la couche ou le vocabulaire de ce nom (`words-of lugforth`), qu'on y cherche ou non ; tous les vocabulaires de ce nom.
+writhdeck	73cacf98	L'éditeur pour écrire (un portage de WrithDeck) bâti sur `ed`, avec un navigateur de fichiers quand il est appelé seul. Voir le manuel.
+x11	2a017b77	Liaisons avec X11, chargées à la demande.
+## internals	5230d284	Les rouages : la boucle de l'interpréteur, le dictionnaire, les variables du système. Prendre `internals words`, ou mettre `internals` dans l'ordre de recherche par `also internals`.
+#places	5d402a3b	les chiffres après la virgule, et la virgule : u' est ce qui reste
+'cold	073025d1	L'adresse du mot qui sera exécuté au démarrage.
+'ls-why	55cba694	un portage peut dire pourquoi un dossier ne peut pas être lu (pas de disque)
+'see-builtin	15c49df6	un portage : ( xt -- ) dit ce qu'est une primitive
+'see-does	1b70874a	un portage : ( xt -- f ) vrai quand il a dit ce qu'est xt
+(defined?)	204b34bb	le xt du mot suivant, dans tous les états
+(evaluate)	5a0bc8ab	evaluate, le bloc en cours de chargement reste : voir load
+(search)	039a3c1d	Aide de `search` : cherche la chaîne a2 n2 dans a1 n1, à partir de a0 n0.
+(um*)	5002fa11	Aide de `um*` : une étape de la multiplication non signée de deux cellules en un double.
+.where	6ac44a4b	les mots en cours au moment du throw n, le dernier appelé en premier
+0branch aliteral branch docol docon docreate dodoes dolit donext doset dovar evaluate1 nop yield	498fd060	Primitive définie en C.
+builtin-xt?	1bc59d7f	est-ce une primitive de la table du C ?
+cand cb cfirst cl cn cuniq da dl dn dpath ea el en ep fdir fl fmode fname ha hl la le-accept le-back le-bs le-c0 le-cand le-clear-end le-clear-eol le-clear-screen le-cmp le-complete le-complete1 le-cr le-del le-down le-each le-emit le-end le-entry le-esc[ le-escape le-files le-final le-fold le-force le-forward le-goto le-home le-ins le-insert le-insert-str le-is? le-key le-kill-bol le-kill-eol le-lc le-left le-line le-list le-match? le-n. le-next le-pool le-prev le-print le-reading le-redraw le-right le-rows le-sort le-tty? le-type le-uc le-up le-upper? le-vins le-virtual le-virtual? le-wid le-word-cb lf lowc lp lq lup pa sink sj sk upc wlen wsv	cf454824	Aide interne de l'éditeur de ligne (common/lineedit.fs) : l'historique, les déplacements du curseur et la complétion par Tab de la ligne tapée à l'invite. À ne pas appeler.
+cat-loop	1aa2427c	Aide de `cat` : copie le fichier ouvert fh sur le terminal jusqu'à sa fin.
+close-throw	37d85ab6	Lance la première erreur des deux (n du travail, ior de la fermeture du fichier), sinon ne fait rien.
+colon-holding?	3ebdce11	a est-il dans le corps de cette définition ?
+count-lines	89732de3	le numéro de la ligne qui contient a', dans un texte qui commence à a
+ctl-abort	0081a21d	une erreur a laissé un mot sans nom à moitié construit
+ctl-buf	f5cc4412	le mot sans nom est compilé ici, le dictionnaire n'est donc pas touché
+ctl-compile	5e6320c1	dans le mot sans nom : le mot de structure s'exécute, et la profondeur suit
+ctl-delta	1fa5d89d	2 commence un mot temporaire, 1 ouvre, -1 ferme
+ctl-depth	b6fce5ce	les structures ouvertes et pas encore fermées
+ctl-heap	80064d12	le vrai pointeur du tas, pendant que le mot sans nom se construit dans ctl-buf
+ctl-install	3fb3e5cb	Interrogé avant les autres (la pile des recognizers se lit depuis le fond)
+ctl-latest	f82e5d54	la dernière entrée du dictionnaire avant le mot sans nom
+ctl-live?	c1a726a9	c'est un mot temporaire qui est en train d'être compilé
+ctl-open	2d9258c4	if, do... rencontrés hors d'une définition
+ctl-restore	4a0869ae	retour au vrai dictionnaire
+ctl-table	dac63d10	des paires : xt, delta
+ctl-xt	657a01c8	le mot sans nom en cours de compilation, 0 s'il n'y en a pas
+dbuf	2079d1bf	Tampon de 80 caractères où `ud>s` construit les chiffres.
+definer	d1ef132a	la définition qui contient cette adresse
+digit-char	bd885ad3	Le caractère d'un chiffre de 0 à 35 : 0-9 puis A-Z.
+dirent-type!	1703b6ef	Interne : sous Haiku, écrit le type d'une entrée de dossier là où `.d_type` le lit.
+do-local	9e2950ac	+ cellule : pas d'adresse de retour d'un mot défini par :
+doflit	f3c3885e	Met sur la pile des flottants le flottant de la cellule suivante.
+dpos	43287cd6	Variable : la position dans `dbuf` des chiffres en construction.
+e-add	005b30d5	ajoute l'argument i et un blanc, après les n octets déjà là
+e-line	81b2f1b0	les arguments à partir de là jusqu'au prochain -e, une ligne de Forth
+e-run	de61a675	lugforth -e mots... [-e mots...] : chaque -e commence une ligne, exécutées dans l'ordre
+edit-accept	cc28a23b	Mot différé : la saisie de ligne de l'invite. C'est `accept` par défaut, et l'éditeur de ligne une fois chargé.
+errno	88336318	-- ESP32 seulement à partir de v7.0.7.2
+error-line	0cb5a80a	où le fichier en cours de lecture a échoué, voir evaluate-lines
+error-said?	befceea9	abort ne dit rien ; abort" ?stack et notfound ont déjà parlé
+error-told	2ce7ced3	include a déjà expliqué le -38 qu'il lance
+evaluate-lines	5a17b8e9	le texte a n, une ligne à la fois : SOURCE est la ligne en cours de lecture
+f*10^	e251d8b6	par étapes au-delà de 10^30, où 10^n seul pourrait déborder
+f10^	e4259cc1	10 à la puissance n, lu comme le texte 1En : le flottant le plus proche
+f>s-near	c8a644a7	vers l'entier le plus proche
+fexp10	acee6a76	r' de 1 à 10 ; la puissance de dix en une étape, et non un chiffre à la fois
+first-lines	a6ea08c6	les premières lignes d'un texte, et leur nombre
+fl-fill	8cb522fd	un segment de la ligne y, puis les lignes au-dessus et au-dessous
+fl-ok?	55f0dacd	pas encore rempli, et de la couleur trouvée au départ
+fl-row	b47bf009	le début de chaque segment à remplir sur la ligne y, entre lx et rx
+fl-run	7d7eadd1	tout le segment autour de x sur la ligne y
+flood-fill	1126b8e5	la zone de la couleur en x y, dans w h, par flood-get et flood-span
+flood-get	a31b66b7	Différé : comment `flood-fill` lit un pixel (chaque sdl2.fs le dirige vers sa propre lecture avant `paint`).
+flood-span	b7b729ac	Différé : comment `flood-fill` remplit un segment de w pixels (`hline` dans chaque sdl2.fs).
+fmarker	71badd0c	où l'exposant commence (e E d D, ou un signe après le premier caractère), sinon la longueur
+fork-size	0b20fc1a	les primitives en C qui sont dans ce vocabulaire
+gui-open	c0d0b749	Ouvre la fenêtre console (`--gui`) : charge son code et exécute `console`.
+gui-restore	408164aa	Remet l'ordre de recherche que l'interpréteur avait avant la fenêtre console.
+gui-start	21fed0e6	Lance la fenêtre console au démarrage pour `lugforth --gui` ; affiche un message et s'arrête quand la version n'a pas de fenêtre (lugforth-mini).
+help-for	d561aedc	ce que help montre pour un nom : le manuel, là où il y en a un (ports/posix/help.fs)
+help-lang	26cb995d	Interne : la langue choisie par `help-fr` (1) ou `help-en` (2), 0 pour celle du système.
+help-load	51ad769c	lib/help.fs met son propre mot dans help-for
+hist hist-add hist-avail hist-i hist-n hist-save hist-slot hist@	d4cd6a97	État interne ou aide de l'historique des lignes tapées (common/lineedit.fs). À ne pas utiliser.
+host-const	02ecb4fa	Interne : l'adresse de la valeur de ce nom dans la table en C du système (ports/posix/host.h), ou 0.
+host-haiku?	ed1da05c	Interne : vrai quand le programme en C a été construit pour Haiku (lu par `on-haiku?`).
+host-mac?	3661a548	Interne : vrai quand le programme en C a été construit pour macOS (lu par `on-mac?`).
+image-ok?	3cd544f0	l'image a été enregistrée là où le code est maintenant
+in-voc?	f1a6918b	ce mot est-il dans la liste de ce vocabulaire ?
+iname=	2a598add	le même nom, capitales ou non
+internal?	08bc6a1b	les mots de l'interpréteur lui-même, sans intérêt pour qui lit
+iz-bits	c1362b2a	n bits, le premier est le plus bas
+iz-codes	e7ba420a	les symboles d'un bloc, avec les tables iz-lc et iz-dc
+iz-construct	d4a143bb	la table h des n longueurs de code (des cellules) à lens
+iz-decode	7fde27b0	une table : 16 comptes, puis les symboles dans l'ordre des codes
+iz-lenc	1d1e078e	---- inflate (RFC 1951, d'après puff.c de Mark Adler) : un zip fait par zip(1) est compressé
+iz-run	bc33ad68	décompresse vers dst les données deflate qui sont à src
+iz-tables	4afb5846	les longueurs sont dans iz-lens : n pour les symboles, puis m pour les distances
+known-xt?	bd305813	Vrai quand x est le xt d'un mot : d'un vocabulaire, ou une primitive en C.
+lay-bare	f8a657ca	vrai quand lugforth démarre sans programme (ni fichier, ni -e) : mis par l'autoboot du portage
+lay-child?	1200efea	wid 0 : une racine
+lay-column	f4dad077	la largeur utilisée sur une ligne de « layers »
+lay-find	8e410930	le mot le plus récent nommé a n dans la liste de forth lui-même
+lay-kid	d46cad0c	à partir de xt, le premier vocabulaire qui est un enfant de wid
+lay-length	2c27f44c	la longueur du mot qu'on est en train de nommer
+lay-link	33891c67	forth continue dans les couches du masque, dans cet ordre
+lay-mask	04c199d7	les couches d'un état qui n'est pas layers-all : 1 lugforth, 2 shell, 4 apps
+lay-more	f7a351f7	pour chaque profondeur : un autre enfant suit-il ?
+lay-move	cf24713b	chaque mot a n de forth va dans le vocabulaire courant,
+lay-others	11ebdfd8	les vocabulaires qui ne sont pas des couches, en arbre
+lay-parent	6cadab33	le vocabulaire dans lequel sa liste continue, 0 s'il est fermé
+lay-root?	3b35faca	pas de parent à lui : fermé, ou qui continue dans forth ou dans une couche
+lay-row	7fe01820	une ligne de l'arbre : + \|   \|-- nom   nombre
+lay-say	8e7156c8	nomme le mot si cette version l'a ; une ligne pleine continue dessous, sous le premier nom
+lay-start-mask	38bb31de	un lugforth seul : forth, shell et apps
+lay-tail	d5e33210	le lien qui termine la liste de ce vocabulaire
+lay-tree	a012799c	les enfants de wid, chacun suivi des siens
+lay-unlink	0391bc10	retire xt de la liste de forth
+lay.	02e9b8ca	une ligne de layers
+layers-on	d0668554	-1 : toutes les couches (layers-all) ; 0 : celles de lay-mask ; 1 : toutes, pour un fichier ou un chargeur
+layer{	f9be526c	un nom absent de cette version est sauté
+le-collect	4bf53a99	envoie chaque candidat à sink
+le-cols	9b01b9e8	les lettres, donc les colonnes, entre deux positions de la ligne
+le-common	5f13623d	la longueur en commun avec cand
+le-cont?	1427486f	l'octet à p continue une lettre de plusieurs octets (UTF-8)
+le-dpath	2311e1c5	le dossier tapé, ~ développé, "." quand il est vide
+le-filectx?	328a9b50	un mot qui prend un nom de fichier
+le-fix	36ffc0db	un texte qui finit au bout d'une ligne d'écran : le curseur va à la suivante
+le-hidden?	794922a4	un fichier caché, écarté sauf si le nom tapé commence par un point
+le-ieq	2fd92a80	le même texte, capitales ou non
+le-move	f7f0c81b	le curseur, d'une colonne de la ligne à une autre
+le-name	ad767deb	un nom du dossier, fdir dit s'il est lui-même un dossier
+le-pathy?	ca39da70	ressemble à un chemin : commence par . ou ~, ou contient un /
+le-place	25af0542	Lignes plus longues que l'écran : une console qui connaît sa largeur et l'endroit où commence la ligne met dans le-place le xt de ( -- cols col ) ; le curseur monte et descend alors d'une ligne d'écran à l'autre.
+le-prevword	9559416b	le mot d'avant
+le-quoter?	a0d625da	s" z" r\| r~
+le-set	6aecf300	remplace toute la ligne
+le-space	58ee0210	un espace après un mot complété ; s'il y en a déjà un, passe par-dessus
+le-split	6034ebcf	le mot est dossier/nom : pa pl reçoivent le nom
+le-start	2b58b970	à l'invite : la largeur de l'écran, la colonne de la ligne
+le-wstart	370eb93a	le début du mot avant le curseur
+lib+	512d3672	ajoute au chemin en construction, toujours terminé par zéro
+lib-at?	0b4a1d5b	le nom dans le dossier a n suivi de b m : s'ouvre-t-il ?
+lib-env	cb68a9e6	une variable d'environnement, 0 0 quand elle n'est pas définie
+lib-exe	75850ee9	le nom entier de lugforth : a n
+lib-exe-dir	6cf2386d	le dossier du lugforth en cours, avec son dernier /, ou 0 0
+lib-find	711cfb0e	le nom dans chaque dossier, dans l'ordre ci-dessus, jusqu'à ce qu'un s'ouvre
+lib-found	65025e84	le fichier que lib-find a ouvert, en chemin absolu : un chemin relatif serait lu depuis le dossier du fichier qui inclut
+lib-name	01035933	le nom de fichier d'une bibliothèque partagée sur ce système
+lib-on-path	f95f1bab	le dossier de PATH qui contient la commande a n, ou 0 0
+lib-pkg-root	3e52646b	$LUGFORTH_PKG, sinon le dossier de données de l'utilisateur ; 0 caractère s'il n'y a pas de HOME
+lib-pkg?	1a1a4a86	lib-wanted est NOM.fs, et le paquet NOM est là : son chemin est dans lib-buf
+lib-root	05730ed4	---- les paquets de l'utilisateur (lib/pkg.fs) : packages/NOM/NOM.fs dans lib-pkg-root
+lib-seen	54ca89f4	les noms déjà exécutés depuis un zip (un fichier passe par required)
+lib-zip	c64fb5e3	lib-wanted dans le zip collé à lugforth, sinon dans lugforth-lib.zip
+line-end	00ef6b30	après le dernier caractère qui n'est pas un blanc
+loader-text?	ea2150c4	Un chargeur garde son source en chaîne et le donne à evaluate : a l'adresse, n la longueur, puis evaluate ou ['] evaluate. a désigne le premier littéral.
+lp-cut	89851121	la longueur du premier dossier de ce qui reste de PATH
+ls-loop	9ffa4d36	Aide de `ls` : affiche les entrées du dossier ouvert dh.
+lug-del	782bcf7f	retire l'entrée du conteneur : vrai quand elle y était
+lug-get	67503260	les octets de l'entrée dans un tampon à part (un octet de plus après eux), vrai quand elle est là
+lug-included	6de571ff	un conteneur de projet : son main.fs s'exécute, les autres fichiers sont name.lug/x.fs
+lug-put	ca78c214	le texte d dn devient l'entrée e en du conteneur c cn
+lug?	531471ea	le nom finit par .lug ou .zip
+mark-bare	1e2db142	un démarrage sans couches
+name=	492d07f8	les noms d'une substitution : les capitales ne comptent pas, comme pour les mots
+opcode-as	dbc4c64b	Un portage qui a les opcodes du niveau 2 a DO ?DO LOOP +LOOP en C : opcode-as (DO) DO donne au DO de Forth le champ de code de l'opcode, comme BEGIN et IF sont faits plus haut ; il reste ainsi le seul mot que marquent see et utils.fs. Sans eux, sur le web, les versions en Forth s'exécutent.
+opcode-of	7e3aff2e	La primitive en C dont un mot du dictionnaire a le champ de code, fait par opcode-as comme DO à partir de (DO), ou par create comme BEGIN à partir de NOP : 0 s'il n'y en a pas.
+open-blocks	6e879fca	Ouvre un fichier comme fichier de blocs
+own-exe	ba80657d	sans son .exe
+own-load?	9ce5dcb5	le conteneur entre à l'argument i
+own-path!	c6aa52ee	own-lug reçoit le dossier et le nom du binaire, avec .lug
+pg-active? pg-emit pg-enabled pg-esc[ pg-f pg-height pg-install pg-k pg-key pg-key? pg-limit pg-lines pg-old-key pg-old-key? pg-old-prompt pg-old-type pg-pause pg-raw pg-type pg-wait	f3dd8e4d	Aide interne du pagineur (common/pager.fs), qui arrête la sortie d'une ligne tapée à chaque écran plein. À ne pas appeler.
+pg-prompt	6139ce5f	la hauteur de l'écran, demandée une fois par invite
+pg-scan	89c7fe59	k caractères jusqu'à la première nouvelle ligne comprise, f : trouvée
+pl	91f617f6	Affiche le texte a n sur la ligne suivante du plan dans writhdeck.
+pool pool-cnt pool-max pool-ptr pool-used pool@	5cff96cd	État interne ou aide de la liste des mots candidats que garde la complétion par Tab (common/lineedit.fs).
+postponed?	0e682b40	Ce que postpone compile pour un mot qui n'est pas immédiat : le xt comme littéral, puis ,
+prog-lug!	13d8baee	le conteneur d'où vient le programme, x.lug ou x.lug/prog.fs, gardé en chemin entier : les bibliothèques sont aussi cherchées dans son lib/ (ports/posix/lib_path.fs, ports/windows/windows_sdl2.fs)
+r-copy	6a294f38	Variable : mise à la fin du démarrage ; dès lors `r"`, `r\|` et `r~` copient leur texte comme le fait `s"`.
+refill-file	5384cc4e	la ligne suivante du fichier est l'entrée : faux à la fin du fichier
+remember-filename	7760dc3e	Mot différé qui donne le nom de fichier par défaut des instantanés, propre à la plateforme.
+rep-digits	bbb94892	r arrondi à k chiffres, en entier ; rep-e mis comme il faut
+rethrow	9d90572a	transmet ce que catch a donné : les mots notés par le premier throw restent
+return-word	8f3d4e5c	le mot où x retourne ; la pile de retour contient aussi des compteurs de boucle
+save-name	892211bd	Enregistre dans un fichier un instantané du vocabulaire courant.
+script-included	3b792f36	Exécute le fichier donné sur la ligne de commande : `included`, ou `tic80-included` pour une cartouche de TIC-80.
+see-cfunction	c2d983c0	Les données d'un tel mot : l'adresse de la fonction, puis call0 à call15.
+sh-a	dca6fea7	Vrai quand un mot de la liste, de head jusqu'à stop, est nommé a n : un mot plus récent le cache.
+src-ref	6abaef9a	Variable : mise quand une chaîne littérale désigne le texte en cours de lecture (voir `include-file`).
+sub-pct	4025e9bb	a est sur un %
+thrown	d865a20b	Variable : la dernière valeur donnée à `throw`, gardée pour l'invite.
+trace-max	2c815969	TRACE_MAX de faults.h
+ud/base	1f8bf9b6	divise par la base courante
+ud>s	cec2612f	Convertit un double non signé en chaîne dans la base courante, dans un tampon de 80 caractères.
+vfs-abs-cwd	687e39e0	un chemin relatif quand le dossier courant est dans un conteneur : rendu entier
+vfs-backslash	4fd68f20	\ sépare aussi, et C: commence un chemin absolu )
+vfs-cwd	30d125a4	le dossier courant à l'intérieur d'un conteneur (cd name.lug) : un chemin relatif est alors rendu entier avant de servir
+vfs-data	b5f4d597	Dossiers d'un conteneur où un fichier seulement lu est cherché quand le disque n'en a pas de ce nom relatif : le main.fs qu'écrit lug-turnkey les nomme (deux au plus), pour que les données d'un programme emballé avec lui soient trouvées. Aucun, le cas habituel : rien n'est cherché. Les écritures vont sur le disque comme avant.
+vfs-dirs	6ae05d32	les dossiers : open-dir sur name.lug ou name.lug/dossier énumère les entrées un niveau plus bas (et . et ..) ; cellules d'un descripteur de dossier : 0 le suivant, 1 les noms (un par ligne), 2 leur taille, 3 la place du prochain, 4 le dernier était un dossier
+vfs-drive?	cfb772d9	C: seul, sous Windows
+vfs-ext?	27e7d744	les quatre caractères à a sont .lug ou .zip, capitales ou non
+vfs-grow	cde77968	le tampon prend want octets
+vfs-head	af4194f8	un fichier ouvert : un enregistrement, qui est son descripteur ; cellules : 0 le suivant, 1 le tampon, 2 la taille, 3 la capacité, 4 la position, 5 les drapeaux (1 peut écrire, 2 changé), 6 les noms, 7 la longueur du nom du conteneur, 8 celle du nom de l'entrée
+vfs-here	7b1013cd	le dossier courant du système
+vfs-join	09ba3027	le chemin a n sous le dossier b bn, entier et normalisé
+vfs-keep	30800c8b	une copie que deux appels de suite n'écrasent pas
+vfs-last-dir?	d81fc573	le dernier nom donné par read-dir est un dossier
+vfs-newdir	67dac6d8	les noms a n
+vfs-normalize	ddb94ba7	un chemin absolu sans . ni .. ni barres doublées, dans vfs-out
+vfs-open-file	0c0cd884	les fichiers du système, pris avant d'être redéfinis plus bas (le code qui vient ensuite se lie aux nouveaux)
+vfs-pop	ef627ed4	le dernier composant de vfs-out s'en va, avec sa barre ; un lecteur reste
+vfs-push	6f0ce6a6	un composant, après une barre, à la fin de vfs-out
+vfs-rename	0287d016	copie, puis supprime l'ancien : les deux chemins peuvent être à des endroits différents ; fait après les nouveaux mots, qu'il appelle
+vfs-slash	733f7c77	l'entrée d'un dossier dans un zip finit par une barre
+vfs-slashes	bc50c46a	Windows : les entrées d'un zip sont nommées avec /. Une copie, seulement s'il le faut
+vfs-split	c7b50144	le conteneur et l'entrée d'un chemin, comme name.lug/entrée
+vins.	be7cc4ae	les primitives de la branche, sauf celles qu'un mot de la liste cache
+voc-size	2baed143	les mots de ce vocabulaire, sans ceux du vocabulaire auquel il est chaîné
+wa-add	0efd1224	une fois, la première place l'emporte
+wa-vocs	7d0ba25d	words-all : les vocabulaires où forth cherche, l'ordre de recherche d'abord, puis les couches actives
+wbuf	79ba3b26	Tampon de 256 caractères utilisé par `compare` et `search`.
+wh-in?	a9941908	le vocabulaire a ce nom
+wh-prim?	d3055aed	une primitive en C du vocabulaire numéro v
+zl-child	f601bb01	la première partie de ce qui suit le nom du dossier
+zl-line?	7eda9ccf	la ligne à o du tampon est le nom a n
+zl-pre	4fd5130a	les noms d'un dossier : un niveau plus bas, chacun une fois, un par ligne ; . et .. en premier
+zl-tab	9a651cc3	pour chaque nom, sa place dans le tampon + 1
+zl-table	f7c1962b	de la place pour deux fois plus
+zp-data	f5571d6a	le texte de l'entrée (tel quel ou compressé), 0 0 pour une autre méthode
+zp-eocd	3ab2ae4a	où se trouve l'enregistrement de fin dans zp-tail, -1 s'il n'y en a pas
+zp-exact	6d0019c0	vrai : l'entrée doit se nommer exactement lib-wanted (un conteneur de projet), aucun dossier permis devant
+zp-fid	d35c74be	---- un zip : collé à lugforth (lugforth-full), ou lugforth-lib.zip à côté
+zp-find	3821e198	l'entrée nommée lib-wanted : zp-ent la garde
+zp-get	c8700d91	l'entrée lib-wanted du fichier zip a n, 0 0 quand elle n'y est pas
+zp-load	899c1ab2	lit le répertoire central du fichier ouvert ; vrai quand c'est un zip
+zp-name?	5a9aa9fa	l'entrée est lib-wanted, avec ou sans dossier devant (lib/x.fs)
+zp-same?	8e3970e1	l'entrée se nomme exactement lib-wanted
+zw-bak	58199b47	L'archive est réécrite sur place (ses permissions et ses liens restent). Ses anciens octets sont d'abord gardés à côté, dans name.saving, supprimé une fois le nouveau fichier écrit. La copie se fait sous le nom name.saving~ et elle est renommée quand elle est complète : un name.saving est donc toujours l'archive entière. S'il y en a déjà un, c'est ce qu'a laissé une écriture interrompue : il n'est jamais écrasé.
+zw-compact	2a3e3dfd	le nouveau fichier commence par ce qui était avant le zip, puis les entrées gardées l'une après l'autre : aucun espace mort
+zw-copy-cd	8ae35a99	les enregistrements de l'ancien répertoire, sauf celui du nouveau nom
+zw-copy-entry	f5a444c7	l'en-tête local, le nom et les données d'une entrée gardée, vers le nouveau fichier ; sa place dans le répertoire suit
+zw-crc32	181c2eff	le CRC-32 d'un zip, bit par bit
+zw-d	bb167514	lug-put écrit un fichier dans un conteneur : la nouvelle entrée va là où était le répertoire central (telle quelle, non compressée), le répertoire est réécrit après elle, l'ancienne entrée de ce nom (s'il y en a une) disparaît seulement du répertoire, ses octets restent comme espace mort. Un conteneur qui n'existe pas est créé.
+zw-del	f2b74d25	vrai : pas de nouvelle entrée, le répertoire est seulement réécrit sans une
+zw-empty	6ccc71f1	un zip sans entrée
+zw-local	e3822b7e	l'en-tête local, le nom et les données, dans zw-out
+zw-plain?	f5c9fa98	ni chiffré, ni zip64 : ce qu'un nouveau répertoire peut garder
+zw-pour	d45548bb	tout in, lu sur le disque : les octets en mémoire ont été modifiés
+zw-record	5d66d224	l'enregistrement de la nouvelle entrée dans le répertoire, après les anciens
+zw-slurp	c75b62b0	tout l'ancien fichier, en mémoire
+zw-unstream	630d4469	une entrée écrite en flux a son crc et ses tailles après les données, ce qui est
+zw-writable?	60c756f4	le zip ouvert peut être réécrit sans rien perdre de ses entrées
+zw-write	88cb5dc6	le nouveau fichier : les entrées gardées, la nouvelle, le répertoire, l'enregistrement de fin
+## posix	21d52818	Les appels système et les constantes de Linux et de macOS, atteints par `sysfunc`. `also posix` les met dans l'ordre de recherche.
+clock_monotonic clock_monotonic_raw clock_process_cputime_id clock_realtime clock_thread_cputime_id eagain epipe f_setfl fndelay map_anonymous map_fixed o_append o_creat o_excl o_nonblock o_trunc sigbus sigpipe af_inet sizeof(sockaddr_in) so_reuseaddr sock_dgram sock_raw sock_stream sol_socket _echo icanon sizeof(termios) sizeof(winsize) tcsaflush tiocgwinsz vmin vtime	40ff650a	Constante du système, telle que le compilateur C la donne.
+host:	2c9c0fbf	La valeur de cette constante ou de ce décalage de structure dans les en-têtes C de ce système ; lance une erreur si la table ne l'a pas.
+inode64	eae1ded1	macOS sur Intel garde sous le nom simple un ancien readdir, dont le dirent n'est pas celui que décrit le compilateur C, d_name et d_type de host.h : ses fonctions $INODE64 lui correspondent. Apple silicon, Linux et Haiku n'ont que le nom simple.
+lib-try	7703ba06	le nom construit à here, quand cette bibliothèque s'ouvre
+library-missing	724c340b	dit quelle bibliothèque, au lieu d'un « Error including » muet
+mac-lib	a6ed049b	une bibliothèque de macOS : dans le système, sinon dans les dossiers de Homebrew ou de MacPorts
+malloc	1ec98059	Le malloc du système
+on-haiku?	69d6ce09	Vrai quand Lugforth tourne sous Haiku, pour ses différences de comportement.
+on-mac?	8686bc86	Vrai quand Lugforth tourne sous macOS : les noms des bibliothèques et certains comportements en dépendent.
+realloc	4874646a	Le realloc du système
+sdl2-image-lib	c7a4897a	le nom de fichier de libSDL2_image sur ce système
+sdl2-lib	a9078fb7	le nom de fichier de libSDL2 sur ce système
+sdl2-mixer-lib	79637d18	le nom de fichier de libSDL2_mixer sur ce système
+sdl2-ttf-lib	61addad9	le nom de fichier de libSDL2_ttf sur ce système
+stdin-end	b8f3fa85	La fin d'une entrée qui n'est pas un terminal : une nouvelle ligne la première fois, puis `bye`.
+stdin-ended	618f2f92	Variable : la fin de l'entrée qui n'est pas un terminal a été rencontrée une fois (voir `stdin-end`).
+sysconst	4bde0dc7	Définit une constante de ce nom avec la valeur des en-têtes C de ce système.
+sysfree	a1fc8af7	Le free du système
+field	3a657c73	Définit un champ de n octets dans la structure en construction (voir `struct`) : `name` ajoute le décalage du champ à une adresse.
+.tasks	ce4bf3ec	Énumère les tâches en cours.
+show	f00d7a7e	le décalage d'écran de $3ff9 la fait défiler en rond
+a	d15a461c	Ajoute (insère) une ligne dans le bloc courant
+d	b194b529	Supprime une ligne du bloc courant
+e	99217547	Efface une ligne du bloc courant
+l	c139a684	Montre le bloc courant
+n	b961baba	Passe au bloc suivant
+p	89e28e71	Passe au bloc précédent
+r	b37e7040	Remplace une ligne du bloc courant
+wipe	888f681e	Vide le bloc courant
+->addr!	a4ab11d0	écrit l'adresse gros-boutiste dans sockaddr
+->addr@	f75d3e3f	lit l'adresse gros-boutiste de sockaddr
+->port!	5c4da60b	écrit le port dans sockaddr
+->port@	ecd31fa8	lit le port de sockaddr
+ip.	a2b48604	Affiche l'adresse IP sous la forme x.y.z.w.
+sockaccept	d804cafd	-- diffère des sockets BSD
+sockaddr	994d96b9	crée une structure sockaddr
+window	02dda066	une fenêtre sous X11 : graphics -1 -1 window
+## httpd	47bef5c1	Un petit serveur HTTP, dans `lib/httpd.fs` : `lib-needs httpd.fs` le lit, puis `httpd` (ou `also httpd`) charge ses mots. Exemple : `examples/system/httpd_sample.fs`.
+bad-response	c8c02ca1	Répond par HTTP 400 Bad request.
+body	42bb0d71	Le corps de la requête.
+handleclient	c04c82f4	Prend la requête suivante.
+header	06bd9f1b	Le contenu de l'en-tête (ou une chaîne vide).
+method	0664e7ae	La méthode de la requête, par exemple GET
+notfound-response	4318932f	Répond par HTTP 404 Not found.
+ok-response	7a123f6e	Répond par HTTP 200.
+path	f4b9b82e	Le chemin de la requête, par exemple /foo
+response	0f23cdc7	Répond avec un type mime, un résultat et un statut donnés.
+server	52247e5e	Lance le serveur telnet sur ce port.
+## telnetd	c31341ca	Un serveur Telnet, dans `lib/telnetd.fs` : `lib-needs telnetd.fs`, puis `telnetd`.
+## web-interface	2d339de6	Une invite Forth dans une page web, servie par httpd, dans `lib/web_interface.fs` : `lib-needs httpd.fs lib-needs web_interface.fs`, puis `web-interface`.
+form-hook	d50adb63	Value : 0, ou le xt d'un mot qui donne la taille ( h w ) d'une console qui n'est pas le tty (la fenêtre console le met), utilisé par `form`.
+## threads	ab6bc6ab	Des mots qui s'exécutent en même temps sur plusieurs cœurs, et leurs messages (`lib/pthreads.fs`, lu par `lib-needs pthreads.fs` ; voir les fils d'exécution dans le manuel). Un fil ne doit ni compiler ni lancer d'erreur.
+join	2c3f1447	Attend la fin du fil t, puis le libère.
+lock	f321c151	Prend le verrou unique partagé par tous les fils (autour d'un `.` ou d'un `type`) ; `unlock` le rend.
+mailbox-size	73057e7d	Le nombre de messages que contient la boîte aux lettres d'un fil (64).
+main-thread	8291064b	Le premier fil, celui de l'invite.
+me	8425e38d	Le fil en cours : `main-thread` pour le premier.
+recv	b8ef38cd	Le plus ancien message pour le fil en cours ; en attend un.
+recv?	ffe99077	Le plus ancien message pour le fil en cours, ou 0 tout de suite quand il n'y en a pas.
+send	c575e72c	Met x dans la boîte aux lettres du fil t ; attend tant qu'elle est pleine (`mailbox-size` messages).
+thread	7eefe56f	Un nouveau fil exécute xt ( -- ) en même temps, avec ses propres piles (`thread-cells`, `thread-floats`).
+thread-cells	1853de10	Une value : les cellules des piles de données et de retour d'un nouveau fil (1024).
+thread-floats	80308a14	Une value : les flottants de la pile des flottants d'un nouveau fil (256).
+thread-parts	7878d3b8	Vocabulaire de l'intérieur de `threads`.
+unlock	0a49b7e1	Rend le verrou pris par `lock`.
+js-console-colors	37180706	Le JavaScript de `console-colors` sur la page web.
+abc-parser	e6a8b63b	Le source du lecteur de notation ABC (lib/abc.fs), une chaîne compilée à la première utilisation de `sdl2-abc` ou d'`abc`.
+df-round?	e0fedf66	le reste au-delà des bits gardés arrondit m vers le haut : au plus proche, et au pair en cas d'égalité
+df-tiny	2226e8de	au-dessous du plus petit simple normal : un simple dénormalisé, ou zéro
+web-boot	0bedccf9	Le crochet de démarrage de la version web : une page sans script Forth commence avec les couches d'un lugforth seul (forth, shell, apps). Voir `ports/web/layers_start.fs`.

@@ -44,7 +44,7 @@ NAV_FR = [('index.html', 'Accueil'), ('demo/terminal.html', 'Essayer'),
           ('sdl2.html', 'Graphismes et son'), ('ports.html', 'Portages')]
 PAGES_FR = {
   'index.html': ('Lugforth', ['docs/fr/index_fr.md']),
-  'words.html': ('Mots', ['docs/en/12_WORDS.md']),   # french_words() translates the frame
+  'words.html': ('Mots', ['docs/fr/12_WORDS_fr.md']),   # french_words() gives its head
   'primitives.html': ('Primitives', ['docs/fr/PRIMITIVES_fr.md']),
   'sdl2.html': ('Graphismes et son', ['docs/fr/07_GFX_fr.md', 'docs/fr/09_GFX-words_fr.md', 'docs/fr/08_GFX-web_fr.md']),
   'ports.html': ('Portages', ['docs/fr/ports_fr.md']),
@@ -120,22 +120,21 @@ def french_links(source, body):
 
 
 def french_words(text):
-  """The French twin: the headings and the explanations in French, the tables as they are
-  (the descriptions of the words come from English sources)."""
-  start = text.index('## The `forth` vocabulary')
+  """The words in French, docs/fr/12_WORDS_fr.md, under a longer presentation for the site."""
+  start = text.index('## Le vocabulaire `forth`')
   head = '''# Les mots de Lugforth
 
 ![](../images/lugforth_logo.png)
 
 Les mots de la version Linux (`out/posix/lugforth`) et de la version web
 (`out/web/lugforth.js`), tels que les interpréteurs les énumèrent
-eux-mêmes. **Les descriptions des mots sont en anglais.**
+eux-mêmes.
 
 La liste est produite par `tools/words_reference.py`.
 
-Les colonnes : **Word** le mot, **Stack** son effet sur la pile, **What
-it does** ce qu'il fait, puis là où il existe : **P** version Linux
-(POSIX), **W** version web, et sa couche sous Linux (**Layer**) : `forth`
+Les colonnes : le mot, son effet sur la pile, ce qu'il fait, puis là où
+il existe : **P** version Linux (POSIX), **W** version web, et sa couche
+sous Linux : `forth`
 (le standard Forth 2012, trouvé à l'invite), `lugforth`, `shell` ou
 `apps` (trouvés après `layers-all`, ou `also lugforth`... ; voir les
 couches dans le manuel). La version web n'a pas de couches : tous les
@@ -156,12 +155,7 @@ mots sont dans forth.
   [PRIMITIVES_fr.md](PRIMITIVES_fr.md).
 
 '''
-  body = text[start:]
-  body = re.sub(r'^## The `(\S+)` vocabulary \(Linux\)$', r'## Le vocabulaire `\1` (Linux)', body, flags=re.M)
-  body = re.sub(r'^## The `(\S+)` vocabulary \(web only\)$', r'## Le vocabulaire `\1` (web seulement)', body, flags=re.M)
-  body = body.replace('## The `forth` vocabulary', '## Le vocabulaire `forth`')
-  body = re.sub(r'^(\d+) words\. .*$', r'\1 mots.', body, count=1, flags=re.M)
-  return head + body
+  return head + text[start:]
 
 
 def layout_fr(page, title, body):
@@ -219,8 +213,8 @@ def main():
     parts = []
     for src in sources:
       text = open(ROOT + src, encoding='utf-8').read()
-      if src == 'docs/en/12_WORDS.md':   # its links are those of a file of docs/fr
-        text, src = french_words(text), 'docs/fr/12_WORDS.md'
+      if src == 'docs/fr/12_WORDS_fr.md':
+        text = french_words(text)
       parts.append(french_links(src, site_logo(pandoc(text))))
     open(OUT + 'fr/' + page, 'w', encoding='utf-8').write(layout_fr(page, title, '\n<hr>\n'.join(parts)))
   # the web version, with its games

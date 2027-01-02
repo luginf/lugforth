@@ -430,6 +430,10 @@ qui lit `MANUAL_fr.md` (ou `MANUAL.md`) au premier appel.
   titre.
 - Le texte des mots standard est dans `tools/words_ans.txt`, lu par
   `tools/words_reference.py` pour faire `12_WORDS.md`.
+- La langue est celle du système, ou celle de `help-fr` / `help-en`. Les
+  descriptions en français sont dans `tools/words_fr.txt` : le mot, le
+  CRC-32 de l'anglais traduit, le français. `words_reference.py` nomme
+  les mots qui n'en ont pas, ou dont l'anglais a changé depuis.
 - Sans l'amorce (Windows, web, cartes) `help NOM` montre `info`.
 - Tests : `lib/help_tests.fs`, dans `ninja posix`.
 
