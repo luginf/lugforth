@@ -24,6 +24,14 @@ platforms. `examples/music/fm/` is a two operator FM synthesizer with a
 keyboard on screen and MIDI input, on both platforms, deliberately kept
 out of the interpreter (see its README); the interpreter only has the
 hooks `render-hook`, `active-hook`, `latency` and `scan?`.
+`examples/music/synth/` (2027.01.02.8) is a subtractive synthesizer in
+stereo with a chorus and a reverb, in fixed point Forth: 23 tests
+without a sound card, the window tried with the dummy drivers only
+(pictures looked at, keys and mouse simulated), the sound measured and
+not heard. For it `gfx` has two channels: `audio-stereo`, `hit-pan`,
+`audio-queue2`, `stereo-hook` and `mix-right`. Every mono path goes
+through `audio-send`, which doubles the samples; on the web only the
+first three exist (WebAudio).
 `examples/music/gfx_pianoroll.fs` is a piano-roll sequencer (4 tracks,
 chainable 16-step patterns, MIDI+soundfont playback, `.mid` and ABC
 export); POSIX only, not ported to the web build.

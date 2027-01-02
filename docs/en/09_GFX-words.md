@@ -117,6 +117,10 @@ Word lists: [alphabetical index](#alphabetical-index).
 | `beep` | `( freq ms -- )` | Queue a tone of freq Hz lasting ms milliseconds. Tones play one after the other, so a series of `beep` is a melody. Silent if no audio device could be opened. |
 | `drum-hit` | `( freq ms -- )` | Play a percussive sound now, over whatever else is playing: it fades out linearly and its pitch can fall (`pitch-drop`). Up to 8 at a time, a ninth cuts the oldest. Uses `wave` and `beep-volume`. The mix is queued about 50 ms ahead by `drum-hit`, `flip` and `delay`, so call `flip` or `delay` regularly. A `beep` waits for the queue while a hit does not, so do not expect them to line up. |
 | `pitch-drop` | `( n -- )` | Setting (`pitch-drop@` reads it), default 0. Percent by which the pitch of the next hits falls while they play, 0 to 100. Noise has no pitch. |
+| `hit-pan` | `( n -- )` | Setting (`hit-pan@` reads it), default 0. After `audio-stereo`, where the next hits are: -100 left, 0 middle, 100 right. |
+| `audio-stereo` | `( -- )` | Two channels from now on, until `close-screen` or `audio-mono`. What was queued is lost. |
+| `audio-mono` | `( -- )` | Back to one channel, as at the start. |
+| `audio-queue2` | `( a n -- )` | Play n pairs of 16-bit samples (left, right, 44100 Hz) after those queued before. Turns the stereo on. |
 | `silence` | `( -- )` | Drop all queued beeps and stop all hits. |
 | `latency` | `( -- n )` | Value, default 2205. Samples kept queued by `flip`, `delay` and `drum-hit` (50 ms); lower it for a more reactive instrument. |
 | `render-hook` `active-hook` | `( -- xt )` | Values, 0 by default. Extra sources for the mix of `pump`: `render-hook` is run as `( n -- )` and adds n samples to the cell array `mix`, `active-hook` as `( -- f )` tells that it has sound to give. `sdl2-fm` uses them. |
@@ -537,15 +541,16 @@ other words is `docs/en/12_WORDS.md` (see `docs/en/dev/PITFALLS.md`,
 
 ## Alphabetical index
 
-`abc` `abc-loop` `abc-play` `active-hook` `alpha` `arrow` `audio-open`
-`audio-open?` `beep` `beep-volume` `beeping?` `black` `blue` `box`
-`brown` `c-close` `c-mkstemps` `circle` `close-screen` `cls` `color`
-`cursor` `cyan` `delay` `disc` `dot` `draw` `draw-part` `draw-size`
-`drum-hit` `dt` `escape` `events` `flip` `font` `forget-keys` `frame`
-`free-font` `free-image` `free-music` `free-sound` `fullscreen` `gfx`
-`gfx-abc` `gfx-cls` `gfx-font` `gfx-image` `gfx-mode` `gfx-on`
-`gfx-sound` `graphic` `graphic-on` `graphic-size` `graphic-zoom` `gray`
-`green` `height` `hline` `image-alpha` `image-size` `image-tint`
+`abc` `abc-loop` `abc-play` `active-hook` `alpha` `arrow` `audio-mono`
+`audio-open` `audio-open?` `audio-queue2` `audio-stereo` `beep`
+`beep-volume` `beeping?` `black` `blue` `box` `brown` `c-close`
+`c-mkstemps` `circle` `close-screen` `cls` `color` `cursor` `cyan`
+`delay` `disc` `dot` `draw` `draw-part` `draw-size` `drum-hit` `dt`
+`escape` `events` `flip` `font` `forget-keys` `frame` `free-font`
+`free-image` `free-music` `free-sound` `fullscreen` `gfx` `gfx-abc`
+`gfx-cls` `gfx-font` `gfx-image` `gfx-mode` `gfx-on` `gfx-sound`
+`graphic` `graphic-on` `graphic-size` `graphic-zoom` `gray` `green`
+`height` `hit-pan` `hline` `image-alpha` `image-size` `image-tint`
 `IMG_LoadTexture` `ink` `key-backspace` `key-down` `key-enter` `key-esc`
 `key-hit` `key-hold` `key-left` `key-right` `key-space` `key-tab`
 `key-times` `key-up` `key-within` `last-key` `latency` `LEFT-BUTTON`

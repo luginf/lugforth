@@ -151,6 +151,7 @@ zoom-env
 0 value quitting
 0 value last-flip   ( the ticks at the last flip; screen sets it again, SDL_Quit and SDL_Init start the ticks from 0 )
 0 value audio-dev
+1 value audio-channels   ( 1, or 2 after audio-stereo )
 0 value close-hook   ( optional xt run by close-screen, used by the mixer )
 
 \ A host shows the screen in a window of its own, such as the desktop of ui_desktop.fs:
@@ -166,7 +167,7 @@ zoom-env
   window-handle if window-handle SDL_DestroyWindow drop 0 to window-handle then
   host-close if host-close execute then
   close-hook if close-hook execute then
-  audio-dev if audio-dev SDL_CloseAudioDevice drop 0 to audio-dev then
+  audio-dev if audio-dev SDL_CloseAudioDevice drop 0 to audio-dev then   1 to audio-channels
   sdl-shutdown drop
 ;
 
@@ -468,9 +469,9 @@ create pad-sdl 11 , 12 , 13 , 14 , 0 , 1 , 2 , 3 ,   ( the SDL buttons of up dow
 create audio-spec 32 allot
 
 ( Voices of the hits, see below. Fields, in cells: phase, frequency, samples left,
-  samples in all, wave, pitch drop, volume )
+  samples in all, wave, pitch drop, volume, place from left to right )
 8 constant #voices
-7 cells constant voice-size
+8 cells constant voice-size
 create voices #voices voice-size * allot
 : voice ( i -- a ) voice-size * voices + ;
 : clear-voices ( -- ) voices #voices voice-size * erase ;
@@ -482,11 +483,31 @@ create voices #voices voice-size * allot
   audio-spec 32 erase
   sample-rate audio-spec l!
   AUDIO_S16SYS audio-spec 4 + w!
-  1 audio-spec 6 + c!
+  audio-channels audio-spec 6 + c!
   1024 audio-spec 8 + w!
   0 0 audio-spec 0 0 SDL_OpenAudioDevice $ffffffff and to audio-dev
   audio-open? if clear-voices audio-dev 0 SDL_PauseAudioDevice drop then
 ;
+\ Two channels: after audio-stereo (until close-screen or audio-mono) the sound has a left and
+\ a right. Beeps and play stay in the middle, hit-pan places the hits, audio-queue2 plays pairs.
+: audio-channels! ( n -- )   ( opens the output again, what was queued is lost )
+  dup audio-channels = if drop exit then
+  audio-dev if audio-dev SDL_CloseAudioDevice drop 0 to audio-dev then
+  to audio-channels  audio-open ;
+: audio-stereo ( -- ) 2 audio-channels! ;
+: audio-mono ( -- ) 1 audio-channels! ;
+: audio-waiting ( -- n )   ( samples, or pairs of samples, still queued )
+  audio-dev SDL_GetQueuedAudioSize $ffffffff and 2/ audio-channels / ;
+create pairs 1024 4 * allot
+: >pairs ( a n -- )   ( n samples, 1024 at most, each one twice )
+  0 ?do dup i 2* + uw@ dup 16 lshift or pairs i 4 * + l! loop drop ;
+: audio-send ( a n -- )   ( queues n samples of one channel, whatever the output )
+  audio-channels 1 = if audio-dev -rot 2* SDL_QueueAudio drop exit then
+  begin dup 0 > while
+    2dup 1024 min >pairs
+    audio-dev pairs 2 pick 1024 min 4 * SDL_QueueAudio drop
+    1024 - swap 2048 + swap
+  repeat 2drop ;
 
 0 value seed
 : noise-sample ( -- n ) seed 1103515245 * 12345 + $7fffffff and to seed
@@ -539,7 +560,7 @@ make-sine
   sample-rate * 1000 / { n }  { freq }
   n 2* allocate throw { buf }
   freq 0= if buf n 2* erase else freq n buf fill-beep then
-  audio-dev buf n 2* SDL_QueueAudio drop
+  buf n audio-send
   buf free drop
 ;
 
@@ -657,7 +678,7 @@ create p-cnt p-voices cells allot                  ( notes of each voice )
     i cells p-cnt + @ 0 ?do j i p-slot mixb tmp p-event loop
   loop
   w0 wave  v0 beep-volume
-  audio-dev mixb n 2* SDL_QueueAudio drop
+  mixb n audio-send
   mixb free drop  tmp free drop ;
 : play ( a n -- )
   2dup p-comma over = if p-run exit then
@@ -670,11 +691,15 @@ create p-cnt p-voices cells allot                  ( notes of each voice )
 \ and drum-hit itself, so call flip or delay regularly.
 0 setting pitch-drop   ( percent the pitch falls during a hit, 0 to 100 )
 : pitch-drop@ ( -- n ) [ ' pitch-drop >body ] literal @ ;
+0 setting hit-pan      ( where the next hits are after audio-stereo: -100 left, 0 middle, 100 right )
+: hit-pan@ ( -- n ) [ ' hit-pan >body ] literal @ ;
 2205 value latency   ( samples kept queued, 50 ms; a synth can lower it )
 0 value render-hook   ( optional xt, n -- : adds n more samples to mix )
 0 value active-hook   ( optional xt, -- f : true while render-hook has sound to give )
+0 value stereo-hook   ( optional xt, n -- : after audio-stereo, adds n samples to mix, the left, and to mix-right )
 create mix 4096 cells allot
-create mixed 4096 2* allot
+create mix-right 4096 cells allot
+create mixed 4096 4 * allot
 
 : left@ ( i -- n ) voice 2 cells + @ ;
 : voices-active ( -- n ) 0 #voices 0 ?do i left@ 0<> if 1+ then loop ;
@@ -687,7 +712,10 @@ create mixed 4096 2* allot
   */ 100 swap - swap 100 */
 ;
 
+: pan-gains ( pan -- left right )   ( in hundredths: the far side fades, the near one stays )
+  dup 100 swap - 100 min 0 max  swap 100 + 100 min 0 max ;
 : mix-voice { v n }   ( adds up to n samples of a voice to mix )
+  v 7 cells + @ pan-gains { gl gr }   audio-channels 2 = { two }
   v @ { phase }   v 1 cells + @ { freq }   v 2 cells + @ { left }
   v 3 cells + @ { total }   v 5 cells + @ { drop% }   v 6 cells + @ { vol }
   left n min { m }
@@ -695,6 +723,7 @@ create mixed 4096 2* allot
   m 0 ?do
     phase wave-sample vol * 15 arshift
     left i - 256 * total / *  8 arshift
+    two if dup gr * 100 / mix-right i cells + +!  gl * 100 / then
     mix i cells + +!
     freq drop% total left - i + total pitch-at  65536 * sample-rate / +to phase
     phase $ffff and to phase
@@ -708,11 +737,23 @@ create mixed 4096 2* allot
   render-hook if n render-hook execute then
   n 0 ?do mix i cells + @ 32767 min -32768 max buf i 2* + w! loop
 ;
+: sat ( n -- n ) 32767 min -32768 max $ffff and ;
+: render2 { n buf }   ( the same on two channels: n pairs )
+  mix n cells erase
+  render-hook if n render-hook execute then
+  mix mix-right n cells move
+  #voices 0 ?do i voice n mix-voice loop
+  stereo-hook if n stereo-hook execute then
+  n 0 ?do mix i cells + @ sat  mix-right i cells + @ sat 16 lshift or  buf i 4 * + l! loop
+;
 : pump ( -- )   ( tops the queue up with the mix of the voices )
   audio-open? 0= if exit then
   voices-active 0=  active-hook if active-hook execute 0= and then  if exit then
-  latency audio-dev SDL_GetQueuedAudioSize $ffffffff and 2/ - { n }
+  latency 4096 min audio-waiting - { n }
   n 1 < if exit then
+  audio-channels 2 = if
+    n mixed render2   audio-dev mixed n 4 * SDL_QueueAudio drop  exit
+  then
   n mixed render
   audio-dev mixed n 2* SDL_QueueAudio drop
 ;
@@ -723,6 +764,7 @@ create mixed 4096 2* allot
   voice-free voice { v }
   0 v !   freq v 1 cells + !   n v 2 cells + !   n v 3 cells + !
   wave@ v 4 cells + !   pitch-drop@ v 5 cells + !   beep-volume@ v 6 cells + !
+  hit-pan@ v 7 cells + !
 ;
 : drum-hit ( freq ms -- )
   audio-open
@@ -733,8 +775,10 @@ create mixed 4096 2* allot
 : silence ( -- )
   audio-open? if audio-dev SDL_ClearQueuedAudio drop clear-voices then ;
 \ audio-queue: n samples of 16 bits, mono at 44100 Hz, played after those queued before.
-: audio-queue ( a n -- ) audio-open audio-open? if audio-dev -rot 2* SDL_QueueAudio drop else 2drop then ;
-: audio-queued ( -- n ) audio-open? if audio-dev SDL_GetQueuedAudioSize $ffffffff and 2/ else 0 then ;
+: audio-queue ( a n -- ) audio-open audio-open? if audio-send else 2drop then ;
+\ audio-queue2: n pairs of samples, left then right; the first one turns the stereo on.
+: audio-queue2 ( a n -- ) audio-stereo audio-open audio-open? if audio-dev -rot 4 * SDL_QueueAudio drop else 2drop then ;
+: audio-queued ( -- n ) audio-open? if audio-waiting else 0 then ;
 : beeping? ( -- f )
   audio-open? if
     audio-dev SDL_GetQueuedAudioSize 0<>  voices-active 0<>  or

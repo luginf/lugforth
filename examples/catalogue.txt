@@ -104,6 +104,7 @@ term|music/abc_random.fs|Random tunes|random-music
 gfx|music/gfx_drums.fs|Drum machine
 gfx|music/gfx_pianoroll.fs|Piano roll
 gfx|music/fm/gfx_fm.fs|FM synthesizer
+gfx|music/synth/gfx_synth.fs|Stereo synthesizer with chorus and reverb
 ui|music/sid/ui_sidplayer.fs|SID player (C64)
 ui|music/ym2149/ui_ayplayer.fs|YM and AY player
 ui|music/ym2612/ui_glitch.fs|Glitch drone

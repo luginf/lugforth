@@ -16,7 +16,8 @@ run
 Examples: `gfx_demo.fs` (tour of the words), `gfx_breakout.fs` (a
 game, about 200 lines), `gfx_drums.fs` (16-step drum machine),
 `fm/gfx_fm.fs` (two operator FM synthesizer, MIDI in, kept out of the
-interpreter: see `fm/README.md`), `gfx_pianoroll.fs` (piano roll with
+interpreter: see `fm/README.md`), `music/synth/gfx_synth.fs` (a
+synthesizer in stereo, with a chorus and a reverb), `gfx_pianoroll.fs` (piano roll with
 soundfont playback and export to `.mid` and ABC, POSIX only),
 `gfx_roguelike.fs` (tile sheet, with music), `gfx_3d.fs` (turning
 wireframe cube, pyramid and octahedron), `gfx_2048.fs` (2048 with a
@@ -123,6 +124,17 @@ still works. Also `silence`, `beeping?`. Samples computed by the
 program: `audio-queue ( a n -- )` plays n samples of 16 bits (mono,
 44100 Hz) after those queued before, `audio-queued ( -- n )` tells how
 many wait (the sound of TIC-80 below uses them).
+
+Stereo: the sound has one channel until `audio-stereo` opens two (until
+`close-screen`, or `audio-mono`). Then `hit-pan ( n -- )` places the next
+hits (see below), from -100, left, to 100, right, as in
+`-60 hit-pan  200 80 drum-hit`; `beep` and `play` stay in the middle.
+`audio-queue2 ( a n -- )` plays n pairs of 16-bit samples, left then
+right, and turns the stereo on by itself. A program that computes its
+sound puts a word ( n -- ) in `stereo-hook`: it adds n samples to the
+cells of `mix`, the left, and of `mix-right`, as
+`music/synth/gfx_synth.fs` does. Not on the boards, and no `stereo-hook`
+on the web.
 
 `play ( a n -- )` queues notes written in MML (Music Macro Language, the
 `PLAY` of the BASICs of MSX, GW-BASIC and QBasic):

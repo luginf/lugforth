@@ -138,7 +138,7 @@ Lancez `lugforth` (voir le [Démarrage rapide](#démarrage-rapide)).
 Vous obtenez une bannière et l'invite :
 
 ```
-Lugforth v2027.01.02.7
+Lugforth v2027.01.02.8
 =:;============>>
 type 'info' for help
  ok
@@ -1258,6 +1258,7 @@ courts pour être lus. Lancez-en un avec
 | `halebarde/`, `mortelle/`, `ur/` | Halebarde et Gonfanon, Mortelle, le Jeu royal d'Ur (aussi en 3D, `ur/gl_ur.fs`) |
 | `zmachine.fs` | joue des aventures textuelles (Infocom, Inform) |
 | `fm/gfx_fm.fs` | un synthétiseur que l'on joue avec un clavier MIDI |
+| `synth/gfx_synth.fs` | un synthétiseur en stéréo, avec chorus et réverbération |
 
 La plupart tournent aussi dans le navigateur, avec des boutons tactiles
 sur téléphone : cherchez-les sur le site.
@@ -1788,7 +1789,9 @@ run
 Exemples : `gfx_demo.fs` (visite des mots), `gfx_breakout.fs` (un jeu,
 environ 200 lignes), `gfx_drums.fs` (boîte à rythmes de 16 pas),
 `fm/gfx_fm.fs` (synthétiseur FM à deux opérateurs, entrée MIDI, gardé
-hors de l'interpréteur : voir `fm/README.md`), `gfx_pianoroll.fs` (piano
+hors de l'interpréteur : voir `fm/README.md`),
+`music/synth/gfx_synth.fs` (synthétiseur en stéréo, avec chorus et
+réverbération), `gfx_pianoroll.fs` (piano
 roll avec lecture par soundfont et export en `.mid` et ABC, POSIX
 seulement), `gfx_roguelike.fs` (planche de tuiles, avec musique),
 `gfx_3d.fs` (cube, pyramide et octaèdre en fil de fer qui tournent),
@@ -1904,6 +1907,17 @@ Aussi `silence`, `beeping?`. Des échantillons calculés par le
 programme : `audio-queue ( a n -- )` joue n échantillons de 16 bits
 (mono, 44100 Hz) après ceux déjà en file, `audio-queued ( -- n )` dit
 combien attendent (le son de TIC-80 ci-dessous s'en sert).
+
+Stéréo : le son a un seul canal jusqu'à ce que `audio-stereo` en ouvre
+deux (jusqu'à `close-screen`, ou `audio-mono`). Alors
+`hit-pan ( n -- )` place les prochains coups (voir plus bas), de -100, à
+gauche, à 100, à droite, comme dans `-60 hit-pan  200 80 drum-hit` ;
+`beep` et `play` restent au milieu. `audio-queue2 ( a n -- )` joue n
+paires d'échantillons de 16 bits, gauche puis droite, et met la stéréo
+d'elle-même. Un programme qui calcule son propre son met un mot ( n -- )
+dans `stereo-hook` : il ajoute n échantillons aux cellules de `mix`, la
+gauche, et de `mix-right`, comme le fait `music/synth/gfx_synth.fs`. Pas
+sur les cartes, et pas de `stereo-hook` sur le web.
 
 `play ( a n -- )` met en file des notes écrites en MML (Music Macro
 Language, le `PLAY` des BASIC du MSX, de GW-BASIC et de QBasic) :
@@ -2606,6 +2620,10 @@ Listes de mots : [index alphabétique](#index-alphabétique).
 | `beep` | `( freq ms -- )` | Met en file une tonalité de freq Hz durant ms millisecondes. Les tonalités jouent l'une après l'autre, donc une série de `beep` est une mélodie. Silencieux si aucun périphérique audio n'a pu être ouvert. |
 | `drum-hit` | `( freq ms -- )` | Joue un son percussif tout de suite, par-dessus ce qui joue déjà : il s'éteint linéairement et sa hauteur peut tomber (`pitch-drop`). Jusqu'à 8 à la fois, un neuvième coupe le plus ancien. Utilise `wave` et `beep-volume`. Le mélange est mis en file environ 50 ms à l'avance par `drum-hit`, `flip` et `delay`, donc appelez régulièrement `flip` ou `delay`. Un `beep` attend la file alors qu'un coup non, ne comptez donc pas sur leur alignement. |
 | `pitch-drop` | `( n -- )` | Réglage (`pitch-drop@` le lit), 0 par défaut. Pourcentage dont la hauteur des prochains coups tombe pendant qu'ils jouent, de 0 à 100. Le bruit n'a pas de hauteur. |
+| `hit-pan` | `( n -- )` | Réglage (`hit-pan@` le lit), 0 par défaut. Après `audio-stereo`, la place des prochains coups : -100 à gauche, 0 au milieu, 100 à droite. |
+| `audio-stereo` | `( -- )` | Deux canaux à partir de maintenant, jusqu'à `close-screen` ou `audio-mono`. Ce qui était en file est perdu. |
+| `audio-mono` | `( -- )` | Revient à un seul canal, comme au début. |
+| `audio-queue2` | `( a n -- )` | Joue n paires d'échantillons de 16 bits (gauche, droite, 44100 Hz) après ceux déjà en file. Met la stéréo. |
 | `silence` | `( -- )` | Abandonne tous les bips en file et arrête tous les coups. |
 | `latency` | `( -- n )` | Valeur, 2205 par défaut. Échantillons gardés en file par `flip`, `delay` et `drum-hit` (50 ms) ; baissez-la pour un instrument plus réactif. |
 | `render-hook` `active-hook` | `( -- xt )` | Valeurs, 0 par défaut. Sources supplémentaires pour le mélange de `pump` : `render-hook` est exécuté comme `( n -- )` et ajoute n échantillons au tableau de cellules `mix`, `active-hook` comme `( -- f )` dit qu'il a du son à donner. `sdl2-fm` s'en sert. |
@@ -3030,15 +3048,16 @@ autres mots est `docs/en/12_WORDS.md` (voir `docs/en/dev/PITFALLS.md`,
 
 ## Index alphabétique
 
-`abc` `abc-loop` `abc-play` `active-hook` `alpha` `arrow` `audio-open`
-`audio-open?` `beep` `beep-volume` `beeping?` `black` `blue` `box`
-`brown` `c-close` `c-mkstemps` `circle` `close-screen` `cls` `color`
-`cursor` `cyan` `delay` `disc` `dot` `draw` `draw-part` `draw-size`
-`drum-hit` `dt` `escape` `events` `flip` `font` `forget-keys` `frame`
-`free-font` `free-image` `free-music` `free-sound` `fullscreen` `gfx`
-`gfx-abc` `gfx-cls` `gfx-font` `gfx-image` `gfx-mode` `gfx-on`
-`gfx-sound` `graphic` `graphic-on` `graphic-size` `graphic-zoom` `gray`
-`green` `height` `hline` `image-alpha` `image-size` `image-tint`
+`abc` `abc-loop` `abc-play` `active-hook` `alpha` `arrow` `audio-mono`
+`audio-open` `audio-open?` `audio-queue2` `audio-stereo` `beep`
+`beep-volume` `beeping?` `black` `blue` `box` `brown` `c-close`
+`c-mkstemps` `circle` `close-screen` `cls` `color` `cursor` `cyan`
+`delay` `disc` `dot` `draw` `draw-part` `draw-size` `drum-hit` `dt`
+`escape` `events` `flip` `font` `forget-keys` `frame` `free-font`
+`free-image` `free-music` `free-sound` `fullscreen` `gfx` `gfx-abc`
+`gfx-cls` `gfx-font` `gfx-image` `gfx-mode` `gfx-on` `gfx-sound`
+`graphic` `graphic-on` `graphic-size` `graphic-zoom` `gray` `green`
+`height` `hit-pan` `hline` `image-alpha` `image-size` `image-tint`
 `IMG_LoadTexture` `ink` `key-backspace` `key-down` `key-enter` `key-esc`
 `key-hit` `key-hold` `key-left` `key-right` `key-space` `key-tab`
 `key-times` `key-up` `key-within` `last-key` `latency` `LEFT-BUTTON`

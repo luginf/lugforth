@@ -301,6 +301,7 @@ courts pour être lus. Lancez-en un avec
 | `halebarde/`, `mortelle/`, `ur/` | Halebarde et Gonfanon, Mortelle, le Jeu royal d'Ur (aussi en 3D, `ur/gl_ur.fs`) |
 | `zmachine.fs` | joue des aventures textuelles (Infocom, Inform) |
 | `fm/gfx_fm.fs` | un synthétiseur que l'on joue avec un clavier MIDI |
+| `synth/gfx_synth.fs` | un synthétiseur en stéréo, avec chorus et réverbération |
 
 La plupart tournent aussi dans le navigateur, avec des boutons tactiles
 sur téléphone : cherchez-les sur le site.

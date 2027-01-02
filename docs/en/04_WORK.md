@@ -285,6 +285,7 @@ read. Run one with `lugforth examples/games/gfx_breakout.fs`.
 | `halebarde/`, `mortelle/`, `ur/` | Halebarde et Gonfanon, Mortelle, the Royal Game of Ur (also in 3D, `ur/gl_ur.fs`) |
 | `zmachine.fs` | plays text adventures (Infocom, Inform) |
 | `fm/gfx_fm.fs` | a synthesizer you play with a MIDI keyboard |
+| `synth/gfx_synth.fs` | a synthesizer in stereo, with a chorus and a reverb |
 
 Most of them also run in the web browser, with touch buttons on a phone:
 look for them on the site.

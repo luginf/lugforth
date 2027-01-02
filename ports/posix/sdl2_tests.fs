@@ -294,6 +294,40 @@ create hit-buf 4096 2* allot
   reset-hits
 ;
 
+( ---- Two channels ---- )
+: pair@ ( i -- left right ) 4 * hit-buf + dup sw@ swap 2 + sw@ ;
+: side-peaks ( n -- left right )   ( the largest sample of each side of hit-buf )
+  0 0 { n l r }  n 0 ?do i pair@ abs r max to r  abs l max to l loop  l r ;
+: two-channels ( n -- ) 2 to audio-channels  hit-buf render2  1 to audio-channels ;
+: test-stereo-middle
+  reset-hits  440 100 start-voice  1000 two-channels
+  1000 side-peaks over =assert  2900 >assert ;
+: test-stereo-sides
+  reset-hits  -100 hit-pan  440 100 start-voice  1000 two-channels
+  1000 side-peaks 0 =assert  2900 >assert
+  reset-hits  50 hit-pan  440 100 start-voice  1000 two-channels
+  1000 side-peaks 2900 >assert  dup 1400 >assert 1600 <assert
+  0 hit-pan reset-hits ;
+: add-sides ( n -- ) 0 ?do 1000 mix i cells + +!  -2000 mix-right i cells + +! loop ;
+: add-both ( n -- ) 0 ?do 300 mix i cells + +! loop ;
+: test-stereo-hooks
+  reset-hits  render-hook stereo-hook
+  ['] add-both to render-hook  ['] add-sides to stereo-hook
+  100 two-channels   7 pair@ -1700 =assert 1300 =assert
+  to stereo-hook to render-hook ;
+: test-stereo-output
+  64 48 screen  audio-stereo
+  audio-open? if
+    audio-channels 2 =assert
+    hit-buf 1000 audio-queue2  audio-queued dup 1000 > 0= assert 0 >assert
+    silence  hit-buf 1500 audio-queue  audio-queued dup 1500 > 0= assert 400 >assert
+    440 50 beep  silence
+    audio-mono  audio-channels 1 =assert  audio-open? assert
+    audio-stereo
+  then
+  close-screen   audio-channels 1 =assert
+;
+
 : test-hit-plays
   64 48 screen  audio-open
   audio-open? if

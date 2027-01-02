@@ -877,8 +877,10 @@ create p-cnt p-voices cells allot                  ( notes of each voice )
   p-parse p-mix 2 js-ahead ;
 0 setting pitch-drop
 : pitch-drop@ ( -- n ) [ ' pitch-drop >body ] literal @ ;
+0 setting hit-pan      ( where the next hits are: -100 left, 0 middle, 100 right )
+: hit-pan@ ( -- n ) [ ' hit-pan >body ] literal @ ;
 2205 value latency   ( no effect in a browser: WebAudio schedules the sound itself )
-JSWORD: js-hit { freq ms w vol fall }
+JSWORD: js-hit { freq ms w vol fall pan }
   var S = context.sdl;
   S.ensureAudio();
   var ac = S.ac;
@@ -890,7 +892,11 @@ JSWORD: js-hit { freq ms w vol fall }
   var g = ac.createGain();
   g.gain.setValueAtTime(vol / 32768, t);
   g.gain.linearRampToValueAtTime(0, t + d);
-  g.connect(ac.destination);
+  if (pan && ac.createStereoPanner) {
+    var place = ac.createStereoPanner();
+    place.pan.value = Math.max(-1, Math.min(1, pan / 100));
+    g.connect(place); place.connect(ac.destination);
+  } else { g.connect(ac.destination); }
   var src = S.makeSource(w, freq, t);
   if (w !== 3) {
     src.frequency.linearRampToValueAtTime(Math.max(1, freq * (100 - fall) / 100), t + d);
@@ -900,7 +906,7 @@ JSWORD: js-hit { freq ms w vol fall }
   src.start(t); src.stop(t + d);
   S.hitEnd = Math.max(S.hitEnd, t + d);
 ~
-: drum-hit ( freq ms -- ) wave@ beep-volume@ pitch-drop@ js-hit ;
+: drum-hit ( freq ms -- ) wave@ beep-volume@ pitch-drop@ hit-pan@ js-hit ;
 JSWORD: silence { }
   context.sdl.silence();
 ~
@@ -921,6 +927,34 @@ JSWORD: audio-queue { a n }
     var v = u8[a + 2 * i] + u8[a + 2 * i + 1] * 256;
     if (v > 32767) { v -= 65536; }
     d[i] = v / 32768;
+  }
+  var t = Math.max(ac.currentTime + 0.03, S.pcmEnd ? S.pcmEnd : 0);
+  var src = ac.createBufferSource();
+  src.buffer = b;
+  src.connect(ac.destination);
+  S.track(src);
+  src.start(t);
+  S.pcmEnd = t + n / 44100;
+~
+\ A browser always has two channels: these three only keep the same program running here.
+: audio-stereo ( -- ) ;
+: audio-mono ( -- ) ;
+JSWORD: audio-queue2 { a n }
+  var S = context.sdl;
+  S.ensureAudio();
+  var ac = S.ac;
+  if (!ac) { return; }
+  if (ac.state !== 'running') { return; }
+  if (n <= 0) { return; }
+  var b = ac.createBuffer(2, n, 44100);
+  for (var c = 0; c < 2; c++) {
+    var d = b.getChannelData(c);
+    for (var i = 0; i < n; i++) {
+      var p = a + 4 * i + 2 * c;
+      var v = u8[p] + u8[p + 1] * 256;
+      if (v > 32767) { v -= 65536; }
+      d[i] = v / 32768;
+    }
   }
   var t = Math.max(ac.currentTime + 0.03, S.pcmEnd ? S.pcmEnd : 0);
   var src = ac.createBufferSource();

@@ -25,7 +25,15 @@ même programme en Python, gardé pour comparer les deux, mêmes pixels)
 par `sdl2-image` (`draw-part`, `image-tint`); `ports/web/sdl2.fs` a les
 mêmes mots d'image sur canevas et `ports/web/gfx_roguelike.html` exécute
 le même fichier. `load-image` réessaie un nom manquant sans ses dossiers
-sur les deux plateformes. `examples/music/fm/` est un synthétiseur FM à
+sur les deux plateformes. `examples/music/synth/` (2027.01.02.8) est un
+synthétiseur soustractif en stéréo avec chorus et réverbération, en
+Forth et en virgule fixe : 23 tests sans carte son, la fenêtre essayée
+avec les pilotes dummy seulement (images regardées, touches et souris
+simulées), le son mesuré et pas écouté. Pour lui `gfx` a deux canaux :
+`audio-stereo`, `hit-pan`, `audio-queue2`, `stereo-hook` et `mix-right`.
+Tout le son mono passe par `audio-send`, qui double les échantillons ;
+sur le web seuls les trois premiers existent (WebAudio).
+`examples/music/fm/` est un synthétiseur FM à
 deux opérateurs avec clavier à l'écran et entrée MIDI, sur les deux
 plateformes, volontairement gardé hors de l'interpréteur (voir son
 README); l'interpréteur n'a que les crochets `render-hook`,

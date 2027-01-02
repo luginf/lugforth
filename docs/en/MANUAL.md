@@ -132,7 +132,7 @@ Start `lugforth` (see the [Quick start](#quick-start)). You get a banner
 and the prompt:
 
 ```
-Lugforth v2027.01.02.7
+Lugforth v2027.01.02.8
 =:;============>>
 type 'info' for help
  ok
@@ -1197,6 +1197,7 @@ read. Run one with `lugforth examples/games/gfx_breakout.fs`.
 | `halebarde/`, `mortelle/`, `ur/` | Halebarde et Gonfanon, Mortelle, the Royal Game of Ur (also in 3D, `ur/gl_ur.fs`) |
 | `zmachine.fs` | plays text adventures (Infocom, Inform) |
 | `fm/gfx_fm.fs` | a synthesizer you play with a MIDI keyboard |
+| `synth/gfx_synth.fs` | a synthesizer in stereo, with a chorus and a reverb |
 
 Most of them also run in the web browser, with touch buttons on a phone:
 look for them on the site.
@@ -1712,7 +1713,8 @@ run
 Examples: `gfx_demo.fs` (tour of the words), `gfx_breakout.fs` (a
 game, about 200 lines), `gfx_drums.fs` (16-step drum machine),
 `fm/gfx_fm.fs` (two operator FM synthesizer, MIDI in, kept out of the
-interpreter: see `fm/README.md`), `gfx_pianoroll.fs` (piano roll with
+interpreter: see `fm/README.md`), `music/synth/gfx_synth.fs` (a
+synthesizer in stereo, with a chorus and a reverb), `gfx_pianoroll.fs` (piano roll with
 soundfont playback and export to `.mid` and ABC, POSIX only),
 `gfx_roguelike.fs` (tile sheet, with music), `gfx_3d.fs` (turning
 wireframe cube, pyramid and octahedron), `gfx_2048.fs` (2048 with a
@@ -1819,6 +1821,17 @@ still works. Also `silence`, `beeping?`. Samples computed by the
 program: `audio-queue ( a n -- )` plays n samples of 16 bits (mono,
 44100 Hz) after those queued before, `audio-queued ( -- n )` tells how
 many wait (the sound of TIC-80 below uses them).
+
+Stereo: the sound has one channel until `audio-stereo` opens two (until
+`close-screen`, or `audio-mono`). Then `hit-pan ( n -- )` places the next
+hits (see below), from -100, left, to 100, right, as in
+`-60 hit-pan  200 80 drum-hit`; `beep` and `play` stay in the middle.
+`audio-queue2 ( a n -- )` plays n pairs of 16-bit samples, left then
+right, and turns the stereo on by itself. A program that computes its
+sound puts a word ( n -- ) in `stereo-hook`: it adds n samples to the
+cells of `mix`, the left, and of `mix-right`, as
+`music/synth/gfx_synth.fs` does. Not on the boards, and no `stereo-hook`
+on the web.
 
 `play ( a n -- )` queues notes written in MML (Music Macro Language, the
 `PLAY` of the BASICs of MSX, GW-BASIC and QBasic):
@@ -2484,6 +2497,10 @@ Word lists: [alphabetical index](#alphabetical-index).
 | `beep` | `( freq ms -- )` | Queue a tone of freq Hz lasting ms milliseconds. Tones play one after the other, so a series of `beep` is a melody. Silent if no audio device could be opened. |
 | `drum-hit` | `( freq ms -- )` | Play a percussive sound now, over whatever else is playing: it fades out linearly and its pitch can fall (`pitch-drop`). Up to 8 at a time, a ninth cuts the oldest. Uses `wave` and `beep-volume`. The mix is queued about 50 ms ahead by `drum-hit`, `flip` and `delay`, so call `flip` or `delay` regularly. A `beep` waits for the queue while a hit does not, so do not expect them to line up. |
 | `pitch-drop` | `( n -- )` | Setting (`pitch-drop@` reads it), default 0. Percent by which the pitch of the next hits falls while they play, 0 to 100. Noise has no pitch. |
+| `hit-pan` | `( n -- )` | Setting (`hit-pan@` reads it), default 0. After `audio-stereo`, where the next hits are: -100 left, 0 middle, 100 right. |
+| `audio-stereo` | `( -- )` | Two channels from now on, until `close-screen` or `audio-mono`. What was queued is lost. |
+| `audio-mono` | `( -- )` | Back to one channel, as at the start. |
+| `audio-queue2` | `( a n -- )` | Play n pairs of 16-bit samples (left, right, 44100 Hz) after those queued before. Turns the stereo on. |
 | `silence` | `( -- )` | Drop all queued beeps and stop all hits. |
 | `latency` | `( -- n )` | Value, default 2205. Samples kept queued by `flip`, `delay` and `drum-hit` (50 ms); lower it for a more reactive instrument. |
 | `render-hook` `active-hook` | `( -- xt )` | Values, 0 by default. Extra sources for the mix of `pump`: `render-hook` is run as `( n -- )` and adds n samples to the cell array `mix`, `active-hook` as `( -- f )` tells that it has sound to give. `sdl2-fm` uses them. |
@@ -2904,15 +2921,16 @@ other words is `docs/en/12_WORDS.md` (see `docs/en/dev/PITFALLS.md`,
 
 ## Alphabetical index
 
-`abc` `abc-loop` `abc-play` `active-hook` `alpha` `arrow` `audio-open`
-`audio-open?` `beep` `beep-volume` `beeping?` `black` `blue` `box`
-`brown` `c-close` `c-mkstemps` `circle` `close-screen` `cls` `color`
-`cursor` `cyan` `delay` `disc` `dot` `draw` `draw-part` `draw-size`
-`drum-hit` `dt` `escape` `events` `flip` `font` `forget-keys` `frame`
-`free-font` `free-image` `free-music` `free-sound` `fullscreen` `gfx`
-`gfx-abc` `gfx-cls` `gfx-font` `gfx-image` `gfx-mode` `gfx-on`
-`gfx-sound` `graphic` `graphic-on` `graphic-size` `graphic-zoom` `gray`
-`green` `height` `hline` `image-alpha` `image-size` `image-tint`
+`abc` `abc-loop` `abc-play` `active-hook` `alpha` `arrow` `audio-mono`
+`audio-open` `audio-open?` `audio-queue2` `audio-stereo` `beep`
+`beep-volume` `beeping?` `black` `blue` `box` `brown` `c-close`
+`c-mkstemps` `circle` `close-screen` `cls` `color` `cursor` `cyan`
+`delay` `disc` `dot` `draw` `draw-part` `draw-size` `drum-hit` `dt`
+`escape` `events` `flip` `font` `forget-keys` `frame` `free-font`
+`free-image` `free-music` `free-sound` `fullscreen` `gfx` `gfx-abc`
+`gfx-cls` `gfx-font` `gfx-image` `gfx-mode` `gfx-on` `gfx-sound`
+`graphic` `graphic-on` `graphic-size` `graphic-zoom` `gray` `green`
+`height` `hit-pan` `hline` `image-alpha` `image-size` `image-tint`
 `IMG_LoadTexture` `ink` `key-backspace` `key-down` `key-enter` `key-esc`
 `key-hit` `key-hold` `key-left` `key-right` `key-space` `key-tab`
 `key-times` `key-up` `key-within` `last-key` `latency` `LEFT-BUTTON`

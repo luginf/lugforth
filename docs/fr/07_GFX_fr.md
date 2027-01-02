@@ -19,7 +19,9 @@ run
 Exemples : `gfx_demo.fs` (visite des mots), `gfx_breakout.fs` (un jeu,
 environ 200 lignes), `gfx_drums.fs` (boîte à rythmes de 16 pas),
 `fm/gfx_fm.fs` (synthétiseur FM à deux opérateurs, entrée MIDI, gardé
-hors de l'interpréteur : voir `fm/README.md`), `gfx_pianoroll.fs` (piano
+hors de l'interpréteur : voir `fm/README.md`),
+`music/synth/gfx_synth.fs` (synthétiseur en stéréo, avec chorus et
+réverbération), `gfx_pianoroll.fs` (piano
 roll avec lecture par soundfont et export en `.mid` et ABC, POSIX
 seulement), `gfx_roguelike.fs` (planche de tuiles, avec musique),
 `gfx_3d.fs` (cube, pyramide et octaèdre en fil de fer qui tournent),
@@ -135,6 +137,17 @@ Aussi `silence`, `beeping?`. Des échantillons calculés par le
 programme : `audio-queue ( a n -- )` joue n échantillons de 16 bits
 (mono, 44100 Hz) après ceux déjà en file, `audio-queued ( -- n )` dit
 combien attendent (le son de TIC-80 ci-dessous s'en sert).
+
+Stéréo : le son a un seul canal jusqu'à ce que `audio-stereo` en ouvre
+deux (jusqu'à `close-screen`, ou `audio-mono`). Alors
+`hit-pan ( n -- )` place les prochains coups (voir plus bas), de -100, à
+gauche, à 100, à droite, comme dans `-60 hit-pan  200 80 drum-hit` ;
+`beep` et `play` restent au milieu. `audio-queue2 ( a n -- )` joue n
+paires d'échantillons de 16 bits, gauche puis droite, et met la stéréo
+d'elle-même. Un programme qui calcule son propre son met un mot ( n -- )
+dans `stereo-hook` : il ajoute n échantillons aux cellules de `mix`, la
+gauche, et de `mix-right`, comme le fait `music/synth/gfx_synth.fs`. Pas
+sur les cartes, et pas de `stereo-hook` sur le web.
 
 `play ( a n -- )` met en file des notes écrites en MML (Music Macro
 Language, le `PLAY` des BASIC du MSX, de GW-BASIC et de QBasic) :
